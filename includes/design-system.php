@@ -1197,6 +1197,49 @@ html body .mxln-mt.mxln-mt.mxln-mt .mxln-zi :is(span,small,div,p,time,em){color:
 html body .mxln-mt.mxln-mt.mxln-mt .mxln-zi b{color:#7a5a12!important;-webkit-text-fill-color:#7a5a12!important}
 html body .mxln-mt.mxln-mt.mxln-mt .mxln-zi i{background:#e2dac6!important}
 html body .mxln-mt.mxln-mt.mxln-mt .mxln-info{color:#4a4630!important;-webkit-text-fill-color:#4a4630!important}
+/* 1.574.25 Logbuch-Fenster: Luft statt gequetschter Rand, Ernaehrung/Supplemente in Creme und Gold */
+html body .mxln-sh .mxln-sb .mxln-karte.mxln-nackt,html body .mxln-sh .mxln-sb .mxln-karte.mxln-nackt.mxln-nackt{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+html body .mxln-sh .mxln-sb{padding:16px 18px!important;margin:0 12px!important}
+html body .mxln-sh .mxln-sb .mxln-karte:not(.mxln-nackt){padding:12px 14px!important}
+html body .mxln-sh .mxln-sb :is(.mxln-glb,.mxln-zug,.mxln-glas){background:#f1ede4!important;border:1px solid #c9b684!important;color:#1a1530!important}
+html body .mxln-sh .mxln-sb :is(.mxln-glb,.mxln-zug,.mxln-glas) :is(b,p,small,span){color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}
+html body :is(.mxln,.mxln-sh) :is(.mxln-dnb,a.mxln-dnb,button.mxln-dnb){background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.7)!important;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body :is(.mxln,.mxln-sh) :is(.mxln-dnb,button.mxln-dnb) *{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body :is(.mxln,.mxln-sh) :is(.mxln-x,.mxln-ekx),html body :is(.mxln,.mxln-sh) :is(.mxln-x,.mxln-ekx) *{background:linear-gradient(180deg,#15161c,#08090c)!important;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important;border-color:rgba(222,200,146,.7)!important}
+/* Ernaehrung und Supplemente */
+html body .mxln-sh .mxes.mxes.mxes{color:#1a1530!important}
+html body .mxes.mxes.mxes .mxes-top{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.25)!important;color:#f1ede4!important}
+html body .mxes.mxes.mxes .mxes-top :is(b,span,small,div,em,p){color:#f1ede4!important;-webkit-text-fill-color:#f1ede4!important}
+html body .mxes.mxes.mxes .mxes-top :is(.mxes-bm,.mxes-st2,b){color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body .mxes.mxes.mxes .mxes-tabs{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.6)!important}
+html body .mxes.mxes.mxes .mxes-tabs.mxes-tabs button,html body .mxes.mxes.mxes .mxes-tabs.mxes-tabs button span{color:#f1ede4!important;-webkit-text-fill-color:#f1ede4!important;background:transparent!important}
+html body .mxes.mxes.mxes .mxes-tabs.mxes-tabs button.on{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;box-shadow:none!important}
+html body .mxes.mxes.mxes .mxes-tabs.mxes-tabs button.on,html body .mxes.mxes.mxes .mxes-tabs.mxes-tabs button.on span{color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
+html body .mxes.mxes.mxes :is(.mxes-c,.mxes-ak){background:#f1ede4!important;border:1px solid #af8e3f!important;box-shadow:none!important;color:#1a1530!important}
+html body .mxes.mxes.mxes :is(.mxes-c,.mxes-ak) :is(summary b,.tx b,b,span,p,label,small,li,h3,h4){color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}
+html body .mxes.mxes.mxes .mxes-ak>summary{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;border-radius:10px}
+html body .mxes.mxes.mxes .mxes-ak>summary :is(b,.tx b,span,small,.tx){color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
+html body .mxes.mxes.mxes :is(.mxes-az,.mxlm-zn){color:#4a4630!important;-webkit-text-fill-color:#4a4630!important;background:transparent!important}
+html body .mxes.mxes.mxes :is(.mxes-ak>summary .ic,.mxes-ch .ic){background:rgba(42,28,0,.12)!important}
+html body .mxes.mxes.mxes :is(input,select,textarea){background:#faf7ef!important;border:1px solid #af8e3f!important;color:#1a1530!important;-webkit-text-fill-color:#1a1530!important;color-scheme:light!important}
+html body .mxes.mxes.mxes :is(input,textarea)::placeholder{color:#7d7660!important;-webkit-text-fill-color:#7d7660!important}
+html body .mxes.mxes.mxes :is(.mxes-ki .mxes-kib,.mxes-b2,.mxes-bdb,.mxes-neu,.mxes-sn,.mxes-vt,.mxes-all){background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.7)!important;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body .mxes.mxes.mxes .mxes-b1{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;border:1px solid #af8e3f!important;color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
+html body .mxes.mxes.mxes :is(.mxlm-r,.mxes-p,.mxes-ml){background:#e2dac6!important;border:1px solid #c9b684!important;box-shadow:none!important;color:#1a1530!important}
+html body .mxes.mxes.mxes .mxlm-r :is(b,span,small,.kc,div){color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}
+html body .mxes.mxes.mxes .mxlm-r .kc{color:#4a4630!important;-webkit-text-fill-color:#4a4630!important}
+html body .mxes.mxes.mxes :is(.mxlm-add,.mxk-btn,.mxlm-s,.mxes-pm,.mxes-pp,.mxes-zm,.mxes-zp){background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;border:1px solid #af8e3f!important;color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important;box-shadow:none!important}
+html body .mxes.mxes.mxes :is(.mxlm-x,.mxes-mlx){background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.6)!important;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body .mxes.mxes.mxes :is(.mxes-p button,.mxes-pn,.mxes-pn b){color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}
+html body .mxes.mxes.mxes .mxlm-mn label{background:#f1ede4!important;color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}
+html body .mxes.mxes.mxes :is(.mxlm-mn p,.mxes-ml-t){color:#7a5a12!important;-webkit-text-fill-color:#7a5a12!important}
+html body .mxes.mxes.mxes details.mxlm-tag{background:#f1ede4!important;border:1px solid #af8e3f!important}
+html body .mxes.mxes.mxes details.mxlm-tag>summary{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxes.mxes.mxes details.mxlm-tag>summary *{color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
+html body .mxes.mxes.mxes :is(.mxes-mehr>summary,.mxes-mi b,.mxes-mh b){color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}
+html body .mxes.mxes.mxes :is(.mxes-bz span){background:#e2dac6!important}
+html body .mxes.mxes.mxes :is(.mxes-bz b,.mxes-bt1,.mxes-bf span){color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}
+html body .mxes.mxes.mxes .mxes-bz small{color:#4a4630!important;-webkit-text-fill-color:#4a4630!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
