@@ -461,6 +461,13 @@ html body .mxa.mxn.mxn-t .mxt-r div.mxn-dock a.dk .dkt,html body .mxa.mxn.mxn-t 
 html body .mxa.mxn.mxn-t .mxt-r div.mxn-dock a.dkmi{background:linear-gradient(180deg,#121b36,#080d1c)!important;border:1px solid rgba(222,200,146,.45)!important;color:#f1ede4!important;box-shadow:none!important}
 html body .mxa.mxn.mxn-t .mxt-r div.mxn-dock a.dk .dkb{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
 html body .mxn .mxa-bar{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.25)!important}
+/* 1.573.20 Uebersicht: blaue/lila Farbvariablen auf Gold (Rahmen, Ring, Plus) */
+html body .mxa.mxn.mxn-t.mxn-t,html body .mxa.mxn.mxn-t.mxn-t[data-v="m"],html body .mxa.mxn.mxn-t.mxn-t[data-v="b"]{--wg:222,200,146;--w1:235,211,143;--w2:209,171,86;--wb:6,10,22}
+html body .mxa.mxn.mxn-t.mxn-t .mxn-kopf,html body .mxa.mxn.mxn-t.mxn-t .mxt-ch,html body .mxa.mxn.mxn-t.mxn-t .mxzk-bar{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.3),0 0 20px rgba(222,200,146,.08)!important;outline:0!important}
+html body .mxa.mxn.mxn-t.mxn-t .mxn-kopf::before,html body .mxa.mxn.mxn-t.mxn-t .mxn-kopf::after{box-shadow:none!important;border-color:transparent!important;background:none!important}
+html body .mxa.mxn.mxn-t.mxn-t .mxn-bm button[data-v]{border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.25)!important;color:#ebd38f!important}
+html body .mxa.mxn.mxn-t.mxn-t .mxn-bm button[data-v].on{color:#2a1c00!important}
+html body .mxa.mxn.mxn-t.mxn-t .mxt-ch .rg,html body .mxa.mxn.mxn-t.mxn-t .mxn-zs .rg{background:conic-gradient(#dec892 calc(var(--p)*1%),rgba(255,255,255,.14) 0)!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
