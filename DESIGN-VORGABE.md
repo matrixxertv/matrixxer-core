@@ -83,3 +83,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.573.18: Konto rechte Karte: Einleitungstexte hell.
 - 1.573.19: Übersicht (Orbit-Startseite) auf Schwarz/Gold: Kopfleiste, Zähler/Challenge, Atlas- und Werkzeug-Gruppen, Ideen-Leiste; Orbit unverändert.
 - 1.573.20: Übersicht: Farbvariablen (blau/lila) auf Gold, Rahmen Kopfleiste/Zähler/Challenge.
+- 1.573.21: Übersicht: Spruch unter dem Namen in Sandgold.

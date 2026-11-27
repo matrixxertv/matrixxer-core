@@ -468,6 +468,8 @@ html body .mxa.mxn.mxn-t.mxn-t .mxn-kopf::before,html body .mxa.mxn.mxn-t.mxn-t 
 html body .mxa.mxn.mxn-t.mxn-t .mxn-bm button[data-v]{border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.25)!important;color:#ebd38f!important}
 html body .mxa.mxn.mxn-t.mxn-t .mxn-bm button[data-v].on{color:#2a1c00!important}
 html body .mxa.mxn.mxn-t.mxn-t .mxt-ch .rg,html body .mxa.mxn.mxn-t.mxn-t .mxn-zs .rg{background:conic-gradient(#dec892 calc(var(--p)*1%),rgba(255,255,255,.14) 0)!important}
+/* 1.573.21 Spruch unter dem Namen: Sandgold */
+html body .mxa.mxn.mxn-t.mxn-t .mxn-ew,html body .mxa.mxn.mxn-t.mxn-t[data-v] .mxn-ew,html body .mxa.mxn.mxn-t.mxn-t .mxn-kopf .mxn-ew{color:#dec892!important;-webkit-text-fill-color:#dec892!important;text-shadow:0 0 10px rgba(222,200,146,.3)!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
