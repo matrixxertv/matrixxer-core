@@ -887,6 +887,106 @@ html body .mxse-w details.mxap-ul>summary *,html body .mxse-p details:not(.mxk-c
 html body .mxme .mxme-bk .mxme-pi.mxme-pi{background-color:#9a7a2c!important}
 /* 1.574.11 aufklappbare Zeilen im Admin: Goldschrift gegen die Sand-Regel durchsetzen */
 html body .mxse-sh.mxse-sh.mxse-sh .mxse-shb.mxse-shb.mxse-shb details.mxap-ul>summary,html body .mxse-sh.mxse-sh.mxse-sh .mxse-shb.mxse-shb.mxse-shb details:not(.mxk-card details)>summary,html body .mxse-sh.mxse-sh.mxse-sh .mxse-shb.mxse-shb.mxse-shb details.mxap-ul>summary *,html body .mxse-sh.mxse-sh.mxse-sh .mxse-shb.mxse-shb.mxse-shb details:not(.mxk-card details)>summary *{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+/* 1.574.13 Nachtlabor (alle Reiter, Karten, Popups): dunkel = Navigation, hell = Inhalt; Bildkarten (.mxnn-fp) behalten ihre Farben */
+html body .mxnn.mxnn .mxnn-tabs button,html body .mxnl-nav a{background:linear-gradient(180deg,#15161c,#08090c)!important;color:#f1ede4!important;border:1px solid rgba(222,200,146,.6)!important;box-shadow:none!important}
+html body .mxnn.mxnn .mxnn-tabs button.on,html body .mxnl-nav a.on{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border-color:#af8e3f!important}
+html body .mxnn.mxnn .mxnn-intro.mxnn-intro{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.25)!important;color:#f1ede4!important}
+html body .mxnn .mxnn-it b{color:#ebd38f!important}html body .mxnn .mxnn-it small{color:#d6cdb4!important}
+html body .mxnn .mxnn-ik .mxnn-ie{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;box-shadow:none!important}
+html body .mxnn .mxnn-il{color:#ebd38f!important}html body .mxnn .mxnn-ip{color:#f1ede4!important}
+html body .mxnn .mxnn-is>div{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.5)!important}
+html body .mxnn .mxnn-is i{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxnn .mxnn-is b{color:#ebd38f!important}html body .mxnn .mxnn-is small{color:#d6cdb4!important}
+html body .mxnn .mxnn-zn:not(.mxnn-zl),html body .mxnn .mxnn-pr.mxnn-zn:not(.mxnn-zl){background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border:0!important}
+html body .mxnn .mxnn-zn:not(.mxnn-zl) :is(b,small,span){color:#2a1c00!important}
+html body .mxnn .mxnn-zn.mxnn-zl{background:linear-gradient(180deg,#15161c,#08090c)!important;color:#ebd38f!important;border:1px solid rgba(222,200,146,.6)!important}
+html body .mxnn .mxnn-zn.mxnn-zl :is(b,small,span){color:#ebd38f!important}
+html body .mxnn .mxnn-rs>.mxnn-fw.mxnn-fw{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.25)!important}
+html body .mxnn .mxnn-fwh{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxnn .mxnn-fhz.mxnn-fhz{background:#ece6d6!important;border:1px solid #af8e3f!important}
+html body .mxnn .mxnn-fhz small{color:#4a4630!important}html body .mxnn .mxnn-fhz b{color:#1a1530!important}
+html body .mxnn .mxnn-fhb.mxnn-fhb,html body .mxnn .mxnn-fhb:hover{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxnn .mxnn-karte.mxnn-fo.mxnn-fo{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.25)!important}
+html body .mxnn .mxnn-fo .mxnn-foh,html body .mxnn .mxnn-fo>.mxnn-foh{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxnn .mxnn-foh :is(b,span){color:#2a1c00!important}
+html body .mxnn .mxnn-fo .mxnn-fsatz,html body .mxnn .mxnn-fo .mxnn-fhin,html body .mxnn .mxnn-fo>p{color:#f1ede4!important}
+html body .mxnn .mxnn-fo .mxnn-fsub{color:#ebd38f!important;border-left:5px solid #d1ab56!important}
+html body .mxnn .mxnn-pf.mxnn-pf{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.6)!important;color:#f1ede4!important}
+html body .mxnn .mxnn-pf.mxnn-pfp.mxnn-pfp{background:linear-gradient(to right,rgba(222,200,146,.28) var(--p,0%),transparent var(--p,0%)),linear-gradient(180deg,#15161c,#08090c)!important}
+html body .mxnn .mxnn-pf b{color:#ebd38f!important}html body .mxnn .mxnn-pf small{color:#f1ede4!important}
+html body .mxnn .mxnn-pf.on.on{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;border-color:#af8e3f!important}
+html body .mxnn .mxnn-pf.on :is(b,small){color:#2a1c00!important}
+html body .mxnn .mxnn-pf .mxnn-fb{background:rgba(222,200,146,.25)!important}html body .mxnn .mxnn-pf .mxnn-fb u{background:#ebd38f!important}
+html body .mxnn .mxnn-pf.mxnn-dg{opacity:.78}
+html body .mxnn .mxfn-ek.mxfn-ek{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.6)!important;box-shadow:none!important}
+html body .mxnn .mxfn-ek :is(.tx b){color:#ebd38f!important}html body .mxnn .mxfn-ek .tx small{color:#f1ede4!important}
+html body .mxnn .mxnn-rh.mxnn-rh{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.25)!important}
+html body .mxnn .mxnn-sh2.mxnn-sh2{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxnn .mxnn-rh .mxnn-info{color:#f1ede4!important}
+/* Seite Träume & Deutung + Karten allgemein: Sand */
+html body .mxnn .mxnn-karte:not(.mxnn-fo),html body .mxnn-sh .mxnn-karte,html body .mxnn-ov .mxnn-karte{background:#ece6d6!important;border:1px solid #af8e3f!important;color:#1a1530!important}
+html body .mxnn .mxnn-sek,html body .mxnn-sh .mxnn-sek,html body .mxnn .mxnn-prb,html body .mxnn-sh .mxnn-prb,html body .mxnn-sh .mxnn-fc,html body .mxnn .mxnn-fc,html body .mxnn-sh .mxnn-fs,html body .mxnn .mxnn-fs,html body .mxnn .mxnn-atk,html body .mxnn-sh .mxnn-atk{background:#f1ede4!important;border:1px solid #af8e3f!important;color:#1a1530!important}
+html body .mxnn .mxnn-bl,html body .mxnn-sh .mxnn-bl,html body .mxnn .mxnn-bx,html body .mxnn-sh .mxnn-bx,html body .mxnn-sh .mxnn-zk div,html body .mxnn .mxnn-zk div,html body .mxnn-wz div{background:#e2dac6!important}
+html body .mxnn .mxnn-kt,html body .mxnn-sh .mxnn-kt,html body .mxnn-ov .mxnn-kt{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;border-left:0!important;border-radius:10px!important;color:#2a1c00!important}
+html body .mxnn .mxnn-kt small,html body .mxnn-sh .mxnn-kt small{color:#4a3a10!important}
+html body .mxnn .mxnn-atkh,html body .mxnn-sh .mxnn-atkh{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;border-left:0!important;color:#2a1c00!important}
+html body .mxnn-sk2 i,html body .mxnn-tr i,html body .mxnn-tq i{background:#e2dac6!important}html body .mxnn-tr.klar i{background:#efd98f!important}
+html body .mxnn .mxnn-tr,html body .mxnn-sh .mxnn-tr,html body .mxnn-sh .mxnn-tq,html body .mxnn .mxnn-weg,html body .mxnn .mxnn-pz,html body .mxnn-sh .mxnn-pz,html body .mxnn-sh .mxnn-tx,html body .mxnn .mxnn-tx{background:#f1ede4!important;border:1px solid #c9b684!important;color:#1a1530!important}
+html body .mxnn .mxnn-tr.sel,html body .mxnn .mxnn-tr.chk,html body .mxnn-sh .mxnn-tq.sel{background:#e9dfbf!important;border:1px solid #af8e3f!important}
+html body .mxnn .mxnn-plus{background:#f1ede4!important;border:1px solid #af8e3f!important}
+html body .mxnn-plus i,html body .mxnn-dran i{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxnn .mxnn-dran{background:#f1ede4!important;border:1px solid #af8e3f!important}
+html body .mxnn .mxnn-ls.dran i,html body .mxnn-ls.dran i{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxnn-ls{border-top-color:#d8cba3!important}
+html body .mxnn .mxnn-chip,html body .mxnn-sh .mxnn-chip,html body .mxnn .mxnn-opt,html body .mxnn-sh .mxnn-opt,html body .mxnn .mxnn-fk,html body .mxnn-sh .mxnn-fk,html body .mxnn button.mxnn-fc,html body .mxnn-sh button.mxnn-fc,html body .mxnn-tk i,html body .mxnn-stn i{background:#f1ede4!important;border:1px solid #af8e3f!important;color:#1a1530!important}
+html body .mxnn .mxnn-chip.on,html body .mxnn-sh .mxnn-chip.on,html body .mxnn .mxnn-opt.on,html body .mxnn-sh .mxnn-opt.on,html body .mxnn .mxnn-fk.on,html body .mxnn button.mxnn-fc.on,html body .mxnn-sh button.mxnn-fc.on{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;border-color:#af8e3f!important;color:#2a1c00!important}
+html body .mxnn-chip small,html body .mxnn-chip.on small{color:#7a5a12!important}
+html body .mxnn-tk.on i,html body .mxnn-stn.ok i{background:#e3f0d8!important;border-color:#5a8a3a!important}
+html body .mxnn-stn.on i{box-shadow:0 0 0 3px #af8e3f!important}
+html body .mxnn .mxnn-in,html body .mxnn-sh .mxnn-in,html body .mxnn .mxnn-ta,html body .mxnn-sh .mxnn-ta,html body .mxnn-sel,html body .mxnn .mxnn-ma .mxnn-mab,html body .mxnn-sh .mxtr-sn textarea,html body .mxnn-sh .mxtr-pg input,html body .mxnn-sh .mxtr-pg select{background:#faf7ef!important;border:1px solid #af8e3f!important;color:#1a1530!important}
+html body .mxnn-map{background:#f1ede4!important;border:1px solid #af8e3f!important}html body .mxnn-mal:hover{background:#e2dac6!important}html body .mxnn-mal input{accent-color:#af8e3f!important}
+html body .mxnn .mxnn-pr,html body .mxnn-sh .mxnn-pr,html body .mxnn .mxk-btn,html body .mxnn-sh .mxk-btn,html body .mxnn-ov .mxk-btn{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border:0!important;box-shadow:none!important}
+html body .mxnn .mxnn-gh,html body .mxnn-sh .mxnn-gh,html body .mxnn a.mxnn-fvl,html body .mxnn-sh a.mxnn-fvl{background:linear-gradient(180deg,#15161c,#08090c)!important;color:#ebd38f!important;border:1px solid rgba(222,200,146,.6)!important}
+html body .mxnn .mxnn-vi .mxnn-gh{color:#ebd38f!important}
+html body .mxnn .mxnn-rot,html body .mxnn-sh .mxnn-rot{background:linear-gradient(180deg,#15161c,#08090c)!important;color:#ffb3c0!important;border:1px solid rgba(255,179,192,.55)!important}
+html body .mxnn .mxnn-nk,html body .mxnn-vi,html body .mxnn .mxnn-vi{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important}
+html body .mxnn-nk small,html body .mxnn-vi small{color:#ebd38f!important}html body .mxnn-nk b,html body .mxnn-vi b{color:#f1ede4!important}
+html body .mxnn-pill{background:rgba(222,200,146,.18)!important;color:#f1ede4!important}html body .mxnn-pill.ok{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxnn-vi .mxnn-opt{background:transparent!important;border:1px solid rgba(222,200,146,.5)!important;color:#f1ede4!important}html body .mxnn-vi .mxnn-opt.on{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxnn-pl{background:#e9dfbf!important;color:#7a5a12!important}html body .mxnn-pl.gold{background:#efd98f!important;color:#5a420a!important}
+html body .mxnn :is(.mxnn-kt small,.mxnn-ir em,.mxnn-ls em,.mxnn-zk b,.mxnn-wz b,.mxnn-zt b,.mxnn-fuss a,.mxnn-lk,.mxnn-auf span,.mxnn-wk small,.mxnn-ab .mxnn-abi,.mxnn-tr .mxnn-ck,.mxnn-tq em,.mxnn-weg span,.mxnn-sk2 em),html body .mxnn-sh :is(.mxnn-ir em,.mxnn-zk b,.mxnn-wz b,.mxnn-lk,.mxnn-tq em,.mxnn-ls em){color:#7a5a12!important}
+html body .mxnn .mxnn-fb,html body .mxnn-sh .mxnn-fb{background:#d8cba3!important}html body .mxnn .mxnn-fb u,html body .mxnn-sh .mxnn-fb u{background:linear-gradient(90deg,#af8e3f,#ebd38f)!important}
+html body .mxnn-band i.e,html body .mxnn-band i.cn{background:#af8e3f!important}html body .mxnn-band i.cnm{background:linear-gradient(90deg,#af8e3f 50%,#f08a24 50%)!important}
+html body .mxnn-leg span:nth-child(1) i{background:#af8e3f!important}html body .mxnn-leg span:nth-child(3) i{background:linear-gradient(90deg,#af8e3f 50%,#f08a24 50%)!important}
+html body .mxnn-tbl{border-top-color:rgba(175,142,63,.4)!important}
+html body .mxnn .mxnn-tr.sm .mxnn-ck{color:#7a5a12!important}
+/* Popups (Karten, die aufgehen): schwarzer Rahmen, Inhalt in Sand */
+html body .mxnn-ov,html body .mxnn-sh{background:rgba(0,0,0,.85)!important}
+html body .mxnn-ov .mxnn-ovc.mxnn-ovc{background:#e2dac6!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.3)!important;color:#1a1530!important}
+html body .mxnn-ov .mxnn-ovc :is(.mxnn-karte,.mxnn-sek){background:#f1ede4!important}
+html body .mxnn-ov .mxnn-ovc :is(.mxnn-lb,.mxnn-info,.mxnn-fuss,p){color:#1a1530}
+html body .mxnn-sh .mxnn-sc.mxnn-sc{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.3)!important;color:#f1ede4!important}
+html body .mxnn-sh .mxnn-sk{background:transparent!important;border-bottom:1px solid rgba(222,200,146,.35)!important}
+html body .mxnn-sh .mxnn-sk b{color:#ebd38f!important}html body .mxnn-sh .mxnn-sk small{color:#d6cdb4!important}
+html body .mxnn-sh button.mxnn-x,html body .mxnn .mxnn-ovx{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.5)!important;color:#ebd38f!important}
+html body .mxnn-sh .mxnn-sb.mxnn-sb{background:#ece6d6!important;margin:12px 12px 4px;border-radius:16px;padding:14px 14px 10px!important;color:#1a1530!important}
+html body .mxnn-sh .mxnn-sb :is(p,b,span,small,label,h3,h4,li,strong,summary,em):not(.mxnn-pr *):not(.mxnn-chip.on *):not(.mxnn-kt *):not(.mxnn-atkh):not(.mxnn-pf *):not(.mxnn-fz.on *):not(.mxnn-pf.on *){color:#1a1530}
+html body .mxnn-sh .mxnn-sb :is(small,.mxnn-lb,.mxnn-lb2,.mxnn-lb3){color:#4a4630!important}
+html body .mxnn-sh .mxnn-ft{background:#ece6d6!important}
+html body .mxnn-sh .mxnn-sf{background:transparent!important;border-top:1px solid rgba(222,200,146,.35)!important}
+html body .mxnn-sh .mxnn-fz,html body .mxnn-sh .mxnn-fp-x{background:#f1ede4!important;border:1px solid #af8e3f!important;color:#1a1530!important}
+html body .mxnn-sh .mxnn-fz.on{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important}html body .mxnn-sh .mxnn-fz.on :is(b,small,i){color:#2a1c00!important}
+html body .mxnn-ov .mxnn-ovc :is(.mxnn-sek,.mxnn-karte) :is(p,b,span,small,li,strong,em){color:#1a1530}
+/* Karten aus den anderen Nachtlabor-Modulen (Traum eintragen, Deutung, Intention) */
+html body .mxnn-sh :is(.mxtr-sum,.mxtr-z>summary,.mxtr-eind>summary,.mxtr-pg,.mxal-c label),html body .mxnn :is(.mxtr-sum,.mxtr-z>summary,.mxtr-pg){background:#f1ede4!important;border:1px solid #af8e3f!important;color:#1a1530!important}
+html body .mxnn-sh .mxtr-tl .mxtr-tb,html body .mxnn-sh .mxtr-sqadd,html body .mxnn-sh .mxtr-kt button{background:#f1ede4!important;border:1px solid #af8e3f!important;color:#1a1530!important}
+html body .mxnn-sh .mxtr-tl .mxtr-tb.on,html body .mxnn-sh .mxtr-kt button.on{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxnn-sh .mxtr-sum i,html body .mxnn-sh .mxtr-eind>summary b{border-color:#af8e3f!important}html body .mxnn-sh .mxtr-eind>summary b{background:#af8e3f!important}
+html body .mxnn-sh .mxtr-z.mxtr-le[open]{background:#e2dac6!important;border:1px solid #af8e3f!important}
+html body #mxtd .mxtd-u,html body .mxnn #mxtd .mxtd-u{background:#e9dfbf!important;border:1px solid #af8e3f!important;color:#1a1530!important}
+html body #mxtd .mxtd-a,html body .mxnn #mxtd .mxtd-a{background:#f1ede4!important;border:1px solid #c9b684!important;color:#1a1530!important}
+html body .mxnn #mxtd :is(h3,h4,p,b,label,summary){color:#1a1530}
+html body .mxnn :is(.mxtr-sum i){border-color:#af8e3f!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
