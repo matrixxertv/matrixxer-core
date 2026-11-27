@@ -347,7 +347,7 @@ function ovC(n){if(n.nodeType!==1||n.parentElement!==document.body||SK.indexOf("
 function inR(n){return SOLO||(n.closest&&n.closest(rts()))}
 function run(){T=0;var a=Array.from(Q);Q.clear();for(var i=0;i<a.length;i++){var n=a[i];if(!n.isConnected)continue;if(!inR(n)){if(ovC(n)){walk(n);continue}if(n.querySelectorAll&&!SOLO){var r=n.querySelectorAll(rts());for(var j=0;j<r.length;j++)walk(r[j])}continue}if(n.__mxs){proc(n)}else walk(n)}mo.takeRecords()}
 function sch(){if(!T)T=setTimeout(run,120)}
-mo=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==="childList"){for(var j=0;j<m.addedNodes.length;j++){var n=m.addedNodes[j];if(n.nodeType===1){n.__mxs=0;Q.add(n)}}}else{m.target.__mxs=(m.attributeName==="hidden"||(m.target.hasAttribute&&m.target.hasAttribute("data-mxov")))?0:1;Q.add(m.target)}}sch()});
+mo=new MutationObserver(function(ms){var fresh=0;for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==="childList"){for(var j=0;j<m.addedNodes.length;j++){var n=m.addedNodes[j];if(n.nodeType===1){n.__mxs=0;Q.add(n);fresh=1}}}else{m.target.__mxs=(m.attributeName==="hidden"||(m.target.hasAttribute&&m.target.hasAttribute("data-mxov")))?0:1;Q.add(m.target)}}if(fresh){if(T){clearTimeout(T);T=0}run()}else sch()});
 function start(){mBar();if(SOLO){Q.add(document.body)}else{document.querySelectorAll(rts()).forEach(function(n){Q.add(n)});Array.prototype.forEach.call(document.body.children,function(n){if(ovC(n))Q.add(n)})}run();mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","hidden"]})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
