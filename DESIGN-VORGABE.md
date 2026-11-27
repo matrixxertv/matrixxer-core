@@ -48,3 +48,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.571.8: Kacheln in der schwarzen Hauptkachel haben dasselbe Creme wie die Kopfleiste (Admin). Rechte Karte noch unveraendert.
 - 1.571.9: Goldrand duenner: 1px Linie statt 1.5px, heller Zusatzring entfaellt, Schein bleibt.
 - 1.571.10: Rand in hellem Champagner (#ecd9a6) mit weisslichem Schein statt sattem Gold; Admin-Kacheln im Creme der Kopfleiste. Kraeftiges Gold bleibt nur fuer aktive Reiter und Knoepfe.
+- 1.572.0 (27.11.2026): Menü oben auf allen Seiten in Gold statt Blau/Lila (tiefschwarze Leiste, champagnerfarbener Rand, Kacheln creme, aktiv = Gold). Rechte Karte in Konto & Settings/Admin wie die linke Hauptkachel: schwarzer Körper, cremefarbene Kopfleiste, cremefarbene Kacheln. Blau/Lila sind keine Themenfarben mehr.
