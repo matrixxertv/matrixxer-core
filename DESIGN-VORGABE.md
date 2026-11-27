@@ -43,4 +43,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.571.2: Akzent (aktive Reiter, Hauptknopf, Schalter) ist Gold wie der Zurueck-Knopf (Verlauf #f6dc8c nach #dcb04a, Rand #b8902f, Schrift #2a1c00), in beiden Welten. Blau als Vollfarbe war Nicki zu hart.
 - 1.571.3: goldene leuchtende Raender (Vorschlag von Nicki): aeussere Ebene Goldrand 1.5px mit sanftem Goldschein, Kacheln darin feine Goldkante ohne Schein. Zur Probe, Nicki entscheidet.
 - 1.571.4: Goldrand-Look gefaellt Nicki. Flieder-Kacheln (Kurskarten, Balken) und rote Knoepfe in Konto & Settings auf Creme/Gold umgestellt.
-- 1.571.5: aeussere Hintergrundkacheln leicht durchscheinend (Alpha .86), Kacheln darin und Fenster deckend.
+- 1.571.5 (Durchscheinen der Hintergrundkacheln) wurde mit 1.571.6 auf Wunsch von Nicki wieder zurueckgenommen: alle Kacheln deckend.
