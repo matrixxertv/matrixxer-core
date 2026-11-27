@@ -106,3 +106,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.574.1: Knöpfe BaseCamp/Mentor Portal im Kopf der Startseite: Gold statt Blau/Lila.
 - 1.574.2: Menü-Fenster BaseCamp, Atlas, Tools, Mentor Portal und Labor: schwarz/gold statt Blau und bunten Kacheln.
 - 1.574.3: Labor-Fenster: goldene Balken über den Kacheln, Schließen-Knopf zentriert.
+- 1.574.4: 52 Wochen und Relax: schwarz/gold, goldene Balken, Inhalt in Sand, Bild-Karten mit lesbarer Schrift.
