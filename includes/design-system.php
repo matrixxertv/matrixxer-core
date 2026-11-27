@@ -883,6 +883,8 @@ html body .mxme-ov .mxme-sh.mxme-sh .mxme-msg{color:#8a1f17!important}html body 
 /* 1.574.9 Admin/Settings: aufklappbare Zeilen (details/summary) auf Schwarz lesbar */
 html body .mxse-w details.mxap-ul>summary,html body .mxse-p details:not(.mxk-card details)>summary{display:list-item;padding:11px 14px!important;margin:0 0 8px;border-radius:12px;border:1px solid rgba(222,200,146,.5)!important;background:linear-gradient(180deg,#15161c,#08090c)!important;color:#ebd38f!important;font-weight:800;cursor:pointer}
 html body .mxse-w details.mxap-ul>summary *,html body .mxse-p details:not(.mxk-card details)>summary *{color:#ebd38f!important}
+/* 1.574.10 Medialitaet: Bildflaechen der Karten in Gold statt Gruen */
+html body .mxme .mxme-bk .mxme-pi.mxme-pi{background-color:#9a7a2c!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
