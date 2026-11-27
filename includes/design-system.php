@@ -167,6 +167,14 @@ html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on{background:transparen
 html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on i{background:transparent!important;filter:grayscale(1) sepia(1) saturate(3) brightness(1.4) drop-shadow(0 0 6px rgba(246,220,140,.75))}
 html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on span{color:#fff!important}
 html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on::after{content:"";position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#f6dc8c;box-shadow:0 0 8px 1px rgba(246,220,140,.9)}
+/* 1.572.7 Desktop: Beschriftung als goldenes Schild im unteren Rand (wie BaseCamp oben) */
+@media(min-width:701px){
+html body.mxum-an .mxum.mxum{margin-bottom:26px!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i{min-height:56px!important;padding:4px 2px 4px!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i span,html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on span{position:absolute!important;left:50%;bottom:-19px;transform:translateX(-50%);width:auto!important;max-width:none!important;white-space:nowrap;padding:0 12px 1px;border-radius:999px;background:linear-gradient(180deg,#f6dc8c,#dcb04a)!important;color:#2a1c00!important;font-size:12px!important;font-weight:800!important;line-height:19px;box-shadow:0 1px 4px rgba(0,0,0,.3);z-index:1}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on span{box-shadow:0 0 10px 1px rgba(246,220,140,.85),0 1px 4px rgba(0,0,0,.3)}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on::after{content:none!important}
+}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;

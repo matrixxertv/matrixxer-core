@@ -55,3 +55,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.572.4: (1.572.3 enthielt versehentlich nur die Versionsnummer) Menü ruhiger wirklich umgesetzt.
 - 1.572.5: Menü-Kacheln ohne Kasten (nur creme Symbole + Schrift auf der schwarzen Leiste), nur aktive Kachel gold, zarter Hover. Handy-Ansicht noch zu prüfen.
 - 1.572.6: Menü als Sternbild: Symbole einfarbig zartgold ohne Kreise, Schrift klein gedämpft creme, aktiv = hellere Symbole + goldener Stern-Punkt (kein Block mehr).
+- 1.572.7: Menü Desktop: Beschriftungen als kleine goldene Schilder im unteren Rand der Leiste (wie BaseCamp oben); Handy unverändert (zwei Reihen, Schilder dort noch offen).
