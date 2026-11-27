@@ -1083,6 +1083,11 @@ html body .mxbn-sh .mxbo-sec .sh{background:linear-gradient(180deg,#ebd38f,#d1ab
 /* 1.574.16 Menue im Mentor Portal: eigene Zeile mit den Portalen, Umschalten ueber BaseCamp/Mentor Portal */
 html body .mxum.mxum.mxum-aus{display:none!important}
 @media(min-width:701px){html body .mxum.mxum.mxum-pw{grid-template-columns:repeat(var(--mxn,11),minmax(0,1fr))!important}html body .mxum.mxum.mxum-pw .mxum-i{font-size:12.5px!important}}
+/* 1.574.17 Deep-Dive-Karte: Auswahlzeilen im Popup als Sand-Karten mit dunkler Schrift */
+html body .mxbn-sh .mxbn-sb a.mxbn-gh.mxbn-gh.mxbn-gh{display:block!important;border-radius:14px!important;min-height:0!important;padding:12px 16px!important;background:linear-gradient(180deg,#f4efe2,#e2dac6)!important;border:1.5px solid #dec892!important;border-left:5px solid #af8e3f!important;box-shadow:none!important}
+html body .mxbn-sh .mxbn-sb a.mxbn-gh.mxbn-gh.mxbn-gh b{display:block!important;color:#1a1530!important;font-size:16px!important;font-weight:800!important}
+html body .mxbn-sh .mxbn-sb a.mxbn-gh.mxbn-gh.mxbn-gh small{display:block!important;color:#4a4630!important;font-size:13px!important;font-weight:600!important;margin-top:2px}
+html body .mxbn-sh .mxbn-sb a.mxbn-gh.mxbn-gh.mxbn-gh:hover{background:linear-gradient(180deg,#faf7ef,#ece6d6)!important;border-color:#af8e3f!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
