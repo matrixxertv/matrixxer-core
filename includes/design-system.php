@@ -145,7 +145,8 @@ html body.mxum-w .mxse-g :is(.mxap-gk:not(.on),.mxap-k:not(.on)){background:var(
 /* 1.572.0 Menue + rechte Karte: Creme/Gold/Schwarz, kein Blau/Lila mehr als Themenfarbe */
 html body.mxum-an .mxum.mxum{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #ecd9a6!important;box-shadow:0 0 8px rgba(252,232,176,.3),0 0 20px rgba(252,232,176,.08)!important}
 html body.mxum-an .mxum.mxum .mxum-nm{background:linear-gradient(180deg,#f6dc8c,#dcb04a)!important;color:#2a1c00!important;box-shadow:none!important}
-html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i{--c:#b8902f!important;background:linear-gradient(165deg,rgba(255,255,255,.10),rgba(255,255,255,0) 40%),linear-gradient(180deg,#101a34,#060a16)!important;border:1px solid rgba(190,160,90,.3)!important;box-shadow:none!important;color:#f1ede4!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i{--c:#b8902f!important;background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;color:#f1ede4!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i:not(.on):is(:hover,:active){background:rgba(236,217,166,.1)!important}
 html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i span{color:#f1ede4!important}
 html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on span{color:#2a1c00!important}
 html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i i{background:#f1ede4!important;border:0!important;color:#2a1c00!important}
