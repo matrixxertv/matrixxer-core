@@ -113,3 +113,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.574.8: Medialität: aufgehende Karten (Übung, Mein Weg, Journal usw.) schwarz/gold mit Sand-Inhalt.
 - 1.574.9: Admin/Settings: aufklappbare Zeilen (Käufer, Von Hand gutschreiben usw.) als dunkle Zeilen mit Goldschrift.
 - 1.574.10: Medialität: Bildflächen der Karten in Gold statt Grün.
+- 1.574.11: Admin: Goldschrift der aufklappbaren Zeilen gegen Sand-Regel durchgesetzt.
