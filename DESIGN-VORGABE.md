@@ -39,3 +39,5 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - Umsetzung: Liste mxum_weiss() in modules/124-menue-einheitlich.php (Body-Klasse mxum-w, das Umfaerbe-Skript laesst den Inhalt dort in Ruhe), Regeln im Block "Weisse Kacheln" in includes/design-system.php.
 - Etappe A (1.571.0): Konto & Settings und Admin. Danach Seite fuer Seite, am Ende faellt das Umfaerbe-Skript ganz weg.
 - Stand 1.571.1: von Nicki gewaehlt: sanftes Off-White auf Weltraum (reines Weiss war zu grell, der Balken sah unsauber aus). Offen: das leuchtende Menue oben passt noch nicht dazu.
+
+- 1.571.2: Akzent (aktive Reiter, Hauptknopf, Schalter) ist Gold wie der Zurueck-Knopf (Verlauf #f6dc8c nach #dcb04a, Rand #b8902f, Schrift #2a1c00), in beiden Welten. Blau als Vollfarbe war Nicki zu hart.
