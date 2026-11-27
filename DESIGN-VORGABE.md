@@ -97,3 +97,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.573.32: Fortschritt/Meine Woche: Abschnitte als Sand-Karten mit dunkler größerer Schrift, Zusammenhänge-Zeilen lesbar.
 - 1.573.33: Fortschritt-Fenster: Zurück-Knopf (‹ Zurück), wenn man in Meine Woche eine Zeile/einen Bereich öffnet.
 - 1.573.34: Talk & Austausch: Schwarz/Gold, Beitrags-Karten und Detail in Sand.
+- 1.573.35: Mein Tag (Check In): Reiter, Mein Tag bisher, Check-in-Zeilen (Sand), Zähler-Kasten, Fenster Schwarz/Gold.
