@@ -85,3 +85,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.573.20: Übersicht: Farbvariablen (blau/lila) auf Gold, Rahmen Kopfleiste/Zähler/Challenge.
 - 1.573.21: Übersicht: Spruch unter dem Namen in Sandgold.
 - 1.573.22: Übersicht: stärkeres goldenes Leuchten um Rahmen (nur Startseite).
+- 1.573.23: Übersicht: stärkeres Leuchten (1.573.22) wieder entfernt, Stand wie 1.573.21.
