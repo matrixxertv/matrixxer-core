@@ -362,6 +362,9 @@ html body.mxum-w .mxse-g.mxse-g.mxse-g.mxse-g :is(.mxse-start,.mxse-aus,.mxse-w 
 html body.mxum-w .mxse-g.mxse-g.mxse-g.mxse-g :is(.mxse-start,.mxse-aus,.mxse-w .mxse-start,.mxse-w .mxse-aus) :is(b,strong,span,small,em,p,div,i,u,.mxse-ch){color:#fff!important;opacity:1!important}
 html body.mxum-w .mxse-g.mxse-g.mxse-g.mxse-g :is(.mxse-start,.mxse-aus,.mxse-w .mxse-start,.mxse-w .mxse-aus) :is(small,p){color:rgba(241,237,228,.85)!important}
 html body.mxum-w .mxse-g.mxse-g.mxse-g.mxse-g :is(.mxse-start,.mxse-aus,.mxse-w .mxse-start,.mxse-w .mxse-aus) .mxse-ch,html body.mxum-w .mxse-g.mxse-g.mxse-g.mxse-g :is(.mxse-start,.mxse-aus,.mxse-w .mxse-start,.mxse-w .mxse-aus):after{color:#ebd38f!important;border-color:#ebd38f!important}
+/* 1.573.9 Kopfleiste Fortschritt wirklich schwarz, Satz-Kachel Sand */
+html body .mxfn-sh.mxfn-sh .mxfn-shk.mxfn-shk{background:transparent!important;background-image:none!important;box-shadow:none!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shb .mxfn-satz{background:#e2dac6!important;border:1px solid rgba(175,142,63,.35)!important;border-left:4px solid #af8e3f!important;color:#1a1530!important;box-shadow:none!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;

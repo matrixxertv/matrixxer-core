@@ -71,3 +71,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.573.6: Schnell einrichten (Fragen-Durchlauf) im Stil: schwarz/gold, Bereichsfarben alle Gold, Erkennungs-Ausnahme im Umfärbe-Skript.
 - 1.573.7: Mein Fortschritt / Level & Abzeichen (alle Fortschritt-Fenster): schwarzer Rahmen, goldene Kopfleiste, Sand-Inhalt, goldene Balken/Reiter.
 - 1.573.8: Abmelden/Schnell einrichten wieder dunkel (Spezifität gegen ältere Creme-Regeln).
+- 1.573.9: Fortschritt-Fenster vom Umfärbe-Skript ausgenommen (blaue Kopfleiste), Satz-Kachel Sand.
