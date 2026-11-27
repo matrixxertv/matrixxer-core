@@ -999,6 +999,87 @@ html body .mxfn-sh.mxfn-sh .mxfb-in.mxfb-in :is(small,.mxfn-gh2,.mxfn-st small),
 html body .mxfn-sh.mxfn-sh .mxfb-in .mxfn-st span,html body .mxfn-sh.mxfn-sh .mxfb-in .mxfn-zy{background:#e2dac6!important}
 html body .mxfn-sh.mxfn-sh .mxfb-in :is(.mxfn-fort i){background:rgba(26,21,48,.14)!important}
 html body .mxfn-sh.mxfn-sh .mxfb-in :is(.mxfn-fort u){background:linear-gradient(90deg,#af8e3f,#ebd38f)!important}
+/* 1.574.15 Selbsterkenntnis (Seite, Karten, Popups): dunkel = Navigation, hell = Inhalt; Bildkarten behalten ihre Farben */
+html body .mxbn.mxbn.mxbn .mxbn-tabs button{background:linear-gradient(180deg,#15161c,#08090c)!important;color:#f1ede4!important;border:1px solid rgba(222,200,146,.6)!important}
+html body .mxbn.mxbn.mxbn .mxbn-tabs button.on{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border-color:#af8e3f!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-eh{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.25)!important}
+html body .mxbn.mxbn.mxbn .mxbn-eh .mxbn-ekt b,html body .mxbn.mxbn.mxbn .mxbn-eh .mxbn-ehl{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important;opacity:1}
+html body .mxbn.mxbn.mxbn .mxbn-eh .mxbn-ekt small{color:#d6cdb4!important;-webkit-text-fill-color:#d6cdb4!important}
+html body .mxbn.mxbn.mxbn .mxbn-eh .mxbn-ehp,html body .mxbn.mxbn.mxbn .mxbn-eh p{color:#f1ede4!important;-webkit-text-fill-color:#f1ede4!important}
+html body .mxbn.mxbn.mxbn .mxbn-ekp .mxbn-eke{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxbn.mxbn.mxbn .mxbn-ekp .mxbn-eke *{color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-ehs i{background:rgba(222,200,146,.15)!important;border:1px solid #dec892!important;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-ehs b{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-ehs span,html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-ehs small{color:#d6cdb4!important;-webkit-text-fill-color:#d6cdb4!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-sgold{border-top:1px solid rgba(222,200,146,.4)!important;background:transparent!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-sgold *{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-eha,html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-eha:hover{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;border:1px solid #af8e3f!important;box-shadow:none!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-eha *,html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-eha:hover *{color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
+/* Bildkarten: Farben bleiben, Rahmen und Beschriftung schwarz/Gold */
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk,html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk:not(.on),html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk.breit{background:linear-gradient(to right,rgba(222,200,146,.26) var(--p,0%),transparent var(--p,0%)),linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.7)!important;box-shadow:none!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk:is(:hover,:focus,:active){background:linear-gradient(180deg,#1d1e26,#0c0d11)!important;border-color:#ebd38f!important;box-shadow:0 0 8px rgba(222,200,146,.35)!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk::after{background:#ebd38f!important;box-shadow:none!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk .mxbn-pi{box-shadow:inset 0 -36px 30px -18px rgba(2,2,3,.85)!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk b{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk small{color:#f1ede4!important;-webkit-text-fill-color:#f1ede4!important}
+/* "Wer war heute am Steuer" und Auswahl */
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk,html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-sq{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.6)!important;box-shadow:none!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk *,html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-sq *{color:#f1ede4!important;-webkit-text-fill-color:#f1ede4!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk :is(.mxbn-vbt,b){color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk .mxbn-bar{background:rgba(222,200,146,.22)!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk .mxbn-bar *{background:linear-gradient(90deg,#af8e3f,#ebd38f)!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk .mxbn-sel,html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-sq .mxbn-sel{background:#15161c!important;border:1px solid rgba(222,200,146,.7)!important}
+/* Im Ueberblick */
+html body .mxbn.mxbn.mxbn .mxbn-rh{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.25)!important}
+html body .mxbn.mxbn.mxbn .mxbn-rh>.mxbn-ubar,html body .mxbn.mxbn.mxbn .mxbn-ubar.mxbn-ubar{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxbn.mxbn.mxbn .mxbn-ubar :is(b,span,small){color:#2a1c00!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-ueb .mxbn-ut,html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-ug .mxfn-ek.rd.rd.rd,html body .mxbn.mxbn.mxbn .mxbn-ug .mxfn-ek.rd.rd.rd{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.6)!important;box-shadow:none!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-ueb .mxbn-ut.mxbn-dg{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;border:1px solid #af8e3f!important;box-shadow:none!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-ueb .mxbn-ut b,html body .mxbn.mxbn.mxbn .mxbn-ug .mxfn-ek.rd.rd .tx b{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-ueb .mxbn-ut small,html body .mxbn.mxbn.mxbn .mxbn-ug .mxfn-ek.rd.rd .tx small{color:#f1ede4!important;-webkit-text-fill-color:#f1ede4!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-ueb .mxbn-ut.mxbn-dg :is(b,small,span,em){color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
+html body .mxbn.mxbn.mxbn .mxbn-rh .mxbn-info{color:#f1ede4!important}
+/* Sand-Karten (Inhalt) */
+html body .mxbn.mxbn.mxbn .mxbn-karte,html body .mxbn-sh .mxbn-karte{background:#ece6d6!important;border:1px solid #af8e3f!important;color:#1a1530!important}
+html body .mxbn.mxbn.mxbn .mxbn-kt,html body .mxbn-sh .mxbn-kt{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border-radius:10px;padding:6px 10px}
+html body .mxbn .mxbn-kt small,html body .mxbn-sh .mxbn-kt small{color:#4a3a10!important}
+html body .mxbn .mxbn-z,html body .mxbn-sh .mxbn-z,html body .mxbn-sh .mxbn-rz,html body .mxbn .mxbn-rz,html body .mxbn-sh .mxbn-rd,html body .mxbn .mxbn-rd,html body .mxbn-sh .mxbn-stz,html body .mxbn .mxbn-stz,html body .mxbn-sh .mxbn-mz div,html body .mxbn-mz{background:#f1ede4!important;border:1px solid #c9b684!important;color:#1a1530!important}
+html body .mxbn .mxbn-wegk,html body .mxbn-sh .mxbn-wegk,html body .mxbn-sh .mxbn-mz div.pol{background:#e2dac6!important;border:1px solid #af8e3f!important}
+html body .mxbn :is(.mxbn-kt small,.mxbn-leit,.mxbn-lk,.mxbn-rdl,.mxbn-kl),html body .mxbn-sh :is(.mxbn-lk,.mxbn-rdl,.mxbn-kl,.mxbn-mz i){color:#7a5a12!important}
+html body .mxbn-pl,html body .mxbn-pl.davor,html body .mxbn-pl.mitten{background:#e9dfbf!important;color:#7a5a12!important}
+html body .mxbn .mxbn-bildk,html body .mxbn .mxbn-dd{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;border:1px solid #af8e3f!important;box-shadow:none!important;color:#2a1c00!important}
+html body .mxbn .mxbn-dd b,html body .mxbn .mxbn-dd small,html body .mxbn .mxbn-bildk{color:#2a1c00!important}
+html body .mxbn .mxbn-kn.mxbn-aw,html body .mxbn .mxbn-steuer{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important}
+html body .mxbn .mxbn-steuer b,html body .mxbn .mxbn-aw b{color:#ebd38f!important}html body .mxbn .mxbn-steuer small,html body .mxbn .mxbn-aw small{color:#d6cdb4!important}html body .mxbn .mxbn-steuer span span{color:#f1ede4!important}
+html body .mxbn .mxbn-steuer i{background:rgba(222,200,146,.18)!important}
+/* Bedienelemente */
+html body .mxbn .mxbn-chip,html body .mxbn-sh .mxbn-chip,html body .mxbn-sh .mxbn-opt,html body .mxbn .mxbn-opt,html body .mxbn-sh .mxbn-sw,html body .mxbn-ak i,html body .mxbn-sh .mxbn-ak i{background:#f1ede4!important;border:1px solid #af8e3f!important;color:#1a1530!important}
+html body .mxbn .mxbn-chip.on,html body .mxbn-sh .mxbn-chip.on,html body .mxbn-sh .mxbn-opt.on,html body .mxbn .mxbn-opt.on,html body .mxbn-sh .mxbn-sw.on,html body .mxbn-ak.on i,html body .mxbn-sh .mxbn-ak.on i{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;border-color:#af8e3f!important;color:#2a1c00!important}
+html body .mxbn .mxbn-in,html body .mxbn-sh .mxbn-in,html body .mxbn .mxbn-ta,html body .mxbn-sh .mxbn-ta,html body .mxbn-sh .mxbn-sel,html body .mxbn-sh select{background:#faf7ef!important;border:1px solid #af8e3f!important;color:#1a1530!important}
+html body .mxbn .mxbn-pr,html body .mxbn-sh .mxbn-pr,html body .mxbn-sh .mxk-btn{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border:0!important;box-shadow:none!important}
+html body .mxbn .mxbn-gh,html body .mxbn-sh .mxbn-gh{background:linear-gradient(180deg,#15161c,#08090c)!important;color:#ebd38f!important;border:1px solid rgba(222,200,146,.6)!important}
+html body .mxbn .mxbn-rot,html body .mxbn-sh .mxbn-rot{background:linear-gradient(180deg,#15161c,#08090c)!important;color:#ffb3c0!important;border:1px solid rgba(255,179,192,.55)!important}
+html body .mxbn .mxbn-buch{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.6)!important}
+html body .mxbn .mxbn-bar,html body .mxbn-sh .mxbn-sbar{background:#d8cba3!important}
+/* Popups */
+html body .mxbn-sh.mxbn-sh{background:rgba(0,0,0,.85)!important}
+html body .mxbn-sh .mxbn-sc.mxbn-sc{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.3)!important;color:#f1ede4!important}
+html body .mxbn-sh .mxbn-kp2{background:transparent!important}
+html body .mxbn-sh .mxbn-kp2 b{color:#ebd38f!important}html body .mxbn-sh .mxbn-kp2 small{color:#d6cdb4!important}
+html body .mxbn-sh button.mxbn-x{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.5)!important;color:#ebd38f!important}
+html body .mxbn-sh .mxbn-sb.mxbn-sb{background:#ece6d6!important;margin:6px 12px 4px;border-radius:16px;padding:14px 14px 10px!important;color:#1a1530!important}
+html body .mxbn-sh .mxbn-sb :is(p,b,span,small,label,h3,h4,li,strong,summary,em,div):not(.mxbn-pr *):not(.mxbn-chip.on *):not(.mxbn-kt *):not(.mxbn-sw.on *):not(.mxbn-opt.on *){color:#1a1530}
+html body .mxbn-sh .mxbn-sb :is(small,.mxbn-lb,.mxbn-rdk){color:#4a4630!important}
+html body .mxbn-sh .mxbn-sf{background:transparent!important;border-top:1px solid rgba(222,200,146,.35)!important}
+/* gruene Verlaufs-Bloecke im Popup -> Sand/Gold */
+html body .mxbn-sh .mxbn-dom,html body .mxbn-sh .mxbn-mg,html body .mxbn-sh .mxbn-dk,html body .mxbn-sh .mxbn-di em{background:#f1ede4!important;border:1px solid #af8e3f!important;color:#1a1530!important}
+html body .mxbn-sh .mxbn-mk{background:#e2dac6!important;color:#1a1530!important}
+html body .mxbn-sh .mxbn-mgb{background:transparent!important}
+html body .mxbn-sh .mxbn-dml,html body .mxbn-sh .mxbn-dk small{color:#7a5a12!important}
+html body .mxbn-sh .mxbn-dmb{background:#d8cba3!important}html body .mxbn-sh .mxbn-dmb i{background:#c9aa5a!important}html body .mxbn-sh .mxbn-dmr.top .mxbn-dmb i{background:#af8e3f!important}
+html body .mxbn-sh .mxbn-dmn .up{color:#7a5a12!important}html body .mxbn-sh .mxbn-dmn .dn{color:#8a3a06!important}
+html body .mxbn-sh .mxbo-sec{--c1:#af8e3f!important;--c2:#af8e3f!important;--c3:#f1ede4!important}
+html body .mxbn-sh .mxbo-sec .sh{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;

@@ -117,3 +117,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.574.12: Medialität: Szenen der 4 Bildkarten (Sehen, Fühlen, Verbindung, Geist) in Gold statt Grün umgefärbt.
 - 1.574.13 Nachtlabor (alle Reiter, Karten, Popups): Reiter, Einfuehrungskachel, Fokus-Rahmen und Im Ueberblick schwarz/Gold mit dunklen Kacheln, Traumliste, Deutung und aufgehende Karten in Sand, Gold-Balken; Bildkarten (Fokus waehlen) behalten ihre Farben.
 - 1.574.14: Nachtlabor: Zeile "Mein Fortschritt" dunkel (war hell, unleserlich); Fortschritt-Karten (Dein Fokus, Traumkurve, Was bei dir wirkt) in Gold-Balken und Sand mit dunkler Schrift.
+- 1.574.15 Selbsterkenntnis (Seite, Karten, Popups): Erklaerkachel, Wer-war-heute-am-Steuer, Im Ueberblick und Kachel-Raender schwarz/Gold (blaues Leuchten weg), Popups schwarzer Rahmen mit Sand-Inhalt, gruene Verlaufsbloecke in Sand/Gold; Bildkarten behalten ihre Farben.
