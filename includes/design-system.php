@@ -814,6 +814,31 @@ html body .mxem-k.mxem-k{background:#ece6d6!important;border:1px solid #af8e3f!i
 html body .mxem-k .la{color:#7a5a12!important}html body .mxem-k .na,html body .mxem-k .sa{color:#1a1530!important}
 html body .mxem-k a.kn,html body .mxem-b a.kn{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
 html body p.mxem-z.mxem-z{background:#ece6d6!important;color:#1a1530!important}
+/* 1.574.6 Meine bisherigen Eintraege (Verlauf-Liste): Schwarz/Gold, Inhalt in Sand */
+html body .mxco-tbp.mxco-tbp{background:#ece6d6!important;border:1px solid #af8e3f!important;color:#1a1530!important}
+html body .mxco-tbp>h3,html body .mxco-tbp .mxk-small{color:#1a1530!important}
+html body .mxvl.mxvl{color:#1a1530!important}
+html body .mxvl.mxvl .mxvl-kt button{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid #dec892!important;color:#ebd38f!important}
+html body .mxvl.mxvl .mxvl-kt button.on{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border-color:#dec892!important}
+html body .mxvl.mxvl .mxvl-s input,html body .mxvl.mxvl .mxvl-sel{background:#f1ede4!important;border:1px solid #af8e3f!important;color:#1a1530!important}
+html body .mxvl.mxvl .mxvl-s input:focus{border-color:#7a5a12!important}
+html body .mxvl.mxvl .mxvl-rs{color:#7a5a12!important}
+html body .mxvl.mxvl .mxvl-ans{border:1px solid #dec892!important;background:linear-gradient(180deg,#15161c,#08090c)!important}
+html body .mxvl.mxvl .mxvl-ans button{background:transparent!important;color:#ebd38f!important}
+html body .mxvl.mxvl .mxvl-ans button.on{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxvl.mxvl .mxvl-c{background:#f1ede4!important;border:1px solid rgba(175,142,63,.6)!important;color:#1a1530!important}
+html body .mxvl.mxvl .mxvl-c:hover,html body .mxvl.mxvl .mxvl-c.on{border-color:#af8e3f!important}
+html body .mxvl.mxvl .mxvl-c.on{background:#dccf9f!important;box-shadow:0 0 0 1px #af8e3f}
+html body .mxvl.mxvl .mxvl-c2,html body .mxvl.mxvl .mxvl-hint,html body .mxvl.mxvl .mxvl-leer,html body .mxvl.mxvl .mxvl-pos,html body .mxvl.mxvl .mxvl-meta{color:#4a4630!important}
+html body .mxvl.mxvl .mxvl-leer{background:#f1ede4!important;border:1px dashed #af8e3f!important}
+html body .mxvl.mxvl .mxvl-rd.on{background:#f1ede4!important;border:1px solid #af8e3f!important}
+html body .mxvl.mxvl .mxvl-rh{background:linear-gradient(180deg,#15161c,#08090c)!important;border-bottom:1px solid rgba(222,200,146,.4)!important}
+html body .mxvl.mxvl .mxvl-rh .mxvl-pos{color:#ebd38f!important}
+html body .mxvl.mxvl .mxvl-rh button{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid #dec892!important;color:#ebd38f!important}
+html body .mxvl.mxvl .mxvl-rb,html body .mxvl.mxvl .mxvl-rb h3,html body .mxvl.mxvl .mxvl-tx{color:#1a1530!important}
+html body .mxvl.mxvl .mxvl-rb a{color:#7a5a12!important}
+html body .mxvl.mxvl .mxvl-d .mxco-actions button,html body .mxvl.mxvl .mxvl-d .mxco-actions a,html body .mxvl.mxvl .mxvl-d .mxco-actions .mxk-btn{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid #dec892!important;color:#ebd38f!important}
+html body .mxvl.mxvl .mxvl-m,html body .mxvl.mxvl .mxvl-info{color:#1a1530!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;

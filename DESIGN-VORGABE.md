@@ -108,3 +108,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.574.3: Labor-Fenster: goldene Balken über den Kacheln, Schließen-Knopf zentriert.
 - 1.574.4: 52 Wochen und Relax: schwarz/gold, goldene Balken, Inhalt in Sand, Bild-Karten mit lesbarer Schrift.
 - 1.574.5: Knopf 'Bisherige Einträge' lesbar (gold auf schwarz), Empfehlungskarte 'Dazu passt' in Sand/Gold.
+- 1.574.6: Meine bisherigen Einträge (Verlauf-Liste, auch Beobachter): Sand, Gold, dunkle Reiter und Leseleiste.
