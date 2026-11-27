@@ -718,6 +718,8 @@ html body .mxdd-zko .mxdd-zks.mxdd-zks .mxse-zt button,html body .mxdd-zko .mxdd
 html body .mxdd-zko .mxdd-zks.mxdd-zks .mxse-zt button.on,html body .mxdd-zko .mxdd-zks.mxdd-zks .mxse-tabs button.on{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border-color:#dec892!important}
 html body .mxdd-zko .mxdd-zks.mxdd-zks .mxse-zp .mxfz-zf label{background:#f1ede4!important;border:1px solid rgba(175,142,63,.5)!important;color:#1a1530!important}
 html body .mxdd-zko .mxdd-zks.mxdd-zks .mxdd-zkm{color:#1a1530!important}
+/* 1.573.37 Link Zaehler einstellen (Konto) */
+html body .mxdd .mxdd-ft a.mxdd-zkb{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #dec892!important;background:linear-gradient(180deg,#15161c,#08090c)!important;color:#ebd38f!important;font-weight:800;text-decoration:none}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;

@@ -341,7 +341,7 @@ function mxdd_html( $uid ) {
 	if ( ! ( function_exists( 'mxci_aktiv' ) && mxci_aktiv() ) ) { $top .= $ci; $ci = ''; } // ohne Check-in bleiben die Streifen der Morgen- und Abend-Runde oben stehen
 	$h = mxdd_stationen_html( $ci, $snk );
 	$zkh = function_exists( 'mxdd_zaehler_html' ) ? mxdd_zaehler_html( $uid ) : ''; $zkh .= mxdd_pause_assets();
-	$ft = '<p class="mxdd-ft"><a href="' . esc_url( $set ) . '">⚙️ Was soll hier stehen?</a>' . ( function_exists( 'mxse_zk_karte_html' ) ? '<button type="button" class="mxdd-zkb" data-zkk="1">🔢 Zähler einstellen</button>' : '' ) . '</p>' . ( function_exists( 'mxse_zk_karte_html' ) ? mxdd_zk_skript() : '' );
+	$ft = '<p class="mxdd-ft"><a href="' . esc_url( $set ) . '">⚙️ Was soll hier stehen?</a>' . ( function_exists( 'mxse_url' ) ? '<a class="mxdd-zkb" target="_top" href="' . esc_url( mxse_url( array( 'k' => 'zaehler' ) ) ) . '">🔢 Zähler einstellen (im Konto)</a>' : '' ) . '</p>';
 	$tabs = '';
 	if ( function_exists( 'mxst_voll' ) && function_exists( 'mxst_html' ) && mxst_voll() ) {
 		$tabs = '<div class="mxdd-tabs"><button type="button" class="on" data-t="d">☀️ Daily ToDo</button><button type="button" data-t="r">🧘 Ruhepol</button></div>';
