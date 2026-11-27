@@ -121,3 +121,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.574.16 Menue im Mentor Portal: eigene Menuezeile (Zaehler, Schnell, Mein Tag, Wandel, Klartraum, AI Mind, Deep Dive, Astralreisen, Dissoziation, Mehr, Tools, BaseCamp); wechselt sofort beim Umschalten BaseCamp/Mentor Portal (Cookie mxn_welt) und in allen Portal-Bereichen; Startseite merkt sich die Welt.
 - 1.574.17 Selbsterkenntnis: Deep-Dive-Karte, Auswahlzeilen als Sand-Karten mit dunkler Schrift.
 - 1.574.18 Menue im Mentor Portal in leuchtendem Lila (Rand, Schild, Symbole, aktiver Punkt); BaseCamp-Menue bleibt Gold.
+- 1.574.19 Mentor-Menue: Schilder schmaler, keine Ueberlappung bei 12 Punkten.

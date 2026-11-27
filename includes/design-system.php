@@ -1099,6 +1099,9 @@ html body.mxum-an .mxum.mxum.mxum.mp .mxum-i.mxum-i.mxum-i.on i{filter:grayscale
 html body.mxum-an .mxum.mxum.mxum.mp .mxum-i.mxum-i.mxum-i i svg path{fill:#b890ff!important}
 html body.mxum-an .mxum.mxum.mxum.mp .mxum-i.mxum-i.mxum-i.on::after{background:#d9c2ff!important;box-shadow:0 0 9px 2px rgba(184,144,255,.9)!important}
 html body.mxum-an .mxum.mxum.mp .mxum-i em{background:#1d0a40!important;color:#d9c2ff!important;border:1px solid #b890ff!important}
+/* 1.574.19 Mentor-Menue: Schilder schmaler, damit nichts ueberlappt */
+@media(min-width:701px){html body.mxum-an .mxum.mxum.mxum.mxum-pw .mxum-i.mxum-i.mxum-i span,html body.mxum-an .mxum.mxum.mxum.mxum-pw .mxum-i.mxum-i.mxum-i.on span{font-size:11px!important;padding:0 6px 1px!important;letter-spacing:-.1px;max-width:100%!important;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:1100px) and (min-width:701px){html body.mxum-an .mxum.mxum.mxum.mxum-pw .mxum-i.mxum-i.mxum-i span{font-size:10px!important;padding:0 4px 1px!important}}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
