@@ -1279,3 +1279,9 @@ add_action( 'wp_head', function () {
 	if ( ! is_user_logged_in() || wp_doing_ajax() ) { return; }
 	echo '<style id="mxds-css">' . mxds_css() . '</style>';
 }, 99 );
+
+/* 1.574.31 volle Breite: Huellen ueber dem Menue/den Inhalten ohne Seitenrand (misst selbst, egal welches Theme) */
+add_action( 'wp_footer', function () {
+	if ( ! is_user_logged_in() || wp_doing_ajax() ) { return; }
+	echo '<script id="mxds-breit">(function(){function f(){if(innerWidth>900)return;var s=[document.querySelector(".mxum"),document.querySelector(".mxln"),document.querySelector(".mxa"),document.querySelector(".mxpm"),document.querySelector(".mxbn")],d=[],i,e;for(i=0;i<s.length;i++){if(!s[i])continue;for(e=s[i].parentElement;e&&e!==document.body&&e!==document.documentElement;e=e.parentElement){if(d.indexOf(e)<0)d.push(e)}}d.forEach(function(e){if(/(^|\\s)mx/.test(e.className+""))return;var c=getComputedStyle(e);if(c.position==="fixed")return;var m=e.classList.contains("site-content")?"3px":"0";["paddingLeft","paddingRight","marginLeft","marginRight"].forEach(function(p){if((parseFloat(c[p])||0)>3)e.style.setProperty(p.replace(/([A-Z])/g,"-$1").toLowerCase(),m,"important")});var w=parseFloat(c.maxWidth);if(w>0&&w<innerWidth)e.style.setProperty("max-width","none","important")})}f();setTimeout(f,400);setTimeout(f,1500);addEventListener("load",f);addEventListener("resize",f)})();</script>';
+}, 99 );
