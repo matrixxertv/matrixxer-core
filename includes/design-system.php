@@ -183,6 +183,18 @@ html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i{min-height:70px!importan
 html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i i{width:50px!important;height:50px!important;font-size:34px!important}
 html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i i svg{width:34px!important;height:34px!important}
 }
+/* 1.572.9 Zurueck im Schild, Handy: hellere Schrift, Zeilen enger mit duenner Goldlinie */
+html body.mxum-zok .mxco-zt-wrap,html body.mxum-zok .mxco-zt{display:none!important}
+html body.mxum-an .mxum.mxum .mxum-nm[data-z]{cursor:pointer;display:inline-flex;align-items:center;gap:4px;-webkit-tap-highlight-color:transparent}
+html body.mxum-an .mxum.mxum .mxum-nm .mxum-za{font-size:20px;line-height:14px;font-weight:800;margin-top:-2px}
+html body.mxum-an .mxum.mxum .mxum-nm[data-z]:hover{filter:brightness(1.1)}
+@media(max-width:700px){
+html body.mxum-an .mxum.mxum{gap:0 5px!important;padding-bottom:3px!important}
+html body.mxum-an .mxum.mxum:after{content:"";position:absolute;left:14px;right:14px;top:calc(50% + 4px);height:1px;background:linear-gradient(90deg,transparent,rgba(236,217,166,.55),transparent);pointer-events:none}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i{min-height:58px!important;padding:2px 2px 4px!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i span{color:#fff!important;font-weight:700!important;font-size:12.5px!important}
+html body.mxum-an .mxum.mxum .mxum-nm[data-z]{min-height:24px;padding:0 14px 1px!important;font-size:13px!important;top:-14px!important}
+}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;

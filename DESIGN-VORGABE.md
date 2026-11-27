@@ -57,3 +57,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.572.6: Menü als Sternbild: Symbole einfarbig zartgold ohne Kreise, Schrift klein gedämpft creme, aktiv = hellere Symbole + goldener Stern-Punkt (kein Block mehr).
 - 1.572.7: Menü Desktop: Beschriftungen als kleine goldene Schilder im unteren Rand der Leiste (wie BaseCamp oben); Handy unverändert (zwei Reihen, Schilder dort noch offen).
 - 1.572.8: Menü-Symbole größer (Desktop 34 px, Handy 27 px).
+- 1.572.9: Zurück-Pfeil im Menü-Schild (BaseCamp/Mentor Portal), goldener Zurück-Knopf entfällt; Handy: Menü-Schrift weiß/fetter, Zeilen enger mit sehr dünner Goldlinie als Trenner.
