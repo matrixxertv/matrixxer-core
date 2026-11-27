@@ -808,6 +808,12 @@ html body .mxrx .mxrx-p .mxk-btn:not(.mxk-btn2){background:linear-gradient(180de
 html body .mxrx .mxrx-p .mxk-btn.mxk-btn2{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid #dec892!important;color:#ebd38f!important}
 html body .mxrx .mxrx-modi button{background:#f1ede4!important;border:1px solid #af8e3f!important;color:#1a1530!important}
 html body .mxrx .mxrx-p[data-p=atem] .mxat-bx{background:#f1ede4!important;border-color:#af8e3f!important}
+/* 1.574.5 Bisherige-Eintraege-Knopf lesbar, Empfehlung (Dazu passt) in Sand */
+html body .mxco .mxco-zwei2 .mxco-tbb.mxco-tbb,html body .mxco .mxco-zwei2 .mxco-tbb *{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body .mxem-k.mxem-k{background:#ece6d6!important;border:1px solid #af8e3f!important;box-shadow:none!important;color:#1a1530!important}
+html body .mxem-k .la{color:#7a5a12!important}html body .mxem-k .na,html body .mxem-k .sa{color:#1a1530!important}
+html body .mxem-k a.kn,html body .mxem-b a.kn{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body p.mxem-z.mxem-z{background:#ece6d6!important;color:#1a1530!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
