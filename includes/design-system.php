@@ -886,7 +886,7 @@ html body .mxse-w details.mxap-ul>summary *,html body .mxse-p details:not(.mxk-c
 /* 1.574.10 Medialitaet: Bildflaechen der Karten in Gold statt Gruen */
 html body .mxme .mxme-bk .mxme-pi.mxme-pi{background-color:#9a7a2c!important}
 /* 1.574.11 aufklappbare Zeilen im Admin: Goldschrift gegen die Sand-Regel durchsetzen */
-html body .mxse-sh.mxse-sh.mxse-sh .mxse-shb.mxse-shb.mxse-shb details>summary,html body .mxse-sh.mxse-sh.mxse-sh .mxse-shb.mxse-shb.mxse-shb details>summary *{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body .mxse-sh.mxse-sh.mxse-sh .mxse-shb.mxse-shb.mxse-shb details.mxap-ul>summary,html body .mxse-sh.mxse-sh.mxse-sh .mxse-shb.mxse-shb.mxse-shb details:not(.mxk-card details)>summary,html body .mxse-sh.mxse-sh.mxse-sh .mxse-shb.mxse-shb.mxse-shb details.mxap-ul>summary *,html body .mxse-sh.mxse-sh.mxse-sh .mxse-shb.mxse-shb.mxse-shb details:not(.mxk-card details)>summary *{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
