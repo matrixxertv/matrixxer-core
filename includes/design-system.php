@@ -1383,3 +1383,15 @@ add_action( 'wp_footer', function () {
 	if ( ! is_user_logged_in() || wp_doing_ajax() ) { return; }
 	echo '<script id="mxds-breit">(function(){function f(){if(innerWidth>900||document.querySelector(".mxa.mxn"))return;var s=[document.querySelector(".mxum"),document.querySelector(".mxln"),document.querySelector(".mxa"),document.querySelector(".mxpm"),document.querySelector(".mxbn")],d=[],i,e;for(i=0;i<s.length;i++){if(!s[i])continue;for(e=s[i].parentElement;e&&e!==document.body&&e!==document.documentElement;e=e.parentElement){if(d.indexOf(e)<0)d.push(e)}}d.forEach(function(e){if(/(^|\\s)mx/.test(e.className+""))return;var c=getComputedStyle(e);if(c.position==="fixed")return;var m=e.classList.contains("site-content")?"3px":"0";["paddingLeft","paddingRight","marginLeft","marginRight"].forEach(function(p){if((parseFloat(c[p])||0)>3)e.style.setProperty(p.replace(/([A-Z])/g,"-$1").toLowerCase(),m,"important")});var w=parseFloat(c.maxWidth);if(w>0&&w<innerWidth)e.style.setProperty("max-width","none","important")})}f();setTimeout(f,400);setTimeout(f,1500);addEventListener("load",f);addEventListener("resize",f)})();</script>';
 }, 99 );
+
+// 1.575.16: die drei roten Knöpfe der Website-Leiste (APP, Abonnieren, Basecamp) in unserem Gold – für alle Besucher
+add_action( 'wp_head', function () {
+	if ( is_admin() ) { return; }
+	echo '<style id="mxds-kopf">'
+		. 'html body .ast-header-button-1 .ast-custom-button{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border-color:#af8e3f!important;box-shadow:0 4px 14px rgba(209,171,86,.35)!important}'
+		. 'html body .ast-header-button-1 a.ast-custom-button-link,html body .ast-header-button-1 .ast-custom-button *{color:#2a1c00!important}'
+		. 'html body .main-header-menu a.menu-link[href*="/community"],html body #menu-item-38736>a.menu-link{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border:1px solid #af8e3f!important;box-shadow:0 4px 14px rgba(209,171,86,.3)!important}'
+		. 'html body .main-header-menu a.menu-link[href*="/community"]:hover,html body .ast-header-button-1 .ast-custom-button:hover,html body .mxyp a.mxyp-s:hover{filter:brightness(1.08)}'
+		. 'html body .mxyp a.mxyp-s{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}'
+		. '</style>';
+}, 100 );

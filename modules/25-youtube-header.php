@@ -77,7 +77,7 @@ function mx_ytp_render() {
 	. '.mxyp-d{width:7px;height:7px;border-radius:50%;background:#ff2d2d;animation:mxypp 1.8s infinite}'
 	. '@keyframes mxypp{0%{box-shadow:0 0 0 0 rgba(255,45,45,.7)}70%,100%{box-shadow:0 0 0 7px rgba(255,45,45,0)}}'
 	. '.mxyp-t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:380px;color:#fff}'
-	. '.mxyp a.mxyp-s{flex:0 0 auto;background:#e02424;color:#fff!important;text-decoration:none!important;font-weight:700;font-size:12px;padding:7px 14px;border-radius:999px}'
+	. '.mxyp a.mxyp-s{flex:0 0 auto;background:linear-gradient(180deg,#ebd38f,#d1ab56);color:#2a1c00!important;text-decoration:none!important;font-weight:700;font-size:12px;padding:7px 14px;border-radius:999px}'
 	. '.mxyp a.mxyp-s:hover{filter:brightness(1.12)}'
 	. '.mxyp-v:hover .mxyp-t{text-decoration:underline}'
 	. '@media(max-width:921px){.mxyp{background:linear-gradient(135deg,#1b1340,#0b0720)!important;border-color:rgba(255,255,255,.2)!important}.mxyp .mxyp-v{flex:1 1 auto;min-width:0}.mxyp-t{max-width:none!important}}'
