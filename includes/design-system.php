@@ -1383,6 +1383,13 @@ html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.mxum-m.mxum-m{--c:#b890f
 html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.mxum-m.mxum-m i{color:#b890ff!important;filter:grayscale(1) sepia(1) saturate(3) hue-rotate(232deg) brightness(1.3)!important}
 html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.mxum-m.mxum-m.on i{filter:grayscale(1) sepia(1) saturate(3.4) hue-rotate(232deg) brightness(1.6) drop-shadow(0 0 7px rgba(184,144,255,.85))!important}
 html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.mxum-m.mxum-m span,html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.mxum-m.mxum-m.on span{background:linear-gradient(180deg,#cfb3ff,#9a68ee)!important;color:#1d0a40!important;box-shadow:0 1px 6px rgba(120,70,220,.55)!important}
+/* 1.575.32 Zwei feste Schilder auf jeder Seite: links BaseCamp (Gold), rechts Mentor Portal (Lila) */
+html body.mxum-an .mxum.mxum.mxum .mxum-nm.mxum-nm{display:inline-flex!important;align-items:center;gap:4px;margin:0!important;padding:0 14px 1px!important;min-height:24px;font-size:13px!important;font-weight:800;text-decoration:none!important;cursor:pointer;border:0;top:-14px!important;-webkit-tap-highlight-color:transparent}
+html body.mxum-an .mxum.mxum.mxum .mxum-nm.mxum-nl{left:16px!important;right:auto!important;background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-nm.mxum-nr{left:auto!important;right:16px!important;background:linear-gradient(180deg,#cfb3ff,#9a68ee)!important;color:#1d0a40!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-nm.mxum-nl.akt{box-shadow:0 0 10px 1px rgba(246,220,140,.85)!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-nm.mxum-nr.akt{box-shadow:0 0 10px 1px rgba(184,144,255,.85)!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-nm.mxum-nm:hover{filter:brightness(1.08)}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
