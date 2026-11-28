@@ -62,9 +62,11 @@ function mxqe_wahl() {
 		'traum' => array( array( 'traum|nacht', 'Traum (Nacht)', '' ), array( 'klar|nacht', 'Klartraum', 'Du wusstest im Traum, dass du träumst.' ), array( 'traum|mittag', 'Traum (Mittagsschlaf)', '' ) ),
 		'hyp'   => array( array( 'hypno|hyp', 'Hypnagoger Zustand', 'Bilder, Klänge oder Körpergefühle an der Schwelle zum Schlaf.' ), array( 'astral|nacht', 'Astralreise', 'Du hast deinen Körper verlassen.' ), array( 'astral_v|nacht', 'Astral-Übung', 'Du hast den Austritt geübt.' ) ),
 		'rs'    => $rs,
+		'erf'   => array( array( 'lo', 'Logbuch', 'Alltag, Körper und Gefühle' ), array( 'nl', 'Nachtjournal', 'Träume, Klarträume, Astralreisen' ), array( 'se', 'Selbsterkenntnis', 'Aspekte, Trigger, Glaubenssätze' ), array( 'we', 'Medialität', 'Hellsinne, Telepathie, Telekinese' ), array( 'ma', 'Matrix & Realität', 'Reality Switch und Traumzeichen' ) ),
 		'wahr'  => array( array( '', 'Art wählen (freiwillig)', '' ), array( 'Zirbeldrüsenflash', 'Zirbeldrüsenflash', 'Ein kurzer Lichtblitz oder Druck im Kopf, oft mit einem plötzlichen Wissen.' ), array( 'Etwas gesehen', 'Etwas gesehen', '' ), array( 'Etwas gehört', 'Etwas gehört', '' ), array( 'Etwas gespürt', 'Etwas gespürt', '' ), array( 'Vorahnung', 'Vorahnung', '' ), array( 'Anderes', 'Anderes', '' ) ),
 	);
 }
+function mxqe_erfb( $v ) { return in_array( (string) $v, array( 'lo', 'nl', 'se', 'we', 'ma' ), true ) ? (string) $v : 'lo'; } // Bereich eines Erfolgs (ohne Angabe: Logbuch)
 function mxqe_kinder() { return array( 'we' => array( 'erk', 'wahr', 'syn' ), 'er' => array( 'erf' ) ); } // die beiden eigenen Karten
 function mxqe_liste( $uid ) { $l = get_user_meta( $uid, 'mxqe_l', true ); return is_array( $l ) ? array_values( array_filter( $l, 'is_array' ) ) : array(); }
 function mxqe_eigene( $uid ) { $l = get_user_meta( $uid, 'mxqe_e', true ); return is_array( $l ) ? array_values( array_filter( $l, 'is_array' ) ) : array(); }
@@ -138,7 +140,7 @@ function mxqe_speichern( $uid, $id, $a, $tx, $p ) {
 	}
 	// Erkenntnis, Wahrnehmung, Synchronizität, Erfolg, Notiz: eigene Liste
 	$u = ''; if ( 'wahr' === $a ) { foreach ( mxqe_wahl()['wahr'] as $x ) { if ( '' !== $x[0] && $x[0] === (string) ( $p['u'] ?? '' ) ) { $u = $x[0]; } } }
-	$l = mxqe_eigene( $uid ); $l[] = array( 'id' => $id, 'ts' => time(), 'k' => $a, 'u' => $u, 'tx' => mxqe_len( $tx, 3000 ) );
+	$l = mxqe_eigene( $uid ); $l[] = array( 'id' => $id, 'ts' => time(), 'k' => $a, 'u' => $u, 'tx' => mxqe_len( $tx, 3000 ) ) + ( 'erf' === $a ? array( 'b' => mxqe_erfb( $p['b'] ?? '' ) ) : array() );
 	update_user_meta( $uid, 'mxqe_e', array_slice( $l, -1500 ) );
 	return array( '', $id, false, '' );
 }
@@ -243,14 +245,14 @@ function mxqe_loeschen( $uid, $x ) {
 // Die beiden eigenen Karten: Einträge einer Gruppe, neueste zuerst
 function mxqe_karte( $uid, $g ) {
 	$ks = mxqe_kinder()[ $g ] ?? array(); $o = array();
-	foreach ( mxqe_eigene( $uid ) as $x ) { if ( in_array( (string) ( $x['k'] ?? '' ), $ks, true ) ) { $o[] = array( 'id' => (string) $x['id'], 'ts' => (int) ( $x['ts'] ?? 0 ), 'k' => (string) $x['k'], 'u' => (string) ( $x['u'] ?? '' ), 'tx' => (string) ( $x['tx'] ?? '' ) ); } }
+	foreach ( mxqe_eigene( $uid ) as $x ) { if ( in_array( (string) ( $x['k'] ?? '' ), $ks, true ) ) { $o[] = array( 'id' => (string) $x['id'], 'ts' => (int) ( $x['ts'] ?? 0 ), 'k' => (string) $x['k'], 'u' => (string) ( $x['u'] ?? '' ), 'tx' => (string) ( $x['tx'] ?? '' ), 'b' => 'erf' === (string) $x['k'] ? mxqe_erfb( $x['b'] ?? '' ) : '' ); } }
 	$o = array_reverse( $o ); usort( $o, function ( $p, $q ) { return $q['ts'] - $p['ts']; } ); return array_slice( $o, 0, 600 ); // zuletzt Eingetragenes zuerst, auch bei gleicher Sekunde
 }
 add_action( 'wp_ajax_mxqe', function () {
 	check_ajax_referer( 'mxqe', 'n' ); $uid = get_current_user_id();
 	if ( ! $uid || ! mxqe_ok() ) { wp_send_json_error( 'Der Schnelleintrag ist gerade nicht verfügbar.' ); }
 	$o = sanitize_key( wp_unslash( $_POST['o'] ?? '' ) ); $id = preg_replace( '/[^a-f0-9]/', '', (string) ( $_POST['id'] ?? '' ) ); $r = array();
-	$p = array( 'w' => mxqe_zeile( 'w' ), 'ak' => sanitize_key( wp_unslash( $_POST['ak'] ?? '' ) ), 'ta' => preg_replace( '/[^a-z_|]/', '', (string) wp_unslash( $_POST['ta'] ?? '' ) ), 'u' => mxqe_zeile( 'u', 40 ), 'd' => preg_replace( '/[^0-9-]/', '', (string) ( $_POST['d'] ?? '' ) ), 'z' => preg_replace( '/[^0-9:]/', '', (string) ( $_POST['z'] ?? '' ) ) );
+	$p = array( 'w' => mxqe_zeile( 'w' ), 'ak' => sanitize_key( wp_unslash( $_POST['ak'] ?? '' ) ), 'ta' => preg_replace( '/[^a-z_|]/', '', (string) wp_unslash( $_POST['ta'] ?? '' ) ), 'u' => mxqe_zeile( 'u', 40 ), 'b' => sanitize_key( wp_unslash( $_POST['b'] ?? '' ) ), 'd' => preg_replace( '/[^0-9-]/', '', (string) ( $_POST['d'] ?? '' ) ), 'z' => preg_replace( '/[^0-9:]/', '', (string) ( $_POST['z'] ?? '' ) ) );
 	$finde = function () use ( $uid, $id ) { foreach ( mxqe_liste( $uid ) as $x ) { if ( '' !== $id && (string) ( $x['id'] ?? '' ) === $id ) { return $x; } } return null; };
 	if ( 'stand' === $o ) { wp_send_json_success( array( 's' => mxqe_stand( $uid ) ) ); }
 	if ( 'karte' === $o ) { $g = sanitize_key( wp_unslash( $_POST['g'] ?? '' ) ); if ( ! isset( mxqe_kinder()[ $g ] ) ) { wp_send_json_error(); } wp_send_json_success( array( 'l' => mxqe_karte( $uid, $g ) ) ); }
@@ -282,12 +284,12 @@ add_action( 'wp_ajax_mxqe', function () {
 		$g = sanitize_key( wp_unslash( $_POST['g'] ?? '' ) ); $ks = mxqe_kinder()[ $g ] ?? array(); if ( ! $ks ) { wp_send_json_error(); } $l = mxqe_eigene( $uid ); $tx = mxqe_text( 'tx', 3000 );
 		$k = sanitize_key( wp_unslash( $_POST['k'] ?? '' ) ); if ( ! in_array( $k, $ks, true ) ) { $k = $ks[0]; } $u = ''; if ( 'wahr' === $k ) { foreach ( mxqe_wahl()['wahr'] as $w ) { if ( '' !== $w[0] && $w[0] === $p['u'] ) { $u = $w[0]; } } }
 		if ( 'eneu' === $o ) {
-			if ( '' === $tx ) { wp_send_json_error( 'Bitte schreib zuerst etwas.' ); } $l[] = array( 'id' => mxqe_kennung( $uid ), 'ts' => time(), 'k' => $k, 'u' => $u, 'tx' => $tx ); $l = array_slice( $l, -1500 );
+			if ( '' === $tx ) { wp_send_json_error( 'Bitte schreib zuerst etwas.' ); } $l[] = array( 'id' => mxqe_kennung( $uid ), 'ts' => time(), 'k' => $k, 'u' => $u, 'tx' => $tx ) + ( 'erf' === $k ? array( 'b' => mxqe_erfb( $p['b'] ?? '' ) ) : array() ); $l = array_slice( $l, -1500 );
 		} else {
 			$da = false;
 			foreach ( $l as $i => $y ) {
 				if ( '' === $id || (string) ( $y['id'] ?? '' ) !== $id || ! in_array( (string) ( $y['k'] ?? '' ), $ks, true ) ) { continue; } $da = true;
-				if ( 'edel' === $o ) { unset( $l[ $i ] ); } else { if ( '' === $tx ) { wp_send_json_error( 'Bitte schreib zuerst etwas.' ); } $l[ $i ]['tx'] = $tx; $l[ $i ]['k'] = $k; $l[ $i ]['u'] = $u; }
+				if ( 'edel' === $o ) { unset( $l[ $i ] ); } else { if ( '' === $tx ) { wp_send_json_error( 'Bitte schreib zuerst etwas.' ); } $l[ $i ]['tx'] = $tx; $l[ $i ]['k'] = $k; $l[ $i ]['u'] = $u; if ( 'erf' === $k ) { $l[ $i ]['b'] = mxqe_erfb( $p['b'] ?? '' ); } }
 			}
 			if ( ! $da ) { wp_send_json_error( 'Der Eintrag wurde nicht gefunden.' ); }
 		}
@@ -411,7 +413,8 @@ function mxqe_js() {
   if(a==="asp")return {k:"w",s:wahlFeld(box,"Wer ist gerade am Steuer?",w,"","Aspekt wählen …")};
   if(a==="traum"||a==="hyp")return {k:"ta",s:wahlFeld(box,"Was war es?",w,w[0][0],null)};
   if(a==="rs")return {k:"ak",s:wahlFeld(box,"Welche Art?",w,w[0][0],null)};
-  if(a==="wahr")return {k:"u",s:wahlFeld(box,"Art der Wahrnehmung",w.slice(1),"",w[0][1])};return null};
+  if(a==="wahr")return {k:"u",s:wahlFeld(box,"Art der Wahrnehmung",w.slice(1),"",w[0][1])};
+  if(a==="erf")return {k:"b",s:wahlFeld(box,"Für welchen Bereich?",w,w[0][0],null)};return null};
  // 2) Eingabe: ein Satz, speichern
  var zeigeEingabe=function(a){var x=A[a];if(!x)return;auf();sicht="e";leer(false);kopf(x[1]+" "+x[0],"Liegt gleich in: "+((BR[x[2]]||[])[0]||""),zeigeKacheln);
   var zs=zusatz(BD,a),ta=textFeld(BD,zs?x[3]:"",'',zs?"":x[3]),je=el("p","mxqe-je");BD.appendChild(je);
@@ -461,24 +464,24 @@ function mxqe_js() {
   F.tx=textFeld(box,art[3],x.tx,"");box.appendChild(je);haupt("Speichern & fertig",function(){los({o:"erg",tx:F.tx.value,u:F.u?F.u.value:""})})};
  var zeigeForm=function(x){offenId=x.id;if(breit()){zeigeSammel();return}auf();sicht="f";leer(false);var a=A[x.a]||["Eintrag","📝"];kopf(x.a==="notiz"?"Notiz zuordnen":a[0]+" ergänzen","",function(){offenId="";zeigeSammel()});formBau(x,BD,FU)};
  // 5) Die eigenen Karten: Wahrnehmungen & Erkenntnisse (we), Meine Erfolge (er)
- var KT={we:["✨ Wahrnehmungen & Erkenntnisse","Zirbeldrüsenflash, Zeichen, Einsichten: alles, was sich zeigt.",["erk","wahr","syn"]],er:["🏆 Meine Erfolge","Was dir gelungen ist. Zum Nachlesen, wenn du es brauchst.",["erf"]]},kf={q:"",j:"",m:""},kEd="";
+ var KT={we:["✨ Wahrnehmungen & Erkenntnisse","Zirbeldrüsenflash, Zeichen, Einsichten: alles, was sich zeigt.",["erk","wahr","syn"]],er:["🏆 Meine Erfolge","Was dir gelungen ist. Zum Nachlesen, wenn du es brauchst.",["erf"]]},kf={q:"",j:"",m:""},kEd="",erB="",erN=function(b){var r="Logbuch";((C.wahl||{}).erf||[]).forEach(function(w){if(w[0]===b)r=w[1]});return r};
  var zeigeKarte=function(g){var K=KT[g];if(!K)return;auf();sicht="c:"+g;leer(false);kopf(K[0],K[1]);var L=KL[g];
   if(!L){BD.appendChild(el("p","mxqe-leer","Lädt …"));post({o:"karte",g:g},function(er,d){if(er){toast(er,1);return}KL[g]=d.l||[];if(sicht==="c:"+g)zeigeKarte(g)});return}
-  var form=function(box,x){var kw=null,uw=null,ub=el("div","");if(K[2].length>1){kw=wahlFeld(box,"Was war es?",K[2].map(function(k){return [k,A[k][1]+" "+A[k][0],""]}),x?x.k:K[2][0],null)}box.appendChild(ub);
-   var uz=function(){ub.innerHTML="";uw=null;if((kw?kw.value:K[2][0])==="wahr"){var w=(C.wahl||{}).wahr||[];uw=wahlFeld(ub,"Art der Wahrnehmung",w.slice(1),x?x.u:"",(w[0]||["","Art wählen (freiwillig)"])[1])}};if(kw)kw.addEventListener("change",uz);uz();
+  var form=function(box,x){var kw=null,uw=null,bw=null,ub=el("div","");if(K[2].length>1){kw=wahlFeld(box,"Was war es?",K[2].map(function(k){return [k,A[k][1]+" "+A[k][0],""]}),x?x.k:K[2][0],null)}box.appendChild(ub);
+   var uz=function(){ub.innerHTML="";uw=null;if((kw?kw.value:K[2][0])==="wahr"){var w=(C.wahl||{}).wahr||[];uw=wahlFeld(ub,"Art der Wahrnehmung",w.slice(1),x?x.u:"",(w[0]||["","Art wählen (freiwillig)"])[1])}};if(kw)kw.addEventListener("change",uz);uz();if(g==="er"){bw=wahlFeld(box,"Für welchen Bereich?",(C.wahl||{}).erf||[],x&&x.b?x.b:(erB||"lo"),null)}
    var ta=textFeld(box,x?"":"Neuer Eintrag",x?x.tx:"",x?"":"Schreib es auf …",1),je=el("p","mxqe-je");box.appendChild(je);var z=el("div","mxqe-el"),sp=btn("","Speichern");sp.style.cssText="border:0;background:linear-gradient(135deg,#f8dc83,#d19a2e);color:#241800;min-height:42px;padding:0 18px";
-   sp.onclick=function(){if(!ta.value.trim()){je.textContent="Bitte schreib zuerst etwas.";return}sp.disabled=true;var p={o:x?"eup":"eneu",g:g,k:kw?kw.value:K[2][0],u:uw?uw.value:"",tx:ta.value};if(x)p.id=x.id;post(p,function(er,d){sp.disabled=false;if(er){je.textContent=er;return}KL[g]=d.l||[];kEd="";toast("✓ Gespeichert");zeigeKarte(g)})};z.appendChild(sp);
+   sp.onclick=function(){if(!ta.value.trim()){je.textContent="Bitte schreib zuerst etwas.";return}sp.disabled=true;var p={o:x?"eup":"eneu",g:g,k:kw?kw.value:K[2][0],u:uw?uw.value:"",b:bw?bw.value:"",tx:ta.value};if(x)p.id=x.id;post(p,function(er,d){sp.disabled=false;if(er){je.textContent=er;return}KL[g]=d.l||[];kEd="";toast("✓ Gespeichert");zeigeKarte(g)})};z.appendChild(sp);
    if(x){var ab=btn("","Abbrechen");ab.onclick=function(){kEd="";zeigeKarte(g)};z.appendChild(ab)}box.appendChild(z)};
   var nb=el("div","mxqe-b");nb.style.setProperty("--c",g==="we"?"#1f8a63":"#b8860b");var nh=el("h4","");nh.appendChild(el("span","","＋ Neu festhalten"));nb.appendChild(nh);var ni=el("div","");ni.style.padding="10px 12px";form(ni,null);nb.appendChild(ni);BD.appendChild(nb);
   if(!L.length){BD.appendChild(el("p","mxqe-leer","Noch nichts festgehalten. Der Blitz-Knopf ⚡ ist der schnellste Weg."));return}
   var fi=el("div","mxqe-fi"),su=el("input","mxqe-in"),sj=el("select","mxqe-sel"),sm=el("select","mxqe-sel"),o1=function(s,v,t,c){var o=document.createElement("option");o.value=v;o.textContent=t;if(String(c)===String(v))o.selected=true;s.appendChild(o)},js={};
   su.type="search";su.placeholder="Suchen …";su.value=kf.q;su.setAttribute("aria-label","Suchen");sj.setAttribute("aria-label","Jahr");sm.setAttribute("aria-label","Monat");o1(sj,"","Jahr",kf.j);L.forEach(function(x){js[new Date(x.ts*1000).getFullYear()]=1});Object.keys(js).sort().reverse().forEach(function(y){o1(sj,y,y,kf.j)});o1(sm,"","Monat",kf.m);["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"].forEach(function(t,k){o1(sm,k+1,t,kf.m)});
-  fi.appendChild(su);fi.appendChild(sj);fi.appendChild(sm);BD.appendChild(fi);var vl=el("div","mxqe-b");vl.style.setProperty("--c",g==="we"?"#1f8a63":"#b8860b");BD.appendChild(vl);
-  var fuell=function(){vl.innerHTML="";var hh=el("h4",""),q=kf.q.toLowerCase(),tr=L.filter(function(x){var d=new Date(x.ts*1000);if(kf.j&&String(d.getFullYear())!==String(kf.j))return false;if(kf.m&&String(d.getMonth()+1)!==String(kf.m))return false;return !q||(x.tx+" "+x.u+" "+(A[x.k]||[""])[0]).toLowerCase().indexOf(q)>-1});
-   hh.appendChild(el("span","",g==="we"?"Verlauf Wahrnehmungen & Erkenntnisse":"Verlauf meiner Erfolge"));hh.appendChild(el("em","",tr.length+(tr.length===1?" Eintrag":" Einträge")));vl.appendChild(hh);
+  if(g==="er"){var sb2=el("select","mxqe-sel");sb2.setAttribute("aria-label","Bereich");o1(sb2,"","Alle Bereiche",erB);((C.wahl||{}).erf||[]).forEach(function(w){o1(sb2,w[0],w[1],erB)});sb2.onchange=function(){erB=sb2.value;fuell()};fi.appendChild(sb2)}fi.appendChild(su);fi.appendChild(sj);fi.appendChild(sm);BD.appendChild(fi);var vl=el("div","mxqe-b");vl.style.setProperty("--c",g==="we"?"#1f8a63":"#b8860b");BD.appendChild(vl);
+  var fuell=function(){vl.innerHTML="";var hh=el("h4",""),q=kf.q.toLowerCase(),tr=L.filter(function(x){var d=new Date(x.ts*1000);if(kf.j&&String(d.getFullYear())!==String(kf.j))return false;if(kf.m&&String(d.getMonth()+1)!==String(kf.m))return false;if(g==="er"&&erB&&(x.b||"lo")!==erB)return false;return !q||(x.tx+" "+x.u+" "+(A[x.k]||[""])[0]).toLowerCase().indexOf(q)>-1});
+   hh.appendChild(el("span","",g==="we"?"Verlauf Wahrnehmungen & Erkenntnisse":"Erfolge"+(erB?" · "+erN(erB):" · alle Bereiche")));hh.appendChild(el("em","",tr.length+(tr.length===1?" Eintrag":" Einträge")));vl.appendChild(hh);
    if(!tr.length){var le=el("p","mxqe-leer","Dazu gibt es keinen Eintrag.");vl.appendChild(le);return}
    tr.slice(0,200).forEach(function(x){var a=A[x.k]||["Eintrag","📝"],r=el("div","mxqe-r");r.appendChild(el("i","",a[1]));if(kEd===x.id){var eb=el("div","");eb.style.gridColumn="2";form(eb,x);r.appendChild(eb);vl.appendChild(r);return}
-    r.appendChild(el("small","",a[0]+(x.u?" · "+x.u:"")+" · "+wann(x.ts)));r.appendChild(el("p","",x.tx));var z=el("div","mxqe-el"),e=btn("","✏️ Ändern"),d=btn("","Löschen");e.onclick=function(){kEd=x.id;fuell()};
+    r.appendChild(el("small","",(g==="er"?erN(x.b||"lo"):a[0])+(x.u?" · "+x.u:"")+" · "+wann(x.ts)));r.appendChild(el("p","",x.tx));var z=el("div","mxqe-el"),e=btn("","✏️ Ändern"),d=btn("","Löschen");e.onclick=function(){kEd=x.id;fuell()};
     d.onclick=function(){if(!window.confirm("Diesen Eintrag wirklich löschen?"))return;post({o:"edel",g:g,id:x.id},function(er,dd){if(er){toast(er,1);return}KL[g]=dd.l||[];toast("Gelöscht");zeigeKarte(g)})};z.appendChild(e);z.appendChild(d);r.appendChild(z);vl.appendChild(r)})};
   su.oninput=function(){kf.q=su.value;fuell()};sj.onchange=function(){kf.j=sj.value;fuell()};sm.onchange=function(){kf.m=sm.value;fuell()};fuell()};
  // Hinweiszeile oben im Bereich: so viele Schnelleinträge sind hier noch zu ergänzen
@@ -487,15 +490,19 @@ function mxqe_js() {
   if(!n){if(alt)alt.remove();return}var anker=document.getElementById("mxbn")||document.getElementById("mxnn")||document.getElementById("mxln")||document.getElementById("mxme")||document.querySelector(".mxdd")||document.querySelector(".mxci");if(!anker||!anker.parentNode){if(alt)alt.remove();return}
   var z=alt||btn("mxqe-hz","");z.innerHTML="";z.appendChild(el("span","","⚡ "+n+(n===1?" Schnelleintrag":" Schnelleinträge")+(b==="*"?"":" hier")+" noch zu ergänzen"));z.appendChild(el("em","","Öffnen ›"));z.setAttribute("data-mxqe-s","1");if(!alt)anker.parentNode.insertBefore(z,anker)};
  // Kacheln in „Im Überblick“: Medialität (Wahrnehmungen & Erkenntnisse) und Logbuch (Meine Erfolge)
- var kachel=function(g,ic,t,s,rc){var k=btn("mxqe-ut","");k.setAttribute("data-mxqe-k",g);if(rc)k.style.setProperty("--rc",rc);k.appendChild(el("i","",ic));k.appendChild(el("b","",t));k.appendChild(el("small","",s));k.appendChild(el("em","","›"));return k};
- var kacheln=function(){var m=document.querySelector("#mxme .mxme-ug"),n;if(m){var a=m.querySelector(".mxqe-ut");n=S.nwe||0;var s=n?n+(n===1?" Eintrag":" Einträge")+" · Zirbeldrüsenflash, Zeichen, Einsichten":"Zirbeldrüsenflash, Zeichen, Einsichten festhalten";if(!a)m.appendChild(kachel("we","✨","Wahrnehmungen & Erkenntnisse",s,""));else if(a.querySelector("small").textContent!==s)a.querySelector("small").textContent=s}
-  var l=document.querySelector(".mxln-ubg");if(l){var b=l.querySelector("[data-mxqe-k]");n=S.ner||0;var s2=n?n+(n===1?" Erfolg":" Erfolge")+" festgehalten":"Was dir gelungen ist";
-   if(!b){b=btn("mxln-kc mxln-uk","");var v=l.querySelector(".mxln-uk");if(v)b.style.setProperty("--c",v.style.getPropertyValue("--c"));b.setAttribute("data-mxqe-k","er");b.appendChild(el("i","","🏆"));b.appendChild(el("b","","Meine Erfolge"));b.appendChild(el("small","",s2));l.appendChild(b)}else if(b.querySelector("small").textContent!==s2)b.querySelector("small").textContent=s2}};
+ var kachel=function(kl,g,bz,ic,t,s){var k=btn(kl,"");k.setAttribute("data-mxqe-k",g);if(bz)k.setAttribute("data-mxqe-b",bz);k.appendChild(el("i","",ic));k.appendChild(el("b","",t));k.appendChild(el("small","",s));return k};
+ // je Bereich dieselben zwei Wege: im Überblick die Kachel „Erfolge“ (gleiche Karte überall, mit Auswahl des Bereichs), in Medialität zusätzlich „Wahrnehmungen & Erkenntnisse“
+ var kacheln=function(){var ne=S.ner||0,s2=ne?ne+(ne===1?" Erfolg":" Erfolge")+" festgehalten":"Was dir gelungen ist",nw=S.nwe||0,s1=nw?nw+(nw===1?" Eintrag":" Einträge")+" · Einsichten und Zeichen":"Einsichten und Zeichen festhalten";
+  var setz=function(l,g,bz,kl,ic,t,s){var b=l.querySelector('[data-mxqe-k="'+g+'"]');if(!b){b=kachel(kl,g,bz,ic,t,s);var v=l.querySelector("button:not([data-mxqe-k]),a");["--c","--f","--rc"].forEach(function(nm){var w=(v&&v.style.getPropertyValue(nm))||l.style.getPropertyValue(nm);if(w)b.style.setProperty(nm,w)});l.appendChild(b)}else{var sm=b.querySelector("small");if(sm&&sm.textContent!==s)sm.textContent=s}};
+  var m=document.querySelector("#mxme .mxme-ug");if(m){setz(m,"we","","mxme-ut","✨","Wahrnehmungen & Erkenntnisse",s1);setz(m,"er","we","mxme-ut","🏆","Erfolge",s2)}
+  var l=document.querySelector(".mxln-ubg");if(l)setz(l,"er","lo","mxln-kc mxln-uk","🏆","Erfolge",s2);
+  var nl=document.querySelector("#mxnn .mxnn-wt");if(nl)setz(nl,"er","nl","mxnn-pf","🏆","Erfolge",s2);
+  var bn=document.querySelector("#mxbn .mxbn-ueb .mxbn-ug");if(bn)setz(bn,"er",/ansicht=matrix/.test(location.search)?"ma":"se","mxbn-ut","🏆","Erfolge",s2)};
  // Knopf im Kreis-Menü der Unterseiten (Desktop): ganz vorne vor „Mein Tag“
  var menue=function(){var m=document.querySelector(".mxa-mini");if(!m||m.querySelector(".k-schnell"))return;var a=document.createElement("a");a.className="k-schnell";a.href="#";a.setAttribute("data-mxqe","1");a.setAttribute("role","button");a.title="Schnelleintrag: jetzt eintragen, später vervollständigen";a.innerHTML='<i><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d="M13.6 1.5 4 13.8h6.1L8.9 22.5 19.5 9.6h-6.4z" fill="#241800"/></svg><em data-mxqe-n hidden></em></i><span>Schnell</span>';var vor=m.querySelector(".k-todo")||m.querySelector("a:not(.k-zurueck):not(.k-zaehler)");m.insertBefore(a,vor||null);document.body.classList.add("mxqe-menue");zahl()};
- document.addEventListener("click",function(e){var t=e.target.closest?e.target:null;if(!t)return;var k=t.closest("[data-mxqe-k]");if(k){e.preventDefault();e.stopPropagation();zeigeKarte(k.getAttribute("data-mxqe-k"));return}
+ document.addEventListener("click",function(e){var t=e.target.closest?e.target:null;if(!t)return;var k=t.closest("[data-mxqe-k]");if(k){e.preventDefault();e.stopPropagation();if(k.getAttribute("data-mxqe-k")==="er"){erB=k.getAttribute("data-mxqe-b")||"";kEd=""}zeigeKarte(k.getAttribute("data-mxqe-k"));return}
   if(t.closest("[data-mxqe-s]")){e.preventDefault();zeigeSammel();return}if(t.closest("[data-mxqe]")){e.preventDefault();zeigeKacheln()}},true);
- var start=function(){if(document.querySelector(".mxpl"))document.body.classList.add("mxqe-mp");menue();zahl();setTimeout(function(){menue();zahl()},400);var z=0,mo=function(){clearTimeout(z);z=setTimeout(kacheln,60)};["mxme","mxln"].forEach(function(id){var r=document.getElementById(id);if(r&&window.MutationObserver)new MutationObserver(mo).observe(r,{childList:true,subtree:true})})};
+ var start=function(){if(document.querySelector(".mxpl"))document.body.classList.add("mxqe-mp");menue();zahl();setTimeout(function(){menue();zahl()},400);var z=0,mo=function(){clearTimeout(z);z=setTimeout(kacheln,60)};["mxme","mxln","mxnn","mxbn"].forEach(function(id){var r=document.getElementById(id);if(r&&window.MutationObserver)new MutationObserver(mo).observe(r,{childList:true,subtree:true})})};
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
  if(/[?&]schnell=1/.test(location.search)){zeigeKacheln()}else if(/[?&]schnell=liste/.test(location.search)){zeigeSammel()}
  window.mxqeAuf=zeigeKacheln;
