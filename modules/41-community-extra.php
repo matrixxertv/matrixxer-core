@@ -331,6 +331,7 @@ function mxcb_fq_mail_antwort( $id, $a, $t ) {
 		update_post_meta( $id, 'mxcb_fq_mail', time() );
 		$h = '<div style="max-width:560px;margin:0 auto;font-family:Arial,Helvetica,sans-serif;color:#14112b;line-height:1.6"><p>Hallo ' . esc_html( mxco_name( $u->ID ) ) . ',</p><p><b>FLUX hat deine Frage beantwortet.</b></p><div style="background:#f5f3fb;border:1px solid #e4e0f2;border-radius:14px;padding:16px 18px;margin:14px 0"><p style="margin:0 0 8px"><b>' . esc_html( $p->post_title ) . '</b></p>' . ( '' !== $a ? '<p style="margin:0 0 6px;font-size:18px"><b>' . esc_html( 'Keine Antwort' === $a ? 'Dazu gibt FLUX keine Antwort' : $a ) . '</b></p>' : '' ) . ( '' !== $t ? '<p style="margin:0">' . nl2br( esc_html( $t ) ) . '</p>' : '' ) . '</div><p>Du kannst Frage und Antwort im BaseCamp auch mit anderen teilen.</p><p><a href="' . esc_url( mxco_url( array( 'ansicht' => 'flux' ) ) ) . '" style="display:inline-block;background:#b8302f;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px">Zum BaseCamp</a></p><p style="font-size:13px;color:#6b6786">Die Antwort ist ein Impuls und eine Orientierung und ersetzt keine ärztliche, rechtliche oder finanzielle Beratung.</p><p>Herzlich,<br>Nicki &amp; Jonathan</p></div>';
 		wp_mail( $u->user_email, 'FLUX hat deine Frage beantwortet', $h, array( 'Content-Type: text/html; charset=UTF-8' ) );
+		if ( function_exists( 'mxff_kopie' ) ) { mxff_kopie( $u->user_email, 'FLUX hat deine Frage beantwortet', $h, array( 'Content-Type: text/html; charset=UTF-8' ) ); }
 	}
 }
 // Admin: Frage beantworten

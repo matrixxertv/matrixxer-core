@@ -37,6 +37,18 @@ function mxff_signature($key, $params) {
 }
 
 function mxff_token($oid) { return hash_hmac('sha256', 'mxff|' . $oid, wp_salt('auth')); }
+/* 1.576.0 Kopie jeder Kunden-Mail zu FLUX-Fragen an die Admin-Adresse (damit Nicki sieht, was der Kunde bekommt) */
+if (!function_exists('mxff_kopie')) {
+function mxff_kopie($an, $betreff, $text, $headers = array()) {
+    $ad = get_option('admin_email');
+    if (!is_email($ad) || strtolower((string)$ad) === strtolower((string)$an)) return;
+    $html = false; foreach ((array)$headers as $h) if (stripos($h, 'text/html') !== false) $html = true;
+    $kopf = 'KOPIE: Diese Mail ging an den Kunden (' . $an . '). Betreff: ' . $betreff;
+    if ($html) { $text = '<p style="background:#fff3c4;padding:8px 12px;border-radius:8px;font-family:Arial,sans-serif;font-size:13px">' . esc_html($kopf) . '</p>' . $text; }
+    else { $text = $kopf . "\n--------------------------------\n\n" . $text; }
+    wp_mail($ad, '[Kopie] ' . $betreff, $text, $headers);
+}
+}
 function mxff_link($oid)  { return add_query_arg(array('fx' => $oid, 'ft' => mxff_token($oid)), home_url(MXFF_PAGE)); }
 
 /* ---- Einsendung (= ein bezahltes Paket) --------------------------- */
@@ -55,8 +67,9 @@ function mxff_create($oid, $name, $email) {
     update_post_meta($pid, '_mxff_state', 'open');
     update_post_meta($pid, '_mxff_edits', 0);
     if (is_email($email)) {
-        wp_mail($email, 'Dein persönlicher Link für deine Fragen an FLUX',
-            "Hallo " . ($name ?: '') . ",\n\nvielen Dank für deine Bestellung! Hier ist dein persönlicher Link, über den du deine 20 Ja/Nein-Fragen an FLUX jederzeit stellen kannst, auch erst in ein paar Tagen:\n\n" . mxff_link($oid) . "\n\nDu kannst deine Fragen zwischenspeichern und nach dem Absenden noch ändern, bis FLUX mit der Beantwortung begonnen hat. Die Beantwortung dauert in der Regel 3 bis 7 Tage.\n\nBitte gib den Link nicht weiter. Er gehört zu deiner Bestellung und gilt nur für ein Paket mit 20 Fragen.\n\nLiebe Grüße\nNicki und Jonathan\nMatrixxer Academy");
+        $mxff_t1 = "Hallo " . ($name ?: '') . ",\n\nvielen Dank für deine Bestellung! Hier ist dein persönlicher Link, über den du deine 20 Ja/Nein-Fragen an FLUX jederzeit stellen kannst, auch erst in ein paar Tagen:\n\n" . mxff_link($oid) . "\n\nDu kannst deine Fragen zwischenspeichern und nach dem Absenden noch ändern, bis FLUX mit der Beantwortung begonnen hat. Die Beantwortung dauert in der Regel 3 bis 7 Tage.\n\nBitte gib den Link nicht weiter. Er gehört zu deiner Bestellung und gilt nur für ein Paket mit 20 Fragen.\n\nLiebe Grüße\nNicki und Jonathan\nMatrixxer Academy";
+        wp_mail($email, 'Dein persönlicher Link für deine Fragen an FLUX', $mxff_t1);
+        mxff_kopie($email, 'Dein persönlicher Link für deine Fragen an FLUX', $mxff_t1);
     }
     return (int)$pid;
 }
@@ -181,8 +194,10 @@ function mxff_form_html($a) {
                     $list = ''; foreach ($vals as $i => $t) $list .= $i . '. ' . $t . "\n";
                     wp_mail(get_option('admin_email'), ($was ? 'Fragen an FLUX GEÄNDERT: Bestellung ' : 'Neue Fragen an FLUX: Bestellung ') . $oid,
                         "Einsendung von " . $name . " <" . $reply_new . ">\nBestellung: " . $oid . "\n\n" . $list . "\nBeantworten: " . admin_url('post.php?post=' . $pid . '&action=edit'), array('Reply-To: ' . $reply_new));
-                    wp_mail($reply_new, $was ? 'Deine geänderten Fragen an FLUX' : 'Deine Fragen an FLUX sind angekommen',
-                        "Hallo " . ($name ?: '') . ",\n\n" . ($was ? "deine Änderungen sind gespeichert." : "deine 20 Fragen sind bei uns angekommen.") . " Die Beantwortung dauert in der Regel 3 bis 7 Tage. Bis FLUX mit der Beantwortung beginnt, kannst du deine Fragen noch ändern, mit deinem persönlichen Link:\n\n" . mxff_link($oid) . "\n\nDeine Fragen:\n\n" . $list . "\nLiebe Grüße\nNicki und Jonathan\nMatrixxer Academy");
+                    $mxff_b2 = $was ? 'Deine geänderten Fragen an FLUX' : 'Deine Fragen an FLUX sind angekommen';
+                    $mxff_t2 = "Hallo " . ($name ?: '') . ",\n\n" . ($was ? "deine Änderungen sind gespeichert." : "deine 20 Fragen sind bei uns angekommen.") . " Die Beantwortung dauert in der Regel 3 bis 7 Tage. Bis FLUX mit der Beantwortung beginnt, kannst du deine Fragen noch ändern, mit deinem persönlichen Link:\n\n" . mxff_link($oid) . "\n\nDeine Fragen:\n\n" . $list . "\nLiebe Grüße\nNicki und Jonathan\nMatrixxer Academy";
+                    wp_mail($reply_new, $mxff_b2, $mxff_t2);
+                    mxff_kopie($reply_new, $mxff_b2, $mxff_t2);
                     $state = 'submitted'; $edits = $was ? $edits + 1 : $edits;
                     $msg = '<strong>' . ($was ? 'Deine Änderungen sind gespeichert.' : 'Danke, deine Fragen sind bei uns.') . '</strong><br>Wir haben dir eine Bestätigung an ' . esc_html($reply_new) . ' geschickt. Die Antworten von FLUX kommen per E-Mail, in der Regel innerhalb von 3 bis 7 Tagen. Du kannst die Fragen unten noch ändern, bis FLUX mit der Beantwortung beginnt.';
                 } else {
@@ -333,8 +348,8 @@ add_action('save_post_mx_flux_frage', function ($id) {
     add_action('wp_mail_failed', $mxff_cb);
     $ok = wp_mail($email, 'Die Antworten von FLUX auf deine Fragen', $body);
     remove_action('wp_mail_failed', $mxff_cb);
-    if ($ok) update_post_meta($id, '_mxff_sent', current_time('d.m.Y H:i'));
-    else set_transient('mxff_err_' . get_current_user_id(), 'Die Mail an ' . esc_html($email) . ' konnte nicht gesendet werden. ' . ($mxff_fail ? 'Fehlermeldung des Mailservers: ' . esc_html($mxff_fail) : 'Der Mailversand der Website hat die Mail abgelehnt. Bitte prüfe den Mailversand (z.B. SMTP-Plugin) und sende einen Test.'), 60);
+    if ($ok) { update_post_meta($id, '_mxff_sent', current_time('d.m.Y H:i')); mxff_kopie($email, 'Die Antworten von FLUX auf deine Fragen', $body); }
+    if (!$ok) set_transient('mxff_err_' . get_current_user_id(), 'Die Mail an ' . esc_html($email) . ' konnte nicht gesendet werden. ' . ($mxff_fail ? 'Fehlermeldung des Mailservers: ' . esc_html($mxff_fail) : 'Der Mailversand der Website hat die Mail abgelehnt. Bitte prüfe den Mailversand (z.B. SMTP-Plugin) und sende einen Test.'), 60);
 });
 
 add_action('admin_notices', function () {
