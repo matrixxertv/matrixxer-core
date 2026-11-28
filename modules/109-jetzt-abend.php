@@ -329,7 +329,7 @@ function mxjz_js() {
    sn.href=(C.essenu||{}).m3||u;sn.appendChild(el("i","","🍪"));sn.appendChild(el("span","","Snack eintragen"));sn.appendChild(el("em",""));
    g.appendChild(e);g.appendChild(n);g.appendChild(sn);b.appendChild(g);return null}}};
  var suppZeile=function(sl){return {k:"su",ic:"💊",t:"Supplemente",u:(C.essenu||{}).s,zaehlt:false,mehr:"noch eins eintragen",wert:function(){var n=(S.su||{})[sl]||0;return n?n+" eingetragen":"noch nichts"},ok:function(){return ((S.su||{})[sl]||0)>0}}};
- var stZeile=function(sl,key,txt){return {k:key,ic:"🙂",t:"Stimmung und Energie",wert:function(){return sWert(key==="stimmung"?(S.c||{}).abend:cs(sl))},ok:function(){if(key==="stimmung")return ok("stimmung");var c=cs(sl);return !!(c.st||c.en)},bau:function(bd){checkBau(wrap(bd),sl,true);return null}}};
+ var stZeile=function(sl,key,txt){return {k:key,ic:"🙂",t:"Stimmung und Energie"+(txt?" · "+txt:""),wert:function(){return sWert(key==="stimmung"?(S.c||{}).abend:cs(sl))},ok:function(){if(key==="stimmung")return ok("stimmung");var c=cs(sl);return !!(c.st||c.en)},bau:function(bd){checkBau(wrap(bd),sl,true);return null}}};
  var rowsMorgen=function(){var r=[];if(C.ern)r.push(mahlZeile(0,"🍳","Frühstück"));r.push(jetztZeile("m"));return r};
  var rowsTag=function(){var r=[stZeile("mittag","st")];
   if(C.lbok)r.push(lichtZeile());
@@ -351,7 +351,7 @@ function mxjz_js() {
    if(C.mit&&(C.essenu||{}).s){var su=el("a","mxjz-zq");su.href=C.essenu.s;su.style.gridColumn="1/-1";su.appendChild(el("i","","💊"));su.appendChild(el("span","","Supplemente"));su.appendChild(el("em",""));g.appendChild(su)}
    b.appendChild(g);return null}}};
  if(W.getAttribute("data-inl")&&window.mxci){var HE=document.getElementById("mxci-e");
-  if(HE){var h1=new Date().getHours(),sl1=h1<17?"mittag":"abend",ra=rowsAbend(),get=function(k){return ra.filter(function(r){return r.k===k})[0]},ee=[stZeile(sl1,sl1==="abend"?"stimmung":"st")];
+  if(HE){var h1=new Date().getHours(),sl1=h1<17?"mittag":"abend",ra=rowsAbend(),get=function(k){return ra.filter(function(r){return r.k===k})[0]},ee=[stZeile("mittag","st","Tagsüber"),stZeile("abend","stimmung","Abends")];
    if(C.ern||C.mit)ee.push(ernZeile());var ZL=C.zl||{lb:1,intention:1};if(C.lbok&&ZL.lb)ee.push(get("lb"));if(C.jt)ee.push(jetztZeile(h1<17?"t":"a"));if(C.zy)ee.push(zyZeile());if(C.sz)ee.push(szZeile());if(C.tbs)ee.push(tbZeile(false));ee.push(get("frage"));if(ZL.intention)ee.push(get("intention"));
    ee=ee.filter(Boolean);IL.e=window.mxci.liste(HE,ee)}
   inl=alleNeu;inl()}
