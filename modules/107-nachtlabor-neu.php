@@ -938,7 +938,7 @@ function mxnn_js() {
   (d.info||[]).forEach(function(a){var z=el("p","mxnn-pz");z.appendChild(el("small","",a[0]));z.appendChild(document.createTextNode(a[1]));bd.appendChild(z)});
   if(d.vi){var v=el("p","mxnn-pz");v.appendChild(el("small","","Intention davor"+(d.vi.art?" ("+d.vi.art+")":"")));v.appendChild(document.createTextNode("„"+d.vi.text+"“"));bd.appendChild(v)}
   bd.appendChild(er);if(!C.v2){var lk=el("a","mxnn-lk","Alle Angaben im bisherigen Formular");lk.href=d.url;bd.appendChild(lk)}
-  if(C.v2&&DEU&&!d.nichts){var dtb=btn("mxnn-gh","🔮 Diesen Traum deuten");dtb.style.cssText="margin-top:10px;width:100%";dtb.onclick=function(){deuFrage(d);if(!host)B.zu();deuZeig()};bd.appendChild(dtb)}
+  if(C.v2&&DEU&&!d.nichts){var dtb=btn("mxnn-gh mxnn-dtbtn","🔮 Diesen Traum deuten");dtb.style.cssText="margin-top:10px;width:100%";dtb.onclick=function(){deuFrage(d);if(!host)B.zu();deuZeig()};bd.appendChild(dtb)}
   var del=btn("mxnn-rot","Löschen"),ed=btn("mxnn-pr",d.nichts?"Doch etwas da?":"Bearbeiten");B.fu.appendChild(del);B.fu.appendChild(ed);
   ed.onclick=function(){if(!host)B.zu();traumForm(d)};
   del.onclick=function(){if(del.getAttribute("data-s")!=="1"){del.setAttribute("data-s","1");del.textContent="Wirklich löschen?";return}del.disabled=true;sav({o:"tdel",id:d.id},function(f){del.disabled=false;if(f){er.textContent=f;er.hidden=false;return}if(nach===d.id)nach=0;B.zu();zeichne()},1)}};

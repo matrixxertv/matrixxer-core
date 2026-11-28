@@ -1530,3 +1530,7 @@ add_action( 'wp_head', function () {
 		. 'html body .mxyp a.mxyp-s,html body .mxyp a.mxyp-bc{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#000!important}@media(max-width:921px){html body .mxyp a.mxyp-bc{align-self:stretch!important;height:auto!important;min-height:0!important}}'
 		. '</style>';
 }, 100 );
+
+/* 1.581.3 Knopf "Diesen Traum deuten": Lila (Mentor Portal), weisse Schrift, auch bei Maus drueber und Fokus gut lesbar */
+html body .mxnn .mxnn-gh.mxnn-dtbtn,html body .mxnn-sh .mxnn-gh.mxnn-dtbtn,html body .mxnn-dt .mxnn-gh.mxnn-dtbtn{background:linear-gradient(135deg,#7c4dff,#5b35d6)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;box-shadow:0 0 14px rgba(150,100,255,.35)!important}
+html body .mxnn .mxnn-gh.mxnn-dtbtn:is(:hover,:focus,:active),html body .mxnn-sh .mxnn-gh.mxnn-dtbtn:is(:hover,:focus,:active),html body .mxnn-dt .mxnn-gh.mxnn-dtbtn:is(:hover,:focus,:active){background:linear-gradient(135deg,#9468ff,#6a45ea)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#f0c862!important}
