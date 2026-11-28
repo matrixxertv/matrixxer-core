@@ -232,34 +232,22 @@ function mxum_html( $uid ) {
 	// --- Menü im Mentor Portal: die Portale stehen direkt in der Zeile (seit 1.574.16); die Welt merkt sich das Cookie mxn_welt
 	$zp = '';
 	if ( $mp_ok && $mp ) {
-		$kurz = array( 'Wandel mit Alma' => 'Wandel', 'Klartraum mit Luna' => 'Klartraum', 'AI-Mind' => 'AI Mind' );
+		// seit 1.575.29: Gold = Zähler, Schnell, Mein Tag, Labor, Relax, BaseCamp, Tools; Lila = nur „Mentor Portal“ (öffnet alle Portale)
 		$zp = '<nav class="mxum mp mxum-pw' . ( $pw ? '' : ' mxum-aus' ) . '" data-w="mp" aria-label="Menü"><b class="mxum-nm">Mentor Portal</b>';
-		$zp .= '<button type="button" class="mxum-i mxum-z' . $ring( 'z' ) . '" style="--c:#2dd4bf" data-mxzk="1" aria-haspopup="dialog"><i aria-hidden="true">+</i><span>Zähler</span></button>';
-		$n = 2;
+		$zp .= '<button type="button" class="mxum-i mxum-g mxum-z' . $ring( 'z' ) . '" style="--c:#2dd4bf" data-mxzk="1" aria-haspopup="dialog"><i aria-hidden="true">+</i><span>Zähler</span></button>';
+		$n = 1;
 		if ( function_exists( 'mxqe_ok' ) && mxqe_ok() && function_exists( 'mxqe_hier' ) && mxqe_hier() ) {
-			$zp .= '<button type="button" class="mxum-i mxum-b" style="--c:#f0a04b" data-mxqe="1" title="Schnelleintrag: jetzt eintragen, später vervollständigen" aria-haspopup="dialog"><i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.6 1.5 4 13.8h6.1L8.9 22.5 19.5 9.6h-6.4z"/></svg><em data-mxqe-n hidden></em></i><span>Schnell</span></button>';
+			$zp .= '<button type="button" class="mxum-i mxum-g mxum-b" style="--c:#f0a04b" data-mxqe="1" title="Schnelleintrag: jetzt eintragen, später vervollständigen" aria-haspopup="dialog"><i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.6 1.5 4 13.8h6.1L8.9 22.5 19.5 9.6h-6.4z"/></svg><em data-mxqe-n hidden></em></i><span>Schnell</span></button>';
 			$n++;
 		}
-		$zp .= '<a class="mxum-i' . $ring( 'tag' ) . '" style="--c:#f0c862" href="' . esc_url( $ci ) . '"><i aria-hidden="true">&#9728;&#65039;' . $todo . '</i><span>Mein Tag</span></a>';
-		// seit 1.575.28: neben Mein Tag stehen alle Labor-Bereiche direkt in der Zeile (BaseCamp-Welt, deshalb Gold)
-		$lb = array( array( 'privat', '&#128211;', 'Logbuch', 'Logbuch' ), array( 'selbsterkenntnis', '&#129694;', 'Selbst', 'Selbsterkenntnis' ), array( 'matrix', '&#127744;', 'Matrix', 'Matrix &amp; Realität' ), array( 'nachtlabor', '&#127769;', 'Nachtjournal', 'Nachtjournal' ) );
-		if ( function_exists( 'mxme_html' ) ) { $lb[] = array( 'medial', '&#10024;', 'Medialität', 'Medialität' ); }
-		foreach ( $lb as $l ) {
-			$an = $a === $l[0] || ( 'beobachter' === $a && 'selbsterkenntnis' === $l[0] );
-			$zp .= '<a class="mxum-i mxum-g' . ( $an ? ' on" aria-current="page' : '' ) . '" style="--c:#f0c862" href="' . esc_url( mxco_url( array( 'ansicht' => $l[0] ) ) ) . '" title="' . esc_attr( html_entity_decode( $l[3] ) ) . '"><i aria-hidden="true">' . $l[1] . '</i><span>' . esc_html( $l[2] ) . '</span></a>';
-			$n++;
-		}
-		foreach ( $mp as $m ) {
-			if ( in_array( $m[1], array( 'Übersicht', 'Traumdeutung', 'Meine Analyse', 'Ruhepol' ), true ) ) { continue; }
-			$zp .= empty( $m['zu'] ) && '#' !== $m[3]
-				? '<a class="mxum-i" style="--c:#a78bfa" href="' . esc_url( (string) $m[3] ) . '"><i aria-hidden="true">' . $m[0] . '</i><span>' . esc_html( $kurz[ $m[1] ] ?? $m[1] ) . '</span></a>'
-				: '<button type="button" class="mxum-i" style="--c:#a78bfa" data-mxum-open="mp" aria-haspopup="dialog"><i aria-hidden="true">' . $m[0] . '</i><span>' . esc_html( $kurz[ $m[1] ] ?? $m[1] ) . '</span></button>';
-			$n++;
-		}
-		$zp .= '<button type="button" class="mxum-i' . $ring( 'mp' ) . '" style="--c:#a78bfa" data-mxum-open="mp" aria-haspopup="dialog" title="Alle Portale, Analyse, Traumdeutung, Ruhepol"><i aria-hidden="true">&#10024;</i><span>Mehr</span></button>';
-		$zp .= '<button type="button" class="mxum-i mxum-g" style="--c:#e58b7b" data-mxum-open="bc" aria-haspopup="dialog"><i aria-hidden="true">&#127957;&#65039;</i><span>BaseCamp</span></button>';
+		$zp .= '<a class="mxum-i mxum-g' . $ring( 'tag' ) . '" style="--c:#f0c862" href="' . esc_url( $ci ) . '"><i aria-hidden="true">&#9728;&#65039;' . $todo . '</i><span>Mein Tag</span></a>';
+		$zp .= '<button type="button" class="mxum-i mxum-g' . $ring( 'lab' ) . '" style="--c:#8cc96a" data-labor="1" aria-haspopup="dialog"><i aria-hidden="true">&#128300;</i><span>Labor</span></button>';
+		$zp .= '<a class="mxum-i mxum-g" style="--c:#f0c862" href="' . esc_url( function_exists( 'mxco_tabs_liste' ) && isset( mxco_tabs_liste()['atmen'][1] ) ? mxco_tabs_liste()['atmen'][1] : mxco_url( array( 'ansicht' => 'atmen' ) ) ) . '"><i aria-hidden="true">&#127788;</i><span>Relax</span></a>';
 		$zp .= '<button type="button" class="mxum-i mxum-g' . $ring( 'tools' ) . '" style="--c:#d98aa8" data-mxum-open="tools" aria-haspopup="dialog"><i aria-hidden="true">&#129520;</i><span>Tools</span></button>';
-		$zp = str_replace( 'class="mxum mp mxum-pw', 'style="--mxn:' . ( $n + 3 ) . '" class="mxum mp mxum-pw', $zp );
+		$zp .= '<button type="button" class="mxum-i mxum-g" style="--c:#e58b7b" data-mxum-open="bc" aria-haspopup="dialog"><i aria-hidden="true">&#127957;&#65039;</i><span>BaseCamp</span></button>';
+		$zp .= '<button type="button" class="mxum-i' . $ring( 'mp' ) . '" style="--c:#a78bfa" data-mxum-open="mp" aria-haspopup="dialog" title="Alle Portale, Analyse, Traumdeutung, Ruhepol"><i aria-hidden="true">&#129517;</i><span><s>Mentor </s>Portal</span></button>';
+		$n += 6;
+		$zp = str_replace( 'class="mxum mp mxum-pw', 'style="--mxn:' . $n . '" class="mxum mp mxum-pw', $zp );
 		$zp .= '</nav>';
 		$zp .= '<script>(function(){var g="' . esc_js( $gr ) . '",c=g==="mp"?"m":(g==="bc"||g==="lab"||g==="talk"?"b":"");if(c)try{document.cookie="mxn_welt="+c+";path=/;max-age=31536000;SameSite=Lax"}catch(e){}})();</script>';
 	}
@@ -272,6 +260,7 @@ function mxum_html( $uid ) {
 	$bc[] = array( '&#127788;', 'Relax', 'Atmen, Meditation, zur Ruhe kommen', $u( 'atmen', mxco_url( array( 'ansicht' => 'atmen' ) ) ) );
 	$bc[] = array( '&#128172;', 'Talk', 'Austausch und Beiträge', mxco_url( array( 'ansicht' => 'lesen' ) ) );
 	$bc[] = array( '&#128506;&#65039;', 'Atlas', 'Academy, FLUX, Light Reset, Mediathek', '#', 'open' => 'atlas' );
+	$bc[] = array( '&#127891;', 'Academy', 'Astralreisen, Dissoziation, Luzides Träumen, Hypnagoge Zustände', function_exists( 'mxacd_url' ) ? mxacd_url() : mxco_url( array( 'ansicht' => 'academy' ) ) );
 	// --- Atlas: die Academy und alles aus Entdecken (wie das Atlas-Fenster der App)
 	$en = mxco_url( array( 'ansicht' => 'entdecken' ) );
 	$at = array( array( '&#127891;', 'Academy', 'Astralreisen, Dissoziation, Luzides Träumen, Hypnagoge Zustände', function_exists( 'mxacd_url' ) ? mxacd_url() : mxco_url( array( 'ansicht' => 'academy' ) ) ) );
