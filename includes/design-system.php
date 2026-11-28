@@ -1404,7 +1404,8 @@ html body.mxum-an .mxum.mxum .mxum-st::after{content:"";position:absolute;right:
 @media(prefers-reduced-motion:reduce){html body.mxum-an .mxum.mxum .mxum-st{animation:none;display:none}}
 /* 1.576.6 Handy/App: Menue kleiner, 5 Punkte pro Reihe, damit es auf 2 Zeilen passt */
 @media(max-width:700px){
-html body .mxum.mxum.mxum-pw{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:2px!important;row-gap:4px!important;padding:6px 3px 7px!important}
+html body .mxum.mxum.mxum-pw{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:4px 0!important;padding:6px 3px 7px!important}
+html body .mxum.mxum.mxum-pw .mxum-i.mxum-i.mxum-i{flex:0 0 20%!important;max-width:20%!important;width:20%!important}
 html body.mxum-an .mxum.mxum.mxum.mxum-pw .mxum-i.mxum-i.mxum-i{min-height:48px!important;padding:2px 0 2px!important}
 html body.mxum-an .mxum.mxum.mxum.mxum-pw .mxum-i.mxum-i.mxum-i i{width:27px!important;height:27px!important;font-size:19px!important}
 html body.mxum-an .mxum.mxum.mxum.mxum-pw .mxum-i.mxum-i.mxum-i i svg{width:22px!important;height:22px!important}
