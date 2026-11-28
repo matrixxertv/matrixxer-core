@@ -1545,6 +1545,11 @@ html body .mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk .mxbn-sel,html bod
 html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk.mxbn-stk.mxbn-stk:not(.breit),html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk.mxbn-stk.mxbn-stk:not(.breit):is(:hover,:focus,:active),html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk.mxbn-stk.mxbn-stk:not(.breit).on{background:radial-gradient(130% 95% at 50% 0%,color-mix(in srgb,var(--tc,#7c5cff) 80%,transparent),color-mix(in srgb,var(--tc,#7c5cff) 26%,transparent) 55%,transparent 88%),linear-gradient(180deg,#1a1b23,#08090c)!important;border:1.5px solid color-mix(in srgb,var(--tc,#7c5cff) 75%,#fff)!important;box-shadow:0 0 16px color-mix(in srgb,var(--tc,#7c5cff) 50%,transparent),inset 0 1px 0 rgba(255,255,255,.1)!important}
 html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk.mxbn-stk.mxbn-stk:not(.breit).on{box-shadow:0 0 0 2px #f0c862,0 0 16px rgba(240,200,98,.45)!important}
 html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk.mxbn-stk.mxbn-stk:not(.breit)::after{background:linear-gradient(to right,color-mix(in srgb,var(--tc,#7c5cff) 75%,#fff) var(--p,0%),rgba(255,255,255,.14) var(--p,0%))!important;box-shadow:none!important}
+/* 1.585.11 Mein Glas: Knopf kompakt und Text im Glas-Fenster lesbar */
+html body .mxln.mxln.mxln.mxln .mxln-fr>.mxln-grp .mxln-glasb.mxln-glasb{width:auto!important;max-width:none!important;flex:0 0 auto!important;margin:-6px 0 -6px auto!important;white-space:nowrap!important;border:1.5px solid #f6e7b8!important;padding:0 16px 0 12px!important}
+html body .mxln.mxln.mxln.mxln .mxln-fr>.mxln-grp>:first-child:not(.mxln-glasb){flex:1 1 auto;min-width:0}
+html body .mxln-sh.mxln-sh.mxln-sh.mxln-sh.mxln-sh.mxln-sh p.mxln-gl-l.mxln-gl-l.mxln-gl-l.mxln-gl-l{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body .mxln-sh.mxln-sh.mxln-sh.mxln-sh.mxln-sh.mxln-sh p.mxln-info.mxln-info.mxln-info.mxln-info:is(:has(~ .mxln-gl-l),.mxln-gl-l ~ .mxln-info){color:#e6dfcc!important;-webkit-text-fill-color:#e6dfcc!important}
 CSS;
 }
 
