@@ -1388,6 +1388,8 @@ add_action( 'wp_footer', function () {
 add_action( 'wp_head', function () {
 	if ( is_admin() ) { return; }
 	echo '<style id="mxds-kopf">'
+		. 'html body #masthead .ast-header-button-1 .ast-custom-button,html body #masthead .ast-custom-button{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#000!important;border-color:#af8e3f!important;box-shadow:0 4px 14px rgba(209,171,86,.35)!important}'
+		. 'html body #masthead .ast-custom-button *,html body #masthead a.ast-custom-button-link{color:#000!important}'
 		. 'html body .ast-header-button-1 .ast-custom-button{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border-color:#af8e3f!important;box-shadow:0 4px 14px rgba(209,171,86,.35)!important}'
 		. 'html body .ast-header-button-1 a.ast-custom-button-link,html body .ast-header-button-1 .ast-custom-button *{color:#2a1c00!important}'
 		. 'html body .main-header-menu a.menu-link[href*="/community"],html body #menu-item-38736>a.menu-link{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border:1px solid #af8e3f!important;box-shadow:0 4px 14px rgba(209,171,86,.3)!important}'
