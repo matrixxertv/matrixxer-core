@@ -35,8 +35,8 @@ function mxln_aktiv() {
 function mxln_url( $a = array() ) { return mxco_url( array( 'ansicht' => 'privat' ) + $a ); }
 function mxln_tag() { return wp_date( 'Y-m-d' ); }
 function mxln_plus( $d, $n ) { return gmdate( 'Y-m-d', strtotime( $d . ' 12:00:00 UTC' ) + (int) $n * DAY_IN_SECONDS ); }
-function mxln_slots() { return array( 'morgen' => array( 'Morgens', '🌅' ), 'mittag' => array( 'Mittags', '☀️' ), 'abend' => array( 'Abends', '🌙' ) ); }
-function mxln_slot_jetzt( $h = null ) { $h = null === $h ? ( function_exists( 'mxnl_stunde' ) ? (int) mxnl_stunde() : (int) current_time( 'G' ) ) : (int) $h; return $h >= 4 && $h < 11 ? 'morgen' : ( $h >= 11 && $h < 17 ? 'mittag' : 'abend' ); }
+function mxln_slots() { return array( 'morgen' => array( 'Morgens', '🌅' ), 'mittag' => array( 'Tagsüber', '☀️' ), 'abend' => array( 'Abends', '🌙' ) ); }
+function mxln_slot_jetzt( $h = null ) { $h = null === $h ? ( function_exists( 'mxnl_stunde' ) ? (int) mxnl_stunde() : (int) current_time( 'G' ) ) : (int) $h; return $h >= 4 && $h < 17 ? 'mittag' : 'abend'; } // seit 1.575.0 nur noch Tagsüber und Abends; alte Morgens-Werte bleiben erhalten und zählen weiter
 function mxln_stimmungen() { return array( 1 => array( '😞', 'Schwer' ), 2 => array( '🙁', 'Mau' ), 3 => array( '😐', 'Okay' ), 4 => array( '🙂', 'Gut' ), 5 => array( '😄', 'Super' ) ); }
 function mxln_len( $s, $n ) { return function_exists( 'mb_substr' ) ? mb_substr( (string) $s, 0, $n ) : substr( (string) $s, 0, $n ); }
 function mxln_kurz( $s, $n = 120 ) { $s = trim( (string) preg_replace( '/\s+/u', ' ', (string) $s ) ); return mxln_len( $s, $n ) . ( mb_strlen( $s ) > $n ? ' …' : '' ); }
@@ -969,7 +969,7 @@ add_action( 'wp_ajax_mxln', function () {
 function mxln_html() {
 	$uid = get_current_user_id(); if ( ! $uid ) { return ''; }
 	if ( isset( $_GET['p'] ) && 'essen' === sanitize_key( wp_unslash( $_GET['p'] ) ) ) { return mxln_essen_html( $uid ); }
-	list( $top, $rest ) = mxln_gefuehle( mxtb_eintraege() ); $sl = array(); foreach ( mxln_slots() as $k => $x ) { $sl[] = array( $k, $x[1], $x[0] ); } $sm = array(); foreach ( mxln_stimmungen() as $n => $x ) { $sm[] = array( $n, $x[0], $x[1] ); }
+	list( $top, $rest ) = mxln_gefuehle( mxtb_eintraege() ); $sl = array(); foreach ( mxln_slots() as $k => $x ) { if ( 'morgen' === $k ) { continue; } $sl[] = array( $k, $x[1], $x[0] ); } $sm = array(); foreach ( mxln_stimmungen() as $n => $x ) { $sm[] = array( $n, $x[0], $x[1] ); }
 	$was = array(); foreach ( mxln_experiment_was() as $k => $l ) { $was[] = array( $k, $l ); }
 	$mehr = array();
 	$essen = ''; if ( function_exists( 'mxes_html' ) && function_exists( 'mxtb_ein' ) && function_exists( 'mxtb_set' ) ) { $se = mxtb_set(); if ( mxtb_ein( 'ernaehrung', $se ) || mxtb_ein( 'mittel', $se ) ) { $ee = mxtb_eintraege(); $tg = mxln_tag(); $essen = '<div class="mxtb mxln-essen">' . mxes_html( isset( $ee[ $tg ]['f'] ) && is_array( $ee[ $tg ]['f'] ) ? $ee[ $tg ]['f'] : array(), $se, $tg ) . '</div>'; } }

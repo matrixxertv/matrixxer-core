@@ -32,7 +32,7 @@ function mxtg_daten( $uid ) { $d = get_user_meta( $uid, 'mxtg_d', true ); return
 function mxtg_speichern( $uid, $d ) {
 	krsort( $d ); $d = array_slice( $d, 0, 400, true ); update_user_meta( $uid, 'mxtg_d', $d );
 }
-function mxtg_slots() { return array( 'morgen' => array( 'Morgens', '🌅' ), 'mittag' => array( 'Mittags', '☀️' ), 'abend' => array( 'Abends', '🌙' ) ); }
+function mxtg_slots() { return array( 'morgen' => array( 'Morgens', '🌅' ), 'mittag' => array( 'Tagsüber', '☀️' ), 'abend' => array( 'Abends', '🌙' ) ); }
 
 function mxtg_stimmungen() { return array( 1 => array( '😞', 'Schwer' ), 2 => array( '🙁', 'Mau' ), 3 => array( '😐', 'Okay' ), 4 => array( '🙂', 'Gut' ), 5 => array( '😄', 'Super' ) ); }
 function mxtg_tag_aktiv( $e ) { return ! empty( $e['k'] ) || ! empty( $e['c'] ); }
@@ -599,6 +599,7 @@ function mxtg_stimmung_html( $uid, $tag = '' ) {
 	$d = mxtg_daten( $uid ); $c = isset( $d[ $tag ]['c'] ) && is_array( $d[ $tag ]['c'] ) ? $d[ $tag ]['c'] : array(); $st = mxtg_stimmungen();
 	$h = mxtg_css() . '<div class="mxtg-sw" data-mxsw data-n="' . esc_attr( wp_create_nonce( 'mxtg' ) ) . '" data-u="' . esc_url( mxtg_post_url() ) . '" data-tag="' . esc_attr( $tag ) . '"><h4 style="margin:10px 0 2px">Wie geht es dir gerade?</h4>';
 	foreach ( mxtg_slots() as $key => $x ) {
+		if ( 'morgen' === $key && empty( $c['morgen'] ) ) { continue; } // seit 1.575.0 nur Tagsüber und Abends (ein vorhandener Morgens-Wert bleibt sichtbar)
 		$h .= '<div class="mxtg-sm"><b>' . $x[1] . ' ' . esc_html( $x[0] ) . '</b>';
 		foreach ( $st as $n => $sm ) { $h .= '<button type="button" data-mxs="' . (int) $n . '" data-sl="' . esc_attr( $key ) . '" class="' . ( isset( $c[ $key ] ) && (int) $c[ $key ]['s'] === (int) $n ? 'on' : '' ) . '" title="' . esc_attr( $sm[1] ) . '" aria-label="' . esc_attr( $x[0] . ': ' . $sm[1] ) . '">' . $sm[0] . '</button>'; }
 		$h .= '</div>';

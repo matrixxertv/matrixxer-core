@@ -132,12 +132,12 @@ function mxmr_stand( $uid ) {
 	}
 	$f = array(); if ( function_exists( 'mxtb_eintraege' ) && get_current_user_id() === (int) $uid ) { $lb = mxtb_eintraege(); $f = (array) ( $lb[ $tag ]['f'] ?? array() ); }
 	if ( empty( $sl['erholt'] ) && ! empty( $f['ko_schlaf'] ) ) { $sl['erholt'] = (string) (int) $f['ko_schlaf']; }
-	$st = 0; if ( function_exists( 'mxtg_daten' ) ) { $g = mxtg_daten( $uid ); $st = (int) ( $g[ $tag ]['c']['morgen']['s'] ?? 0 ); }
+	$st = 0; if ( function_exists( 'mxtg_daten' ) ) { $g = mxtg_daten( $uid ); $sk = mxmr_slot(); $st = (int) ( $g[ $tag ]['c'][ $sk ]['s'] ?? ( $g[ $tag ]['c']['morgen']['s'] ?? 0 ) ); }
 	$as = function_exists( 'mxbo_start_heute' ) ? mxbo_start_heute( $uid ) : null; $in = mxmr_intention( $uid );
 	$o = array(
 		'traum' => array( 'da' => (bool) $rows, 'n' => $n, 'nichts' => $nichts, 'sid' => $meins ? $sid : 0, 'text' => $tx, 'titel' => $ti, 'art' => isset( mxmr_traum_arten()[ $art ] ) ? $art : 'traum' ),
 		'schlaf' => array( 'dauer' => isset( mxmr_dauer()[ (string) ( $sl['dauer'] ?? '' ) ] ) ? (string) $sl['dauer'] : '', 'erholt' => max( 0, min( 5, (int) ( $sl['erholt'] ?? 0 ) ) ) ),
-		'stimmung' => array( 'st' => $st, 'en' => (int) ( $f['en_morgen'] ?? 0 ), 'gf' => array_values( array_map( 'strval', (array) ( $f['gf_morgen'] ?? array() ) ) ) ),
+		'stimmung' => array( 'st' => $st, 'en' => (int) ( $f[ 'en_' . mxmr_slot() ] ?? ( $f['en_morgen'] ?? 0 ) ), 'gf' => array_values( array_map( 'strval', (array) ( $f[ 'gf_' . mxmr_slot() ] ?? ( $f['gf_morgen'] ?? array() ) ) ) ) ),
 		'aspekt' => array( 'w' => is_array( $as ) ? (string) ( $as['w'] ?? '' ) : '' ),
 		'intention' => $in,
 	);
@@ -185,7 +185,7 @@ function mxmr_logbuch( $tag, $felder ) {
 		if ( ! empty( $x['f'][ 'gf_' . $sl ] ) ) { $gf = array_merge( $gf, (array) $x['f'][ 'gf_' . $sl ] ); }
 	}
 	if ( $ens ) { $x['en'] = (int) round( array_sum( $ens ) / count( $ens ) ); }
-	if ( array_key_exists( 'gf_morgen', $felder ) ) { if ( $gf ) { $x['f']['gf_tags'] = array_values( array_unique( $gf ) ); } else { unset( $x['f']['gf_tags'] ); } }
+	if ( array_key_exists( 'gf_morgen', $felder ) || array_key_exists( 'gf_mittag', $felder ) || array_key_exists( 'gf_abend', $felder ) ) { if ( $gf ) { $x['f']['gf_tags'] = array_values( array_unique( $gf ) ); } else { unset( $x['f']['gf_tags'] ); } }
 	$e[ $tag ] = $x; mxtb_eintraege_save( $e ); return true;
 }
 // Schlafangaben der Runde an den Traum-Eintrag der Nacht hängen (an den, der schon Schlafdaten hat, sonst an den ersten)
@@ -241,19 +241,21 @@ function mxmr_save_schlaf( $uid, $tag ) {
 	if ( $er ) { $sl['erholt'] = (string) $er; $lf['ko_schlaf'] = $er; }
 	mxmr_meta_set( $uid, $tag, 'sl', $sl ); mxmr_logbuch( $tag, $lf ); mxmr_schlaf_sync( $uid, $tag ); return '';
 }
+// Seit 1.575.0: Stimmung und Energie gibt es nur noch Tagsüber und Abends. Mein Tag schreibt in die Tageszeit, die gerade ist (bis 17 Uhr Tagsüber, danach Abends).
+function mxmr_slot() { $s = function_exists( 'mxln_slot_jetzt' ) ? mxln_slot_jetzt() : 'mittag'; return 'abend' === $s ? 'abend' : 'mittag'; }
 function mxmr_save_stimmung( $uid, $tag ) {
 	$st = (int) ( $_POST['st'] ?? 0 ); $en = (int) ( $_POST['en'] ?? 0 ); $st = $st >= 1 && $st <= 5 ? $st : 0; $en = $en >= 1 && $en <= 5 ? $en : 0; $lf = array();
-	if ( $en ) { $lf['en_morgen'] = $en; }
+	$sk = mxmr_slot(); if ( $en ) { $lf[ 'en_' . $sk ] = $en; }
 	if ( ! empty( $_POST['gfda'] ) ) {
 		$liste = mxmr_gf_liste(); $v = array();
 		if ( function_exists( 'mxtp_liste_sauber' ) ) { $v = mxtp_liste_sauber( 'gf', (array) wp_unslash( $_POST['gf'] ?? array() ), 20 ); } // seit 1.538.0 getippt
 		else { foreach ( (array) wp_unslash( $_POST['gf'] ?? array() ) as $r ) { $r = sanitize_text_field( (string) $r ); if ( in_array( $r, $liste, true ) && ! in_array( $r, $v, true ) ) { $v[] = $r; } } }
-		$lf['gf_morgen'] = array_slice( $v, 0, 20 );
+		$lf[ 'gf_' . $sk ] = array_slice( $v, 0, 20 );
 	}
 	if ( ! $st && ! $lf ) { return 'Bitte tippe etwas an.'; }
 	if ( $st && function_exists( 'mxtg_daten' ) && function_exists( 'mxtg_speichern' ) ) {
 		$g = mxtg_daten( $uid ); $e = isset( $g[ $tag ] ) && is_array( $g[ $tag ] ) ? $g[ $tag ] : array(); $c = isset( $e['c'] ) && is_array( $e['c'] ) ? $e['c'] : array();
-		$c['morgen'] = array( 's' => $st, 't' => (string) ( $c['morgen']['t'] ?? '' ) ); $e['c'] = $c; $g[ $tag ] = $e; mxtg_speichern( $uid, $g );
+		$c[ $sk ] = array( 's' => $st, 't' => (string) ( $c[ $sk ]['t'] ?? '' ) ); $e['c'] = $c; $g[ $tag ] = $e; mxtg_speichern( $uid, $g );
 	}
 	if ( $lf ) { mxmr_logbuch( $tag, $lf ); }
 	return '';
