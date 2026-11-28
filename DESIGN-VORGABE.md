@@ -147,3 +147,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.575.6: Logbuch: Knopf „Loslassen“ im Fenster Mein tragender Satz lesbar (Gold auf Schwarz); Kachel „Mein tragender Satz“ in Türkis wie Daily und Lichtblick.
 - 1.575.7: Logbuch: Kachel „Lichtblick aus meinem Glas wählen“ ersetzt durch kleine schwebende Flasche (unten rechts, öffnet das Glas); „Mein tragender Satz“ jetzt als Bild-Karte neben Daily.
 - 1.575.8: Logbuch: Glas nicht mehr schwebend, sondern Knopf „🫙 Mein Glas“ in der Kopfleiste von Frage & Lichtblick (wackelt selten leicht); Zyklus-Kachel mit gleicher Bild-Trennlinie wie Ernährung.
+- 1.575.9: Logbuch-Karten: Titel reservieren zwei Zeilen, damit Untertitel und Texte in allen Karten einer Reihe auf gleicher Höhe stehen; Kachel „Tragender Satz“ kürzer betitelt.

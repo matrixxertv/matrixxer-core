@@ -1342,6 +1342,7 @@ html body .mxln .mxln-glasb span{display:inline-block;font-size:16px;line-height
 @media(prefers-reduced-motion:reduce){html body .mxln .mxln-glasb span{animation:none}}
 html body .mxln.mxln.mxln .mxln-zyw>.mxln-zyinf{height:36px!important;min-height:36px!important;box-sizing:border-box!important;padding-top:0!important;padding-bottom:0!important}
 html body .mxln.mxln.mxln .mxln-zyw>.mxln-pk .mxln-pi{height:56px!important}
+html body .mxln.mxln.mxln .mxln-kc.mxln-pk>b{display:block;line-height:1.25;min-height:2.5em}
 html body .mxln .mxln-kc.bg-satz small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
