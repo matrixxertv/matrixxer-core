@@ -1333,6 +1333,15 @@ html body .mxln.mxln.mxln .mxln-ubg>.mxln-uk.bg-satz,html body .mxln.mxln.mxln .
 html body .mxln.mxln.mxln .mxln-uk.bg-satz b{color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}
 html body .mxln.mxln.mxln .mxln-uk.bg-satz small{color:#3d4a49!important;-webkit-text-fill-color:#3d4a49!important}
 html body .mxln.mxln.mxln .mxln-uk.bg-satz:is(:hover,:focus,:active){background:color-mix(in srgb,#1a9a9a 24%,#f7fbfa)!important;border-color:#1a9a9a!important}
+/* 1.575.7: Lichtblick-Glas als kleine schwebende Flasche; tragender Satz als Bild-Karte */
+html body .mxln-fl{position:fixed;right:14px;bottom:92px;z-index:40;width:48px;height:48px;padding:0;border-radius:50%;border:1px solid rgba(222,200,146,.75);background:linear-gradient(180deg,#15161c,#08090c);box-shadow:0 0 12px rgba(222,200,146,.25);cursor:pointer;animation:mxlnfl 6s ease-in-out infinite;opacity:.9}
+html body .mxln-fl[hidden]{display:none}
+html body .mxln-fl span{font-size:24px;line-height:48px}
+html body .mxln-fl i{position:absolute;top:2px;right:4px;font-style:normal;font-size:12px}
+html body .mxln-fl:is(:hover,:focus,:active){opacity:1;border-color:#ebd38f}
+@keyframes mxlnfl{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){html body .mxln-fl{animation:none}}
+html body .mxln .mxln-kc.bg-satz small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
