@@ -59,9 +59,10 @@ function mxum_gruppe( $a ) {
 // Eine Kachel in einer Karte: Symbol, Titel, eine Zeile, Ziel; mit 'open' öffnet sie eine andere Karte, mit 'zu' ist sie gesperrt
 function mxum_kachel( $x ) {
 	$in = '<i aria-hidden="true">' . $x[0] . '</i><span><b>' . strip_tags( (string) $x[1], '<em>' ) . '</b><small>' . esc_html( (string) $x[2] ) . '</small></span>';
-	if ( ! empty( $x['zu'] ) ) { return '<span class="mxum-t zu">' . $in . '<u aria-hidden="true">&#128274;</u></span>'; }
-	if ( ! empty( $x['open'] ) ) { return '<button type="button" class="mxum-t" data-mxum-open="' . esc_attr( $x['open'] ) . '">' . $in . '<u aria-hidden="true">&rsaquo;</u></button>'; }
-	return '<a class="mxum-t" href="' . esc_url( (string) $x[3] ) . '">' . $in . '</a>';
+	$vc = ! empty( $x['voll'] ) ? ' voll' : '';
+	if ( ! empty( $x['zu'] ) ) { return '<span class="mxum-t zu' . $vc . '">' . $in . '<u aria-hidden="true">&#128274;</u></span>'; }
+	if ( ! empty( $x['open'] ) ) { return '<button type="button" class="mxum-t' . $vc . '" data-mxum-open="' . esc_attr( $x['open'] ) . '">' . $in . '<u aria-hidden="true">&rsaquo;</u></button>'; }
+	return '<a class="mxum-t' . $vc . '" href="' . esc_url( (string) $x[3] ) . '">' . $in . '</a>';
 }
 // Eine Karte (öffnet von unten, am Computer in der Mitte): Farbe, Titel, Kacheln
 function mxum_karte( $id, $icon, $titel, $farbe, $dunkel, $kacheln, $zurueck = '' ) {
@@ -213,6 +214,10 @@ function mxum_html( $uid ) {
 		if ( 'Meine Analyse' === $m[1] ) { $m[1] = 'Auswertung'; $m[2] = 'Deine Auswertung mit KI'; }
 		if ( in_array( $m[1], array( 'Deep Dive', 'Matrixxer AI Mind', 'Traumdeutung', 'Ruhepol', 'Auswertung' ), true ) ) { $mp_b[] = $m; } else { $mp_a[] = $m; }
 	}
+	// Seelenportal: feste Reihenfolge, Auswertung als ganze Zeile am Ende
+	$ord = array( 'Matrixxer AI Mind' => 1, 'Deep Dive' => 2, 'Traumdeutung' => 3, 'Ruhepol' => 4, 'Auswertung' => 5 );
+	usort( $mp_b, function ( $x, $y ) use ( $ord ) { return ( $ord[ $x[1] ] ?? 9 ) <=> ( $ord[ $y[1] ] ?? 9 ); } );
+	foreach ( $mp_b as $bi => $bx ) { if ( 'Auswertung' === $bx[1] ) { $mp_b[ $bi ]['voll'] = 1; } }
 	// Welt: Mentor Portal, wenn der Bereich dazugehört oder (auf neutralen Seiten wie Mein Tag, Tools, Start) die gewählte Welt das Portal ist
 	$mp_ok = $adm || ( function_exists( 'mxp_ok' ) && mxp_ok() );
 	$wc = isset( $_COOKIE['mxn_welt'] ) ? sanitize_key( wp_unslash( $_COOKIE['mxn_welt'] ) ) : '';

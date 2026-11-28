@@ -1428,6 +1428,8 @@ html body .mxl-ov .mxl-sh.mxl-sh .mxl-k .mxl-st{display:inline-block;margin-top:
 html body .mxl-ov .mxl-sh.mxl-sh .mxl-k .mxl-st.ok{color:#2a1c00!important;background:linear-gradient(180deg,#ebd38f,#d1ab56);border-color:transparent}
 @media(max-width:430px){html body .mxl-ov .mxl-sh.mxl-sh a.mxl-k.mxl-k{min-height:164px;padding:14px 8px 12px}html body .mxl-ov .mxl-sh.mxl-sh .mxl-k .mxl-ic{width:60px;height:60px;font-size:34px}html body .mxl-ov .mxl-sh.mxl-sh .mxl-k b{font-size:15.5px}html body .mxl-ov .mxl-sh.mxl-sh .mxl-k .mxl-ds{font-size:11.5px}}
 @media(min-width:700px){html body .mxl-ov .mxl-sh.mxl-sh{max-width:640px!important}}
+/* 1.576.11 Seelenportal-Karte: Auswertung als ganze Zeile */
+html body .mxum-ov .mxum-sh .mxum-g .mxum-t.voll{grid-column:1/-1!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;

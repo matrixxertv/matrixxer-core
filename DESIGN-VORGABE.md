@@ -189,3 +189,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.576.8: Eigene Menü-Symbole: Stargates = leuchtender Portalring mit Stern, Seelenportal = Torbogen mit Seelenstern (hellviolett mit Schein).
 - 1.576.9: BaseCamp-Karte im Menü: Startseite und Relax entfernt (sind schon als Schild und Knopf im Menü).
 - 1.576.10: Labor-Karte als große Bild-Karten (2 pro Reihe, letzte breit): großes leuchtendes Symbol, Name, Beschreibung, Status-Chip; Plus-Knöpfe entfernt (auf Wunsch).
+- 1.576.11: Seelenportal-Karte: Ruhepol und Auswertung getauscht, Auswertung als ganze Zeile (feste Reihenfolge: Matrixxer AI Mind, Deep Dive, Traumdeutung, Ruhepol, Auswertung).
