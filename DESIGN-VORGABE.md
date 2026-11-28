@@ -180,3 +180,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.575.39: Leuchtender Stern mit Schweif läuft langsam (9 Sekunden pro Runde) um den Menü-Rahmen: Gold, rechts beim Mentor Portal Lila.
 - 1.576.0: FLUX-Fragen: Jede Mail an den Kunden (Link, Bestätigung, Antworten von FLUX, BaseCamp-Antwort) geht als Kopie mit '[Kopie]' im Betreff auch an die Admin-Adresse.
 - 1.576.1: Stern um den Menü-Rahmen kleiner, weißlicher, weicher und langsamer (16 Sekunden pro Runde).
+- 1.576.2: FLUX-Frage im Admin: Knopf 'Testmail nur an mich senden' (gleiche Mail wie an den Kunden, nur an die Admin-Adresse, kein Versand an den Kunden).

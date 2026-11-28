@@ -305,6 +305,7 @@ function mxff_metabox($post) {
     echo '<p><label><strong>E-Mail-Adresse des Kunden</strong> (hierhin gehen die Antworten; bei leerem Feld bitte eintragen):<br><input type="email" name="mxff_reply_email" value="' . esc_attr($mxff_cur) . '" style="width:100%;max-width:420px" placeholder="name@beispiel.de"></label></p>';
     echo '<p><label>Persönliche Nachricht an den Kunden (optional):<br><textarea name="mxff_note" rows="3" style="width:100%;max-width:900px">' . esc_textarea(get_post_meta($post->ID, '_mxff_note', true)) . '</textarea></label></p>';
     echo '<p><label><input type="checkbox" name="mxff_send" value="1"> <strong>Beim Speichern jetzt an den Kunden senden</strong> (nur wenn alle Fragen beantwortet sind)</label></p>';
+    echo '<p><button type="submit" name="mxff_test" value="1" class="button button-secondary">✉ Testmail nur an mich senden</button> <span style="color:#666">Speichert deine Eingaben und schickt dieselbe Mail wie an den Kunden, aber nur an die Admin-Adresse.</span></p>';
 }
 
 add_action('save_post_mx_flux_frage', function ($id) {
@@ -321,10 +322,11 @@ add_action('save_post_mx_flux_frage', function ($id) {
     if (isset($p['mxff_reply_email'])) { $re = sanitize_email($p['mxff_reply_email']); if (is_email($re)) update_post_meta($id, '_mxff_reply', $re); }
     update_post_meta($id, '_mxff_note', sanitize_textarea_field(isset($p['mxff_note']) ? $p['mxff_note'] : ''));
     if (!empty($p['mxff_lock']) || $as || $ts) update_post_meta($id, '_mxff_lock', 1); else delete_post_meta($id, '_mxff_lock');
-    if (empty($p['mxff_send'])) return;
+    $mxff_test = !empty($p['mxff_test']);
+    if (empty($p['mxff_send']) && !$mxff_test) return;
     $qs = (array)get_post_meta($id, '_mxff_qs', true);
     if (!$qs) { set_transient('mxff_err_' . get_current_user_id(), 'Nicht gesendet: Der Kunde hat noch keine Fragen abgesendet.', 60); return; }
-    foreach ($qs as $i => $q) if (!isset($as[$i]) && empty($ts[$i])) { set_transient('mxff_err_' . get_current_user_id(), 'Nicht gesendet: Frage ' . $i . ' ist noch offen.', 60); return; }
+    if (!$mxff_test) foreach ($qs as $i => $q) if (!isset($as[$i]) && empty($ts[$i])) { set_transient('mxff_err_' . get_current_user_id(), 'Nicht gesendet: Frage ' . $i . ' ist noch offen.', 60); return; }
     $email = get_post_meta($id, '_mxff_reply', true);
     if (!is_email($email)) $email = get_post_meta($id, '_mxff_email', true);
     $name = get_post_meta($id, '_mxff_name', true);
@@ -342,6 +344,12 @@ add_action('save_post_mx_flux_frage', function ($id) {
         $body .= "\n";
     }
     $body .= "Nimm die Antworten als Impuls und Orientierung. Sie ersetzen keine ärztliche, rechtliche oder finanzielle Beratung, und deine Entscheidungen triffst du selbst.\n\nLiebe Grüße\nNicki und Jonathan\nMatrixxer Academy";
+    if ($mxff_test) {
+        $ad = get_option('admin_email');
+        $okt = is_email($ad) && wp_mail($ad, '[TEST nur an dich] Die Antworten von FLUX auf deine Fragen', "TESTMAIL: Diese Mail ging NUR an dich, nicht an den Kunden (" . $email . "). Unbeantwortete Fragen sind hier ohne Antwort.\n--------------------------------\n\n" . $body);
+        set_transient($okt ? 'mxff_ok_' . get_current_user_id() : 'mxff_err_' . get_current_user_id(), $okt ? 'Testmail wurde nur an ' . $ad . ' gesendet. Der Kunde hat nichts bekommen.' : 'Die Testmail konnte nicht gesendet werden.', 60);
+        return;
+    }
     if (!is_email($email)) { set_transient('mxff_err_' . get_current_user_id(), 'Nicht gesendet: Die E-Mail-Adresse des Kunden fehlt oder ist ungültig (' . esc_html((string)$email) . ').', 60); return; }
     $mxff_fail = '';
     $mxff_cb = function ($err) use (&$mxff_fail) { $mxff_fail = $err instanceof WP_Error ? $err->get_error_message() : ''; };
@@ -353,6 +361,8 @@ add_action('save_post_mx_flux_frage', function ($id) {
 });
 
 add_action('admin_notices', function () {
+    $k2 = 'mxff_ok_' . get_current_user_id();
+    if ($m2 = get_transient($k2)) { delete_transient($k2); echo '<div class="notice notice-success"><p>' . esc_html($m2) . '</p></div>'; }
     $k = 'mxff_err_' . get_current_user_id();
     if ($m = get_transient($k)) { delete_transient($k); echo '<div class="notice notice-error"><p>' . esc_html($m) . '</p></div>'; }
 });
