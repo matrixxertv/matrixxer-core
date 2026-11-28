@@ -150,3 +150,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.575.9: Logbuch-Karten: Titel reservieren zwei Zeilen, damit Untertitel und Texte in allen Karten einer Reihe auf gleicher Höhe stehen; Kachel „Tragender Satz“ kürzer betitelt.
 - 1.575.10: Logbuch: Knopf „Mein Glas“ glitzert und leuchtet (Glanz, Funkeln, Leuchtschein); Zyklus-Infos liegt im Bild, damit die Trennlinie wie bei Ernährung liegt; Kacheln füllen ihre Rahmen bis unten gleich hoch.
 - 1.575.11: Logbuch: „Eingetragen“-Knöpfe bei Ernährung und Zyklus entfernt; überall derselbe Haken im grünen Kreis oben rechts; Zyklus-Infos als kleine Pille oben links im Bild.
+- 1.575.12: Logbuch: Knopf „Mein Glas“ deutlich auffälliger auf dem Goldbalken (weißer Rand, weißer Leuchtschein, vier Sterne mit dunkler Kante, größere Flasche).

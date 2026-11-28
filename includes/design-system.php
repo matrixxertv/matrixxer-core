@@ -1335,17 +1335,19 @@ html body .mxln.mxln.mxln .mxln-uk.bg-satz small{color:#3d4a49!important;-webkit
 html body .mxln.mxln.mxln .mxln-uk.bg-satz:is(:hover,:focus,:active){background:color-mix(in srgb,#1a9a9a 24%,#f7fbfa)!important;border-color:#1a9a9a!important}
 /* 1.575.10: Mein Glas glitzert und leuchtet; Zyklus-Kopfleiste liegt im Bild (gleiche Trennlinie wie Ernährung); Kacheln füllen die Rahmen bis unten gleich hoch */
 html body .mxln.mxln.mxln .mxln-fr>.mxln-grp{display:flex!important;align-items:center;justify-content:space-between;gap:8px}
-html body .mxln.mxln.mxln .mxln-fr>.mxln-grp .mxln-glasb.mxln-glasb{position:relative;overflow:visible;flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;min-height:32px;margin:-6px 0;padding:0 14px 0 10px;border-radius:999px;border:1px solid #fff3b8!important;background:linear-gradient(110deg,#15161c 0%,#15161c 38%,#4a3f22 50%,#15161c 62%,#15161c 100%)!important;background-size:260% 100%!important;color:#ffe9a0!important;-webkit-text-fill-color:#ffe9a0!important;font-size:14px;font-weight:800;cursor:pointer;animation:mxlnshine 3.6s linear infinite,mxlnglow 2.8s ease-in-out infinite}
-html body .mxln.mxln.mxln .mxln-fr>.mxln-grp .mxln-glasb.mxln-glasb *{background:transparent!important;color:#ffe9a0!important;-webkit-text-fill-color:#ffe9a0!important}
-html body .mxln .mxln-glasb:before,html body .mxln .mxln-glasb:after{content:"✦";position:absolute;color:#fff;-webkit-text-fill-color:#fff;text-shadow:0 0 6px #fff,0 0 12px #ffd966;pointer-events:none;opacity:0;animation:mxlntwinkle 2.6s ease-in-out infinite}
-html body .mxln .mxln-glasb:before{top:-9px;right:12px;font-size:14px}
-html body .mxln .mxln-glasb:after{bottom:-8px;left:20px;font-size:11px;animation-delay:1.3s}
-html body .mxln .mxln-glasb span{display:inline-block;font-size:17px;line-height:1;transform-origin:50% 90%;animation:mxlnglas 8s ease-in-out infinite}
+html body .mxln.mxln.mxln .mxln-fr>.mxln-grp .mxln-glasb.mxln-glasb{position:relative;overflow:visible;flex:none;display:inline-flex;align-items:center;gap:7px;height:36px;min-height:36px;margin:-6px 4px -6px 0;padding:0 16px 0 12px;border-radius:999px;border:2px solid #fff!important;background:linear-gradient(110deg,#0b0b0f 0%,#0b0b0f 36%,#5a4a1e 50%,#0b0b0f 64%,#0b0b0f 100%)!important;background-size:260% 100%!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:15px;font-weight:800;cursor:pointer;animation:mxlnshine 3s linear infinite,mxlnglow 2.2s ease-in-out infinite}
+html body .mxln.mxln.mxln .mxln-fr>.mxln-grp .mxln-glasb.mxln-glasb *{background:transparent!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .mxln .mxln-glasb:before,html body .mxln .mxln-glasb:after,html body .mxln .mxln-glasb span:before,html body .mxln .mxln-glasb span:after{content:"✦";position:absolute;color:#fff;-webkit-text-fill-color:#fff;text-shadow:0 0 2px #000,0 0 3px #000,0 0 8px #fff;pointer-events:none;opacity:0;animation:mxlntwinkle 2.2s ease-in-out infinite}
+html body .mxln .mxln-glasb:before{top:-12px;right:14px;font-size:20px}
+html body .mxln .mxln-glasb:after{bottom:-11px;left:30px;font-size:16px;animation-delay:1.1s}
+html body .mxln .mxln-glasb span{display:inline-block;position:relative;font-size:20px;line-height:1;transform-origin:50% 90%;animation:mxlnglas 6s ease-in-out infinite}
+html body .mxln .mxln-glasb span:before{top:-10px;left:-9px;font-size:14px;animation-delay:.55s}
+html body .mxln .mxln-glasb span:after{bottom:-7px;right:-11px;font-size:13px;animation-delay:1.65s}
 @keyframes mxlnshine{0%{background-position:130% 0}100%{background-position:-130% 0}}
-@keyframes mxlnglow{0%,100%{box-shadow:0 0 6px 1px rgba(255,243,184,.55),0 0 12px 2px rgba(255,214,102,.35)}50%{box-shadow:0 0 12px 3px rgba(255,255,255,.85),0 0 22px 6px rgba(255,214,102,.65)}}
-@keyframes mxlntwinkle{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1.25) rotate(35deg)}}
-@keyframes mxlnglas{0%,82%,100%{transform:rotate(0)}86%{transform:rotate(-14deg)}90%{transform:rotate(11deg)}94%{transform:rotate(-6deg)}97%{transform:rotate(3deg)}}
-@media(prefers-reduced-motion:reduce){html body .mxln .mxln-glasb,html body .mxln .mxln-glasb span,html body .mxln .mxln-glasb:before,html body .mxln .mxln-glasb:after{animation:none!important}html body .mxln .mxln-glasb:before,html body .mxln .mxln-glasb:after{opacity:1}}
+@keyframes mxlnglow{0%,100%{box-shadow:0 0 0 1px #000,0 0 8px 2px rgba(255,255,255,.7),0 0 16px 4px rgba(255,255,255,.35)}50%{box-shadow:0 0 0 1px #000,0 0 14px 5px rgba(255,255,255,1),0 0 28px 10px rgba(255,255,255,.65)}}
+@keyframes mxlntwinkle{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1.3) rotate(40deg)}}
+@keyframes mxlnglas{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-16deg)}82%{transform:rotate(13deg)}88%{transform:rotate(-8deg)}94%{transform:rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){html body .mxln .mxln-glasb,html body .mxln .mxln-glasb span,html body .mxln .mxln-glasb:before,html body .mxln .mxln-glasb:after,html body .mxln .mxln-glasb span:before,html body .mxln .mxln-glasb span:after{animation:none!important}html body .mxln .mxln-glasb:before,html body .mxln .mxln-glasb:after,html body .mxln .mxln-glasb span:before,html body .mxln .mxln-glasb span:after{opacity:1}}
 html body .mxln.mxln.mxln .mxln-zyw{position:relative}
 html body .mxln.mxln.mxln .mxln-zyw>.mxln-zyinf{position:absolute!important;top:8px;left:8px;right:auto;width:auto!important;height:26px!important;min-height:26px!important;box-sizing:border-box!important;padding:0 6px 0 10px!important;border:0!important;border-radius:999px!important;font-size:11.5px!important;gap:6px;z-index:3}
 html body .mxln.mxln.mxln .mxln-zyw>.mxln-pk>i,html body .mxln.mxln.mxln .mxln-pk[data-k="essen"]>i{display:flex!important}
