@@ -1553,6 +1553,9 @@ html body .mxln-sh.mxln-sh.mxln-sh.mxln-sh.mxln-sh.mxln-sh p.mxln-info.mxln-info
 /* 1.585.12 Matrix & Realitaet: Im Ueberblick vier Kacheln immer 2x2 */
 html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-ueb .mxbn-ug.mxbn-ug:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
 html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-ueb .mxbn-ug.mxbn-ug:has(>:nth-child(4):last-child)>*{grid-column:auto!important;min-height:92px!important}
+/* 1.585.13: Matrix Überblick – Untertitel in den vier Kacheln zentriert */
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-ueb .mxbn-ug.mxbn-ug>*{text-align:center!important;align-items:center!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-ueb .mxbn-ug.mxbn-ug>* small,html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-ueb .mxbn-ug.mxbn-ug>* .tx,html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-ueb .mxbn-ug.mxbn-ug>* b{display:block!important;width:100%!important;text-align:center!important;margin-left:auto!important;margin-right:auto!important}
 CSS;
 }
 
