@@ -229,7 +229,7 @@ function mxum_html( $uid ) {
 	if ( true ) {
 		// seit 1.575.31: EIN Menü für BaseCamp und Mentor Portal (nur Schild, Rand und Portal-Knopf wechseln die Farbe mit der Welt)
 		// seit 1.575.29: Gold = Zähler, Schnell, Mein Tag, Labor, Relax, BaseCamp, Tools; Lila = nur „Mentor Portal“ (öffnet alle Portale)
-		$zp = '<nav class="mxum ' . ( $pw ? 'mp' : 'bc' ) . ' mxum-pw" data-w="' . ( $pw ? 'mp' : 'bc' ) . '" aria-label="Menü">' . '<a class="mxum-nm mxum-nl' . ( $pw ? '' : ' akt' ) . '" href="' . esc_url( $start ) . '"><span class="mxum-za" aria-hidden="true">&lsaquo;</span> BaseCamp</a>'
+		$zp = '<nav class="mxum ' . ( $pw ? 'mp' : 'bc' ) . ' mxum-pw" data-w="' . ( $pw ? 'mp' : 'bc' ) . '" aria-label="Menü"><i class="mxum-st" aria-hidden="true"></i>' . '<a class="mxum-nm mxum-nl' . ( $pw ? '' : ' akt' ) . '" href="' . esc_url( $start ) . '"><span class="mxum-za" aria-hidden="true">&lsaquo;</span> BaseCamp</a>'
 			. ( $mp_ok ? '<a class="mxum-nm mxum-nr' . ( $pw ? ' akt' : '' ) . '" href="' . esc_url( function_exists( 'mxp_url' ) ? mxp_url() : mxco_url() ) . '">Mentor Portal <span class="mxum-za" aria-hidden="true">&rsaquo;</span></a>' : '<button type="button" class="mxum-nm mxum-nr" data-mxum-open="mp" aria-haspopup="dialog">Mentor Portal <span class="mxum-za" aria-hidden="true">&rsaquo;</span></button>' );
 		$zp .= '<button type="button" class="mxum-i mxum-g mxum-z' . $ring( 'z' ) . '" style="--c:#2dd4bf" data-mxzk="1" aria-haspopup="dialog"><i aria-hidden="true">+</i><span>Zähler</span></button>';
 		$n = 1;
