@@ -1467,6 +1467,8 @@ html body .mxat .mxat-kt button.on::after{content:"\25B4"}
 /* 1.578.0 Atmen: Dauer je Planeintrag */
 html body .mxat .mxat-pz{flex-wrap:wrap}
 html body .mxat .mxat-pz select.mxat-ds{flex:1 1 100%;min-height:44px;margin-top:6px;font-size:15px}
+/* 1.578.1 Hypnose: aktive Knöpfe (z. B. Klang an) mit weißer Schrift */
+html body .mxe-chip input:checked+span,html body .mxe-chip input:checked+span *{color:#fff!important;-webkit-text-fill-color:#fff!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
