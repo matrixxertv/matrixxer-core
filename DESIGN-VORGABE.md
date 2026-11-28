@@ -200,3 +200,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.578.0: Atmen/Wochenplan: Schalter "Plan behalten" oder "Jede Woche neu" (Standard: behalten, Wochenfrage nur noch bei "Jede Woche neu"); Dauer (3/5/10 Min. oder Frei üben) je Planeintrag, in der Übersicht sichtbar und bei "Heute dran" automatisch eingestellt.
 - 1.578.1: Hypnose: aktiver Knopf "Klang an" (und gleiche Knöpfe) mit weißer Schrift.
 - 1.579.0: Atmen/Wochenplan neu geordnet: Tageskarten Mo–So oben (heute hervorgehoben), darunter klappbare Karten "Plan vorschlagen lassen", "Plan selbst bauen/ändern" und "Einstellungen zum Plan" (alle mit Pfeil).
+- 1.579.1: Atmen: Option "Ohne Timer (frei)" bei allen Rhythmus-Übungen: läuft endlos, ohne Zahlen und ohne Zeitanzeige, nur Kugel und Hinweis.
