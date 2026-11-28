@@ -1333,15 +1333,25 @@ html body .mxln.mxln.mxln .mxln-ubg>.mxln-uk.bg-satz,html body .mxln.mxln.mxln .
 html body .mxln.mxln.mxln .mxln-uk.bg-satz b{color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}
 html body .mxln.mxln.mxln .mxln-uk.bg-satz small{color:#3d4a49!important;-webkit-text-fill-color:#3d4a49!important}
 html body .mxln.mxln.mxln .mxln-uk.bg-satz:is(:hover,:focus,:active){background:color-mix(in srgb,#1a9a9a 24%,#f7fbfa)!important;border-color:#1a9a9a!important}
-/* 1.575.8: Lichtblick-Glas als Knopf „Mein Glas“ in der Kopfleiste von Frage & Lichtblick; Zyklus-Kachel mit gleicher Trennlinie wie die anderen; tragender Satz als Bild-Karte */
+/* 1.575.10: Mein Glas glitzert und leuchtet; Zyklus-Kopfleiste liegt im Bild (gleiche Trennlinie wie Ernährung); Kacheln füllen die Rahmen bis unten gleich hoch */
 html body .mxln.mxln.mxln .mxln-fr>.mxln-grp{display:flex!important;align-items:center;justify-content:space-between;gap:8px}
-html body .mxln.mxln.mxln .mxln-fr>.mxln-grp .mxln-glasb.mxln-glasb{flex:none;display:inline-flex;align-items:center;gap:5px;height:28px;min-height:28px;margin:-5px 0;padding:0 12px 0 9px;border-radius:999px;border:1px solid rgba(222,200,146,.8)!important;background:linear-gradient(180deg,#15161c,#08090c)!important;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)!important}
-html body .mxln.mxln.mxln .mxln-fr>.mxln-grp .mxln-glasb.mxln-glasb *{background:transparent!important;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
-html body .mxln .mxln-glasb span{display:inline-block;font-size:16px;line-height:1;transform-origin:50% 90%;animation:mxlnglas 8s ease-in-out infinite}
+html body .mxln.mxln.mxln .mxln-fr>.mxln-grp .mxln-glasb.mxln-glasb{position:relative;overflow:visible;flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;min-height:32px;margin:-6px 0;padding:0 14px 0 10px;border-radius:999px;border:1px solid #fff3b8!important;background:linear-gradient(110deg,#15161c 0%,#15161c 38%,#4a3f22 50%,#15161c 62%,#15161c 100%)!important;background-size:260% 100%!important;color:#ffe9a0!important;-webkit-text-fill-color:#ffe9a0!important;font-size:14px;font-weight:800;cursor:pointer;animation:mxlnshine 3.6s linear infinite,mxlnglow 2.8s ease-in-out infinite}
+html body .mxln.mxln.mxln .mxln-fr>.mxln-grp .mxln-glasb.mxln-glasb *{background:transparent!important;color:#ffe9a0!important;-webkit-text-fill-color:#ffe9a0!important}
+html body .mxln .mxln-glasb:before,html body .mxln .mxln-glasb:after{content:"✦";position:absolute;color:#fff;-webkit-text-fill-color:#fff;text-shadow:0 0 6px #fff,0 0 12px #ffd966;pointer-events:none;opacity:0;animation:mxlntwinkle 2.6s ease-in-out infinite}
+html body .mxln .mxln-glasb:before{top:-9px;right:12px;font-size:14px}
+html body .mxln .mxln-glasb:after{bottom:-8px;left:20px;font-size:11px;animation-delay:1.3s}
+html body .mxln .mxln-glasb span{display:inline-block;font-size:17px;line-height:1;transform-origin:50% 90%;animation:mxlnglas 8s ease-in-out infinite}
+@keyframes mxlnshine{0%{background-position:130% 0}100%{background-position:-130% 0}}
+@keyframes mxlnglow{0%,100%{box-shadow:0 0 6px 1px rgba(255,243,184,.55),0 0 12px 2px rgba(255,214,102,.35)}50%{box-shadow:0 0 12px 3px rgba(255,255,255,.85),0 0 22px 6px rgba(255,214,102,.65)}}
+@keyframes mxlntwinkle{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1.25) rotate(35deg)}}
 @keyframes mxlnglas{0%,82%,100%{transform:rotate(0)}86%{transform:rotate(-14deg)}90%{transform:rotate(11deg)}94%{transform:rotate(-6deg)}97%{transform:rotate(3deg)}}
-@media(prefers-reduced-motion:reduce){html body .mxln .mxln-glasb span{animation:none}}
-html body .mxln.mxln.mxln .mxln-zyw>.mxln-zyinf{height:36px!important;min-height:36px!important;box-sizing:border-box!important;padding-top:0!important;padding-bottom:0!important}
-html body .mxln.mxln.mxln .mxln-zyw>.mxln-pk .mxln-pi{height:56px!important}
+@media(prefers-reduced-motion:reduce){html body .mxln .mxln-glasb,html body .mxln .mxln-glasb span,html body .mxln .mxln-glasb:before,html body .mxln .mxln-glasb:after{animation:none!important}html body .mxln .mxln-glasb:before,html body .mxln .mxln-glasb:after{opacity:1}}
+html body .mxln.mxln.mxln .mxln-zyw{position:relative}
+html body .mxln.mxln.mxln .mxln-zyw>.mxln-zyinf{position:absolute!important;top:0;left:0;right:0;width:100%!important;height:30px!important;min-height:30px!important;box-sizing:border-box!important;padding-top:0!important;padding-bottom:0!important;border:0!important;border-radius:18px 18px 0 0!important;z-index:3}
+html body .mxln.mxln.mxln .mxln-zyw>.mxln-kc{border-radius:18px!important}
+html body .mxln.mxln.mxln .mxln-zyw>.mxln-pk .mxln-pi{height:92px!important;border-radius:15px 15px 0 0!important}
+html body .mxln.mxln.mxln .mxln-fr{display:flex;flex-direction:column}
+html body .mxln.mxln.mxln .mxln-fr>.mxln-kg{flex:1 1 auto;grid-auto-rows:1fr;align-content:stretch}
 html body .mxln.mxln.mxln .mxln-kc.mxln-pk>b{display:block;line-height:1.25;min-height:2.5em}
 html body .mxln .mxln-kc.bg-satz small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
