@@ -393,7 +393,7 @@ function mxan_karte_html( $zurueck, $bud = false ) {
 		$vs = mxan_kurz( preg_replace( '/^#+\s*/m', '', (string) $x['text'] ), 90 );
 		$h .= '<details class="mxan-v"><summary>' . esc_html( wp_date( 'j. F Y, H:i', (int) $x['ts'] ) ) . '<small>' . esc_html( $vs ) . ' …</small></summary><div class="mxan-tx">' . mxan_text_html( $x['text'] ) . '</div></details>';
 	}
-	return $h . ( function_exists( 'mxp_kosten_html' ) ? mxp_kosten_html( 'analyse' ) : '' ) . '</div>';
+	return $h . ( function_exists( 'mxp_kostenhinweis' ) ? mxp_kostenhinweis( 'analyse' ) : '' ) . '</div>';
 }
 
 add_action( 'admin_menu', function () {

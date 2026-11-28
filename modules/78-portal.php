@@ -398,9 +398,9 @@ function mxp_usd( $v ) {
 // ---------------------------------------------------------------------------
 function mxp_bud_tags() { return array( 'wissen', 'wandel', 'klartraum', 'stress', 'durchlauf', 'traumdeutung', 'astral', 'dissoziation', 'analyse' ); }
 // Kleiner Hinweis ganz unten in jedem KI-Bereich: was es von der Gesprächszeit kostet (ungefähre Werte)
-function mxp_kosten_html( $k ) {
+function mxp_kostenhinweis( $k ) {
 	if ( ! function_exists( 'mxp_bud_gilt' ) || ! mxp_bud_gilt() ) { return ''; }
-	$t = array( 'analyse' => 'Eine Analyse kostet etwa 10 bis 25 Cent deiner Gesprächszeit.', 'traumdeutung' => 'Eine Traumdeutung kostet etwa 3 bis 8 Cent deiner Gesprächszeit.', 'chat' => 'Jede Nachricht kostet etwa 1 bis 3 Cent deiner Gesprächszeit.' );
+	$t = array( 'analyse' => 'Eine Analyse kostet etwa 5 bis 15 Cent deiner Gesprächszeit.', 'traumdeutung' => 'Eine Traumdeutung kostet etwa 2 bis 6 Cent deiner Gesprächszeit.', 'chat' => 'Jede Nachricht kostet etwa 1 bis 3 Cent deiner Gesprächszeit.' );
 	return '<p class="mxp-kost" style="margin:18px 0 6px;text-align:center;font-size:.85rem;line-height:1.4;color:#cfc6ff">⏳ ' . esc_html( $t[ $k ] ?? $t['chat'] ) . '</p>';
 }
 function mxp_bud_einst() {
@@ -859,7 +859,7 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	if ( ! is_string( $x ) || ! in_array( $ans, array( 'wissen', 'transformation', 'klartraum', 'uebung' ), true ) || ! mxp_ok() ) { return $x; }
 	if ( 'uebung' === $ans && empty( $_GET['reihe'] ) && empty( $_GET['meld'] ) ) { return $x; }
 	if ( false !== strpos( $x, 'mxp-kost' ) || false !== strpos( $x, 'noch geschlossen' ) ) { return $x; }
-	return $x . mxp_kosten_html( 'chat' );
+	return $x . mxp_kostenhinweis( 'chat' );
 }, 99, 3 );
 
 // Wandel und Klartraum wohnen im Mentor Portal, nicht im BaseCamp
