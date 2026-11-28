@@ -241,6 +241,14 @@ function mxum_html( $uid ) {
 			$n++;
 		}
 		$zp .= '<a class="mxum-i' . $ring( 'tag' ) . '" style="--c:#f0c862" href="' . esc_url( $ci ) . '"><i aria-hidden="true">&#9728;&#65039;' . $todo . '</i><span>Mein Tag</span></a>';
+		// seit 1.575.28: neben Mein Tag stehen alle Labor-Bereiche direkt in der Zeile (BaseCamp-Welt, deshalb Gold)
+		$lb = array( array( 'privat', '&#128211;', 'Logbuch', 'Logbuch' ), array( 'selbsterkenntnis', '&#129694;', 'Selbst', 'Selbsterkenntnis' ), array( 'matrix', '&#127744;', 'Matrix', 'Matrix &amp; Realität' ), array( 'nachtlabor', '&#127769;', 'Nachtjournal', 'Nachtjournal' ) );
+		if ( function_exists( 'mxme_html' ) ) { $lb[] = array( 'medial', '&#10024;', 'Medialität', 'Medialität' ); }
+		foreach ( $lb as $l ) {
+			$an = $a === $l[0] || ( 'beobachter' === $a && 'selbsterkenntnis' === $l[0] );
+			$zp .= '<a class="mxum-i mxum-g' . ( $an ? ' on" aria-current="page' : '' ) . '" style="--c:#f0c862" href="' . esc_url( mxco_url( array( 'ansicht' => $l[0] ) ) ) . '" title="' . esc_attr( html_entity_decode( $l[3] ) ) . '"><i aria-hidden="true">' . $l[1] . '</i><span>' . esc_html( $l[2] ) . '</span></a>';
+			$n++;
+		}
 		foreach ( $mp as $m ) {
 			if ( in_array( $m[1], array( 'Übersicht', 'Traumdeutung', 'Meine Analyse', 'Ruhepol' ), true ) ) { continue; }
 			$zp .= empty( $m['zu'] ) && '#' !== $m[3]
@@ -249,8 +257,8 @@ function mxum_html( $uid ) {
 			$n++;
 		}
 		$zp .= '<button type="button" class="mxum-i' . $ring( 'mp' ) . '" style="--c:#a78bfa" data-mxum-open="mp" aria-haspopup="dialog" title="Alle Portale, Analyse, Traumdeutung, Ruhepol"><i aria-hidden="true">&#10024;</i><span>Mehr</span></button>';
-		$zp .= '<button type="button" class="mxum-i' . $ring( 'tools' ) . '" style="--c:#d98aa8" data-mxum-open="tools" aria-haspopup="dialog"><i aria-hidden="true">&#129520;</i><span>Tools</span></button>';
-		$zp .= '<button type="button" class="mxum-i" style="--c:#e58b7b" data-mxum-open="bc" aria-haspopup="dialog"><i aria-hidden="true">&#127957;&#65039;</i><span>BaseCamp</span></button>';
+		$zp .= '<button type="button" class="mxum-i mxum-g" style="--c:#e58b7b" data-mxum-open="bc" aria-haspopup="dialog"><i aria-hidden="true">&#127957;&#65039;</i><span>BaseCamp</span></button>';
+		$zp .= '<button type="button" class="mxum-i mxum-g' . $ring( 'tools' ) . '" style="--c:#d98aa8" data-mxum-open="tools" aria-haspopup="dialog"><i aria-hidden="true">&#129520;</i><span>Tools</span></button>';
 		$zp = str_replace( 'class="mxum mp mxum-pw', 'style="--mxn:' . ( $n + 3 ) . '" class="mxum mp mxum-pw', $zp );
 		$zp .= '</nav>';
 		$zp .= '<script>(function(){var g="' . esc_js( $gr ) . '",c=g==="mp"?"m":(g==="bc"||g==="lab"||g==="talk"?"b":"");if(c)try{document.cookie="mxn_welt="+c+";path=/;max-age=31536000;SameSite=Lax"}catch(e){}})();</script>';
@@ -262,6 +270,7 @@ function mxum_html( $uid ) {
 	$bc = array( array( '&#127957;&#65039;', 'Startseite', 'Alle Bereiche auf einen Blick', $start ) );
 	$bc[] = array( '&#128197;', '52 Wochen', 'Dein Jahr, Schritt für Schritt', $u( 'woche', mxco_url( array( 'ansicht' => 'woche' ) ) ) );
 	$bc[] = array( '&#127788;', 'Relax', 'Atmen, Meditation, zur Ruhe kommen', $u( 'atmen', mxco_url( array( 'ansicht' => 'atmen' ) ) ) );
+	$bc[] = array( '&#128172;', 'Talk', 'Austausch und Beiträge', mxco_url( array( 'ansicht' => 'lesen' ) ) );
 	$bc[] = array( '&#128506;&#65039;', 'Atlas', 'Academy, FLUX, Light Reset, Mediathek', '#', 'open' => 'atlas' );
 	// --- Atlas: die Academy und alles aus Entdecken (wie das Atlas-Fenster der App)
 	$en = mxco_url( array( 'ansicht' => 'entdecken' ) );

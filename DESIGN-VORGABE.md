@@ -166,3 +166,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.575.25: Nachtjournal „Im Überblick“: Kachel Traumdeutung entfernt, dafür Erfolge; Matrix & Realität: die 4 Bild-Kacheln am Desktop in einer Reihe (App bleibt 2×2).
 - 1.575.26: Medialität „Im Überblick“: Desktop 3 Kacheln je Reihe (2 Reihen), Handy/App 2 je Reihe.
 - 1.575.27: Matrix & Realität: obere Bild-Kacheln wieder 2×2; „Im Überblick“ mit 4 Kacheln: Desktop 4 nebeneinander, App 2×2.
+- 1.575.28: Mentor-Portal-Menü: neben Mein Tag alle Labor-Bereiche (Logbuch, Selbsterkenntnis, Matrix, Nachtjournal, Medialität) in Gold, dann die lila Portale, dann BaseCamp und Tools (Gold); Talk im BaseCamp-Fenster ergänzt.

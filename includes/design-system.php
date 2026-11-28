@@ -1370,6 +1370,14 @@ html body .mxln .mxln-kc.bg-satz small{display:-webkit-box;-webkit-line-clamp:3;
 html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane :is(.mxbn-stk,.mxbn-ueb .mxbn-ut) .mxbn-pi{filter:none!important;background-blend-mode:normal!important;box-shadow:inset 0 -18px 16px -14px rgba(2,2,3,.5)!important}
 /* 1.575.24: Im Überblick (Logbuch und Selbsterkenntnis): Desktop 3 Kacheln je Reihe, Handy/App 2 je Reihe; bei 5 Kacheln füllt die letzte die Reihe */
 @media(min-width:760px){html body .mxln.mxln .mxln-kg.mxln-ubg>.mxln-uk:last-child:nth-child(3n+2){grid-column:span 2!important}}
+/* 1.575.28 Menue im Mentor Portal: Labor-Bereiche, BaseCamp und Tools bleiben Gold, nur die Portale sind lila */
+html body.mxum-an .mxum.mxum.mxum.mp .mxum-i.mxum-i.mxum-i.mxum-g.mxum-g{--c:#dcb04a!important}
+html body.mxum-an .mxum.mxum.mxum.mp .mxum-i.mxum-i.mxum-i.mxum-g.mxum-g:not(.on):is(:hover,:active){background:rgba(236,217,166,.1)!important}
+html body.mxum-an .mxum.mxum.mxum.mp .mxum-i.mxum-i.mxum-i.mxum-g.mxum-g i{color:#dcb04a!important;filter:grayscale(1) sepia(1) saturate(2.6) brightness(1.08)!important}
+html body.mxum-an .mxum.mxum.mxum.mp .mxum-i.mxum-i.mxum-i.mxum-g.mxum-g.on i{filter:grayscale(1) sepia(1) saturate(3) brightness(1.4) drop-shadow(0 0 6px rgba(246,220,140,.75))!important}
+html body.mxum-an .mxum.mxum.mxum.mp .mxum-i.mxum-i.mxum-i.mxum-g.mxum-g span,html body.mxum-an .mxum.mxum.mxum.mp .mxum-i.mxum-i.mxum-i.mxum-g.mxum-g.on span{background:linear-gradient(180deg,#f6dc8c,#dcb04a)!important;color:#2a1c00!important;box-shadow:0 1px 6px rgba(150,110,20,.45)!important}
+html body.mxum-an .mxum.mxum.mxum.mp .mxum-i.mxum-i.mxum-i.mxum-g.mxum-g.on span{box-shadow:0 0 10px 1px rgba(246,220,140,.85)!important}
+html body.mxum-an .mxum.mxum.mxum.mp .mxum-i.mxum-i.mxum-i.mxum-g.mxum-g.on::after{background:#f6dc8c!important;box-shadow:0 0 9px 2px rgba(246,220,140,.9)!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
