@@ -1389,7 +1389,7 @@ function mxln_js() {
   var lade=function(cb){if(ZD===H.tag&&!DAY){ZY=H.zy;ZW=H.bw;cb();return}post({o:"btd",d:ZD},function(er,d){if(er){toast(er,1);return}ZY=d.zy;ZW=d.bw;cb()})};
   var draw=function(){body.innerHTML="";var nv=el("div","mxln-dn"),zur=btn("mxln-dnb","‹"),vor=btn("mxln-dnb","›");zur.setAttribute("aria-label","Tag davor");vor.setAttribute("aria-label","Tag danach");
    var zdi=el("input","mxln-di"),hz0=H.heute||H.tag;zdi.type="date";zdi.max=hz0;zdi.value=ZD;zdi.setAttribute("aria-label","Datum wählen");zdi.onchange=function(){if(zdi.value){ZD=zdi.value>hz0?hz0:zdi.value;lade(draw)}};nv.className+=" mxln-dnw";nv.appendChild(zur);nv.appendChild(zdi);nv.appendChild(vor);
-   zur.onclick=function(){ZD=addTage(ZD,-1);lade(draw)};if(ZD>=(H.heute||H.tag)){vor.disabled=true;vor.className+=" zu"}else vor.onclick=function(){ZD=addTage(ZD,1);lade(draw)};body.appendChild(nv);
+   zur.onclick=function(){ZD=addTage(ZD,-1);lade(draw)};if(ZD>=(H.heute||H.tag)){vor.disabled=true;vor.className+=" zu"}else vor.onclick=function(){ZD=addTage(ZD,1);lade(draw)};body.appendChild(nv);var zib=btn("mxln-zyib","");zib.innerHTML="<span>ⓘ</span> Zyklus-Infos: Phase, Hormone, Tipps <b>›</b>";zib.onclick=function(){s.zu();zyklusInfo()};body.appendChild(zib);
    var infs=(ZY&&ZY.inf)||[],kart=function(a){var c=fc(el("div","mxln-karte")),h=el("div","mxln-kt"),t=el("div","mxln-zyi");h.appendChild(el("span","",a[0]));c.appendChild(h);t.innerHTML=a[1];c.appendChild(t);return c};
    var hgI=-1;infs.forEach(function(a,q){if(hgI<0&&String(a[0]).indexOf("Hintergrund")>-1)hgI=q});
    var hat=function(k){var v=(ZW||{})[k];return !!v&&(!(v instanceof Array)||v.length>0)};

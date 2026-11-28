@@ -151,3 +151,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.575.10: Logbuch: Knopf „Mein Glas“ glitzert und leuchtet (Glanz, Funkeln, Leuchtschein); Zyklus-Infos liegt im Bild, damit die Trennlinie wie bei Ernährung liegt; Kacheln füllen ihre Rahmen bis unten gleich hoch.
 - 1.575.11: Logbuch: „Eingetragen“-Knöpfe bei Ernährung und Zyklus entfernt; überall derselbe Haken im grünen Kreis oben rechts; Zyklus-Infos als kleine Pille oben links im Bild.
 - 1.575.12: Logbuch: Knopf „Mein Glas“ deutlich auffälliger auf dem Goldbalken (weißer Rand, weißer Leuchtschein, vier Sterne mit dunkler Kante, größere Flasche).
+- 1.575.13: Logbuch Zyklus: auffälliger Knopf „Zyklus-Infos“ unten in der Karte (statt oben im Bild, verdeckte den Haken) und im Fenster Zyklus unter dem Datum.
