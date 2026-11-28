@@ -176,3 +176,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.575.35: Menü unten: Knopf „Portale“ (Wandel mit Alma, Klartraum mit Luna, Astralreisen, Dissoziation, Übersicht) und Knopf „Mehr“ (Deep Dive, Matrixxer AI Mind, Traumdeutung, Ruhepol, Auswertung); AI-Mind heißt jetzt Matrixxer AI Mind.
 - 1.575.36: Menü-Knopf „Mehr“ heißt jetzt „Vertiefen“ (Deep Dive, Matrixxer AI Mind, Traumdeutung, Ruhepol, Auswertung).
 - 1.575.37: Menü-Knöpfe heißen jetzt „Stargates“ (Alma, Luna, Astralreisen, Dissoziation) und „Seelenportal“ (Deep Dive, Matrixxer AI Mind, Traumdeutung, Ruhepol, Auswertung).
+- 1.575.38: Schild „BaseCamp“ oben führt jetzt auch aus dem Mentor Portal (z. B. Deep Dive) auf die BaseCamp-Übersicht, nicht mehr auf die Mentor-Portal-Übersicht (Welt wird beim Klick umgestellt); Schild „Mentor Portal“ umgekehrt.
