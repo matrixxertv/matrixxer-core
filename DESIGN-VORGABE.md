@@ -184,3 +184,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.576.3: Stern noch kleiner, noch langsamer (26 Sekunden pro Runde), Kern weißer und leuchtender.
 - 1.576.4: Admin-Ansicht FLUX-Frage (BaseCamp): Knopf 'Testmail nur an mich' neben 'Nur speichern' (vorher nur im WordPress-Backend).
 - 1.576.5: Stern nur noch halb so groß.
+- 1.576.6: Menü am Handy/in der App kleiner: 5 Punkte pro Reihe, passt auf 2 Zeilen statt 3.

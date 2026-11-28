@@ -1402,6 +1402,15 @@ html body.mxum-an .mxco-zt-wrap,html body.mxum-an .mxco-zt,html body.mxum-an .mx
 html body.mxum-an .mxum.mxum .mxum-st{position:absolute;left:0;top:0;z-index:0;width:30px;height:1px;margin:0;border-radius:99px;pointer-events:none;background:linear-gradient(90deg,transparent 0%,color-mix(in srgb,var(--mxsc) 18%,transparent) 35%,color-mix(in srgb,var(--mxsc) 60%,transparent) 75%,#fff 100%);offset-path:inset(0 round 20px);offset-anchor:100% 50%;offset-rotate:auto;animation:mxumrun 26s linear infinite;filter:blur(.4px) drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 0 5px var(--mxsc))}
 html body.mxum-an .mxum.mxum .mxum-st::after{content:"";position:absolute;right:-1px;top:50%;width:2.5px;height:2.5px;margin-top:-1.25px;border-radius:50%;background:radial-gradient(circle,#fff 0 55%,rgba(255,255,255,.7) 75%,transparent 90%);box-shadow:0 0 3px 1px #fff,0 0 6px 2px rgba(255,255,255,.7),0 0 10px 3px var(--mxsc)}
 @media(prefers-reduced-motion:reduce){html body.mxum-an .mxum.mxum .mxum-st{animation:none;display:none}}
+/* 1.576.6 Handy/App: Menue kleiner, 5 Punkte pro Reihe, damit es auf 2 Zeilen passt */
+@media(max-width:700px){
+html body .mxum.mxum.mxum-pw{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:2px!important;row-gap:4px!important;padding:6px 3px 7px!important}
+html body.mxum-an .mxum.mxum.mxum.mxum-pw .mxum-i.mxum-i.mxum-i{min-height:48px!important;padding:2px 0 2px!important}
+html body.mxum-an .mxum.mxum.mxum.mxum-pw .mxum-i.mxum-i.mxum-i i{width:27px!important;height:27px!important;font-size:19px!important}
+html body.mxum-an .mxum.mxum.mxum.mxum-pw .mxum-i.mxum-i.mxum-i i svg{width:22px!important;height:22px!important}
+html body.mxum-an .mxum.mxum.mxum.mxum-pw .mxum-i.mxum-i.mxum-i span,html body.mxum-an .mxum.mxum.mxum.mxum-pw .mxum-i.mxum-i.mxum-i.on span{font-size:10.5px!important;letter-spacing:-.2px;padding:0 2px!important;max-width:100%!important;white-space:nowrap}
+html body.mxum-an .mxum.mxum.mxum.mxum-pw .mxum-i.mxum-i.mxum-i em{top:-4px!important;right:-2px!important;min-width:16px!important;height:16px!important;font-size:10px!important}
+}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
