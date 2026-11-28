@@ -1446,6 +1446,11 @@ html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t small{color:#d9d2c0!important;
 html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t u{display:none!important}
 @media(max-width:430px){html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t.mxum-t{min-height:158px!important;padding:14px 8px 12px!important}html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t i{width:60px!important;height:60px;font-size:32px!important}html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t b{font-size:15.5px!important}html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t small{font-size:11.5px!important}}
 @media(min-width:700px){html body .mxum-ov.gross .mxum-sh.mxum-sh{max-width:640px!important}}
+/* 1.576.14 Mein Tag / Check In, Kacheln unter Ueben: Titel und Zeile waren dunkel auf dunklem Streifen. Streifen jetzt wie die Kachel (Sand), Schrift dunkel; Chips (Abends, Heute nicht) lesbar */
+html body.mxum-s .mxdd .mxdd-k b,html body.mxum-s .mxdd .mxdd-k small{background:transparent!important;color:#1a1530!important;opacity:1!important}
+html body.mxum-s .mxdd .mxdd-k em{background:rgba(26,21,48,.82)!important;color:#fff!important}
+html body.mxum-s .mxdd .mxdd-k .mxdd-hn{background:rgba(255,255,255,.96)!important;color:#3a2a80!important}
+html body.mxum-s .mxdd .mxdd-k:not(.ok) span:not(.mxdd-sz){background:linear-gradient(160deg,#3a2a80,#241457)!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
