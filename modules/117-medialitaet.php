@@ -200,6 +200,7 @@ function mxme_css() {
 	. 'html.mxme-lock,html.mxme-lock body{overflow:hidden!important}'
 	. '@media(min-width:700px){.mxme-ov{align-items:center}.mxme-sh{border-radius:22px;max-height:calc(100vh - 60px)}.mxme-kb{padding-bottom:18px}}'
 	. '@media(min-width:1000px){.mxme-top{grid-template-columns:minmax(0,34fr) minmax(0,66fr);align-items:stretch}.mxme-ek{padding:22px}.mxme-ek h2{font-size:26px}.mxme-bk .mxme-pi{height:150px}.mxme-bk.breit .mxme-pi{width:24%;height:auto}.mxme-bk b{font-size:16px;padding:0 12px}.mxme-bk small{font-size:12.5px;padding:2px 12px 0}.mxme-ug{grid-template-columns:repeat(4,minmax(0,1fr))}.mxme-sh.gross{max-width:980px}}';
+	$css .= '@media(min-width:700px){html body #mxme .mxme-ug{grid-template-columns:repeat(3,minmax(0,1fr))!important}}@media(max-width:699px){html body #mxme .mxme-ug{grid-template-columns:repeat(2,minmax(0,1fr))!important}html body #mxme .mxme-ug>.mxme-ut:last-child:nth-child(odd){grid-column:1/-1}}';
 	if ( function_exists( 'mxhs_guard' ) ) { $css = mxhs_guard( $css, mxme_klicks() ); }
 	return '<style>' . $css . $bild . '</style>';
 }
