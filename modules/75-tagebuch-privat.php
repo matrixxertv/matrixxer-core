@@ -1017,7 +1017,7 @@ function mxtb_pane_inner( $sl, $d, $x, $s ) {
 // Eine gemeinsame Eintragen-Ansicht: jeder Bereich hat sein eigenes Drop-down (Allgemein / Morgens / Mittags / Abends)
 function mxtb_mix_html( $teile, $offen = false ) {
 	if ( empty( $teile['ganz'] ) ) { return ''; }
-	$nm = array( 'ganz' => '1x am Tag eintragen', 'morgen' => 'Morgens', 'mittag' => 'Mittags', 'abend' => 'Abends' ); $o = ''; $reihe = array();
+	$nm = array( 'ganz' => '1x am Tag eintragen', 'mittag' => 'Tagsüber', 'abend' => 'Abends' ); $o = ''; $reihe = array();
 	foreach ( array_keys( $teile['ganz'] ) as $k ) {
 		if ( in_array( $k, array( 'praxis', 'ern', 'mittel' ), true ) && '' === (string) $teile['ganz'][ $k ][0] ) { continue; }
 		if ( 'praxis' === $k ) { continue; }
@@ -1123,7 +1123,7 @@ function mxtb_formular( $vh = '', $v = '' ) {
 		. mxtb_teilen_html( 'alma_tx', 'luna_tx', true, array( 'alma' => 1, 'luna' => 1 ), 'Diesen Tagebucheintrag' )
 		. '<p id="mxtb-save-tag" class="mxtb-sv" style="margin:12px 0 0"><button class="mxk-btn">Speichern</button></p></div></div>';
 	$emp_b = array(); $dl = ''; $irgendwas = false; $kach = array(); $pan = ''; $modus = 'm'; $teile = array();
-	$reihe = array( 'morgen' => mxtb_slots()['morgen'], 'mittag' => mxtb_slots()['mittag'], 'abend' => mxtb_slots()['abend'] );
+	$reihe = array( 'mittag' => mxtb_slots()['mittag'], 'abend' => mxtb_slots()['abend'] );
 	if ( mxtb_ein( 'praxis', $s ) ) { $reihe['daily'] = array( 'Daily', '✅' ); }
 	$reihe['ganz'] = array( 'Ganzer Tag', '⭐' );
 	foreach ( $reihe as $sk => $st ) {
@@ -2097,7 +2097,7 @@ function mxtb_verlauf_tag( $x, $s ) {
 	$mt = array(); foreach ( (array) ( $f['mi_z'] ?? array() ) as $zk => $t ) { $mt[] = esc_html( mxtb_zeiten()[ $zk ] ?? $zk ) . ': ' . mxtb_vl( $t ); }
 	$o .= mxtb_vz( 'Supplemente', implode( '<br>', $mt ) );
 	$dk = array();
-	foreach ( array( 'morgen' => 'Morgens', 'mittag' => 'Mittags', 'abend' => 'Abends', 'ganz' => '' ) as $dsl => $dnm ) {
+	foreach ( array( 'morgen' => 'Morgens', 'mittag' => 'Tagsüber', 'abend' => 'Abends', 'ganz' => '' ) as $dsl => $dnm ) {
 		$dv = trim( (string) ( $f[ 'da_text_' . $dsl ] ?? '' ) );
 		if ( '' !== $dv ) {
 			$dk[] = array( $dnm, $dv );
@@ -3341,7 +3341,7 @@ function mxtb_muster() {
 			$tg = mxtb_tag_daten(); $tgh = '';
 			if ( $tg['slots'] ) {
 				$tz = '';
-				foreach ( array( 'morgen' => '🌅 Morgens', 'mittag' => '☀️ Mittags', 'abend' => '🌙 Abends' ) as $k => $nm ) {
+				foreach ( array( 'mittag' => '☀️ Tagsüber', 'abend' => '🌙 Abends' ) as $k => $nm ) {
 					if ( ! isset( $tg['slots'][ $k ] ) ) {
 						continue;
 					}

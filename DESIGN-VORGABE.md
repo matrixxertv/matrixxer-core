@@ -139,3 +139,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.574.34 Frage an FLUX: Chips, Frage und Wartet-Text dunkel und lesbar, Frage kleiner.
 - 1.574.35 Traumdeutung: lila Rahmen weg, Luft am Rand, ruhige Schrift, Eingabe und Analysen in Creme, dunkle Zweitknoepfe.
 - 1.575.0 Stimmung und Energie nur noch 2x am Tag: Tagsueber und Abends (Logbuch, Mein Tag, Smiley-Reihen). Morgens-Werte alter Tage bleiben erhalten und zaehlen in der Auswertung weiter. Mein Tag schreibt in die gerade aktuelle Tageszeit (bis 17 Uhr Tagsueber, danach Abends).
+- 1.575.1 Morgens ist aus allen Stimmung-Energie-Anzeigen entfernt (Logbuch, Smiley-Reihen, Tagebuch-Ansicht, Zeiten). Alte Morgens-Werte bleiben gespeichert.
