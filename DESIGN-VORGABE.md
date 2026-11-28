@@ -165,3 +165,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.575.24: Im Überblick: Selbsterkenntnis und Logbuch zeigen am Desktop 3 Kacheln je Reihe (2 Reihen), am Handy/in der App 2 je Reihe (3 Reihen); bei 5 Kacheln füllt die letzte die Reihe.
 - 1.575.25: Nachtjournal „Im Überblick“: Kachel Traumdeutung entfernt, dafür Erfolge; Matrix & Realität: die 4 Bild-Kacheln am Desktop in einer Reihe (App bleibt 2×2).
 - 1.575.26: Medialität „Im Überblick“: Desktop 3 Kacheln je Reihe (2 Reihen), Handy/App 2 je Reihe.
+- 1.575.27: Matrix & Realität: obere Bild-Kacheln wieder 2×2; „Im Überblick“ mit 4 Kacheln: Desktop 4 nebeneinander, App 2×2.
