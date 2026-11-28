@@ -78,21 +78,21 @@ function mx_ytp_render() {
 	. '@keyframes mxypp{0%{box-shadow:0 0 0 0 rgba(255,45,45,.7)}70%,100%{box-shadow:0 0 0 7px rgba(255,45,45,0)}}'
 	. '.mxyp-t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:380px;color:#fff}'
 	. '.mxyp a.mxyp-s{flex:0 0 auto;background:linear-gradient(180deg,#ebd38f,#d1ab56);color:#2a1c00!important;text-decoration:none!important;font-weight:700;font-size:12px;padding:7px 14px;border-radius:999px}'
-	. '.mxyp-b{display:contents}.mxyp a.mxyp-bc{display:none}'
+	. '.mxyp-p{display:contents}.mxyp a.mxyp-bc{display:none}'
 	. '.mxyp a.mxyp-s:hover,.mxyp a.mxyp-bc:hover{filter:brightness(1.12)}'
 	. '.mxyp-v:hover .mxyp-t{text-decoration:underline}'
-	. '@media(max-width:921px){.mxyp-b{display:flex;flex-direction:column;gap:5px;flex:0 0 auto}.mxyp a.mxyp-s,.mxyp a.mxyp-bc{display:block;text-align:center;box-sizing:border-box;min-width:104px;padding:6px 12px;font-size:12px;line-height:1.2;white-space:nowrap}.mxyp a.mxyp-bc{background:linear-gradient(180deg,#ebd38f,#d1ab56);color:#2a1c00!important;text-decoration:none!important;font-weight:700;border-radius:999px}.mxyp{border-radius:26px!important}.mxyp{background:linear-gradient(135deg,#1b1340,#0b0720)!important;border-color:rgba(255,255,255,.2)!important}.mxyp .mxyp-v{flex:1 1 auto;min-width:0}.mxyp-t{max-width:none!important}}'
+	. '@media(max-width:921px){.mxyp{display:flex!important;width:100%;box-sizing:border-box;margin:0!important;padding:0!important;gap:8px;background:none!important;border:0!important;border-radius:0!important;max-width:none}.mxyp .mxyp-p{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0;padding:5px 6px;border-radius:999px;background:linear-gradient(135deg,#1b1340,#0b0720);border:1px solid rgba(255,255,255,.2)}.mxyp .mxyp-v{flex:1 1 auto;min-width:0}.mxyp-t{max-width:none!important}.mxyp a.mxyp-bc{display:flex;align-items:center;justify-content:center;flex:0 0 auto;box-sizing:border-box;min-width:96px;padding:0 14px;border-radius:999px;background:linear-gradient(180deg,#ebd38f,#d1ab56);color:#000!important;font-size:12px;font-weight:700;line-height:1.2;text-decoration:none!important;white-space:nowrap}}'
 	. '@media(max-width:480px){.mxyp-t{max-width:110px}.mxyp-th{width:48px;height:28px}}'
 	. '@media(prefers-reduced-motion:reduce){.mxyp-d{animation:none}}'
 	. '</style>';
 
-	echo '<div class="mxyp" id="mxyp" style="display:none"><a class="mxyp-v" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">'
+	echo '<div class="mxyp" id="mxyp" style="display:none"><span class="mxyp-p"><a class="mxyp-v" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">'
 	. '<span class="mxyp-th' . ( $v['id'] ? '' : ' mxyp-ph' ) . '">'
 	. ( $v['id'] ? '<img src="https://i.ytimg.com/vi/' . esc_attr( $v['id'] ) . '/mqdefault.jpg" alt="" width="58" height="33" loading="lazy">' : '' )
 	. '</span><span class="mxyp-tx"><span class="mxyp-l"><i class="mxyp-d"></i>' . esc_html( $lab ) . '</span>'
 	. '<span class="mxyp-t">' . esc_html( $title ) . '</span></span></a>'
-	. '<span class="mxyp-b"><a class="mxyp-s" href="' . esc_url( $ch . '?sub_confirmation=1' ) . '" target="_blank" rel="noopener">' . esc_html( $sub ) . '</a>'
-	. '<a class="mxyp-bc" href="' . esc_url( home_url( '/community/' ) ) . '">BaseCamp</a></span></div>';
+	. '<a class="mxyp-s" href="' . esc_url( $ch . '?sub_confirmation=1' ) . '" target="_blank" rel="noopener">' . esc_html( $sub ) . '</a></span>'
+	. '<a class="mxyp-bc" href="' . esc_url( home_url( '/community/' ) ) . '">BaseCamp</a></div>';
 
 	// Pille in die obere Header-Zeile verschieben (vor die Social-Icons), mobil unter das Logo.
 	echo '<script>(function(){var p=document.getElementById("mxyp");if(!p)return;var d=document.querySelector("#ast-desktop-header .site-header-above-section-right");var row=null;function desk(){if(!d)return; if(!row){row=document.createElement("div");row.id="mxyp-row";row.style.cssText="display:flex;align-items:center;justify-content:flex-end;gap:inherit";  while(d.firstChild){row.appendChild(d.firstChild);}d.appendChild(row);} d.style.flexDirection="column";d.style.alignItems="flex-end";d.style.justifyContent="center";d.style.gap="10px"; p.style.cssText="display:inline-flex;margin:0;max-width:480px;position:static";d.appendChild(p); var sd=document.querySelector("#masthead .site-description");if(sd){sd.style.maxWidth="420px";}}function mob(){var t=document.querySelector("#ast-mobile-header");if(!t)return; p.style.cssText="display:flex;margin:10px auto;width:calc(100% - 28px);max-width:none;justify-content:space-between;position:static;box-sizing:border-box"; t.insertAdjacentElement("afterend",p);}function place(){if(window.matchMedia("(max-width:921px)").matches){mob();}else{desk();}}place();window.addEventListener("resize",function(){clearTimeout(window.__mxyt);window.__mxyt=setTimeout(place,200);});})();</script>';
