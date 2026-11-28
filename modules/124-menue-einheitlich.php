@@ -253,9 +253,7 @@ function mxum_html( $uid ) {
 	// --- BaseCamp
 	$t = function_exists( 'mxco_tabs_liste' ) ? (array) mxco_tabs_liste() : array();
 	$u = function ( $k, $fa ) use ( $t ) { return isset( $t[ $k ][1] ) ? $t[ $k ][1] : $fa; };
-	$bc = array( array( '&#127957;&#65039;', 'Startseite', 'Alle Bereiche auf einen Blick', $start ) );
-	$bc[] = array( '&#128197;', '52 Wochen', 'Dein Jahr, Schritt für Schritt', $u( 'woche', mxco_url( array( 'ansicht' => 'woche' ) ) ) );
-	$bc[] = array( '&#127788;', 'Relax', 'Atmen, Meditation, zur Ruhe kommen', $u( 'atmen', mxco_url( array( 'ansicht' => 'atmen' ) ) ) );
+	$bc = array( array( '&#128197;', '52 Wochen', 'Dein Jahr, Schritt für Schritt', $u( 'woche', mxco_url( array( 'ansicht' => 'woche' ) ) ) ) );
 	$bc[] = array( '&#128172;', 'Talk', 'Austausch und Beiträge', mxco_url( array( 'ansicht' => 'lesen' ) ) );
 	if ( function_exists( 'mxtg_karte' ) && function_exists( 'mxtg_heute' ) && mxtg_karte( mxtg_heute() ) ) { $bc[] = array( '&#128302;', 'Tageskarte', 'Dein Impuls für heute', add_query_arg( 'mxkarte', '1', mxco_url( array( 'ansicht' => 'entdecken' ) ) ) ); }
 	$bc[] = array( '&#128302;', 'Frage an FLUX', 'Frage der Woche, allgemein zu Themen', $u( 'flux', mxco_url( array( 'ansicht' => 'flux' ) ) ) );
