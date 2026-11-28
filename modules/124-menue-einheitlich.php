@@ -216,25 +216,13 @@ function mxum_html( $uid ) {
 	if ( function_exists( 'mxdl_plan' ) && function_exists( 'mxht_items' ) ) {
 		try { $pl = mxdl_plan( $uid ); $n = max( 0, (int) $pl['tot'] - (int) $pl['ok'] - count( (array) $pl['nein'] ) ); $todo = $n > 0 ? '<em>' . $n . '</em>' : '<em class="ok">&#10003;</em>'; } catch ( \Throwable $e ) { $todo = ''; }
 	}
-	$z = '<nav class="mxum ' . ( 'mp' === $gr ? 'mp' : 'bc' ) . ( $pw ? ' mxum-aus' : '' ) . '" data-w="bc" aria-label="Menü"><b class="mxum-nm">' . ( 'mp' === $gr ? 'Mentor Portal' : 'BaseCamp' ) . '</b>';
-	$z .= '<button type="button" class="mxum-i mxum-z' . $ring( 'z' ) . '" style="--c:#2dd4bf" data-mxzk="1" aria-haspopup="dialog"><i aria-hidden="true">+</i><span>Zähler</span></button>';
-	if ( function_exists( 'mxqe_ok' ) && mxqe_ok() && function_exists( 'mxqe_hier' ) && mxqe_hier() ) {
-		$z .= '<button type="button" class="mxum-i mxum-b" style="--c:#f0a04b" data-mxqe="1" title="Schnelleintrag: jetzt eintragen, später vervollständigen" aria-haspopup="dialog"><i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.6 1.5 4 13.8h6.1L8.9 22.5 19.5 9.6h-6.4z"/></svg><em data-mxqe-n hidden></em></i><span>Schnell</span></button>';
-	}
-	$z .= '<a class="mxum-i' . $ring( 'tag' ) . '" style="--c:#f0c862" href="' . esc_url( $ci ) . '"><i aria-hidden="true">&#9728;&#65039;' . $todo . '</i><span>Mein Tag</span></a>';
-	$z .= '<button type="button" class="mxum-i' . $ring( 'bc' ) . '" style="--c:#e58b7b" data-mxum-open="bc" aria-haspopup="dialog"><i aria-hidden="true">&#127957;&#65039;</i><span>BaseCamp</span></button>';
-	$z .= '<button type="button" class="mxum-i' . $ring( 'lab' ) . '" style="--c:#8cc96a" data-labor="1" aria-haspopup="dialog"><i aria-hidden="true">&#128300;</i><span>Labor</span></button>';
-	$z .= '<a class="mxum-i" style="--c:#f0c862" href="' . esc_url( function_exists( 'mxco_tabs_liste' ) && isset( mxco_tabs_liste()['atmen'][1] ) ? mxco_tabs_liste()['atmen'][1] : mxco_url( array( 'ansicht' => 'atmen' ) ) ) . '"><i aria-hidden="true">&#127788;</i><span>Relax</span></a>';
-	$z .= '<a class="mxum-i' . $ring( 'talk' ) . '" style="--c:#6aa7ff" href="' . esc_url( mxco_url( array( 'ansicht' => 'lesen' ) ) ) . '"><i aria-hidden="true">&#128172;</i><span>Talk</span></a>';
-	$z .= '<button type="button" class="mxum-i' . $ring( 'tools' ) . '" style="--c:#d98aa8" data-mxum-open="tools" aria-haspopup="dialog"><i aria-hidden="true">&#129520;</i><span>Tools</span></button>';
-	$z .= '<button type="button" class="mxum-i' . $ring( 'mp' ) . '" style="--c:#a78bfa" data-mxum-open="mp" aria-haspopup="dialog"><i aria-hidden="true">&#129517;</i><span><s>Mentor </s>Portal</span></button>';
-	$z .= '</nav>';
 
 	// --- Menü im Mentor Portal: die Portale stehen direkt in der Zeile (seit 1.574.16); die Welt merkt sich das Cookie mxn_welt
 	$zp = '';
-	if ( $mp_ok && $mp ) {
+	if ( true ) {
+		// seit 1.575.31: EIN Menü für BaseCamp und Mentor Portal (nur Schild, Rand und Portal-Knopf wechseln die Farbe mit der Welt)
 		// seit 1.575.29: Gold = Zähler, Schnell, Mein Tag, Labor, Relax, BaseCamp, Tools; Lila = nur „Mentor Portal“ (öffnet alle Portale)
-		$zp = '<nav class="mxum mp mxum-pw' . ( $pw ? '' : ' mxum-aus' ) . '" data-w="mp" aria-label="Menü"><b class="mxum-nm">Mentor Portal</b>';
+		$zp = '<nav class="mxum ' . ( $pw ? 'mp' : 'bc' ) . ' mxum-pw" data-w="' . ( $pw ? 'mp' : 'bc' ) . '" aria-label="Menü"><b class="mxum-nm">' . ( $pw ? 'Mentor Portal' : 'BaseCamp' ) . '</b>';
 		$zp .= '<button type="button" class="mxum-i mxum-g mxum-z' . $ring( 'z' ) . '" style="--c:#2dd4bf" data-mxzk="1" aria-haspopup="dialog"><i aria-hidden="true">+</i><span>Zähler</span></button>';
 		$n = 1;
 		if ( function_exists( 'mxqe_ok' ) && mxqe_ok() && function_exists( 'mxqe_hier' ) && mxqe_hier() ) {
@@ -245,10 +233,10 @@ function mxum_html( $uid ) {
 		$zp .= '<button type="button" class="mxum-i mxum-g' . $ring( 'lab' ) . '" style="--c:#8cc96a" data-labor="1" aria-haspopup="dialog"><i aria-hidden="true">&#128300;</i><span>Labor</span></button>';
 		$zp .= '<a class="mxum-i mxum-g" style="--c:#f0c862" href="' . esc_url( function_exists( 'mxco_tabs_liste' ) && isset( mxco_tabs_liste()['atmen'][1] ) ? mxco_tabs_liste()['atmen'][1] : mxco_url( array( 'ansicht' => 'atmen' ) ) ) . '"><i aria-hidden="true">&#127788;</i><span>Relax</span></a>';
 		$zp .= '<button type="button" class="mxum-i mxum-g' . $ring( 'tools' ) . '" style="--c:#d98aa8" data-mxum-open="tools" aria-haspopup="dialog"><i aria-hidden="true">&#129520;</i><span>Tools</span></button>';
-		$zp .= '<button type="button" class="mxum-i mxum-g" style="--c:#e58b7b" data-mxum-open="bc" aria-haspopup="dialog"><i aria-hidden="true">&#127957;&#65039;</i><span>BaseCamp</span></button>';
-		$zp .= '<button type="button" class="mxum-i' . $ring( 'mp' ) . '" style="--c:#a78bfa" data-mxum-open="mp" aria-haspopup="dialog" title="Alle Portale, Analyse, Traumdeutung, Ruhepol"><i aria-hidden="true">&#129517;</i><span><s>Mentor </s>Portal</span></button>';
+		$zp .= '<button type="button" class="mxum-i mxum-g' . ( in_array( $gr, array( 'bc', 'talk' ), true ) ? ' on" aria-current="page' : '' ) . '" style="--c:#e58b7b" data-mxum-open="bc" aria-haspopup="dialog"><i aria-hidden="true">&#127957;&#65039;</i><span>BaseCamp</span></button>';
+		$zp .= '<button type="button" class="mxum-i mxum-m' . $ring( 'mp' ) . '" style="--c:#a78bfa" data-mxum-open="mp" aria-haspopup="dialog" title="Alle Portale, Analyse, Traumdeutung, Ruhepol"><i aria-hidden="true">&#129517;</i><span><s>Mentor </s>Portal</span></button>';
 		$n += 6;
-		$zp = str_replace( 'class="mxum mp mxum-pw', 'style="--mxn:' . $n . '" class="mxum mp mxum-pw', $zp );
+		$zp = str_replace( 'class="mxum ' . ( $pw ? 'mp' : 'bc' ) . ' mxum-pw', 'style="--mxn:' . $n . '" class="mxum ' . ( $pw ? 'mp' : 'bc' ) . ' mxum-pw', $zp );
 		$zp .= '</nav>';
 		$zp .= '<script>(function(){var g="' . esc_js( $gr ) . '",c=g==="mp"?"m":(g==="bc"||g==="lab"||g==="talk"?"b":"");if(c)try{document.cookie="mxn_welt="+c+";path=/;max-age=31536000;SameSite=Lax"}catch(e){}})();</script>';
 	}
@@ -274,7 +262,7 @@ function mxum_html( $uid ) {
 	$tl[] = array( '&#128200;', 'Mein Fortschritt', 'Punkte, Level und Auswertungen', function_exists( 'mxfn_url' ) ? mxfn_url() : mxco_url( array( 'ansicht' => 'bereich' ) ) );
 	if ( function_exists( 'mxfv_kachel_link' ) ) { $tl[] = array( '&#128270;', 'Finden &amp; Verstehen', 'Suche über alles, was du aufgeschrieben hast', mxfv_kachel_link() ); }
 	$tl[] = array( '&#9881;&#65039;', 'Konto &amp; Settings', 'Dein Konto und alle Einstellungen', mxco_url( array( 'ansicht' => 'einstellungen' ) ) );
-	$h = mxum_css() . ( $pw ? $zp . $z : $z . $zp )
+	$h = mxum_css() . $zp
 		. mxum_karte( 'bc', '&#127957;&#65039;', 'BaseCamp', '#4cc3ff', '#04202f', $bc )
 		. mxum_karte( 'atlas', '&#128506;&#65039;', 'Atlas', '#4cc3ff', '#04202f', $at, 'bc' )
 		. mxum_karte( 'tools', '&#129520;', 'Tools', '#4cc3ff', '#04202f', $tl )

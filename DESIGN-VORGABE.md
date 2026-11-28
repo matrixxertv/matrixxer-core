@@ -169,3 +169,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.575.28: Mentor-Portal-Menü: neben Mein Tag alle Labor-Bereiche (Logbuch, Selbsterkenntnis, Matrix, Nachtjournal, Medialität) in Gold, dann die lila Portale, dann BaseCamp und Tools (Gold); Talk im BaseCamp-Fenster ergänzt.
 - 1.575.29: Mentor-Portal-Menü neu: Gold = Zähler, Schnell, Mein Tag, Labor, Relax, Tools, BaseCamp; Lila = nur „Mentor Portal“ (öffnet alle Portale). BaseCamp-Fenster: Startseite, 52 Wochen, Talk, Atlas, Academy, Relax.
 - 1.575.30: BaseCamp-Menü: eigener Knopf Relax; BaseCamp-Fenster zusätzlich Tageskarte und Frage an FLUX (Tageskarte öffnet direkt, auf anderen Seiten über Entdecken).
+- 1.575.31: EIN Menü für BaseCamp und Mentor Portal, überall gleich (Zähler, Schnell, Mein Tag, Labor, Relax, Tools, BaseCamp in Gold; Mentor Portal immer lila). Nur Schild und Rand wechseln mit der Welt.

@@ -1378,6 +1378,11 @@ html body.mxum-an .mxum.mxum.mxum.mp .mxum-i.mxum-i.mxum-i.mxum-g.mxum-g.on i{fi
 html body.mxum-an .mxum.mxum.mxum.mp .mxum-i.mxum-i.mxum-i.mxum-g.mxum-g span,html body.mxum-an .mxum.mxum.mxum.mp .mxum-i.mxum-i.mxum-i.mxum-g.mxum-g.on span{background:linear-gradient(180deg,#f6dc8c,#dcb04a)!important;color:#2a1c00!important;box-shadow:0 1px 6px rgba(150,110,20,.45)!important}
 html body.mxum-an .mxum.mxum.mxum.mp .mxum-i.mxum-i.mxum-i.mxum-g.mxum-g.on span{box-shadow:0 0 10px 1px rgba(246,220,140,.85)!important}
 html body.mxum-an .mxum.mxum.mxum.mp .mxum-i.mxum-i.mxum-i.mxum-g.mxum-g.on::after{background:#f6dc8c!important;box-shadow:0 0 9px 2px rgba(246,220,140,.9)!important}
+/* 1.575.31 Ein Menue fuer beide Welten: nur der Knopf Mentor Portal ist immer lila, auch im BaseCamp */
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.mxum-m.mxum-m{--c:#b890ff!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.mxum-m.mxum-m i{color:#b890ff!important;filter:grayscale(1) sepia(1) saturate(3) hue-rotate(232deg) brightness(1.3)!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.mxum-m.mxum-m.on i{filter:grayscale(1) sepia(1) saturate(3.4) hue-rotate(232deg) brightness(1.6) drop-shadow(0 0 7px rgba(184,144,255,.85))!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.mxum-m.mxum-m span,html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.mxum-m.mxum-m.on span{background:linear-gradient(180deg,#cfb3ff,#9a68ee)!important;color:#1d0a40!important;box-shadow:0 1px 6px rgba(120,70,220,.55)!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
