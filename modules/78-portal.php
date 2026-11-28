@@ -90,7 +90,7 @@ function mxp_leiste_html() {
 function mxp_menue_roh() {
 	$o = array( array( '🧭', 'Übersicht', 'Alle Portale auf einen Blick', mxp_url( 'uebung' ) ), array( '🦋', 'Wandel mit Alma', 'Gespräche, tragende Sätze, Entwicklung', mxp_url( 'transformation' ) ), array( '🌌', 'Klartraum mit Luna', 'Klartraum-Begleitung', mxp_url( 'klartraum' ) ), array( '🧠', 'AI-Mind', 'Fragen an das Matrixxer-Wissen', mxp_url( 'wissen' ) ) );
 	if ( function_exists( 'mxbo_url' ) ) { $o[] = array( '🤿', 'Deep Dive', 'Geführtes Gespräch, dazu Ego & Aspekte', mxp_teil_url( 'deepdive' ) ); }
-	if ( function_exists( 'mxnn_url' ) ) { $o[] = array( '🔮', 'Traumdeutung', 'Träume deuten lassen', mxnn_url( array( 'n' => 'deutung' ) ) ); }
+	$o[] = array( '🔮', 'Traumdeutung', 'Träume deuten lassen', mxp_url( 'traumdeutung' ) );
 	$o[] = array( '📈', 'Meine Analyse', 'Auswertung mit KI', mxp_url( 'analyse' ) );
 	$o[] = array( '🚀', 'Astralreisen', 'Übungsreihe', mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) );
 	$o[] = array( '🌀', 'Dissoziation', 'Übungsreihe, dazu Matrix & Realität', mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) );
@@ -123,7 +123,7 @@ function mxp_hat_paket( $uid = 0 ) {
 	$b = mxp_bereich_id(); return $b > 0 && function_exists( 'mxk_has_access' ) && mxk_has_access( $b, $uid );
 }
 function mxp_ok() { return is_user_logged_in() && mxp_hat_zugang(); }
-function mxp_ansichten() { return array( 'uebung', 'transformation', 'klartraum', 'wissen', 'analyse' ); }
+function mxp_ansichten() { return array( 'uebung', 'transformation', 'klartraum', 'wissen', 'analyse', 'traumdeutung' ); }
 
 // Einmalig einrichten: Mitgliederbereich anlegen, Produkt 38790 zuordnen, Digistore24-Zuordnung eintragen, bereits bezahlte Bestellungen freischalten
 add_action( 'wp_loaded', function () {
@@ -744,7 +744,7 @@ function mxp_tore_html( $gross = false ) {
 	$h .= '</div>';
 	$neben = array(
 		array( 'Meine Analyse', $an ? mxp_url( 'analyse' ) : '', $an, '<path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3.5-4 3 2.5L19 8"/>' ),
-		array( 'Traumdeutung', $td ? mxnn_url( array( 'n' => 'deutung' ) ) : '', $td, '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>' ),
+		array( 'Traumdeutung', $td ? mxp_url( 'traumdeutung' ) : '', $td, '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>' ),
 		array( 'Ruhepol', function_exists( 'mxst_voll' ) && mxst_voll() && function_exists( 'mxst_url' ) ? mxst_url() : home_url( '/produkt/nervensystem-beruhigen-ruhepol/' ), function_exists( 'mxst_voll' ) && mxst_voll(), '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>' ),
 	);
 	$h .= '<div class="mxpt-n">';
@@ -831,16 +831,17 @@ add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
 	if ( ! mxp_ok() || ! in_array( $aktiv, mxp_ansichten(), true ) ) { return $h; }
 	$reihe = isset( $_GET['reihe'] ) ? sanitize_key( wp_unslash( $_GET['reihe'] ) ) : '';
 	$ak = 'uebung' === $aktiv ? ( in_array( $reihe, array( 'astral', 'dissoziation', 'luzid' ), true ) ? $reihe : '' ) : $aktiv;
-	return $h . ( '' === $ak || 'wissen' === $aktiv ? '' : mxp_bud_balken() ); // bei AI Mind sitzt die Gesprächszeit im Rahmen // die Reiter AI-Mind, Wandel usw. sind erstmal weg
+	return $h . ( '' === $ak || in_array( $aktiv, array( 'wissen', 'traumdeutung' ), true ) ? '' : mxp_bud_balken() ); // bei AI Mind sitzt die Gesprächszeit im Rahmen // die Reiter AI-Mind, Wandel usw. sind erstmal weg
 }, 20, 3 );
 
 // Zugang: nur die Admin-Person. Alle anderen sehen nur den Hinweis.
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	if ( ! in_array( $ans, mxp_ansichten(), true ) ) { return $x; }
-	$ak = array( 'wissen' => 'wissen', 'transformation' => 'wandel', 'klartraum' => 'klartraum' );
+	$ak = array( 'wissen' => 'wissen', 'transformation' => 'wandel', 'klartraum' => 'klartraum', 'traumdeutung' => 'traumdeutung' );
 	if ( ! mxp_ok() || ( isset( $ak[ $ans ] ) && ! mxp_hat_zugang( $ak[ $ans ] ) ) || ( 'analyse' === $ans && ( ! function_exists( 'mxan_zugang' ) || ! mxan_zugang() ) ) ) {
 		return '<div class="mxk-card"><h3>&#129517; ' . esc_html( function_exists( 'mxu_name' ) ? mxu_name() : 'Mentor Portal' ) . '</h3><p>&#128274; Das Mentor Portal ist noch geschlossen.</p></div>'; // kein Kauf, kein Frühzugang: es öffnet erst nach Freigabe
 	}
+	if ( 'traumdeutung' === $ans ) { return function_exists( 'mxtd_seite_html' ) ? mxtd_seite_html() : '<p>Die Traumdeutung ist nicht aktiv.</p>'; }
 	if ( 'wissen' === $ans ) { return function_exists( 'mxw_chat_html' ) ? mxw_chat_html( true ) : '<p>Die Wissens-KI ist nicht aktiv.</p>'; }
 	if ( 'analyse' === $ans ) { return '<p style="margin:0 0 12px"><a class="mxk-btn mxk-btn2" href="' . esc_url( mxp_url( 'uebung' ) ) . '">‹ Mentor Portal</a></p>' . mxan_karte_html( mxp_url( 'analyse' ) ) . ( function_exists( 'mxtb_ki_karte' ) && function_exists( 'mxtb_ok' ) && mxtb_ok() ? ( function_exists( 'mxtb_css' ) ? mxtb_css() : '' ) . '<div class="mxtb" style="margin-top:14px">' . mxtb_ki_karte() . '</div>' : '' ); } // Meine Analyse und die Logbuch-Auswertung mit KI wohnen im Mentor Portal
 	if ( 'uebung' === $ans ) { $tl = mxp_teil_html( $x ); if ( null !== $tl ) { return $tl; } } // Deep Dive mit Ego & Aspekte, Dissoziation mit Matrix & Realität

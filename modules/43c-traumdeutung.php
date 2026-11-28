@@ -219,3 +219,24 @@ function mxtd_panel( $uid ) {
 		. '})();</script>';
 	return $h;
 }
+
+// Eigene Seite im Mentor Portal (seit 1.581.0): dunkler Rahmen mit Lila-Rand wie AI Mind, Gesprächszeit im Rahmen
+function mxtd_seite_html() {
+	if ( ! mxtd_ok() ) { return '<div class="mxk-card"><h3>🔮 Traumdeutung</h3><p>Dieser Bereich ist noch nicht freigeschaltet.</p></div>'; }
+	$uid = get_current_user_id();
+	$css = '<style>'
+		. '.mxtd-r{max-width:none;width:100%;box-sizing:border-box;margin:0 0 20px;padding:18px;border-radius:26px;border:1.5px solid rgba(179,136,255,.75);background:linear-gradient(180deg,#1b1048,#0e0a26);box-shadow:0 0 28px rgba(150,100,255,.28);color:#fff}'
+		. '.mxtd-r .mxp-bud{background:rgba(255,255,255,.08);border-color:rgba(240,200,98,.5);color:#f3efff;margin:0 0 10px auto}.mxtd-r .mxp-bud .ba{background:rgba(255,255,255,.18)}'
+		. '.mxtd-k{text-align:center;margin:4px 0 14px}.mxtd-k small{display:block;font-size:.72rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#f0c862}.mxtd-k b{display:block;font-family:Georgia,"Times New Roman",serif;font-size:1.75rem;line-height:1.2;color:#fff;margin:4px 0 0}.mxtd-k p{max-width:820px;margin:6px auto 0;color:#cfc6ff;font-size:1rem;font-style:italic}'
+		. '.mxtd-r #mxtd.mxk-card{margin:0!important;padding:16px;border-radius:18px;background:#120c2e!important;border:1px solid rgba(255,255,255,.14)!important;color:#fff;box-shadow:none}'
+		. '.mxtd-r #mxtd>h3{display:none}.mxtd-r #mxtd h4,.mxtd-r #mxtd summary{color:#f0c862}.mxtd-r #mxtd .mxk-small,.mxtd-r #mxtd p{color:#cfc6ff}'
+		. '.mxtd-r #mxtd textarea{background:#0e0a26;color:#fff;border:1px solid rgba(179,136,255,.6);border-radius:16px;padding:12px 14px;box-shadow:0 0 10px rgba(150,100,255,.2)}.mxtd-r #mxtd textarea::placeholder{color:#a99fd6}'
+		. '.mxtd-r #mxtd .mxtd-u{background:linear-gradient(135deg,#7c4dff,#5b35d6)!important;border:0!important;color:#fff}.mxtd-r #mxtd .mxtd-a{background:#1b1442!important;border:1px solid rgba(179,136,255,.35)!important;color:#fff}.mxtd-r #mxtd .mxtd-i{color:#a99fd6}'
+		. '.mxtd-r #mxtd button.mxk-btn{background:linear-gradient(180deg,#f6dc8c,#dcb04a)!important;color:#2a1c00!important;border:0!important}.mxtd-r #mxtd button.mxk-btn.mxk-btn2{background:transparent!important;color:#fff!important;border:1px solid rgba(179,136,255,.6)!important}'
+		. '.mxtd-r #mxtd details.mxtd-an{background:#0e0a26!important;border:1px solid rgba(255,255,255,.14)!important;color:#fff}.mxtd-r #mxtd details summary{color:#fff}.mxtd-r #mxtd details.mxtd-an b{color:#fff}.mxtd-r #mxtd a{color:#f0c862}'
+		. '@media(max-width:600px){.mxtd-r{padding:12px;border-radius:20px}.mxtd-k b{font-size:1.4rem}}'
+		. '</style>';
+	return $css . '<div class="mxtd-r">' . ( function_exists( 'mxp_bud_balken' ) ? mxp_bud_balken() : '' )
+		. '<div class="mxtd-k"><small>🧭 Im Mentor Portal</small><b>Traumdeutung</b><p>Frag dein Traumjournal, wir suchen die passenden Träume und deuten sie.</p></div>'
+		. mxtd_panel( $uid ) . '</div>';
+}
