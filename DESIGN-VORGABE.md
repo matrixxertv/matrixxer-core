@@ -179,3 +179,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.575.38: Schild „BaseCamp“ oben führt jetzt auch aus dem Mentor Portal (z. B. Deep Dive) auf die BaseCamp-Übersicht, nicht mehr auf die Mentor-Portal-Übersicht (Welt wird beim Klick umgestellt); Schild „Mentor Portal“ umgekehrt.
 - 1.575.39: Leuchtender Stern mit Schweif läuft langsam (9 Sekunden pro Runde) um den Menü-Rahmen: Gold, rechts beim Mentor Portal Lila.
 - 1.576.0: FLUX-Fragen: Jede Mail an den Kunden (Link, Bestätigung, Antworten von FLUX, BaseCamp-Antwort) geht als Kopie mit '[Kopie]' im Betreff auch an die Admin-Adresse.
+- 1.576.1: Stern um den Menü-Rahmen kleiner, weißlicher, weicher und langsamer (16 Sekunden pro Runde).
