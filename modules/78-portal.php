@@ -831,7 +831,7 @@ add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
 	if ( ! mxp_ok() || ! in_array( $aktiv, mxp_ansichten(), true ) ) { return $h; }
 	$reihe = isset( $_GET['reihe'] ) ? sanitize_key( wp_unslash( $_GET['reihe'] ) ) : '';
 	$ak = 'uebung' === $aktiv ? ( in_array( $reihe, array( 'astral', 'dissoziation', 'luzid' ), true ) ? $reihe : '' ) : $aktiv;
-	return $h . ( '' === $ak ? '' : mxp_bud_balken() ); // die Reiter AI-Mind, Wandel usw. sind erstmal weg
+	return $h . ( '' === $ak || 'wissen' === $aktiv ? '' : mxp_bud_balken() ); // bei AI Mind sitzt die Gesprächszeit im Rahmen // die Reiter AI-Mind, Wandel usw. sind erstmal weg
 }, 20, 3 );
 
 // Zugang: nur die Admin-Person. Alle anderen sehen nur den Hinweis.

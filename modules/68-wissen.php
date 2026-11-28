@@ -949,7 +949,8 @@ body.mxw-lock{overflow:hidden}
 .mxw-in .mxw-f{background:#120c2e;border-top:1px solid rgba(255,255,255,.14)}.mxw-in .mxw-f textarea{background:#0e0a26;color:#fff;border:1px solid rgba(179,136,255,.6);box-shadow:0 0 10px rgba(150,100,255,.2)}.mxw-in .mxw-f textarea::placeholder{color:#a99fd6}
 .mxw-in .mxw-f button{background:linear-gradient(180deg,#f6dc8c,#dcb04a);color:#2a1c00}
 .mxw-in .mxw-t i{background:#b388ff}
-.mxw-gh{margin:16px 0 0}.mxw-gh h3{margin:0 0 10px;font-size:.78rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#f0c862}
+.mxw-in .mxp-bud{background:rgba(255,255,255,.08);border-color:rgba(240,200,98,.5);color:#f3efff;margin:0 0 10px auto}.mxw-in .mxp-bud .ba{background:rgba(255,255,255,.18)}
+.mxw-gh{margin:20px 0 0;padding-top:18px;border-top:2px solid rgba(179,136,255,.7);box-shadow:0 -1px 10px rgba(150,100,255,.35)}.mxw-gh h3{margin:0 0 10px;font-size:.78rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#f0c862}
 .mxw-gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .mxw-g{position:relative;display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 40px 10px 12px;border-radius:16px;background:#120c2e;border:1px solid rgba(255,255,255,.14);color:#fff;cursor:pointer;text-align:left;font:inherit}
 .mxw-g:hover{border-color:rgba(179,136,255,.8)}.mxw-g.on{border-color:#f0c862;box-shadow:0 0 12px rgba(240,200,98,.3)}
@@ -960,6 +961,7 @@ body.mxw-lock{overflow:hidden}
 .mxw-t{display:inline-flex;gap:5px;align-items:center;height:22px}.mxw-t i{width:8px;height:8px;border-radius:50%;background:#9b8bd6;animation:mxwb 1.2s infinite ease-in-out}.mxw-t i:nth-child(2){animation-delay:.2s}.mxw-t i:nth-child(3){animation-delay:.4s}@keyframes mxwb{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
 </style>
 <div class="mxw-b__CLS__" id="__ID__">
+__BUD__
 __KOPF__
 <div class="mxw-ov"><div class="mxw-w"><div class="mxw-top"><b>__NAME__<small>__SUB__</small></b>__NEU__<button type="button" class="mxw-x" aria-label="Schließen">×</button></div>
 <div class="mxw-log"></div>
@@ -1011,7 +1013,7 @@ HTML;
 	$kopf = $inline
 		? '<div class="mxw-k"><small>🧭 Im Mentor Portal</small><b>Matrixxer AI-Mind</b><p>Unser Wissen, unsere Stimme. Hier ist das gesammelte Wissen aus den Artikeln und Videos von Matrixxer und Matrixblogger. Eine KI antwortet dir in unserem Stil und so gut es geht aus diesem Wissen. Frag uns, was du willst.</p></div>'
 		: '<button type="button" class="mxw-start"><span>💬</span><div>Chat mit uns<small>Frag uns, was dich beschäftigt</small></div></button><p class="mxw-h">Chat mit Nicki und Jonathan — aus unseren Videos und Artikeln.</p>';
-	return str_replace( array( '__ID__', '__NAME__', '__NONCE__', '__AJ__', '__PRE__', '__KOPF__', '__CLS__', '__INL__', '__SUB__', '__NEU__', '__HIST__' ), array( $id, $name, wp_create_nonce( 'mxw' ), esc_js( admin_url( 'admin-ajax.php' ) ), esc_textarea( $pre ), $kopf, $inline ? ' mxw-in' : '', $inline ? 'true' : 'false', $inline ? 'KI in unserer Stimme · Nicki &amp; Jonathan' : 'Nicki &amp; Jonathan · Matrixxer Academy', $inline ? '<button type="button" class="mxw-neu">＋ Neues Gespräch</button>' : '', $inline ? '<div class="mxw-gh"><h3>🗂️ Meine früheren Gespräche</h3><div class="mxw-gl"></div></div>' : '' ), $tpl );
+	return str_replace( array( '__ID__', '__NAME__', '__NONCE__', '__AJ__', '__PRE__', '__KOPF__', '__CLS__', '__INL__', '__SUB__', '__NEU__', '__HIST__', '__BUD__' ), array( $id, $name, wp_create_nonce( 'mxw' ), esc_js( admin_url( 'admin-ajax.php' ) ), esc_textarea( $pre ), $kopf, $inline ? ' mxw-in' : '', $inline ? 'true' : 'false', $inline ? 'KI in unserer Stimme · Nicki &amp; Jonathan' : 'Nicki &amp; Jonathan · Matrixxer Academy', $inline ? '<button type="button" class="mxw-neu">＋ Neues Gespräch</button>' : '', $inline ? '<div class="mxw-gh"><h3>🗂️ Meine früheren Gespräche</h3><div class="mxw-gl"></div></div>' : '', $inline && function_exists( 'mxp_bud_balken' ) ? mxp_bud_balken() : '' ), $tpl );
 }
 function mxw_traum_text( $uid = 0 ) {
 	if ( ! function_exists( 'mxtr_t' ) ) { return ''; }
