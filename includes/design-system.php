@@ -1326,6 +1326,13 @@ html body #mxtd .mxtd-i{color:#4a4630!important}
 html body #mxtd details.mxtd-an{background:#f1ede4!important;border:1px solid #c9b684!important;color:#1a1530!important}
 html body #mxtd details.mxtd-an>summary,html body #mxtd details.mxtd-an>summary *{color:#1a1530!important;font-size:15px!important;font-weight:700!important;line-height:1.4!important}
 html body #mxtd details>summary{color:#1a1530!important}
+/* 1.575.6: Logbuch – Knopf „Loslassen“ (Tragender Satz) lesbar; Kachel „Mein tragender Satz“ in der Farbe der Nachbar-Kacheln (Türkis) */
+html body .mxln-gh.mxln-gh.mxln-gh,html body .mxln-sh .mxln-gh.mxln-gh{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.6)!important;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important;opacity:1!important}
+html body .mxln-gh.mxln-gh.mxln-gh:disabled{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important;opacity:.7!important}
+html body .mxln.mxln.mxln .mxln-ubg>.mxln-uk.bg-satz,html body .mxln.mxln.mxln .mxln-fr .mxln-kc.mxln-uk.bg-satz,html body .mxln.mxln.mxln .mxln-kc.mxln-uk.bg-satz{background:color-mix(in srgb,#1a9a9a 16%,#f7fbfa)!important;border:2px solid color-mix(in srgb,#1a9a9a 55%,#fff)!important;box-shadow:none!important}
+html body .mxln.mxln.mxln .mxln-uk.bg-satz b{color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}
+html body .mxln.mxln.mxln .mxln-uk.bg-satz small{color:#3d4a49!important;-webkit-text-fill-color:#3d4a49!important}
+html body .mxln.mxln.mxln .mxln-uk.bg-satz:is(:hover,:focus,:active){background:color-mix(in srgb,#1a9a9a 24%,#f7fbfa)!important;border-color:#1a9a9a!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
