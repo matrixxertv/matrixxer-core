@@ -186,3 +186,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.576.5: Stern nur noch halb so groß.
 - 1.576.6: Menü am Handy/in der App kleiner: 5 Punkte pro Reihe, passt auf 2 Zeilen statt 3.
 - 1.576.7: Menü am Handy/in der App: zweite Reihe (4 Punkte) mittig, alles gleichmäßig verteilt.
+- 1.576.8: Eigene Menü-Symbole: Stargates = leuchtender Portalring mit Stern, Seelenportal = Torbogen mit Seelenstern (hellviolett mit Schein).
