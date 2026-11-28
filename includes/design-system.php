@@ -1490,6 +1490,13 @@ html body .mxat details.mxat-wk[open]{background:#f6efe0;color:#2a1c00}
 html body .mxat details.mxat-wk[open]>summary{background:linear-gradient(180deg,#15161c,#08090c)}
 html body .mxat details.mxat-wk>:not(summary){margin-left:14px;margin-right:14px}
 html body .mxat details.mxat-wk>:last-child{margin-bottom:14px}
+/* 1.579.2 Atmen: Dauer-Auswahl direkt auf der Kachel, "Mehr" bleibt in der Kachel */
+html body .mxat .mxat-tdl{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:#2a1c00;font-weight:800;font-size:14.5px}
+html body .mxat select.mxat-td{flex:1;min-height:44px;font-size:15px;border-radius:12px;border:1.5px solid #d1ab56;background:#fffaf0;color:#2a1c00;padding:0 10px}
+html body .mxat .mxat-t.auf{grid-column:auto!important;align-self:start}
+html body .mxat .mxat-t .mxat-tp{margin-top:10px;padding:10px 12px;border-radius:12px;background:#f6efe0;border:1px solid rgba(180,140,60,.4);text-align:left}
+html body .mxat .mxat-t .mxat-tp p{margin:0 0 8px;font-size:14px;line-height:1.5}
+html body .mxat .mxat-t .mxat-tp p:last-child{margin-bottom:0}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
