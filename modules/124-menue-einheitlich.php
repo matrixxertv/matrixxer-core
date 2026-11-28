@@ -224,6 +224,7 @@ function mxum_html( $uid ) {
 	$z .= '<a class="mxum-i' . $ring( 'tag' ) . '" style="--c:#f0c862" href="' . esc_url( $ci ) . '"><i aria-hidden="true">&#9728;&#65039;' . $todo . '</i><span>Mein Tag</span></a>';
 	$z .= '<button type="button" class="mxum-i' . $ring( 'bc' ) . '" style="--c:#e58b7b" data-mxum-open="bc" aria-haspopup="dialog"><i aria-hidden="true">&#127957;&#65039;</i><span>BaseCamp</span></button>';
 	$z .= '<button type="button" class="mxum-i' . $ring( 'lab' ) . '" style="--c:#8cc96a" data-labor="1" aria-haspopup="dialog"><i aria-hidden="true">&#128300;</i><span>Labor</span></button>';
+	$z .= '<a class="mxum-i" style="--c:#f0c862" href="' . esc_url( function_exists( 'mxco_tabs_liste' ) && isset( mxco_tabs_liste()['atmen'][1] ) ? mxco_tabs_liste()['atmen'][1] : mxco_url( array( 'ansicht' => 'atmen' ) ) ) . '"><i aria-hidden="true">&#127788;</i><span>Relax</span></a>';
 	$z .= '<a class="mxum-i' . $ring( 'talk' ) . '" style="--c:#6aa7ff" href="' . esc_url( mxco_url( array( 'ansicht' => 'lesen' ) ) ) . '"><i aria-hidden="true">&#128172;</i><span>Talk</span></a>';
 	$z .= '<button type="button" class="mxum-i' . $ring( 'tools' ) . '" style="--c:#d98aa8" data-mxum-open="tools" aria-haspopup="dialog"><i aria-hidden="true">&#129520;</i><span>Tools</span></button>';
 	$z .= '<button type="button" class="mxum-i' . $ring( 'mp' ) . '" style="--c:#a78bfa" data-mxum-open="mp" aria-haspopup="dialog"><i aria-hidden="true">&#129517;</i><span><s>Mentor </s>Portal</span></button>';
@@ -259,6 +260,8 @@ function mxum_html( $uid ) {
 	$bc[] = array( '&#128197;', '52 Wochen', 'Dein Jahr, Schritt für Schritt', $u( 'woche', mxco_url( array( 'ansicht' => 'woche' ) ) ) );
 	$bc[] = array( '&#127788;', 'Relax', 'Atmen, Meditation, zur Ruhe kommen', $u( 'atmen', mxco_url( array( 'ansicht' => 'atmen' ) ) ) );
 	$bc[] = array( '&#128172;', 'Talk', 'Austausch und Beiträge', mxco_url( array( 'ansicht' => 'lesen' ) ) );
+	if ( function_exists( 'mxtg_karte' ) && function_exists( 'mxtg_heute' ) && mxtg_karte( mxtg_heute() ) ) { $bc[] = array( '&#128302;', 'Tageskarte', 'Dein Impuls für heute', add_query_arg( 'mxkarte', '1', mxco_url( array( 'ansicht' => 'entdecken' ) ) ) ); }
+	$bc[] = array( '&#128302;', 'Frage an FLUX', 'Frage der Woche, allgemein zu Themen', $u( 'flux', mxco_url( array( 'ansicht' => 'flux' ) ) ) );
 	$bc[] = array( '&#128506;&#65039;', 'Atlas', 'Academy, FLUX, Light Reset, Mediathek', '#', 'open' => 'atlas' );
 	$bc[] = array( '&#127891;', 'Academy', 'Astralreisen, Dissoziation, Luzides Träumen, Hypnagoge Zustände', function_exists( 'mxacd_url' ) ? mxacd_url() : mxco_url( array( 'ansicht' => 'academy' ) ) );
 	// --- Atlas: die Academy und alles aus Entdecken (wie das Atlas-Fenster der App)
@@ -276,7 +279,7 @@ function mxum_html( $uid ) {
 		. mxum_karte( 'atlas', '&#128506;&#65039;', 'Atlas', '#4cc3ff', '#04202f', $at, 'bc' )
 		. mxum_karte( 'tools', '&#129520;', 'Tools', '#4cc3ff', '#04202f', $tl )
 		. ( $mp ? mxum_karte( 'mp', '&#129517;', 'Mentor Portal', '#b388ff', '#1f1150', $mp ) : '' )
-		. '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".mxum-ov a[href]");if(!a)return;var o=a.closest(".mxum-ov"),w=o&&(o.id==="mxum-mp"?"m":(o.id==="mxum-bc"||o.id==="mxum-atlas"?"b":""));if(w)try{document.cookie="mxn_welt="+w+";path=/;max-age=31536000;SameSite=Lax";sessionStorage.setItem("mxn_v",w)}catch(x){}},true)</script>'
+		. '<script>(function(){var k=function(){return document.getElementById("mxht-kb")};document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".mxum-ov a[href*=\\"mxkarte=1\\"]");if(!a||!k())return;e.preventDefault();e.stopImmediatePropagation();var l=document.querySelectorAll(".mxum-ov");for(var i=0;i<l.length;i++)l[i].hidden=true;document.documentElement.classList.remove("mxum-lock");k().click()},true);if(/[?&]mxkarte=1/.test(location.search)){var t=0,f=function(){if(k()){k().click();try{var u=new URL(location.href);u.searchParams.delete("mxkarte");history.replaceState(null,"",u.toString())}catch(x){}}else if(t++<20)setTimeout(f,250)};f()}})()</script><script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".mxum-ov a[href]");if(!a)return;var o=a.closest(".mxum-ov"),w=o&&(o.id==="mxum-mp"?"m":(o.id==="mxum-bc"||o.id==="mxum-atlas"?"b":""));if(w)try{document.cookie="mxn_welt="+w+";path=/;max-age=31536000;SameSite=Lax";sessionStorage.setItem("mxn_v",w)}catch(x){}},true)</script>'
 		. '<div class="mxsb-z">' . mxa_zk_zeilen( $uid, true ) . '</div>' . mxa_zk_karte() . mxa_labor_sheet()
 		. ( function_exists( 'mxdl_ov_assets' ) ? mxdl_ov_assets() : '' ) . '<script>window.mxumDk=' . ( in_array( $a, mxum_hell(), true ) ? '0' : '1' ) . ';window.mxumW=' . ( in_array( $a, mxum_weiss(), true ) ? '1' : '0' ) . ';window.mxumB="' . ( 'mp' === $gr ? 'mxum-mp' : 'mxum-bc' ) . '"</script>' . mxum_js();
 	return $h;
