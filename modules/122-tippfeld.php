@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  * Trigger „Wodurch?“, Beziehung), steht nur noch ein Feld zum Tippen. Beim Tippen erscheinen ein paar passende Wörter.
  * Die bisherigen Listen bleiben im Hintergrund der Sortierschlüssel: Jedes Wort wird seiner Kategorie zugeordnet, Gefühle zusätzlich ihrem Oberaspekt.
  * Tippfehler und andere Schreibweisen werden dem richtigen Wort zugeordnet. Ein unbekanntes Wort sortiert die KI einmal ein;
- * es steht dann im Admin (Inhalte, Gefühle) unter „Neu, bitte prüfen“. Andere Mitglieder sehen ein neues Wort erst als Vorschlag, wenn es dort übernommen wurde.
+ * es steht dann im Admin (Posteingang, Neue Wörter) unter „Neu, bitte prüfen“. Andere Mitglieder sehen ein neues Wort erst als Vorschlag, wenn es dort übernommen wurde.
  *
  * Gespeichert: Option mxtp_auto = array( Art => array( Schlüssel => array( w Wort, g Kategorie, a Oberaspekt, gl gleichbedeutendes Listenwort, ok 0 offen / 1 übernommen / -1 abgelehnt, ki 0/1, ts, u ) ) ).
  */
@@ -174,12 +174,12 @@ add_action( 'wp_ajax_mxtp', function () {
 } );
 
 // ---------------------------------------------------------------------------
-// Admin (Inhalte, Gefühle): „Neu, bitte prüfen“
+// Admin (Posteingang, Reiter „Neue Wörter“): „Neu, bitte prüfen“
 // ---------------------------------------------------------------------------
 function mxtp_offen() { $o = array(); foreach ( mxtp_auto() as $art => $l ) { if ( ! isset( mxtp_arten()[ $art ] ) ) { continue; } foreach ( (array) $l as $n => $x ) { if ( 0 === (int) ( $x['ok'] ?? 0 ) && '' === (string) ( $x['gl'] ?? '' ) ) { $o[] = array( 'art' => (string) $art, 'n' => (string) $n ) + (array) $x; } } } usort( $o, function ( $a, $b ) { return (int) ( $b['ts'] ?? 0 ) <=> (int) ( $a['ts'] ?? 0 ); } ); return $o; }
 function mxtp_admin_html( $n ) {
 	$off = mxtp_offen(); if ( ! function_exists( 'mxap_form_kopf' ) ) { return ''; }
-	$h = '<details class="mxk-card" style="border:2px solid #b8860b;padding:0 14px"' . ( $off ? ' open' : '' ) . '><summary style="cursor:pointer;font-weight:800;font-size:16px;min-height:44px;display:flex;align-items:center;gap:8px;color:#8a6500">Neu, bitte prüfen <span class="mxap-b' . ( $off ? '' : ' n' ) . '">' . count( $off ) . '</span></summary>';
+	$h = '<details class="mxk-card" style="border:2px solid #b8860b;padding:0 14px" open><summary style="cursor:pointer;font-weight:800;font-size:16px;min-height:44px;display:flex;align-items:center;gap:8px;color:#8a6500">Neu, bitte prüfen <span class="mxap-b' . ( $off ? '' : ' n' ) . '">' . count( $off ) . '</span></summary>';
 	if ( ! $off ) { return $h . '<p class="mxk-small">Gerade ist nichts zu prüfen. Tippt jemand ein Wort, das es noch nicht gibt, sortiert die KI es ein und es erscheint hier.</p></details>'; }
 	$h .= '<p class="mxk-small" style="margin:0 0 6px">Diese Wörter haben Mitglieder neu eingetippt. Die KI hat sie einsortiert. Prüfe Kategorie und Oberaspekt und wähle „Übernehmen“: Dann sehen alle das Wort als Vorschlag. „Ablehnen“: Das Wort bleibt nur im Eintrag der Person.</p>' . mxap_form_kopf( 'tppr', 0, $n ) . '<div style="padding:4px 0 10px">';
 	$ober = function_exists( 'mxgf_ober' ) ? mxgf_ober() : array(); $arten = mxtp_arten(); $st = 'flex:1 1 150px;min-width:0;padding:10px;border-radius:10px;border:1px solid #c9c2e6;font-size:16px';

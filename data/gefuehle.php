@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  */
 return array(
 	array( '😊', 'Froh und leicht', 'Fröhlich=O|Glücklich=O|Begeistert=O|Lebendig=O|Verspielt=C|Euphorisch=O|Leicht euphorisch=O|Leicht=O|Zufrieden=O|Dankbar=O|Stolz=S|+Heiter=O|+Gut gelaunt=O|+Beschwingt=O|+Amüsiert=C|+Genussvoll=O|+Erfüllt=O|+Befreit=O|+Optimistisch=O' ),
-	array( '😌', 'Ruhig und geborgen', 'Ruhig=O|Gelassen=O|Friedlich=O|Entspannt=O|Ausgeglichen=O|Zentriert=O|Geborgen=Ki|Im Vertrauen=O|+Erleichtert=O|+Sicher=Ki|+Behütet=Ki|+Angekommen=O' ),
+	array( '😌', 'Ruhig und geborgen', 'Ruhig=O|Gelassen=O|Friedlich=O|Entspannt=O|Ausgeglichen=O|Zentriert=O|Geborgen=Ki|Im Vertrauen=O|+Erleichtert=O|+Sicher=Ki|+Behütet=Ki|+Angekommen=O|+Neutral=K' ),
 	array( '💪', 'Klar und kraftvoll', 'Klar im Kopf=S|Konzentriert=S|Motiviert=S|Energiegeladen=O|Mutig=Ch|Selbstbewusst=Ch|Entschlossen=Ch|Neugierig=Ki|Kreativ=Ki|Inspiriert=O|Hoffnungsvoll=O|+Stark=Ch|+Souverän=Ch|+Gestärkt=Ch|+Standhaft=Ch|+Tatkräftig=S|+Fokussiert=S|+Ehrgeizig=S|+Zuversichtlich=O' ),
 	array( '💞', 'Verbunden und weich', 'Voller Liebe=V|Verbunden=Pa|Offen=H|Mitfühlend=H|Gerührt=V|Sentimental=V|Nostalgisch=Ki|Sehnsüchtig=V|+Liebevoll=V|+Zärtlich=V|+Verliebt=V|+Begehrend=V|+Bewundernd=V|+Vertraut=Pa|+Zugehörig=Pa|+Wertgeschätzt=Pa|+Gesehen und verstanden=Pa|+Hilfsbereit=H|+Fürsorglich=H|+Großzügig=H|+Aufopfernd=H' ),
 	array( '😟', 'Unruhig und angespannt', 'Nervös=A|Ängstlich=A|Unruhig=A|Angespannt=K|Besorgt=A|Unsicher=Sc|Gestresst=K|Aufgewühlt=A|Reizüberflutet=A|Getrieben=K|Panisch=A|Misstrauisch und paranoid=K|+Beklommen=A|+Furchtsam=A|+Verängstigt=A|+Bedroht=A|+Schreckhaft=A|+Alarmiert=A|+Verlustangst=A|+Existenzangst=A|+Unter Druck=S|+Rastlos=K|+Überdreht=K|+Skeptisch=K' ),

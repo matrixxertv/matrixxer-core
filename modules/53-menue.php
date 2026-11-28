@@ -156,6 +156,7 @@ function mxm_zaehler( $k ) {
 		return $n;
 	}
 	if ( 'ytblog' === $k && function_exists( 'mxyb_open_count' ) ) { return (int) mxyb_open_count(); }
+	if ( 'neuwort' === $k && function_exists( 'mxtp_offen' ) ) { return count( mxtp_offen() ); } // seit 1.575.5: neu eingetippte Wörter zur Prüfung
 	if ( 'freq' === $k && post_type_exists( 'mx_freq' ) ) { return (int) ( wp_count_posts( 'mx_freq' )->pending ?? 0 ); }
 	return null;
 }

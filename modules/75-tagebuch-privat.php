@@ -134,6 +134,8 @@ function mxtb_gruppen_def() {
 				'Vorwurfsvoll', 'Abweisend', 'Gestresst', 'Erschöpft' ) ),
 		),
 		'ko_besch' => array(
+			'Allgemeines Befinden' => array( '🤒', array( 'Unwohlsein', 'Kränklich', 'Krank', 'Erkältet', 'Grippig', 'Fieber', 'Schüttelfrost', 'Gliederschmerzen',
+				'Abgeschlagen', 'Schlapp', 'Unwohl ohne klaren Grund' ) ),
 			'Kopf und Nerven' => array( '🧠', array( 'Kopfschmerz', 'Migräne', 'Schwindel', 'Nebel im Kopf', 'Konzentrationsprobleme', 'Ohrdruck',
 				'Tinnitus', 'Lichtempfindlich', 'Geräuschempfindlich', 'Kribbeln', 'Taubheitsgefühl', 'Muskelzucken' ) ),
 			'Augen, Nase und Gesicht' => array( '👁️', array( 'Brennende Augen', 'Trockene Augen', 'Juckende Augen', 'Geschwollene Lider', 'Verschwommenes Sehen',
