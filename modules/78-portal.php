@@ -399,7 +399,7 @@ function mxp_usd( $v ) {
 function mxp_bud_tags() { return array( 'wissen', 'wandel', 'klartraum', 'stress', 'durchlauf', 'traumdeutung', 'astral', 'dissoziation', 'analyse' ); }
 // Kleiner Hinweis ganz unten in jedem KI-Bereich: was es von der Gesprächszeit kostet (ungefähre Werte)
 function mxp_kostenhinweis( $k ) {
-	if ( ! function_exists( 'mxp_bud_gilt' ) || ! mxp_bud_gilt() ) { return ''; }
+	$be = mxp_bud_einst(); if ( ! is_user_logged_in() || empty( $be['aktiv'] ) ) { return ''; } // auch die Leitung sieht den Hinweis (bei ihr wird nur nichts abgezogen)
 	$t = array( 'analyse' => 'Eine Analyse kostet etwa 5 bis 15 Cent deiner Gesprächszeit.', 'traumdeutung' => 'Eine Traumdeutung kostet etwa 2 bis 6 Cent deiner Gesprächszeit.', 'chat' => 'Jede Nachricht kostet etwa 1 bis 3 Cent deiner Gesprächszeit.' );
 	return '<p class="mxp-kost" style="margin:18px 0 6px;text-align:center;font-size:.85rem;line-height:1.4;color:#cfc6ff">⏳ ' . esc_html( $t[ $k ] ?? $t['chat'] ) . '</p>';
 }
