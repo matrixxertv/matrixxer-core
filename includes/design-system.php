@@ -1541,6 +1541,10 @@ html body .mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk :is(.mxbn-vbt,b){c
 html body .mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk .mxbn-bar{background:#0b0b0f!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5)}
 html body .mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk .mxbn-bar *{background:linear-gradient(90deg,#af8e3f,#ebd38f)!important}
 html body .mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk .mxbn-sel,html body .mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk .mxbn-sel *{background:#0b0b0f!important;border-color:rgba(222,200,146,.75)!important;color:#f6e7b8!important;-webkit-text-fill-color:#f6e7b8!important}
+/* 1.585.10 Selbsterkenntnis: die vier Karten tiefschwarz mit Farbschein, ohne grauen Streifen */
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk.mxbn-stk.mxbn-stk:not(.breit),html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk.mxbn-stk.mxbn-stk:not(.breit):is(:hover,:focus,:active),html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk.mxbn-stk.mxbn-stk:not(.breit).on{background:radial-gradient(130% 95% at 50% 0%,color-mix(in srgb,var(--tc,#7c5cff) 80%,transparent),color-mix(in srgb,var(--tc,#7c5cff) 26%,transparent) 55%,transparent 88%),linear-gradient(180deg,#1a1b23,#08090c)!important;border:1.5px solid color-mix(in srgb,var(--tc,#7c5cff) 75%,#fff)!important;box-shadow:0 0 16px color-mix(in srgb,var(--tc,#7c5cff) 50%,transparent),inset 0 1px 0 rgba(255,255,255,.1)!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk.mxbn-stk.mxbn-stk:not(.breit).on{box-shadow:0 0 0 2px #f0c862,0 0 16px rgba(240,200,98,.45)!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk.mxbn-stk.mxbn-stk:not(.breit)::after{background:linear-gradient(to right,color-mix(in srgb,var(--tc,#7c5cff) 75%,#fff) var(--p,0%),rgba(255,255,255,.14) var(--p,0%))!important;box-shadow:none!important}
 CSS;
 }
 
