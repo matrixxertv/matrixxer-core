@@ -146,3 +146,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.575.5: Admin: Prüfliste „Neu, bitte prüfen“ jetzt im Posteingang als Reiter „Neue Wörter“ mit roter Zahl (Zähler 'neuwort' in mxm_zaehler); neue Körper-Kategorie „Allgemeines Befinden“ (Unwohlsein, Kränklich, Krank, Erkältet …); „Neutral“ als Gefühl (Aspekt Kontrolle) bei „Ruhig und geborgen“.
 - 1.575.6: Logbuch: Knopf „Loslassen“ im Fenster Mein tragender Satz lesbar (Gold auf Schwarz); Kachel „Mein tragender Satz“ in Türkis wie Daily und Lichtblick.
 - 1.575.7: Logbuch: Kachel „Lichtblick aus meinem Glas wählen“ ersetzt durch kleine schwebende Flasche (unten rechts, öffnet das Glas); „Mein tragender Satz“ jetzt als Bild-Karte neben Daily.
+- 1.575.8: Logbuch: Glas nicht mehr schwebend, sondern Knopf „🫙 Mein Glas“ in der Kopfleiste von Frage & Lichtblick (wackelt selten leicht); Zyklus-Kachel mit gleicher Bild-Trennlinie wie Ernährung.
