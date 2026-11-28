@@ -103,6 +103,10 @@ add_action( 'init', function () {
 		else { mxap_melde( $uid, $txt ?: 'Entwurf fehlgeschlagen.' ); }
 		wp_safe_redirect( mxap_url( array( 'bereich' => 'support', 'id' => $id ) ) ); exit;
 	}
+	if ( 'spdel' === $akt && $id && 'mx_support' === get_post_type( $id ) ) { // seit 1.575.3: Support-Anfrage löschen (kommt in den Papierkorb, dort 30 Tage wiederherstellbar)
+		wp_trash_post( $id ); mxap_melde( $uid, 'Anfrage gelöscht (liegt 30 Tage im Papierkorb).' );
+		wp_safe_redirect( mxap_url( array( 'bereich' => 'support' ) ) ); exit;
+	}
 	if ( 'support' === $akt && $id && 'mx_support' === get_post_type( $id ) ) {
 		$ziel = mxap_url( array( 'bereich' => 'support', 'id' => $id ) );
 		delete_transient( 'mxsp_err_' . $uid ); delete_transient( 'mxsp_ok_' . $uid );
@@ -463,7 +467,8 @@ function mxap_support_detail( $id, $n ) {
 	$name = (string) get_post_meta( $id, 'mxsp_name', true ); $mail = (string) get_post_meta( $id, 'mxsp_mail', true ); $alt = (array) get_post_meta( $id, 'mxsp_antworten', true ); $fertig = 'beantwortet' === get_post_meta( $id, 'mxsp_status', true );
 	$h = '<div class="mxk-card"><p class="mxk-small">' . esc_html( $name . ' · ' . $mail . ' · ' . get_the_date( 'j. F Y', $p ) ) . ' <span class="mxap-b' . ( $fertig ? ' n' : '' ) . '">' . ( $fertig ? 'beantwortet' : 'offen' ) . '</span></p><p style="white-space:pre-wrap;margin:0">' . esc_html( wp_strip_all_tags( $p->post_content ) ) . '</p></div>';
 	foreach ( $alt as $a ) { if ( is_array( $a ) ) { $h .= '<div class="mxk-card" style="background:#e7f6ec"><p class="mxk-small">Deine Antwort am ' . esc_html( (string) ( $a['zeit'] ?? '' ) ) . '</p><p style="white-space:pre-wrap;margin:0">' . esc_html( (string) ( $a['text'] ?? '' ) ) . '</p></div>'; } }
-	if ( ! is_email( $mail ) ) { return $h . '<p>Keine gültige E-Mail-Adresse beim Absender.</p>'; }
+	$del = mxap_form_kopf( 'spdel', $id, $n ) . '<button class="mxap-btn rot" onclick="return confirm(\'Diese Anfrage wirklich löschen?\')">🗑 Anfrage löschen</button></form>';
+	if ( ! is_email( $mail ) ) { return $h . '<p>Keine gültige E-Mail-Adresse beim Absender.</p>' . $del; }
 	$bs = function_exists( 'mxsp_bausteine' ) ? mxsp_bausteine() : array();
 	$ent = (string) get_transient( 'mxap_entwurf_' . $id );
 	$h .= '<div class="mxk-card">' . mxap_form_kopf( 'support', $id, $n );
@@ -471,7 +476,7 @@ function mxap_support_detail( $id, $n ) {
 	$h .= '<textarea name="text" id="mxap-text" rows="7" placeholder="Deine Antwort an ' . esc_attr( $name ?: $mail ) . '">' . esc_textarea( $ent ) . '</textarea><button class="mxap-btn" name="modus" value="senden">Antwort senden</button><button class="mxap-btn zw" name="modus" value="erledigt">Als erledigt markieren</button></form>';
 	if ( function_exists( 'mxsp_kopie_mailen' ) ) { $h .= mxap_form_kopf( 'skopie', $id, $n ) . '<button class="mxap-btn zw">Noch einmal an mich mailen</button></form>'; }
 	if ( function_exists( 'mxw_claude' ) ) { $h .= mxap_form_kopf( 'spentwurf', $id, $n ) . '<button class="mxap-btn zw">Entwurf aus unserem Wissen</button></form>'; }
-	$h .= '</div>';
+	$h .= $del . '</div>';
 	if ( $bs ) { $h .= '<script>(function(){var s=document.getElementById("mxap-bs"),t=document.getElementById("mxap-text"),B=' . wp_json_encode( array_column( $bs, 1 ) ) . ',N=' . wp_json_encode( $name ) . ';if(!s||!t)return;s.addEventListener("change",function(){if(s.value==="")return;t.value=(t.value?t.value+"\n\n":"")+(B[s.value]||"").replace(/\{name\}/g,N||"");s.value=""})})();</script>'; }
 	return $h;
 }
