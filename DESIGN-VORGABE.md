@@ -193,3 +193,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.576.12: Labor-Karte: Farben der Symbole, Lichtschimmer und Oberlinie heller und leuchtender.
 - 1.576.13: Stargates- und Seelenportal-Karte als große leuchtende Bild-Karten wie Labor (2 pro Reihe); Übersicht aus Stargates entfernt (auf Wunsch).
 - 1.576.14: Mein Tag / Check In: Titel und Zeile (Abhaken/Starten) der Üben-Kacheln wieder lesbar (dunkle Schrift auf sandfarbenem Streifen), Chips lesbar.
+- 1.576.15: Eigene Symbole für alle Kacheln in Stargates (Alma Schmetterling, Luna Mond, Astral Umlaufbahn, Disso Doppelkreis) und Seelenportal (AI Mind Netz, Deep Dive Welle mit Pfeil, Traumdeutung Kristallkugel, Ruhepol Meditation, Auswertung Kurve).

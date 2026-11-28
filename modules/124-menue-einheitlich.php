@@ -57,6 +57,23 @@ function mxum_gruppe( $a ) {
 }
 
 // Eine Kachel in einer Karte: Symbol, Titel, eine Zeile, Ziel; mit 'open' öffnet sie eine andere Karte, mit 'zu' ist sie gesperrt
+// Eigene Symbole fuer die Karten Stargates und Seelenportal (einfarbig, Farbe kommt aus dem Design)
+function mxum_sym( $titel ) {
+	$o = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">';
+	$t = (string) $titel; $b = '';
+	if ( false !== strpos( $t, 'Alma' ) ) { $b = '<path d="M12 12C8.6 4.2 2.8 4.6 3.7 9.6 4.3 13 8.4 13.9 12 12z" fill="currentColor" fill-opacity=".28"/><path d="M12 12c3.4-7.8 9.2-7.4 8.3-2.4C19.7 13 15.6 13.9 12 12z" fill="currentColor" fill-opacity=".28"/><path d="M12 12.6C9 14.4 5.4 15.8 7 19.6c1.5 2.4 4-2.4 5-7z" fill="currentColor" fill-opacity=".28"/><path d="M12 12.6c3 1.8 6.6 3.2 5 7-1.5 2.4-4-2.4-5-7z" fill="currentColor" fill-opacity=".28"/><path d="M12 8.5v10M12 8.5C11 6.6 9.8 5.6 8.6 5.2M12 8.5c1-1.9 2.2-2.9 3.4-3.3"/>'; }
+	elseif ( false !== strpos( $t, 'Luna' ) ) { $b = '<path d="M14.6 3.6a8.6 8.6 0 1 0 5.8 14.2A7.2 7.2 0 0 1 14.6 3.6z" fill="currentColor" fill-opacity=".3"/><path d="M19 2.6l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="currentColor" stroke="none"/><circle cx="20.6" cy="11.4" r=".9" fill="currentColor" stroke="none"/>'; }
+	elseif ( false !== strpos( $t, 'Astral' ) ) { $b = '<ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="3.3" fill="currentColor" fill-opacity=".35"/><circle cx="21.06" cy="7.77" r="1.5" fill="currentColor" stroke="none"/><path d="M5 4.2l.6 1.5 1.5.6-1.5.6L5 8.4l-.6-1.5-1.5-.6 1.5-.6z" fill="currentColor" stroke="none"/>'; }
+	elseif ( false !== strpos( $t, 'Disso' ) ) { $b = '<circle cx="9.2" cy="12" r="6.6" fill="currentColor" fill-opacity=".22"/><circle cx="14.8" cy="12" r="6.6" stroke-dasharray="2.2 2.4"/><circle cx="9.2" cy="12" r="1.5" fill="currentColor" stroke="none"/>'; }
+	elseif ( false !== strpos( $t, 'AI Mind' ) ) { $b = '<path d="M12 3.6l7.3 4.2v8.4L12 20.4l-7.3-4.2V7.8z"/><path d="M12 12V3.6M12 12l7.3-4.2M12 12l7.3 4.2M12 12v8.4M12 12l-7.3 4.2M12 12L4.7 7.8" stroke-opacity=".55"/><circle cx="12" cy="12" r="3" fill="currentColor" fill-opacity=".4"/><g fill="currentColor" stroke="none"><circle cx="12" cy="3.6" r="1.5"/><circle cx="19.3" cy="7.8" r="1.5"/><circle cx="19.3" cy="16.2" r="1.5"/><circle cx="12" cy="20.4" r="1.5"/><circle cx="4.7" cy="16.2" r="1.5"/><circle cx="4.7" cy="7.8" r="1.5"/></g>'; }
+	elseif ( false !== strpos( $t, 'Deep Dive' ) ) { $b = '<path d="M2.5 8.2c2.4-2.4 4.4-2.4 6.8 0s4.4 2.4 6.8 0 3.6-2 5.4-.6"/><path d="M12 11.5v8.6m-3.7-3.8l3.7 3.8 3.7-3.8"/><circle cx="5.6" cy="15" r="1.1" fill="currentColor" stroke="none"/><circle cx="18.6" cy="15.8" r="1.5" fill="currentColor" stroke="none"/><circle cx="17.4" cy="11.8" r=".8" fill="currentColor" stroke="none"/>'; }
+	elseif ( false !== strpos( $t, 'Traumdeutung' ) ) { $b = '<circle cx="12" cy="10.4" r="7.4" fill="currentColor" fill-opacity=".22"/><path d="M6.4 19.6h11.2l-1.6-3.4H8z" fill="currentColor" fill-opacity=".4"/><path d="M12 7.4l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="currentColor" stroke="none"/><path d="M7.6 7.4a5.2 5.2 0 0 1 3-2.2" stroke-opacity=".7"/>'; }
+	elseif ( false !== strpos( $t, 'Ruhepol' ) ) { $b = '<circle cx="12" cy="5.2" r="2.4" fill="currentColor" fill-opacity=".4"/><path d="M8.6 15.4c.5-3.6 1.7-5.9 3.4-5.9s2.9 2.3 3.4 5.9" fill="currentColor" fill-opacity=".22"/><path d="M3.4 19.2c3-1.4 5.2-3.4 8.6-3.4s5.6 2 8.6 3.4"/><path d="M6.6 14.2c1.6.9 3.2 1.2 5.4 1.2s3.8-.3 5.4-1.2" stroke-opacity=".6"/>'; }
+	elseif ( false !== strpos( $t, 'Auswertung' ) ) { $b = '<path d="M3.6 20.4h16.8" stroke-opacity=".6"/><path d="M4.4 11.4v6M9.6 13v4.4M14.8 9.4v8M20 6.2v11.2" stroke-opacity=".35" stroke-width="2.4"/><path d="M3.8 15.6l5.2-5.2 3.6 3.2 6.6-7.6"/><circle cx="19.4" cy="5.4" r="1.7" fill="currentColor" stroke="none"/>'; }
+	else { return ''; }
+	return $o . $b . '</svg>';
+}
+
 function mxum_kachel( $x ) {
 	$in = '<i aria-hidden="true">' . $x[0] . '</i><span><b>' . strip_tags( (string) $x[1], '<em>' ) . '</b><small>' . esc_html( (string) $x[2] ) . '</small></span>';
 	$vc = ! empty( $x['voll'] ) ? ' voll' : '';
@@ -213,6 +230,7 @@ function mxum_html( $uid ) {
 		if ( 'Übersicht' === $m[1] ) { continue; } // steht schon als Stargates-Knopf im Menü
 		if ( 'AI-Mind' === $m[1] ) { $m[1] = 'Matrixxer AI Mind'; }
 		if ( 'Meine Analyse' === $m[1] ) { $m[1] = 'Auswertung'; $m[2] = 'Deine Auswertung mit KI'; }
+		$sy = mxum_sym( $m[1] ); if ( '' !== $sy ) { $m[0] = $sy; }
 		if ( in_array( $m[1], array( 'Deep Dive', 'Matrixxer AI Mind', 'Traumdeutung', 'Ruhepol', 'Auswertung' ), true ) ) { $mp_b[] = $m; } else { $mp_a[] = $m; }
 	}
 	// Seelenportal: feste Reihenfolge, Auswertung als ganze Zeile am Ende
