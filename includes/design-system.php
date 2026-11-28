@@ -1497,6 +1497,10 @@ html body .mxat .mxat-t.auf{grid-column:auto!important;align-self:start}
 html body .mxat .mxat-t .mxat-tp{margin-top:10px;padding:10px 12px;border-radius:12px;background:#f6efe0;border:1px solid rgba(180,140,60,.4);text-align:left}
 html body .mxat .mxat-t .mxat-tp p{margin:0 0 8px;font-size:14px;line-height:1.5}
 html body .mxat .mxat-t .mxat-tp p:last-child{margin-bottom:0}
+/* 1.579.5 Mein Fortschritt: Kachel in Gold eingefärbt, geht nicht mehr unter */
+html body .mxfn-ek.mxfn-ek.mxfn-ek,html body .mxnn .mxfn-ek.mxfn-ek.mxfn-ek,html body .mxbn.mxbn .mxfn-ek.mxfn-ek.mxfn-ek{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;border:1px solid #f6e7b8!important;box-shadow:0 0 14px rgba(235,211,143,.45)!important;color:#2a1c00!important}
+html body .mxfn-ek.mxfn-ek.mxfn-ek :is(.tx b,.kz,.kz em,.ch,b,strong){color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
+html body .mxfn-ek.mxfn-ek.mxfn-ek :is(.tx small,small,span){color:#4a3606!important;-webkit-text-fill-color:#4a3606!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
