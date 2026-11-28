@@ -1394,6 +1394,8 @@ html body.mxum-an .mxum.mxum.mxum .mxum-nm.mxum-nm:hover{filter:brightness(1.08)
 html body.mxum-an .mxum.mxum.mxum.mxum{border-color:transparent!important;box-shadow:-5px 0 14px rgba(236,217,166,.22),5px 0 14px rgba(184,144,255,.3),0 0 10px rgba(236,217,166,.12)!important}
 html body.mxum-an .mxum.mxum.mxum.mxum::before{content:"";position:absolute;inset:-1px;padding:1px;border-radius:inherit;background:linear-gradient(90deg,#ecd9a6 0%,#dcb04a 58%,#b890ff 86%,#b890ff 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
 html body.mxum-an .mxum.mxum.mxum.mxum::after{background:linear-gradient(90deg,transparent,rgba(236,217,166,.55) 30%,rgba(184,144,255,.6) 85%,transparent)!important}
+/* 1.575.34 Der Zurueck-Knopf oben entfaellt ueberall (die Schilder BaseCamp und Mentor Portal fuehren zurueck) */
+html body.mxum-an .mxco-zt-wrap,html body.mxum-an .mxco-zt,html body.mxum-an .mxsb a.mxco-zt{display:none!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
