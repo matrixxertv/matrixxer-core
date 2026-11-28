@@ -156,3 +156,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.575.15: Selbsterkenntnis: Bild-Karten nicht mehr abgedunkelt (Filter brightness/saturate aus modules/124 entfernt wirksam), Farben wie in den Illustrationen.
 - 1.575.16: Website-Leiste: die drei roten Knöpfe APP, Abonnieren und Basecamp in unserem Gold mit dunkler Schrift (für alle Besucher).
 - 1.575.17: Basecamp-Knopf in der Website-Leiste: Schrift schwarz (war auf Gold nicht lesbar).
+- 1.575.18: Handy: In der Zeile „Neues Video“ sitzt jetzt rechts eine zweite Spalte mit zwei goldenen Knöpfen untereinander: Abonnieren und BaseCamp (am Desktop unverändert, dort ist BaseCamp im Menü).
