@@ -207,7 +207,7 @@ function mxan_erstellen( $uid ) {
 		list( $ok, $txt ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => mxan_sammeln( $uid, false ) ) ), 6000, 'analyse' );
 	}
 	if ( ! $ok ) { return array( false, (string) $txt ); }
-	update_user_meta( $uid, 'mxan_t', array( 'text' => (string) $txt, 'ts' => time() ) ); if ( ! empty( $e['auto'] ) ) { update_user_meta( $uid, 'mxan_an', 1 ); } else { delete_user_meta( $uid, 'mxan_an' ); }
+	mxan_hist_schieben( $uid ); update_user_meta( $uid, 'mxan_t', array( 'text' => (string) $txt, 'ts' => time() ) ); if ( ! empty( $e['auto'] ) ) { update_user_meta( $uid, 'mxan_an', 1 ); } else { delete_user_meta( $uid, 'mxan_an' ); }
 	return array( true, (string) $txt );
 }
 
@@ -305,7 +305,7 @@ function mxan_lauf( $uid ) {
 	catch ( \Throwable $e ) { update_user_meta( $uid, 'mxan_fehler', 'Fehler: ' . mxan_kurz( $e->getMessage(), 300 ) ); }
 	delete_user_meta( $uid, 'mxan_laeuft' );
 }
-add_action( 'delete_user', function ( $uid ) { delete_user_meta( $uid, 'mxan_t' ); delete_user_meta( $uid, 'mxan_an' ); delete_user_meta( $uid, 'mxan_fehler' ); delete_user_meta( $uid, 'mxan_laeuft' ); delete_user_meta( $uid, 'mxan_ok' ); } );
+add_action( 'delete_user', function ( $uid ) { delete_user_meta( $uid, 'mxan_t' ); delete_user_meta( $uid, 'mxan_hist' ); delete_user_meta( $uid, 'mxan_an' ); delete_user_meta( $uid, 'mxan_fehler' ); delete_user_meta( $uid, 'mxan_laeuft' ); delete_user_meta( $uid, 'mxan_ok' ); } );
 
 function mxan_text_html( $t ) {
 	$h = ''; $in = false;
@@ -318,24 +318,84 @@ function mxan_text_html( $t ) {
 	}
 	return $h . ( $in ? '</ul>' : '' );
 }
-// Karte fuer "Mein Fortschritt" und die Admin-Seite. $zurueck: Adresse, zu der nach dem Erstellen zurueckgekehrt wird
-function mxan_karte_html( $zurueck ) {
+// Vergangene Analysen: die aktuelle (mxan_t) wandert nach dem ersten Ansehen dazu; ältere stehen in mxan_hist (neueste zuerst, höchstens 25)
+function mxan_hist_alle( $uid ) {
+	$l = array_values( array_filter( mxan_meta( $uid, 'mxan_hist' ), function ( $x ) { return is_array( $x ) && ! empty( $x['text'] ); } ) );
+	$d = mxan_meta( $uid, 'mxan_t' ); if ( ! empty( $d['text'] ) && ! empty( $d['arch'] ) ) { $l[] = array( 'text' => $d['text'], 'ts' => (int) $d['ts'] ); }
+	usort( $l, function ( $a, $b ) { return (int) $b['ts'] - (int) $a['ts']; } );
+	return array_slice( $l, 0, 25 );
+}
+function mxan_hist_schieben( $uid ) { // aufgerufen vor dem Überschreiben der aktuellen Analyse
+	$d = mxan_meta( $uid, 'mxan_t' ); if ( empty( $d['text'] ) ) { return; }
+	$h = mxan_meta( $uid, 'mxan_hist' ); array_unshift( $h, array( 'text' => (string) $d['text'], 'ts' => (int) $d['ts'] ) ); update_user_meta( $uid, 'mxan_hist', array_slice( $h, 0, 25 ) );
+}
+function mxan_css() {
+	return '<style>
+html body .mxan-f{box-sizing:border-box;width:100%;max-width:none;margin:0 0 20px;padding:20px;border-radius:26px;border:1.5px solid rgba(179,136,255,.75);background:linear-gradient(180deg,#1b1048,#0e0a26)!important;box-shadow:0 0 28px rgba(150,100,255,.28);color:#fff!important}
+html body .mxan-f *{box-sizing:border-box}
+html body .mxan-f .mxan-gr small{display:block;color:#f0c862!important;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+html body .mxan-f h2.mxan-t{margin:2px 0 6px;color:#fff!important;font-size:1.7rem;line-height:1.2}
+html body .mxan-f h3.mxan-h{margin:0 0 8px;color:#f0c862!important;font-size:1.15rem}
+html body .mxan-f p,html body .mxan-f li{color:#fff!important;line-height:1.55}
+html body .mxan-f .mxan-hint,html body .mxan-f small.mxan-hint{color:#cfc6ff!important}
+html body .mxan-f h4{margin:16px 0 4px;color:#f0c862!important;font-size:1.02rem}
+html body .mxan-f .mxan-sep{border:0;border-top:2px solid rgba(179,136,255,.7);margin:22px 0 18px}
+html body .mxan-f .mxan-bx{background:rgba(255,255,255,.07);border:1px solid rgba(179,136,255,.4);border-radius:16px;padding:14px;margin:12px 0}
+html body .mxan-f .mxan-gold{display:inline-block;text-decoration:none;cursor:pointer;border:0;border-radius:12px;padding:12px 20px;font-size:1rem;font-weight:800;background:linear-gradient(180deg,#f6dc8c,#dcb04a)!important;color:#2a1c00!important}
+html body .mxan-f .mxan-gold:hover,html body .mxan-f .mxan-gold:focus{background:linear-gradient(180deg,#fbe9a8,#e6bb55)!important;color:#2a1c00!important}
+html body .mxan-f .mxan-gold[disabled]{opacity:.6}
+html body .mxan-f .mxan-ms{color:#9be7b4!important}
+html body .mxan-f .mxan-fe{color:#ffb4b4!important}
+html body .mxan-f .mxan-tx{background:rgba(255,255,255,.06);border-radius:14px;padding:6px 16px 10px;margin-top:10px}
+html body .mxan-f details.mxan-v{background:rgba(255,255,255,.07);border:1px solid rgba(179,136,255,.45);border-radius:14px;margin:8px 0;padding:0}
+html body .mxan-f details.mxan-v>summary{cursor:pointer;list-style:none;padding:12px 14px;color:#fff!important;font-weight:700}
+html body .mxan-f details.mxan-v>summary::-webkit-details-marker{display:none}
+html body .mxan-f details.mxan-v>summary small{display:block;color:#cfc6ff!important;font-weight:400;margin-top:2px}
+html body .mxan-f details.mxan-v[open]>summary{border-bottom:1px solid rgba(179,136,255,.35)}
+html body .mxan-f details.mxan-v .mxan-tx{margin:0;background:none}
+html body .mxan-f .mxan-bud{margin:0 0 14px}
+@media(max-width:600px){html body .mxan-f{padding:14px;border-radius:20px}html body .mxan-f h2.mxan-t{font-size:1.4rem}}
+</style>';
+}
+// Seite „Meine Analyse“: Rahmen im Mentor-Portal-Look. $zurueck: Adresse, zu der nach dem Erstellen zurückgekehrt wird. $bud: Gesprächszeit im Rahmen zeigen
+function mxan_karte_html( $zurueck, $bud = false ) {
 	if ( ! mxan_zugang() ) { return ''; } $uid = get_current_user_id(); $d = mxan_meta( $uid, 'mxan_t' ); $m = isset( $_GET['mxan'] ) ? sanitize_key( wp_unslash( $_GET['mxan'] ) ) : '';
-	$h = '<div class="mxk-card" id="mxan" style="border:2px solid #7c4dff"><h3>🧠 Meine Analyse</h3><p class="mxk-small" style="margin:0 0 8px">Nur für dich. Die KI liest nur die Daten, die du in den Einstellungen angehakt hast (seit du dabei bist, höchstens 120 Tage), und schreibt eine Auswertung. Es ist kein Chat. Es gibt sie einmal alle 7 Tage. Dafür werden die angehakten Daten an die KI (Claude) gesendet.</p>';
+	// Alles, was schon einmal angezeigt wurde (oder älter als eine Stunde ist), rutscht zu den vergangenen Analysen
+	if ( ! empty( $d['text'] ) && empty( $d['arch'] ) && ( ! empty( $d['seen'] ) || time() > (int) $d['ts'] + HOUR_IN_SECONDS ) ) { $d['arch'] = 1; update_user_meta( $uid, 'mxan_t', $d ); }
+	elseif ( ! empty( $d['text'] ) && empty( $d['arch'] ) && empty( $d['seen'] ) ) { $neu = $d; $neu['seen'] = 1; update_user_meta( $uid, 'mxan_t', $neu ); }
 	$ei = mxan_einst( $uid ); $su = function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'analyse' ) ) : '';
 	$l = (int) get_user_meta( $uid, 'mxan_laeuft', true ); $laeuft = $l && time() - $l < 4 * MINUTE_IN_SECONDS; $fe = (string) get_user_meta( $uid, 'mxan_fehler', true );
 	if ( $l && ! $laeuft && '' === $fe ) { $fe = 'Die letzte Erstellung wurde unterbrochen, bevor ein Text fertig war. Bitte versuche es noch einmal.'; }
 	$frei = current_user_can( 'manage_options' ) || empty( $d['ts'] ) || time() >= (int) $d['ts'] + 7 * DAY_IN_SECONDS;
-	if ( 'keine' === $m ) { $h .= '<p class="mxk-fehler"><b>Es ist noch nichts angehakt.</b> Die KI liest nichts, solange du keine Daten freigibst.</p>'; }
-	if ( $laeuft ) { $h .= '<p class="mxk-msg"><b>⏳ Die Analyse wird gerade geschrieben.</b> Das dauert etwa eine Minute. Diese Seite lädt sich selbst neu.</p><script>setTimeout(function(){location.reload()},8000)</script>'; }
-	elseif ( '' !== $fe ) { $h .= '<p class="mxk-fehler"><b>Das hat nicht geklappt:</b> ' . esc_html( $fe ) . '</p>'; }
-	if ( ! empty( $d['text'] ) ) { $h .= '<p class="mxk-small"><b>Stand: ' . esc_html( wp_date( 'j. F Y, H:i', (int) $d['ts'] ) ) . '</b></p>' . mxan_text_html( $d['text'] ); }
-	elseif ( ! $laeuft ) { $h .= '<p>Noch keine Analyse erstellt. Tippe auf den Knopf, dann liest die KI deine Daten und schreibt sie. Das dauert etwa eine Minute.</p>'; }
-	$lnk = '';
-	$grosz = '<div style="background:#ede7ff;border:3px solid #5b34d1;border-radius:14px;padding:16px;margin:12px 0"><p style="margin:0 0 8px;font-size:17px;font-weight:800;color:#2a1f5c">🔒 Ohne Angaben keine Analyse. Es wird nur genutzt, was du freigibst. Ohne Freigaben keine Analyse.</p>' . ( $su ? '<a href="' . esc_url( $su ) . '" style="display:block;text-align:center;text-decoration:none;background:#e65100;color:#fff;font-size:20px;font-weight:800;padding:16px;border-radius:12px;line-height:1.3">⚙️ Einstellungen: Was darf die KI lesen?</a>' : '<p style="margin:0;font-weight:800">Einstellungen → KI-Analyse: Was darf die KI lesen?</p>' ) . '</div>'; $h .= $grosz;
-	if ( ! $ei['q'] && ! $laeuft ) { return $h . '</div>'; }
-	if ( ! $laeuft && ! $frei ) { return $h . '<p class="mxk-small" style="margin-top:12px"><b>🌙 Komm nächste Woche wieder.</b> Die Analyse gibt es einmal alle 7 Tage. Die nächste ist ab ' . esc_html( wp_date( 'l, j. F', (int) $d['ts'] + 7 * DAY_IN_SECONDS ) ) . ' möglich.</p>' . $lnk . '</div>'; }
-	return $h . '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="var b=this.querySelector(\'button\');setTimeout(function(){b.disabled=true;b.textContent=\'Wird gestartet …\'},10)"><input type="hidden" name="action" value="mxan_neu"><input type="hidden" name="zurueck" value="' . esc_url( $zurueck ) . '">' . wp_nonce_field( 'mxan_neu', '_wpnonce', true, false ) . '<button class="mxk-btn"' . ( $laeuft ? ' disabled' : '' ) . '>' . ( ! empty( $d['text'] ) ? 'Neue Analyse schreiben' : 'Analyse erstellen' ) . '</button></form>' . $lnk . '</div>';
+	$h = mxan_css() . '<div class="mxan-f" id="mxan">' . ( $bud && function_exists( 'mxp_bud_balken' ) ? '<div class="mxan-bud">' . mxp_bud_balken() . '</div>' : '' );
+	// 1. Intro und Erklärung
+	$h .= '<div class="mxan-gr"><small>🧭 Im Mentor Portal</small><h2 class="mxan-t">🧠 Meine Analyse</h2></div>'
+		. '<p>Die KI liest deine eigenen Einträge der letzten Zeit (höchstens 120 Tage, seit du dabei bist) und schreibt dir daraus eine persönliche Auswertung: was sich zeigt, was sich wiederholt und was dir guttut. Es ist kein Chat, sondern ein Text nur für dich.</p>'
+		. '<div class="mxan-bx"><p style="margin:0 0 8px"><b>🔒 Du bestimmst, was gelesen wird.</b> Es wird nur genutzt, was du in den Einstellungen angehakt hast. Dafür werden diese Daten an die KI (Claude) gesendet. Ohne Freigabe gibt es keine Analyse.</p>'
+		. ( $su ? '<a class="mxan-gold" href="' . esc_url( $su ) . '">⚙️ Einstellungen: Was darf die KI lesen?</a>' : '<p class="mxan-hint" style="margin:0">Einstellungen → KI-Analyse: Was darf die KI lesen?</p>' ) . '</div>'
+		. '<p class="mxan-hint" style="margin:0">Eine neue Analyse gibt es einmal alle 7 Tage. Sobald du die Seite verlässt, wandert die aktuelle Analyse zu „Vergangene Analysen“.</p>';
+	// 2. Neue Analyse
+	$h .= '<hr class="mxan-sep"><h3 class="mxan-h">✨ Neue Analyse</h3>';
+	if ( 'keine' === $m ) { $h .= '<p class="mxan-fe"><b>Es ist noch nichts angehakt.</b> Die KI liest nichts, solange du keine Daten freigibst.</p>'; }
+	if ( $laeuft ) { $h .= '<p class="mxan-ms"><b>⏳ Die Analyse wird gerade geschrieben.</b> Das dauert etwa eine Minute. Diese Seite lädt sich selbst neu.</p><script>setTimeout(function(){location.reload()},8000)</script>'; }
+	elseif ( '' !== $fe ) { $h .= '<p class="mxan-fe"><b>Das hat nicht geklappt:</b> ' . esc_html( $fe ) . '</p>'; }
+	$aktuell = ! empty( $d['text'] ) && empty( $d['arch'] );
+	if ( $aktuell ) { $h .= '<p class="mxan-hint" style="margin:6px 0 0"><b>Stand: ' . esc_html( wp_date( 'j. F Y, H:i', (int) $d['ts'] ) ) . '</b></p><div class="mxan-tx">' . mxan_text_html( $d['text'] ) . '</div>'; }
+	if ( ! $ei['q'] && ! $laeuft ) { $h .= '<p>Gib zuerst in den Einstellungen Daten frei, dann kannst du hier eine Analyse erstellen.</p>'; }
+	elseif ( ! $laeuft && ! $frei ) { $h .= '<p style="margin-top:12px"><b>🌙 Komm nächste Woche wieder.</b> <span class="mxan-hint">Die nächste Analyse ist ab ' . esc_html( wp_date( 'l, j. F', (int) $d['ts'] + 7 * DAY_IN_SECONDS ) ) . ' möglich.</span></p>'; }
+	elseif ( ! $laeuft ) {
+		if ( ! $aktuell ) { $h .= '<p>Tippe auf den Knopf, dann liest die KI deine Daten und schreibt die Analyse. Das dauert etwa eine Minute.</p>'; }
+		$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin-top:12px" onsubmit="var b=this.querySelector(\'button\');setTimeout(function(){b.disabled=true;b.textContent=\'Wird gestartet …\'},10)"><input type="hidden" name="action" value="mxan_neu"><input type="hidden" name="zurueck" value="' . esc_url( $zurueck ) . '">' . wp_nonce_field( 'mxan_neu', '_wpnonce', true, false ) . '<button class="mxan-gold">' . ( ! empty( $d['text'] ) ? '✨ Neue Analyse schreiben' : '✨ Analyse erstellen' ) . '</button></form>';
+	}
+	// 3. Vergangene Analysen (die gerade angezeigte gehört erst nach dem Verlassen dazu)
+	$hist = mxan_hist_alle( $uid );
+	$h .= '<hr class="mxan-sep"><h3 class="mxan-h">📚 Vergangene Analysen</h3>';
+	if ( ! $hist ) { $h .= '<p class="mxan-hint">Noch keine. Hier stehen deine früheren Analysen, die letzten 25.</p>'; }
+	foreach ( $hist as $x ) {
+		$vs = mxan_kurz( preg_replace( '/^#+\s*/m', '', (string) $x['text'] ), 90 );
+		$h .= '<details class="mxan-v"><summary>' . esc_html( wp_date( 'j. F Y, H:i', (int) $x['ts'] ) ) . '<small>' . esc_html( $vs ) . ' …</small></summary><div class="mxan-tx">' . mxan_text_html( $x['text'] ) . '</div></details>';
+	}
+	return $h . '</div>';
 }
 
 add_action( 'admin_menu', function () {
