@@ -155,3 +155,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.575.14: Zyklus-Infos-Knopf passt in die Karte (Schrift ganz sichtbar, Pfeil ohne weißen Kreis).
 - 1.575.15: Selbsterkenntnis: Bild-Karten nicht mehr abgedunkelt (Filter brightness/saturate aus modules/124 entfernt wirksam), Farben wie in den Illustrationen.
 - 1.575.16: Website-Leiste: die drei roten Knöpfe APP, Abonnieren und Basecamp in unserem Gold mit dunkler Schrift (für alle Besucher).
+- 1.575.17: Basecamp-Knopf in der Website-Leiste: Schrift schwarz (war auf Gold nicht lesbar).
