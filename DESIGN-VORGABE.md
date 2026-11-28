@@ -188,3 +188,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.576.7: Menü am Handy/in der App: zweite Reihe (4 Punkte) mittig, alles gleichmäßig verteilt.
 - 1.576.8: Eigene Menü-Symbole: Stargates = leuchtender Portalring mit Stern, Seelenportal = Torbogen mit Seelenstern (hellviolett mit Schein).
 - 1.576.9: BaseCamp-Karte im Menü: Startseite und Relax entfernt (sind schon als Schild und Knopf im Menü).
+- 1.576.10: Labor-Karte als große Bild-Karten (2 pro Reihe, letzte breit): großes leuchtendes Symbol, Name, Beschreibung, Status-Chip; Plus-Knöpfe entfernt (auf Wunsch).

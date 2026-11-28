@@ -1416,6 +1416,18 @@ html body.mxum-an .mxum.mxum.mxum.mxum-pw .mxum-i.mxum-i.mxum-i em{top:-4px!impo
 html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.mxum-m.mxum-m i.mxum-sv.mxum-sv{filter:drop-shadow(0 0 3px rgba(207,179,255,.9)) drop-shadow(0 0 7px rgba(184,144,255,.6))!important;color:#d9c4ff!important}
 html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.mxum-m.mxum-m i.mxum-sv.mxum-sv svg{width:24px!important;height:24px!important}
 @media(max-width:700px){html body.mxum-an .mxum.mxum.mxum.mxum-pw .mxum-i.mxum-i.mxum-i.mxum-m.mxum-m i.mxum-sv.mxum-sv svg{width:21px!important;height:21px!important}}
+/* 1.576.10 Labor-Karte: grosse Bild-Karten (2 pro Reihe, letzte breit) statt schmaler Kacheln, ohne Plus-Knopf */
+html body .mxl-ov .mxl-sh.mxl-sh .mxl-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 0}
+html body .mxl-ov .mxl-sh.mxl-sh .mxl-g>.mxl-k:last-child:nth-child(odd){grid-column:1/-1}
+html body .mxl-ov .mxl-sh.mxl-sh a.mxl-k.mxl-k{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-height:176px;padding:16px 10px 14px;box-sizing:border-box;text-align:center;text-decoration:none!important;border-radius:20px;border:1px solid rgba(222,200,146,.6)!important;background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--c) 26%,transparent),transparent 70%),linear-gradient(180deg,#14151b,#07080b)!important;box-shadow:0 0 10px rgba(222,200,146,.2),inset 0 1px 0 rgba(255,255,255,.07);overflow:hidden}
+html body .mxl-ov .mxl-sh.mxl-sh a.mxl-k.mxl-k::before{content:"";position:absolute;left:18%;right:18%;top:0;height:2px;border-radius:0 0 4px 4px;background:var(--c);box-shadow:0 0 10px var(--c)}
+html body .mxl-ov .mxl-sh.mxl-sh .mxl-k .mxl-ic{display:grid;place-items:center;width:68px;height:68px;margin:2px 0 4px;border-radius:50%;font-style:normal;font-size:38px;line-height:1;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--c) 38%,#0b0b10),#0b0b10 72%);border:1.5px solid var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 55%,transparent),inset 0 0 12px color-mix(in srgb,var(--c) 25%,transparent)}
+html body .mxl-ov .mxl-sh.mxl-sh .mxl-k b{display:block;background:none!important;border:0!important;padding:0!important;color:#f6e7b8!important;font-size:17px;font-weight:800;line-height:1.2}
+html body .mxl-ov .mxl-sh.mxl-sh .mxl-k .mxl-ds{display:block;color:#d9d2c0!important;font-size:12.5px;line-height:1.35;font-weight:500}
+html body .mxl-ov .mxl-sh.mxl-sh .mxl-k .mxl-st{display:inline-block;margin-top:auto;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:700;color:#cfc8b4!important;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+html body .mxl-ov .mxl-sh.mxl-sh .mxl-k .mxl-st.ok{color:#2a1c00!important;background:linear-gradient(180deg,#ebd38f,#d1ab56);border-color:transparent}
+@media(max-width:430px){html body .mxl-ov .mxl-sh.mxl-sh a.mxl-k.mxl-k{min-height:164px;padding:14px 8px 12px}html body .mxl-ov .mxl-sh.mxl-sh .mxl-k .mxl-ic{width:60px;height:60px;font-size:34px}html body .mxl-ov .mxl-sh.mxl-sh .mxl-k b{font-size:15.5px}html body .mxl-ov .mxl-sh.mxl-sh .mxl-k .mxl-ds{font-size:11.5px}}
+@media(min-width:700px){html body .mxl-ov .mxl-sh.mxl-sh{max-width:640px!important}}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;

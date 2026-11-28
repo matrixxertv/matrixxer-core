@@ -508,6 +508,7 @@ function mxa_labor_sheet() {
 	if ( function_exists( 'mxme_html' ) ) { $kl[] = array( 'medial', '✨', 'Medialität', 'Hellsinne, Telepathie, Telekinese', '#7fdcb6', '#06301f', mxco_url( array( 'ansicht' => 'medial' ) ) ); }
 	$zw = array( 4 => 'vier', 5 => 'fünf', 6 => 'sechs' ); $zw = $zw[ count( $kl ) ] ?? (string) count( $kl );
 	$h = '<div class="mxl-ov" id="mxl-ov" hidden><div class="mxl-bg" data-zu="1"></div><div class="mxl-sh" role="dialog" aria-modal="true" aria-label="Labor"><button type="button" class="mxl-x" data-zu="1" aria-label="Schließen">&times;</button><h3>🔬 Labor</h3><p>Deine ' . $zw . ' Werkzeuge für Bewusstsein und Träume</p>';
+	$h .= '<div class="mxl-g">';
 	foreach ( $kl as $k ) {
 		$st = (string) mxa_kachel_status( $k[0] ); $ok = '' !== $st && 0 === strpos( $st, '✅' );
 		if ( 'nachtlabor' === $k[0] ) { $txt = false !== strpos( $st, '✅ Traumjournal' ) ? '✓ Traum heute eingetragen' : 'Heute: noch offen'; }
@@ -515,8 +516,9 @@ function mxa_labor_sheet() {
 		elseif ( 'matrix' === $k[0] ) { $txt = 'Festhalten, wenn dir etwas auffällt'; }
 		elseif ( 'medial' === $k[0] ) { $txt = $ok ? '✓ Heute geübt' : 'Heute: noch offen'; }
 		else { $txt = $ok ? '✓ ' . trim( str_replace( '✅', '', strtok( $st, "\n" ) ) ) : 'Heute: noch offen'; }
-		$h .= '<div class="mxl-t" style="--c:' . $k[4] . ';--d:' . $k[5] . '"><a class="mxl-ta" href="' . esc_url( $k[6] ) . '"><b>' . esc_html( $k[2] ) . '</b><span class="mxl-in"><em>' . $k[1] . '</em><span>' . esc_html( $k[3] ) . '<small' . ( $ok || 0 === strpos( $txt, '✓' ) ? ' class="ok"' : '' ) . '>' . esc_html( $txt ) . '</small></span></span></a><a class="mxl-p" href="' . esc_url( $k[6] ) . '" aria-label="' . esc_attr( $k[2] ) . ' öffnen">+</a></div>';
+		$h .= '<a class="mxl-k" style="--c:' . $k[4] . ';--d:' . $k[5] . '" href="' . esc_url( $k[6] ) . '"><i class="mxl-ic" aria-hidden="true">' . $k[1] . '</i><b>' . esc_html( $k[2] ) . '</b><span class="mxl-ds">' . esc_html( $k[3] ) . '</span><small class="mxl-st' . ( $ok || 0 === strpos( $txt, '✓' ) ? ' ok' : '' ) . '">' . esc_html( $txt ) . '</small></a>';
 	}
+	$h .= '</div>';
 	$h .= '</div></div>';
 	$css = '<style>.mxl-ov[hidden]{display:none!important}.mxl-ov{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:flex-end;justify-content:center}.mxl-bg{position:absolute;inset:0;background:rgba(10,7,30,.62)}'
 	. '.mxl-sh{position:relative;width:100%;max-width:560px;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow:auto;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 120px);border-radius:26px 26px 0 0;background:linear-gradient(#241a58,#17113d);border-top:2px solid #6d55e8;color:#fff;animation:mxls .24s ease-out}@keyframes mxls{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}'
