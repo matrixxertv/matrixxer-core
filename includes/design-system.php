@@ -1264,7 +1264,7 @@ html body .mxln.mxln .mxln-fr .mxln-kc.mxln-uk small{color:#f1ede4!important;-we
 html body:not(:has(.mxa.mxn)) :is(div,section,main,article,figure,header):not([class*="mx"]):has(.mxum,.mxa,.mxln,.mxpm,.mxk,.mxbn,.mxnl){padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important;max-width:none!important;width:100%!important;border-left-width:0!important;border-right-width:0!important}
 html body .site-content,html body .site-content .ast-container,html body #primary,html body .entry-content{padding-left:0!important;padding-right:0!important}
 html body .site-content{padding-left:3px!important;padding-right:3px!important}
-html body:not(:has(.mxa.mxn)) .mxa,html body:not(:has(.mxa.mxn)) .mxln,html body:not(:has(.mxa.mxn)) .mxpm{max-width:none!important;width:100%!important;margin-left:0!important;margin-right:0!important}
+html body:not(:has(.mxa.mxn)) .mxa,html body:not(:has(.mxa.mxn)) .mxln,html body:not(:has(.mxa.mxn)) .mxpm{max-width:none!important;width:100%!important;margin-left:0!important;margin-right:0!important;left:0!important}
 html body:not(:has(.mxa.mxn)) .mxa{padding-left:0!important;padding-right:0!important}
 }
 /* 1.574.33 Mein Tag: schwarzer Rahmen mit Gold, Reiter gold, Inhalte in Sand, Zaehler in Sand */
