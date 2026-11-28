@@ -1397,10 +1397,10 @@ html body.mxum-an .mxum.mxum.mxum.mxum::after{background:linear-gradient(90deg,t
 /* 1.575.34 Der Zurueck-Knopf oben entfaellt ueberall (die Schilder BaseCamp und Mentor Portal fuehren zurueck) */
 html body.mxum-an .mxco-zt-wrap,html body.mxum-an .mxco-zt,html body.mxum-an .mxsb a.mxco-zt{display:none!important}
 /* 1.576.1 Leuchtender Stern: kleiner, weisslicher, weicher, langsamer (16 Sekunden pro Runde) */
-@property --mxsc{syntax:"<color>";inherits:true;initial-value:#fff4d2}
-@keyframes mxumrun{0%{offset-distance:0%;--mxsc:#fff4d2}30%{--mxsc:#fff4d2}46%{--mxsc:#f0e6ff}58%{--mxsc:#f0e6ff}74%{--mxsc:#fff4d2}100%{offset-distance:100%;--mxsc:#fff4d2}}
-html body.mxum-an .mxum.mxum .mxum-st{position:absolute;left:0;top:0;z-index:0;width:84px;height:2px;margin:0;border-radius:99px;pointer-events:none;background:linear-gradient(90deg,transparent 0%,color-mix(in srgb,var(--mxsc) 18%,transparent) 35%,color-mix(in srgb,var(--mxsc) 60%,transparent) 75%,#fff 100%);offset-path:inset(0 round 20px);offset-anchor:100% 50%;offset-rotate:auto;animation:mxumrun 16s linear infinite;filter:blur(.4px) drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px var(--mxsc))}
-html body.mxum-an .mxum.mxum .mxum-st::after{content:"";position:absolute;right:-3px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:radial-gradient(circle,#fff 0 40%,rgba(255,255,255,.55) 62%,transparent 78%);box-shadow:0 0 6px 2px rgba(255,255,255,.75),0 0 14px 4px var(--mxsc)}
+@property --mxsc{syntax:"<color>";inherits:true;initial-value:#fffaf0}
+@keyframes mxumrun{0%{offset-distance:0%;--mxsc:#fffaf0}30%{--mxsc:#fffaf0}46%{--mxsc:#f7f2ff}58%{--mxsc:#f7f2ff}74%{--mxsc:#fffaf0}100%{offset-distance:100%;--mxsc:#fffaf0}}
+html body.mxum-an .mxum.mxum .mxum-st{position:absolute;left:0;top:0;z-index:0;width:60px;height:1.5px;margin:0;border-radius:99px;pointer-events:none;background:linear-gradient(90deg,transparent 0%,color-mix(in srgb,var(--mxsc) 18%,transparent) 35%,color-mix(in srgb,var(--mxsc) 60%,transparent) 75%,#fff 100%);offset-path:inset(0 round 20px);offset-anchor:100% 50%;offset-rotate:auto;animation:mxumrun 26s linear infinite;filter:blur(.4px) drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px var(--mxsc))}
+html body.mxum-an .mxum.mxum .mxum-st::after{content:"";position:absolute;right:-2px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:radial-gradient(circle,#fff 0 55%,rgba(255,255,255,.7) 75%,transparent 90%);box-shadow:0 0 4px 1px #fff,0 0 8px 3px rgba(255,255,255,.65),0 0 14px 4px var(--mxsc)}
 @media(prefers-reduced-motion:reduce){html body.mxum-an .mxum.mxum .mxum-st{animation:none;display:none}}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
