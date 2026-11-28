@@ -1534,6 +1534,13 @@ html body .mxln.mxln.mxln .mxln-fr .mxln-kc.mxln-pk>small,html body .mxln.mxln.m
 html body .mxln.mxln.mxln .mxln-fr .mxln-zyw>.mxln-kc.mxln-pk{padding-bottom:14px!important;border-radius:20px!important}
 html body .mxln.mxln.mxln .mxln-fr .mxln-kc.mxln-pk.sel{box-shadow:0 0 0 2px #f0c862,0 0 16px rgba(240,200,98,.45)!important}
 html body .mxln.mxln.mxln .mxln-fr .mxln-kc.mxln-pk.mxln-warn{border-color:#ff9a8a!important}
+/* 1.585.6 "Wer war heute am Steuer?" in Selbsterkenntnis: Kachel gold/creme mit dunkler Schrift, die Teile darin schwarz */
+html body .mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk{background:linear-gradient(180deg,#f3e2ab,#d9b765)!important;border:1px solid #f6e7b8!important;box-shadow:0 0 16px rgba(235,211,143,.4)!important}
+html body .mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk *{color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
+html body .mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk :is(.mxbn-vbt,b){color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
+html body .mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk .mxbn-bar{background:#0b0b0f!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5)}
+html body .mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk .mxbn-bar *{background:linear-gradient(90deg,#af8e3f,#ebd38f)!important}
+html body .mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk .mxbn-sel,html body .mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk .mxbn-sel *{background:#0b0b0f!important;border-color:rgba(222,200,146,.75)!important;color:#f6e7b8!important;-webkit-text-fill-color:#f6e7b8!important}
 CSS;
 }
 
