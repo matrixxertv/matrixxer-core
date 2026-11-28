@@ -1464,6 +1464,9 @@ html body .mxat .mxat-pc{display:flex;align-items:center;justify-content:center;
 html body .mxat .mxat-pan .mxat-pc:last-child{margin:10px 0 0}
 html body .mxat .mxat-kt button::after{content:"\25BE";margin-left:6px;font-size:14px;opacity:.9}
 html body .mxat .mxat-kt button.on::after{content:"\25B4"}
+/* 1.578.0 Atmen: Dauer je Planeintrag */
+html body .mxat .mxat-pz{flex-wrap:wrap}
+html body .mxat .mxat-pz select.mxat-ds{flex:1 1 100%;min-height:44px;margin-top:6px;font-size:15px}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;

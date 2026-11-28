@@ -197,3 +197,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.576.16: Mein Tag / Check In: Üben-Kacheln wie Labor-Karten (glanzschwarz, Goldrand, goldene Schrift), heben sich vom Sand ab.
 - 1.577.0: Atmen: Dauer 5 Min / 10 Min / Frei üben für 4-6, 4-8-3, Herzkohärenz, Wechselatmung (zusätzlich 3 Min) im Startbildschirm; Wochenplan und BOLT lassen sich mit sichtbarem Pfeil (Zuklappen-Knopf oben und unten) wieder zuklappen.
 - 1.577.1: Atmen: Dauer 3 / 5 / 10 Min / Frei üben jetzt für alle Atemübungen mit festem Rhythmus (Zwerchfell, 4-6, 4-8-3, Box, Wechsel, 4-7-8, Summen, Herzkohärenz).
+- 1.578.0: Atmen/Wochenplan: Schalter "Plan behalten" oder "Jede Woche neu" (Standard: behalten, Wochenfrage nur noch bei "Jede Woche neu"); Dauer (3/5/10 Min. oder Frei üben) je Planeintrag, in der Übersicht sichtbar und bei "Heute dran" automatisch eingestellt.
