@@ -399,7 +399,7 @@ html body .mxan-f details.mxan-v[open]>summary{border-bottom:1px solid rgba(179,
 html body .mxan-f details.mxan-v .mxan-kg{padding:12px}
 html body .mxan-f .mxan-lei0{text-align:center;padding:26px 10px}
 html body .mxan-f .mxan-lei .mxan-ic{font-size:2.6rem}
-html body .mxan-f ol.mxan-so{margin:8px 0 0 20px;padding:0}html body .mxan-f ol.mxan-so li{margin:8px 0}
+html body .mxan-f ul.mxan-vt{margin:0 0 0 4px;padding:0;list-style:none}html body .mxan-f ul.mxan-vt li{margin:9px 0}html body .mxan-f ol.mxan-so{margin:8px 0 0 20px;padding:0}html body .mxan-f ol.mxan-so li{margin:8px 0}
 html body .mxan-f .mxan-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(179,136,255,.4);border-radius:14px;padding:8px 12px}
 html body .mxan-f .mxan-bi{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:.92rem}
 html body .mxan-f .mxan-lnk{background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;color:#cfc6ff!important;font-size:.88rem}
@@ -464,8 +464,18 @@ function mxan_karte_html( $zurueck, $bud = false, $extra = '' ) {
 	if ( '' !== $extra ) { $h .= '<div class="mxan-p" data-p="log">' . $extra . '</div>'; }
 	// Reiter: So geht's
 	$h .= '<div class="mxan-p" data-p="info"><div class="mxan-bx"><h3>Was ist „Meine Analyse“?</h3><p style="margin:0">Eine persönliche Auswertung nur für dich: Die KI liest deine eigenen Einträge (höchstens 120 Tage, seit du dabei bist) und schreibt dir, was sich zeigt, was sich wiederholt und was dir guttut. Es ist kein Chat.</p></div>'
+		. '<div class="mxan-bx"><h3>✨ Das bringt dir die Analyse</h3><ul class="mxan-vt">'
+		. '<li><b>🔍 Muster sehen:</b> Was sich in Wochen und Monaten wiederholt, erkennst du im Alltag kaum. Die Analyse legt es offen.</li>'
+		. '<li><b>🎭 Aspekte verstehen:</b> Du siehst, welche Aspekte sich zeigen, welche Glaubenssätze dahinterstecken und wo sie sich widersprechen.</li>'
+		. '<li><b>🌙 Träume und Schlaf verbinden:</b> Sie zeigt, wie Träume, Schlaf, Stimmung und Energie zusammenhängen.</li>'
+		. '<li><b>📈 Entwicklung erkennen:</b> Du siehst schwarz auf weiß, was sich schon verändert hat, auch das, was dir selbst nicht mehr auffällt.</li>'
+		. '<li><b>🌱 Stärken benennen:</b> Du erfährst, was bei dir gut läuft und was dir guttut.</li>'
+		. '<li><b>🎯 Konkret weiterkommen:</b> Es gibt höchstens drei Punkte zum Dranbleiben und kurze, machbare Vorschläge für die nächste Woche.</li>'
+		. '<li><b>🧭 Klarer Fokus:</b> Statt alles auf einmal zu machen, weißt du, womit du als Nächstes anfängst.</li>'
+		. '<li><b>📚 Verlauf behalten:</b> Jede Analyse bleibt gespeichert. So vergleichst du später, was sich verändert hat.</li></ul>'
+		. '<p class="mxan-hint" style="margin:10px 0 0;color:#cfc6ff!important">Je mehr du einträgst und freigibst, desto genauer wird sie. Alles bleibt nur bei dir.</p></div>'
 		. '<div class="mxan-bx"><h3>So geht’s</h3><ol class="mxan-so"><li><b>Freigeben:</b> Du bestimmst in den Einstellungen, was gelesen werden darf.</li><li><b>Starten:</b> Im Reiter „Neue Analyse“ auf den Knopf tippen, das dauert etwa eine Minute.</li><li><b>Lesen:</b> Die Analyse erscheint in Themen-Karten, „Das Wichtigste“ steht oben.</li><li><b>Aufbewahren:</b> Sobald du die Seite wieder öffnest, wandert sie zu „Vergangene“.</li></ol></div>'
-		. '<div class="mxan-bx"><h3>Datenschutz &amp; Kosten</h3><p style="margin:0">Dafür werden nur die angehakten Daten an die KI (Claude) gesendet. Du kannst jederzeit eine neue Analyse schreiben lassen, sie wird von deiner Gesprächszeit abgezogen.</p></div></div>';
+		. '<div class="mxan-bx"><h3>🔒 Datenschutz &amp; Kosten</h3><p style="margin:0">Dafür werden nur die angehakten Daten an die KI (Claude) gesendet. Du kannst jederzeit eine neue Analyse schreiben lassen, sie wird von deiner Gesprächszeit abgezogen.</p></div></div>';
 	$h .= ( function_exists( 'mxp_kostenhinweis' ) ? mxp_kostenhinweis( 'analyse' ) : '' )
 		. '<script>(function(){var r=document.getElementById("mxan");if(!r)return;var t=r.querySelectorAll(".mxan-tab"),p=r.querySelectorAll(".mxan-p");t.forEach(function(b){b.onclick=function(){t.forEach(function(x){x.classList.toggle("on",x===b)});p.forEach(function(x){x.classList.toggle("on",x.getAttribute("data-p")===b.getAttribute("data-t"))})}});'
 		. 'var c=r.querySelector("[data-chips]"),cc=r.querySelector(".mxan-chips");if(c&&cc)c.onclick=function(){cc.hidden=!cc.hidden;c.textContent=cc.hidden?"anzeigen":"verbergen"};'
