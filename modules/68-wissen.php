@@ -616,6 +616,64 @@ function mxw_log_add( $frage, $antwort ) {
 	return $id;
 }
 // Beispiele aus Korrekturen und als gut markierten Antworten, die in den Prompt wandern
+// Meine frueheren Gespraeche: pro Person gespeichert, nur sie selbst sieht sie
+function mxw_gesp_t() { global $wpdb; return $wpdb->prefix . 'mxw_gesp'; }
+add_action( 'init', function () {
+	if ( get_option( 'mxw_gesp_db' ) === '1' ) { return; }
+	global $wpdb; require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+	dbDelta( 'CREATE TABLE ' . mxw_gesp_t() . " (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		user_id bigint(20) unsigned NOT NULL,
+		gid varchar(24) NOT NULL,
+		titel varchar(200) NOT NULL,
+		erstellt datetime NOT NULL,
+		geaendert datetime NOT NULL,
+		nachrichten longtext NOT NULL,
+		PRIMARY KEY  (id),
+		KEY user_id (user_id)
+	) " . $wpdb->get_charset_collate() . ';' );
+	update_option( 'mxw_gesp_db', '1', false );
+}, 8 );
+function mxw_gesp_speichern( $uid, $gid, $frage, $antwort, $quellen ) {
+	global $wpdb; $uid = (int) $uid; if ( ! $uid ) { return ''; }
+	$gid = preg_replace( '/[^a-z0-9]/i', '', (string) $gid ); $gid = substr( $gid, 0, 24 );
+	$row = '' !== $gid ? $wpdb->get_row( $wpdb->prepare( 'SELECT id, nachrichten FROM ' . mxw_gesp_t() . ' WHERE user_id=%d AND gid=%s', $uid, $gid ) ) : null;
+	$q = array(); foreach ( (array) $quellen as $x ) { $q[] = array( 'titel' => mb_substr( (string) ( $x['titel'] ?? '' ), 0, 160 ), 'url' => esc_url_raw( (string) ( $x['url'] ?? '' ) ) ); }
+	$neu = array( array( 'r' => 'u', 't' => mb_substr( $frage, 0, 800 ) ), array( 'r' => 'a', 't' => mb_substr( $antwort, 0, 6000 ), 'q' => $q ) );
+	$jetzt = current_time( 'mysql' );
+	if ( $row ) {
+		$alt = json_decode( (string) $row->nachrichten, true ); $alt = is_array( $alt ) ? $alt : array();
+		$alle = array_slice( array_merge( $alt, $neu ), -60 );
+		$wpdb->update( mxw_gesp_t(), array( 'nachrichten' => wp_json_encode( $alle ), 'geaendert' => $jetzt ), array( 'id' => (int) $row->id ) );
+		return $gid;
+	}
+	$gid = strtolower( wp_generate_password( 12, false, false ) );
+	$wpdb->insert( mxw_gesp_t(), array( 'user_id' => $uid, 'gid' => $gid, 'titel' => mb_substr( $frage, 0, 90 ), 'erstellt' => $jetzt, 'geaendert' => $jetzt, 'nachrichten' => wp_json_encode( $neu ) ) );
+	$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM ' . mxw_gesp_t() . ' WHERE user_id=%d ORDER BY geaendert DESC, id DESC LIMIT 100 OFFSET 30', $uid ) );
+	if ( $ids ) { $wpdb->query( 'DELETE FROM ' . mxw_gesp_t() . ' WHERE id IN (' . implode( ',', array_map( 'intval', $ids ) ) . ')' ); }
+	return $gid;
+}
+function mxw_gesp_liste( $uid ) {
+	global $wpdb; $out = array();
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT gid, titel, geaendert, nachrichten FROM ' . mxw_gesp_t() . ' WHERE user_id=%d ORDER BY geaendert DESC, id DESC LIMIT 30', (int) $uid ) ) as $r ) {
+		$m = json_decode( (string) $r->nachrichten, true );
+		$out[] = array( 'gid' => $r->gid, 'titel' => $r->titel, 'datum' => mysql2date( 'd.m.Y', $r->geaendert ), 'n' => is_array( $m ) ? (int) floor( count( $m ) / 2 ) : 0 );
+	}
+	return $out;
+}
+add_action( 'wp_ajax_mxw_gesp', function () {
+	check_ajax_referer( 'mxw' );
+	if ( ! mxw_darf() ) { wp_send_json_error( 'Kein Zugriff.' ); }
+	global $wpdb; $uid = get_current_user_id(); $op = sanitize_key( $_POST['op'] ?? 'list' ); $gid = substr( preg_replace( '/[^a-z0-9]/i', '', (string) ( $_POST['gid'] ?? '' ) ), 0, 24 );
+	if ( 'load' === $op ) {
+		$r = $wpdb->get_row( $wpdb->prepare( 'SELECT nachrichten FROM ' . mxw_gesp_t() . ' WHERE user_id=%d AND gid=%s', $uid, $gid ) );
+		if ( ! $r ) { wp_send_json_error( 'Das Gespräch gibt es nicht mehr.' ); }
+		$m = json_decode( (string) $r->nachrichten, true ); wp_send_json_success( array( 'm' => is_array( $m ) ? $m : array() ) );
+	}
+	if ( 'del' === $op ) { $wpdb->delete( mxw_gesp_t(), array( 'user_id' => $uid, 'gid' => $gid ) ); }
+	wp_send_json_success( array( 'liste' => mxw_gesp_liste( $uid ) ) );
+} );
+
 function mxw_beispiele_standard() {
 	return "Frage: Kannst du mal checken, wie Klarträume gehen?\nSo antworten wir: Klarträume üben wir so: abends fest vornehmen, dass du merkst, dass du träumst, und tagsüber Reality Checks. Nicht irgendwas „checken“, sondern wirklich merken: bin ich wach oder nicht. Probier es ein paar Nächte und schreib uns, was du erlebt hast.\n\n"
 		. "Frage: Gibt’s da einen Artikel, den ich mir reinziehen kann, zu NPCs?\nSo antworten wir: Dazu haben wir den Artikel zu NPCs und Statisten. Lies den in Ruhe, vor allem die Stelle, wo wir sagen, dass NPCs einen oft triggern und du genau daran üben kannst, dich nicht mehr triggern zu lassen. Das ist der Einstieg. Wir sagen nicht „zieh dir das rein“.\n\n"
@@ -769,7 +827,8 @@ add_action( 'wp_ajax_mxw_frage', function () {
 	if ( $msgs && 'user' === $msgs[ count( $msgs ) - 1 ]['role'] ) { array_pop( $msgs ); }
 	list( $ok, $txt, $quellen ) = mxw_beantworten( $q, $msgs, $letzte, $uid, true );
 	if ( ! $ok ) { wp_send_json_error( $txt ); }
-	wp_send_json_success( array( 'antwort' => $txt, 'quellen' => $quellen ) );
+	$gid = mxw_gesp_speichern( $uid, (string) ( $_POST['gid'] ?? '' ), $q, $txt, $quellen );
+	wp_send_json_success( array( 'antwort' => $txt, 'quellen' => $quellen, 'gid' => $gid ) );
 } );
 
 // Aus allen gut markierten und korrigierten Antworten die passendsten zur Frage (die 8 neuesten stehen schon im festen Prompt)
@@ -878,13 +937,34 @@ function mxw_chat_html( $inline = false ) {
 body.mxw-lock{overflow:hidden}
 .mxw-k{margin:0 0 12px;padding:14px 16px;border-radius:18px;background:#f1edff;border:1px solid #d9d2f5;color:#14112b}.mxw-k b{display:block;font-size:17px;margin:0 0 4px}.mxw-k p{margin:0;font-size:15px;line-height:1.45}
 .mxw-in .mxw-ov{display:block;position:static;background:none;inset:auto}.mxw-in .mxw-w{width:100%;height:68vh;height:68dvh;min-height:420px;max-height:680px;border-radius:20px;border:1px solid #d9d2f5;box-shadow:none}.mxw-in .mxw-x{display:none}.mxw-in .mxw-top{padding-top:14px}
+.mxw-b.mxw-in{max-width:none;width:100%;box-sizing:border-box;margin:0 0 20px;padding:18px;border-radius:26px;border:1.5px solid rgba(179,136,255,.75);background:linear-gradient(180deg,#1b1048,#0e0a26);box-shadow:0 0 28px rgba(150,100,255,.28);color:#fff}
+.mxw-in .mxw-k{background:none;border:0;padding:4px 4px 0;margin:0 0 12px;text-align:center;color:#fff}.mxw-in .mxw-k small{display:block;font-size:.72rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#f0c862}.mxw-in .mxw-k b{font-family:Georgia,"Times New Roman",serif;font-size:1.75rem;line-height:1.2;color:#fff;margin:4px 0 0}.mxw-in .mxw-k p{max-width:820px;margin:6px auto 0;color:#cfc6ff;font-size:1rem;font-style:italic}
+.mxw-in .mxw-w{background:#120c2e;border:1px solid rgba(255,255,255,.14);height:64vh;height:64dvh;max-height:720px}
+.mxw-in .mxw-top{background:linear-gradient(135deg,#6b3fe0,#4b2bb8)}.mxw-in .mxw-top small{color:#e2d9ff}
+.mxw-in .mxw-neu{display:inline-block;flex:none;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;border-radius:20px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer}
+.mxw-in .mxw-log{background:#0e0a26}.mxw-in .mxw-m{max-width:min(88%,860px)}
+.mxw-in .mxw-a{background:#1b1442;border:1px solid rgba(179,136,255,.35);color:#fff}.mxw-in .mxw-u{background:linear-gradient(135deg,#7c4dff,#5b35d6);color:#fff}
+.mxw-in .mxw-q{border-top:1px solid rgba(255,255,255,.15)}.mxw-in .mxw-q a,.mxw-in .mxw-m a{color:#f0c862}
+.mxw-in .mxw-s button{background:#120c2e;border:1px solid rgba(179,136,255,.55);color:#e2d9ff}
+.mxw-in .mxw-f{background:#120c2e;border-top:1px solid rgba(255,255,255,.14)}.mxw-in .mxw-f textarea{background:#0e0a26;color:#fff;border:1px solid rgba(179,136,255,.6);box-shadow:0 0 10px rgba(150,100,255,.2)}.mxw-in .mxw-f textarea::placeholder{color:#a99fd6}
+.mxw-in .mxw-f button{background:linear-gradient(180deg,#f6dc8c,#dcb04a);color:#2a1c00}
+.mxw-in .mxw-t i{background:#b388ff}
+.mxw-gh{margin:16px 0 0}.mxw-gh h3{margin:0 0 10px;font-size:.78rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#f0c862}
+.mxw-gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.mxw-g{position:relative;display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 40px 10px 12px;border-radius:16px;background:#120c2e;border:1px solid rgba(255,255,255,.14);color:#fff;cursor:pointer;text-align:left;font:inherit}
+.mxw-g:hover{border-color:rgba(179,136,255,.8)}.mxw-g.on{border-color:#f0c862;box-shadow:0 0 12px rgba(240,200,98,.3)}
+.mxw-g i{font-style:normal;font-size:22px;flex:none}.mxw-g span{min-width:0}.mxw-g b{display:block;font-size:14.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mxw-g small{display:block;font-size:12px;color:#cfc6ff;margin-top:2px}
+.mxw-g .mxw-del{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:#cfc6ff;font-size:18px;cursor:pointer}.mxw-g .mxw-del:hover{background:rgba(255,255,255,.12)}
+.mxw-gn{margin:0;color:#cfc6ff;font-size:.9rem}
+@media(max-width:600px){.mxw-b.mxw-in{padding:12px;border-radius:20px}.mxw-gl{grid-template-columns:1fr}.mxw-in .mxw-k b{font-size:1.4rem}}
 .mxw-t{display:inline-flex;gap:5px;align-items:center;height:22px}.mxw-t i{width:8px;height:8px;border-radius:50%;background:#9b8bd6;animation:mxwb 1.2s infinite ease-in-out}.mxw-t i:nth-child(2){animation-delay:.2s}.mxw-t i:nth-child(3){animation-delay:.4s}@keyframes mxwb{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
 </style>
 <div class="mxw-b__CLS__" id="__ID__">
 __KOPF__
-<div class="mxw-ov"><div class="mxw-w"><div class="mxw-top"><b>__NAME__<small>__SUB__</small></b><button type="button" class="mxw-x" aria-label="Schließen">×</button></div>
+<div class="mxw-ov"><div class="mxw-w"><div class="mxw-top"><b>__NAME__<small>__SUB__</small></b>__NEU__<button type="button" class="mxw-x" aria-label="Schließen">×</button></div>
 <div class="mxw-log"></div>
 <div class="mxw-f"><textarea placeholder="Schreib uns deine Frage …" rows="1">__PRE__</textarea><button type="button" class="mxw-go" aria-label="Senden">➤</button></div></div></div>
+__HIST__
 </div>
 <script>(function(){
 var r=document.getElementById("__ID__");if(!r)return;
@@ -894,19 +974,30 @@ function fmt(s){return esc(s).replace(/(https?:\/\/[^\s<]+)/g,"<a href=\"$1\" ta
 function add(c,h){var d=document.createElement("div");d.className="mxw-m "+c;d.innerHTML=h;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
 function grow(){ta.style.height="auto";ta.style.height=Math.min(ta.scrollHeight,140)+"px"}
 var inl=__INL__;
-function open(){if(!inl){document.body.appendChild(ov);ov.classList.add("on");document.body.classList.add("mxw-lock")}
-if(!init){init=true;add("mxw-a","Hey, schön, dass du da bist. Stell uns einfach deine Frage, wir antworten dir aus unserem Wissen.");
+var gid="",gl=r.querySelector(".mxw-gl");
+function greet(){add("mxw-a","Hey, schön, dass du da bist. Stell uns einfach deine Frage, wir antworten dir aus unserem Wissen.");
 var s=document.createElement("div");s.className="mxw-s";["Wie lerne ich Klarträumen?","Was hilft beim Einschlafen?","Welche Artikel lohnen sich zum Einstieg?"].forEach(function(t){var b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=function(){s.remove();ta.value=t;send()};s.appendChild(b)});log.appendChild(s)}
+function quellen(q){var h="";if(q&&q.length){h+="<div class=mxw-q><b>Mehr dazu bei uns</b>";q.forEach(function(s){h+=s.url?"<a href=\""+esc(s.url)+"\" target=\"_blank\" rel=\"noopener\">"+esc(s.titel)+"</a>":"<span style=\"display:block\">"+esc(s.titel)+"</span>"});h+="</div>"}return h}
+function post(o){var fd=new FormData();fd.append("action","mxw_gesp");fd.append("_ajax_nonce","__NONCE__");for(var k in o)fd.append(k,o[k]);return fetch("__AJ__",{method:"POST",body:fd,credentials:"same-origin"}).then(function(x){return x.json()})}
+function zeige(l){if(!gl)return;gl.innerHTML="";if(!l||!l.length){gl.innerHTML="<p class=mxw-gn>Hier erscheinen deine Gespräche, sobald du die erste Frage gestellt hast.</p>";return}
+l.forEach(function(g){var d=document.createElement("div");d.className="mxw-g"+(g.gid===gid?" on":"");d.setAttribute("role","button");d.tabIndex=0;d.innerHTML="<i>💬</i><span><b>"+esc(g.titel)+"</b><small>"+esc(g.datum)+" · "+g.n+(g.n===1?" Frage":" Fragen")+"</small></span><button type=\"button\" class=\"mxw-del\" aria-label=\"Löschen\">×</button>";
+d.addEventListener("click",function(e){if(e.target.classList.contains("mxw-del")){e.stopPropagation();if(confirm("Dieses Gespräch löschen?"))post({op:"del",gid:g.gid}).then(function(j){if(g.gid===gid)neu();if(j.success)zeige(j.data.liste)});return}laden(g.gid)});gl.appendChild(d)})}
+function liste(){if(gl)post({op:"list"}).then(function(j){if(j.success)zeige(j.data.liste)})}
+function neu(){gid="";v=[];log.innerHTML="";greet();ta.value="";grow();liste()}
+function laden(id){post({op:"load",gid:id}).then(function(j){if(!j.success){alert(j.data||"Das hat nicht geklappt.");return}gid=id;v=[];log.innerHTML="";init=true;j.data.m.forEach(function(m){if(m.r==="u"){add("mxw-u",esc(m.t));v.push({r:"u",t:m.t})}else{add("mxw-a",fmt(m.t)+quellen(m.q));v.push({r:"a",t:m.t})}});log.scrollTop=log.scrollHeight;r.querySelector(".mxw-w").scrollIntoView({behavior:"smooth",block:"start"});liste()})}
+function open(){if(!inl){document.body.appendChild(ov);ov.classList.add("on");document.body.classList.add("mxw-lock")}
+if(!init){init=true;greet()}
 if(!touch&&!inl){setTimeout(function(){ta.focus()},100)}}
 function close(){if(inl)return;ov.classList.remove("on");document.body.classList.remove("mxw-lock");r.appendChild(ov)}
 function send(){var q=ta.value.trim();if(!q||bt.disabled)return;ta.value="";grow();var sg=log.querySelector(".mxw-s");if(sg)sg.remove();add("mxw-u",esc(q));var w=add("mxw-a","<span class=mxw-t><i></i><i></i><i></i></span>");bt.disabled=true;
-var fd=new FormData();fd.append("action","mxw_frage");fd.append("_ajax_nonce","__NONCE__");fd.append("frage",q);fd.append("verlauf",JSON.stringify(v.slice(-6)));
+var fd=new FormData();fd.append("action","mxw_frage");fd.append("_ajax_nonce","__NONCE__");fd.append("frage",q);fd.append("verlauf",JSON.stringify(v.slice(-6)));fd.append("gid",gid);
 fetch("__AJ__",{method:"POST",body:fd,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){bt.disabled=false;
 if(!j.success){w.innerHTML=esc(j.data||"Das hat leider nicht geklappt.");return}var a=j.data.antwort,h=fmt(a);
-if(j.data.quellen&&j.data.quellen.length){h+="<div class=mxw-q><b>Mehr dazu bei uns</b>";j.data.quellen.forEach(function(s){h+=s.url?"<a href=\""+esc(s.url)+"\" target=\"_blank\" rel=\"noopener\">"+esc(s.titel)+"</a>":"<span style=\"display:block\">"+esc(s.titel)+"</span>"});h+="</div>"}
+h+=quellen(j.data.quellen);if(j.data.gid){gid=j.data.gid;liste()}
 w.innerHTML=h;v.push({r:"u",t:q});v.push({r:"a",t:a});log.scrollTop=log.scrollHeight}).catch(function(){bt.disabled=false;w.innerHTML="Oh, die Verbindung ist kurz weggebrochen. Schick es bitte noch einmal ab."})}
 var st=r.querySelector(".mxw-start");if(st)st.addEventListener("click",open);r.querySelector(".mxw-x").addEventListener("click",close);
-if(inl){open();grow()}else if(ta.value.trim()){open();grow();}
+var nb=r.querySelector(".mxw-neu");if(nb)nb.addEventListener("click",neu);
+if(inl){open();grow();liste()}else if(ta.value.trim()){open();grow();}
 ov.addEventListener("click",function(e){if(e.target===ov)close()});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&ov.classList.contains("on"))close()});
 bt.addEventListener("click",send);ta.addEventListener("input",grow);
 ta.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&!touch){e.preventDefault();send()}});
@@ -918,9 +1009,9 @@ HTML;
 		if ( '' !== $t ) { $pre = 'Heute Nacht: ' . mb_substr( $t, 0, 280 ) . "\n\nWas sagt ihr dazu aus euren Videos und Artikeln?"; }
 	}
 	$kopf = $inline
-		? '<div class="mxw-k"><b>🧠 Matrixxer AI-Mind · Unser Wissen, unsere Stimme</b><p>Hier ist das gesammelte Wissen aus den Artikeln und Videos von Matrixxer und Matrixblogger. Eine KI antwortet dir in unserem Stil und so gut es geht aus diesem Wissen. Frag uns, was du willst.</p></div>'
+		? '<div class="mxw-k"><small>🧭 Im Mentor Portal</small><b>Matrixxer AI-Mind</b><p>Unser Wissen, unsere Stimme. Hier ist das gesammelte Wissen aus den Artikeln und Videos von Matrixxer und Matrixblogger. Eine KI antwortet dir in unserem Stil und so gut es geht aus diesem Wissen. Frag uns, was du willst.</p></div>'
 		: '<button type="button" class="mxw-start"><span>💬</span><div>Chat mit uns<small>Frag uns, was dich beschäftigt</small></div></button><p class="mxw-h">Chat mit Nicki und Jonathan — aus unseren Videos und Artikeln.</p>';
-	return str_replace( array( '__ID__', '__NAME__', '__NONCE__', '__AJ__', '__PRE__', '__KOPF__', '__CLS__', '__INL__', '__SUB__' ), array( $id, $name, wp_create_nonce( 'mxw' ), esc_js( admin_url( 'admin-ajax.php' ) ), esc_textarea( $pre ), $kopf, $inline ? ' mxw-in' : '', $inline ? 'true' : 'false', $inline ? 'KI in unserer Stimme · Nicki &amp; Jonathan' : 'Nicki &amp; Jonathan · Matrixxer Academy' ), $tpl );
+	return str_replace( array( '__ID__', '__NAME__', '__NONCE__', '__AJ__', '__PRE__', '__KOPF__', '__CLS__', '__INL__', '__SUB__', '__NEU__', '__HIST__' ), array( $id, $name, wp_create_nonce( 'mxw' ), esc_js( admin_url( 'admin-ajax.php' ) ), esc_textarea( $pre ), $kopf, $inline ? ' mxw-in' : '', $inline ? 'true' : 'false', $inline ? 'KI in unserer Stimme · Nicki &amp; Jonathan' : 'Nicki &amp; Jonathan · Matrixxer Academy', $inline ? '<button type="button" class="mxw-neu">＋ Neues Gespräch</button>' : '', $inline ? '<div class="mxw-gh"><h3>🗂️ Meine früheren Gespräche</h3><div class="mxw-gl"></div></div>' : '' ), $tpl );
 }
 function mxw_traum_text( $uid = 0 ) {
 	if ( ! function_exists( 'mxtr_t' ) ) { return ''; }
