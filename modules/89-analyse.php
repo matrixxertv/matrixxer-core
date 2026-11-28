@@ -223,7 +223,6 @@ add_action( 'admin_post_mxan_neu', function () {
 	$zurueck = isset( $_POST['zurueck'] ) ? esc_url_raw( wp_unslash( $_POST['zurueck'] ) ) : admin_url();
 	$l = (int) get_user_meta( $uid, 'mxan_laeuft', true );
 	if ( $l && time() - $l < 4 * MINUTE_IN_SECONDS ) { wp_safe_redirect( add_query_arg( 'mxan', 'laeuft', $zurueck ) . '#mxan' ); exit; }
-	$t = mxan_meta( $uid, 'mxan_t' ); if ( ! current_user_can( 'manage_options' ) && ! empty( $t['ts'] ) && time() < (int) $t['ts'] + 7 * DAY_IN_SECONDS ) { wp_safe_redirect( add_query_arg( 'mxan', 'woche', $zurueck ) . '#mxan' ); exit; }
 	$ei = mxan_einst( $uid ); if ( ! $ei['q'] ) { wp_safe_redirect( add_query_arg( 'mxan', 'keine', $zurueck ) . '#mxan' ); exit; }
 	update_user_meta( $uid, 'mxan_laeuft', time() ); delete_user_meta( $uid, 'mxan_fehler' );
 	// Zuerst zurueckleiten und die Verbindung beenden, danach laeuft die KI im Hintergrund weiter (die Seite wartet nicht)
@@ -301,6 +300,7 @@ function mxan_einst_html( $uid ) {
 	return $h; // die Freigabe für Alma und Luna steht jetzt unter „Teilen und Privatsphäre“
 }
 function mxan_lauf( $uid ) {
+	wp_set_current_user( (int) $uid ); // damit die Analyse auch bei der automatischen Erstellung von der Gesprächszeit abgezogen wird
 	try { list( $ok, $m ) = mxan_erstellen( $uid ); if ( ! $ok ) { update_user_meta( $uid, 'mxan_fehler', mxan_kurz( $m, 400 ) ); } }
 	catch ( \Throwable $e ) { update_user_meta( $uid, 'mxan_fehler', 'Fehler: ' . mxan_kurz( $e->getMessage(), 300 ) ); }
 	delete_user_meta( $uid, 'mxan_laeuft' );
@@ -366,14 +366,13 @@ function mxan_karte_html( $zurueck, $bud = false ) {
 	$ei = mxan_einst( $uid ); $su = function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'analyse' ) ) : '';
 	$l = (int) get_user_meta( $uid, 'mxan_laeuft', true ); $laeuft = $l && time() - $l < 4 * MINUTE_IN_SECONDS; $fe = (string) get_user_meta( $uid, 'mxan_fehler', true );
 	if ( $l && ! $laeuft && '' === $fe ) { $fe = 'Die letzte Erstellung wurde unterbrochen, bevor ein Text fertig war. Bitte versuche es noch einmal.'; }
-	$frei = current_user_can( 'manage_options' ) || empty( $d['ts'] ) || time() >= (int) $d['ts'] + 7 * DAY_IN_SECONDS;
 	$h = mxan_css() . '<div class="mxan-f" id="mxan">' . ( $bud && function_exists( 'mxp_bud_balken' ) ? '<div class="mxan-bud">' . mxp_bud_balken() . '</div>' : '' );
 	// 1. Intro und Erklärung
 	$h .= '<div class="mxan-gr"><small>🧭 Im Mentor Portal</small><h2 class="mxan-t">🧠 Meine Analyse</h2></div>'
 		. '<p>Die KI liest deine eigenen Einträge der letzten Zeit (höchstens 120 Tage, seit du dabei bist) und schreibt dir daraus eine persönliche Auswertung: was sich zeigt, was sich wiederholt und was dir guttut. Es ist kein Chat, sondern ein Text nur für dich.</p>'
 		. '<div class="mxan-bx"><p style="margin:0 0 8px"><b>🔒 Du bestimmst, was gelesen wird.</b> Es wird nur genutzt, was du in den Einstellungen angehakt hast. Dafür werden diese Daten an die KI (Claude) gesendet. Ohne Freigabe gibt es keine Analyse.</p>'
 		. ( $su ? '<a class="mxan-gold" href="' . esc_url( $su ) . '">⚙️ Einstellungen: Was darf die KI lesen?</a>' : '<p class="mxan-hint" style="margin:0">Einstellungen → KI-Analyse: Was darf die KI lesen?</p>' ) . '</div>'
-		. '<p class="mxan-hint" style="margin:0">Eine neue Analyse gibt es einmal alle 7 Tage. Sobald du die Seite verlässt, wandert die aktuelle Analyse zu „Vergangene Analysen“.</p>';
+		. '<p class="mxan-hint" style="margin:0">Du kannst jederzeit eine neue Analyse schreiben lassen. Sobald du die Seite verlässt, wandert die aktuelle Analyse zu „Vergangene Analysen“.</p>';
 	// 2. Neue Analyse
 	$h .= '<hr class="mxan-sep"><h3 class="mxan-h">✨ Neue Analyse</h3>';
 	if ( 'keine' === $m ) { $h .= '<p class="mxan-fe"><b>Es ist noch nichts angehakt.</b> Die KI liest nichts, solange du keine Daten freigibst.</p>'; }
@@ -382,7 +381,6 @@ function mxan_karte_html( $zurueck, $bud = false ) {
 	$aktuell = ! empty( $d['text'] ) && empty( $d['arch'] );
 	if ( $aktuell ) { $h .= '<p class="mxan-hint" style="margin:6px 0 0"><b>Stand: ' . esc_html( wp_date( 'j. F Y, H:i', (int) $d['ts'] ) ) . '</b></p><div class="mxan-tx">' . mxan_text_html( $d['text'] ) . '</div>'; }
 	if ( ! $ei['q'] && ! $laeuft ) { $h .= '<p>Gib zuerst in den Einstellungen Daten frei, dann kannst du hier eine Analyse erstellen.</p>'; }
-	elseif ( ! $laeuft && ! $frei ) { $h .= '<p style="margin-top:12px"><b>🌙 Komm nächste Woche wieder.</b> <span class="mxan-hint">Die nächste Analyse ist ab ' . esc_html( wp_date( 'l, j. F', (int) $d['ts'] + 7 * DAY_IN_SECONDS ) ) . ' möglich.</span></p>'; }
 	elseif ( ! $laeuft ) {
 		if ( ! $aktuell ) { $h .= '<p>Tippe auf den Knopf, dann liest die KI deine Daten und schreibt die Analyse. Das dauert etwa eine Minute.</p>'; }
 		$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin-top:12px" onsubmit="var b=this.querySelector(\'button\');setTimeout(function(){b.disabled=true;b.textContent=\'Wird gestartet …\'},10)"><input type="hidden" name="action" value="mxan_neu"><input type="hidden" name="zurueck" value="' . esc_url( $zurueck ) . '">' . wp_nonce_field( 'mxan_neu', '_wpnonce', true, false ) . '<button class="mxan-gold">' . ( ! empty( $d['text'] ) ? '✨ Neue Analyse schreiben' : '✨ Analyse erstellen' ) . '</button></form>';
@@ -395,7 +393,7 @@ function mxan_karte_html( $zurueck, $bud = false ) {
 		$vs = mxan_kurz( preg_replace( '/^#+\s*/m', '', (string) $x['text'] ), 90 );
 		$h .= '<details class="mxan-v"><summary>' . esc_html( wp_date( 'j. F Y, H:i', (int) $x['ts'] ) ) . '<small>' . esc_html( $vs ) . ' …</small></summary><div class="mxan-tx">' . mxan_text_html( $x['text'] ) . '</div></details>';
 	}
-	return $h . '</div>';
+	return $h . ( function_exists( 'mxp_kosten_html' ) ? mxp_kosten_html( 'analyse' ) : '' ) . '</div>';
 }
 
 add_action( 'admin_menu', function () {

@@ -396,7 +396,13 @@ function mxp_usd( $v ) {
 // Zaehlt die echten Kosten jeder Antwort pro Person und Kalendermonat. Ist das Budget aufgebraucht, antwortet die KI bis zum 1. des naechsten Monats nicht mehr.
 // Standard: aus. Die Admin-Person ist ausgenommen, ausser sie schaltet "Auch fuer mich pruefen" ein (Test).
 // ---------------------------------------------------------------------------
-function mxp_bud_tags() { return array( 'wissen', 'wandel', 'klartraum', 'stress', 'durchlauf', 'traumdeutung', 'astral', 'dissoziation' ); }
+function mxp_bud_tags() { return array( 'wissen', 'wandel', 'klartraum', 'stress', 'durchlauf', 'traumdeutung', 'astral', 'dissoziation', 'analyse' ); }
+// Kleiner Hinweis ganz unten in jedem KI-Bereich: was es von der Gesprächszeit kostet (ungefähre Werte)
+function mxp_kosten_html( $k ) {
+	if ( ! function_exists( 'mxp_bud_gilt' ) || ! mxp_bud_gilt() ) { return ''; }
+	$t = array( 'analyse' => 'Eine Analyse kostet etwa 10 bis 25 Cent deiner Gesprächszeit.', 'traumdeutung' => 'Eine Traumdeutung kostet etwa 3 bis 8 Cent deiner Gesprächszeit.', 'chat' => 'Jede Nachricht kostet etwa 1 bis 3 Cent deiner Gesprächszeit.' );
+	return '<p class="mxp-kost" style="margin:18px 0 6px;text-align:center;font-size:.85rem;line-height:1.4;color:#cfc6ff">⏳ ' . esc_html( $t[ $k ] ?? $t['chat'] ) . '</p>';
+}
 function mxp_bud_einst() {
 	$e = get_option( 'mxp_bud', null );
 	// Noch nie gespeichert: das Budget ist von Anfang an eingeschaltet (Schutz vor unbegrenzten KI-Kosten, sobald Käufer das Mentor Portal nutzen)
@@ -842,11 +848,19 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 		return '<div class="mxk-card"><h3>&#129517; ' . esc_html( function_exists( 'mxu_name' ) ? mxu_name() : 'Mentor Portal' ) . '</h3><p>&#128274; Das Mentor Portal ist noch geschlossen.</p></div>'; // kein Kauf, kein Frühzugang: es öffnet erst nach Freigabe
 	}
 	if ( 'wissen' === $ans ) { return function_exists( 'mxw_chat_html' ) ? mxw_chat_html( true ) : '<p>Die Wissens-KI ist nicht aktiv.</p>'; }
-	if ( 'analyse' === $ans ) { return '<p style="margin:0 0 12px"><a class="mxk-btn mxk-btn2" href="' . esc_url( mxp_url( 'uebung' ) ) . '">‹ Mentor Portal</a></p>' . mxan_karte_html( mxp_url( 'analyse' ), true ) . ( function_exists( 'mxtb_ki_karte' ) && function_exists( 'mxtb_ok' ) && mxtb_ok() ? ( function_exists( 'mxtb_css' ) ? mxtb_css() : '' ) . '<div class="mxtb" style="margin-top:14px">' . mxtb_ki_karte() . '</div>' : '' ); } // Meine Analyse und die Logbuch-Auswertung mit KI wohnen im Mentor Portal
+	if ( 'analyse' === $ans ) { return mxan_karte_html( mxp_url( 'analyse' ), true ) . ( function_exists( 'mxtb_ki_karte' ) && function_exists( 'mxtb_ok' ) && mxtb_ok() ? ( function_exists( 'mxtb_css' ) ? mxtb_css() : '' ) . '<div class="mxtb" style="margin-top:14px">' . mxtb_ki_karte() . '</div>' : '' ); } // Meine Analyse und die Logbuch-Auswertung mit KI wohnen im Mentor Portal
 	if ( 'uebung' === $ans ) { $tl = mxp_teil_html( $x ); if ( null !== $tl ) { return $tl; } } // Deep Dive mit Ego & Aspekte, Dissoziation mit Matrix & Realität
 	if ( 'uebung' === $ans && empty( $_GET['reihe'] ) && empty( $_GET['meld'] ) && is_string( $x ) ) { return mxp_start_html(); }
 	return $x;
 }, 50, 3 );
+
+// Hinweis auf die Gesprächszeit ganz unten (Analyse hat ihn im eigenen Rahmen, die Übersicht keinen)
+add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
+	if ( ! is_string( $x ) || ! in_array( $ans, array( 'wissen', 'transformation', 'klartraum', 'uebung' ), true ) || ! mxp_ok() ) { return $x; }
+	if ( 'uebung' === $ans && empty( $_GET['reihe'] ) && empty( $_GET['meld'] ) ) { return $x; }
+	if ( false !== strpos( $x, 'mxp-kost' ) || false !== strpos( $x, 'noch geschlossen' ) ) { return $x; }
+	return $x . mxp_kosten_html( 'chat' );
+}, 99, 3 );
 
 // Wandel und Klartraum wohnen im Mentor Portal, nicht im BaseCamp
 add_filter( 'mxco_tabs', function ( $t ) { unset( $t['transformation'], $t['klartraum'] ); return $t; }, 1000 );
