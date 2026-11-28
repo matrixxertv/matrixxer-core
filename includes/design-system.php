@@ -1390,6 +1390,10 @@ html body.mxum-an .mxum.mxum.mxum .mxum-nm.mxum-nr{left:auto!important;right:16p
 html body.mxum-an .mxum.mxum.mxum .mxum-nm.mxum-nl.akt{box-shadow:0 0 10px 1px rgba(246,220,140,.85)!important}
 html body.mxum-an .mxum.mxum.mxum .mxum-nm.mxum-nr.akt{box-shadow:0 0 10px 1px rgba(184,144,255,.85)!important}
 html body.mxum-an .mxum.mxum.mxum .mxum-nm.mxum-nm:hover{filter:brightness(1.08)}
+/* 1.575.33 Ein Rahmen fuer das Menue in beiden Welten: Gold, der zum Mentor-Portal-Bereich rechts hin in Lila uebergeht */
+html body.mxum-an .mxum.mxum.mxum.mxum{border-color:transparent!important;box-shadow:-5px 0 14px rgba(236,217,166,.22),5px 0 14px rgba(184,144,255,.3),0 0 10px rgba(236,217,166,.12)!important}
+html body.mxum-an .mxum.mxum.mxum.mxum::before{content:"";position:absolute;inset:-1px;padding:1px;border-radius:inherit;background:linear-gradient(90deg,#ecd9a6 0%,#dcb04a 58%,#b890ff 86%,#b890ff 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+html body.mxum-an .mxum.mxum.mxum.mxum::after{background:linear-gradient(90deg,transparent,rgba(236,217,166,.55) 30%,rgba(184,144,255,.6) 85%,transparent)!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
