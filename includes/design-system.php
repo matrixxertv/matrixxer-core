@@ -1556,6 +1556,9 @@ html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-ueb .mxbn-ug.mxbn-ug:has(>:
 /* 1.585.13: Matrix Überblick – Untertitel in den vier Kacheln zentriert */
 html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-ueb .mxbn-ug.mxbn-ug>*{text-align:center!important;align-items:center!important}
 html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-ueb .mxbn-ug.mxbn-ug>* small,html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-ueb .mxbn-ug.mxbn-ug>* .tx,html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-ueb .mxbn-ug.mxbn-ug>* b{display:block!important;width:100%!important;text-align:center!important;margin-left:auto!important;margin-right:auto!important}
+/* 1.585.15: In der App bleibt beim Oeffnen einer Karte die untere App-Leiste sichtbar */
+html.mxapp:not(.mxapp-web) body .mxum-ov,html.mxapp:not(.mxapp-web) body .mxl-ov,html.mxapp:not(.mxapp-web) body .mxnn-ov,html.mxapp:not(.mxapp-web) body .mxci-ov,html.mxapp:not(.mxapp-web) body .mxfn-ov,html.mxapp:not(.mxapp-web) body .mxme-ov,html.mxapp:not(.mxapp-web) body .mxqe-ov,html.mxapp:not(.mxapp-web) body .mxg-ov,html.mxapp:not(.mxapp-web) body .mxdl-ov,html.mxapp:not(.mxapp-web) body #mxlr-ov,html.mxapp:not(.mxapp-web) body #mxmp-ov,html.mxapp:not(.mxapp-web) body #mxe-ov,html.mxapp:not(.mxapp-web) body #mxw-ov,html.mxapp:not(.mxapp-web) body #mxzk-ov,html.mxapp:not(.mxapp-web) body #mxbc-ov{bottom:66px!important}
+html.mxapp:not(.mxapp-web) body .mxum-ov .mxum-sh.mxum-sh,html.mxapp:not(.mxapp-web) body .mxl-ov .mxl-sh{max-height:calc(100dvh - 106px)!important}
 CSS;
 }
 
