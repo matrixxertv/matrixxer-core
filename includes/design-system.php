@@ -1469,6 +1469,27 @@ html body .mxat .mxat-pz{flex-wrap:wrap}
 html body .mxat .mxat-pz select.mxat-ds{flex:1 1 100%;min-height:44px;margin-top:6px;font-size:15px}
 /* 1.578.1 Hypnose: aktive Knöpfe (z. B. Klang an) mit weißer Schrift */
 html body .mxe-chip input:checked+span,html body .mxe-chip input:checked+span *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+/* 1.579.0 Atmen: Wochenplan als Tageskarten, Bereiche als klappbare Karten */
+html body .mxat .mxat-uv{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 16px}
+html body .mxat .mxat-uv>div{display:block!important;padding:0!important;border-radius:16px;overflow:hidden;background:#f6efe0;border:1px solid rgba(180,140,60,.45);color:#2a1c00}
+html body .mxat .mxat-uv>div>b{display:block;padding:7px 12px;background:linear-gradient(180deg,#15161c,#08090c);color:#ebd38f;font-size:15px;letter-spacing:.04em}
+html body .mxat .mxat-uv>div>div{padding:10px 12px;font-size:14.5px;line-height:1.45}
+html body .mxat .mxat-uv>div>div span{color:#7a5a10;font-weight:700}
+html body .mxat .mxat-uv>div.heute{border:2px solid #d1ab56;box-shadow:0 0 0 3px rgba(235,211,143,.45)}
+html body .mxat .mxat-uv>div.heute>b::after{content:" · heute";color:#fff}
+html body .mxat details.mxat-wk{margin:12px 0;border-radius:16px;border:1px solid rgba(222,200,146,.65);background:linear-gradient(180deg,#15161c,#08090c);overflow:hidden}
+html body .mxat details.mxat-wk>summary{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;list-style:none;color:#f6e7b8}
+html body .mxat details.mxat-wk>summary::-webkit-details-marker{display:none}
+html body .mxat details.mxat-wk>summary::after{content:"\25BE";margin-left:auto;font-size:20px;color:#ebd38f}
+html body .mxat details.mxat-wk[open]>summary::after{content:"\25B4"}
+html body .mxat details.mxat-wk>summary i{font-style:normal;font-size:26px}
+html body .mxat details.mxat-wk>summary span{display:flex;flex-direction:column}
+html body .mxat details.mxat-wk>summary b{font-size:17px;color:#f6e7b8}
+html body .mxat details.mxat-wk>summary small{font-size:13.5px;color:#e8dcc0}
+html body .mxat details.mxat-wk[open]{background:#f6efe0;color:#2a1c00}
+html body .mxat details.mxat-wk[open]>summary{background:linear-gradient(180deg,#15161c,#08090c)}
+html body .mxat details.mxat-wk>:not(summary){margin-left:14px;margin-right:14px}
+html body .mxat details.mxat-wk>:last-child{margin-bottom:14px}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
