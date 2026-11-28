@@ -62,10 +62,13 @@ add_action( 'init', function () {
 		$senden = 'senden' === ( $P['modus'] ?? '' );
 		delete_transient( 'mxff_err_' . $uid );
 		$_POST = array( 'mxff_admin_nonce' => wp_create_nonce( 'mxff_admin' ), 'mxff_a' => wp_slash( $as ), 'mxff_t' => wp_slash( $ts ), 'mxff_note' => wp_slash( (string) ( $P['note'] ?? '' ) ), 'mxff_reply_email' => wp_slash( (string) ( $P['email'] ?? '' ) ) );
+		$test = 'test' === ( $P['modus'] ?? '' );
 		if ( $senden ) { $_POST['mxff_send'] = '1'; }
+		if ( $test ) { $_POST['mxff_test'] = '1'; }
 		do_action( 'save_post_mx_flux_frage', $id );
 		$err = get_transient( 'mxff_err_' . $uid ); if ( $err ) { delete_transient( 'mxff_err_' . $uid ); }
-		mxap_melde( $uid, $err ? (string) $err : ( $senden ? 'Gespeichert und an den Kunden gesendet.' : 'Gespeichert.' ) );
+		$ok = get_transient( 'mxff_ok_' . $uid ); if ( $ok ) { delete_transient( 'mxff_ok_' . $uid ); }
+		mxap_melde( $uid, $err ? (string) $err : ( $test ? ( $ok ? (string) $ok : 'Gespeichert.' ) : ( $senden ? 'Gespeichert und an den Kunden gesendet.' : 'Gespeichert.' ) ) );
 		wp_safe_redirect( $ziel ); exit;
 	}
 	if ( 'woche_aus' === $akt ) {
@@ -419,7 +422,7 @@ function mxap_flux_detail( $id, $n ) {
 		$h .= '</div><details' . ( ! empty( $ts[ $i ] ) ? ' open' : '' ) . '><summary>Eigene Worte von FLUX (optional)</summary><textarea name="t[' . (int) $i . ']" rows="2" maxlength="800">' . esc_textarea( $ts[ $i ] ?? '' ) . '</textarea></details></div>';
 	}
 	$h .= '<div class="mxk-card"><p><label>E-Mail des Kunden<br><input type="email" name="email" value="' . esc_attr( $mail ) . '"></label></p><p><label>Persönliche Nachricht an den Kunden (optional)<br><textarea name="note" rows="3">' . esc_textarea( (string) get_post_meta( $id, '_mxff_note', true ) ) . '</textarea></label></p>'
-		. '<button class="mxap-btn zw" name="modus" value="speichern">Nur speichern</button><button class="mxap-btn" name="modus" value="senden" onclick="return confirm(\'Antworten jetzt an den Kunden senden? Es müssen alle Fragen beantwortet sein.\')">Speichern und an Kunden senden</button></div></form>';
+		. '<button class="mxap-btn zw" name="modus" value="speichern">Nur speichern</button><button class="mxap-btn zw" name="modus" value="test">✉ Testmail nur an mich</button><button class="mxap-btn" name="modus" value="senden" onclick="return confirm(\'Antworten jetzt an den Kunden senden? Es müssen alle Fragen beantwortet sein.\')">Speichern und an Kunden senden</button></div></form>';
 	return $h;
 }
 function mxap_woche( $n ) {

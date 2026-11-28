@@ -182,3 +182,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.576.1: Stern um den Menü-Rahmen kleiner, weißlicher, weicher und langsamer (16 Sekunden pro Runde).
 - 1.576.2: FLUX-Frage im Admin: Knopf 'Testmail nur an mich senden' (gleiche Mail wie an den Kunden, nur an die Admin-Adresse, kein Versand an den Kunden).
 - 1.576.3: Stern noch kleiner, noch langsamer (26 Sekunden pro Runde), Kern weißer und leuchtender.
+- 1.576.4: Admin-Ansicht FLUX-Frage (BaseCamp): Knopf 'Testmail nur an mich' neben 'Nur speichern' (vorher nur im WordPress-Backend).
