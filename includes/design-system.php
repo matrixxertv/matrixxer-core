@@ -1550,6 +1550,9 @@ html body .mxln.mxln.mxln.mxln .mxln-fr>.mxln-grp .mxln-glasb.mxln-glasb{width:a
 html body .mxln.mxln.mxln.mxln .mxln-fr>.mxln-grp>:first-child:not(.mxln-glasb){flex:1 1 auto;min-width:0}
 html body .mxln-sh.mxln-sh.mxln-sh.mxln-sh.mxln-sh.mxln-sh p.mxln-gl-l.mxln-gl-l.mxln-gl-l.mxln-gl-l{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
 html body .mxln-sh.mxln-sh.mxln-sh.mxln-sh.mxln-sh.mxln-sh p.mxln-info.mxln-info.mxln-info.mxln-info:is(:has(~ .mxln-gl-l),.mxln-gl-l ~ .mxln-info){color:#e6dfcc!important;-webkit-text-fill-color:#e6dfcc!important}
+/* 1.585.12 Matrix & Realitaet: Im Ueberblick vier Kacheln immer 2x2 */
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-ueb .mxbn-ug.mxbn-ug:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-ueb .mxbn-ug.mxbn-ug:has(>:nth-child(4):last-child)>*{grid-column:auto!important;min-height:92px!important}
 CSS;
 }
 
