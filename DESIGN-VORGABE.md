@@ -174,3 +174,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.575.33: Menü-Rahmen einheitlich in beiden Welten: goldener Rahmen, der rechts zum Mentor-Portal-Bereich in Lila übergeht.
 - 1.575.34: Zurück-Knopf oben entfällt überall.
 - 1.575.35: Menü unten: Knopf „Portale“ (Wandel mit Alma, Klartraum mit Luna, Astralreisen, Dissoziation, Übersicht) und Knopf „Mehr“ (Deep Dive, Matrixxer AI Mind, Traumdeutung, Ruhepol, Auswertung); AI-Mind heißt jetzt Matrixxer AI Mind.
+- 1.575.36: Menü-Knopf „Mehr“ heißt jetzt „Vertiefen“ (Deep Dive, Matrixxer AI Mind, Traumdeutung, Ruhepol, Auswertung).
