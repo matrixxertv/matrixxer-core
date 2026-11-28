@@ -191,3 +191,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.576.10: Labor-Karte als große Bild-Karten (2 pro Reihe, letzte breit): großes leuchtendes Symbol, Name, Beschreibung, Status-Chip; Plus-Knöpfe entfernt (auf Wunsch).
 - 1.576.11: Seelenportal-Karte: Ruhepol und Auswertung getauscht, Auswertung als ganze Zeile (feste Reihenfolge: Matrixxer AI Mind, Deep Dive, Traumdeutung, Ruhepol, Auswertung).
 - 1.576.12: Labor-Karte: Farben der Symbole, Lichtschimmer und Oberlinie heller und leuchtender.
+- 1.576.13: Stargates- und Seelenportal-Karte als große leuchtende Bild-Karten wie Labor (2 pro Reihe); Übersicht aus Stargates entfernt (auf Wunsch).

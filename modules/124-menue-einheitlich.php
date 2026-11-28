@@ -66,7 +66,7 @@ function mxum_kachel( $x ) {
 }
 // Eine Karte (öffnet von unten, am Computer in der Mitte): Farbe, Titel, Kacheln
 function mxum_karte( $id, $icon, $titel, $farbe, $dunkel, $kacheln, $zurueck = '' ) {
-	$h = '<div class="mxum-ov" id="mxum-' . esc_attr( $id ) . '" hidden style="--g:' . esc_attr( $farbe ) . ';--d:' . esc_attr( $dunkel ) . '"><div class="mxum-bg" data-mxum-zu="1"></div>'
+	$h = '<div class="mxum-ov' . ( in_array( $id, array( 'mp', 'mp2' ), true ) ? ' gross' : '' ) . '" id="mxum-' . esc_attr( $id ) . '" hidden style="--g:' . esc_attr( $farbe ) . ';--d:' . esc_attr( $dunkel ) . '"><div class="mxum-bg" data-mxum-zu="1"></div>'
 		. '<div class="mxum-sh" role="dialog" aria-modal="true" aria-label="' . esc_attr( $titel ) . '"><button type="button" class="mxum-x" data-mxum-zu="1" aria-label="Schließen">&times;</button>'
 		. '<h3>' . $icon . ' ' . esc_html( $titel ) . '</h3>';
 	if ( '' !== $zurueck ) { $h .= '<button type="button" class="mxum-zur" data-mxum-open="' . esc_attr( $zurueck ) . '">&lsaquo; Zurück</button>'; }
@@ -210,6 +210,7 @@ function mxum_html( $uid ) {
 	// seit 1.575.35: zwei Fenster: Portale (Alma, Luna, Astralreisen, Dissoziation) und Mehr (Deep Dive, Matrixxer AI Mind, Traumdeutung, Ruhepol, Auswertung)
 	$mp_a = array(); $mp_b = array();
 	foreach ( $mp as $m ) {
+		if ( 'Übersicht' === $m[1] ) { continue; } // steht schon als Stargates-Knopf im Menü
 		if ( 'AI-Mind' === $m[1] ) { $m[1] = 'Matrixxer AI Mind'; }
 		if ( 'Meine Analyse' === $m[1] ) { $m[1] = 'Auswertung'; $m[2] = 'Deine Auswertung mit KI'; }
 		if ( in_array( $m[1], array( 'Deep Dive', 'Matrixxer AI Mind', 'Traumdeutung', 'Ruhepol', 'Auswertung' ), true ) ) { $mp_b[] = $m; } else { $mp_a[] = $m; }

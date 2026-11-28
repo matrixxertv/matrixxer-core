@@ -1430,6 +1430,22 @@ html body .mxl-ov .mxl-sh.mxl-sh .mxl-k .mxl-st.ok{color:#2a1c00!important;backg
 @media(min-width:700px){html body .mxl-ov .mxl-sh.mxl-sh{max-width:640px!important}}
 /* 1.576.11 Seelenportal-Karte: Auswertung als ganze Zeile */
 html body .mxum-ov .mxum-sh .mxum-g .mxum-t.voll{grid-column:1/-1!important}
+/* 1.576.13 Stargates und Seelenportal: grosse leuchtende Bild-Karten wie bei Labor (2 pro Reihe) */
+html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-g{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin-top:8px}
+html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-g>.mxum-t:last-child:nth-child(odd){grid-column:1/-1!important}
+html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-g>.mxum-t:nth-child(4n+1){--c:#c3a2ff}
+html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-g>.mxum-t:nth-child(4n+2){--c:#8fb8ff}
+html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-g>.mxum-t:nth-child(4n+3){--c:#ff9ad8}
+html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-g>.mxum-t:nth-child(4n+4){--c:#86e6cc}
+html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t.mxum-t{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:5px!important;min-height:170px!important;padding:16px 10px 14px!important;text-align:center;border-radius:20px!important;border:1px solid rgba(222,200,146,.6)!important;background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--c) 48%,transparent),transparent 78%),linear-gradient(180deg,#14151b,#07080b)!important;box-shadow:0 0 10px rgba(222,200,146,.2),inset 0 1px 0 rgba(255,255,255,.07)!important;overflow:hidden}
+html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t.mxum-t::before{content:"";position:absolute;left:18%;right:18%;top:0;height:2px;border-radius:0 0 4px 4px;background:color-mix(in srgb,var(--c) 70%,#fff);box-shadow:0 0 14px var(--c),0 0 4px #fff}
+html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t i{display:grid!important;place-items:center;flex:none;width:68px!important;height:68px;margin:2px 0 4px;border-radius:50%;font-size:36px!important;line-height:1;filter:none!important;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--c) 62%,#14141a),color-mix(in srgb,var(--c) 18%,#0b0b10) 78%);border:1.5px solid color-mix(in srgb,var(--c) 65%,#fff);box-shadow:0 0 20px color-mix(in srgb,var(--c) 85%,transparent),0 0 6px color-mix(in srgb,var(--c) 70%,#fff),inset 0 0 14px color-mix(in srgb,var(--c) 45%,transparent)}
+html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t span{align-items:center;text-align:center;gap:4px}
+html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t b{color:#f6e7b8!important;font-size:17px!important;font-weight:800;line-height:1.2}
+html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t small{color:#d9d2c0!important;font-size:12.5px!important;line-height:1.35;font-weight:500}
+html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t u{display:none!important}
+@media(max-width:430px){html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t.mxum-t{min-height:158px!important;padding:14px 8px 12px!important}html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t i{width:60px!important;height:60px;font-size:32px!important}html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t b{font-size:15.5px!important}html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t small{font-size:11.5px!important}}
+@media(min-width:700px){html body .mxum-ov.gross .mxum-sh.mxum-sh{max-width:640px!important}}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
