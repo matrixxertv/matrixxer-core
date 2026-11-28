@@ -1446,11 +1446,16 @@ html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t small{color:#d9d2c0!important;
 html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t u{display:none!important}
 @media(max-width:430px){html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t.mxum-t{min-height:158px!important;padding:14px 8px 12px!important}html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t i{width:60px!important;height:60px;font-size:32px!important}html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t b{font-size:15.5px!important}html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t small{font-size:11.5px!important}}
 @media(min-width:700px){html body .mxum-ov.gross .mxum-sh.mxum-sh{max-width:640px!important}}
-/* 1.576.14 Mein Tag / Check In, Kacheln unter Ueben: Titel und Zeile waren dunkel auf dunklem Streifen. Streifen jetzt wie die Kachel (Sand), Schrift dunkel; Chips (Abends, Heute nicht) lesbar */
-html body.mxum-s .mxdd .mxdd-k b,html body.mxum-s .mxdd .mxdd-k small{background:transparent!important;color:#1a1530!important;opacity:1!important}
-html body.mxum-s .mxdd .mxdd-k em{background:rgba(26,21,48,.82)!important;color:#fff!important}
+/* 1.576.16 Mein Tag / Check In, Kacheln unter Ueben: wie die Labor-Karten (glanzschwarz mit Goldrand, goldene Schrift), damit sie sich vom Sand-Hintergrund abheben */
+html body.mxum-s .mxdd .mxdd-k{background:linear-gradient(180deg,#14151b,#07080b)!important;border:1px solid rgba(222,200,146,.65)!important;box-shadow:0 0 10px rgba(222,200,146,.22),inset 0 1px 0 rgba(255,255,255,.07)!important}
+html body.mxum-s .mxdd .mxdd-k b{background:transparent!important;color:#f6e7b8!important;opacity:1!important}
+html body.mxum-s .mxdd .mxdd-k small{background:transparent!important;color:#d9d2c0!important;opacity:1!important}
+html body.mxum-s .mxdd .mxdd-k em{background:rgba(255,255,255,.14)!important;color:#fff!important}
 html body.mxum-s .mxdd .mxdd-k .mxdd-hn{background:rgba(255,255,255,.96)!important;color:#3a2a80!important}
 html body.mxum-s .mxdd .mxdd-k:not(.ok) span:not(.mxdd-sz){background:linear-gradient(160deg,#3a2a80,#241457)!important}
+html body.mxum-s .mxdd .mxdd-k.ok{box-shadow:0 0 6px rgba(222,200,146,.15)!important}
+html body.mxum-s .mxdd .mxdd-k.ok b,html body.mxum-s .mxdd .mxdd-k.ok small{color:#cfc8b4!important}
+html body.mxum-s .mxdd .mxdd-k.ok span:not(.mxdd-sz){background:linear-gradient(160deg,#4a4858,#2c2b36)!important}
 /* 1.576.15 Eigene Symbole in Stargates/Seelenportal-Karten: weiss mit Farbschein */
 html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t i svg{display:block;width:40px!important;height:40px!important;color:color-mix(in srgb,var(--c) 30%,#fff);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--c) 80%,transparent))}
 @media(max-width:430px){html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t i svg{width:34px!important;height:34px!important}}
