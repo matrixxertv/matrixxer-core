@@ -196,3 +196,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.576.15: Eigene Symbole für alle Kacheln in Stargates (Alma Schmetterling, Luna Mond, Astral Umlaufbahn, Disso Doppelkreis) und Seelenportal (AI Mind Netz, Deep Dive Welle mit Pfeil, Traumdeutung Kristallkugel, Ruhepol Meditation, Auswertung Kurve).
 - 1.576.16: Mein Tag / Check In: Üben-Kacheln wie Labor-Karten (glanzschwarz, Goldrand, goldene Schrift), heben sich vom Sand ab.
 - 1.577.0: Atmen: Dauer 5 Min / 10 Min / Frei üben für 4-6, 4-8-3, Herzkohärenz, Wechselatmung (zusätzlich 3 Min) im Startbildschirm; Wochenplan und BOLT lassen sich mit sichtbarem Pfeil (Zuklappen-Knopf oben und unten) wieder zuklappen.
+- 1.577.1: Atmen: Dauer 3 / 5 / 10 Min / Frei üben jetzt für alle Atemübungen mit festem Rhythmus (Zwerchfell, 4-6, 4-8-3, Box, Wechsel, 4-7-8, Summen, Herzkohärenz).
