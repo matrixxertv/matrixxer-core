@@ -46,7 +46,7 @@ function mxqe_arten() {
 		'erk'   => array( 'Erkenntnis', '💡', 'we', 'Was ist dir klar geworden?' ),
 		'wahr'  => array( 'Wahrnehmung', '✨', 'we', 'Was hast du wahrgenommen?' ),
 		'syn'   => array( 'Synchronizität', '🔗', 'we', 'Welches Zeichen, welcher Zufall?' ),
-		'notiz' => array( 'Notiz', '📝', 'no', 'Schreib es einfach auf. Zuordnen kannst du später.' ),
+		'notiz' => array( 'Notiz für Tagebuch', '📓', 'lo', 'Schreib es einfach auf. Es steht danach in deinem Tagebuch.' ),
 		'erf'   => array( 'Erfolg', '🏆', 'lo', 'Was ist dir gelungen?' ),
 		'lb'    => array( 'Lichtblick', '🌟', 'lo', 'Was war schön?' ),
 		'koe'   => array( 'Körper', '🫀', 'lo', 'Was meldet dein Körper?' ),
@@ -123,6 +123,12 @@ function mxqe_speichern( $uid, $id, $a, $tx, $p ) {
 		$ok = $wpdb->insert( mxz_t(), array( 'user_id' => $uid, 'zaehler' => 'dankbarkeit', 'tag' => current_time( 'Y-m-d' ), 'zeit' => current_time( 'mysql' ), 'art' => 'a', 'wert' => 1, 'notiz' => mxqe_len( trim( (string) preg_replace( '/\s+/u', ' ', $tx ) ), 400 ) ) );
 		if ( false === $ok ) { return array( 'Das Speichern hat nicht geklappt. Bitte noch einmal.', '', false, '' ); }
 		return array( '', (string) (int) $wpdb->insert_id, true, '' );
+	}
+	if ( 'notiz' === $a ) { // seit 1.575.22: direkt ins Tagebuch (kein eigener Bereich mehr)
+		if ( ! function_exists( 'mxln_tb_neu' ) || ! function_exists( 'mxln_ok' ) || ! mxln_ok() ) { return array( mxqe_fehlt(), '', false, '' ); }
+		$tag = mxln_tag(); $tid = mxln_tb_neu( $tag, mxqe_len( $tx, 5000 ) );
+		if ( '' === (string) $tid ) { return array( 'Für heute sind es genug Einträge im Tagebuch.', '', false, '' ); }
+		return array( '', (string) $tid, true, $tag );
 	}
 	if ( 'koe' === $a || 'gef' === $a ) {
 		if ( ! function_exists( 'mxln_tb_neu' ) || ! function_exists( 'mxln_ok' ) || ! mxln_ok() ) { return array( mxqe_fehlt(), '', false, '' ); }
@@ -227,8 +233,9 @@ function mxqe_loeschen( $uid, $x ) {
 	if ( in_array( $a, array( 'asp', 'tz', 'rs' ), true ) && function_exists( 'mxbo_alle' ) ) { mxbo_speichern( $uid, $ohne( mxbo_alle( $uid ) ) ); }
 	elseif ( 'gs' === $a && function_exists( 'mxbo_liste_von' ) ) { update_user_meta( $uid, 'mxbo_gs', $ohne( mxbo_liste_von( $uid, 'mxbo_gs' ) ) ); }
 	elseif ( 'ws' === $a && function_exists( 'mxbn_ws_liste' ) ) { update_user_meta( $uid, 'mxbn_ws', $ohne( mxbn_ws_liste( $uid ) ) ); }
-	elseif ( in_array( $a, array( 'erk', 'wahr', 'syn', 'erf', 'notiz' ), true ) ) { update_user_meta( $uid, 'mxqe_e', $ohne( mxqe_eigene( $uid ) ) ); }
+	elseif ( in_array( $a, array( 'erk', 'wahr', 'syn', 'erf', 'notiz' ), true ) && ! ( 'notiz' === $a && '' !== (string) ( $x['d'] ?? '' ) ) ) { update_user_meta( $uid, 'mxqe_e', $ohne( mxqe_eigene( $uid ) ) ); }
 	elseif ( 'trig' === $a && function_exists( 'mxtb_eintraege' ) ) { $e = mxtb_eintraege(); foreach ( $e as $d => $y ) { if ( ! is_array( $y ) ) { continue; } foreach ( (array) ( $y['trig'] ?? array() ) as $i => $t ) { if ( is_array( $t ) && (string) ( $t['qe'] ?? '' ) === $ref ) { unset( $e[ $d ]['trig'][ $i ] ); $e[ $d ]['trig'] = array_values( $e[ $d ]['trig'] ); mxtb_eintraege_save( $e ); break 2; } } } }
+	elseif ( 'notiz' === $a && '' !== (string) ( $x['d'] ?? '' ) && function_exists( 'mxln_tb_aendern' ) ) { mxln_tb_aendern( (string) $x['d'], $ref, '', true ); }
 	elseif ( ( 'koe' === $a || 'gef' === $a ) && function_exists( 'mxln_tb_aendern' ) ) { mxln_tb_aendern( (string) ( $x['d'] ?? '' ), $ref, '', true ); }
 	elseif ( ( 'traum' === $a || 'hyp' === $a ) && function_exists( 'mxtr_t' ) ) { $r = $wpdb->get_row( $wpdb->prepare( 'SELECT id, tag FROM ' . mxtr_t( 'seq' ) . ' WHERE id=%d AND user_id=%d', (int) $ref, $uid ) ); if ( $r ) { $wpdb->delete( mxtr_t( 'seq' ), array( 'id' => (int) $r->id ) ); if ( function_exists( 'mxtr_seq_sync' ) ) { mxtr_seq_sync( $uid, $r->tag ); } if ( function_exists( 'mxnn_fig_set' ) ) { mxnn_fig_set( $uid, (int) $r->id, '' ); } } }
 	elseif ( 'lb' === $a && function_exists( 'mxz_t' ) ) { $wpdb->query( $wpdb->prepare( 'DELETE FROM ' . mxz_t() . " WHERE id=%d AND user_id=%d AND zaehler='dankbarkeit'", (int) $ref, $uid ) ); }

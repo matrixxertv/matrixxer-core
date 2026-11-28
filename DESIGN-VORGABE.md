@@ -160,3 +160,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.575.19: Desktop: APP-Knopf in der Website-Leiste jetzt wirklich gold mit schwarzer Schrift (eine Theme-Regel hatte ihn rot gehalten).
 - 1.575.20: Handy: Zeile unter dem Logo getrennt – links die Video-Pille mit Abonnieren, rechts als eigener goldener Knopf BaseCamp.
 - 1.575.21: Handy: BaseCamp-Knopf so hoch wie die Video-Pille links.
+- 1.575.22: Schnelleintrag: Kachel „Notiz“ heißt jetzt „Notiz für Tagebuch“ (📓) und speichert direkt im Tagebuch des Logbuchs, kein eigener Bereich „Noch ohne Bereich“ mehr; alte Notizen bleiben erhalten (unter Logbuch, mit „Zuordnen“). Logbuch „Im Überblick“: neue Kachel „Mein Tagebuch – Alle Einträge zum Nachlesen“.
