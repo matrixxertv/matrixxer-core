@@ -170,6 +170,9 @@ html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on::after{content:"";pos
 /* 1.572.7 Desktop: Beschriftung als goldenes Schild im unteren Rand (wie BaseCamp oben) */
 @media(min-width:701px){
 html body.mxum-an .mxum.mxum{margin-bottom:26px!important}
+/* 1.584.4 Menue liegt ueber der nach oben gezogenen Mentor-Portal-Startseite (Handy) und Gespraechszeit dort als eigener Bereich ganz unten */
+html body .mxum.mxum{z-index:60}
+@media(max-width:700px){html body .mxpm{display:flex!important;flex-direction:column}html body .mxpm>.mxp-budw{order:9;margin:22px 0 0}html body .mxpm>.mxp-budw .mxp-bud{margin:0}}
 html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i{min-height:56px!important;padding:4px 2px 4px!important}
 html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i span,html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on span{position:absolute!important;left:50%;bottom:-19px;transform:translateX(-50%);width:auto!important;max-width:none!important;white-space:nowrap;padding:0 12px 1px;border-radius:999px;background:linear-gradient(180deg,#f6dc8c,#dcb04a)!important;color:#2a1c00!important;font-size:12px!important;font-weight:800!important;line-height:19px;box-shadow:0 1px 4px rgba(0,0,0,.3);z-index:1}
 html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on span{box-shadow:0 0 10px 1px rgba(246,220,140,.85),0 1px 4px rgba(0,0,0,.3)}
