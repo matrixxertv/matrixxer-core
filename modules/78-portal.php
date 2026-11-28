@@ -848,7 +848,7 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 		return '<div class="mxk-card"><h3>&#129517; ' . esc_html( function_exists( 'mxu_name' ) ? mxu_name() : 'Mentor Portal' ) . '</h3><p>&#128274; Das Mentor Portal ist noch geschlossen.</p></div>'; // kein Kauf, kein Frühzugang: es öffnet erst nach Freigabe
 	}
 	if ( 'wissen' === $ans ) { return function_exists( 'mxw_chat_html' ) ? mxw_chat_html( true ) : '<p>Die Wissens-KI ist nicht aktiv.</p>'; }
-	if ( 'analyse' === $ans ) { return mxan_karte_html( mxp_url( 'analyse' ), true ) . ( function_exists( 'mxtb_ki_karte' ) && function_exists( 'mxtb_ok' ) && mxtb_ok() ? ( function_exists( 'mxtb_css' ) ? mxtb_css() : '' ) . '<div class="mxtb" style="margin-top:14px">' . mxtb_ki_karte() . '</div>' : '' ); } // Meine Analyse und die Logbuch-Auswertung mit KI wohnen im Mentor Portal
+	if ( 'analyse' === $ans ) { return mxan_karte_html( mxp_url( 'analyse' ), true ); } // nur Meine Analyse; die alte Logbuch-Auswertung unter der Seite ist entfernt (Nicki, 28.11.2026)
 	if ( 'uebung' === $ans ) { $tl = mxp_teil_html( $x ); if ( null !== $tl ) { return $tl; } } // Deep Dive mit Ego & Aspekte, Dissoziation mit Matrix & Realität
 	if ( 'uebung' === $ans && empty( $_GET['reihe'] ) && empty( $_GET['meld'] ) && is_string( $x ) ) { return mxp_start_html(); }
 	return $x;

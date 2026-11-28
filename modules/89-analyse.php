@@ -363,8 +363,8 @@ html body .mxan-f .mxan-gr small{display:block;color:#f0c862!important;font-size
 html body .mxan-f h2.mxan-t{margin:2px 0 4px;color:#fff!important;font-size:1.7rem;line-height:1.2}
 html body .mxan-f p,html body .mxan-f li{color:#fff!important;line-height:1.55}
 html body .mxan-f .mxan-hint{color:#cfc6ff!important}
-html body .mxan-f .mxan-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 18px}
-html body .mxan-f .mxan-tab{cursor:pointer;border:1px solid rgba(179,136,255,.5);background:rgba(255,255,255,.06);color:#fff!important;border-radius:16px;padding:12px 8px;font-size:.98rem;font-weight:700;line-height:1.25;text-align:center}
+html body .mxan-f .mxan-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 12px}html body .mxan-f .mxan-tabs.v4{grid-template-columns:repeat(4,minmax(0,1fr))}
+html body .mxan-f .mxan-tab{cursor:pointer;border:1px solid rgba(179,136,255,.5);background:rgba(255,255,255,.06);color:#fff!important;border-radius:14px;padding:9px 6px;font-size:.95rem;font-weight:700;line-height:1.25;text-align:center}
 html body .mxan-f .mxan-tab small{display:block;font-weight:400;font-size:.78rem;color:#cfc6ff!important;margin-top:2px}
 html body .mxan-f .mxan-tab.on{background:linear-gradient(180deg,#f6dc8c,#dcb04a)!important;border-color:#f0c862;color:#2a1c00!important;box-shadow:0 0 18px rgba(240,200,98,.35)}
 html body .mxan-f .mxan-tab.on small{color:#4a3500!important}
@@ -397,14 +397,29 @@ html body .mxan-f details.mxan-v>summary::-webkit-details-marker{display:none}
 html body .mxan-f details.mxan-v>summary small{display:block;color:#cfc6ff!important;font-weight:400;margin-top:2px}
 html body .mxan-f details.mxan-v[open]>summary{border-bottom:1px solid rgba(179,136,255,.35)}
 html body .mxan-f details.mxan-v .mxan-kg{padding:12px}
-html body .mxan-f .mxan-lei{text-align:center;padding:26px 10px}
+html body .mxan-f .mxan-lei0{text-align:center;padding:26px 10px}
 html body .mxan-f .mxan-lei .mxan-ic{font-size:2.6rem}
 html body .mxan-f ol.mxan-so{margin:8px 0 0 20px;padding:0}html body .mxan-f ol.mxan-so li{margin:8px 0}
-@media(max-width:700px){html body .mxan-f{padding:14px;border-radius:20px}html body .mxan-f h2.mxan-t{font-size:1.4rem}html body .mxan-f .mxan-kg{grid-template-columns:1fr}html body .mxan-f .mxan-tabs{gap:6px}html body .mxan-f .mxan-tab{padding:10px 4px;font-size:.86rem}html body .mxan-f .mxan-tab small{display:none}}
+html body .mxan-f .mxan-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(179,136,255,.4);border-radius:14px;padding:8px 12px}
+html body .mxan-f .mxan-bi{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:.92rem}
+html body .mxan-f .mxan-lnk{background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;color:#cfc6ff!important;font-size:.88rem}
+html body .mxan-f .mxan-bar .mxan-gold{padding:9px 16px;font-size:.95rem;border-radius:12px;box-shadow:none}
+html body .mxan-f .mxan-bar form{margin:0}
+html body .mxan-f .mxan-chips[hidden]{display:none}
+html body .mxan-f .mxan-split{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}
+html body .mxan-f .mxan-ls{display:grid;gap:8px;max-height:70vh;overflow:auto}
+html body .mxan-f .mxan-z{text-align:left;cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(179,136,255,.4);border-radius:12px;padding:10px 12px;color:#fff!important}
+html body .mxan-f .mxan-z b{display:block;font-size:.95rem}html body .mxan-f .mxan-z small{display:block;color:#cfc6ff!important;margin-top:2px;font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .mxan-f .mxan-z.on{border-color:#f0c862;background:rgba(240,200,98,.14)}
+html body .mxan-f .mxan-dt{display:none}html body .mxan-f .mxan-dt.on{display:block}
+html body .mxan-f .mxan-dk{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;color:#f0c862!important}
+html body .mxan-f .mxan-x{display:none;cursor:pointer;border:1px solid rgba(179,136,255,.6);background:rgba(124,77,255,.35);color:#fff!important;border-radius:10px;padding:6px 12px}
+@media(max-width:700px){html body .mxan-f .mxan-split{grid-template-columns:1fr}html body .mxan-f .mxan-ls{max-height:none}html body .mxan-f .mxan-det{display:none}html body .mxan-f .mxan-split.zu .mxan-det{display:block;position:fixed;inset:0;z-index:99999;overflow:auto;padding:16px;background:linear-gradient(180deg,#1b1048,#0e0a26)}html body .mxan-f .mxan-split.zu .mxan-x{display:inline-block}html body .mxan-f .mxan-tabs.v4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){html body .mxan-f{padding:14px;border-radius:20px}html body .mxan-f h2.mxan-t{font-size:1.4rem}html body .mxan-f .mxan-kg{grid-template-columns:1fr}html body .mxan-f .mxan-tabs{gap:6px}html body .mxan-f .mxan-tab{padding:10px 4px;font-size:.86rem}}
 </style>';
 }
-// Seite „Meine Analyse“ als Cockpit mit drei Reitern. $zurueck: Adresse nach dem Erstellen. $bud: Gesprächszeit im Rahmen zeigen
-function mxan_karte_html( $zurueck, $bud = false ) {
+// Seite „Meine Analyse“ als Cockpit mit Reitern. $zurueck: Adresse nach dem Erstellen. $bud: Gesprächszeit im Rahmen zeigen. $extra: weitere Karte (Logbuch-Auswertung) als eigener Reiter
+function mxan_karte_html( $zurueck, $bud = false, $extra = '' ) {
 	if ( ! mxan_zugang() ) { return ''; } $uid = get_current_user_id(); $d = mxan_meta( $uid, 'mxan_t' ); $m = isset( $_GET['mxan'] ) ? sanitize_key( wp_unslash( $_GET['mxan'] ) ) : '';
 	// Alles, was schon einmal angezeigt wurde (oder älter als eine Stunde ist), rutscht zu den vergangenen Analysen
 	if ( ! empty( $d['text'] ) && empty( $d['arch'] ) && ( ! empty( $d['seen'] ) || time() > (int) $d['ts'] + HOUR_IN_SECONDS ) ) { $d['arch'] = 1; update_user_meta( $uid, 'mxan_t', $d ); }
@@ -415,42 +430,47 @@ function mxan_karte_html( $zurueck, $bud = false ) {
 	$aktuell = ! empty( $d['text'] ) && empty( $d['arch'] ); $hist = mxan_hist_alle( $uid ); $qs = mxan_quellen(); $erl = mxan_erlaubt( $uid ); $nq = count( array_filter( $erl ) );
 	$kost = function_exists( 'mxp_bud_einst' ) && ! empty( mxp_bud_einst()['aktiv'] ) ? ' · ca. 5–15 ct' : '';
 	$h = mxan_css() . '<div class="mxan-f" id="mxan">' . ( $bud && function_exists( 'mxp_bud_balken' ) ? '<div class="mxan-bud">' . mxp_bud_balken() . '</div>' : '' )
-		. '<div class="mxan-gr"><small>🧭 Im Mentor Portal</small><h2 class="mxan-t">🧠 Meine Analyse</h2><p class="mxan-hint" style="margin:0;color:#cfc6ff!important">Die KI liest deine eigenen Einträge und zeigt dir, was sich in dir zeigt.</p></div>'
-		. '<div class="mxan-tabs"><button type="button" class="mxan-tab on" data-t="neu">✨ Neue Analyse<small>starten &amp; lesen</small></button><button type="button" class="mxan-tab" data-t="alt">📚 Vergangene<small>' . count( $hist ) . ' gespeichert</small></button><button type="button" class="mxan-tab" data-t="info">ℹ️ So geht’s<small>Erklärung</small></button></div>';
+		. '<div class="mxan-gr"><small>🧭 Im Mentor Portal</small><h2 class="mxan-t">🧠 Meine Analyse</h2></div>'
+		. '<div class="mxan-tabs' . ( '' !== $extra ? ' v4' : '' ) . '"><button type="button" class="mxan-tab on" data-t="neu">✨ Neue Analyse</button><button type="button" class="mxan-tab" data-t="alt">📚 Vergangene (' . count( $hist ) . ')</button>' . ( '' !== $extra ? '<button type="button" class="mxan-tab" data-t="log">📓 Logbuch</button>' : '' ) . '<button type="button" class="mxan-tab" data-t="info">ℹ️ So geht’s</button></div>';
 	// Reiter 1: Neue Analyse
 	$h .= '<div class="mxan-p on" data-p="neu">';
 	if ( 'keine' === $m ) { $h .= '<p class="mxan-fe"><b>Es ist noch nichts angehakt.</b> Die KI liest nichts, solange du keine Daten freigibst.</p>'; }
 	if ( $laeuft ) { $h .= '<div class="mxan-bx mxan-lei"><div class="mxan-ic">⏳</div><p class="mxan-ms"><b>Die Analyse wird gerade geschrieben.</b><br>Das dauert etwa eine Minute. Diese Seite lädt sich selbst neu.</p></div><script>setTimeout(function(){location.reload()},8000)</script>'; }
 	elseif ( '' !== $fe ) { $h .= '<p class="mxan-fe"><b>Das hat nicht geklappt:</b> ' . esc_html( $fe ) . '</p>'; }
 	if ( ! $laeuft ) {
-		$h .= '<div class="mxan-bx"><h3>🔒 Das liest die KI (' . (int) $nq . ' Datenquellen)</h3>';
-		if ( $nq ) {
-			$h .= '<div class="mxan-chips">'; $i = 0;
-			foreach ( $qs as $k => $x ) { if ( empty( $erl[ $k ] ) ) { continue; } if ( $i++ >= 12 ) { $h .= '<span class="mxan-chip">+ ' . ( $nq - 12 ) . ' weitere</span>'; break; } $h .= '<span class="mxan-chip">' . esc_html( $x[0] ) . '</span>'; }
-			$h .= '</div>';
-		} else { $h .= '<p class="mxan-hint" style="margin:0 0 4px;color:#cfc6ff!important">Noch nichts freigegeben. Ohne Freigabe gibt es keine Analyse.</p>'; }
-		$h .= '<p style="margin:10px 0 0">' . ( $su ? '<a class="mxan-lila" href="' . esc_url( $su ) . '">⚙️ Freigaben ändern</a>' : '<span class="mxan-hint">Einstellungen → KI-Analyse</span>' ) . '</p></div>';
-		if ( $nq ) {
-			$h .= '<div style="text-align:center;margin:6px 0 4px"><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="var b=this.querySelector(\'button\');setTimeout(function(){b.disabled=true;b.textContent=\'Wird gestartet …\'},10)"><input type="hidden" name="action" value="mxan_neu"><input type="hidden" name="zurueck" value="' . esc_url( $zurueck ) . '">' . wp_nonce_field( 'mxan_neu', '_wpnonce', true, false ) . '<button class="mxan-gold">' . ( $aktuell || ! empty( $d['text'] ) || $hist ? '✨ Neue Analyse schreiben' : '✨ Analyse starten' ) . $kost . '</button></form></div>';
-		}
+		$h .= '<div class="mxan-bar"><div class="mxan-bi"><span>🔒 <b>' . (int) $nq . '</b> Datenquellen freigegeben</span>' . ( $nq ? '<button type="button" class="mxan-lnk" data-chips="1">anzeigen</button>' : '' ) . ( $su ? '<a class="mxan-lnk" href="' . esc_url( $su ) . '">⚙️ ändern</a>' : '' ) . '</div>';
+		if ( $nq ) { $h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="var b=this.querySelector(\'button\');setTimeout(function(){b.disabled=true;b.textContent=\'Wird gestartet …\'},10)"><input type="hidden" name="action" value="mxan_neu"><input type="hidden" name="zurueck" value="' . esc_url( $zurueck ) . '">' . wp_nonce_field( 'mxan_neu', '_wpnonce', true, false ) . '<button class="mxan-gold">' . ( $aktuell || ! empty( $d['text'] ) || $hist ? '✨ Neue Analyse' : '✨ Analyse starten' ) . $kost . '</button></form>'; }
+		$h .= '</div>';
+		if ( $nq ) { $h .= '<div class="mxan-chips" hidden>'; foreach ( $qs as $k => $x ) { if ( ! empty( $erl[ $k ] ) ) { $h .= '<span class="mxan-chip">' . esc_html( $x[0] ) . '</span>'; } } $h .= '</div>'; }
+		else { $h .= '<p class="mxan-hint" style="margin:8px 0 0;color:#cfc6ff!important">Noch nichts freigegeben. Ohne Freigabe gibt es keine Analyse.</p>'; }
 	}
 	if ( $aktuell ) { $h .= '<p class="mxan-st"><b>Stand: ' . esc_html( wp_date( 'j. F Y, H:i', (int) $d['ts'] ) ) . '</b> · beim nächsten Öffnen findest du sie bei „Vergangene“.</p>' . mxan_karten_html( $d['text'] ); }
-	elseif ( ! $laeuft ) { $h .= '<p class="mxan-hint" style="text-align:center;margin:14px 0 0;color:#cfc6ff!important">' . ( $hist ? 'Deine letzte Analyse findest du unter „Vergangene“.' : 'Noch keine Analyse erstellt. Tippe auf den Knopf, dann liest die KI deine Daten (etwa eine Minute).' ) . '</p>'; }
+	elseif ( ! $laeuft ) { $h .= '<p class="mxan-hint" style="text-align:center;margin:14px 0 0;color:#cfc6ff!important">' . ( $hist ? 'Deine letzte Analyse findest du unter „Vergangene“.' : 'Noch keine Analyse erstellt. Tippe oben auf den Knopf (etwa eine Minute).' ) . '</p>'; }
 	$h .= '</div>';
-	// Reiter 2: Vergangene
+	// Reiter 2: Vergangene wie „Meine Träume“: Liste links, Analyse rechts (am Handy als Karte)
 	$h .= '<div class="mxan-p" data-p="alt">';
 	if ( ! $hist ) { $h .= '<p class="mxan-hint" style="color:#cfc6ff!important">Noch keine. Hier stehen deine früheren Analysen, die letzten 25.</p>'; }
-	foreach ( $hist as $x ) {
-		$ab = mxan_abschnitte( $x['text'] ); $vs = $ab ? mxan_kurz( $ab[0]['text'], 90 ) : '';
-		$h .= '<details class="mxan-v"><summary>📄 ' . esc_html( wp_date( 'j. F Y, H:i', (int) $x['ts'] ) ) . '<small>' . esc_html( $vs ) . ' …</small></summary>' . mxan_karten_html( $x['text'], true ) . '</details>';
+	else {
+		$li = ''; $de = ''; $i = 0;
+		foreach ( $hist as $x ) {
+			$ab = mxan_abschnitte( $x['text'] ); $vs = $ab ? mxan_kurz( $ab[0]['text'], 70 ) : '';
+			$li .= '<button type="button" class="mxan-z' . ( 0 === $i ? ' on' : '' ) . '" data-i="' . $i . '"><b>📄 ' . esc_html( wp_date( 'j. F Y', (int) $x['ts'] ) ) . '</b><small>' . esc_html( wp_date( 'H:i', (int) $x['ts'] ) . ' · ' . $vs ) . ' …</small></button>';
+			$de .= '<div class="mxan-dt' . ( 0 === $i ? ' on' : '' ) . '" data-i="' . $i . '"><div class="mxan-dk"><b>Analyse vom ' . esc_html( wp_date( 'j. F Y, H:i', (int) $x['ts'] ) ) . '</b><button type="button" class="mxan-x">✕ Schließen</button></div>' . mxan_karten_html( $x['text'], true ) . '</div>';
+			$i++;
+		}
+		$h .= '<div class="mxan-split"><div class="mxan-ls">' . $li . '</div><div class="mxan-det">' . $de . '</div></div>';
 	}
 	$h .= '</div>';
-	// Reiter 3: So geht's
+	if ( '' !== $extra ) { $h .= '<div class="mxan-p" data-p="log">' . $extra . '</div>'; }
+	// Reiter: So geht's
 	$h .= '<div class="mxan-p" data-p="info"><div class="mxan-bx"><h3>Was ist „Meine Analyse“?</h3><p style="margin:0">Eine persönliche Auswertung nur für dich: Die KI liest deine eigenen Einträge (höchstens 120 Tage, seit du dabei bist) und schreibt dir, was sich zeigt, was sich wiederholt und was dir guttut. Es ist kein Chat.</p></div>'
 		. '<div class="mxan-bx"><h3>So geht’s</h3><ol class="mxan-so"><li><b>Freigeben:</b> Du bestimmst in den Einstellungen, was gelesen werden darf.</li><li><b>Starten:</b> Im Reiter „Neue Analyse“ auf den Knopf tippen, das dauert etwa eine Minute.</li><li><b>Lesen:</b> Die Analyse erscheint in Themen-Karten, „Das Wichtigste“ steht oben.</li><li><b>Aufbewahren:</b> Sobald du die Seite wieder öffnest, wandert sie zu „Vergangene“.</li></ol></div>'
 		. '<div class="mxan-bx"><h3>Datenschutz &amp; Kosten</h3><p style="margin:0">Dafür werden nur die angehakten Daten an die KI (Claude) gesendet. Du kannst jederzeit eine neue Analyse schreiben lassen, sie wird von deiner Gesprächszeit abgezogen.</p></div></div>';
 	$h .= ( function_exists( 'mxp_kostenhinweis' ) ? mxp_kostenhinweis( 'analyse' ) : '' )
-		. '<script>(function(){var r=document.getElementById("mxan");if(!r)return;var t=r.querySelectorAll(".mxan-tab"),p=r.querySelectorAll(".mxan-p");t.forEach(function(b){b.onclick=function(){t.forEach(function(x){x.classList.toggle("on",x===b)});p.forEach(function(x){x.classList.toggle("on",x.getAttribute("data-p")===b.getAttribute("data-t"))})}})})()</script></div>';
+		. '<script>(function(){var r=document.getElementById("mxan");if(!r)return;var t=r.querySelectorAll(".mxan-tab"),p=r.querySelectorAll(".mxan-p");t.forEach(function(b){b.onclick=function(){t.forEach(function(x){x.classList.toggle("on",x===b)});p.forEach(function(x){x.classList.toggle("on",x.getAttribute("data-p")===b.getAttribute("data-t"))})}});'
+		. 'var c=r.querySelector("[data-chips]"),cc=r.querySelector(".mxan-chips");if(c&&cc)c.onclick=function(){cc.hidden=!cc.hidden;c.textContent=cc.hidden?"anzeigen":"verbergen"};'
+		. 'var z=r.querySelectorAll(".mxan-z"),dt=r.querySelectorAll(".mxan-dt"),sp=r.querySelector(".mxan-split");z.forEach(function(b){b.onclick=function(){z.forEach(function(x){x.classList.toggle("on",x===b)});dt.forEach(function(x){x.classList.toggle("on",x.getAttribute("data-i")===b.getAttribute("data-i"))});if(sp)sp.classList.add("zu")}});'
+		. 'r.querySelectorAll(".mxan-x").forEach(function(b){b.onclick=function(){if(sp)sp.classList.remove("zu")}})})()</script></div>';
 	return $h;
 }
 
