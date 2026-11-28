@@ -1459,6 +1459,11 @@ html body.mxum-s .mxdd .mxdd-k.ok span:not(.mxdd-sz){background:linear-gradient(
 /* 1.576.15 Eigene Symbole in Stargates/Seelenportal-Karten: weiss mit Farbschein */
 html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t i svg{display:block;width:40px!important;height:40px!important;color:color-mix(in srgb,var(--c) 30%,#fff);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--c) 80%,transparent))}
 @media(max-width:430px){html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t i svg{width:34px!important;height:34px!important}}
+/* 1.576.17 Atmen: Bereiche (Wochenplan, BOLT) lassen sich mit sichtbarem Pfeil zuklappen */
+html body .mxat .mxat-pc{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:0 0 10px;padding:0 14px;border-radius:14px;border:1px solid rgba(222,200,146,.6);background:linear-gradient(180deg,#15161c,#08090c);color:#ebd38f;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+html body .mxat .mxat-pan .mxat-pc:last-child{margin:10px 0 0}
+html body .mxat .mxat-kt button::after{content:"\25BE";margin-left:6px;font-size:14px;opacity:.9}
+html body .mxat .mxat-kt button.on::after{content:"\25B4"}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
