@@ -406,7 +406,7 @@ function mx_rest(){if(S&&["herz","wechsel","zwerch","e478","box","summen"].index
 function mx_status(){var p=S.prog,ph=S.ph,a=[];
  if(istStufen(p)){a.push((p==="stufen3"?"Runde ":"Stufe ")+S.runde+" von "+S.L.length);if(ph.t==="ein"||ph.t==="aus")a.push("Atemzug "+Math.min(3,S.rz+1)+" von 3")}
  if(ph.s)a.push(ph.s);if(p==="s48")a.push("Runde "+((S.zyk||0)+1));a.push("Atemzüge gesamt: "+S.zug);var r=mx_rest();a.push(r===null?"Zeit "+mx_fmt(S.gesamt):"Noch "+mx_fmt(r));return a.join(" · ")}
-function mx_info(){if(!S||pausiert)return;info.innerHTML=(S.hint?S.hint+"<br>":"")+(S.ohne?"":mx_status())}
+function mx_info(){if(!S||pausiert)return;info.innerHTML=(S.hint?S.hint+"<br>":"")+mx_status()}
 var S=null,timer=null,wl=null,pausiert=false,pStart=0;
 function mxPos(){var r=document.querySelector("input[name=mxat-pos]:checked");return r?r.value:"aus"}
 function mx_fmt(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
@@ -498,7 +498,7 @@ function mx_tick(){if(!S||pausiert)return;var now=Date.now(),ph=S.ph,t=(now-S.t0
   if(mx_offen(S.prog)){zahl.textContent=Math.floor(t)+" s";mx_info()}
   else{zahl.textContent=Math.max(0,Math.ceil(ph.d-t))+" s";mx_info();if(t>=ph.d){mx_haltEnde(ph.d);return}}
   return}
- zahl.textContent=S.ohne?"":Math.max(0,Math.ceil(ph.d-t));mx_info();
+ zahl.textContent=Math.max(0,Math.ceil(ph.d-t));mx_info();
  if(t>=ph.d){if(ph.t==="ein"||ph.t==="aus")S.atemzeit+=ph.d;if(ph.t==="aus"){S.zug++;S.rz++}var n=mx_nextPhase();if(!n){mx_finish();return}mx_setPhase(n)}}
 function mx_haltEnde(t){if(S.ph&&S.ph.stufe&&S.L&&t>=S.ph.ziel-.5)S.gs=S.runde;S.hold=Math.max(S.hold,Math.floor(t));if(S.prog==="bolt"){mx_finish();return}if(S.prog==="s48"){(S.holds=S.holds||[]).push(Math.floor(t));S.zyk=(S.zyk||0)+1;S.atemzeit=0;S.queue=[];S.rz=0;var n8=mx_nextPhase();if(!n8){mx_finish();return}mx_setPhase(n8);return}var n=mx_nextPhase();if(!n){mx_finish();return}mx_setPhase(n)}
 function mx_vor(p,inf){nochmal.style.display="none";vorP=p;S=null;$("mxat-start").style.display="none";$("mxat-buehne").classList.add("an");erg.classList.remove("an");erg.innerHTML="";$("mxat-name").textContent=NAMEN[p];ball.style.transition="none";ball.style.transform="scale(.5)";wort.textContent="Bereit?";zahl.textContent="";if(istStufen(p)){var L0=stufenListe(p);inf=(inf||"")+" Niveau "+NIV[p]+": "+L0.length+" Runden, "+L0[0]+" bis "+L0[L0.length-1]+" Sekunden"+(parseInt(root.getAttribute("data-bolt"),10)?" (nach deinem BOLT-Wert).":". Miss zuerst einmal deinen BOLT-Wert, dann passen die Zeiten genau zu dir.")}if(p==="co2")inf=(inf||"")+" Deine Atempause heute: "+co2H()+" Sekunden"+(parseInt(root.getAttribute("data-bolt"),10)?" (rund 75 % deines letzten BOLT-Werts).":". Miss zuerst einmal deinen BOLT-Wert, dann passt sie genau zu dir.");info.textContent=inf||"";var dw=$("mxat-dw");if(dw){if(["herz","wechsel","s46","s483","zwerch","e478","box","summen"].indexOf(p)>=0){var v0=PD!==null?PD:(p==="herz"||p==="s46"||p==="s483"?5:3),l3=$("mxat-d3"),dr=dw.querySelector("input[value=\""+v0+"\"]");if(!dr){dr=dw.querySelector("input[value=\"5\"]")}if(dr)dr.checked=true;if(l3)l3.style.display="inline-flex";dw.style.display="block"}else dw.style.display="none"}weiter.style.display="none";pbtn.style.display="none";go.style.display="inline-block";ende.textContent="Zurück zur Auswahl"}

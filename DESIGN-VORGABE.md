@@ -203,3 +203,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.579.1: Atmen: Option "Ohne Timer (frei)" bei allen Rhythmus-Übungen: läuft endlos, ohne Zahlen und ohne Zeitanzeige, nur Kugel und Hinweis.
 - 1.579.2: Atmen: Dauer-Auswahl (3/5/10 Min. oder Ohne Timer) direkt auf jeder Übungs-Kachel; "Mehr" öffnet in der Kachel statt über die ganze Breite.
 - 1.579.3: Atmen: Startbildschirm der Übung zeigt jetzt wirklich "Ohne Timer (frei)" neben 3/5/10 Minuten (die Option fehlte dort).
+- 1.579.4: Atmen: "Ohne Timer" zeigt weiter Atemzüge gesamt und vergangene Zeit (zählt hoch), nur ohne festes Ende.
