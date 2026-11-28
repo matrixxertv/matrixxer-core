@@ -40,7 +40,7 @@ function mxnn_tag() { return current_time( 'Y-m-d' ); }
 function mxnn_klein( $s ) { return function_exists( 'mb_strtolower' ) ? mb_strtolower( trim( (string) $s ) ) : strtolower( trim( (string) $s ) ); }
 function mxnn_ein( $json ) { $a = json_decode( (string) $json, true ); return is_array( $a ) ? $a : array(); }
 function mxnn_arten() {
-	return array( 'traum' => array( '🌙', 'Traum' ), 'klar' => array( '✨', 'Klartraum' ), 'praeluzid' => array( '🌗', 'Präluzid' ), 'astral' => array( '🕊️', 'Astralreise' ), 'astral_v' => array( '🚀', 'Astral-Übung' ),
+	return array( 'traum' => array( '🌙', 'Traum' ), 'klar' => array( '✨', 'Klartraum' ), 'praeluzid' => array( '🌗', 'Präluzid' ), 'astral' => array( '🌌', 'Astralreise' ), 'astral_v' => array( '🚀', 'Astral-Übung' ),
 		'realitaet' => array( '🔀', 'Andere Realität' ), 'leben' => array( '⏳', 'Anderes Leben' ), 'hypno' => array( '🌀', 'Hypnagog' ) );
 }
 // Protokoll zum Antippen: was bei einer Astral-Übung oder im Halbschlaf aufgetaucht ist. Im Traum steht es als Text unter „pr“ (z. B. „a_schwere,a_vibration“), die Technik unter „tk“.
@@ -379,7 +379,7 @@ function mxnn_weg2( $uid, $z, $q ) {
 function mxnn_heute2_ok() { return current_user_can( 'manage_options' ) || '0' !== (string) get_option( 'mxnn_heute2', '1' ); } // seit 1.481.0 für alle; wieder nur Admins: Option mxnn_heute2 auf 0
 function mxnn_fokusse() {
 	return array( 'erinnern' => array( '🌙', 'Erinnern', 'Träume erinnern', '#3b5bdb' ), 'klar' => array( '✨', 'Klartraum', 'Klarträume', '#7c5cff' ),
-		'hypno' => array( '🌀', 'Hypnagog', 'Hypnagoge Zustände', '#0e8aa8' ), 'astral' => array( '🕊️', 'Astral', 'Astralreisen', '#c2417d' ) );
+		'hypno' => array( '🌀', 'Hypnagog', 'Hypnagoge Zustände', '#0e8aa8' ), 'astral' => array( '🌌', 'Astral', 'Astralreisen', '#c2417d' ) );
 }
 // Tageszeit im Nacht-Kreis: bis 4 Uhr Nacht, bis 11 Uhr Morgen, bis 17 Uhr Tag, danach Abend
 function mxnn_phase( $h ) { $h = (int) $h; return $h < 4 ? 'nacht' : ( $h < 11 ? 'morgen' : ( $h < 17 ? 'tag' : 'abend' ) ); }
@@ -989,7 +989,7 @@ function mxnn_js() {
   var kacheln=function(){tiles.innerHTML="";SECS.forEach(function(a){var st=stand(a[0]),t=btn("mxnn-fz"+(SEC===a[0]?" on":"")+(st!=="offen"&&st!=="freiwillig"?" ok":""),"");t.style.setProperty("--f",a[3]);t.appendChild(el("i","",a[1]));t.appendChild(el("b","",a[2]));t.appendChild(el("small","",st));t.onclick=function(){if(SEC!==a[0])zeig(a[0])};tiles.appendChild(t)})};
   var protoBau=function(){pw.innerHTML="";var a=art[0]||"",ty=(a==="astral"||a==="astral_v")?"astral":((a.indexOf("hypno")===0||(wn[0]||"").indexOf("hyp")===0)?"hypno":"");if(!ty)return;
    var bx2=el("div","mxnn-bl mxnn-prb"),li=(C.pr||{})[ty]||[],da={},i;bx2.style.setProperty("--c",ty==="astral"?"#c2417d":"#0e8aa8");li.forEach(function(q){da[q[0]]=1});for(i=pr.length-1;i>=0;i--){if(!da[pr[i]])pr.splice(i,1)}
-   bx2.appendChild(el("p","mxnn-frage",ty==="astral"?"🕊️ Wie weit bist du gekommen?":"🌀 Was ist aufgetaucht?"));bx2.appendChild(dm(li,pr,"Auswählen …"));
+   bx2.appendChild(el("p","mxnn-frage",ty==="astral"?"🌌 Wie weit bist du gekommen?":"🌀 Was ist aufgetaucht?"));bx2.appendChild(dm(li,pr,"Auswählen …"));
    var tl=((C.te||{})[ty]||[]).map(function(t){return [t.id,t.n]}),td={};tl.forEach(function(q){td[q[0]]=1});if(tk.length&&!td[tk[0]])tk.length=0;
    if(tl.length){if(neu&&!tk.length&&X().f===ty&&td[X().tid])tk.push(X().tid);bx2.appendChild(el("p","mxnn-lb","Mit welcher Technik?"));bx2.appendChild(dd(tl,tk))}pw.appendChild(bx2)};
   var bau={
@@ -1048,7 +1048,7 @@ function mxnn_js() {
   bd.appendChild(el("p","mxnn-lb","Was war es?"));ag=wahl((C.arten||[]).map(function(a){return [a[0],a[1]+" "+a[2]]}),art,false,0,function(){protoBau()});bd.appendChild(ag);bd.appendChild(pw);
   protoBau=function(){pw.innerHTML="";if(!V2)return;var a=art[0]||"",ty=(a==="astral"||a==="astral_v")?"astral":((a.indexOf("hypno")===0||(wn[0]||"").indexOf("hyp")===0)?"hypno":"");if(!ty)return;
    var bx=el("div","mxnn-bl mxnn-prb"),li=(C.pr||{})[ty]||[],da={},i;bx.style.setProperty("--c",ty==="astral"?"#c2417d":"#0e8aa8");li.forEach(function(q){da[q[0]]=1});for(i=pr.length-1;i>=0;i--){if(!da[pr[i]])pr.splice(i,1)}
-   bx.appendChild(el("p","mxnn-frage",ty==="astral"?"🕊️ Wie weit bist du gekommen?":"🌀 Was ist aufgetaucht?"));bx.appendChild(wahl(li,pr,true));
+   bx.appendChild(el("p","mxnn-frage",ty==="astral"?"🌌 Wie weit bist du gekommen?":"🌀 Was ist aufgetaucht?"));bx.appendChild(wahl(li,pr,true));
    var tl=((C.te||{})[ty]||[]).map(function(t){return [t.id,t.n]}),td={};tl.forEach(function(q){td[q[0]]=1});if(tk.length&&!td[tk[0]])tk.length=0;
    if(tl.length){if(neu&&!tk.length&&X().f===ty&&td[X().tid])tk.push(X().tid);bx.appendChild(el("p","mxnn-lb","Mit welcher Technik?"));bx.appendChild(wahl(tl,tk,false,4))}pw.appendChild(bx)};protoBau();
   var mb=btn("mxnn-gh",V2?"Alle Angaben ▾":"Mehr dazu ▾"),mw=el("div","");mb.style.cssText="margin-top:14px;width:100%";mw.hidden=!mehrAuf;mb.hidden=mehrAuf;bd.appendChild(mb);bd.appendChild(mw);
@@ -1276,7 +1276,7 @@ function mxnn_js() {
   sub("Was übst du?",2);var g2=gr(f==="erinnern"?2:3);g2.classList.add("mxnn-c2");
   kachel(g2,fa[4],"🧪","Meine Technik",t0?t0.n+(x.an?" · ✓ für heute Nacht":""):"Technik wählen",auf("tech"),undefined,t0&&x.an?100:0);
   if(f==="klar")kachel(g2,fa[4],"☀️","Wach üben",H.rc?(H.rc.heute===1?"1 Reality Check heute":H.rc.heute+" Reality Checks heute"):"Reality Check und Zeichen des Tages",auf("tool"),undefined,H.rc&&H.rc.heute>0?100:0);
-  else if(f!=="erinnern")kachel(g2,fa[4],f==="hypno"?"🌀":"🕊️","Übung eintragen",f==="hypno"?"Was im Halbschlaf aufgetaucht ist":"Wie weit du gekommen bist",function(){if(f==="hypno")traumForm(null,"hyp_abend","hypno");else traumForm(null,"","astral_v")});
+  else if(f!=="erinnern")kachel(g2,fa[4],f==="hypno"?"🌀":"🌌","Übung eintragen",f==="hypno"?"Was im Halbschlaf aufgetaucht ist":"Wie weit du gekommen bist",function(){if(f==="hypno")traumForm(null,"hyp_abend","hypno");else traumForm(null,"","astral_v")});
   kachel(g2,fa[4],"📖","Techniken im Überblick",techs().length+(techs().length===1?" Technik":" Techniken")+" kurz erklärt",function(){wissenListe()});fg3(g2,2);fk.appendChild(g2);
   sub("Was hilft dir dabei?",3);var g3=gr(f==="hypno"?2:3);g3.classList.add("mxnn-c3");
   kachel(g3,fa[4],"⏰","Wecker",x.wach?"✓ im Traumfenster wach gewesen":"Deine Weckzeiten für die Nacht",auf("wecker"),undefined,x.wach?100:0);
@@ -1319,7 +1319,7 @@ function mxnn_js() {
   si.addEventListener("input",function(){clearTimeout(qt);qt=setTimeout(function(){L.q=si.value.trim();L.ids=null;lade(0,0)},380)});nb.onclick=function(){traumForm(null)};su.appendChild(si);su.appendChild(nb);P.appendChild(su);
   var wz=el("div","mxnn-fl");(C.mehr||[]).forEach(function(a){if(a[0].indexOf("Deutung")>-1)return;var l=el("a","mxnn-gh",a[0].indexOf("Traumjournal")>-1?"✍️ Traumjournal – alle Angaben":a[0]);l.href=a[1];wz.appendChild(l)});P.appendChild(wz);
   var fl=el("div","mxnn-fl");[["alle","Alle"],["nacht","🌙 Nacht"],["mittag","☀️ Mittag"],["hypno","🌀 Hypnagog"]].forEach(function(a){var c=btn("mxnn-chip"+(L.kat===a[0]?" on":""),a[1]);c.setAttribute("data-k",a[0]);c.onclick=function(){L.kat=a[0];alle(fl,"[data-k]",function(y){y.classList.toggle("on",y===c)});lade(0,0)};fl.appendChild(c)});
-  [["klar","✨ Klar"],["praeluzid","🌗 Präluzid"],["astral","🕊️ Astral"]].forEach(function(a){var c=btn("mxnn-chip"+(L.art===a[0]?" on":""),a[1]);c.setAttribute("data-a",a[0]);c.onclick=function(){L.art=L.art===a[0]?"":a[0];alle(fl,"[data-a]",function(y){y.classList.toggle("on",y.getAttribute("data-a")===L.art)});lade(0,0)};fl.appendChild(c)});P.appendChild(fl);
+  [["klar","✨ Klar"],["praeluzid","🌗 Präluzid"],["astral","🌌 Astral"]].forEach(function(a){var c=btn("mxnn-chip"+(L.art===a[0]?" on":""),a[1]);c.setAttribute("data-a",a[0]);c.onclick=function(){L.art=L.art===a[0]?"":a[0];alle(fl,"[data-a]",function(y){y.classList.toggle("on",y.getAttribute("data-a")===L.art)});lade(0,0)};fl.appendChild(c)});P.appendChild(fl);
   var dz=el("div","mxnn-dz"),sj=el("select","mxnn-sel"),sm=el("select","mxnn-sel"),sw=el("select","mxnn-sel"),p2=function(n){return (n<10?"0":"")+n},ymd=function(d){return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())},
    mon=function(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x},
    kwn=function(d){var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);var y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)},
@@ -1358,7 +1358,7 @@ function mxnn_js() {
    for(var d=new Date(st);d<=en;d.setDate(d.getDate()+7)){var e=new Date(d);e.setDate(e.getDate()+6);a.push([ymd(d),"KW "+kwn(d)+" · "+p2(d.getDate())+"."+p2(d.getMonth()+1)+". bis "+p2(e.getDate())+"."+p2(e.getMonth()+1)+"."])}
    if(!L.m)a.reverse();a.forEach(function(x){op(sw,x[0],x[1])});sw.value=L.wo};
   wbau();sj.onchange=function(){L.j=parseInt(sj.value,10)||0;L.wo="";wbau();lade(0,0)};sm.onchange=function(){L.m=parseInt(sm.value,10)||0;L.wo="";wbau();lade(0,0)};sw.onchange=function(){L.wo=sw.value;lade(0,0)};
-  var sa=el("div","mxnn-ma"),sab=btn("mxnn-sel mxnn-mab",""),sap=el("div","mxnn-map"),AR=[["nacht","🌙 Träume nachts"],["mittag","☀️ Träume mittags"],["klar","✨ Klartraum"],["praeluzid","🌗 Präluzid"],["astral","🕊️ Astral"],["hypno","🌀 Hypnagog"]];
+  var sa=el("div","mxnn-ma"),sab=btn("mxnn-sel mxnn-mab",""),sap=el("div","mxnn-map"),AR=[["nacht","🌙 Träume nachts"],["mittag","☀️ Träume mittags"],["klar","✨ Klartraum"],["praeluzid","🌗 Präluzid"],["astral","🌌 Astral"],["hypno","🌀 Hypnagog"]];
   if(!L.arten)L.arten=[];
   var saTxt=function(){var a=L.arten,n=a.length;if(!n)return "Art: alle (auch Hypnagog)";if(n===2&&a.indexOf("nacht")>-1&&a.indexOf("mittag")>-1)return "Alle Träume";if(n===1)return AR.filter(function(x){return x[0]===a[0]})[0][1];return n+" Arten gewählt"};
   var saBau=function(){sab.textContent=saTxt()+" ▾";sap.innerHTML="";var qk=el("div","mxnn-maq");[["Alle Träume",["nacht","mittag"]],["Alles zeigen",[]]].forEach(function(q){var b=btn("mxnn-chip",q[0]);b.onclick=function(){L.arten=q[1].slice();saBau();lade(0,0)};qk.appendChild(b)});sap.appendChild(qk);

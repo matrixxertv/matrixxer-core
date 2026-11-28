@@ -1270,7 +1270,7 @@ function mxfn_k_nacht( $uid ) {
 	$fk = function_exists( 'mxnn_fokusse' ) ? (array) mxnn_fokusse() : array(); $ex = function_exists( 'mxnn_exp' ) ? (array) mxnn_exp( $uid ) : array(); $f = (string) ( $ex['f'] ?? '' );
 	if ( ! isset( $fk[ $f ] ) ) { $f = (int) ( $zw['er'] ?? 0 ) >= 5 ? 'klar' : 'erinnern'; }
 	// Drei Zahlen: Träume, die Zahl zum Fokus, Träume in Folge
-	$fz = array( 'klar' => array( '✨', $s1['kl'], $s0['kl'], 'Klarträume in 30 Tagen' ), 'astral' => array( '🕊️', $s1['as'], $s0['as'], 'Astralreisen in 30 Tagen' ), 'hypno' => array( '🌀', $s1['hy'], $s0['hy'], 'Hypnagoge Erlebnisse in 30 Tagen' ) );
+	$fz = array( 'klar' => array( '✨', $s1['kl'], $s0['kl'], 'Klarträume in 30 Tagen' ), 'astral' => array( '🌌', $s1['as'], $s0['as'], 'Astralreisen in 30 Tagen' ), 'hypno' => array( '🌀', $s1['hy'], $s0['hy'], 'Hypnagoge Erlebnisse in 30 Tagen' ) );
 	$y = $fz[ $f ] ?? array( '✨', $s1['kl'] + $s1['as'], $s0['kl'] + $s0['as'], 'Klarträume und Astralreisen in 30 Tagen' );
 	$jetzt = (int) ( $zw['jetzt'] ?? 0 ); $best = max( $jetzt, (int) ( $zw['serie'] ?? 0 ) );
 	$z = array( array( '🌙', (int) $s1['n'], 'Träume in 30 Tagen', mxfn_pfeil( $s1['n'], $s0['n'] ) ), array( $y[0], (int) $y[1], $y[3], mxfn_pfeil( $y[1], $y[2] ) ), array( '🔥', $jetzt, 'Eingetragene Träume in Folge' . ( $best > 0 ? ' · beste Serie ' . $best : '' ) ) );

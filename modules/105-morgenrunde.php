@@ -30,7 +30,7 @@ function mxmr_schritte() { return array( 'traum' => 'Traum', 'schlaf' => 'Schlaf
 // Auswahlen zum Antippen
 // ---------------------------------------------------------------------------
 function mxmr_traum_arten() {
-	return array( 'traum' => array( '🌙', 'Traum' ), 'klar' => array( '✨', 'Klartraum' ), 'praeluzid' => array( '🌗', 'Präluzid' ), 'astral' => array( '🕊️', 'Astralreise' ),
+	return array( 'traum' => array( '🌙', 'Traum' ), 'klar' => array( '✨', 'Klartraum' ), 'praeluzid' => array( '🌗', 'Präluzid' ), 'astral' => array( '🌌', 'Astralreise' ),
 		'realitaet' => array( '🔀', 'Andere Realität' ), 'leben' => array( '⏳', 'Anderes Leben' ), 'hypno' => array( '🌀', 'Hypnagog' ) );
 }
 // Schlafdauer: gleiche Schlüssel wie im Traumjournal (mxtr_schlaf_listen), nur kürzer beschriftet
