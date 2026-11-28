@@ -1366,6 +1366,8 @@ html body .mxln.mxln.mxln .mxln-fr{display:flex;flex-direction:column}
 html body .mxln.mxln.mxln .mxln-fr>.mxln-kg{flex:1 1 auto;grid-auto-rows:1fr;align-content:stretch}
 html body .mxln.mxln.mxln .mxln-kc.mxln-pk>b{display:block;line-height:1.25;min-height:2.5em}
 html body .mxln .mxln-kc.bg-satz small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+/* 1.575.15: Selbsterkenntnis – Bild-Karten wieder in ihren echten Farben (kein Abdunkeln/Entsättigen mehr, nur noch ein feiner Schatten unten) */
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane :is(.mxbn-stk,.mxbn-ueb .mxbn-ut) .mxbn-pi{filter:none!important;background-blend-mode:normal!important;box-shadow:inset 0 -18px 16px -14px rgba(2,2,3,.5)!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;

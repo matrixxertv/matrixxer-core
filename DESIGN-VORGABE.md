@@ -153,3 +153,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.575.12: Logbuch: Knopf „Mein Glas“ deutlich auffälliger auf dem Goldbalken (weißer Rand, weißer Leuchtschein, vier Sterne mit dunkler Kante, größere Flasche).
 - 1.575.13: Logbuch Zyklus: auffälliger Knopf „Zyklus-Infos“ unten in der Karte (statt oben im Bild, verdeckte den Haken) und im Fenster Zyklus unter dem Datum.
 - 1.575.14: Zyklus-Infos-Knopf passt in die Karte (Schrift ganz sichtbar, Pfeil ohne weißen Kreis).
+- 1.575.15: Selbsterkenntnis: Bild-Karten nicht mehr abgedunkelt (Filter brightness/saturate aus modules/124 entfernt wirksam), Farben wie in den Illustrationen.
