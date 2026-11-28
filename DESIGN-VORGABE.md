@@ -142,3 +142,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.575.1 Morgens ist aus allen Stimmung-Energie-Anzeigen entfernt (Logbuch, Smiley-Reihen, Tagebuch-Ansicht, Zeiten). Alte Morgens-Werte bleiben gespeichert.
 - 1.575.2 Mein Tag: zwei Zeilen Stimmung und Energie (Tagsueber und Abends), beide immer sichtbar und im Fortschritt gezaehlt.
 - 1.575.3 Admin Posteingang: Support-Anfragen koennen geloescht werden (roter Knopf mit Rueckfrage, Papierkorb 30 Tage).
+- 1.575.4 Admin Gefuehle/Inhalte, Neu bitte pruefen: dritte Auswahl hat jetzt Loeschen (Wort ganz entfernen).

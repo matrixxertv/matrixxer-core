@@ -188,16 +188,17 @@ function mxtp_admin_html( $n ) {
 		$asp = ''; if ( 'gf' === $art ) { $asp = '<select name="a[]" aria-label="Oberaspekt" style="' . $st . '"><option value="">Keinem Oberaspekt</option>'; foreach ( $ober as $a ) { $asp .= '<option value="' . esc_attr( $a ) . '"' . selected( (string) ( $x['a'] ?? '' ), $a, false ) . '>' . esc_html( $a ) . '</option>'; } $asp .= '</select>'; } else { $asp = '<input type="hidden" name="a[]" value="">'; }
 		$h .= '<div class="mxap-f" style="padding:8px 0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center"><span style="flex:1 1 100%;min-width:0"><b>' . esc_html( (string) $x['w'] ) . '</b> <span class="mxk-small">· ' . esc_html( $arten[ $art ][0] ) . ( empty( $x['ki'] ) ? ' · noch nicht einsortiert' : '' ) . '</span></span>'
 			. '<input type="hidden" name="k[]" value="' . esc_attr( $art . '|' . $x['n'] ) . '"><select name="g[]" aria-label="Kategorie" style="' . $st . '">' . $kat . '</select>' . $asp
-			. '<select name="t[]" aria-label="Was soll passieren?" style="' . $st . '"><option value="">Noch offen lassen</option><option value="ja">Übernehmen</option><option value="nein">Ablehnen</option></select></div>';
+			. '<select name="t[]" aria-label="Was soll passieren?" style="' . $st . '"><option value="">Noch offen lassen</option><option value="ja">Übernehmen</option><option value="nein">Ablehnen</option><option value="weg">Löschen (ganz entfernen)</option></select></div>';
 	}
 	return $h . '</div><button type="submit" class="mxap-btn" style="margin:0 0 14px">Speichern</button></form></details>';
 }
 function mxtp_admin_speichern( $P ) {
-	$a = mxtp_auto(); $ja = 0; $nein = 0; $ober = function_exists( 'mxgf_ober' ) ? mxgf_ober() : array();
+	$a = mxtp_auto(); $ja = 0; $nein = 0; $weg = 0; $ober = function_exists( 'mxgf_ober' ) ? mxgf_ober() : array();
 	$ks = array_values( (array) ( $P['k'] ?? array() ) ); $gs = array_values( (array) ( $P['g'] ?? array() ) ); $as = array_values( (array) ( $P['a'] ?? array() ) ); $ts = array_values( (array) ( $P['t'] ?? array() ) );
 	foreach ( $ks as $i => $k ) {
 		list( $art, $n ) = array_pad( explode( '|', (string) $k, 2 ), 2, '' ); if ( ! isset( $a[ $art ][ $n ] ) || ! isset( mxtp_arten()[ $art ] ) ) { continue; }
 		$x = $a[ $art ][ $n ]; $g = ''; foreach ( mxtp_gruppen( $art ) as $gr ) { if ( $gr[1] === (string) ( $gs[ $i ] ?? '' ) ) { $g = $gr[1]; } } $as0 = in_array( (string) ( $as[ $i ] ?? '' ), $ober, true ) ? (string) $as[ $i ] : ''; $t = (string) ( $ts[ $i ] ?? '' );
+		if ( 'weg' === $t ) { unset( $a[ $art ][ $n ] ); $weg++; continue; } // seit 1.575.4: Wort ganz aus der Prüfliste entfernen
 		$x['g'] = $g; $x['a'] = 'gf' === $art ? $as0 : ''; $x['ki'] = 1;
 		if ( 'nein' === $t ) { $x['ok'] = -1; $x['g'] = ''; $x['a'] = ''; $nein++; }
 		elseif ( 'ja' === $t ) {
@@ -212,7 +213,7 @@ function mxtp_admin_speichern( $P ) {
 		$a[ $art ][ $n ] = $x;
 	}
 	mxtp_auto_save( $a );
-	return $ja || $nein ? trim( ( $ja ? $ja . ( 1 === $ja ? ' Wort' : ' Wörter' ) . ' übernommen.' : '' ) . ( $nein ? ' ' . $nein . ' abgelehnt.' : '' ) ) : 'Gespeichert.';
+	return $ja || $nein || $weg ? trim( ( $ja ? $ja . ( 1 === $ja ? ' Wort' : ' Wörter' ) . ' übernommen.' : '' ) . ( $nein ? ' ' . $nein . ' abgelehnt.' : '' ) . ( $weg ? ' ' . $weg . ' gelöscht.' : '' ) ) : 'Gespeichert.';
 }
 
 // ---------------------------------------------------------------------------
