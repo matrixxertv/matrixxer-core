@@ -853,10 +853,8 @@ add_action( 'wp_ajax_mxfv_frage', function () {
 function mxfv_fragen_html() {
 	$uid = get_current_user_id(); $rest = max( 0, mxfv_ki_limit() - mxfv_ki_heute( $uid ) ); $adm = user_can( $uid, 'manage_options' );
 	$st = '<div class="mxfv-st">'; $zk = array_values( mxfv_kc_laden( $uid ) );
-	if ( $zk ) { $st .= '<p>Zuletzt gefragt (kostet nicht noch einmal)</p><div class="mxfv-chs">'; foreach ( array_slice( $zk, 0, 6 ) as $x ) { $st .= '<button type="button" class="mxfv-ch mxfv-fch" data-q="' . esc_attr( $x['q'] ) . '">' . esc_html( mb_strimwidth( $x['q'], 0, 70, '…' ) ) . '</button>'; } $st .= '</div>'; }
-	$st .= '<p>Zum Beispiel</p><div class="mxfv-chs">';
-	foreach ( array( 'Wann ging es mir nach einem Streit schlecht?', 'Was habe ich zuletzt über meine Mutter geschrieben?', 'Welche Träume hatte ich mit Wasser?' ) as $x ) { $st .= '<button type="button" class="mxfv-ch mxfv-fch" data-q="' . esc_attr( $x ) . '">' . esc_html( $x ) . '</button>'; }
-	$st .= '</div><p class="mxfv-fh">Die KI versteht deinen ganzen Satz und sortiert die passendsten Einträge nach oben. Dafür werden kurze Ausschnitte deiner Einträge zur Auswertung an die KI gesendet. Sie schreibt keine eigene Antwort, du siehst nur deine eigenen Einträge.' . ( $adm ? '' : ' Heute noch <b class="mxfv-rest">' . (int) $rest . '</b> Fragen.' ) . '</p></div>';
+	if ( $zk ) { $st .= '<p>Zuletzt gefragt (kostet nicht noch einmal)</p><div class="mxfv-chs">'; foreach ( array_slice( $zk, 0, 3 ) as $x ) { $st .= '<button type="button" class="mxfv-ch mxfv-fch" data-q="' . esc_attr( $x['q'] ) . '">' . esc_html( mb_strimwidth( $x['q'], 0, 70, '…' ) ) . '</button>'; } $st .= '</div>'; }
+	$st .= '<p class="mxfv-fh">Schreib deine Frage als ganzen Satz. Die KI sortiert die passendsten Einträge nach oben, du siehst nur deine eigenen.' . ( $adm ? '' : ' Heute noch <b class="mxfv-rest">' . (int) $rest . '</b> Fragen.' ) . '</p></div>';
 	return '<form class="mxfv-f mxfv-ff" onsubmit="return false"><input type="search" class="mxfv-q mxfv-fq" placeholder="Stell deine Frage als Satz" autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="300" aria-label="Frage"><button type="button" class="mxfv-go mxfv-fgo">Fragen</button></form>'
 		. '<div class="mxfv-r mxfv-fr" aria-live="polite" style="margin-top:12px">' . $st . '</div>';
 }
@@ -876,14 +874,12 @@ function mxfv_js_fragen() {
 function mxfv_reiter() { return apply_filters( 'mxfv_reiter', array( 'suche' => array( '🔎', 'Suche', 'mxfv_such_html' ) ) ); }
 function mxfv_such_html() {
 	$uid = get_current_user_id(); $z = mxfv_liste_meta( $uid, 'mxfv_zuletzt' ); $st = '<div class="mxfv-st">';
-	if ( $z ) { $st .= '<p>Zuletzt gesucht</p><div class="mxfv-chs">'; foreach ( array_slice( $z, 0, 6 ) as $x ) { if ( is_string( $x ) ) { $st .= '<button type="button" class="mxfv-ch" data-q="' . esc_attr( $x ) . '">' . esc_html( $x ) . '</button>'; } } $st .= '</div>'; }
-	$st .= '<p>Zum Beispiel</p><div class="mxfv-chs">';
-	foreach ( array( 'Kopfschmerzen letzte Woche', 'Streit im Oktober', 'Angst Traum' ) as $x ) { $st .= '<button type="button" class="mxfv-ch" data-q="' . esc_attr( $x ) . '">' . esc_html( $x ) . '</button>'; }
-	$st .= '</div></div>';
+	if ( $z ) { $st .= '<p>Zuletzt gesucht</p><div class="mxfv-chs">'; foreach ( array_slice( $z, 0, 4 ) as $x ) { if ( is_string( $x ) ) { $st .= '<button type="button" class="mxfv-ch" data-q="' . esc_attr( $x ) . '">' . esc_html( $x ) . '</button>'; } } $st .= '</div>'; }
+	$st .= '</div>';
 	return '<form class="mxfv-f" onsubmit="return false"><input type="search" class="mxfv-q" placeholder="Wonach suchst du?" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="120" aria-label="Suchen"><button type="button" class="mxfv-go">Suchen</button></form>'
-		. '<div class="mxfv-fl"><label><span>Bereich</span><select class="mxfv-b">' . mxfv_bereich_optionen( array(), '' ) . '</select></label><label><span>Zeitraum</span><select class="mxfv-z"><option value="">Alle Zeit</option><option value="7">Letzte 7 Tage</option><option value="30">Letzte 30 Tage</option><option value="jahr">Dieses Jahr</option><option value="eigen">Von – bis (alle Einträge)</option></select></label></div>'
+		. '<div class="mxfv-fb"><p class="mxfv-fbt">Filter</p><div class="mxfv-fl"><label><span>Bereich</span><select class="mxfv-b">' . mxfv_bereich_optionen( array(), '' ) . '</select></label><label><span>Zeitraum</span><select class="mxfv-z"><option value="">Alle Zeit</option><option value="7">Letzte 7 Tage</option><option value="30">Letzte 30 Tage</option><option value="jahr">Dieses Jahr</option><option value="eigen">Von – bis (alle Einträge)</option></select></label></div>'
 		. '<div class="mxfv-dr" hidden><label><span>Von</span><input type="date" class="mxfv-von" max="' . esc_attr( current_time( 'Y-m-d' ) ) . '"></label><label><span>Bis</span><input type="date" class="mxfv-bis" max="' . esc_attr( current_time( 'Y-m-d' ) ) . '"></label></div>'
-		. '<div class="mxfv-fl"><label><span>Auswertung</span><select class="mxfv-aw"><option value="">Keine</option>' . implode( '', array_map( function ( $k, $v ) { return '<option value="' . $k . '">' . $v . '</option>'; }, array_keys( mxfv_aw_arten() ), mxfv_aw_arten() ) ) . '</select></label><label><span>Vergleich</span><select class="mxfv-vg"><option value="">Ohne Vergleich</option><option value="davor">Mit davor</option><option value="danach">Mit danach</option></select></label></div>'
+		. '<div class="mxfv-fl"><label><span>Auswertung</span><select class="mxfv-aw"><option value="">Keine</option>' . implode( '', array_map( function ( $k, $v ) { return '<option value="' . $k . '">' . $v . '</option>'; }, array_keys( mxfv_aw_arten() ), mxfv_aw_arten() ) ) . '</select></label><label><span>Vergleich</span><select class="mxfv-vg"><option value="">Ohne Vergleich</option><option value="davor">Mit davor</option><option value="danach">Mit danach</option></select></label></div></div>'
 		. '<div class="mxfv-r" aria-live="polite">' . $st . '</div>';
 }
 function mxfv_css() {

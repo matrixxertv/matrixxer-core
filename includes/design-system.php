@@ -1559,6 +1559,21 @@ html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-ueb .mxbn-ug.mxbn-ug>* smal
 /* 1.585.15: In der App bleibt beim Oeffnen einer Karte die untere App-Leiste sichtbar */
 html.mxapp:not(.mxapp-web) body .mxum-ov,html.mxapp:not(.mxapp-web) body .mxl-ov,html.mxapp:not(.mxapp-web) body .mxnn-ov,html.mxapp:not(.mxapp-web) body .mxci-ov,html.mxapp:not(.mxapp-web) body .mxfn-ov,html.mxapp:not(.mxapp-web) body .mxme-ov,html.mxapp:not(.mxapp-web) body .mxqe-ov,html.mxapp:not(.mxapp-web) body .mxg-ov,html.mxapp:not(.mxapp-web) body .mxdl-ov,html.mxapp:not(.mxapp-web) body #mxlr-ov,html.mxapp:not(.mxapp-web) body #mxmp-ov,html.mxapp:not(.mxapp-web) body #mxe-ov,html.mxapp:not(.mxapp-web) body #mxw-ov,html.mxapp:not(.mxapp-web) body #mxzk-ov,html.mxapp:not(.mxapp-web) body #mxbc-ov{bottom:66px!important}
 html.mxapp:not(.mxapp-web) body .mxum-ov .mxum-sh.mxum-sh,html.mxapp:not(.mxapp-web) body .mxl-ov .mxl-sh{max-height:calc(100dvh - 106px)!important}
+/* 1.585.16: Finden & Verstehen aufgeraeumt (dunkle Felder, Filter im Rahmen, kleine Chips); App-Leiste bleibt sichtbar */
+html body #mxfv-ov#mxfv-ov#mxfv-ov .mxfv-p{gap:12px}
+html body #mxfv-ov#mxfv-ov#mxfv-ov form.mxfv-f input.mxfv-q,html body #mxfv-ov#mxfv-ov#mxfv-ov .mxfv-fq,html body #mxfv-ov#mxfv-ov#mxfv-ov .mxfv-fb select,html body #mxfv-ov#mxfv-ov#mxfv-ov .mxfv-dr input{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.6)!important;color:#f1ede4!important;-webkit-text-fill-color:#f1ede4!important;border-radius:12px!important}
+html body #mxfv-ov#mxfv-ov#mxfv-ov .mxfv-q::placeholder,html body #mxfv-ov#mxfv-ov#mxfv-ov .mxfv-fq::placeholder{color:#a89f86!important;-webkit-text-fill-color:#a89f86!important}
+html body #mxfv-ov#mxfv-ov#mxfv-ov .mxfv-fb{margin:0;padding:10px 12px 12px;border:1px solid rgba(222,200,146,.35);border-radius:16px;background:rgba(255,255,255,.03)}
+html body #mxfv-ov#mxfv-ov#mxfv-ov .mxfv-fb .mxfv-fbt{margin:0 0 8px;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ebd38f}
+html body #mxfv-ov#mxfv-ov#mxfv-ov .mxfv-fb .mxfv-fl{margin:0 0 8px;gap:10px}html body #mxfv-ov#mxfv-ov#mxfv-ov .mxfv-fb .mxfv-fl:last-child{margin-bottom:0}
+html body #mxfv-ov#mxfv-ov#mxfv-ov .mxfv-fb .mxfv-fl span{font-size:.72rem;font-weight:700;color:#d6cdb4!important}
+html body #mxfv-ov#mxfv-ov#mxfv-ov .mxfv-fb select{height:44px;font-size:15px}
+html body #mxfv-ov#mxfv-ov#mxfv-ov .mxfv-st{margin-top:4px}html body #mxfv-ov#mxfv-ov#mxfv-ov .mxfv-st p{margin:0 0 6px;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+html body #mxfv-ov#mxfv-ov#mxfv-ov .mxfv-chs{display:flex;flex-wrap:wrap;gap:8px}
+html body #mxfv-ov#mxfv-ov#mxfv-ov .mxfv-ch{width:auto!important;min-height:0!important;padding:7px 14px!important;border-radius:999px!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(222,200,146,.5)!important;color:#f1ede4!important;-webkit-text-fill-color:#f1ede4!important;font-size:.88rem!important;font-weight:600}
+html body #mxfv-ov#mxfv-ov#mxfv-ov .mxfv-fh{margin:10px 0 0;font-size:.85rem;line-height:1.45;color:#d6cdb4!important}
+html.mxapp:not(.mxapp-web) body #mxfv-ov,html.mxapp:not(.mxapp-web) body .mxbn-sh,html.mxapp:not(.mxapp-web) body .mxln-sh,html.mxapp:not(.mxapp-web) body .mxnn-sh,html.mxapp:not(.mxapp-web) body .mxdd-ao,html.mxapp:not(.mxapp-web) body .mxdd-jm,html.mxapp:not(.mxapp-web) body .mxdd-sh,html.mxapp:not(.mxapp-web) body .mxdd-zko,html.mxapp:not(.mxapp-web) body .mxjz-sh,html.mxapp:not(.mxapp-web) body .mxmr-sh,html.mxapp:not(.mxapp-web) body #mxgp-karte,html.mxapp:not(.mxapp-web) body #mxlq{bottom:66px!important}
+html.mxapp:not(.mxapp-web) body #mxfv-ov .mxfv-c{height:calc(100dvh - 66px - 5dvh)!important}
 CSS;
 }
 
