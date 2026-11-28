@@ -206,6 +206,13 @@ function mxum_html( $uid ) {
 		}
 	}
 
+	// seit 1.575.35: zwei Fenster: Portale (Alma, Luna, Astralreisen, Dissoziation) und Mehr (Deep Dive, Matrixxer AI Mind, Traumdeutung, Ruhepol, Auswertung)
+	$mp_a = array(); $mp_b = array();
+	foreach ( $mp as $m ) {
+		if ( 'AI-Mind' === $m[1] ) { $m[1] = 'Matrixxer AI Mind'; }
+		if ( 'Meine Analyse' === $m[1] ) { $m[1] = 'Auswertung'; $m[2] = 'Deine Auswertung mit KI'; }
+		if ( in_array( $m[1], array( 'Deep Dive', 'Matrixxer AI Mind', 'Traumdeutung', 'Ruhepol', 'Auswertung' ), true ) ) { $mp_b[] = $m; } else { $mp_a[] = $m; }
+	}
 	// Welt: Mentor Portal, wenn der Bereich dazugehört oder (auf neutralen Seiten wie Mein Tag, Tools, Start) die gewählte Welt das Portal ist
 	$mp_ok = $adm || ( function_exists( 'mxp_ok' ) && mxp_ok() );
 	$wc = isset( $_COOKIE['mxn_welt'] ) ? sanitize_key( wp_unslash( $_COOKIE['mxn_welt'] ) ) : '';
@@ -235,8 +242,9 @@ function mxum_html( $uid ) {
 		$zp .= '<a class="mxum-i mxum-g" style="--c:#f0c862" href="' . esc_url( function_exists( 'mxco_tabs_liste' ) && isset( mxco_tabs_liste()['atmen'][1] ) ? mxco_tabs_liste()['atmen'][1] : mxco_url( array( 'ansicht' => 'atmen' ) ) ) . '"><i aria-hidden="true">&#127788;</i><span>Relax</span></a>';
 		$zp .= '<button type="button" class="mxum-i mxum-g' . $ring( 'tools' ) . '" style="--c:#d98aa8" data-mxum-open="tools" aria-haspopup="dialog"><i aria-hidden="true">&#129520;</i><span>Tools</span></button>';
 		$zp .= '<button type="button" class="mxum-i mxum-g' . ( in_array( $gr, array( 'bc', 'talk' ), true ) ? ' on" aria-current="page' : '' ) . '" style="--c:#e58b7b" data-mxum-open="bc" aria-haspopup="dialog"><i aria-hidden="true">&#127957;&#65039;</i><span>BaseCamp</span></button>';
-		$zp .= '<button type="button" class="mxum-i mxum-m' . $ring( 'mp' ) . '" style="--c:#a78bfa" data-mxum-open="mp" aria-haspopup="dialog" title="Alle Portale, Analyse, Traumdeutung, Ruhepol"><i aria-hidden="true">&#129517;</i><span><s>Mentor </s>Portal</span></button>';
-		$n += 6;
+		$zp .= '<button type="button" class="mxum-i mxum-m' . $ring( 'mp' ) . '" style="--c:#a78bfa" data-mxum-open="mp" aria-haspopup="dialog" title="Alma, Luna, Astralreisen, Dissoziation"><i aria-hidden="true">&#129517;</i><span>Portale</span></button>';
+		$zp .= '<button type="button" class="mxum-i mxum-m" style="--c:#a78bfa" data-mxum-open="mp2" aria-haspopup="dialog" title="Deep Dive, Matrixxer AI Mind, Traumdeutung, Ruhepol, Auswertung"><i aria-hidden="true">&#10024;</i><span>Mehr</span></button>';
+		$n += 7;
 		$zp = str_replace( 'class="mxum ' . ( $pw ? 'mp' : 'bc' ) . ' mxum-pw', 'style="--mxn:' . $n . '" class="mxum ' . ( $pw ? 'mp' : 'bc' ) . ' mxum-pw', $zp );
 		$zp .= '</nav>';
 		$zp .= '<script>(function(){var g="' . esc_js( $gr ) . '",c=g==="mp"?"m":(g==="bc"||g==="lab"||g==="talk"?"b":"");if(c)try{document.cookie="mxn_welt="+c+";path=/;max-age=31536000;SameSite=Lax"}catch(e){}})();</script>';
@@ -267,8 +275,8 @@ function mxum_html( $uid ) {
 		. mxum_karte( 'bc', '&#127957;&#65039;', 'BaseCamp', '#4cc3ff', '#04202f', $bc )
 		. mxum_karte( 'atlas', '&#128506;&#65039;', 'Atlas', '#4cc3ff', '#04202f', $at, 'bc' )
 		. mxum_karte( 'tools', '&#129520;', 'Tools', '#4cc3ff', '#04202f', $tl )
-		. ( $mp ? mxum_karte( 'mp', '&#129517;', 'Mentor Portal', '#b388ff', '#1f1150', $mp ) : '' )
-		. '<script>(function(){var k=function(){return document.getElementById("mxht-kb")};document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".mxum-ov a[href*=\\"mxkarte=1\\"]");if(!a||!k())return;e.preventDefault();e.stopImmediatePropagation();var l=document.querySelectorAll(".mxum-ov");for(var i=0;i<l.length;i++)l[i].hidden=true;document.documentElement.classList.remove("mxum-lock");k().click()},true);if(/[?&]mxkarte=1/.test(location.search)){var t=0,f=function(){if(k()){k().click();try{var u=new URL(location.href);u.searchParams.delete("mxkarte");history.replaceState(null,"",u.toString())}catch(x){}}else if(t++<20)setTimeout(f,250)};f()}})()</script><script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".mxum-ov a[href]");if(!a)return;var o=a.closest(".mxum-ov"),w=o&&(o.id==="mxum-mp"?"m":(o.id==="mxum-bc"||o.id==="mxum-atlas"?"b":""));if(w)try{document.cookie="mxn_welt="+w+";path=/;max-age=31536000;SameSite=Lax";sessionStorage.setItem("mxn_v",w)}catch(x){}},true)</script>'
+		. ( $mp ? mxum_karte( 'mp', '&#129517;', 'Portale', '#b388ff', '#1f1150', $mp_a ) . mxum_karte( 'mp2', '&#10024;', 'Mehr im Mentor Portal', '#b388ff', '#1f1150', $mp_b ) : '' )
+		. '<script>(function(){var k=function(){return document.getElementById("mxht-kb")};document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".mxum-ov a[href*=\\"mxkarte=1\\"]");if(!a||!k())return;e.preventDefault();e.stopImmediatePropagation();var l=document.querySelectorAll(".mxum-ov");for(var i=0;i<l.length;i++)l[i].hidden=true;document.documentElement.classList.remove("mxum-lock");k().click()},true);if(/[?&]mxkarte=1/.test(location.search)){var t=0,f=function(){if(k()){k().click();try{var u=new URL(location.href);u.searchParams.delete("mxkarte");history.replaceState(null,"",u.toString())}catch(x){}}else if(t++<20)setTimeout(f,250)};f()}})()</script><script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".mxum-ov a[href]");if(!a)return;var o=a.closest(".mxum-ov"),w=o&&((o.id==="mxum-mp"||o.id==="mxum-mp2")?"m":(o.id==="mxum-bc"||o.id==="mxum-atlas"?"b":""));if(w)try{document.cookie="mxn_welt="+w+";path=/;max-age=31536000;SameSite=Lax";sessionStorage.setItem("mxn_v",w)}catch(x){}},true)</script>'
 		. '<div class="mxsb-z">' . mxa_zk_zeilen( $uid, true ) . '</div>' . mxa_zk_karte() . mxa_labor_sheet()
 		. ( function_exists( 'mxdl_ov_assets' ) ? mxdl_ov_assets() : '' ) . '<script>window.mxumDk=' . ( in_array( $a, mxum_hell(), true ) ? '0' : '1' ) . ';window.mxumW=' . ( in_array( $a, mxum_weiss(), true ) ? '1' : '0' ) . ';window.mxumB="' . ( 'mp' === $gr ? 'mxum-mp' : 'mxum-bc' ) . '"</script>' . mxum_js();
 	return $h;
