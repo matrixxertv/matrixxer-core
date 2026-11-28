@@ -219,3 +219,97 @@ function mxtd_panel( $uid ) {
 		. '})();</script>';
 	return $h . ( function_exists( 'mxp_kostenhinweis' ) ? mxp_kostenhinweis( 'traumdeutung' ) : '' );
 }
+
+// ---------------------------------------------------------------------------
+// Seite „Traumdeutung“ im Mentor Portal (seit 1.585.0): Deutung oben sofort offen, darunter Träume wählen (am Desktop links die Träume, rechts die Deutung)
+// ---------------------------------------------------------------------------
+function mxtd_seite_css() {
+	return '<style>
+html body .mxdp{box-sizing:border-box;width:100%;max-width:none;margin:0 0 20px;padding:20px;border-radius:26px;border:1.5px solid rgba(179,136,255,.75);background:linear-gradient(180deg,#1b1048,#0e0a26)!important;box-shadow:0 0 28px rgba(150,100,255,.28);color:#fff!important}
+html body .mxdp *{box-sizing:border-box}
+html body .mxdp small.mxdp-ey{display:block;color:#f0c862!important;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+html body .mxdp h2{margin:2px 0 4px;color:#fff!important;font-size:1.7rem;line-height:1.2}
+html body .mxdp h3{margin:0 0 10px;color:#f0c862!important;font-size:1.1rem}
+html body .mxdp p,html body .mxdp li,html body .mxdp label{color:#fff!important;line-height:1.5}
+html body .mxdp .mxdp-h{color:#cfc6ff!important;font-size:.9rem}
+html body .mxdp .mxdp-g{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}
+html body .mxdp .mxdp-c{background:rgba(255,255,255,.07);border:1px solid rgba(179,136,255,.45);border-radius:18px;padding:14px}
+@media(min-width:900px){html body .mxdp .mxdp-g{grid-template-columns:380px minmax(0,1fr);align-items:start}html body .mxdp .mxdp-lc{grid-column:1;grid-row:1}html body .mxdp .mxdp-dc{grid-column:2;grid-row:1}html body .mxdp .mxdp-ls{max-height:62vh}}
+html body .mxdp .mxdp-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;min-height:30px;align-items:center}
+html body .mxdp .mxdp-chip{background:rgba(240,200,98,.18);border:1px solid #f0c862;border-radius:999px;padding:4px 6px 4px 11px;font-size:.84rem;color:#fff!important;display:inline-flex;gap:6px;align-items:center}
+html body .mxdp .mxdp-chip button{border:0;background:rgba(255,255,255,.2);color:#fff!important;border-radius:50%;width:20px;height:20px;cursor:pointer;line-height:1;padding:0}
+html body .mxdp .mxdp-log{max-height:55vh;overflow:auto;margin:6px 0}
+html body .mxdp .mxdp-m{border-radius:14px;padding:10px 14px;margin:8px 0;white-space:pre-wrap;word-break:break-word;line-height:1.55}
+html body .mxdp .mxdp-u{background:rgba(124,77,255,.35);border:1px solid rgba(179,136,255,.6);color:#fff!important}
+html body .mxdp .mxdp-a{background:rgba(255,255,255,.09);border:1px solid rgba(240,200,98,.45);color:#fff!important}
+html body .mxdp .mxdp-i{font-size:.8rem;color:#cfc6ff!important;margin:-2px 0 8px 4px}
+html body .mxdp textarea,html body .mxdp input[type=search]{width:100%;background:rgba(8,5,30,.7)!important;color:#fff!important;border:1px solid rgba(179,136,255,.7)!important;border-radius:12px;padding:10px 12px;font-size:1rem}
+html body .mxdp textarea::placeholder,html body .mxdp input::placeholder{color:#b9b0e6!important}
+html body .mxdp .mxdp-bs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+html body .mxdp .mxdp-b{cursor:pointer;border:1px solid rgba(179,136,255,.7);border-radius:12px;padding:10px 16px;font-weight:700;color:#fff!important;background:rgba(124,77,255,.35)}
+html body .mxdp .mxdp-b.go{border:0;background:linear-gradient(180deg,#f6dc8c,#dcb04a)!important;color:#2a1c00!important;font-weight:800;padding:12px 22px;box-shadow:0 0 16px rgba(240,200,98,.3)}
+html body .mxdp .mxdp-b.go:hover,html body .mxdp .mxdp-b.go:focus{background:linear-gradient(180deg,#fbe9a8,#e6bb55)!important;color:#2a1c00!important}
+html body .mxdp .mxdp-b[disabled]{opacity:.55}
+html body .mxdp .mxdp-ls{display:grid;gap:8px;overflow:auto;margin-top:10px}
+html body .mxdp .mxdp-d{background:rgba(255,255,255,.06);border:1px solid rgba(179,136,255,.4);border-radius:14px;padding:0;overflow:hidden}
+html body .mxdp .mxdp-d.on{border-color:#f0c862;background:rgba(240,200,98,.14)}
+html body .mxdp .mxdp-dr{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;cursor:pointer;padding:10px 12px;color:#fff!important}
+html body .mxdp .mxdp-ck{flex:0 0 24px;height:24px;border-radius:8px;border:2px solid rgba(179,136,255,.8);display:flex;align-items:center;justify-content:center;font-weight:800;color:#2a1c00}
+html body .mxdp .mxdp-d.on .mxdp-ck{background:#f0c862;border-color:#f0c862}
+html body .mxdp .mxdp-dt{min-width:0;flex:1}
+html body .mxdp .mxdp-dt b{display:block;font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .mxdp .mxdp-dt small{display:block;color:#cfc6ff!important;font-size:.78rem}
+html body .mxdp .mxdp-rd{background:none;border:0;color:#cfc6ff!important;cursor:pointer;text-decoration:underline;font-size:.8rem;padding:10px 12px}
+html body .mxdp .mxdp-tx{display:none;padding:0 14px 12px;white-space:pre-wrap;color:#fff!important;font-size:.92rem;line-height:1.5}
+html body .mxdp .mxdp-d.of .mxdp-tx{display:block}
+html body .mxdp details.mxdp-sec{margin-top:12px;background:rgba(255,255,255,.06);border:1px solid rgba(179,136,255,.4);border-radius:14px;padding:10px 14px}
+html body .mxdp details.mxdp-sec>summary{cursor:pointer;font-weight:700;color:#fff!important}
+html body .mxdp details.mxtd-an{background:rgba(255,255,255,.07)!important;border:1px solid rgba(240,200,98,.4)!important;color:#fff!important}
+html body .mxdp details.mxtd-an *{color:#fff!important}
+html body .mxdp details.mxtd-an .mxtd-m{background:rgba(255,255,255,.06);border:0}
+html body .mxdp .mxk-btn,html body .mxdp .mxk-btn2{background:rgba(124,77,255,.35)!important;color:#fff!important;border:1px solid rgba(179,136,255,.7)!important}
+html body .mxdp .mxdp-bud{margin:16px 0 0}
+@media(max-width:700px){html body .mxdp{padding:14px;border-radius:20px}html body .mxdp h2{font-size:1.4rem}}
+</style>';
+}
+function mxtd_seite_html( $uid = 0 ) {
+	$uid = (int) ( $uid ?: get_current_user_id() );
+	if ( ! mxtd_ok() ) { return '<div class="mxk-card"><h3>🔮 Traumdeutung</h3><p>Die Traumdeutung ist für dich noch nicht freigeschaltet.</p></div>'; }
+	list( $rows ) = mxtd_suche( $uid, array(), true, 250 );
+	$n = wp_create_nonce( 'mxtd' ); $au = esc_url( admin_url( 'admin-ajax.php' ) ); $gl = (string) get_user_meta( $uid, 'mxtd_glossar', true ); $an = get_user_meta( $uid, 'mxtd_analysen', true ); $an = is_array( $an ) ? $an : array();
+	$li = ''; $anz = 0; $wl = function_exists( 'mxtr_wann' ) ? mxtr_wann() : array();
+	foreach ( $rows as $r ) {
+		$t = trim( (string) $r->text ); if ( mb_strlen( $t ) < 3 || preg_match( '/^\W*nichts\s+erinnert/iu', $t ) ) { continue; }
+		$ts = strtotime( $r->tag . ' 12:00:00 UTC' ); $zeile = trim( preg_split( '/\r\n|\r|\n/', $t )[0] ); $tit = mb_substr( $zeile, 0, 70 ); if ( mb_strlen( $zeile ) > 70 ) { $tit .= '…'; }
+		$hyp = 0 === strpos( (string) $r->art, 'hypno' ) || 0 === strpos( (string) $r->wann, 'hyp_' );
+		$li .= '<div class="mxdp-d" data-id="' . (int) $r->id . '" data-s="' . esc_attr( mb_strtolower( mb_substr( $t, 0, 600 ) . ' ' . $r->tags . ' ' . $r->essenz ) ) . '" data-t="' . esc_attr( $tit ) . '" data-dt="' . esc_attr( $ts ? gmdate( 'j.n.', $ts ) : $r->tag ) . '"' . ( $anz >= 30 ? ' style="display:none" data-mehr="1"' : '' ) . '><div style="display:flex;align-items:center"><button type="button" class="mxdp-dr"><span class="mxdp-ck"></span><span class="mxdp-dt"><b>' . esc_html( $tit ) . '</b><small>' . esc_html( ( $ts ? wp_date( 'D, j.n.Y', $ts ) : $r->tag ) . ( $hyp ? ' · 🌀 Hypnagog' : '' ) ) . '</small></span></button><button type="button" class="mxdp-rd">lesen</button></div><div class="mxdp-tx">' . esc_html( mb_substr( $t, 0, 2500 ) ) . '</div></div>';
+		$anz++;
+	}
+	$kost = function_exists( 'mxp_bud_einst' ) && ! empty( mxp_bud_einst()['aktiv'] ) ? ' · ca. 2–6 ct' : '';
+	$h = mxtd_seite_css() . '<div class="mxdp" id="mxdp"><small class="mxdp-ey">🧭 Im Mentor Portal</small><h2>🔮 Traumdeutung</h2><p class="mxdp-h" style="margin:0">Wähle einen oder mehrere Träume und tippe auf „Deuten“, oder stelle einfach eine Frage an dein Traumjournal.</p><div class="mxdp-g">'
+		. '<div class="mxdp-c mxdp-dc"><h3>🔮 Deutung</h3><div class="mxdp-chips" id="mxdp-ch"><span class="mxdp-h" id="mxdp-chl">Noch kein Traum gewählt. Tippe unten auf einen Traum.</span></div>'
+		. '<div class="mxdp-log" id="mxdp-log"></div><textarea id="mxdp-q" rows="3" placeholder="Deine Frage zu den gewählten Träumen … (oder ohne Auswahl an dein ganzes Traumjournal)"></textarea>'
+		. '<div class="mxdp-bs"><button type="button" class="mxdp-b go" id="mxdp-go">🔮 Deuten' . $kost . '</button><button type="button" class="mxdp-b" id="mxdp-kurz">📝 Kurzfassung</button><button type="button" class="mxdp-b" id="mxdp-neu">Neues Gespräch</button></div><p class="mxdp-h" id="mxdp-sm" style="margin:4px 0 0"></p>'
+		. '<details class="mxdp-sec"><summary>📚 Meine Analysen (' . count( $an ) . ')</summary><div id="mxdp-an" style="margin-top:8px">' . ( $an ? implode( '', array_map( 'mxtd_analyse_html', $an ) ) : '<p class="mxdp-h" id="mxdp-leer">Noch keine gespeichert. Jede Deutung wird hier automatisch abgelegt.</p>' ) . '</div></details>'
+		. '<details class="mxdp-sec"><summary>📖 Meine Kürzel und Begriffe</summary><p class="mxdp-h">Eine Zeile pro Eintrag, z. B. „Kürzel = Bedeutung“. Die KI deutet damit genauer.</p><textarea id="mxdp-gl" rows="4" placeholder="Kürzel = Bedeutung">' . esc_textarea( $gl ) . '</textarea><p class="mxdp-h" id="mxdp-gs" style="margin:4px 0 0"></p></details></div>'
+		. '<div class="mxdp-c mxdp-lc"><h3>📚 Traum wählen</h3><input type="search" id="mxdp-s" placeholder="Suchen: Name, Gefühl, Symbol …"><p class="mxdp-h" style="margin:8px 0 0" id="mxdp-cnt">' . (int) $anz . ' Träume</p><div class="mxdp-ls" id="mxdp-ls">' . ( $li ? $li : '<p class="mxdp-h">Noch keine Träume im Traumjournal.</p>' ) . '</div>' . ( $anz > 30 ? '<div class="mxdp-bs"><button type="button" class="mxdp-b" id="mxdp-mehr">Mehr Träume anzeigen</button></div>' : '' ) . '</div>'
+		. '</div>' . ( function_exists( 'mxp_bud_balken' ) ? '<div class="mxdp-bud">' . mxp_bud_balken() . '</div>' : '' ) . ( function_exists( 'mxp_kostenhinweis' ) ? mxp_kostenhinweis( 'traumdeutung' ) : '' ) . '</div>';
+	$js = '(function(){var N=' . wp_json_encode( $n ) . ',U=' . wp_json_encode( $au ) . ',R=document.getElementById("mxdp");if(!R)return;var H=[],S={},L=document.getElementById("mxdp-log"),Q=document.getElementById("mxdp-q"),B=document.getElementById("mxdp-go"),KB=document.getElementById("mxdp-kurz"),SM=document.getElementById("mxdp-sm"),A=document.getElementById("mxdp-an"),CH=document.getElementById("mxdp-ch");'
+		. 'function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}function fmt(s){return esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}'
+		. 'function add(c,t,raw){var d=document.createElement("div");d.className="mxdp-m "+c;d.innerHTML=raw?t:fmt(t);L.appendChild(d);d.scrollIntoView({block:"nearest"});return d}'
+		. 'function post(d,cb){var f=new FormData();for(var k in d)f.append(k,d[k]);f.append("n",N);fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(cb).catch(function(){cb({success:false,data:"Verbindung unterbrochen. Bitte nochmal versuchen."})})}'
+		. 'function ids(){return Object.keys(S)}'
+		. 'function chips(){var k=ids();CH.innerHTML="";if(!k.length){CH.innerHTML="<span class=\"mxdp-h\">Noch kein Traum gewählt. Tippe unten auf einen Traum.</span>";return}k.forEach(function(i){var c=document.createElement("span");c.className="mxdp-chip";c.appendChild(document.createTextNode(S[i]));var x=document.createElement("button");x.type="button";x.textContent="✕";x.onclick=function(){delete S[i];var e=R.querySelector(".mxdp-d[data-id=\""+i+"\"]");if(e)e.classList.remove("on");chips()};c.appendChild(x);CH.appendChild(c)});if(k.length>1){var a=document.createElement("button");a.type="button";a.className="mxdp-rd";a.textContent="alle abwählen";a.onclick=function(){S={};R.querySelectorAll(".mxdp-d.on").forEach(function(e){e.classList.remove("on")});chips()};CH.appendChild(a)}}'
+		. 'function ask(q,label,kurz,idl){if(B.disabled)return;var u=add("mxdp-u",label||q);B.disabled=KB.disabled=true;SM.textContent="";var w=add("mxdp-a","🔮 "+(kurz?"Ich fasse zusammen …":"Ich denke nach … (das kann etwas dauern)"),true);'
+		. 'function fin(r){B.disabled=KB.disabled=false;w.remove();if(r&&r.success){H.push({r:"u",t:label||q});H.push({r:"a",t:r.data.a});add("mxdp-a",r.data.a);if(r.data.info){var i=document.createElement("div");i.className="mxdp-i";i.textContent=r.data.info;L.appendChild(i)}if(idl&&idl.length){S={};R.querySelectorAll(".mxdp-d.on").forEach(function(e){e.classList.remove("on")});chips();SM.textContent="Folgefragen beziehen sich auf diese Träume."}if(r.data.html){var l0=document.getElementById("mxdp-leer");if(l0)l0.remove();A.insertAdjacentHTML("afterbegin",r.data.html);SM.textContent="✅ Automatisch unter „Meine Analysen“ gespeichert."}}else{u.remove();if(!kurz)Q.value=q;add("mxdp-a","⚠️ "+esc((r&&r.data)||"Das hat nicht geklappt.")+(kurz?"":" Deine Frage steht wieder im Feld."),true)}}'
+		. 'function poll(j,k){setTimeout(function(){post({action:"mxtd_ergebnis",job:j},function(r){if(r&&r.success&&r.data&&r.data.wartet){if(k>90){fin({success:false,data:"Das dauert ungewöhnlich lange."})}else{poll(j,k+1)}}else{fin(r)}})},3000)}'
+		. 'post({action:"mxtd_frage",q:q,kurz:kurz?1:0,ids:idl&&idl.length?idl.join(","):"",h:JSON.stringify(H)},function(r){if(!(r&&r.success&&r.data&&r.data.job)){fin(r)}else{poll(r.data.job,0)}})}'
+		. 'B.onclick=function(){var k=ids(),q=Q.value.trim();if(k.length){if(!q)q="Bitte analysiere diese Träume: Was haben sie gemeinsam? Welche Personen, Orte und Symbole kehren wieder, und was könnten sie bedeuten?";Q.value="";ask(q,"🔎 "+k.length+(k.length===1?" Traum":" Träume")+" deuten"+(q.indexOf("Bitte analysiere diese Träume")===0?"":": "+q),0,k.slice())}else{if(!q){SM.textContent="Wähle unten einen Traum oder schreibe eine Frage.";return}Q.value="";ask(q,"",0)}};'
+		. 'KB.onclick=function(){ask("kurz","📝 Kurzfassung der wichtigsten Fakten",1)};'
+		. 'document.getElementById("mxdp-neu").onclick=function(){H=[];L.innerHTML="";SM.textContent="";S={};R.querySelectorAll(".mxdp-d.on").forEach(function(e){e.classList.remove("on")});chips()};'
+		. 'var LS=document.getElementById("mxdp-ls");LS.addEventListener("click",function(e){var d=e.target.closest(".mxdp-d");if(!d)return;if(e.target.closest(".mxdp-rd")){d.classList.toggle("of");e.target.textContent=d.classList.contains("of")?"zu":"lesen";return}if(!e.target.closest(".mxdp-dr"))return;var i=d.getAttribute("data-id");if(S[i]){delete S[i];d.classList.remove("on")}else{if(ids().length>=60){SM.textContent="Höchstens 60 Träume auf einmal.";return}S[i]=d.getAttribute("data-dt")+" "+d.getAttribute("data-t");d.classList.add("on")}chips();if(ids().length===1)Q.focus({preventScroll:true})});'
+		. 'var SE=document.getElementById("mxdp-s"),CN=document.getElementById("mxdp-cnt"),MB=document.getElementById("mxdp-mehr");function filt(){var t=SE.value.trim().toLowerCase(),n=0,all=!!(MB&&MB.getAttribute("data-all"));LS.querySelectorAll(".mxdp-d").forEach(function(e){var hit=!t||e.getAttribute("data-s").indexOf(t)>-1,sp=e.getAttribute("data-mehr")&&!all&&!t;e.style.display=hit&&!sp?"":"none";if(hit)n++});CN.textContent=n+" Träume"+(t?" gefunden":"")}SE.oninput=filt;if(MB)MB.onclick=function(){MB.setAttribute("data-all","1");MB.parentNode.style.display="none";filt()};'
+		. 'A.addEventListener("click",function(e){var c=e.target.closest("[data-cp]"),d=e.target.closest("[data-del]");if(c){var t=c.getAttribute("data-cp");(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){c.textContent="✅ Kopiert"}).catch(function(){c.textContent="Nicht möglich"})}if(d&&confirm("Diese Analyse löschen?")){post({action:"mxtd_loeschen",id:d.getAttribute("data-del")},function(r){if(r&&r.success){var n=d.closest(".mxtd-an");if(n)n.remove()}})}});'
+		. 'var G=document.getElementById("mxdp-gl"),GS=document.getElementById("mxdp-gs");G.onchange=function(){GS.textContent="Speichere …";post({action:"mxtd_glossar",g:G.value},function(r){GS.textContent=r&&r.success?"✅ Gespeichert":"⚠️ Nicht gespeichert"})};})();';
+	return $h . '<script>' . $js . '</script>';
+}
