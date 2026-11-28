@@ -217,14 +217,5 @@ function mxtd_panel( $uid ) {
 		. 'if(d&&confirm("Diese Analyse löschen?")){post({action:"mxtd_loeschen",id:d.getAttribute("data-del")},function(r){if(r&&r.success){var n=d.closest(".mxtd-an");if(n)n.remove()}})}});'
 		. 'var G=document.getElementById("mxtd-gl"),S=document.getElementById("mxtd-gs");G.onchange=function(){S.textContent="Speichere …";post({action:"mxtd_glossar",g:G.value},function(r){S.textContent=r&&r.success?"✅ Gespeichert":"⚠️ Nicht gespeichert"})};'
 		. '})();</script>';
-	$lila = '<style>'
-		. '#mxtd.mxk-card{margin:0!important;padding:18px;border-radius:20px;background:linear-gradient(180deg,#1b1048,#0e0a26)!important;border:1.5px solid rgba(179,136,255,.75)!important;box-shadow:0 0 22px rgba(150,100,255,.25);color:#fff}'
-		. '#mxtd>h3{color:#fff!important;font-family:Georgia,"Times New Roman",serif;font-size:1.4rem}#mxtd>h3 .mxk-small{color:#cfc6ff!important;font-family:inherit}'
-		. '#mxtd h4,#mxtd summary{color:#f0c862!important}#mxtd .mxk-small,#mxtd p{color:#cfc6ff!important}'
-		. '#mxtd textarea{background:#0e0a26!important;color:#fff!important;border:1px solid rgba(179,136,255,.6)!important;border-radius:16px;padding:12px 14px;box-shadow:0 0 10px rgba(150,100,255,.2)}#mxtd textarea::placeholder{color:#a99fd6}'
-		. '#mxtd .mxtd-u{background:linear-gradient(135deg,#7c4dff,#5b35d6)!important;border:0!important;color:#fff!important}#mxtd .mxtd-a{background:#1b1442!important;border:1px solid rgba(179,136,255,.35)!important;color:#fff!important}#mxtd .mxtd-i{color:#a99fd6!important}'
-		. '#mxtd button.mxk-btn{background:linear-gradient(180deg,#f6dc8c,#dcb04a)!important;color:#2a1c00!important;border:0!important}#mxtd button.mxk-btn.mxk-btn2{background:transparent!important;color:#fff!important;border:1px solid rgba(179,136,255,.6)!important}'
-		. '#mxtd details.mxtd-an{background:#120c2e!important;border:1px solid rgba(255,255,255,.16)!important;color:#fff!important}#mxtd details.mxtd-an summary,#mxtd details.mxtd-an b{color:#fff!important}#mxtd a{color:#f0c862}'
-		. '</style>';
-	return $lila . $h;
+	return $h;
 }

@@ -983,9 +983,6 @@ html body .mxnn-sh .mxtr-tl .mxtr-tb,html body .mxnn-sh .mxtr-sqadd,html body .m
 html body .mxnn-sh .mxtr-tl .mxtr-tb.on,html body .mxnn-sh .mxtr-kt button.on{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
 html body .mxnn-sh .mxtr-sum i,html body .mxnn-sh .mxtr-eind>summary b{border-color:#af8e3f!important}html body .mxnn-sh .mxtr-eind>summary b{background:#af8e3f!important}
 html body .mxnn-sh .mxtr-z.mxtr-le[open]{background:#e2dac6!important;border:1px solid #af8e3f!important}
-html body #mxtd .mxtd-u,html body .mxnn #mxtd .mxtd-u{background:#e9dfbf!important;border:1px solid #af8e3f!important;color:#1a1530!important}
-html body #mxtd .mxtd-a,html body .mxnn #mxtd .mxtd-a{background:#f1ede4!important;border:1px solid #c9b684!important;color:#1a1530!important}
-html body .mxnn #mxtd :is(h3,h4,p,b,label,summary){color:#1a1530}
 html body .mxnn :is(.mxtr-sum i){border-color:#af8e3f!important}
 /* 1.574.14 Nachtlabor: Fortschritt-Zeile dunkel, Fortschritt-Karten (Bloecke) lesbar in Gold/Sand */
 html body .mxnn .mxnn-rh .mxnn-wt5>.mxfn-ek.rd.rd.rd{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.6)!important}
@@ -1310,22 +1307,24 @@ html body .mxfq.mxfq .mxcb-wkk>summary em{background:#f1e2b4!important;color:#2a
 html body .mxfq.mxfq .mxfq-a,html body .mxfq.mxfq .mxfq-a *{color:#1a1530!important}
 html body .mxfq.mxfq .mxcb-fl{color:#4a4630!important}
 /* 1.574.35 Traumdeutung: kein lila Rahmen, Luft am Rand, ruhige Ueberschriften, Eingaben und Analysen in Creme */
-html body #mxtd.mxk-card{border:0!important;background:transparent!important;box-shadow:none!important;margin:0!important;padding:16px 18px!important;color:#1a1530!important}
-html body #mxtd h3{margin:0 0 6px!important;font-size:19px!important;font-weight:800!important;line-height:1.25!important;color:#1a1530!important}
-html body #mxtd h3 .mxk-small{font-size:12.5px!important;font-weight:700!important;color:#4a4630!important}
-html body #mxtd h4{margin:18px 0 8px!important;font-size:16px!important;font-weight:800!important;color:#1a1530!important}
-html body #mxtd .mxk-small{color:#4a4630!important;font-size:14px!important;line-height:1.45!important}
-html body #mxtd textarea{background:#faf7ef!important;border:1px solid #c9b684!important;border-radius:14px!important;padding:12px 14px!important;color:#1a1530!important;font-size:16px!important}
-html body #mxtd textarea::placeholder{color:#6b6450!important}
+/* 1.581.2 Traumdeutung: Mentor-Portal-Optik (dunkles Violett, Lila-Rand, helle Schrift), ueberall gleich lesbar */
+html body #mxtd.mxk-card{border:1.5px solid rgba(179,136,255,.75)!important;background:linear-gradient(180deg,#1b1048,#0e0a26)!important;box-shadow:0 0 22px rgba(150,100,255,.25)!important;margin:0!important;padding:18px!important;border-radius:20px!important;color:#fff!important}
+html body #mxtd h3{margin:0 0 6px!important;font-family:Georgia,"Times New Roman",serif!important;font-size:22px!important;font-weight:700!important;line-height:1.25!important;color:#fff!important}
+html body #mxtd h3 .mxk-small{font-family:inherit!important;font-size:12.5px!important;font-weight:700!important;color:#cfc6ff!important}
+html body #mxtd h4{margin:18px 0 8px!important;font-size:16px!important;font-weight:800!important;color:#f0c862!important}
+html body #mxtd .mxk-small,html body #mxtd p{color:#cfc6ff!important;font-size:14px!important;line-height:1.45!important}
+html body #mxtd textarea{background:#0e0a26!important;border:1px solid rgba(179,136,255,.6)!important;border-radius:14px!important;padding:12px 14px!important;color:#fff!important;font-size:16px!important;box-shadow:0 0 10px rgba(150,100,255,.2)!important}
+html body #mxtd textarea::placeholder{color:#a99fd6!important}
 html body #mxtd .mxtd-bs{gap:10px!important;margin:12px 0 4px!important}
-html body #mxtd .mxtd-bs .mxk-btn{border-radius:999px!important}
-html body #mxtd .mxtd-bs .mxk-btn.mxk-btn2{background:linear-gradient(180deg,#15161c,#08090c)!important;color:#ebd38f!important;border:1px solid #dec892!important}
-html body #mxtd .mxtd-u{background:#e2dac6!important;border:1px solid #c9b684!important;color:#1a1530!important}
-html body #mxtd .mxtd-a{background:#f1ede4!important;border:1px solid #c9b684!important;color:#1a1530!important}
-html body #mxtd .mxtd-i{color:#4a4630!important}
-html body #mxtd details.mxtd-an{background:#f1ede4!important;border:1px solid #c9b684!important;color:#1a1530!important}
-html body #mxtd details.mxtd-an>summary,html body #mxtd details.mxtd-an>summary *{color:#1a1530!important;font-size:15px!important;font-weight:700!important;line-height:1.4!important}
-html body #mxtd details>summary{color:#1a1530!important}
+html body #mxtd .mxtd-bs .mxk-btn{border-radius:999px!important;background:linear-gradient(180deg,#f6dc8c,#dcb04a)!important;color:#2a1c00!important;border:0!important}
+html body #mxtd .mxtd-bs .mxk-btn.mxk-btn2{background:transparent!important;color:#fff!important;border:1px solid rgba(179,136,255,.7)!important}
+html body #mxtd .mxtd-u,html body .mxnn #mxtd .mxtd-u{background:linear-gradient(135deg,#7c4dff,#5b35d6)!important;border:0!important;color:#fff!important}
+html body #mxtd .mxtd-a,html body .mxnn #mxtd .mxtd-a{background:#1b1442!important;border:1px solid rgba(179,136,255,.4)!important;color:#fff!important}
+html body #mxtd .mxtd-i{color:#a99fd6!important}
+html body #mxtd details.mxtd-an{background:#120c2e!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important}
+html body #mxtd details.mxtd-an>summary,html body #mxtd details.mxtd-an>summary *{color:#fff!important;font-size:15px!important;font-weight:700!important;line-height:1.4!important}
+html body #mxtd details>summary{color:#f0c862!important}
+html body #mxtd a{color:#f0c862!important}
 /* 1.575.6: Logbuch – Knopf „Loslassen“ (Tragender Satz) lesbar; Kachel „Mein tragender Satz“ in der Farbe der Nachbar-Kacheln (Türkis) */
 html body .mxln-gh.mxln-gh.mxln-gh,html body .mxln-sh .mxln-gh.mxln-gh{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.6)!important;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important;opacity:1!important}
 html body .mxln-gh.mxln-gh.mxln-gh:disabled{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important;opacity:.7!important}
