@@ -1021,6 +1021,26 @@ html body.mxp-dd-seite.mxp-dd-seite.mxp-dd-seite .mxbn.mxbn.mxbn.mxbn.mxbn.mxbn 
 html body.mxp-dd-seite.mxp-dd-seite.mxp-dd-seite .mxbn.mxbn.mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane.mxbn-pane .mxbn-ueb .mxbn-ut.mxbn-dg{border-color:#8f7fe0!important}
 html body.mxp-dd-seite.mxp-dd-seite.mxp-dd-seite .mxbn.mxbn.mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane.mxbn-pane .mxbn-ueb .mxbn-ut b,html body.mxp-dd-seite.mxp-dd-seite.mxp-dd-seite .mxbn.mxbn.mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane.mxbn-pane .mxbn-ueb .mxbn-ut.mxbn-dg b,html body.mxp-dd-seite.mxp-dd-seite.mxp-dd-seite .mxbn.mxbn.mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane.mxbn-pane .mxbn-ug .mxfn-ek.mxfn-ek.mxfn-ek.mxfn-ek .tx b{color:#fff!important;-webkit-text-fill-color:#fff!important}
 html body.mxp-dd-seite.mxp-dd-seite.mxp-dd-seite .mxbn.mxbn.mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane.mxbn-pane .mxbn-ueb .mxbn-ut small,html body.mxp-dd-seite.mxp-dd-seite.mxp-dd-seite .mxbn.mxbn.mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane.mxbn-pane .mxbn-ueb .mxbn-ut.mxbn-dg :is(small,span,em),html body.mxp-dd-seite.mxp-dd-seite.mxp-dd-seite .mxbn.mxbn.mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane.mxbn-pane .mxbn-ug .mxfn-ek.mxfn-ek.mxfn-ek.mxfn-ek .tx small{color:#b9aee6!important;-webkit-text-fill-color:#b9aee6!important}
+/* 1.590.0 Protokoll: Suche, Filter und Monatsgruppen im klaren Stil; kein roter Hover auf den Zeilen */
+html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-lf input,html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-lf select{background:#120e2b!important;border:1px solid #5a4cc0!important;border-radius:12px!important;color:#f1ecff!important;-webkit-text-fill-color:#f1ecff!important;box-shadow:none!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-lf input::placeholder{color:#8f7fe0;-webkit-text-fill-color:#8f7fe0}
+html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] details.mxdl-lg.mxdl-lg,html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] details.mxdl-lg.mxdl-lg>summary{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] details.mxdl-lg.mxdl-lg{margin:0!important;padding:0!important;border-top:1px solid #3a3176!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] details.mxdl-lg.mxdl-lg:first-of-type{border-top:0!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] details.mxdl-lg>summary{display:flex!important;align-items:baseline;gap:10px;padding:12px 0!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] details.mxdl-lg>summary b{font-size:15px;font-weight:800;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] details.mxdl-lg>summary small{color:#b9aee6!important;-webkit-text-fill-color:#b9aee6!important;font-size:12.5px}
+html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] details.mxdl-lg>summary::before{content:"\25B8"!important;display:inline-block!important;color:#8f7fe0;font-size:13px}
+html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] details.mxdl-lg[open]>summary::before{content:"\25BE"!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] details.mxdl-lg>summary::after{content:none!important;display:none!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] details.mxdl-lg .mxdl-li:first-of-type{border-top:0}
+html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] details.mxdl-lg[open]{padding-bottom:8px!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-lo.mxdl-lo,html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-lo.mxdl-lo:is(:hover,:focus,:active){background:transparent!important;border:0!important;box-shadow:none!important;color:#f1ecff!important;border-radius:10px}
+html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-li:hover{background:#1d1840}
+html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-li{padding:0 6px;border-radius:10px}
+html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-lw,html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-lw:is(:hover,:focus){min-height:38px;border:1px solid #4a3fa0!important;border-radius:999px;background:transparent!important;color:#d8cffb!important;-webkit-text-fill-color:#d8cffb!important;font-size:13.5px}
+html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-lz{color:#b9aee6!important;-webkit-text-fill-color:#b9aee6!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-ld.mxdl-ld,html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-ld.mxdl-ld:is(:hover,:focus){background:transparent!important;border:0!important}
 html body.mxp-dd-seite .mxbn .mxbn-fuss{color:#c9c0ee!important;-webkit-text-fill-color:#c9c0ee!important}
 CSS;
 }
