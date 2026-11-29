@@ -982,22 +982,22 @@ html body .mxw-b.mxw-in .mxw-f{background:#3d3182;border-top:1px solid #51439e;p
 html body .mxw-b.mxw-in .mxw-f textarea{background:#2b2262;color:#f1ecff;-webkit-text-fill-color:#f1ecff;border:1px solid #9a85f0;box-shadow:none}
 html body .mxw-b.mxw-in .mxw-f textarea::placeholder{color:#a99fd6;-webkit-text-fill-color:#a99fd6}
 html body .mxw-b.mxw-in .mxw-f button{background:#7a5ce0;color:#fff;-webkit-text-fill-color:#fff}
-html body .mxw-b.mxw-in .mxw-gh{margin:14px 0 0;padding:14px;border-radius:18px;background:#4a3a8a;border:1px solid #b9a4ff;box-shadow:none}
+html body .mxw-b.mxw-in .mxw-gh{margin:14px 0 0;padding:14px;border-radius:18px;background:#7459c0;border:1px solid #d2bdfa;box-shadow:none}
 html body .mxw-b.mxw-in .mxw-gh h3{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 10px;color:#fff;font-size:.82rem;letter-spacing:.1em}
-html body .mxw-b.mxw-in .mxw-gh h3 small{font-size:.78rem;font-weight:700;letter-spacing:0;text-transform:none;color:#d8cffb}
+html body .mxw-b.mxw-in .mxw-gh h3 small{font-size:.78rem;font-weight:700;letter-spacing:0;text-transform:none;color:#eadfff}
 html body .mxw-b.mxw-in .mxw-gs{display:block;width:100%;min-height:46px;margin:0 0 8px;padding:0 14px;border-radius:14px;border:1px solid #b9a4ff;background:#2b2262;color:#f1ecff;-webkit-text-fill-color:#f1ecff;font:inherit;font-size:15px;box-shadow:none}
 html body .mxw-b.mxw-in .mxw-gs::placeholder{color:#a99fd6;-webkit-text-fill-color:#a99fd6}
-html body .mxw-b.mxw-in .mxw-gp{display:block;width:100%;min-height:44px;margin:0 0 8px;border:0;border-radius:999px;background:#6a56b8;color:#fff;-webkit-text-fill-color:#fff;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer;box-shadow:none}
+html body .mxw-b.mxw-in .mxw-gp{display:block;width:100%;min-height:44px;margin:0 0 8px;border:0;border-radius:999px;background:#51439e;color:#fff;-webkit-text-fill-color:#fff;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer;box-shadow:none}
 html body .mxw-b.mxw-in .mxw-gd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
 html body .mxw-b.mxw-in .mxw-gd[hidden]{display:none}
 html body .mxw-b.mxw-in .mxw-gd select{width:100%;min-height:44px;padding:0 10px;border-radius:12px;border:1px solid #b9a4ff;background:#2b2262;color:#f1ecff;-webkit-text-fill-color:#f1ecff;font:inherit;font-size:14.5px}
 html body .mxw-b.mxw-in .mxw-gl{display:grid;gap:6px}
 html body .mxw-b.mxw-in .mxw-gmk{margin:8px 0 0;font-size:.82rem;font-weight:800;color:#e6dcff}
-html body .mxw-b.mxw-in .mxw-gmr{min-height:40px;border:0;border-radius:12px;background:#6a56b8;color:#fff;-webkit-text-fill-color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
-html body .mxw-b.mxw-in .mxw-g{background:#5a479f;border:0;color:#f1ecff;min-height:54px}
-html body .mxw-b.mxw-in .mxw-g.on{background:#51439e;box-shadow:none}
+html body .mxw-b.mxw-in .mxw-gmr{min-height:40px;border:0;border-radius:12px;background:#51439e;color:#fff;-webkit-text-fill-color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+html body .mxw-b.mxw-in .mxw-g{background:#4a3a8a;border:0;color:#f1ecff;min-height:54px}
+html body .mxw-b.mxw-in .mxw-g.on{background:#3d3182;box-shadow:none}
 html body .mxw-b.mxw-in .mxw-g b{color:#f1ecff;-webkit-text-fill-color:#f1ecff}
-html body .mxw-b.mxw-in .mxw-g small,html body .mxw-b.mxw-in .mxw-gn,html body .mxw-b.mxw-in .mxw-g .mxw-del{color:#c9c0ee;-webkit-text-fill-color:#c9c0ee}
+html body .mxw-b.mxw-in .mxw-g small,html body .mxw-b.mxw-in .mxw-g .mxw-del{color:#d8cffb;-webkit-text-fill-color:#d8cffb}html body .mxw-b.mxw-in .mxw-gn{color:#f1ecff;-webkit-text-fill-color:#f1ecff}
 html body .mxw-b.mxw-in .mxp-bud.mxp-bud{display:block;width:100%;box-sizing:border-box;margin:14px 0 0!important;float:none;background:#3d3182!important;border:0!important;border-radius:14px!important;box-shadow:none!important;padding:12px 14px!important;color:#f1ecff!important}
 html body .mxw-b.mxw-in .mxp-bud :is(b,small,span,p,div){color:#f1ecff!important;-webkit-text-fill-color:#f1ecff!important}
 html body .mxw-b.mxw-in .mxp-bud :is(button,a){display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:8px;background:#51439e!important;border:0!important;border-radius:12px!important;color:#f1ecff!important;-webkit-text-fill-color:#f1ecff!important;font-weight:700}

@@ -456,6 +456,11 @@ html body .mxan-f.mxan-f .mxan-x{background:#51439e;border:0;color:#f1ecff!impor
 html body .mxan-f.mxan-f .mxan-ms{color:#8fe0ae!important;-webkit-text-fill-color:#8fe0ae!important}
 html body .mxan-f.mxan-f .mxan-fe{color:#ffb4b4!important;-webkit-text-fill-color:#ffb4b4!important}
 html body .mxan-f.mxan-f .mxan-lila{background:#51439e;border:0;color:#f1ecff!important}
+html body .mxan-f.mxan-f .mxan-split{grid-template-columns:minmax(0,320px) minmax(0,1fr)}
+html body .mxan-f.mxan-f .mxan-ls{grid-template-columns:minmax(0,1fr);overflow-x:hidden}
+html body .mxan-f.mxan-f .mxan-z{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden;border-radius:12px}
+html body .mxan-f.mxan-f .mxan-z small{white-space:normal;overflow:hidden;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
+@media(max-width:700px){html body .mxan-f.mxan-f .mxan-split{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){html body .mxan-f.mxan-f .mxan-split.zu .mxan-det{background:#2b2262}html body .mxan-f.mxan-f .mxan-tab{font-size:.84rem}}
 </style>';
 }

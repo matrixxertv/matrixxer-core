@@ -778,6 +778,7 @@ function mxp_teil_url( $p, $teil = '' ) {
 	return mxco_url( $a );
 }
 function mxp_teil_kopf( $p, $teil ) {
+	if ( 'deepdive' === $p ) { return mxp_dd_kopf( $teil ); } // seit 1.586.0: eine Reiterzeile in Lila
 	$t = mxp_teile(); if ( ! isset( $t[ $p ] ) ) { return ''; } $x = $t[ $p ]; $c = $x[1];
 	$h = '<style>.mxp-tk{box-sizing:border-box;margin:0 0 14px;padding:10px 12px 12px;border-radius:18px;background:#0e0a26;border:1.5px solid ' . $c . ';border-top-width:6px;color:#fff}.mxp-tk *{box-sizing:border-box}'
 		. '.mxp-tk-o{display:flex;align-items:center;gap:10px;margin:0 0 10px}.mxp-tk .mxp-tk-o a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);color:#fff!important;font-weight:700;font-size:.86rem;text-decoration:none!important;white-space:nowrap}.mxp-tk-o b{font-size:1.15rem;line-height:1.2;color:#fff}'
@@ -788,13 +789,92 @@ function mxp_teil_kopf( $p, $teil ) {
 	foreach ( $x[2] as $k => $n ) { $on = (string) $k === (string) $teil; $h .= '<a class="' . ( $on ? 'on' : '' ) . '" href="' . esc_url( mxp_teil_url( $p, (string) $k ) ) . '"' . ( $on ? ' aria-current="page"' : '' ) . '><b>' . esc_html( $n[0] ) . '</b><small>' . esc_html( $n[1] ) . '</small></a>'; }
 	return $h . '</nav></div>';
 }
+// ---------------------------------------------------------------------------------------------------------------------
+// Deep Dive im Mentor Portal (seit 1.586.0): eine Reiterzeile (Gespräch, Protokoll, Ego & Aspekte), alles in Flieder/Lila.
+// Ego & Aspekte sieht genau so aus wie die Selbsterkenntnis im BaseCamp, nur in den Farben des Mentor Portals:
+// mxp_dd_css() nimmt dafür die Selbsterkenntnis-Regeln aus dem Design-System und tauscht Schwarz/Gold gegen Violett/Flieder.
+// Ändert sich die Selbsterkenntnis, zieht Ego & Aspekte automatisch mit.
+// ---------------------------------------------------------------------------------------------------------------------
+function mxp_dd_seite() {
+	return 'uebung' === ( isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '' ) && 'deepdive' === ( isset( $_GET['mp'] ) ? sanitize_key( wp_unslash( $_GET['mp'] ) ) : '' );
+}
+add_filter( 'body_class', function ( $k ) { if ( mxp_dd_seite() ) { $k[] = 'mxp-dd-seite'; } return $k; } );
+function mxp_dd_kopf( $teil ) {
+	$ego = 'ego' === (string) $teil; $u = mxp_teil_url( 'deepdive' ); $up = mxco_url( array( 'ansicht' => 'uebung', 'mp' => 'deepdive', 'tab' => 'durchlauf', 'dds' => 'protokoll' ) );
+	$h = '<div class="mxp-ddk"><div class="mxp-ddk-t"><small>🧭 Im Mentor Portal</small><b>Deep Dive</b></div><nav class="mxp-ddt" aria-label="Deep Dive">';
+	if ( $ego ) { $h .= '<a href="' . esc_url( $u ) . '">Gespräch</a><a href="' . esc_url( $up ) . '">Protokoll</a>'; }
+	else { $h .= '<button type="button" class="on" data-dds="eintragen">Gespräch</button><button type="button" data-dds="protokoll">Protokoll</button>'; }
+	$h .= '<a' . ( $ego ? ' class="on" aria-current="page"' : '' ) . ' href="' . esc_url( mxp_teil_url( 'deepdive', 'ego' ) ) . '">Ego &amp; Aspekte</a></nav></div>';
+	// Gespräch und Protokoll schalten die beiden (hier ausgeblendeten) Unter-Reiter des Gesprächs; ?dds=protokoll öffnet gleich das Protokoll
+	$h .= '<script>(function(){document.body.classList.add("mxp-dd-seite");var K=document.currentScript.previousElementSibling;if(!K)return;var B=K.querySelectorAll("[data-dds]");if(!B.length)return;'
+		. 'function sub(s){return document.querySelector(\'.mxbo-pane[data-t="durchlauf"] .mxdl-sub button[data-s="\'+s+\'"]\')}'
+		. 'function zeig(s){B.forEach(function(b){b.classList.toggle("on",b.getAttribute("data-dds")===s)})}'
+		. 'B.forEach(function(b){b.addEventListener("click",function(){var s=b.getAttribute("data-dds"),x=sub(s);if(x)x.click();zeig(s)})});'
+		. 'function start(){var w=/[?&]dds=protokoll/.test(location.search)?"protokoll":"";if(w){var x=sub(w);if(x)x.click();zeig(w);return}var a=document.querySelector(\'.mxbo-pane[data-t="durchlauf"] .mxdl-sub button.on\');if(a)zeig(a.getAttribute("data-s"))}'
+		. 'if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",function(){setTimeout(start,0)})}else{setTimeout(start,0)}})();</script>';
+	return $h;
+}
+// Farbtausch Schwarz/Gold (BaseCamp) -> Violett/Flieder (Mentor Portal)
+function mxp_dd_farben() {
+	return array(
+		// Gold-Flächen und -Ränder
+		'#ebd38f' => '#cdbcff', '#d1ab56' => '#a58cf5', '#f3e2ab' => '#d6c8ff', '#d9b765' => '#a58cf5', '#af8e3f' => '#8f78ea', '#dec892' => '#b9a4ff', '#f6e7b8' => '#e6dcff', '#f0c862' => '#b9a4ff',
+		'#c9aa5a' => '#9a85f0', '#c9b684' => '#b9a4ff', '#d8cba3' => '#c9bdf5', '#7a5a12' => '#5a44b0', '#e9dfbf' => '#ddd3fb',
+		// Schrift auf Gold
+		'#2a1c00' => '#1d1547', '#4a3a10' => '#33287a', '#8a3a06' => '#4a2fa8', '#4a4630' => '#3d3182',
+		// helle Schrift auf Dunkel
+		'#f1ede4' => '#f1ecff', '#d6cdb4' => '#d8cffb', '#d9d2c0' => '#d8cffb',
+		// Schwarz -> ruhiges Violett (hebt sich vom Hintergrund ab)
+		'#15161c' => '#3d3182', '#08090c' => '#33287a', '#0b0b0f' => '#2b2262', '#020203' => '#241c57', '#14151b' => '#3d3182', '#07080b' => '#2f2570', '#1d1e26' => '#47399a', '#0c0d11' => '#3a2f86',
+		'#1a1b23' => '#3d3182', '#14141a' => '#2b2262', '#0b0b10' => '#241c57',
+		// Sand (Lesen, Formulare) -> helles Flieder, Schrift bleibt dunkel
+		'#ece6d6' => '#ded5fa', '#e2dac6' => '#d5cbf6', '#faf7ef' => '#f1ecff', '#f4efe2' => '#e9e2fd',
+		'rgba(222,200,146,' => 'rgba(185,164,255,', 'rgba(235,211,143,' => 'rgba(185,164,255,', 'rgba(175,142,63,' => 'rgba(143,120,234,', 'rgba(240,200,98,' => 'rgba(185,164,255,', 'rgba(2,2,3,' => 'rgba(27,20,70,',
+	);
+}
+function mxp_dd_css() {
+	static $c = null; if ( null !== $c ) { return $c; }
+	$um = '';
+	if ( function_exists( 'mxds_css' ) ) {
+		foreach ( preg_split( '/\R/', (string) mxds_css() ) as $l ) {
+			$l = trim( $l ); if ( '' === $l || ! preg_match( '/mxbn|mxfn-ek/', $l ) || 0 === strpos( $l, 'html.' ) ) { continue; }
+			$um .= str_replace( 'html body ', 'html body.mxp-dd-seite ', $l ) . "\n";
+		}
+		$f = mxp_dd_farben(); $um = str_ireplace( array_keys( $f ), array_values( $f ), $um );
+	}
+	$c = '<style id="mxp-dd-css">' . $um . mxp_dd_css_fest() . '</style>';
+	return $c;
+}
+function mxp_dd_css_fest() {
+	return <<<'CSS'
+html body .mxp-dd{color:#f1ecff}
+html body .mxp-dd .mxp-ddk{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 12px;padding:12px 14px;border-radius:18px;background:#7459c0;border:1px solid #d2bdfa;box-shadow:none}
+html body .mxp-dd .mxp-ddk *{box-sizing:border-box}
+html body .mxp-dd .mxp-ddk-t small{display:block;font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#eadfff;-webkit-text-fill-color:#eadfff}
+html body .mxp-dd .mxp-ddk-t b{display:block;margin:2px 0 0;font-size:1.4rem;line-height:1.15;font-weight:800;color:#fff;-webkit-text-fill-color:#fff}
+html body .mxp-dd .mxp-ddt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:0 1 520px;min-width:0}
+html body .mxp-dd .mxp-ddt :is(a,button),html body .mxp-dd .mxp-ddt :is(a,button):is(:hover,:focus,:visited){display:flex;align-items:center;justify-content:center;min-height:44px;margin:0;padding:0 6px;border:0!important;border-radius:999px;background:#51439e!important;color:#f1ecff!important;-webkit-text-fill-color:#f1ecff!important;font:inherit;font-size:14.5px;font-weight:800;line-height:1.15;text-align:center;text-decoration:none!important;white-space:nowrap;cursor:pointer;box-shadow:none!important;min-width:0}
+html body .mxp-dd .mxp-ddt :is(a,button).on,html body .mxp-dd .mxp-ddt :is(a,button).on:is(:hover,:focus,:visited){background:#efe8ff!important;color:#1d1547!important;-webkit-text-fill-color:#1d1547!important}
+@media(max-width:700px){html body .mxp-dd .mxp-ddk{display:block;padding:12px}html body .mxp-dd .mxp-ddk-t{margin:0 0 10px}html body .mxp-dd .mxp-ddk-t b{font-size:1.25rem}html body .mxp-dd .mxp-ddt :is(a,button){font-size:13.5px;padding:0 2px}}
+html body .mxp-dd .mxbo-pane[data-t="durchlauf"] .mxdl-sub{display:none!important}
+html body .mxp-dd .mxbo>p.mxk-small{color:#c9c0ee!important;-webkit-text-fill-color:#c9c0ee!important}
+@media(min-width:701px){html body .mxp-dd .mxbo-pane[data-t="durchlauf"] .mxdl-tabs,html body .mxp-dd .mxbo-pane[data-t="durchlauf"] .mxdl-tabs.v4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+html body.mxp-dd-seite .mxbn .mxbn-stk,html body.mxp-dd-seite .mxbn .mxbn-stk.mxbn-stk{--tc:#9a85f0!important;--cc:#9a85f0!important}
+html body.mxp-dd-seite .mxbn .mxbn-rh{--rc:#9a85f0!important}
+html body.mxp-dd-seite .mxbn-sh .mxbn-scard,html body.mxp-dd-seite .mxbn-sh .mxbn-scard.mxbn-scard{background:#efe8ff!important;border-color:#9a85f0!important;box-shadow:none!important}
+html body.mxp-dd-seite .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-sgold{border-color:#cdbcff!important}
+html body .mxp-dd .mxbo-pane[data-t="durchlauf"] #mxdl-err{color:#ffc2cc!important;-webkit-text-fill-color:#ffc2cc!important}
+html body.mxp-dd-seite .mxbn .mxbn-fuss{color:#c9c0ee!important;-webkit-text-fill-color:#c9c0ee!important}
+CSS;
+}
+
 function mxp_teil_html( $x ) {
 	$adm = current_user_can( 'manage_options' );
 	if ( ! $adm && ! mxp_hat_zugang( 'durchlauf' ) ) { return null; } // seit 1.553.4: auch Käufer kommen in den Deep Dive (Dissoziation bleibt vorerst nur für die Leitung)
 	$mp = isset( $_GET['mp'] ) ? sanitize_key( wp_unslash( $_GET['mp'] ) ) : ''; $reihe = isset( $_GET['reihe'] ) ? sanitize_key( wp_unslash( $_GET['reihe'] ) ) : ''; $teil = isset( $_GET['teil'] ) ? sanitize_key( wp_unslash( $_GET['teil'] ) ) : '';
 	if ( 'deepdive' === $mp ) {
-		if ( 'ego' === $teil && function_exists( 'mxbn_html' ) ) { return mxp_teil_kopf( 'deepdive', 'ego' ) . mxbn_html( array( 'slim' => 1 ) ); }
-		if ( function_exists( 'mxbo_html' ) && function_exists( 'mxdk_ok' ) && mxdk_ok() ) { $_GET['tab'] = 'durchlauf'; return mxp_teil_kopf( 'deepdive', '' ) . mxbo_html(); }
+		if ( 'ego' === $teil && function_exists( 'mxbn_html' ) ) { return mxp_dd_css() . '<div class="mxp-dd mxp-dd-ego">' . mxp_teil_kopf( 'deepdive', 'ego' ) . mxbn_html( array( 'slim' => 1, 'zu' => 1 ) ) . '</div>'; }
+		if ( function_exists( 'mxbo_html' ) && function_exists( 'mxdk_ok' ) && mxdk_ok() ) { $_GET['tab'] = 'durchlauf'; return mxp_dd_css() . '<div class="mxp-dd mxp-dd-gs">' . mxp_teil_kopf( 'deepdive', '' ) . mxbo_html() . '</div>'; }
 		return null;
 	}
 	if ( 'dissoziation' === $reihe && $adm ) {

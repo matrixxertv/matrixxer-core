@@ -1495,6 +1495,13 @@ html body .mxat details.mxat-wk[open]{background:#f6efe0;color:#2a1c00}
 html body .mxat details.mxat-wk[open]>summary{background:linear-gradient(180deg,#15161c,#08090c)}
 html body .mxat details.mxat-wk>:not(summary){margin-left:14px;margin-right:14px}
 html body .mxat details.mxat-wk>:last-child{margin-bottom:14px}
+/* 1.586.0 Atem-Wochenplan: Schrift auf den schwarzen Zeilen und in den Tageskoepfen lesbar (helle Schrift erzwungen) */
+html body .mxat.mxat.mxat.mxat details.mxat-wk>summary,html body .mxat.mxat.mxat.mxat details.mxat-wk>summary span{color:#f6e7b8!important;-webkit-text-fill-color:#f6e7b8!important;opacity:1!important}
+html body .mxat.mxat.mxat.mxat details.mxat-wk>summary b{color:#f6e7b8!important;-webkit-text-fill-color:#f6e7b8!important;opacity:1!important}
+html body .mxat.mxat.mxat.mxat details.mxat-wk>summary small{color:#f1ede4!important;-webkit-text-fill-color:#f1ede4!important;opacity:1!important}
+html body .mxat.mxat.mxat.mxat details.mxat-wk>summary::after{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body .mxat.mxat.mxat.mxat .mxat-uv>div>b{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important;opacity:1!important}
+html body .mxat.mxat.mxat.mxat .mxat-uv>div.heute>b::after{color:#fff!important;-webkit-text-fill-color:#fff!important}
 /* 1.579.2 Atmen: Dauer-Auswahl direkt auf der Kachel, "Mehr" bleibt in der Kachel */
 html body .mxat .mxat-tdl{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:#2a1c00;font-weight:800;font-size:14.5px}
 html body .mxat select.mxat-td{flex:1;min-height:44px;font-size:15px;border-radius:12px;border:1.5px solid #d1ab56;background:#fffaf0;color:#2a1c00;padding:0 10px}
