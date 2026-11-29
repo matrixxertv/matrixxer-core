@@ -1541,13 +1541,35 @@ html body .mxln.mxln.mxln .mxln-fr .mxln-kc.mxln-pk>small,html body .mxln.mxln.m
 html body .mxln.mxln.mxln .mxln-fr .mxln-zyw>.mxln-kc.mxln-pk{padding-bottom:62px!important;border-radius:20px!important}
 html body .mxln.mxln.mxln .mxln-fr .mxln-kc.mxln-pk.sel{box-shadow:0 0 0 2px #f0c862,0 0 16px rgba(240,200,98,.45)!important}
 html body .mxln.mxln.mxln .mxln-fr .mxln-kc.mxln-pk.mxln-warn{border-color:#ff9a8a!important}
-/* 1.585.6 "Wer war heute am Steuer?" in Selbsterkenntnis: Kachel gold/creme mit dunkler Schrift, die Teile darin schwarz */
-html body .mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk{background:linear-gradient(180deg,#f3e2ab,#d9b765)!important;border:1px solid #f6e7b8!important;box-shadow:0 0 16px rgba(235,211,143,.4)!important}
-html body .mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk *{color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
-html body .mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk :is(.mxbn-vbt,b){color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
-html body .mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk .mxbn-bar{background:#0b0b0f!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5)}
+/* 1.587.0 Selbsterkenntnis ruhiger: "Wer war heute am Steuer?" ist wieder dunkel mit feinem Goldrand (die goldene Flaeche aus 1.585.6 entfaellt), nur der Knopf "Gerade am Steuer" leuchtet gold */
+html body .mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.6)!important;box-shadow:none!important}
+html body .mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk *{color:#f1ede4!important;-webkit-text-fill-color:#f1ede4!important}
+html body .mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk :is(.mxbn-vbt,b){color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body .mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk .mxbn-bar{background:rgba(222,200,146,.22)!important;box-shadow:none}
 html body .mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk .mxbn-bar *{background:linear-gradient(90deg,#af8e3f,#ebd38f)!important}
 html body .mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk .mxbn-sel,html body .mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk .mxbn-sel *{background:#0b0b0f!important;border-color:rgba(222,200,146,.75)!important;color:#f6e7b8!important;-webkit-text-fill-color:#f6e7b8!important}
+/* 1.587.0 Der Beobachter ist kein Aspekt, sondern die Ebene darueber: eigene Zeile in der Auswahl, eigene Linie ueber dem Tagesbalken, eigene Kachel */
+html body .mxbn .mxbn-bbz.mxbn-bbz,html body .mxbn-sh.mxbn-sh .mxbn-bbz.mxbn-bbz,html body .mxbn .mxbn-bbz.mxbn-bbz:is(:hover,:focus,:active),html body .mxbn-sh.mxbn-sh .mxbn-bbz.mxbn-bbz:is(:hover,:focus,:active){display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;min-height:66px!important;box-sizing:border-box!important;margin:0 0 14px!important;padding:10px 14px!important;border-radius:16px!important;border:1px solid #f6e7b8!important;background:linear-gradient(180deg,#15161c,#08090c)!important;box-shadow:0 0 14px rgba(235,211,143,.45)!important;text-align:left!important;cursor:pointer}
+html body .mxbn .mxbn-bbz.mxbn-bbz>i,html body .mxbn-sh.mxbn-sh .mxbn-bbz.mxbn-bbz>i{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1px solid #f6e7b8;background:rgba(222,200,146,.15);font-style:normal;font-size:24px;line-height:1}
+html body .mxbn .mxbn-bbz.mxbn-bbz>span,html body .mxbn-sh.mxbn-sh .mxbn-bbz.mxbn-bbz>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+html body .mxbn .mxbn-bbz.mxbn-bbz b,html body .mxbn-sh.mxbn-sh .mxbn-bbz.mxbn-bbz b{font-size:17px;font-weight:800;line-height:1.2;color:#f6e7b8!important;-webkit-text-fill-color:#f6e7b8!important}
+html body .mxbn .mxbn-bbz.mxbn-bbz small,html body .mxbn-sh.mxbn-sh .mxbn-bbz.mxbn-bbz small{font-size:12.5px;font-weight:600;line-height:1.3;color:#f1ede4!important;-webkit-text-fill-color:#f1ede4!important}
+html body .mxbn .mxbn-bbz.mxbn-bbz.on,html body .mxbn-sh.mxbn-sh .mxbn-bbz.mxbn-bbz.on,html body .mxbn .mxbn-bbz.mxbn-bbz.on:is(:hover,:focus,:active),html body .mxbn-sh.mxbn-sh .mxbn-bbz.mxbn-bbz.on:is(:hover,:focus,:active){background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;border-color:#f6e7b8!important}
+html body .mxbn .mxbn-bbz.mxbn-bbz.on :is(b,small),html body .mxbn-sh.mxbn-sh .mxbn-bbz.mxbn-bbz.on :is(b,small){color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
+html body .mxbn .mxbn-bbz.mxbn-bbz.on>i,html body .mxbn-sh.mxbn-sh .mxbn-bbz.mxbn-bbz.on>i{background:#15161c;border-color:#15161c}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-eha.beob.beob,html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-eha.beob.beob:hover{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid #f6e7b8!important;box-shadow:0 0 14px rgba(235,211,143,.45)!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-eha.beob.beob *,html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-eha.beob.beob:hover *{color:#f6e7b8!important;-webkit-text-fill-color:#f6e7b8!important}
+html body .mxbn .mxbn-bbl,html body .mxbn-sh .mxbn-bbl{display:flex;height:4px;margin:0 0 4px;border-radius:99px;overflow:hidden;background:rgba(222,200,146,.22)}
+html body .mxbn .mxbn-bbl i,html body .mxbn-sh .mxbn-bbl i{display:block;height:100%;min-width:0;background:transparent}
+html body .mxbn .mxbn-bbl i.on{min-width:6px;background:#fff;box-shadow:0 0 8px #f6e7b8}
+html body .mxbn-sh .mxbn-bbl{background:rgba(175,142,63,.55)}html body .mxbn-sh .mxbn-bbl i.on{min-width:6px;background:#15161c}
+html body .mxbn .mxbn-bbt.mxbn-bbt,html body .mxbn-sh .mxbn-bbt.mxbn-bbt{margin:0!important;font-size:12.5px!important;font-weight:700!important;line-height:1.3}
+html body .mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk .mxbn-leg{align-items:center}
+html body .mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk .mxbn-bbt{margin-left:auto!important;color:#f6e7b8!important;-webkit-text-fill-color:#f6e7b8!important}
+html body .mxbn-sh .mxbn-bbt.mxbn-bbt{margin-top:8px!important;color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
+html body .mxbn.mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-vbk .mxbn-bar i.bo,html body .mxbn-sh .mxbn-bar i.bo{background:transparent!important}
+/* 1.587.0 Fenster (Am Steuer, Trigger usw.): die weisse Karte mit farbigem Rand ist jetzt ruhiges helles Sand mit feinem Goldrand */
+html body .mxbn-sh .mxbn-scard.mxbn-scard{background:#f4efe2!important;border:1px solid rgba(175,142,63,.55)!important;box-shadow:none!important}
 /* 1.585.10 Selbsterkenntnis: die vier Karten tiefschwarz mit Farbschein, ohne grauen Streifen */
 html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk.mxbn-stk.mxbn-stk:not(.breit),html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk.mxbn-stk.mxbn-stk:not(.breit):is(:hover,:focus,:active),html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk.mxbn-stk.mxbn-stk:not(.breit).on{background:radial-gradient(130% 95% at 50% 0%,color-mix(in srgb,var(--tc,#7c5cff) 80%,transparent),color-mix(in srgb,var(--tc,#7c5cff) 26%,transparent) 55%,transparent 88%),linear-gradient(180deg,#1a1b23,#08090c)!important;border:1.5px solid color-mix(in srgb,var(--tc,#7c5cff) 75%,#fff)!important;box-shadow:0 0 16px color-mix(in srgb,var(--tc,#7c5cff) 50%,transparent),inset 0 1px 0 rgba(255,255,255,.1)!important}
 html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk.mxbn-stk.mxbn-stk:not(.breit).on{box-shadow:0 0 0 2px #f0c862,0 0 16px rgba(240,200,98,.45)!important}

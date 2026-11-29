@@ -836,9 +836,16 @@ function mxp_dd_css() {
 	static $c = null; if ( null !== $c ) { return $c; }
 	$um = '';
 	if ( function_exists( 'mxds_css' ) ) {
+		// Zeile für Zeile; Regeln, die in einem mehrzeiligen @media-Block stehen, behalten ihren Block (sonst gälten Handy-Regeln plötzlich überall, Fehler in 1.586.0).
+		// Übernommen wird nur, was Farben setzt: reine Layout-Regeln gelten ohnehin schon.
+		$tiefe = 0; $block = '';
 		foreach ( preg_split( '/\R/', (string) mxds_css() ) as $l ) {
-			$l = trim( $l ); if ( '' === $l || ! preg_match( '/mxbn|mxfn-ek/', $l ) || 0 === strpos( $l, 'html.' ) ) { continue; }
-			$um .= str_replace( 'html body ', 'html body.mxp-dd-seite ', $l ) . "\n";
+			$l = trim( $l ); $vor = $tiefe; $tiefe += substr_count( $l, '{' ) - substr_count( $l, '}' ); if ( $tiefe < 0 ) { $tiefe = 0; }
+			if ( 0 === $vor && $tiefe > 0 ) { $block = '@' === ( $l[0] ?? '' ) ? substr( $l, 0, (int) strpos( $l, '{' ) + 1 ) : ''; continue; } // Block geht auf (Zeile endet offen)
+			if ( '' === $l || ! preg_match( '/mxbn|mxfn-ek/', $l ) || ! preg_match( '/#[0-9a-f]{3,8}\b|rgba?\(/i', $l ) || 0 === strpos( $l, 'html.' ) ) { continue; }
+			if ( $vor > 0 && ( '' === $block || $tiefe !== $vor ) ) { continue; } // in einem Block ohne @-Kopf oder unausgeglichen: auslassen
+			$r = str_replace( 'html body ', 'html body.mxp-dd-seite ', $l );
+			$um .= ( $vor > 0 ? $block . $r . '}' : $r ) . "\n";
 		}
 		$f = mxp_dd_farben(); $um = str_ireplace( array_keys( $f ), array_values( $f ), $um );
 	}
@@ -864,6 +871,13 @@ html body.mxp-dd-seite .mxbn .mxbn-rh{--rc:#9a85f0!important}
 html body.mxp-dd-seite .mxbn-sh .mxbn-scard,html body.mxp-dd-seite .mxbn-sh .mxbn-scard.mxbn-scard{background:#efe8ff!important;border-color:#9a85f0!important;box-shadow:none!important}
 html body.mxp-dd-seite .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-sgold{border-color:#cdbcff!important}
 html body .mxp-dd .mxbo-pane[data-t="durchlauf"] #mxdl-err{color:#ffc2cc!important;-webkit-text-fill-color:#ffc2cc!important}
+html body .mxp-dd .mxbo-pane[data-t="durchlauf"] details.mxdl-fest.mxdl-fest{margin:12px 0 0!important;padding:10px 14px!important;border:0!important;border-radius:14px!important;background:#33287a!important;box-shadow:none!important;color:#f1ecff!important}
+html body .mxp-dd .mxbo-pane[data-t="durchlauf"] details.mxdl-fest>summary{color:#e6dcff!important;-webkit-text-fill-color:#e6dcff!important;background:transparent!important;opacity:1!important}
+html body .mxp-dd .mxbo-pane[data-t="durchlauf"] details.mxdl-fest .mxdl-sec{background:transparent!important;border-left-color:#6d4fd0!important;opacity:1!important;border-radius:0}
+html body .mxp-dd .mxbo-pane[data-t="durchlauf"] details.mxdl-fest .mxdl-sec.on{background:#47399a!important;border-left-color:#cdbcff!important}
+html body .mxp-dd .mxbo-pane[data-t="durchlauf"] details.mxdl-fest .mxdl-sec>b{color:#f1ecff!important;-webkit-text-fill-color:#f1ecff!important;opacity:1!important}
+html body .mxp-dd .mxbo-pane[data-t="durchlauf"] details.mxdl-fest :is(p,span,em,i,li){color:#f1ecff!important;-webkit-text-fill-color:#f1ecff!important;opacity:1!important}
+html body .mxp-dd .mxbo-pane[data-t="durchlauf"] details.mxdl-fest :is(.mxdl-leer,small){color:#d8cffb!important;-webkit-text-fill-color:#d8cffb!important;opacity:1!important}
 html body.mxp-dd-seite .mxbn .mxbn-fuss{color:#c9c0ee!important;-webkit-text-fill-color:#c9c0ee!important}
 CSS;
 }

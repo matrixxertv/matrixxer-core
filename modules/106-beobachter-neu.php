@@ -880,7 +880,8 @@ function mxbn_js() {
  var KZ={"Wütende":"Wütend","Ängstliche":"Ängstlich","Kontrollierende":"Kontrolle","Schüchterne":"Schüchtern","Verliebte":"Verliebt"};
  var cap=function(x){x=String(x||"");return x.charAt(0).toUpperCase()+x.slice(1)};var nm=function(x){return cap(String(x||"").replace(/\s*\(Oberaspekt\)$/,""))};
  var kurz=function(x){var k=String(x||"").replace(/^(Der|Die|Das)\s+/,"").replace(/\s*\(.*\)$/,"");return cap(KZ[k]||k)};
- var farbe=function(ob){if(beob(ob))return GRUEN;var i=(C.std||[]).indexOf(ob);if(i<0){i=0;for(var k=0;k<ob.length;k++)i=(i*31+ob.charCodeAt(k))%997}return PAL[i%PAL.length]};
+ var beobLinie=function(pk,bis){var l=el("div","mxbn-bbl"),sum=0,ges=Math.max(bis-pk[0].ts,1);pk.forEach(function(x,i){var en=i+1<pk.length?pk[i+1].ts:bis,sp=el("i","");if(beob(x.ob||x.w)){sp.className="on";sum+=en-x.ts}sp.style.flex=Math.max(en-x.ts,1)+" 1 0";l.appendChild(sp)});var t=el("p","mxbn-bbt","👁️ Heute "+Math.round(sum/ges*100)+" % im Beobachter");l.title="Beobachter: die Ebene über den Aspekten";return{l:l,t:t}};
+var farbe=function(ob){if(beob(ob))return GRUEN;var i=(C.std||[]).indexOf(ob);if(i<0){i=0;for(var k=0;k<ob.length;k++)i=(i*31+ob.charCodeAt(k))%997}return PAL[i%PAL.length]};
  var toast=function(x,bad){if(!TS){TS=el("div","mxbn-ts");document.body.appendChild(TS)}TS.textContent=x;TS.className="mxbn-ts on"+(bad?" bad":"");clearTimeout(tt);tt=setTimeout(function(){TS.className="mxbn-ts"+(bad?" bad":"")},bad?3600:1300)};
  var post=function(p,cb){var f=new FormData(),k;f.append("action","mxbn");f.append("n",C.n);for(k in p){if(p.hasOwnProperty(k))f.append(k,p[k])}
   fetch(C.u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){
@@ -1088,16 +1089,17 @@ function mxbn_js() {
   var g=el("div","mxbn-g4"),al=el("div","mxbn-alle");al.hidden=!alleAuf;
   var tipp=function(x){if(!stAend&&am&&am.w===x){toast(kurz(x)+" ist schon am Steuer.",1);return}sav(stAend&&stZeit&&stZeit.value?{o:"start",w:x,zt:stZeit.value}:{o:hat?"a":"start",w:x},function(er,d){if(er)return;stAend=false;if(d&&d.ob&&nm(d.ob)!==nm(x))toast("✓ "+nm(x)+" → Oberaspekt: "+nm(d.ob));nach=d&&d.id?d.id:"";zeichne();try{W.scrollIntoView({block:"start",behavior:"smooth"})}catch(z){}},hat)};
   var kreis=function(x,kl){var b=btn("mxbn-ak"+(kl||"")+(am&&am.w===x?" on":""),"");b.appendChild(el("i","",ikon(x)));b.appendChild(el("span","",kurz(x)));b.onclick=function(){tipp(x)};return b};
-  (C.top||[]).slice(0,6).forEach(function(x){g.appendChild(kreis(x))});g.appendChild(kreis("Beobachter (Oberaspekt)"," beob"));
-  var ab=btn("mxbn-ak mxbn-akm","");ab.appendChild(el("i","","⋯"));ab.appendChild(el("span","","Alle"));ab.onclick=function(){alleAuf=!alleAuf;al.hidden=!alleAuf};g.appendChild(ab);gk.appendChild(g);
+  (C.top||[]).slice(0,7).forEach(function(x){g.appendChild(kreis(x))});
+  var bb=btn("mxbn-bbz"+(am&&beob(am.w)?" on":""),""),bbt=el("span","");bb.appendChild(el("i","","👁️"));bbt.appendChild(el("b","","Beobachter"));bbt.appendChild(el("small","",am&&beob(am.w)?"Du beobachtest gerade. Kein Aspekt: du schaust von oben zu.":"Kein Aspekt: du schaust von oben zu."));bb.appendChild(bbt);bb.onclick=function(){tipp("Beobachter (Oberaspekt)")};
+  var ab=btn("mxbn-ak mxbn-akm","");ab.appendChild(el("i","","⋯"));ab.appendChild(el("span","","Alle"));ab.onclick=function(){alleAuf=!alleAuf;al.hidden=!alleAuf};g.appendChild(ab);gk.appendChild(bb);gk.appendChild(g);
   var sl=el("select","mxbn-sel"),s0=document.createElement("option");s0.value="";s0.textContent="Weitere Aspekte …";sl.appendChild(s0);(C.rest||[]).forEach(function(x){var o=document.createElement("option");o.value=x;o.textContent=x;sl.appendChild(o)});sl.onchange=function(){if(sl.value)tipp(sl.value)};if(am&&(C.rest||[]).indexOf(am.w)>-1)sl.value=am.w;al.appendChild(sl);
   var ez=el("div","mxbn-ez"),inp=el("input","mxbn-in"),ok=btn("mxbn-pr","Übernehmen");inp.type="text";inp.maxLength=60;inp.placeholder="Eigener Aspekt";ok.onclick=function(){var x=inp.value.trim();if(!x){inp.focus();return}tipp(x)};ez.appendChild(inp);ez.appendChild(ok);al.appendChild(ez);gk.appendChild(al);P.appendChild(gk);
   if(st||e.length){var lu=J.lu||[0,0],bk=karte("Wer war heute am Steuer?",lu[1]?"Im Moment bemerkt: "+lu[0]+" von "+lu[1]:""),seg=[],now=J.now||Math.floor(Date.now()/1000),pk=[];
    if(st)pk.push({w:st.w,ob:st.ob,ts:st.ts,z:st.z});e.forEach(function(x){pk.push(x)});pk.sort(function(a,b){return a.ts-b.ts});
    var von=pk[0].ts,bis=Math.max(now,von+3600),bar=el("div","mxbn-bar"),lg=el("div","mxbn-leg"),ges={};
-   pk.forEach(function(x,i){var en=i+1<pk.length?pk[i+1].ts:bis,sp=el("i","");sp.style.background=farbe(x.ob);sp.style.flex=Math.max(en-x.ts,1)+" 1 0";sp.title=x.w;bar.appendChild(sp);if(!ges[x.ob]){ges[x.ob]=1;var l=el("span","");var d=el("i","");d.style.background=farbe(x.ob);l.appendChild(d);l.appendChild(document.createTextNode(kurz(x.ob)));lg.appendChild(l)}});
+   pk.forEach(function(x,i){var en=i+1<pk.length?pk[i+1].ts:bis,sp=el("i","");sp.style.background=farbe(x.ob);if(beob(x.ob))sp.className="bo";sp.style.flex=Math.max(en-x.ts,1)+" 1 0";sp.title=x.w;bar.appendChild(sp);if(!ges[x.ob]&&!beob(x.ob)){ges[x.ob]=1;var l=el("span","");var d=el("i","");d.style.background=farbe(x.ob);l.appendChild(d);l.appendChild(document.createTextNode(kurz(x.ob)));lg.appendChild(l)}});
    var uhr=function(t){var d=new Date(t*1000);return pk[0].z&&t===von?pk[0].z:("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)};
-   bk.appendChild(bar);var lz=el("span","mxbn-lz",pk[0].z+" Uhr bis jetzt");lg.insertBefore(lz,lg.firstChild);bk.appendChild(lg);bk.className+=" mxbn-kompakt";
+   var bl=beobLinie(pk,bis);bk.appendChild(bl.l);bk.appendChild(bar);var lz=el("span","mxbn-lz",pk[0].z+" Uhr bis jetzt");lg.insertBefore(lz,lg.firstChild);bk.appendChild(lg);bk.appendChild(bl.t);bk.className+=" mxbn-kompakt";
    var li=el("div","mxbn-liste");if(st){var sr=el("div","mxbn-z st");sr.appendChild(el("span","zt",st.z));sr.appendChild(el("b","",ikon(st.ob||st.w)+" "+nm(st.ob||st.w)));sr.appendChild(el("span","mxbn-pl","Start"));li.appendChild(sr)}
    e.forEach(function(x){var r=btn("mxbn-z","");r.appendChild(el("span","zt",x.z));r.appendChild(el("b","",(x.tr||x.art==="ausgeloest"?"⚡ ":"")+ikon(x.ob||x.w)+" "+nm(x.ob||x.w)+(x.ob&&nm(x.ob)!==nm(x.w)?" · "+nm(x.w):"")));r.appendChild(el("span","mxbn-pl "+(x.bl||"leer"),x.bl?C.lu[x.bl]:"Wann bemerkt?"));r.onclick=function(){detail(x)};li.appendChild(r)});
    bk.appendChild(li);P.appendChild(bk)}
@@ -1270,8 +1272,8 @@ function mxbn_js() {
  // Verlauf des Tages: wer war wann am Steuer (immer ganz oben auf der Seite sichtbar)
  var tagesBalken=function(){var st=J.start,e=J.e||[],pk=[];if(st)pk.push({w:st.w,ob:st.ob||st.w,ts:st.ts,z:st.z});e.forEach(function(x){pk.push(x)});if(!pk.length)return null;pk.sort(function(a,b){return a.ts-b.ts});
   var k=el("div","mxbn-vbk"),h=el("p","mxbn-vbt","Wer war heute am Steuer?"),now=J.now||Math.floor(Date.now()/1000),von=pk[0].ts,bis=Math.max(now,von+3600),bar=el("div","mxbn-bar"),lg=el("div","mxbn-leg"),ges={};
-  k.appendChild(h);pk.forEach(function(x,i){var en=i+1<pk.length?pk[i+1].ts:bis,sp=el("i","");sp.style.background=farbe(x.ob||x.w);sp.style.flex=Math.max(en-x.ts,1)+" 1 0";sp.title=nm(x.ob||x.w);bar.appendChild(sp);var kk=x.ob||x.w;if(!ges[kk]){ges[kk]=1;var l=el("span",""),d=el("i","");d.style.background=farbe(kk);l.appendChild(d);l.appendChild(document.createTextNode(kurz(kk)));lg.appendChild(l)}});
-  h.appendChild(el("small","",(pk[0].z||"")+" Uhr bis jetzt"));k.appendChild(bar);k.appendChild(lg);return k};
+  k.appendChild(h);pk.forEach(function(x,i){var en=i+1<pk.length?pk[i+1].ts:bis,sp=el("i","");sp.style.background=farbe(x.ob||x.w);if(beob(x.ob||x.w))sp.className="bo";sp.style.flex=Math.max(en-x.ts,1)+" 1 0";sp.title=nm(x.ob||x.w);bar.appendChild(sp);var kk=x.ob||x.w;if(!ges[kk]&&!beob(kk)){ges[kk]=1;var l=el("span",""),d=el("i","");d.style.background=farbe(kk);l.appendChild(d);l.appendChild(document.createTextNode(kurz(kk)));lg.appendChild(l)}});
+  h.appendChild(el("small","",(pk[0].z||"")+" Uhr bis jetzt"));var bl=beobLinie(pk,bis);lg.appendChild(bl.t);k.appendChild(bl.l);k.appendChild(bar);k.appendChild(lg);return k};
   // Widerstände (seit 1.520.0): festhalten, geführt auflösen, Muster und Verlauf. Farbe Schieferblau.
   var WSC="#51688f",wsVerl=0,wsSu="",wsJ="",wsM="";
   var wsText=function(x){var g=x.g==="gefuehl"&&x.gf?"Gefühl: "+x.gf:((C.wsg||{})[x.g]||"");return g+(x.tx?(g?" · ":"")+x.tx:"")};
@@ -1341,7 +1343,7 @@ function mxbn_js() {
   ik.appendChild(el("p","mxbn-ehl","Worum geht es hier?"));
   ik.appendChild(el("p","mxbn-ehp","In dir leben viele Aspekte, zum Beispiel der Optimist, der Kontrollierende oder das Kind. Immer einer sitzt am Steuer, meist ohne dass du es merkst. Hier lernst du, sie zu erkennen, und wirst so vom Mitspieler zum Beobachter."));
   var st3=el("div","mxbn-ehs");[["1","Erkennen","Wer sitzt gerade am Steuer?"],["2","Festhalten","Was dich triggert und welche Sätze du glaubst"],["3","Verstehen","Dein Rad zeigt dir deine Muster"]].forEach(function(q){var d=el("div","");d.appendChild(el("i","",q[0]));var sp=el("span","");sp.appendChild(el("b","",q[1]));sp.appendChild(document.createTextNode(q[2]));d.appendChild(sp);st3.appendChild(d)});ik.appendChild(st3);
-  var ea=btn("mxbn-eha","");var et=el("div","");et.appendChild(el("small","",am?"Gerade am Steuer":"Noch kein Aspekt gewählt"));et.appendChild(el("b","",am?ikon(am.ob||am.w)+" "+nm(am.ob||am.w):"Jetzt wählen"));ea.appendChild(et);ea.appendChild(el("span","","›"));ea.onclick=function(){sel="steuer";zeichne()};kopf.appendChild(ea);
+  var amB=!!(am&&beob(am.ob||am.w)),ea=btn("mxbn-eha"+(amB?" beob":""),"");var et=el("div","");et.appendChild(el("small","",amB?"Über den Aspekten":(am?"Gerade am Steuer":"Noch kein Aspekt gewählt")));et.appendChild(el("b","",amB?"👁️ Du beobachtest gerade":(am?ikon(am.ob||am.w)+" "+nm(am.ob||am.w):"Jetzt wählen")));ea.appendChild(et);ea.appendChild(el("span","","›"));ea.onclick=function(){sel="steuer";zeichne()};kopf.appendChild(ea);
   var gold=btn("mxbn-sgold","");gold.appendChild(el("b","","⭐ Das große Bild: worum es hier geht"));gold.appendChild(el("span","","›"));gold.onclick=bild;
   // seit 1.520.1: „Das große Bild“ steht direkt unter dem Einleitungstext, über „1 Erkennen“. Ist die Einführung zugeklappt (Handy), bleibt es darunter sichtbar.
   var goldPlatz=function(){if(szAuf)ik.insertBefore(gold,st3);else kopf.appendChild(gold)};goldPlatz();LK.appendChild(kopf);
@@ -1357,7 +1359,8 @@ function mxbn_js() {
   var vb=tagesBalken();if(vb)LK.appendChild(vb);
   if(wd)RK.appendChild(reihe);else LK.appendChild(reihe);
   var sq=el("div","mxbn-sq"),sqs=el("select","mxbn-sel"),sq0=document.createElement("option"),hat0=!!(J.start||e.length);var sqh=el("div","mxbn-sqh");sqh.appendChild(el("b","","⚡ Schnelleintrag"));sqh.appendChild(el("small","","Ein Tipp zählt einen Wechsel."));sq.appendChild(sqh);sq0.value="";sq0.textContent=am?"⚡ Wer ist jetzt da? Aspekt wählen …":"⚡ Wer ist heute am Steuer? Aspekt wählen …";sqs.appendChild(sq0);
-  (C.top||[]).concat(["Beobachter (Oberaspekt)"],C.rest||[]).forEach(function(x){var o=document.createElement("option");o.value=x;o.textContent=ikon(x)+" "+nm(x);sqs.appendChild(o)});
+  var sqb=document.createElement("option");sqb.value="Beobachter (Oberaspekt)";sqb.textContent="👁️ Beobachter (über den Aspekten)";sqs.appendChild(sqb);var sqt=document.createElement("option");sqt.disabled=true;sqt.textContent="── Aspekte ──";sqs.appendChild(sqt);
+  (C.top||[]).concat(C.rest||[]).forEach(function(x){var o=document.createElement("option");o.value=x;o.textContent=ikon(x)+" "+nm(x);sqs.appendChild(o)});
   sqs.onchange=function(){var x=sqs.value;if(!x)return;if(am&&am.w===x){toast(kurz(x)+" ist schon am Steuer.",1);sqs.value="";return}sav({o:hat0?"a":"start",w:x},function(er){if(er){sqs.value="";return}toast("✓ "+nm(x)+" gezählt");zeichne()},hat0)};
   if(vb){sqs.classList.add("mxbn-vsel");vb.appendChild(sqs)}else{sq.appendChild(sqs);LK.appendChild(sq)}P.appendChild(LK);P.appendChild(RK);
   if(!sel){if(SSH){var s0=SSH;SSH=null;s0.stumm=1;s0.zu()}slUeb();return}
