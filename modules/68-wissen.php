@@ -964,6 +964,7 @@ html body .mxw-b.mxw-in.mxw-in{background:#2b2262;border:1px solid #9a85f0;box-s
 html body .mxw-b.mxw-in .mxw-k{text-align:left;margin:0 0 10px;padding:0}
 html body .mxw-b.mxw-in .mxw-k small{color:#b9a4ff;font-size:.72rem;letter-spacing:.12em}
 html body .mxw-b.mxw-in .mxw-k b{font-family:inherit;font-size:1.4rem;color:#f1ecff;margin:2px 0 0}
+html body .mxw-b.mxw-in .mxw-k p{margin:4px 0 0;max-width:none;font-size:.92rem;line-height:1.4;color:#d8cffb;text-align:left}
 html body .mxw-b.mxw-in .mxw-w{height:54vh;height:54dvh;min-height:320px;max-height:520px;background:#3d3182;border:0;border-radius:18px}
 html body .mxw-b.mxw-in .mxw-top{background:transparent;padding:8px 10px 0;gap:8px;justify-content:flex-end;align-items:center}
 html body .mxw-b.mxw-in .mxw-top b{display:none}
@@ -1043,7 +1044,7 @@ HTML;
 		if ( '' !== $t ) { $pre = 'Heute Nacht: ' . mb_substr( $t, 0, 280 ) . "\n\nWas sagt ihr dazu aus euren Videos und Artikeln?"; }
 	}
 	$kopf = $inline
-		? '<div class="mxw-k"><small>🧭 Im Mentor Portal</small><b>Matrixxer AI-Mind</b></div>'
+		? '<div class="mxw-k"><small>🧭 Im Mentor Portal</small><b>Matrixxer AI-Mind</b><p>Unser Wissen, unsere Stimme. Hier ist das gesammelte Wissen aus den Artikeln und Videos von Matrixxer und Matrixblogger.</p></div>'
 		: '<button type="button" class="mxw-start"><span>💬</span><div>Chat mit uns<small>Frag uns, was dich beschäftigt</small></div></button><p class="mxw-h">Chat mit Nicki und Jonathan — aus unseren Videos und Artikeln.</p>';
 	return str_replace( array( '__ID__', '__NAME__', '__NONCE__', '__AJ__', '__PRE__', '__KOPF__', '__CLS__', '__INL__', '__SUB__', '__NEU__', '__HIST__', '__BUD__' ), array( $id, $name, wp_create_nonce( 'mxw' ), esc_js( admin_url( 'admin-ajax.php' ) ), esc_textarea( $pre ), $kopf, $inline ? ' mxw-in' : '', $inline ? 'true' : 'false', $inline ? 'KI in unserer Stimme · Nicki &amp; Jonathan' : 'Nicki &amp; Jonathan · Matrixxer Academy', $inline ? '<button type="button" class="mxw-neu">＋ Neues Gespräch</button>' : '', $inline ? '<div class="mxw-gh"><h3>🗂️ Meine früheren Gespräche</h3><div class="mxw-gl"></div></div>' : '', $inline && function_exists( 'mxp_bud_balken' ) ? mxp_bud_balken() : '' ), $tpl );
 }
