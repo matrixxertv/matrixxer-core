@@ -1590,6 +1590,8 @@ html body #mxtd#mxtd .mxtd-i{color:#7a6fa8!important}
 html body #mxtd#mxtd details.mxtd-an{background:#fff!important;border:0!important;box-shadow:0 1px 0 #e4dcf8;color:#2a1a5c!important}
 html body #mxtd#mxtd details.mxtd-an>summary,html body #mxtd#mxtd details.mxtd-an>summary *{color:#2a1a5c!important;-webkit-text-fill-color:#2a1a5c!important;font-size:15px!important;font-weight:700!important}
 html body #mxtd#mxtd details.mxtd-an .mxk-small{color:#6a5fa0!important;-webkit-text-fill-color:#6a5fa0!important}
+html body .mxum-ov .mxum-sh .mxum-g .mxum-t.voll .mxum-vl{display:grid;gap:7px;margin:12px 0 0;padding:0;list-style:none;text-align:left}
+html body .mxum-ov .mxum-sh .mxum-g .mxum-t.voll .mxum-vl li{margin:0;padding:0;font-size:.9rem;font-weight:600;line-height:1.35;color:#ece6ff;-webkit-text-fill-color:#ece6ff}
 CSS;
 }
 

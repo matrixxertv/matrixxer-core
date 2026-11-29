@@ -75,7 +75,7 @@ function mxum_sym( $titel ) {
 }
 
 function mxum_kachel( $x ) {
-	$in = '<i aria-hidden="true">' . $x[0] . '</i><span><b>' . strip_tags( (string) $x[1], '<em>' ) . '</b><small>' . esc_html( (string) $x[2] ) . '</small></span>';
+	$in = '<i aria-hidden="true">' . $x[0] . '</i><span><b>' . strip_tags( (string) $x[1], '<em>' ) . '</b><small>' . esc_html( (string) $x[2] ) . '</small>' . ( ! empty( $x['mehr'] ) ? '<ul class="mxum-vl"><li>' . implode( '</li><li>', array_map( 'esc_html', (array) $x['mehr'] ) ) . '</li></ul>' : '' ) . '</span>';
 	$vc = ! empty( $x['voll'] ) ? ' voll' : '';
 	if ( ! empty( $x['zu'] ) ) { return '<span class="mxum-t zu' . $vc . '">' . $in . '<u aria-hidden="true">&#128274;</u></span>'; }
 	if ( ! empty( $x['open'] ) ) { return '<button type="button" class="mxum-t' . $vc . '" data-mxum-open="' . esc_attr( $x['open'] ) . '">' . $in . '<u aria-hidden="true">&rsaquo;</u></button>'; }
@@ -236,7 +236,7 @@ function mxum_html( $uid ) {
 	// Seelenportal: feste Reihenfolge, Auswertung als ganze Zeile am Ende
 	$ord = array( 'Matrixxer AI Mind' => 1, 'Deep Dive' => 2, 'Traumdeutung' => 3, 'Ruhepol' => 4, 'Auswertung' => 5 );
 	usort( $mp_b, function ( $x, $y ) use ( $ord ) { return ( $ord[ $x[1] ] ?? 9 ) <=> ( $ord[ $y[1] ] ?? 9 ); } );
-	foreach ( $mp_b as $bi => $bx ) { if ( 'Auswertung' === $bx[1] ) { $mp_b[ $bi ]['voll'] = 1; } }
+	foreach ( $mp_b as $bi => $bx ) { if ( 'Auswertung' === $bx[1] ) { $mp_b[ $bi ]['voll'] = 1; $mp_b[ $bi ]['mehr'] = array( '🔍 Muster erkennen, die dir im Alltag entgehen', '🎭 Deine Aspekte und Glaubenssätze verstehen', '🌙 Träume, Schlaf, Stimmung und Energie verbinden', '📈 Deine Entwicklung sehen, auch was dir selbst nicht mehr auffällt', '🎯 Höchstens drei Punkte zum Dranbleiben, jede Auswertung bleibt gespeichert' ); } }
 	// Welt: Mentor Portal, wenn der Bereich dazugehört oder (auf neutralen Seiten wie Mein Tag, Tools, Start) die gewählte Welt das Portal ist
 	$mp_ok = $adm || ( function_exists( 'mxp_ok' ) && mxp_ok() );
 	$wc = isset( $_COOKIE['mxn_welt'] ) ? sanitize_key( wp_unslash( $_COOKIE['mxn_welt'] ) ) : '';
