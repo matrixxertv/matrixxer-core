@@ -163,7 +163,7 @@ foreach ( array( 'Aspekte', 'Gegenpol', 'Entschlossenheit', 'harmonisieren', 'De
 $pf = mxbn_pf( 1 ); pruefe( array( 'angst' => 'nicht gehört zu werden', 'will' => '', 'pol' => 'der Sanfte', 'poldient' => '' ) === $pf['Der Wütende'] && ! isset( $pf['Der Optimist'] ), 'Kurzdaten: nur Aspekte mit Angaben' );
 $src = file_get_contents( dirname( __DIR__ ) . '/modules/106-beobachter-neu.php' );
 pruefe( false !== strpos( $src, 'id="mxbn-bildk"' ) && false !== strpos( $src, 'var seiten=function' ) && false !== strpos( $src, 'var bild=function' ) && false !== strpos( $src, '.mxbn-rw>.mxbn-rk{order:1}' ), 'Knopf Großes Bild, Blatt Zwei Seiten und Rad vor der Liste am Handy' );
-pruefe( false !== strpos( $src, '"&tab=durchlauf&dd="+(i+1)' ) && false !== strpos( $src, 'el("select","mxbn-sel")' ), 'Aspektarbeit: jeder Deep Dive hat seinen eigenen Knopf, Aspekt-Auswahl als Dropdown' );
+pruefe( false !== strpos( $src, 'DDU+"&dd="+(i+1)' ) && false !== strpos( $src, 'var DDU=C.mp&&C.ddu?C.ddu:(C.alt+"&tab=durchlauf")' ) && false !== strpos( $src, 'el("select","mxbn-sel")' ), 'Aspektarbeit: jeder Deep Dive hat seinen eigenen Knopf, Aspekt-Auswahl als Dropdown' );
 
 // 7) Vorschläge je Aspekt und die zweite Version der Übung
 $vo = mxbn_vorschlaege(); pruefe( array_keys( $vo ) === array_values( mxbo_aspekte_alle() ), 'Vorschläge für alle Standard-Aspekte, in derselben Reihenfolge' );
