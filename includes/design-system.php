@@ -1574,6 +1574,22 @@ html body #mxfv-ov#mxfv-ov#mxfv-ov .mxfv-ch{width:auto!important;min-height:0!im
 html body #mxfv-ov#mxfv-ov#mxfv-ov .mxfv-fh{margin:10px 0 0;font-size:.85rem;line-height:1.45;color:#d6cdb4!important}
 html.mxapp:not(.mxapp-web) body #mxfv-ov,html.mxapp:not(.mxapp-web) body .mxbn-sh,html.mxapp:not(.mxapp-web) body .mxln-sh,html.mxapp:not(.mxapp-web) body .mxnn-sh,html.mxapp:not(.mxapp-web) body .mxdd-ao,html.mxapp:not(.mxapp-web) body .mxdd-jm,html.mxapp:not(.mxapp-web) body .mxdd-sh,html.mxapp:not(.mxapp-web) body .mxdd-zko,html.mxapp:not(.mxapp-web) body .mxjz-sh,html.mxapp:not(.mxapp-web) body .mxmr-sh,html.mxapp:not(.mxapp-web) body #mxgp-karte,html.mxapp:not(.mxapp-web) body #mxlq{bottom:66px!important}
 html.mxapp:not(.mxapp-web) body #mxfv-ov .mxfv-c{height:calc(100dvh - 66px - 5dvh)!important}
+html body .mxnn-sh .mxnn-sb.mxnn-sb{background:#f3effd!important}
+html body .mxnn-sh .mxnn-sb.mxnn-sb :is(p,small,.mxk-small,.mxnn-info):not(#mxtd *){color:#4a3a85!important;-webkit-text-fill-color:#4a3a85!important}
+html body #mxtd#mxtd.mxk-card{background:#f8f5ff!important;border:1px solid #cfc3f2!important;box-shadow:none!important;color:#2a1a5c!important}
+html body #mxtd#mxtd h3,html body #mxtd#mxtd h3 .mxk-small{color:#2a1a5c!important;-webkit-text-fill-color:#2a1a5c!important}
+html body #mxtd#mxtd h4,html body #mxtd#mxtd details>summary,html body #mxtd#mxtd a{color:#5b3fc4!important;-webkit-text-fill-color:#5b3fc4!important}
+html body #mxtd#mxtd .mxk-small,html body #mxtd#mxtd p{color:#4a3a85!important;-webkit-text-fill-color:#4a3a85!important}
+html body #mxtd#mxtd textarea{background:#fff!important;border:1px solid #cfc3f2!important;box-shadow:none!important;color:#2a1a5c!important;-webkit-text-fill-color:#2a1a5c!important}
+html body #mxtd#mxtd textarea::placeholder{color:#7a6fa8!important;-webkit-text-fill-color:#7a6fa8!important}
+html body #mxtd#mxtd .mxtd-bs .mxk-btn{background:#6d4fd0!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body #mxtd#mxtd .mxtd-bs .mxk-btn.mxk-btn2{background:#ddd3f7!important;color:#2a1a5c!important;-webkit-text-fill-color:#2a1a5c!important;border:0!important}
+html body #mxtd#mxtd .mxtd-u,html body .mxnn #mxtd#mxtd .mxtd-u{background:#6d4fd0!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body #mxtd#mxtd .mxtd-a,html body .mxnn #mxtd#mxtd .mxtd-a{background:#fff!important;border:0!important;color:#2a1a5c!important;-webkit-text-fill-color:#2a1a5c!important}
+html body #mxtd#mxtd .mxtd-i{color:#7a6fa8!important}
+html body #mxtd#mxtd details.mxtd-an{background:#fff!important;border:0!important;box-shadow:0 1px 0 #e4dcf8;color:#2a1a5c!important}
+html body #mxtd#mxtd details.mxtd-an>summary,html body #mxtd#mxtd details.mxtd-an>summary *{color:#2a1a5c!important;-webkit-text-fill-color:#2a1a5c!important;font-size:15px!important;font-weight:700!important}
+html body #mxtd#mxtd details.mxtd-an .mxk-small{color:#6a5fa0!important;-webkit-text-fill-color:#6a5fa0!important}
 CSS;
 }
 
