@@ -977,6 +977,8 @@ html body .mxnn.mxnn.mxnn .mxnn-tbk button.mxnn-gh{background:#ddd3f7!important;
 .mxnn.mxnn.mxnn button.mxnn-neu{background:linear-gradient(135deg,#8a6cf0,#5b3fc4)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:0 4px 16px rgba(109,79,208,.4)}
 html body .mxnn.mxnn.mxnn .mxnn-tbk .mxnn-pbox .mxnn-chip.on{color:#fff!important;-webkit-text-fill-color:#fff!important}
 html body .mxnn.mxnn.mxnn .mxnn-tbk .mxnn-liste button.mxnn-mh,html body .mxnn.mxnn.mxnn .mxnn-tbk .mxnn-mb button.mxnn-mr{-webkit-text-fill-color:#2a1a5c!important}
+html body .mxnn.mxnn.mxnn .mxnn-pane>a.mxnn-lk{display:block;padding:12px 4px;text-decoration:none!important;font-weight:700;font-size:.95rem;color:#e9e2ff!important;-webkit-text-fill-color:#e9e2ff!important}
+html body .mxnn.mxnn.mxnn .mxnn-fuss{color:#d9d0f5!important;-webkit-text-fill-color:#d9d0f5!important;opacity:1!important}
 CSS;
 	return '<style>' . ( function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, mxnn_klicks() ) : $css ) . '@media(min-width:980px){.mxnn .mxnn-pane{column-count:2;column-gap:12px}.mxnn .mxnn-pane>*{break-inside:avoid;margin:0 0 12px}.mxnn .mxnn-pane>.mxnn-nk,.mxnn .mxnn-pane>.mxnn-lade,.mxnn .mxnn-pane>:only-child{column-span:all}}</style>';
 }
