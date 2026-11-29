@@ -416,6 +416,47 @@ html body .mxan-f .mxan-dk{display:flex;align-items:center;justify-content:space
 html body .mxan-f .mxan-x{display:none;cursor:pointer;border:1px solid rgba(179,136,255,.6);background:rgba(124,77,255,.35);color:#fff!important;border-radius:10px;padding:6px 12px}
 @media(max-width:700px){html body .mxan-f .mxan-split{grid-template-columns:1fr}html body .mxan-f .mxan-ls{max-height:none}html body .mxan-f .mxan-det{display:none}html body .mxan-f .mxan-split.zu .mxan-det{display:block;position:fixed;inset:0;z-index:99999;overflow:auto;padding:16px;background:linear-gradient(180deg,#1b1048,#0e0a26)}html body .mxan-f .mxan-split.zu .mxan-x{display:inline-block}html body .mxan-f .mxan-tabs.v4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){html body .mxan-f{padding:14px;border-radius:20px}html body .mxan-f h2.mxan-t{font-size:1.4rem}html body .mxan-f .mxan-kg{grid-template-columns:1fr}html body .mxan-f .mxan-tabs{gap:6px}html body .mxan-f .mxan-tab{padding:10px 4px;font-size:.86rem}}
+
+html body .mxan-f.mxan-f{background:#efeafc!important;border:1px solid #a58be8;box-shadow:none;color:#2a1a5c!important;padding:18px}
+html body .mxan-f.mxan-f .mxan-bud{margin:0 0 16px}
+html body .mxan-f.mxan-f .mxan-bud>*{width:100%!important;max-width:none!important;margin:0!important;float:none!important;background:#fff!important;border:0!important;border-radius:14px!important;box-shadow:none!important;padding:12px 14px!important}
+html body .mxan-f.mxan-f .mxan-bud :is(b,small,span,p,div){color:#2a1a5c!important;-webkit-text-fill-color:#2a1a5c!important}
+html body .mxan-f.mxan-f .mxan-bud :is(button,a){background:#ddd3f7!important;border:0!important;color:#2a1a5c!important;-webkit-text-fill-color:#2a1a5c!important;border-radius:12px!important;min-height:44px;font-weight:700}
+html body .mxan-f.mxan-f .mxan-gr{margin:0 0 12px}
+html body .mxan-f.mxan-f .mxan-gr small{color:#6d4fd0!important;-webkit-text-fill-color:#6d4fd0!important;font-size:.75rem;letter-spacing:.1em}
+html body .mxan-f.mxan-f h2.mxan-t{color:#2a1a5c!important;-webkit-text-fill-color:#2a1a5c!important;font-size:1.5rem;margin:2px 0 0}
+html body .mxan-f.mxan-f :is(p,li){color:#2a1a5c!important;-webkit-text-fill-color:#2a1a5c!important}
+html body .mxan-f.mxan-f .mxan-hint{color:#4a3a85!important;-webkit-text-fill-color:#4a3a85!important;text-align:left!important;font-size:.95rem}
+html body .mxan-f.mxan-f .mxan-tabs{gap:8px;margin:0 0 14px}
+html body .mxan-f.mxan-f .mxan-tab{border:0;background:#ddd3f7;color:#2a1a5c!important;-webkit-text-fill-color:#2a1a5c!important;min-height:46px;display:flex;align-items:center;justify-content:center;padding:6px 4px;font-size:.88rem;line-height:1.15;box-shadow:none}
+html body .mxan-f.mxan-f .mxan-tab.on{background:#6d4fd0!important;color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:none}
+html body .mxan-f.mxan-f .mxan-bar{display:flex;flex-direction:column;align-items:stretch;gap:12px;background:#f8f5ff;border:0;border-radius:16px;padding:14px}
+html body .mxan-f.mxan-f .mxan-bi{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:.95rem;color:#2a1a5c}
+html body .mxan-f.mxan-f .mxan-bi>span{flex:1 1 100%;font-weight:600}
+html body .mxan-f.mxan-f .mxan-lnk{color:#5b3fc4!important;-webkit-text-fill-color:#5b3fc4!important;text-decoration:none;font-size:.92rem;font-weight:700;padding:4px 0}
+html body .mxan-f.mxan-f .mxan-bar form{margin:0;width:100%}
+html body .mxan-f.mxan-f .mxan-bar .mxan-gold,html body .mxan-f.mxan-f .mxan-gold{display:block;width:100%;min-height:52px;border-radius:14px;background:#6d4fd0!important;color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:none;font-size:1.02rem;padding:0 16px}
+html body .mxan-f.mxan-f .mxan-gold:hover,html body .mxan-f.mxan-f .mxan-gold:focus{background:#5b3fc4!important;color:#fff!important}
+html body .mxan-f.mxan-f .mxan-chip{background:#ddd3f7;border:0;color:#2a1a5c!important;-webkit-text-fill-color:#2a1a5c!important}
+html body .mxan-f.mxan-f .mxan-st{color:#4a3a85!important;-webkit-text-fill-color:#4a3a85!important}
+html body .mxan-f.mxan-f .mxan-bx{background:#fff;border:0}
+html body .mxan-f.mxan-f .mxan-bx h3,html body .mxan-f.mxan-f .mxan-kb h4{color:#5b3fc4!important;-webkit-text-fill-color:#5b3fc4!important}
+html body .mxan-f.mxan-f details.mxan-k,html body .mxan-f.mxan-f details.mxan-v{background:#fff;border-top:0;border-right:0;border-bottom:0;border-left-width:5px;border-left-style:solid}
+html body .mxan-f.mxan-f details.mxan-v{border-left-color:#a58be8}
+html body .mxan-f.mxan-f details.mxan-k.mxan-w{background:#f8f5ff}
+html body .mxan-f.mxan-f details.mxan-k>summary,html body .mxan-f.mxan-f details.mxan-v>summary{color:#2a1a5c!important;-webkit-text-fill-color:#2a1a5c!important}
+html body .mxan-f.mxan-f details.mxan-v>summary small{color:#6a5fa0!important;-webkit-text-fill-color:#6a5fa0!important}
+html body .mxan-f.mxan-f details.mxan-v[open]>summary{border-bottom-color:#e4dcf8}
+html body .mxan-f.mxan-f .mxan-z{background:#fff;border:0;color:#2a1a5c!important}
+html body .mxan-f.mxan-f .mxan-z b{color:#2a1a5c!important;-webkit-text-fill-color:#2a1a5c!important}
+html body .mxan-f.mxan-f .mxan-z small{color:#6a5fa0!important;-webkit-text-fill-color:#6a5fa0!important}
+html body .mxan-f.mxan-f .mxan-z.on{background:#ddd3f7}
+html body .mxan-f.mxan-f .mxan-dk{color:#2a1a5c!important}
+html body .mxan-f.mxan-f .mxan-x{background:#ddd3f7;border:0;color:#2a1a5c!important}
+html body .mxan-f.mxan-f .mxan-ms{color:#1f7a45!important;-webkit-text-fill-color:#1f7a45!important}
+html body .mxan-f.mxan-f .mxan-fe{color:#b3261e!important;-webkit-text-fill-color:#b3261e!important}
+html body .mxan-f.mxan-f .mxan-lila{background:#ddd3f7;border:0;color:#2a1a5c!important}
+@media(max-width:700px){html body .mxan-f.mxan-f .mxan-split.zu .mxan-det{background:#efeafc}html body .mxan-f.mxan-f .mxan-tab{font-size:.84rem}}
 </style>';
 }
 // Seite „Meine Analyse“ als Cockpit mit Reitern. $zurueck: Adresse nach dem Erstellen. $bud: Gesprächszeit im Rahmen zeigen. $extra: weitere Karte (Logbuch-Auswertung) als eigener Reiter
