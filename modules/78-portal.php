@@ -1041,6 +1041,16 @@ html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-li{padding:0 6p
 html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-lw,html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-lw:is(:hover,:focus){min-height:38px;border:1px solid #4a3fa0!important;border-radius:999px;background:transparent!important;color:#d8cffb!important;-webkit-text-fill-color:#d8cffb!important;font-size:13.5px}
 html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-lz{color:#b9aee6!important;-webkit-text-fill-color:#b9aee6!important}
 html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-ld.mxdl-ld,html body .mxp-dd .mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-ld.mxdl-ld:is(:hover,:focus){background:transparent!important;border:0!important}
+/* 1.591.0 Ego & Aspekte: Block "Vertiefung im Mentor Portal" (Gespraech mit einem Aspekt, Deep Dive, Mein Weg, Wissen) */
+html body.mxp-dd-seite.mxp-dd-seite.mxp-dd-seite .mxbn.mxbn.mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane.mxbn-pane .mxbn-mpx{border-color:#8f7fe0!important}
+html body.mxp-dd-seite.mxp-dd-seite.mxp-dd-seite .mxbn.mxbn.mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane.mxbn-pane .mxbn-mpx .mxbn-ubar{color:#cdbcff!important;-webkit-text-fill-color:#cdbcff!important}
+html body.mxp-dd-seite.mxp-dd-seite.mxp-dd-seite .mxbn.mxbn.mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane.mxbn-pane .mxbn-mpg.mxbn-mpg{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
+html body.mxp-dd-seite.mxp-dd-seite.mxp-dd-seite .mxbn.mxbn.mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane.mxbn-pane .mxbn-mpg.mxbn-mpg>.mxbn-ut{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:4px!important;min-height:104px!important;padding:12px 8px!important;text-align:center!important;text-decoration:none!important;grid-column:auto!important}
+html body.mxp-dd-seite.mxp-dd-seite.mxp-dd-seite .mxbn.mxbn.mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane.mxbn-pane .mxbn-mpg.mxbn-mpg>.mxbn-ut i{font-style:normal;font-size:26px!important;width:auto!important;height:auto!important;margin:0!important;border:0!important;background:none!important}
+html body.mxp-dd-seite.mxp-dd-seite.mxp-dd-seite .mxbn.mxbn.mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane.mxbn-pane .mxbn-mpg.mxbn-mpg>.mxbn-ut b{display:block;width:100%;font-size:14px!important;line-height:1.2!important;text-align:center!important}
+html body.mxp-dd-seite.mxp-dd-seite.mxp-dd-seite .mxbn.mxbn.mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane.mxbn-pane .mxbn-mpg.mxbn-mpg>.mxbn-ut small{display:block!important;width:100%;font-size:12px!important;line-height:1.3!important;text-align:center!important}
+@media(max-width:700px){html body.mxp-dd-seite.mxp-dd-seite.mxp-dd-seite .mxbn.mxbn.mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane.mxbn-pane .mxbn-mpg.mxbn-mpg{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}}
+html body.mxp-dd-seite .mxbn-sh a.mxbn-ddw,html body.mxp-dd-seite .mxbn a.mxbn-ddw{display:block!important;margin:12px 0 0!important;text-align:center!important;text-decoration:none!important}
 html body.mxp-dd-seite .mxbn .mxbn-fuss{color:#c9c0ee!important;-webkit-text-fill-color:#c9c0ee!important}
 CSS;
 }
@@ -1050,7 +1060,7 @@ function mxp_teil_html( $x ) {
 	if ( ! $adm && ! mxp_hat_zugang( 'durchlauf' ) ) { return null; } // seit 1.553.4: auch Käufer kommen in den Deep Dive (Dissoziation bleibt vorerst nur für die Leitung)
 	$mp = isset( $_GET['mp'] ) ? sanitize_key( wp_unslash( $_GET['mp'] ) ) : ''; $reihe = isset( $_GET['reihe'] ) ? sanitize_key( wp_unslash( $_GET['reihe'] ) ) : ''; $teil = isset( $_GET['teil'] ) ? sanitize_key( wp_unslash( $_GET['teil'] ) ) : '';
 	if ( 'deepdive' === $mp ) {
-		if ( 'ego' === $teil && function_exists( 'mxbn_html' ) ) { return mxp_dd_css() . '<div class="mxp-dd mxp-dd-ego">' . mxp_teil_kopf( 'deepdive', 'ego' ) . mxbn_html( array( 'slim' => 1, 'zu' => 1 ) ) . '</div>'; }
+		if ( 'ego' === $teil && function_exists( 'mxbn_html' ) ) { return mxp_dd_css() . '<div class="mxp-dd mxp-dd-ego">' . mxp_teil_kopf( 'deepdive', 'ego' ) . mxbn_html( array( 'slim' => 1, 'zu' => 1, 'mp' => 1 ) ) . '</div>'; }
 		if ( function_exists( 'mxbo_html' ) && function_exists( 'mxdk_ok' ) && mxdk_ok() ) { $_GET['tab'] = 'durchlauf'; return mxp_dd_css() . '<div class="mxp-dd mxp-dd-gs">' . mxp_teil_kopf( 'deepdive', '' ) . mxbo_html() . '</div>'; }
 		return null;
 	}

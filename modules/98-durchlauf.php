@@ -572,6 +572,8 @@ add_action( 'wp_ajax_mxdl', function () {
 		$teil = mxdk_teil( (int) ( $_POST['teil'] ?? 1 ) );
 		$s = array( 'id' => substr( md5( $uid . microtime() ), 0, 12 ), 'ts' => time(), 'upd' => time(), 'msgs' => array(), 'daten' => array(), 'vs' => array(), 'fertig' => 0, 'saved' => 0, 'ph' => 'ankommen', 'ref' => array(), 'teil' => $teil, 'gs' => array() );
 		$po = trim( sanitize_text_field( wp_unslash( $_POST['ober'] ?? '' ) ) ); $pu = trim( sanitize_text_field( wp_unslash( $_POST['unter'] ?? '' ) ) );
+		$pa = function_exists( 'mxdk_aspekt_ok' ) ? mxdk_aspekt_ok( mb_substr( trim( sanitize_text_field( wp_unslash( $_POST['asp'] ?? '' ) ) ), 0, 80 ) ) : '';
+		if ( 2 === $teil && '' !== $pa ) { $s['daten'] = array( 'aspekt' => $pa ); $s['hint'] = 'Der Aspekt steht schon fest: „' . $pa . '“. Frage nicht mehr, welchen Aspekt sie sich ansehen möchte, sondern beginne direkt mit ihm (Beobachter-Blick, wie stark er gerade steuert, wo sie ihn im Körper spürt).'; }
 		if ( 3 === $teil && mxgk_unter_fest( $po, $pu, $uid ) ) { $s['daten'] = array( 'g_thema' => $po, 'g_unter' => $pu ); $s['ph'] = 'sammeln'; $s['hint'] = 'Oberthema „' . $po . '“ und Unterthema „' . $pu . '“ stehen schon fest. Beginne direkt mit der ersten noch offenen Suchfrage, ohne nach dem Thema zu fragen.'; }
 		$r = mxdk_runde( $uid, $s, '' ); if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
 		$all[ $r[1]['id'] ] = $r[1]; mxdk_sichern( $uid, $all ); wp_send_json_success( mxdk_antwort( $all, $r[1]['id'], $r[2] ) );
@@ -740,7 +742,7 @@ var hb=$("mxdl-heil"),hl=[];if(d.staerke_vor&&d.staerke_nach)hl.push("Belastung:
 listeZ();
 try{chat.lastChild&&chat.lastChild.scrollIntoView({block:"nearest"})}catch(e){}}
 function zeig(){var p=P(),b=p&&p.querySelector('.mxbo-sub button[data-s="eintragen"]');if(b)b.click()}
-function start(tl,ob,un){if(busy)return;tl=LL[tl]?tl:1;T=tl;busy=true;C={id:"",msgs:[],vs:[],daten:{},teil:tl};render();$("mxdl-intro").style.display="none";$("mxdl-in").style.display="block";ax({do:"start",teil:tl,ober:ob||"",unter:un||""},function(d){busy=false;C=d.cur;LIST=d.list;try{apply(d)}catch(e){}render();zeig()},function(){busy=false;C=null;render()})}
+function start(tl,ob,un){if(busy)return;tl=LL[tl]?tl:1;T=tl;busy=true;C={id:"",msgs:[],vs:[],daten:{},teil:tl};render();$("mxdl-intro").style.display="none";$("mxdl-in").style.display="block";ax({do:"start",teil:tl,ober:ob||"",unter:un||"",asp:(tl===2&&I.asp)?I.asp:""},function(d){busy=false;C=d.cur;LIST=d.list;try{apply(d)}catch(e){}render();zeig()},function(){busy=false;C=null;render()})}
 function senden(){if(busy||!C||!C.id)return;var t=$("mxdl-t"),v=t.value.trim();if(!v){return}busy=true;var vor=v;C.msgs.push({r:"u",t:v});t.value="";render();ax({do:"send",id:C.id,text:v},function(d){busy=false;C=d.cur;LIST=d.list;try{apply(d)}catch(e){}render()},function(){busy=false;C.msgs.pop();t.value=vor;render()})}
 document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;var p=P();if(!p)return;var b=t.closest("[data-dl]");if(!b||!p.contains(b))return;e.preventDefault();var a=b.getAttribute("data-dl");
 if(a==="start"){start(parseInt(b.getAttribute("data-teil")||"1",10)||1)}
@@ -770,6 +772,8 @@ function mxdk_pane( $uid ) {
 	$dd = (int) ( $_GET['dd'] ?? 0 ); $dd = ( isset( mxdk_teile()[ $dd ] ) || ( 4 === $dd && $fo ) ) ? $dd : 0; // ?dd=2 öffnet gleich den Reiter Deep Dive 2, ?dd=4 das Formular
 	$cid = mxdk_aktuell( $all, $dd ); $init = array( 'cur' => $cid ? mxdk_pub( $all[ $cid ] ) : null, 'list' => mxdk_liste( $all ), 'teil' => $dd ?: ( $cid ? mxdk_teil( $all[ $cid ] ) : 1 ) );
 	if ( 4 === $dd ) { $init['cur'] = null; }
+	$init['asp'] = isset( $_GET['asp'] ) ? mb_substr( trim( sanitize_text_field( wp_unslash( $_GET['asp'] ) ) ), 0, 80 ) : ''; // aus Ego & Aspekte: mit diesem Aspekt in Deep Dive 2
+	if ( '' !== $init['asp'] && 2 === $dd ) { $init['cur'] = null; } // dann nicht ein altes Gespräch fortsetzen, sondern die Startkarte zeigen
 	if ( $fo ) { $init['form'] = array( 'wegf' => mxbn_weg_felder(), 'vor' => mxbn_vorschlaege(), 'pf' => (object) mxbn_pf( $uid ) ); }
 	$tabs = '<div class="mxdl-tabs" role="tablist">'; foreach ( mxdk_teile() as $tn => $tx ) { $tabs .= '<button type="button" class="t' . (int) $tn . '" data-dl="teil" data-teil="' . (int) $tn . '"><small>' . esc_html( $tx[0] ) . '</small><b>' . esc_html( $tx[4] ) . '</b></button>'; }
 	if ( $fo ) { $tabs .= '<button type="button" class="t4" data-dl="teil" data-teil="4"><small>Zum Eintragen</small><b>Formular</b></button>'; } $tabs = str_replace( 'class="mxdl-tabs"', 'class="mxdl-tabs' . ( $fo ? ' v4' : '' ) . '"', $tabs ) . '</div>';
