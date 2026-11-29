@@ -979,6 +979,12 @@ html body .mxnn.mxnn.mxnn .mxnn-tbk .mxnn-pbox .mxnn-chip.on{color:#fff!importan
 html body .mxnn.mxnn.mxnn .mxnn-tbk .mxnn-liste button.mxnn-mh,html body .mxnn.mxnn.mxnn .mxnn-tbk .mxnn-mb button.mxnn-mr{-webkit-text-fill-color:#2a1a5c!important}
 html body .mxnn.mxnn.mxnn .mxnn-pane>a.mxnn-lk{display:block;padding:12px 4px;text-decoration:none!important;font-weight:700;font-size:.95rem;color:#e9e2ff!important;-webkit-text-fill-color:#e9e2ff!important}
 html body .mxnn.mxnn.mxnn .mxnn-fuss{color:#d9d0f5!important;-webkit-text-fill-color:#d9d0f5!important;opacity:1!important}
+html body .mxnn.mxnn.mxnn .mxnn-tbk button.mxnn-kil{display:block;width:100%;margin:0 0 10px;padding:12px 14px;border-radius:12px;border:0;background:#ddd3f7;text-align:left;color:#2a1a5c;-webkit-text-fill-color:#2a1a5c;font:700 .95rem/1.3 inherit}
+html body .mxnn.mxnn.mxnn .mxnn-pbox .mxnn-mal{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start!important;gap:12px;width:100%;margin:0;padding:10px 4px;text-align:left}
+html body .mxnn.mxnn.mxnn .mxnn-pbox .mxnn-mal input[type=checkbox]{flex:0 0 22px;width:22px!important;height:22px!important;margin:0!important}
+html body .mxnn.mxnn.mxnn .mxnn-pbox .mxnn-mal span{flex:1 1 auto;text-align:left!important}
+html body .mxnn.mxnn.mxnn .mxnn-pbox .mxnn-map{display:flex!important;flex-direction:column;align-items:stretch}
+html body .mxnn.mxnn.mxnn .mxnn-pbox .mxnn-maq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 6px}
 CSS;
 	return '<style>' . ( function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, mxnn_klicks() ) : $css ) . '@media(min-width:980px){.mxnn .mxnn-pane{column-count:2;column-gap:12px}.mxnn .mxnn-pane>*{break-inside:avoid;margin:0 0 12px}.mxnn .mxnn-pane>.mxnn-nk,.mxnn .mxnn-pane>.mxnn-lade,.mxnn .mxnn-pane>:only-child{column-span:all}}</style>';
 }
@@ -1471,7 +1477,7 @@ function mxnn_js() {
   sab.setAttribute("aria-label","Art wählen, mehrere möglich");sab.onclick=function(e){e.stopPropagation();sap.hidden=!sap.hidden};sap.hidden=false;sap.onclick=function(e){e.stopPropagation()};
   saBau();sa.appendChild(sab);sa.appendChild(sap);
   dz.appendChild(sj);dz.appendChild(sm);dz.appendChild(sw);
-  var md=el("div","mxnn-md"),lk0=fc(el("div","mxnn-karte mxnn-tbk"));LB=el("div","mxnn-tbl");lk0.appendChild(su);if(C.fv){var fa=el("a","mxnn-fvl","");fa.href=C.fv;fa.setAttribute("data-mxfv","1");fa.setAttribute("data-mxfv-b","tr");fa.hidden=true;lk0.appendChild(fa)}
+  var md=el("div","mxnn-md"),lk0=fc(el("div","mxnn-karte mxnn-tbk"));LB=el("div","mxnn-tbl");lk0.appendChild(su);if(C.fv){var fa=el("a","mxnn-fvl","");fa.href=C.fv;fa.setAttribute("data-mxfv","1");fa.setAttribute("data-mxfv-b","tr");fa.hidden=true;lk0.appendChild(fa);var kl=btn("mxnn-kil","✨ Finden & Verstehen: mit KI suchen");kl.title="Intelligent suchen: Person, Gefühl, Zeitraum oder eine ganze Frage an deine Träume";kl.onclick=function(){var f=W.querySelector("a[data-mxfv]");if(f)f.click()};lk0.appendChild(kl)}
   var pr=el("div","mxnn-pills"),pn=el("div","mxnn-pnl"),PN={},PB={},aktiv="",ac=el("div","mxnn-achips");
   var pillT=function(){var z=!!(L.j||L.m||L.wo),a=!!((L.arten&&L.arten.length)||L.nichts),pf=function(k,t,on){PB[k].textContent=t+(on?" ●":"")+(aktiv===k?" ▴":" ▾");PB[k].classList.toggle("on",aktiv===k||on)};pf("z","Nach Datum filtern",z);pf("a","Nach Art filtern",a)};
   [["z","Datum",dz],["a","Art",sap]].forEach(function(q){var b=btn("mxnn-pill","");PB[q[0]]=b;var box=el("div","mxnn-pbox");box.hidden=true;box.appendChild(q[2]);if(q[0]==="a")box.appendChild(ZR);PN[q[0]]=box;b.onclick=function(e){e.stopPropagation();aktiv=aktiv===q[0]?"":q[0];for(var k in PN)PN[k].hidden=k!==aktiv;pillT()};pr.appendChild(b);pn.appendChild(box)});
@@ -1485,7 +1491,6 @@ function mxnn_js() {
   CHB=function(){pillT();chipsBau();if(ZB)ZB.hidden=!SELM};
   lk0.appendChild(pr);lk0.appendChild(pn);lk0.appendChild(ac);
   if(DEU){var dk=el("div","mxnn-dk"),dkt=el("b","","🔮 Träume deuten lassen"),dkp=el("p","","Wähle einen oder mehrere Träume aus. Dann deutet die KI sie für dich."),dkb=el("div","mxnn-dkb");ZAK=btn("mxnn-dkx","☑ Träume auswählen");ZAK.onclick=function(){toast("Hier gibt es noch keine Träume zum Auswählen.",1)};var fq=btn("mxnn-dkx","💬 Frage stellen");fq.onclick=function(){deuZeig()};var an=btn("mxnn-dkx mxnn-dka","📚 Meine bisherigen Analysen");an.onclick=function(){deuZeig();setTimeout(function(){var x=document.getElementById("mxtd-an");if(x)x.scrollIntoView({block:"start"})},350)};dkb.appendChild(ZAK);dkb.appendChild(fq);dkb.appendChild(an);dk.appendChild(dkt);dk.appendChild(dkp);dk.appendChild(dkb);lk0.appendChild(dk)}else lk0.appendChild(deuKarte());
-  if(C.fv){var kl=btn("mxnn-kil","✨ Oder suche mit KI: stelle eine ganze Frage an dein Traumjournal.");kl.onclick=function(){var f=W.querySelector("a[data-mxfv]");if(f)f.click()};lk0.appendChild(kl)}
   lk0.appendChild(ZB);CHB();lk0.appendChild(LB);md.appendChild(lk0);
   if(breit()){DT=el("div","mxnn-dt");md.appendChild(DT);DTB=null;RB=[];if(DEU){var rb=el("div","mxnn-fl");rb.style.marginBottom="10px";[["traum","📖 Traum"],["deu","🔮 Deutung"]].forEach(function(a){var c=btn("mxnn-chip"+(rTab===a[0]?" on":""),a[1]);c.setAttribute("data-r",a[0]);c.style.flex="1";c.onclick=function(){rTab=a[0];rBau()};RB.push(c);rb.appendChild(c)});DT.appendChild(rb);DTB=el("div","");DT.appendChild(DTB);rBau()}else if(L.sel)zeigeDetail(L.sel);else{var ph=karte("","");ph.appendChild(el("p","mxnn-info","Tippe links einen Traum an, dann steht er hier ganz mit allen Angaben."));DT.appendChild(ph)}}P.appendChild(md);
   if(C.set){var sl=el("a","mxnn-lk","📥 Träume importieren oder exportieren: in den Settings");sl.href=C.set;sl.style.marginTop="4px";P.appendChild(sl)}
