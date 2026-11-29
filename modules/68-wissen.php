@@ -657,7 +657,7 @@ function mxw_gesp_liste( $uid ) {
 	global $wpdb; $out = array();
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT gid, titel, geaendert, nachrichten FROM ' . mxw_gesp_t() . ' WHERE user_id=%d ORDER BY geaendert DESC, id DESC LIMIT 30', (int) $uid ) ) as $r ) {
 		$m = json_decode( (string) $r->nachrichten, true );
-		$out[] = array( 'gid' => $r->gid, 'titel' => $r->titel, 'datum' => mysql2date( 'd.m.Y', $r->geaendert ), 'n' => is_array( $m ) ? (int) floor( count( $m ) / 2 ) : 0 );
+		$out[] = array( 'gid' => $r->gid, 'titel' => $r->titel, 'datum' => mysql2date( 'd.m.Y', $r->geaendert ), 'ym' => mysql2date( 'Y-m', $r->geaendert ), 'n' => is_array( $m ) ? (int) floor( count( $m ) / 2 ) : 0 );
 	}
 	return $out;
 }
@@ -982,9 +982,19 @@ html body .mxw-b.mxw-in .mxw-f{background:#3d3182;border-top:1px solid #51439e;p
 html body .mxw-b.mxw-in .mxw-f textarea{background:#2b2262;color:#f1ecff;-webkit-text-fill-color:#f1ecff;border:1px solid #9a85f0;box-shadow:none}
 html body .mxw-b.mxw-in .mxw-f textarea::placeholder{color:#a99fd6;-webkit-text-fill-color:#a99fd6}
 html body .mxw-b.mxw-in .mxw-f button{background:#7a5ce0;color:#fff;-webkit-text-fill-color:#fff}
-html body .mxw-b.mxw-in .mxw-gh{margin:14px 0 0;padding-top:12px;border-top:1px solid #51439e;box-shadow:none}
-html body .mxw-b.mxw-in .mxw-gh h3{color:#b9a4ff;letter-spacing:.12em}
-html body .mxw-b.mxw-in .mxw-g{background:#3d3182;border:0;color:#f1ecff;min-height:54px}
+html body .mxw-b.mxw-in .mxw-gh{margin:14px 0 0;padding:14px;border-radius:18px;background:#4a3a8a;border:1px solid #b9a4ff;box-shadow:none}
+html body .mxw-b.mxw-in .mxw-gh h3{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 10px;color:#fff;font-size:.82rem;letter-spacing:.1em}
+html body .mxw-b.mxw-in .mxw-gh h3 small{font-size:.78rem;font-weight:700;letter-spacing:0;text-transform:none;color:#d8cffb}
+html body .mxw-b.mxw-in .mxw-gs{display:block;width:100%;min-height:46px;margin:0 0 8px;padding:0 14px;border-radius:14px;border:1px solid #b9a4ff;background:#2b2262;color:#f1ecff;-webkit-text-fill-color:#f1ecff;font:inherit;font-size:15px;box-shadow:none}
+html body .mxw-b.mxw-in .mxw-gs::placeholder{color:#a99fd6;-webkit-text-fill-color:#a99fd6}
+html body .mxw-b.mxw-in .mxw-gp{display:block;width:100%;min-height:44px;margin:0 0 8px;border:0;border-radius:999px;background:#6a56b8;color:#fff;-webkit-text-fill-color:#fff;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer;box-shadow:none}
+html body .mxw-b.mxw-in .mxw-gd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
+html body .mxw-b.mxw-in .mxw-gd[hidden]{display:none}
+html body .mxw-b.mxw-in .mxw-gd select{width:100%;min-height:44px;padding:0 10px;border-radius:12px;border:1px solid #b9a4ff;background:#2b2262;color:#f1ecff;-webkit-text-fill-color:#f1ecff;font:inherit;font-size:14.5px}
+html body .mxw-b.mxw-in .mxw-gl{display:grid;gap:6px}
+html body .mxw-b.mxw-in .mxw-gmk{margin:8px 0 0;font-size:.82rem;font-weight:800;color:#e6dcff}
+html body .mxw-b.mxw-in .mxw-gmr{min-height:40px;border:0;border-radius:12px;background:#6a56b8;color:#fff;-webkit-text-fill-color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+html body .mxw-b.mxw-in .mxw-g{background:#5a479f;border:0;color:#f1ecff;min-height:54px}
 html body .mxw-b.mxw-in .mxw-g.on{background:#51439e;box-shadow:none}
 html body .mxw-b.mxw-in .mxw-g b{color:#f1ecff;-webkit-text-fill-color:#f1ecff}
 html body .mxw-b.mxw-in .mxw-g small,html body .mxw-b.mxw-in .mxw-gn,html body .mxw-b.mxw-in .mxw-g .mxw-del{color:#c9c0ee;-webkit-text-fill-color:#c9c0ee}
@@ -1014,9 +1024,22 @@ function greet(){add("mxw-a","Hey, schön, dass du da bist. Stell uns einfach de
 var s=document.createElement("div");s.className="mxw-s";["Wie lerne ich Klarträumen?","Was hilft beim Einschlafen?","Welche Artikel lohnen sich zum Einstieg?"].forEach(function(t){var b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=function(){s.remove();ta.value=t;send()};s.appendChild(b)});log.appendChild(s)}
 function quellen(q){var h="";if(q&&q.length){h+="<div class=mxw-q><b>Mehr dazu bei uns</b>";q.forEach(function(s){h+=s.url?"<a href=\""+esc(s.url)+"\" target=\"_blank\" rel=\"noopener\">"+esc(s.titel)+"</a>":"<span style=\"display:block\">"+esc(s.titel)+"</span>"});h+="</div>"}return h}
 function post(o){var fd=new FormData();fd.append("action","mxw_gesp");fd.append("_ajax_nonce","__NONCE__");for(var k in o)fd.append(k,o[k]);return fetch("__AJ__",{method:"POST",body:fd,credentials:"same-origin"}).then(function(x){return x.json()})}
-function zeige(l){if(!gl)return;gl.innerHTML="";if(!l||!l.length){gl.innerHTML="<p class=mxw-gn>Hier erscheinen deine Gespräche, sobald du die erste Frage gestellt hast.</p>";return}
-l.forEach(function(g){var d=document.createElement("div");d.className="mxw-g"+(g.gid===gid?" on":"");d.setAttribute("role","button");d.tabIndex=0;d.innerHTML="<i>💬</i><span><b>"+esc(g.titel)+"</b><small>"+esc(g.datum)+" · "+g.n+(g.n===1?" Frage":" Fragen")+"</small></span><button type=\"button\" class=\"mxw-del\" aria-label=\"Löschen\">×</button>";
-d.addEventListener("click",function(e){if(e.target.classList.contains("mxw-del")){e.stopPropagation();if(confirm("Dieses Gespräch löschen?"))post({op:"del",gid:g.gid}).then(function(j){if(g.gid===gid)neu();if(j.success)zeige(j.data.liste)});return}laden(g.gid)});gl.appendChild(d)})}
+var GA=[],GQ="",GJ=0,GM=0,GV={},MNN=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"],gs=r.querySelector(".mxw-gs"),gp=r.querySelector(".mxw-gp"),gdz=r.querySelector(".mxw-gd"),gj=r.querySelector(".mxw-gj"),gm=r.querySelector(".mxw-gm"),gc=r.querySelector(".mxw-gc");
+function zeige(l){if(!gl)return;GA=l||[];if(gj){var ys={},o;GA.forEach(function(g){ys[(g.ym||"").slice(0,4)]=1});gj.innerHTML="";o=document.createElement("option");o.value="0";o.textContent="Jahr: alle";gj.appendChild(o);Object.keys(ys).sort().reverse().forEach(function(y){if(!y)return;o=document.createElement("option");o.value=y;o.textContent=y;gj.appendChild(o)});gj.value=String(GJ)}if(gm&&!gm.options.length){var o2=document.createElement("option");o2.value="0";o2.textContent="Monat: alle";gm.appendChild(o2);MNN.forEach(function(n,i){o2=document.createElement("option");o2.value=String(i+1);o2.textContent=n;gm.appendChild(o2)})}zeichne()}
+function zeile(g){var d=document.createElement("div");d.className="mxw-g"+(g.gid===gid?" on":"");d.setAttribute("role","button");d.tabIndex=0;d.innerHTML="<i>💬</i><span><b>"+esc(g.titel)+"</b><small>"+esc(g.datum)+" · "+g.n+(g.n===1?" Frage":" Fragen")+"</small></span><button type=\"button\" class=\"mxw-del\" aria-label=\"Löschen\">×</button>";
+d.addEventListener("click",function(e){if(e.target.classList.contains("mxw-del")){e.stopPropagation();if(confirm("Dieses Gespräch löschen?"))post({op:"del",gid:g.gid}).then(function(j){if(g.gid===gid)neu();if(j.success)zeige(j.data.liste)});return}laden(g.gid)});return d}
+function zeichne(){gl.innerHTML="";if(!GA.length){if(gc)gc.textContent="";gl.innerHTML="<p class=mxw-gn>Hier erscheinen deine Gespräche, sobald du die erste Frage gestellt hast.</p>";return}
+var q=GQ.trim().toLowerCase(),f=GA.filter(function(g){var y=(g.ym||"").slice(0,4),m=parseInt((g.ym||"").slice(5,7),10)||0;return(!q||String(g.titel).toLowerCase().indexOf(q)>-1)&&(!GJ||y===String(GJ))&&(!GM||m===GM)});
+if(gc)gc.textContent=f.length===GA.length?GA.length+(GA.length===1?" Gespräch":" Gespräche"):f.length+" von "+GA.length;
+if(gp)gp.textContent="Nach Datum filtern"+((GJ||GM)?" ●":"")+(gdz&&!gdz.hidden?" ▴":" ▾");
+if(!f.length){gl.innerHTML="<p class=mxw-gn>Dazu gibt es kein Gespräch. Ändere die Suche oder den Filter.</p>";return}
+var gr={},ord=[];f.forEach(function(g){var k=g.ym||"";if(!gr[k]){gr[k]=[];ord.push(k)}gr[k].push(g)});
+ord.forEach(function(k){var arr=gr[k],vis=GV[k]||6,h=document.createElement("div");h.className="mxw-gmk";h.textContent=(k?MNN[(parseInt(k.slice(5,7),10)||1)-1]+" "+k.slice(0,4):"Ohne Datum")+" · "+arr.length+(arr.length===1?" Gespräch":" Gespräche");gl.appendChild(h);arr.slice(0,vis).forEach(function(g){gl.appendChild(zeile(g))});
+if(arr.length>vis){var mb=document.createElement("button");mb.type="button";mb.className="mxw-gmr";mb.textContent="Die nächsten "+Math.min(6,arr.length-vis)+" zeigen";mb.onclick=function(){GV[k]=vis+6;zeichne()};gl.appendChild(mb)}})}
+if(gs)gs.addEventListener("input",function(){GQ=gs.value;zeichne()});
+if(gp)gp.addEventListener("click",function(){gdz.hidden=!gdz.hidden;zeichne()});
+if(gj)gj.addEventListener("change",function(){GJ=parseInt(gj.value,10)||0;zeichne()});
+if(gm)gm.addEventListener("change",function(){GM=parseInt(gm.value,10)||0;zeichne()});
 function liste(){if(gl)post({op:"list"}).then(function(j){if(j.success)zeige(j.data.liste)})}
 function neu(){gid="";v=[];log.innerHTML="";greet();ta.value="";grow();liste()}
 function laden(id){post({op:"load",gid:id}).then(function(j){if(!j.success){alert(j.data||"Das hat nicht geklappt.");return}gid=id;v=[];log.innerHTML="";init=true;j.data.m.forEach(function(m){if(m.r==="u"){add("mxw-u",esc(m.t));v.push({r:"u",t:m.t})}else{add("mxw-a",fmt(m.t)+quellen(m.q));v.push({r:"a",t:m.t})}});log.scrollTop=log.scrollHeight;r.querySelector(".mxw-w").scrollIntoView({behavior:"smooth",block:"start"});liste()})}
@@ -1046,7 +1069,7 @@ HTML;
 	$kopf = $inline
 		? '<div class="mxw-k"><small>🧭 Im Mentor Portal</small><b>Matrixxer AI-Mind</b><p>Unser Wissen, unsere Stimme. Hier ist das gesammelte Wissen aus den Artikeln und Videos von Matrixxer und Matrixblogger.</p></div>'
 		: '<button type="button" class="mxw-start"><span>💬</span><div>Chat mit uns<small>Frag uns, was dich beschäftigt</small></div></button><p class="mxw-h">Chat mit Nicki und Jonathan — aus unseren Videos und Artikeln.</p>';
-	return str_replace( array( '__ID__', '__NAME__', '__NONCE__', '__AJ__', '__PRE__', '__KOPF__', '__CLS__', '__INL__', '__SUB__', '__NEU__', '__HIST__', '__BUD__' ), array( $id, $name, wp_create_nonce( 'mxw' ), esc_js( admin_url( 'admin-ajax.php' ) ), esc_textarea( $pre ), $kopf, $inline ? ' mxw-in' : '', $inline ? 'true' : 'false', $inline ? 'KI in unserer Stimme · Nicki &amp; Jonathan' : 'Nicki &amp; Jonathan · Matrixxer Academy', $inline ? '<button type="button" class="mxw-neu">＋ Neues Gespräch</button>' : '', $inline ? '<div class="mxw-gh"><h3>🗂️ Meine früheren Gespräche</h3><div class="mxw-gl"></div></div>' : '', $inline && function_exists( 'mxp_bud_balken' ) ? mxp_bud_balken() : '' ), $tpl );
+	return str_replace( array( '__ID__', '__NAME__', '__NONCE__', '__AJ__', '__PRE__', '__KOPF__', '__CLS__', '__INL__', '__SUB__', '__NEU__', '__HIST__', '__BUD__' ), array( $id, $name, wp_create_nonce( 'mxw' ), esc_js( admin_url( 'admin-ajax.php' ) ), esc_textarea( $pre ), $kopf, $inline ? ' mxw-in' : '', $inline ? 'true' : 'false', $inline ? 'KI in unserer Stimme · Nicki &amp; Jonathan' : 'Nicki &amp; Jonathan · Matrixxer Academy', $inline ? '<button type="button" class="mxw-neu">＋ Neues Gespräch</button>' : '', $inline ? '<div class="mxw-gh"><h3>🗂️ Meine früheren Gespräche <small class="mxw-gc"></small></h3><input type="search" class="mxw-gs" placeholder="Gespräch suchen: Wort oder Thema" aria-label="Gespräch suchen"><button type="button" class="mxw-gp">Nach Datum filtern ▾</button><div class="mxw-gd" hidden><select class="mxw-gj" aria-label="Jahr"></select><select class="mxw-gm" aria-label="Monat"></select></div><div class="mxw-gl"></div></div>' : '', $inline && function_exists( 'mxp_bud_balken' ) ? mxp_bud_balken() : '' ), $tpl );
 }
 function mxw_traum_text( $uid = 0 ) {
 	if ( ! function_exists( 'mxtr_t' ) ) { return ''; }
