@@ -251,3 +251,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.605.2: Ego & Aspekte im Mentor Portal zeigt nur noch die Vertiefung (Gespräch mit einem Aspekt, Deep Dive, Mein Weg, Wissen); Rad, Wechsel, Trigger, Überblick bleiben im BaseCamp
 - 1.605.3: Selbsterkenntnis Im Überblick mit Wissen und Mein Weg (6 Kacheln), beides aus Ego & Aspekte entfernt; Kachel Wer war heute am Steuer in Creme mit dunkler Schrift
 - 1.605.4: Mein Weg als Knopf in Mein Fortschritt (Selbsterkenntnis wieder 6 Kacheln), Steuer-Kachel in Creme jetzt mit stärkerer Regel
+- 1.605.5: Reiter Ego & Aspekte im Deep Dive (Mentor Portal) entfernt, Seite und Code bleiben

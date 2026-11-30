@@ -89,7 +89,7 @@ function mxp_leiste_html() {
 }
 function mxp_menue_roh() {
 	$o = array( array( '🧭', 'Übersicht', 'Alle Portale auf einen Blick', mxp_url( 'uebung' ) ), array( '🦋', 'Wandel mit Alma', 'Gespräche, tragende Sätze, Entwicklung', mxp_url( 'transformation' ) ), array( '🌌', 'Klartraum mit Luna', 'Klartraum-Begleitung', mxp_url( 'klartraum' ) ), array( '🧠', 'AI-Mind', 'Fragen an das Matrixxer-Wissen', mxp_url( 'wissen' ) ) );
-	if ( function_exists( 'mxbo_url' ) ) { $o[] = array( '🤿', 'Deep Dive', 'Geführtes Gespräch, dazu Ego & Aspekte', mxp_teil_url( 'deepdive' ) ); }
+	if ( function_exists( 'mxbo_url' ) ) { $o[] = array( '🤿', 'Deep Dive', 'Geführtes Gespräch in 3 Schritten', mxp_teil_url( 'deepdive' ) ); }
 	if ( function_exists( 'mxnn_url' ) ) { $o[] = array( '🔮', 'Traumdeutung', 'Träume deuten lassen', mxnn_url( array( 'nn' => 'traeume' ) ) ); }
 	$o[] = array( '📈', 'Meine Analyse', 'Auswertung mit KI', mxp_url( 'analyse' ) );
 	$o[] = array( '🚀', 'Astralreisen', 'Übungsreihe', mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) );
@@ -777,7 +777,7 @@ function mxp_tore_html( $gross = false ) {
 	$an = function_exists( 'mxan_zugang' ) && mxan_zugang() && function_exists( 'mxan_karte_html' );
 	$tore = array(
 		array( 'wandel', 'Wandel', 'mit Alma', mxp_hat_zugang( 'wandel' ) ? mxp_url( 'transformation' ) : '' ),
-		array( 'durchlauf', 'Deep Dive', 'Ego & Aspekte', $dk ? mxp_teil_url( 'deepdive' ) : '' ),
+		array( 'durchlauf', 'Deep Dive', 'Geführt in 3 Schritten', $dk ? mxp_teil_url( 'deepdive' ) : '' ),
 		array( 'wissen', 'AI Mind', 'Matrixxer', mxp_hat_zugang( 'wissen' ) ? mxp_url( 'wissen' ) : '' ),
 		array( 'klartraum', 'Klartraum', 'mit Luna', mxp_hat_zugang( 'klartraum' ) ? mxp_url( 'klartraum' ) : '' ),
 		array( 'astral', 'Astral&shy;reisen', '', isset( $akt['astral'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : '' ),
@@ -814,7 +814,7 @@ function mxp_tore_html( $gross = false ) {
 // Beide Teile stehen auf derselben Portal-Seite, oben wählt man den Teil. Vorerst nur für die Leitung (alle Mentor-Portal-Bereiche sind noch geschlossen).
 function mxp_teile() {
 	return array(
-		'deepdive'     => array( 'Deep Dive', '#4fd6cf', array( '' => array( 'Deep Dive', 'Das geführte Gespräch' ), 'ego' => array( 'Ego & Aspekte', 'Aspektarbeit, Rad, Widerstände' ) ) ),
+		'deepdive'     => array( 'Deep Dive', '#4fd6cf', array( '' => array( 'Deep Dive', 'Das geführte Gespräch' ), ) ),
 		'dissoziation' => array( 'Dissoziation', '#e7a3c4', array( '' => array( 'Dissoziation', 'Die Übungsreihe' ), 'matrix' => array( 'Matrix & Realität', 'Reality Switch und Traumzeichen' ) ) ),
 	);
 }
@@ -850,7 +850,7 @@ function mxp_dd_kopf( $teil ) {
 	$h = '<div class="mxp-ddk"><div class="mxp-ddk-t"><small>🧭 Im Mentor Portal</small><b>Deep Dive</b></div><nav class="mxp-ddt" aria-label="Deep Dive">';
 	if ( $ego ) { $h .= '<a href="' . esc_url( $u ) . '">Gespräch</a><a href="' . esc_url( $up ) . '">Protokoll</a>'; }
 	else { $h .= '<button type="button" class="on" data-dds="eintragen">Gespräch</button><button type="button" data-dds="protokoll">Protokoll</button>'; }
-	$h .= '<a' . ( $ego ? ' class="on" aria-current="page"' : '' ) . ' href="' . esc_url( mxp_teil_url( 'deepdive', 'ego' ) ) . '">Ego &amp; Aspekte</a></nav></div>';
+	$h .= '</nav></div>'; // seit 1.605.5 ohne Reiter Ego & Aspekte (Seite und Code bleiben, nur der Reiter ist weg)
 	// Gespräch und Protokoll schalten die beiden (hier ausgeblendeten) Unter-Reiter des Gesprächs; ?dds=protokoll öffnet gleich das Protokoll
 	$h .= '<script>(function(){document.body.classList.add("mxp-dd-seite");var K=document.currentScript.previousElementSibling;if(!K)return;var B=K.querySelectorAll("[data-dds]");if(!B.length)return;'
 		. 'function sub(s){return document.querySelector(\'.mxbo-pane[data-t="durchlauf"] .mxdl-sub button[data-s="\'+s+\'"]\')}'
