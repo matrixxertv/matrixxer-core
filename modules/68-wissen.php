@@ -1039,6 +1039,34 @@ html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-a,html body .mxw-b.mxw-in.mxw-in.mxw-
 html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-g.on{background:#2f2770}
 html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-s button{border-color:#5b4fb8;color:#e2d9ff;-webkit-text-fill-color:#e2d9ff}
 html body .mxw-b.mxw-in .mxw-bz{grid-area:bud}
+/* M3: schwarz mit Gold, mittlere Liste, helle Lesekarte */
+html body .mxw-b.mxw-in.mxw-in.mxw-in{background:#0b0818;border:1px solid #8a7440;box-shadow:none}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-k{border-bottom-color:#3a3050}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-k small{color:#ebd38f}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-k p{color:#d6ccf8}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gh{background:#4a3d96;border:1px solid #4a3d96;color:#fff}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gh h3{color:#ebd38f}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gs,html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gd select{background:transparent;border:1px solid #8c7ad8;color:#fff;-webkit-text-fill-color:#fff}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-g{background:#3a2f80;border:1px solid #3a2f80;color:#fff}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-g *{color:#fff;-webkit-text-fill-color:#fff}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-g.on{background:#3a2f80;border-color:#ebd38f}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gmk{color:#ebd38f}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gp,html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gmr{color:#e0d8fa;-webkit-text-fill-color:#e0d8fa;border-color:#8c7ad8}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-w{background:#e4dcf8;border:1px solid #e4dcf8;color:#241a52}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-top b,html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-top b small{color:#241a52;-webkit-text-fill-color:#241a52}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-top .mxw-x{color:#5d5290}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-log,html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-log .mxw-m{color:#241a52}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-a,html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-a *{-webkit-text-fill-color:#241a52;color:#241a52}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-a{background:#f6f2ff;border:1px solid #cfc4ee}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-u{background:#8f77e0;color:#1c0f4f;border:0}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-u,html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-u *{-webkit-text-fill-color:#1c0f4f}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-m a,html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-q a{color:#5b3fc4}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-q{border-top:1px solid #cfc4ee}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-s button{background:transparent;border:1px solid #6f55c8;color:#3d2d8a;-webkit-text-fill-color:#3d2d8a}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-s button:hover{background:#f6f2ff}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-f{background:#e4dcf8;border-top:1px solid #cfc4ee}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-f textarea{background:#f6f2ff;border:1px solid #cfc4ee;color:#241a52;-webkit-text-fill-color:#241a52}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-f button,html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-neu{background:#8f77e0;border:1px solid #8f77e0;color:#1c0f4f;-webkit-text-fill-color:#1c0f4f;box-shadow:none}
 </style>
 <div class="mxw-b__CLS__" id="__ID__">
 __KOPF__

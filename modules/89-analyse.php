@@ -555,6 +555,17 @@ html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qg{border-top-color:#2f2770}
 html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qb{border-color:#5b4fb8;color:#e2d9ff!important;-webkit-text-fill-color:#e2d9ff!important}
 html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-hs,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qu,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-zu small{color:#d6cdff!important;-webkit-text-fill-color:#d6cdff!important}
 html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-z,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-bx{background:#171240;border:1px solid #3a3176}
+html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f{background:#0b0818;border:1px solid #8a7440;box-shadow:none}
+html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-tabs{border-bottom-color:#3a3050}
+html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-hero,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qp{background:#4a3d96;border-color:#4a3d96}
+html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-zu{background:#e4dcf8;border-color:#e4dcf8}
+html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-z,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-bx{background:#e4dcf8;border:1px solid #e4dcf8}
+html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-z *,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-bx *,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-zu *{color:#241a52!important;-webkit-text-fill-color:#241a52!important}
+html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-hs,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qu,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-zu small{color:#5d5290!important;-webkit-text-fill-color:#5d5290!important}
+html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-ring{border-color:#8c7ad8}
+html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qg{border-top-color:#6a5bc0}
+html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qb{border-color:#8c7ad8;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qb.on{background:#8f77e0;border-color:#ebd38f;color:#1c0f4f!important;-webkit-text-fill-color:#1c0f4f!important}
 </style>';
 }
 // Datenquellen direkt auf der Seite an- und abwählen (gleiche Freigaben wie in den Einstellungen, wird sofort gespeichert)
