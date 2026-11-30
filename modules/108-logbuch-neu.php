@@ -883,7 +883,7 @@ function mxln_tb_aendern( $d, $id, $tx, $loeschen ) {
 }
 // Frage des Tages beantworten (oder die Antwort von heute ändern); auch von der Abend-Runde genutzt
 function mxln_save_frage( $uid, $tag, $tx ) {
-	if ( '' === (string) $tx ) { return 'Bitte schreib zuerst etwas.'; } $h = mxln_heute( $uid )['frage'];
+	if ( '' === (string) $tx ) { return 'Bitte schreib zuerst etwas.'; } $h = mxln_heute( $uid, $tag )['frage'];
 	if ( '' !== $h['id'] ) { mxln_tb_aendern( $tag, $h['id'], $tx, false ); return ''; }
 	return '' === mxln_tb_neu( $tag, '❓ ' . $h['q'] . "\n" . $tx ) ? 'Für heute sind es genug Einträge.' : '';
 }
@@ -891,7 +891,7 @@ add_action( 'wp_ajax_mxln', function () {
 	check_ajax_referer( 'mxln', 'n' ); $uid = get_current_user_id();
 	if ( ! $uid || ! mxln_ok() ) { wp_send_json_error( 'Diese Ansicht ist gerade nicht verfügbar.' ); }
 	$o = sanitize_key( wp_unslash( $_POST['o'] ?? '' ) ); $tag = mxln_tag(); $r = array();
-	if ( in_array( $o, array( 'bsave', 'zyk', 'btd', 'check', 'tb', 'h', 'zyt', 'zyts' ), true ) ) { $td = mxln_datum_ok( wp_unslash( $_POST['d'] ?? '' ) ); if ( '' !== $td ) { $tag = $td; } }
+	if ( in_array( $o, array( 'bsave', 'zyk', 'btd', 'check', 'tb', 'h', 'zyt', 'zyts', 'frage', 'lb' ), true ) ) { $td = mxln_datum_ok( wp_unslash( $_POST['d'] ?? '' ) ); if ( '' !== $td ) { $tag = $td; } }
 	if ( 'btd' === $o ) { $e = mxtb_eintraege(); wp_send_json_success( array( 'zy' => mxln_bt_zyklus( $tag ), 'bw' => (object) mxln_bt_werte( (array) ( $e[ $tag ] ?? array() ) ) ) ); }
 	if ( 'zyt' === $o ) { mxln_zyt_gf_sync( $uid, $tag ); /* Gefühle, die schon vor dem Zyklus-Eintrag da waren, zählen mit */ $z = mxln_zyt_zeilen( $tag ); $st0 = mxln_zyt_start( $tag ); $mt = array(); if ( '' !== $st0 ) { foreach ( mxln_zyt_marken( $uid ) as $dd => $x ) { $n = (int) round( ( strtotime( $dd . ' 12:00:00 UTC' ) - strtotime( $st0 . ' 12:00:00 UTC' ) ) / DAY_IN_SECONDS ) + 1; if ( $n >= 1 && $n <= 60 ) { $mt[ $n ] = $x; } } } wp_send_json_success( array( 'zyt' => $z + array( 'm' => (object) $mt, 'am' => (object) mxln_zy_gf_aspekt(), 'gp' => (object) mxln_zyt_gegenpole() ) ) ); }
 	if ( 'zytab' === $o ) { wp_send_json_success( mxln_zyt_auswertung( $uid, sanitize_text_field( wp_unslash( $_POST['c'] ?? '' ) ) ) ); }
@@ -937,6 +937,11 @@ add_action( 'wp_ajax_mxln', function () {
 		if ( ! function_exists( 'mxci_hn' ) ) { wp_send_json_error( 'Das hat nicht geklappt.' ); }
 		$l = array_values( array_diff( mxci_hn( $uid ), array( 'zy' ) ) ); if ( ! empty( $_POST['v'] ) ) { $l[] = 'zy'; }
 		update_user_meta( $uid, 'mxci_hn', array( 'd' => current_time( 'Y-m-d' ), 'k' => array_slice( $l, 0, 40 ) ) );
+	} elseif ( 'lb' === $o ) { // Lichtblick für einen früheren Tag (heute läuft über den Zähler Dankbarkeit)
+		$t = mxln_len( trim( sanitize_text_field( wp_unslash( $_POST['tx'] ?? '' ) ) ), 200 ); global $wpdb;
+		if ( '' === $t || ! function_exists( 'mxz_t' ) ) { wp_send_json_error( 'Bitte schreib zuerst etwas.' ); }
+		if ( (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler='dankbarkeit' AND tag=%s", $uid, $tag ) ) >= 50 ) { wp_send_json_error( 'Für diesen Tag sind es genug Einträge.' ); }
+		$wpdb->insert( mxz_t(), array( 'user_id' => $uid, 'zaehler' => 'dankbarkeit', 'tag' => $tag, 'zeit' => $tag . ' 12:00:00', 'art' => 'a', 'wert' => 1, 'notiz' => $t ) );
 	} elseif ( 'frage' === $o ) {
 		$f = mxln_save_frage( $uid, $tag, mxln_text( 'tx', 5000 ) ); if ( '' !== $f ) { wp_send_json_error( $f ); }
 	} elseif ( 'xneu' === $o ) {
@@ -1236,7 +1241,7 @@ function mxln_js() {
  var btn=function(c,x){var b=el("button",c,x);b.type="button";return b};
  var alle=function(n,q,f){[].forEach.call(n.querySelectorAll(q),f)};
  var toast=function(x,bad){if(!TS){TS=el("div","mxln-ts");document.body.appendChild(TS)}TS.textContent=x;TS.className="mxln-ts on"+(bad?" bad":"");clearTimeout(tt);tt=setTimeout(function(){TS.className="mxln-ts"+(bad?" bad":"")},bad?3600:1300)};
- var post=function(p,cb){var f=new FormData(),k;if(DAY&&!p.d&&{check:1,tb:1,h:1,bsave:1}[p.o])p.d=DAY;f.append("action","mxln");f.append("n",C.n);for(k in p){if(p.hasOwnProperty(k)){if(p[k] instanceof Array){p[k].forEach(function(v){f.append(k+"[]",v)})}else f.append(k,p[k])}}
+ var post=function(p,cb){var f=new FormData(),k;if(DAY&&!p.d&&{check:1,tb:1,h:1,bsave:1,frage:1,lb:1}[p.o])p.d=DAY;f.append("action","mxln");f.append("n",C.n);for(k in p){if(p.hasOwnProperty(k)){if(p[k] instanceof Array){p[k].forEach(function(v){f.append(k+"[]",v)})}else f.append(k,p[k])}}
   fetch(C.u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){
    if(j&&j.success){var d=j.data||{};if(d.h){H=d.h;WEG=null;L.da=false}cb("",d)}else cb((j&&typeof j.data==="string"&&j.data)||"Das hat leider nicht geklappt. Bitte noch einmal tippen.",null)
   }).catch(function(){cb("Keine Verbindung. Bitte versuch es gleich noch einmal.",null)})};
@@ -1270,7 +1275,7 @@ function mxln_js() {
 
  // Reiter „Heute“
  // Tag wählen (Nachtragen): ‹ Datum › ; heute ist voreingestellt. Die Karten „Wie geht es mir?“ und „Tagebuch“ zeigen und speichern dann diesen Tag.
- var dayBar=function(){var nv=el("div","mxln-dn mxln-dnw"),zur=btn("mxln-dnb","‹"),vor=btn("mxln-dnb","›"),di=el("input","mxln-di"),cur=H.tag||"",hd=H.heute||cur,go=function(d){DAY=d>=hd?null:d;post({o:"h"},function(){zeichne()})};
+ var dayBar=function(){var nv=el("div","mxln-dn mxln-dnw"),zur=btn("mxln-dnb","‹"),vor=btn("mxln-dnb","›"),di=el("input","mxln-di"),cur=H.tag||"",hd=H.heute||cur,go=function(d){DAY=d>=hd?null:d;frEdit=false;ENT.fr=null;ENT.lb="";post({o:"h"},function(){zeichne()})};
   zur.setAttribute("aria-label","Tag davor");vor.setAttribute("aria-label","Tag danach");di.type="date";di.max=hd;di.value=cur;di.setAttribute("aria-label","Datum wählen");
   zur.onclick=function(){go(addTage(cur,-1))};if(cur>=hd){vor.disabled=true;vor.className+=" zu"}else vor.onclick=function(){go(addTage(cur,1))};
   di.onchange=function(){if(di.value)go(di.value>hd?hd:di.value)};nv.appendChild(zur);nv.appendChild(di);nv.appendChild(vor);return nv};
@@ -1310,15 +1315,15 @@ function mxln_js() {
   wo.appendChild(k)};
  var listeBlatt=function(ti,su,op,fn){var o0=AC;AC=GCOL.frage;var B=blatt(ti,su),bd=B.bd;AC=o0;bd.classList.add("mxln");bd.style.margin="0";B.fu.className="mxln-sf ein";var f=btn("mxln-pr","Fertig");f.onclick=function(){B.zu()};B.fu.appendChild(f);bd.appendChild(el("p","mxln-lade","Lädt …"));
   post({o:op},function(er,d){bd.innerHTML="";if(er||!d){bd.appendChild(el("p","mxln-info","Das lässt sich gerade nicht laden."));return}var r=d.rows||[];if(!r.length){bd.appendChild(el("p","mxln-info","Hier erscheint, was du früher eingetragen hast."));return}var li=el("div","mxln-liste");r.forEach(function(x){li.appendChild(fn(x))});bd.appendChild(li)})};
- var frage=function(wo){var fr=H.frage||{q:"",a:"",id:""},k=kk("Frage des Tages",fr.a&&!frEdit?"✓ beantwortet":"");k.appendChild(el("p","mxln-fq",fr.q));
+ var frage=function(wo){var fr=H.frage||{q:"",a:"",id:""},k=kk("Frage des Tages",fr.a&&!frEdit?"✓ beantwortet":"");k.appendChild(dayBar());k.appendChild(el("p","mxln-fq",fr.q));
   if(fr.a&&!frEdit){k.appendChild(el("div","mxln-fa",fr.a));var ae=btn("mxln-gh","Ändern");ae.style.width="100%";ae.onclick=function(){frEdit=true;zeichne()};k.appendChild(ae)}
   else{var ta=el("textarea","mxln-ta"),ok=btn("mxln-pr","Speichern");ta.maxLength=5000;ta.placeholder="Ein Satz genügt.";ta.value=ENT.fr!=null?ENT.fr:(fr.a||"");ta.addEventListener("input",function(){ENT.fr=ta.value});ok.style.cssText="margin-top:10px;width:100%";
    ok.onclick=function(){var t=ta.value.trim();if(!t){ta.focus();return}ok.disabled=true;sav({o:"frage",tx:t},function(f){ok.disabled=false;if(f)return;frEdit=false;ENT.fr=null;zeichne()})};k.appendChild(ta);k.appendChild(ok)}
   var fa=btn("mxln-gh","📚 Frühere Antworten lesen ›");fa.style.cssText="width:100%;margin-top:10px";fa.onclick=function(){listeBlatt("Frühere Fragen","Deine Antworten zum Nachlesen","fql",function(x){var r=el("div","mxln-fz"),m=el("span","");r.style.display="block";r.appendChild(el("small","",x.dl+(x.z?" · "+x.z+" Uhr":"")));r.appendChild(el("b","",x.q));m.appendChild(document.createTextNode(x.tx));r.appendChild(m);return r})};k.appendChild(fa);wo.appendChild(k)};
- var lichtblick=function(wo){if(!H.lbok)return;var lb=H.lb||[],k=kk("🌟 Lichtblick ins Glas",lb.length?lb.length+" heute":""),ez=el("div","mxln-ez"),inp=el("input","mxln-in"),ok=btn("mxln-pr","Ins Glas");inp.type="text";inp.maxLength=200;inp.placeholder="Was war heute gut?";inp.value=ENT.lb;inp.addEventListener("input",function(){ENT.lb=inp.value});
-  ok.onclick=function(){var t=inp.value.trim();if(!t){inp.focus();return}ok.disabled=true;var f=new FormData();f.append("action","mxz_plus");f.append("mxz_fe","1");f.append("z","dankbarkeit");f.append("art","a");f.append("ajax","1");f.append("notiz",t);f.append("_wpnonce",C.zn);
+ var lichtblick=function(wo){if(!H.lbok)return;var lb=H.lb||[],k=kk("🌟 Lichtblick ins Glas",lb.length?lb.length+(H.tag===H.heute?" heute":" an diesem Tag"):""),alt=H.tag!==H.heute,ez=el("div","mxln-ez"),inp=el("input","mxln-in"),ok=btn("mxln-pr","Ins Glas");inp.type="text";inp.maxLength=200;inp.placeholder=alt?"Was war an diesem Tag gut?":"Was war heute gut?";inp.value=ENT.lb;inp.addEventListener("input",function(){ENT.lb=inp.value});
+  ok.onclick=function(){var t=inp.value.trim();if(!t){inp.focus();return}ok.disabled=true;if(alt){sav({o:"lb",tx:t},function(er){ok.disabled=false;if(er)return;ENT.lb="";GLL=null;WEG=null;post({o:"h"},function(){zeichne()})});return}var f=new FormData();f.append("action","mxz_plus");f.append("mxz_fe","1");f.append("z","dankbarkeit");f.append("art","a");f.append("ajax","1");f.append("notiz",t);f.append("_wpnonce",C.zn);
    fetch(C.zp,{method:"POST",body:f,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){ok.disabled=false;if(j&&j.success){if(j.data&&j.data.dbg){toast("Kurz warten und noch einmal tippen.",1);return}if(j.data&&j.data.heute!==undefined){try{document.dispatchEvent(new CustomEvent("mx:zahl",{detail:{k:"dankbarkeit",n:j.data.heute}}))}catch(zx){}}H.lb=[t].concat(H.lb||[]);GLL=null;H.zs=(H.zs||[]).concat([{k:"99",z:"jetzt",ic:"🌟",t:"Lichtblick",s:t,u:"",id:""}]);WEG=null;ENT.lb="";toast("✓ Im Glas");zeichne()}else toast("Das hat leider nicht geklappt. Bitte noch einmal tippen.",1)}).catch(function(){ok.disabled=false;toast("Keine Verbindung. Bitte versuch es gleich noch einmal.",1)})};
-  inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();ok.onclick()}});ez.appendChild(inp);ez.appendChild(ok);k.appendChild(el("p","mxln-info","Etwas Gutes von heute, groß oder klein. Es landet in deinem Lichtblick-Glas unten bei „Im Überblick“."));k.appendChild(ez);
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();ok.onclick()}});ez.appendChild(inp);ez.appendChild(ok);k.appendChild(dayBar());k.appendChild(el("p","mxln-info",alt?"Etwas Gutes von diesem Tag, groß oder klein. Es landet in deinem Lichtblick-Glas.":"Etwas Gutes von heute, groß oder klein. Es landet in deinem Lichtblick-Glas unten bei „Im Überblick“."));k.appendChild(ez);
   if(lb.length){var l=el("div","mxln-lbl");lb.forEach(function(t){l.appendChild(el("p","",t))});k.appendChild(l)}
   var fl=btn("mxln-gh","📚 Frühere Lichtblicke lesen ›");fl.style.cssText="width:100%;margin-top:10px";fl.onclick=function(){listeBlatt("Frühere Lichtblicke","Alles Gute, das du gesammelt hast","ltl",function(x){var r=el("div","mxln-fz");r.style.display="block";r.appendChild(el("small","",x.dl+(x.z?" · "+x.z+" Uhr":"")));r.appendChild(el("span","",x.t));return r})};k.appendChild(fl);wo.appendChild(k)};
  var xKarte=function(x){var k=fc(el("div","mxln-karte")),r=el("div","mxln-xk"),m=el("span",""),t=btn("mxln-xt"+(x.heute?" on":""),x.heute?"✓ Heute gemacht":"Heute gemacht");m.appendChild(el("small","","🧪 Mein Experiment · Tag "+x.tag+" von "+x.tage));m.appendChild(el("b","",x.t));r.appendChild(m);r.appendChild(t);
@@ -1473,7 +1478,7 @@ function mxln_js() {
   var TOP=el("div","mxln-top");TOP.appendChild(LK);
   var hz=el("div","mxln-h2"),li=el("div","mxln-h2l"),re=el("div","mxln-h2r"),g=el("div","mxln-kg"),un=el("div","mxln-un");UN=wide?un:null;
   var TM={};K.forEach(function(x){if(x.id==="glb")return;var schmal=x.id==="sport",t=btn("mxln-kc "+(schmal?"mxln-uk mxln-sp":"mxln-pk")+" bg-"+x.id+(x.ok?" ok":"")+(wide&&auf===x.id?" sel":""),"");t.style.setProperty("--c",x.c);t.setAttribute("data-k",x.id);if(!schmal)t.appendChild(el("span","mxln-pi"));t.appendChild(el("i","",x.ok?"✓":x.i));t.appendChild(el("b","",x.id==="satz"&&!schmal?"Tragender Satz":x.t));t.appendChild(el("small","",x.s));
-   t.onclick=function(){if(DAY&&x.id!=="wohl"&&x.id!=="tb"){DAY=null;post({o:"h"},function(){zeichne()})}if(x.id==="essen"){essenBlatt();return}if(x.id==="zyklus"){zyklusBlatt();return}if(x.id==="sport"){sportBlatt();return}auf=x.id;zeichne()};if(x.warn)t.classList.add("mxln-warn");if(x.id==="zyklus"){var zw=el("div","mxln-zyw"),zi=btn("mxln-zyinf","ⓘ Zyklus-Infos");zi.style.setProperty("--c",x.c);zi.onclick=function(e){if(e&&e.stopPropagation)e.stopPropagation();zyklusInfo()};zw.appendChild(zi);zw.appendChild(t);TM[x.id]=zw}else TM[x.id]=t});
+   t.onclick=function(){if(DAY&&x.id!=="wohl"&&x.id!=="tb"&&x.id!=="frage"&&x.id!=="lb"){DAY=null;post({o:"h"},function(){zeichne()})}if(x.id==="essen"){essenBlatt();return}if(x.id==="zyklus"){zyklusBlatt();return}if(x.id==="sport"){sportBlatt();return}auf=x.id;zeichne()};if(x.warn)t.classList.add("mxln-warn");if(x.id==="zyklus"){var zw=el("div","mxln-zyw"),zi=btn("mxln-zyinf","ⓘ Zyklus-Infos");zi.style.setProperty("--c",x.c);zi.onclick=function(e){if(e&&e.stopPropagation)e.stopPropagation();zyklusInfo()};zw.appendChild(zi);zw.appendChild(t);TM[x.id]=zw}else TM[x.id]=t});
   var used={};[["Check-in",GCOL.wohl,["wohl","tb"]],["Frage & Lichtblick",GCOL.frage,["frage","lb"]],["Dein Körper",GCOL.essen,["essen","zyklus","sport"]],["Über deinen Tag",GCOL.daily,["daily","glb","satz"]]].concat([["Weiteres","#8a7a6a",Object.keys(TM)]]).forEach(function(gr){var ids=gr[2].filter(function(i){return TM[i]&&!used[i]});if(!ids.length)return;var fr=el("div","mxln-fr");fr.style.setProperty("--c",gr[1]);fr.style.setProperty("--fc",gr[1]);var h=el("div","mxln-grp",gr[0]);h.style.setProperty("--c",gr[1]);if(gr[0]==="Frage & Lichtblick"&&H.lbok){var gb=btn("mxln-glasb","");gb.innerHTML="<span>🫙</span> Mein Glas";gb.setAttribute("aria-label","Lichtblick aus meinem Glas wählen");gb.onclick=function(){if(DAY){DAY=null;post({o:"h"},function(){zeichne()})}auf="glb";zeichne()};h.appendChild(gb)}fr.appendChild(h);var gg=el("div","mxln-kg"),sg=null;ids.forEach(function(i){used[i]=1;if(i==="sport"){sg=el("div","mxln-kg mxln-kg1");sg.appendChild(TM[i]);return}gg.appendChild(TM[i])});if(gg.firstChild)fr.appendChild(gg);if(sg)fr.appendChild(sg);li.appendChild(fr)});
   if(H.x&&!H.x.fertig){AC=UBC;li.appendChild(xKarte(H.x));AC=null}
   hz.appendChild(li);

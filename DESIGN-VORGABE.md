@@ -222,3 +222,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.595.0 (30.11.2026) Atmen Wochenplan: ✏️ je Tag öffnet die Felder des Tages direkt in der Tabelle (Speichern/Abbrechen), „Alle Tage ändern“ oben, Zeile „Plan selbst ändern“ entfällt, „Plan löschen“ als grauer Link unter der Tabelle.
 - 1.595.0 (Ergänzung): Tippfeld-Knopf „Eintragen“ (Gefühl, Körper) in Check-in und Logbuch gold mit dunkler Schrift, vorher dunkelblau auf dunkel.
 - 1.595.1: Fehlerbehebung Wochenplan (Plan blieb leer, weil am Funktionsende das return fehlte).
+- 1.596.0 (30.11.2026) Logbuch: Frage des Tages und Lichtblick haben wie das Tagebuch die Tagesauswahl (‹ Datum ›), so lassen sich auch frühere Tage beantworten bzw. eintragen. Frage des Tages nutzt die Frage des gewählten Tages, Lichtblick für frühere Tage wird mit dem Datum im Zähler Dankbarkeit gespeichert.
