@@ -254,3 +254,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.605.5: Reiter Ego & Aspekte im Deep Dive (Mentor Portal) entfernt, Seite und Code bleiben
 - 1.605.6: Mein Weg als Reiter oben in Mein Fortschritt (Selbsterkenntnis) statt Knopf unten
 - 1.605.7: Mein Weg Reiter mit Ausweich-Link, falls das Skript der Selbsterkenntnis nicht geladen ist
+- 1.605.8: Mein Weg in Mein Fortschritt: Schrift dunkel auf hellem Grund, lesbar
