@@ -1680,6 +1680,9 @@ html body .mxat.mxat.mxat .mxat-wz>.c small{display:block;font-size:12px;color:#
 html body .mxat.mxat.mxat .mxat-wz>.c.leer{color:#b3a37c!important;-webkit-text-fill-color:#b3a37c!important}
 html body .mxat .mxat-wz.heute{background:#f6e6b4;box-shadow:inset 0 0 0 2px #d1ab56}
 @media(max-width:700px){html body .mxat .mxat-wk0{display:none}html body .mxat .mxat-wz{grid-template-columns:1fr;padding:0 0 8px}html body .mxat .mxat-wz>b{background:linear-gradient(180deg,#15161c,#08090c);margin:0 0 6px}html body .mxat.mxat.mxat .mxat-wz>b{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}html body .mxat .mxat-wz>.c{display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px;padding:5px 12px}html body .mxat .mxat-wz>.c::before{content:attr(data-l);font-weight:800;color:#7a5a10}html body .mxat .mxat-wz>.c.leer{display:none}}
+/* 1.594.1 Check-in: grauer Link „Tragenden Satz anpassen oder ändern“ unten in der Satz-Karte */
+html body a.mxjz-sl.mxjz-sl{display:block;margin:12px 0 0;padding:4px 0;text-align:center;font-size:13px;font-weight:600;color:#7d7766!important;-webkit-text-fill-color:#7d7766!important;text-decoration:none!important;background:none!important;border:0!important}
+html body a.mxjz-sl.mxjz-sl:hover{color:#5a5546!important;-webkit-text-fill-color:#5a5546!important;text-decoration:underline!important}
 CSS;
 }
 
