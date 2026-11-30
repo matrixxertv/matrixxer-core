@@ -547,7 +547,7 @@ function mxp_bud_verbrauch_html() {
 function mxp_kosten_html() {
 	$o = get_option( 'mxp_kosten', array() ); if ( ! is_array( $o ) ) { $o = array(); }
 	$m = wp_date( 'Y-m' ); $leer = array( 0, 0, 0, 0, 0 );
-	$h = '@@KOPF@@<div class="mxk-card mxp-kosten"><h3>Kostenzähler (KI)</h3><p class="mxk-small">Was die KI-Aufrufe bei Anthropic bisher gekostet haben, in US-Dollar. Gezählt wird mit den echten Verbrauchsdaten jeder Antwort.</p><div class="mxp-tab"><div class="mxp-z mxp-kopf"><span></span><span>Dieser Monat</span><span>Insgesamt</span><span>Antworten</span></div>';
+	$h = '@@KOPF@@<div class="mxk-card mxp-kosten"><h3>Kostenzähler (KI)</h3><p class="mxk-small">Was die KI-Aufrufe bei Anthropic bisher gekostet haben, in US-Dollar. Gezählt wird mit den echten Verbrauchsdaten jeder Antwort.</p><p><a class="mxk-btn" href="https://platform.claude.com/settings/billing" target="_blank" rel="noopener noreferrer">Guthaben bei Anthropic aufladen ↗</a></p><div class="mxp-tab"><div class="mxp-z mxp-kopf"><span></span><span>Dieser Monat</span><span>Insgesamt</span><span>Antworten</span></div>';
 	$sm = 0; $sg = 0; $sn = 0;
 	foreach ( mxp_tags() as $t => $n ) {
 		$a = $o[ $m ][ $t ] ?? $leer; $g = $o['gesamt'][ $t ] ?? $leer; $va = mxp_betrag( $a ); $vg = mxp_betrag( $g ); $sm += $va; $sg += $vg; $sn += $g[4];
