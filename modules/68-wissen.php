@@ -1030,6 +1030,15 @@ html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gmk{color:#8f7fe0}
 html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gmr{background:transparent;border:1px solid #6b57c9;color:#cdbcff}
 html body .mxw-b.mxw-in .mxp-bud{grid-area:bud;margin:2px 0 0}
 @media(max-width:800px){html body .mxw-b.mxw-in.mxw-in.mxw-in{grid-template-columns:minmax(0,1fr);grid-template-areas:"k" "ov" "gh" "bud";padding:14px}html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-w{min-height:380px;height:58dvh}html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gl{max-height:none}}
+html body .mxw-b.mxw-in.mxw-in.mxw-in{background:#2a1f78;border-color:#a99bf5;box-shadow:0 0 28px rgba(150,120,255,.28)}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-k{border-bottom-color:#5b4ec0}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-w,html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gh{background:#3b2f95;border-color:#7f70d6}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-f{background:#34298a;border-top-color:#5b4ec0}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-f textarea,html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gs,html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gd select{background:#2a1f78;border-color:#a99bf5}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-a,html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-g{background:#5043b3;border-color:#a99bf5}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-g.on{background:#5b4ec0}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-s button{border-color:#a99bf5;color:#e2d9ff;-webkit-text-fill-color:#e2d9ff}
+html body .mxw-b.mxw-in .mxw-bz{grid-area:bud}
 </style>
 <div class="mxw-b__CLS__" id="__ID__">
 __KOPF__
@@ -1097,7 +1106,7 @@ HTML;
 	$kopf = $inline
 		? '<div class="mxw-k"><small>🧭 Im Mentor Portal</small><b>Matrixxer AI-Mind</b><p>Unser Wissen, unsere Stimme. Hier ist das gesammelte Wissen aus den Artikeln und Videos von Matrixxer und Matrixblogger.</p></div>'
 		: '<button type="button" class="mxw-start"><span>💬</span><div>Chat mit uns<small>Frag uns, was dich beschäftigt</small></div></button><p class="mxw-h">Chat mit Nicki und Jonathan — aus unseren Videos und Artikeln.</p>';
-	return str_replace( array( '__ID__', '__NAME__', '__NONCE__', '__AJ__', '__PRE__', '__KOPF__', '__CLS__', '__INL__', '__SUB__', '__NEU__', '__HIST__', '__BUD__' ), array( $id, $name, wp_create_nonce( 'mxw' ), esc_js( admin_url( 'admin-ajax.php' ) ), esc_textarea( $pre ), $kopf, $inline ? ' mxw-in' : '', $inline ? 'true' : 'false', $inline ? 'KI in unserer Stimme · Nicki &amp; Jonathan' : 'Nicki &amp; Jonathan · Matrixxer Academy', $inline ? '<button type="button" class="mxw-neu">＋ Neues Gespräch</button>' : '', $inline ? '<div class="mxw-gh"><h3>🗂️ Meine früheren Gespräche <small class="mxw-gc"></small></h3><input type="search" class="mxw-gs" placeholder="Gespräch suchen: Wort oder Thema" aria-label="Gespräch suchen"><button type="button" class="mxw-gp">Nach Datum filtern ▾</button><div class="mxw-gd" hidden><select class="mxw-gj" aria-label="Jahr"></select><select class="mxw-gm" aria-label="Monat"></select></div><div class="mxw-gl"></div></div>' : '', $inline && function_exists( 'mxp_bud_balken' ) ? mxp_bud_balken( true ) : '' ), $tpl );
+	return str_replace( array( '__ID__', '__NAME__', '__NONCE__', '__AJ__', '__PRE__', '__KOPF__', '__CLS__', '__INL__', '__SUB__', '__NEU__', '__HIST__', '__BUD__' ), array( $id, $name, wp_create_nonce( 'mxw' ), esc_js( admin_url( 'admin-ajax.php' ) ), esc_textarea( $pre ), $kopf, $inline ? ' mxw-in' : '', $inline ? 'true' : 'false', $inline ? 'KI in unserer Stimme · Nicki &amp; Jonathan' : 'Nicki &amp; Jonathan · Matrixxer Academy', $inline ? '<button type="button" class="mxw-neu">＋ Neues Gespräch</button>' : '', $inline ? '<div class="mxw-gh"><h3>🗂️ Meine früheren Gespräche <small class="mxw-gc"></small></h3><input type="search" class="mxw-gs" placeholder="Gespräch suchen: Wort oder Thema" aria-label="Gespräch suchen"><button type="button" class="mxw-gp">Nach Datum filtern ▾</button><div class="mxw-gd" hidden><select class="mxw-gj" aria-label="Jahr"></select><select class="mxw-gm" aria-label="Monat"></select></div><div class="mxw-gl"></div></div>' : '', $inline && function_exists( 'mxp_bud_balken' ) ? '<div class="mxw-bz">' . ( function_exists( 'mxp_schnell_html' ) ? mxp_schnell_html( 'wissen' ) : '' ) . mxp_bud_balken( true ) . '</div>' : '' ), $tpl );
 }
 function mxw_traum_text( $uid = 0 ) {
 	if ( ! function_exists( 'mxtr_t' ) ) { return ''; }

@@ -1070,6 +1070,27 @@ function mxp_teil_html( $x ) {
 	return null;
 }
 
+// Schnelleinstieg: Meine Analyse, Traumdeutung, Ruhepol als schmale Reihe (Startseite hat sie schon; seit 1.601.0 auch unten auf Analyse, AI Mind und Traumdeutung)
+function mxp_schnell_html( $aktiv = '' ) {
+	static $css = false;
+	$td = function_exists( 'mxtd_ok' ) && mxtd_ok() && function_exists( 'mxnn_url' );
+	$an = function_exists( 'mxan_zugang' ) && mxan_zugang() && function_exists( 'mxan_karte_html' );
+	$rp = function_exists( 'mxst_voll' ) && mxst_voll() && function_exists( 'mxst_url' );
+	$t = array(
+		'analyse' => array( 'Meine Analyse', $an ? mxp_url( 'analyse' ) : '', '<path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3.5-4 3 2.5L19 8"/>' ),
+		'traum' => array( 'Traumdeutung', $td ? mxnn_url( array( 'nn' => 'traeume' ) ) : '', '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>' ),
+		'ruhepol' => array( 'Ruhepol', $rp ? mxst_url() : home_url( '/produkt/nervensystem-beruhigen-ruhepol/' ), '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>' ),
+	);
+	$h = '';
+	if ( ! $css ) { $css = true; $h .= '<style>html body .mxp-sn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 0}html body .mxp-sn>a,html body .mxp-sn>span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 12px;border-radius:14px;border:1px solid #a99bf5;background:#3b2f95;color:#f1ecff!important;-webkit-text-fill-color:#f1ecff!important;font-weight:600;font-size:.92rem;text-decoration:none}html body .mxp-sn>a:hover{background:#5043b3}html body .mxp-sn svg{width:18px;height:18px;flex:none;stroke:#ebd38f}html body .mxp-sn>span.on{background:linear-gradient(135deg,#b79cf5,#8f6ee0);border-color:#d1ab56;color:#1c0f4f!important;-webkit-text-fill-color:#1c0f4f!important}html body .mxp-sn>span.on svg{stroke:#1c0f4f}html body .mxp-sn>a.rp{border-color:#5fd39a}html body .mxp-sn>a.rp svg{stroke:#7dffb8}@media(max-width:560px){html body .mxp-sn{grid-template-columns:minmax(0,1fr)}}</style>'; }
+	$h .= '<nav class="mxp-sn" aria-label="Schnelleinstieg">';
+	foreach ( $t as $k => $x ) {
+		$in = '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $x[2] . '</svg>' . esc_html( $x[0] );
+		if ( $k === $aktiv ) { $h .= '<span class="on" aria-current="page">' . $in . '</span>'; }
+		elseif ( '' !== $x[1] ) { $h .= '<a' . ( 'ruhepol' === $k ? ' class="rp"' : '' ) . ' href="' . esc_url( $x[1] ) . '">' . $in . '</a>'; }
+	}
+	return $h . '</nav>';
+}
 // Startseite des Mentor Portals: Gesprächszeit, Begrüßung und die Portale
 function mxp_start_html() {
 	$u = wp_get_current_user(); $vn = trim( (string) strtok( (string) $u->display_name, ' ' ) );
