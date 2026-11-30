@@ -1686,6 +1686,29 @@ html body a.mxjz-sl.mxjz-sl:hover{color:#5a5546!important;-webkit-text-fill-colo
 /* 1.594.2 Atmen Wochenplan: Schild „heute“ gold auf schwarz lesbar */
 html body .mxat.mxat.mxat .mxat-wz>b em,html body .mxat.mxat.mxat .mxat-wz.heute>b em{background:#15161c!important;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
 @media(max-width:700px){html body .mxat.mxat.mxat .mxat-wz>b em{background:#ebd38f!important;color:#15161c!important;-webkit-text-fill-color:#15161c!important}}
+/* 1.595.0 Atmen Wochenplan: ✏️ je Tag zum Ändern direkt in der Tabelle, „Alle Tage ändern“ oben */
+html body .mxat [hidden]{display:none!important}
+html body .mxat .mxat-wtop{display:flex;justify-content:flex-end;margin:0 0 6px}
+html body .mxat .mxat-wk0,html body .mxat .mxat-wz{grid-template-columns:130px repeat(3,minmax(0,1fr)) 104px}
+html body .mxat .mxat-wz>.ed{padding:6px 8px;text-align:right}
+html body .mxat.mxat button.mxat-ed{display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:0 12px;border-radius:99px;border:1px solid #af8e3f;background:linear-gradient(180deg,#15161c,#08090c);color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+html body .mxat.mxat button.mxat-ed[aria-expanded="true"]{background:#ebd38f;color:#15161c!important;-webkit-text-fill-color:#15161c!important}
+html body .mxat .mxat-wz>.mxat-ep{grid-column:1/-1;padding:10px 14px 14px;border-top:1px solid rgba(180,140,60,.4);background:#fffaf0}
+html body .mxat .mxat-ep .mxat-pr{margin:0 0 8px;max-width:820px}
+html body .mxat .mxat-ep .mxat-pr>span{color:#2a1c00}
+html body .mxat .mxat-eb{display:flex;gap:12px;align-items:center;margin:10px 0 0}
+html body .mxat .mxat-eb .mxk-btn{flex:0 1 auto;min-width:150px}
+html body .mxat .mxat-alle{margin:0 0 12px}
+html body .mxat .mxat-alle .mxat-eb .mxat-del{color:#f1ede4;-webkit-text-fill-color:#f1ede4}
+@media(max-width:700px){
+html body .mxat .mxat-wz{position:relative}
+html body .mxat .mxat-wz>.ed{position:absolute;top:2px;right:6px;padding:0}
+html body .mxat.mxat button.mxat-ed{min-height:36px;padding:0 10px;font-size:13px}
+html body .mxat .mxat-wz>.mxat-ep{padding:10px 12px 12px}
+}
+/* 1.595.0 Tippfelder (Gefühl, Körper u. a.) in Check-in und Logbuch: Knopf „Eintragen“ gold mit dunkler Schrift, überall lesbar */
+html body .mxtp.mxtp.mxtp .mxtp-add.mxtp-add{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important;font-weight:800!important;opacity:1!important}
+html body .mxtp.mxtp.mxtp .mxtp-add.mxtp-add:disabled{opacity:.6!important}
 CSS;
 }
 
