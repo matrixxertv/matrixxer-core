@@ -559,6 +559,7 @@ function mxfn_bau( $a ) {
 	$er = function ( $k ) use ( $a ) { return ! empty( $a[ $k ] ) && is_array( $a[ $k ] ) ? '<p class="mxfb-erkl"><b>' . esc_html( (string) $a[ $k ][0] ) . '</b> ' . esc_html( (string) $a[ $k ][1] ) . '</p>' : ''; };
 	$u = $er( 'e_u' ) . ( ! empty( $a['satz'] ) ? '<p class="mxfn-satz">' . esc_html( (string) $a['satz'] ) . '</p>' : '' ) . ( ! empty( $a['z'] ) ? str_replace( 'class="mxfn-z ', 'class="mxfn-z drei ', mxfn_z( array_slice( array_values( array_filter( $a['z'] ) ), 0, 3 ) ) ) : '' ) . (string) ( $a['u'] ?? '' );
 	$t = array( 'u' => array( 'Überblick', $u ) );
+	if ( ! empty( $a['weg'] ) ) { $t['w'] = array( 'Mein Weg', '<div class="mxfn-weg" data-mxwgp="1"><p class="mxfb-erkl">Lädt …</p></div>' ); } // Mein Weg: Kurve vom Mitspieler zum Beobachter (wird per Skript der Selbsterkenntnis gefüllt)
 	if ( '' !== trim( (string) ( $a['zus'] ?? '' ) ) ) { $t['z'] = array( 'Zusammenhänge', $er( 'e_z' ) . (string) $a['zus'] ); }
 	if ( '' !== trim( (string) ( $a['det'] ?? '' ) ) ) { $t['d'] = array( 'Alles im Detail', $er( 'e_d' ) . (string) $a['det'] ); }
 	if ( count( $t ) < 2 ) { return $u; }
@@ -1792,7 +1793,7 @@ function mxfn_karte( $uid, $k ) {
 	try {
 		$r = $fn( $uid ); if ( ! is_array( $r ) ) { return (string) $r; }
 		if ( 'tag' !== $k && empty( $r['eigene_zus'] ) ) { $r['zus'] = mxfn_zus_html( $uid, $k ) . (string) ( $r['zus'] ?? '' ); }
-		$h = mxfn_bau( $r ); if ( 'selbst' === $k ) { $h .= '<p style="margin:16px 0 0"><button type="button" data-mxwg="1" style="width:100%;min-height:44px;padding:10px 18px;border:1px solid #d9b95f;border-radius:999px;background:#d9b95f;color:#1a1405;font-weight:800;font-size:14px;cursor:pointer">📈 Mein Weg: vom Mitspieler zum Beobachter</button></p>'; } return $h;
+		if ( 'selbst' === $k ) { $r['weg'] = 1; } return mxfn_bau( $r );
 	} catch ( \Throwable $e ) { if ( function_exists( 'error_log' ) ) { error_log( 'Matrixxer Core, Mein Fortschritt, Karte ' . $k . ': ' . $e->getMessage() ); } return mxfn_leer( 'Diese Auswertung ist gerade nicht verfügbar. Bitte versuche es später noch einmal.' ); }
 }
 // Karte nachladen: die Seite selbst wird mit mxfn_k aufgerufen und liefert nur die Karte (so stimmen Adressen und Rechte wie auf der Seite)

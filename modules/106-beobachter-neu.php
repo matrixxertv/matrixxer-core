@@ -1164,7 +1164,7 @@ var farbe=function(ob){if(beob(ob))return GRUEN;var i=(C.std||[]).indexOf(ob);if
  var wzBlatt=function(ti,h,c){var B=blattC(c,ti,""),bd=B.bd;B.fu.className="mxbn-sf ein";var f=btn("mxbn-pr","Fertig");f.onclick=B.zu;B.fu.appendChild(f);var d=el("div","mxbn-wz");d.innerHTML=h;bd.appendChild(d)};
  var wegBlatt=function(w,ti){var B=blattC("#4f9a45",ti,""),bd=B.bd;B.fu.className="mxbn-sf ein";var f=btn("mxbn-pr","Fertig");f.onclick=B.zu;B.fu.appendChild(f);var fuell=function(){bd.innerHTML="";wegBau(bd,w)};
   if(WEG){fuell();return}bd.appendChild(el("p","mxbn-lade","Lädt …"));post({o:"weg"},function(er,d){if(er||!d||!d.weg){bd.innerHTML="";bd.appendChild(el("p","mxbn-je",er||"Das lässt sich gerade nicht laden."));return}WEG=d.weg;fuell()})};
- window.mxbnWeg=function(){wegBlatt("alle","📈 Mein Weg")};if(!window.mxbnWegK){window.mxbnWegK=1;document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-mxwg]");if(!b)return;e.preventDefault();var x=document.querySelector(".mxfg:not([hidden]) .mxfg-x");if(x)x.click();if(window.mxbnWeg)window.mxbnWeg()})}
+ window.mxbnWegIn=function(o){var f=function(){o.innerHTML="";wegBau(o,"alle")};if(WEG){f();return}post({o:"weg"},function(er,d){if(er||!d||!d.weg){o.innerHTML="";o.appendChild(el("p","mxbn-je",er||"Das lässt sich gerade nicht laden."));return}WEG=d.weg;f()})};if(!window.mxbnWegK){window.mxbnWegK=1;document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest('.mxfn-tabs button[data-t="w"]');if(!b)return;var c=b.parentNode.parentNode,o=c&&c.querySelector(".mxfn-weg");if(o&&!o._f){o._f=1;window.mxbnWegIn(o)}})}
 
  var breit2=function(){return !!(window.matchMedia&&window.matchMedia("(min-width:980px)").matches)};
  var rsAuf=breit2()||!C.rszu;
