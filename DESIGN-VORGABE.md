@@ -248,3 +248,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.604.4: Deep Dive im Mentor Portal: Beispiel-Vorschläge unter der Frage ausgeblendet
 - 1.605.0: Deep Dive als Prozess: Schritte 1 bis 3 verknüpft (Reiter mit Stand, Weiter zum nächsten Schritt, Vorwissen für die Begleitung), Formular heißt "Selbst eintragen", Felder lesbar
 - 1.605.1: Deep Dive Reiter luftiger und Nummern lesbar, Gesprächszeit nachbuchen als goldener Knopf
+- 1.605.2: Ego & Aspekte im Mentor Portal zeigt nur noch die Vertiefung (Gespräch mit einem Aspekt, Deep Dive, Mein Weg, Wissen); Rad, Wechsel, Trigger, Überblick bleiben im BaseCamp

@@ -1152,6 +1152,9 @@ html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs 
 @media(max-width:560px){html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button{flex:1 1 calc(50% - 10px);padding:8px 10px!important;font-size:14px}}
 html body .mxp-bud.mxp-bud .mxgp-kn.mxgp-kn,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxp-bud .mxgp-kn.mxgp-kn{display:inline-block!important;width:auto!important;min-height:40px!important;margin:6px 0 0!important;padding:9px 22px!important;border:1px solid #d9b95f!important;border-radius:999px!important;background:#d9b95f!important;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important;font-size:14px!important;font-weight:800!important;text-decoration:none!important;box-shadow:none!important}
 html body .mxp-bud.mxp-bud .mxgp-kn.mxgp-kn:hover{background:#ebd38f!important}
+/* 1.605.2 Ego & Aspekte: nur noch, was es im BaseCamp (Selbsterkenntnis) nicht gibt: der Block Vertiefung. Rad, Wechsel, Trigger, Überblick bleiben im BaseCamp, die Daten sind dieselben */
+html body .mxp-dd-ego .mxbn .mxbn-pane.mxbn-pane>*:not(.mxbn-mpx){display:none!important}
+html body .mxp-dd-ego .mxbn .mxbn-pane.mxbn-pane>.mxbn-mpx{display:block!important;margin-top:0!important}
 CSS;
 }
 
