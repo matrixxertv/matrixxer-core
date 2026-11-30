@@ -481,12 +481,12 @@ function tausche(t,url,push){var d=new DOMParser().parseFromString(t,"text/html"
 R.innerHTML=n.innerHTML;R.querySelectorAll("script").forEach(function(o){var s=document.createElement("script");if(o.src){s.src=o.src}else{s.text=o.textContent}o.parentNode.replaceChild(s,o)});
 if(push){try{history.pushState({mxkt:1},"",url)}catch(e){}}var r=R.getBoundingClientRect();if(r.top<0||r.top>window.innerHeight*.6){R.scrollIntoView({block:"start"})}}
 function laden(url,opt,push){var R=wurzel();if(busy||!R){location.href=url;return}busy=true;R.classList.add("mxkt-lade");
-fetch(url,opt||{credentials:"same-origin"}).then(function(r){return r.text().then(function(t){return [t,r.url||url]})}).then(function(x){busy=false;R.classList.remove("mxkt-lade");tausche(x[0],x[1],push)}).catch(function(){busy=false;location.href=url})}
+fetch(url,opt||{credentials:"same-origin",cache:"no-store"}).then(function(r){return r.text().then(function(t){return [t,r.url||url]})}).then(function(x){busy=false;R.classList.remove("mxkt-lade");tausche(x[0],x[1],push)}).catch(function(){busy=false;location.href=url})}
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".mxkt a[href]");if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||a.target==="_blank"||a.hasAttribute("download"))return;
 var h=a.getAttribute("href");if(!h||h.charAt(0)==="#"||/^(mailto|tel|javascript):/i.test(h))return;var u;try{u=new URL(h,location.href)}catch(x){return}if(u.origin!==location.origin)return;
 var c=new URL(location.href);if(u.pathname!==c.pathname||u.searchParams.get("ansicht")!==c.searchParams.get("ansicht")||u.searchParams.get("mp")!==c.searchParams.get("mp")||u.searchParams.get("reihe")!==c.searchParams.get("reihe"))return;e.preventDefault();laden(u.href,null,true)});
 document.addEventListener("submit",function(e){var f=e.target;if(!f||!f.closest||!f.closest(".mxkt")||(f.method||"get").toLowerCase()!=="post")return;var ac=f.getAttribute("action")||"";if(ac.indexOf("admin-post.php")<0)return;e.preventDefault();var fd;try{fd=new FormData(f,e.submitter)}catch(x){fd=new FormData(f)}laden(ac,{method:"POST",body:fd,credentials:"same-origin"},true)});
-window.addEventListener("popstate",function(){if(wurzel()&&document.querySelector(".mxkt-rt"))laden(location.href,null,false)})})();</script>';
+document.addEventListener("click",function(e){var s=e.target.closest&&e.target.closest(".mxkt summary.mxl-h");if(!s||e.defaultPrevented)return;if(e.target.closest("a,button,input,select,textarea,form"))return;var d=s.parentNode;if(!d||d.tagName!=="DETAILS")return;e.preventDefault();d.open=!d.open});window.addEventListener("popstate",function(){if(wurzel()&&document.querySelector(".mxkt-rt"))laden(location.href,null,false)})})();</script>';
 	return $c . mxkt_l_css() . $j;
 }
 function mxkt_l_css() {
