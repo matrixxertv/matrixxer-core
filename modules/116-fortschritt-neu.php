@@ -559,7 +559,7 @@ function mxfn_bau( $a ) {
 	$er = function ( $k ) use ( $a ) { return ! empty( $a[ $k ] ) && is_array( $a[ $k ] ) ? '<p class="mxfb-erkl"><b>' . esc_html( (string) $a[ $k ][0] ) . '</b> ' . esc_html( (string) $a[ $k ][1] ) . '</p>' : ''; };
 	$u = $er( 'e_u' ) . ( ! empty( $a['satz'] ) ? '<p class="mxfn-satz">' . esc_html( (string) $a['satz'] ) . '</p>' : '' ) . ( ! empty( $a['z'] ) ? str_replace( 'class="mxfn-z ', 'class="mxfn-z drei ', mxfn_z( array_slice( array_values( array_filter( $a['z'] ) ), 0, 3 ) ) ) : '' ) . (string) ( $a['u'] ?? '' );
 	$t = array( 'u' => array( 'Überblick', $u ) );
-	if ( ! empty( $a['weg'] ) ) { $t['w'] = array( 'Mein Weg', '<div class="mxfn-weg" data-mxwgp="1"><p class="mxfb-erkl">Lädt …</p></div>' ); } // Mein Weg: Kurve vom Mitspieler zum Beobachter (wird per Skript der Selbsterkenntnis gefüllt)
+	if ( ! empty( $a['weg'] ) ) { $t['w'] = array( 'Mein Weg', '<div class="mxfn-weg" data-mxwgp="1"><p class="mxfb-erkl">Lädt …</p><p class="mxfb-erkl"><a href="' . esc_url( function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'selbsterkenntnis' ) ) : home_url( '/community/' ) ) . '">Mein Weg in der Selbsterkenntnis öffnen ›</a></p></div>' ); } // Mein Weg: Kurve vom Mitspieler zum Beobachter (wird per Skript der Selbsterkenntnis gefüllt)
 	if ( '' !== trim( (string) ( $a['zus'] ?? '' ) ) ) { $t['z'] = array( 'Zusammenhänge', $er( 'e_z' ) . (string) $a['zus'] ); }
 	if ( '' !== trim( (string) ( $a['det'] ?? '' ) ) ) { $t['d'] = array( 'Alles im Detail', $er( 'e_d' ) . (string) $a['det'] ); }
 	if ( count( $t ) < 2 ) { return $u; }
