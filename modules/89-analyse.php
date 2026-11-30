@@ -601,6 +601,9 @@ html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-qu b{color:#ebd38f!important
 html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-qt{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
 html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-hint{color:#e8e0f6!important;-webkit-text-fill-color:#e8e0f6!important}
 html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-det .mxan-hint{color:#5d5290!important;-webkit-text-fill-color:#5d5290!important}
+html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-tabs{display:flex;flex-wrap:wrap;gap:10px;border-bottom:0!important;margin:0 0 16px}
+html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-tab,html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-tab.on{flex:0 0 auto;width:auto;min-height:0;padding:9px 18px!important;border:1px solid #6b5a30!important;border-radius:999px!important;background:transparent!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:.95rem;font-weight:600;box-shadow:none!important}
+html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-tab.on{background:#d9b95f!important;border-color:#d9b95f!important;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important;font-weight:700}
 @media(max-width:700px){html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-split.zu .mxan-det{background:#e4dcf8}html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-ls{height:auto;min-height:0}}
 </style>';
 }

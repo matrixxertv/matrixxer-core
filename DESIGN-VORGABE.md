@@ -243,3 +243,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.603.1: Traumliste: Finden & Verstehen, Nach Datum filtern, Nach Art filtern in Gold mit schwarzer Schrift
 - 1.604.0: Admin KI-Kosten: Restguthaben (Eintrag minus gezählte Kosten), rot fett und E-Mail einmal täglich bei Unterschreiten der Grenze (Standard 5 $)
 - 1.604.1: Meine Analyse: helle Schrift auf den schwarzen Flächen (Untertitel, Quellen-Zeile)
+- 1.604.2: Meine Analyse: Reiter als runde Knöpfe (feine Goldlinie, aktiver Reiter Gold mit schwarzer Schrift)
