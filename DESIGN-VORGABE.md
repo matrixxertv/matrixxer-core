@@ -272,3 +272,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.611.0: Astralreisen und Dissoziation: drei Kacheln in einer Reihe (1. mit Überschrift, gesperrt bis Anfang 2027, Inhalt nur für die Leitung sichtbar; 2. und 3. öffnen Mitte 2027)
 - 1.612.0: Klartraum mit Luna: Reiter Übungen, Lehrplan, Erkenntnisse und Sprechen komplett neu gestaltet (einheitliche Aufklapp-Bereiche, Zahlenkacheln, Akzentfarbe je Reiter); neue Gesprächsübersicht mit freiem Sprechen, Wochenrückblick und allen geführten Gesprächen
 - 1.612.1: Luna: Aufklapp-Bereiche per Skript sicher bedienbar, Reiterwechsel ohne Zwischenspeicher
+- 1.612.2: Luna: Bereiche waren unsichtbar (Klassenname kollidierte mit einer Schaltfläche in der App), Klassen umbenannt
