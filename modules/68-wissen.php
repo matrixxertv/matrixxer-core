@@ -1074,6 +1074,10 @@ html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gh h3{flex-direction:column;align-ite
 html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gh h3 small{white-space:nowrap;color:#e8e0f6;-webkit-text-fill-color:#e8e0f6}
 html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-u{background:#0b0818;color:#fff}
 html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-u,html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-u *{-webkit-text-fill-color:#fff}
+html body .mxw-b.mxw-in.mxw-in.mxw-in{align-items:stretch}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gh{display:flex;flex-direction:column;box-sizing:border-box;height:62vh;height:62dvh;min-height:440px;max-height:700px;overflow:hidden}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gl{flex:1 1 auto;min-height:0;max-height:none;overflow:auto}
+@media(max-width:800px){html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gh{height:auto;min-height:0;max-height:none}html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gl{max-height:46vh}}
 </style>
 <div class="mxw-b__CLS__" id="__ID__">
 __KOPF__

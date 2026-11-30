@@ -238,3 +238,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.602.2: Analyse, AI Mind, Traumdeutung ruhiger: dunkle Hauptfläche (#0f0b2a/#171240), dünne Linien, Gold und mittleres Lila nur als Akzent
 - 1.602.3: Farbschema M3 für Meine Analyse, AI Mind, Traumdeutung: Rahmen schwarz mit Goldkante (#0b0818/#8a7440), Listen und Karten mittleres Lila (#4a3d96, Zeilen #3a2f80), Lesefläche helles Flieder (#e4dcf8, Text #241a52), Knöpfe mittellila #8f77e0
 - 1.602.4: Ruhigeres Schema: nur eine helle Fläche (Chat/Lesekarte #e4dcf8), alles andere schwarz mit dünner Goldlinie, Knöpfe Gold (#d9b95f), kein mittleres Lila mehr; Zähler in der Gesprächsliste untereinander
+- 1.602.5: Liste links und Karte rechts immer gleich hoch (AI Mind, Traumdeutung, Meine Analyse); Analyse im selben Schema: schwarz mit Gold, nur die Lesefläche (Details rechts) helles Flieder
