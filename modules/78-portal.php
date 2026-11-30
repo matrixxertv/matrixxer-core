@@ -1174,6 +1174,41 @@ function mxp_teil_html( $x ) {
 	return null;
 }
 
+// Astralreisen und Dissoziation (seit 1.611.0): drei Kacheln in einer Reihe. Kachel 1 trägt den vorhandenen Inhalt, ist aber für alle gesperrt
+// (Öffnet Anfang 2027), die Leitung sieht den Inhalt beim Antippen unter den Kacheln. Kachel 2 und 3 öffnen Mitte 2027.
+function mxp_bald_html( $reihe, $x ) {
+	$adm = current_user_can( 'manage_options' );
+	$astral = 'astral' === $reihe;
+	$titel = $astral ? 'Astralreisen' : 'Dissoziation';
+	$ico = $astral ? '🚀' : '🌀';
+	$k = array(
+		array( $titel, 'Öffnet Anfang 2027', 1 ),
+		$astral ? array( 'Astrale Nächte', 'Öffnet Mitte 2027', 0 ) : array( '', 'Öffnet Mitte 2027', 0 ),
+		array( '', 'Öffnet Mitte 2027', 0 ),
+	);
+	$lock = '<svg class="mxpb-s" viewBox="0 0 24 24" fill="none" stroke="#ebd38f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+	$h = '<style>'
+		. '.mxpb{box-sizing:border-box;margin:0 0 16px;padding:14px;border-radius:22px;background:#0b0818;border:1.5px solid #8a7440;color:#fff}.mxpb *{box-sizing:border-box}'
+		. '.mxpb .mxpb-g{margin:0 0 12px;text-align:left}.mxpb .mxpb-g small{display:block;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#ebd38f}.mxpb .mxpb-g h2{margin:3px 0 0;font-size:1.35rem;line-height:1.2;color:#fff}'
+		. '.mxpb .mxpb-r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}'
+		. '.mxpb .mxpb-k{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:170px;padding:16px 10px;border-radius:18px;background:linear-gradient(180deg,#171030,#0b0818);border:1px solid #8a7440;box-shadow:0 0 18px rgba(217,185,95,.12);color:#fff;text-align:center;font:inherit;cursor:default;width:100%}'
+		. '.mxpb button.mxpb-k{cursor:pointer}.mxpb .mxpb-k b{display:block;font-size:1.15rem;line-height:1.2;color:#fff;-webkit-text-fill-color:#fff}.mxpb .mxpb-k em{display:block;font-style:normal;font-size:.9rem;font-weight:700;color:#ebd38f;-webkit-text-fill-color:#ebd38f}.mxpb .mxpb-s{width:26px;height:26px}'
+		. '.mxpb .mxpb-k.an{border-color:#d9b95f;box-shadow:0 0 22px rgba(217,185,95,.35)}'
+		. '.mxpb .mxpb-i{font-size:1.9rem;line-height:1}'
+		. '.mxpb .mxpb-h{display:none;margin:12px 0 0;padding:14px 16px;border-radius:16px;background:#e4dcf8;color:#241a52;font-weight:700;text-align:center}.mxpb .mxpb-h.an{display:block}'
+		. '.mxpb .mxpb-in{display:none;margin:12px 0 0;padding:14px;border-radius:16px;background:#e4dcf8;color:#241a52}.mxpb .mxpb-in.an{display:block}.mxpb .mxpb-in *{color:#241a52}.mxpb .mxpb-in h2,.mxpb .mxpb-in h3{color:#6a4f10}.mxpb .mxpb-in .mxk-btn,.mxpb .mxpb-in a.mxk-btn{color:#1a1405}'
+		. '@media(max-width:700px){.mxpb{padding:10px}.mxpb .mxpb-r{gap:6px}.mxpb .mxpb-k{min-height:132px;padding:12px 4px;gap:6px;border-radius:14px}.mxpb .mxpb-k b{font-size:.88rem}.mxpb .mxpb-k em{font-size:.74rem}.mxpb .mxpb-s{width:20px;height:20px}.mxpb .mxpb-i{font-size:1.5rem}}'
+		. '</style><div class="mxpb"><div class="mxpb-g"><small>🧭 Im Mentor Portal</small><h2>' . $ico . ' ' . esc_html( $titel ) . '</h2></div><div class="mxpb-r">';
+	foreach ( $k as $i => $c ) {
+		$in = ( 0 === $i ? '<span class="mxpb-i" aria-hidden="true">' . $ico . '</span>' : '' ) . ( '' !== $c[0] ? '<b>' . esc_html( $c[0] ) . '</b>' : '' ) . $lock . '<em>' . esc_html( $c[1] ) . '</em>';
+		$h .= 0 === $i ? '<button type="button" class="mxpb-k" data-mxpb="1" aria-expanded="false">' . $in . '</button>' : '<div class="mxpb-k">' . $in . '</div>';
+	}
+	$h .= '</div><div class="mxpb-h" role="status" aria-live="polite">&#128274; Öffnet Anfang 2027</div>';
+	if ( $adm && is_string( $x ) && '' !== $x ) { $h .= '<div class="mxpb-in"><p style="margin:0 0 8px;font-size:.8rem;font-weight:800;color:#5d5290">Nur für dich sichtbar (für alle anderen gesperrt)</p>' . $x . '</div>'; }
+	$h .= '</div><script>(function(){document.querySelectorAll("[data-mxpb]").forEach(function(b){if(b.mxpb)return;b.mxpb=1;b.addEventListener("click",function(){var w=b.closest(".mxpb"),i=w.querySelector(".mxpb-in"),t=w.querySelector(".mxpb-h"),a=i?i:t,o=a.classList.contains("an");if(i){i.classList.toggle("an",!o)}else{t.classList.toggle("an",!o)}b.classList.toggle("an",!o);b.setAttribute("aria-expanded",o?"false":"true")})})})();</script>';
+	return $h;
+}
+
 // Startseite des Mentor Portals: Gesprächszeit, Begrüßung und die Portale
 function mxp_start_html() {
 	$u = wp_get_current_user(); $vn = trim( (string) strtok( (string) $u->display_name, ' ' ) );
@@ -1219,6 +1254,7 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	}
 	if ( 'wissen' === $ans ) { return function_exists( 'mxw_chat_html' ) ? mxw_chat_html( true ) : '<p>Die Wissens-KI ist nicht aktiv.</p>'; }
 	if ( 'analyse' === $ans ) { return mxan_karte_html( mxp_url( 'analyse' ), true ); } // nur Meine Analyse; die alte Logbuch-Auswertung unter der Seite ist entfernt (Nicki, 28.11.2026)
+	if ( 'uebung' === $ans && in_array( isset( $_GET['reihe'] ) ? sanitize_key( wp_unslash( $_GET['reihe'] ) ) : '', array( 'astral', 'dissoziation' ), true ) ) { return mxp_bald_html( sanitize_key( wp_unslash( $_GET['reihe'] ) ), $x ); } // 1.611.0: drei Kacheln, alle gesperrt
 	if ( 'uebung' === $ans ) { $tl = mxp_teil_html( $x ); if ( null !== $tl ) { return $tl; } } // Deep Dive mit Ego & Aspekte, Dissoziation mit Matrix & Realität
 	if ( 'uebung' === $ans && empty( $_GET['reihe'] ) && empty( $_GET['meld'] ) && is_string( $x ) ) { return mxp_start_html(); }
 	return $x;
@@ -1228,7 +1264,7 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	if ( ! is_string( $x ) || ! in_array( $ans, array( 'wissen', 'transformation', 'klartraum', 'uebung' ), true ) || ! mxp_ok() ) { return $x; }
 	if ( 'uebung' === $ans && empty( $_GET['reihe'] ) && empty( $_GET['meld'] ) ) { return $x; }
-	if ( false !== strpos( $x, 'mxp-kost' ) || false !== strpos( $x, 'noch geschlossen' ) ) { return $x; }
+	if ( false !== strpos( $x, 'mxp-kost' ) || false !== strpos( $x, 'mxpb-r' ) || false !== strpos( $x, 'noch geschlossen' ) ) { return $x; }
 	return $x . ( 'wissen' === $ans ? '' : mxp_bud_balken() ) . mxp_kostenhinweis( 'chat' ); // AI Mind hat die Gesprächszeit schon in der Kachel
 }, 99, 3 );
 
