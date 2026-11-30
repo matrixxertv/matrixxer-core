@@ -263,3 +263,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.607.3: Symbole der Knöpfe große Bild (Auge) und Stimmen im Kopf (Sprechblase) als dunkle Linien-Symbole
 - 1.607.4: Dissoziation im Mentor Portal ohne Bereich Matrix & Realität (nur Übungsreihe)
 - 1.607.5: Klartraum mit Luna ohne 'Mein Tag im Kloster' (Kachel und Links entfernt)
+- 1.608.0: Klartraum mit Luna: fester Reiter-Kopf (Start, Mit Luna sprechen, Übungen, Mein Unterricht, Nachtlabor), Inhalt wechselt ohne Seitenwechsel; Kacheln-Hub entfernt

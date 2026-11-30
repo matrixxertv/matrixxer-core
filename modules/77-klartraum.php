@@ -458,7 +458,44 @@ function mxkt_unt_nav( $v ) {
 	return $h . '</nav>';
 }
 
+// Seit 1.608.0: ein fester Reiter-Kopf (Start, Mit Luna sprechen, Übungen, Mein Unterricht, Nachtlabor). Ein Klick tauscht nur den Inhalt darunter aus, die Seite lädt nicht neu und man bleibt im Luna-Bereich.
+function mxkt_reiter( $v ) {
+	$ak = in_array( $v, array( 'plan', 'notizen', 'lehrer' ), true ) ? 'plan' : ( '' === $v ? 'start' : $v );
+	$t = array(
+		array( 'start', '🌌', 'Start', array() ),
+		array( 'gespraech', '💬', 'Mit ' . mxkt_name() . ' sprechen', array( 'v' => 'gespraech', 'k' => 'frei' ) ),
+		array( 'uebungen', '🏋', 'Übungen', array( 'v' => 'uebungen' ) ),
+		array( 'plan', '📚', 'Mein Unterricht', array( 'v' => 'plan' ) ),
+		array( 'labor', '🔬', 'Nachtlabor', array( 'v' => 'labor' ) ),
+	);
+	$h = '<nav class="mxkt-rt" aria-label="Klartraum mit ' . esc_attr( mxkt_name() ) . '">';
+	foreach ( $t as $x ) { $h .= '<a class="' . ( $x[0] === $ak ? 'on' : '' ) . '" href="' . esc_url( mxkt_url( $x[3] ) ) . '"><i>' . $x[1] . '</i><span>' . esc_html( $x[2] ) . '</span></a>'; }
+	return $h . '</nav>';
+}
+function mxkt_reiter_css_js() {
+	$c = '<style>.mxkt .mxkt-rt{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:8px;border-radius:18px;background:#0b0818;border:1px solid #8a7440}.mxkt .mxkt-rt a{flex:1 1 130px;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid #6b5a30;background:transparent;color:#f3ead2!important;-webkit-text-fill-color:#f3ead2!important;font-weight:700;font-size:14.5px;line-height:1.2;text-decoration:none!important;text-align:center}.mxkt .mxkt-rt a i{font-style:normal}.mxkt .mxkt-rt a.on{background:#d9b95f;border-color:#d9b95f;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}.mxkt.mxkt-lade{opacity:.55;pointer-events:none}</style>';
+	$j = '<script>(function(){if(window.mxktNav)return;window.mxktNav=1;var busy=false;
+function wurzel(){return document.querySelector(".mxkt")}
+function tausche(t,url,push){var d=new DOMParser().parseFromString(t,"text/html"),n=d.querySelector(".mxkt"),R=wurzel();if(!n||!R){location.href=url;return}
+R.innerHTML=n.innerHTML;R.querySelectorAll("script").forEach(function(o){var s=document.createElement("script");if(o.src){s.src=o.src}else{s.text=o.textContent}o.parentNode.replaceChild(s,o)});
+if(push){try{history.pushState({mxkt:1},"",url)}catch(e){}}var r=R.getBoundingClientRect();if(r.top<0||r.top>window.innerHeight*.6){R.scrollIntoView({block:"start"})}}
+function laden(url,opt,push){var R=wurzel();if(busy||!R){location.href=url;return}busy=true;R.classList.add("mxkt-lade");
+fetch(url,opt||{credentials:"same-origin"}).then(function(r){return r.text().then(function(t){return [t,r.url||url]})}).then(function(x){busy=false;R.classList.remove("mxkt-lade");tausche(x[0],x[1],push)}).catch(function(){busy=false;location.href=url})}
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".mxkt a[href]");if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||a.target==="_blank"||a.hasAttribute("download"))return;
+var h=a.getAttribute("href");if(!h||h.charAt(0)==="#"||/^(mailto|tel|javascript):/i.test(h))return;var u;try{u=new URL(h,location.href)}catch(x){return}if(u.origin!==location.origin)return;
+var c=new URL(location.href);if(u.pathname!==c.pathname||u.searchParams.get("ansicht")!==c.searchParams.get("ansicht")||u.searchParams.get("mp")!==c.searchParams.get("mp")||u.searchParams.get("reihe")!==c.searchParams.get("reihe"))return;e.preventDefault();laden(u.href,null,true)});
+document.addEventListener("submit",function(e){var f=e.target;if(!f||!f.closest||!f.closest(".mxkt")||(f.method||"get").toLowerCase()!=="post")return;var ac=f.getAttribute("action")||"";if(ac.indexOf("admin-post.php")<0)return;e.preventDefault();var fd;try{fd=new FormData(f,e.submitter)}catch(x){fd=new FormData(f)}laden(ac,{method:"POST",body:fd,credentials:"same-origin"},true)});
+window.addEventListener("popstate",function(){if(wurzel()&&document.querySelector(".mxkt-rt"))laden(location.href,null,false)})})();</script>';
+	return $c . $j;
+}
 function mxkt_html() {
+	$v = isset( $_GET['v'] ) ? sanitize_key( wp_unslash( $_GET['v'] ) ) : '';
+	$x = mxkt_html_roh(); $m = '<div class="mxkt">'; $pos = strpos( $x, $m );
+	if ( false === $pos ) { return $x; }
+	return mxkt_reiter_css_js() . substr( $x, 0, $pos + strlen( $m ) ) . mxkt_reiter( $v ) . substr( $x, $pos + strlen( $m ) );
+}
+
+function mxkt_html_roh() {
 	$h = mxkt_css() . ( function_exists( 'mxtf_css' ) ? mxtf_css() : '' ) . '<div class="mxkt">';
 	$v = isset( $_GET['v'] ) ? sanitize_key( wp_unslash( $_GET['v'] ) ) : '';
 	$zur = mxco_zurueck( mxkt_url() );
@@ -474,7 +511,7 @@ function mxkt_html() {
 	if ( 'plan' === $v ) { return $h . $zur . mxkt_unt_nav( 'plan' ) . mxkt_plan_html() . '</div>'; }
 	if ( 'lehrer' === $v ) { return $h . $zur . mxkt_unt_nav( 'lehrer' ) . mxkt_lehrer_html() . '</div>'; }
 	if ( 'notizen' === $v ) { return $h . $zur . mxkt_unt_nav( 'notizen' ) . mxkt_notizen_html() . '</div>'; }
-	$fx = apply_filters( 'mxkt_view', null, $v ); if ( is_string( $fx ) ) { return $h . $zur . $fx . '</div>'; }
+	$fx = apply_filters( 'mxkt_view', null, $v ); if ( is_string( $fx ) ) { if ( 'labor' === $v && function_exists( 'mxnl_url' ) ) { $fx .= '<div class="mxk-card"><p style="margin:0"><a href="' . esc_url( mxnl_url() ) . '">🔬 Traumjournal, Zähler und Entspannen im Nachtlabor ›</a></p></div>'; } return $h . $zur . $fx . '</div>'; }
 	$msg = array( 'pause' => 'Pause gespeichert. Das Gespräch bleibt genau so, wie es ist. Du kannst jederzeit weitermachen.', 'ok' => 'Check-in gespeichert.', 'weiter' => 'Training abgeschlossen und ausgewertet. Weiter geht es mit dem nächsten Schritt.', 'mehr' => 'Zwei Tage verlängert.', 'skip' => 'Übersprungen.', 'name' => 'Gespeichert.', 'parallel' => 'Gespeichert. Deine Übungen laufen jetzt parallel, du siehst sie unter „Heute“.', 'neu' => 'Der Kurs beginnt neu. Dein alter Stand ist gesichert. Luna weiß jetzt nichts mehr über dich, sie lernt dich in der ersten Lektion kennen.', 'neu0' => 'Es wurde nichts geändert. Setz bitte das Häkchen, wenn du sicher neu beginnen willst.', 'bestanden' => 'Klassenarbeit bestanden. Glückwunsch, du kommst in die nächste Klasse.', 'nichtbest' => 'Das hat noch nicht gereicht, das ist okay. Schau dir die Hinweise an oder sprich mit Luna über die Gründe, dann versuchst du es nochmal.', 'fertig' => 'Lektion abgeschlossen. Dein Lehrer hat sich das Wichtige gemerkt.' );
 	$m = isset( $_GET['m'] ) ? sanitize_key( wp_unslash( $_GET['m'] ) ) : '';
 	if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card"><p style="margin:0">' . esc_html( $msg[ $m ] ) . '</p></div>'; }
@@ -485,11 +522,7 @@ function mxkt_html() {
 	if ( $it ) { if ( 'lektion' !== $it['typ'] ) { $h .= mxkt_heute_karte( $it ); } /* Lektion: nur der dunkle Kopf mit „Weitermachen“, die Karte darunter war doppelt */ foreach ( mxkt_aktive() as $aid => $ax ) { if ( $aid !== $it['id'] ) { $h .= '<p class="mxk-small" style="margin:0 0 4px">Läuft parallel:</p>' . mxkt_heute_karte( $ax ); } } }
 	$nl = function_exists( 'mxnl_url' ) ? mxnl_url() : mxkt_url( array( 'v' => 'labor' ) );
 	$kl = function_exists( 'mxkl_ticks_heute' ) ? ( count( mxkl_ticks_heute() ) . ' von ' . count( mxkl_tag_alle() ) . ' Schritten heute' ) : 'Tagesplan von morgens bis in die Nacht';
-	$h .= '<div class="mxkt-hub"><a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => 'frei' ) ) ) . '">💬 Mit ' . esc_html( mxkt_name() ) . ' sprechen<small>Morgens deinen Traum durchgehen, Fragen stellen, Ideen holen</small></a>'
-		. '<a href="' . esc_url( $nl ) . '">🔬 Nachtlabor<small>Traumjournal, Intention, Zähler, Entspannen, Auswertung</small></a>'
-		. '<a href="' . esc_url( mxkt_url( array( 'v' => 'uebungen' ) ) ) . '">🏋 Übungen<small>Grundübungen, Zusatzübungen von ' . esc_html( mxkt_name() ) . ', frei üben</small></a>'
-		. '<a href="' . esc_url( mxkt_url( array( 'v' => 'plan' ) ) ) . '">📚 Mein Unterricht<small>Lehrplan, Erkenntnisse und Sätze, ' . esc_html( mxkt_name() ) . '</small></a>'
-		. '</div>';
+
 	return $h . '</div>';
 }
 
