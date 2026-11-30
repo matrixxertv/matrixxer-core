@@ -179,6 +179,13 @@ html.mxum-lock,html.mxum-lock body{overflow:hidden!important}
 .mxum-sh .mxum-t.zu{opacity:.55;cursor:default}.mxum-sh .mxum-t.zu u{font-size:16px}
 .mxum-sh .mxum-t:focus-visible{outline:2px solid #fff!important;outline-offset:2px}
 @media(min-width:700px){.mxum-ov{align-items:center}.mxum-sh{padding-bottom:18px;border-radius:22px;border-bottom:2px solid var(--g)}.mxum-g{grid-template-columns:repeat(2,minmax(0,1fr))}.mxum-sh .mxum-t{min-height:66px}}
+/* 1.605.3 Kachel "Wer war heute am Steuer?" in Creme mit dunkler Schrift */
+.mxbn .mxbn-pane .mxbn-vbk.mxbn-vbk{background:#f3ead2!important;border:1.5px solid #c9a44a!important;box-shadow:none!important}
+.mxbn .mxbn-pane .mxbn-vbk.mxbn-vbk *{color:#241a0a!important;-webkit-text-fill-color:#241a0a!important}
+.mxbn .mxbn-pane .mxbn-vbk.mxbn-vbk .mxbn-bar{background:#ddd0aa!important}
+.mxbn .mxbn-pane .mxbn-vbk.mxbn-vbk .mxbn-bar *{background:#b8932f!important}
+.mxbn .mxbn-pane .mxbn-vbk.mxbn-vbk .mxbn-bar i.bo{background:#6b5a30!important}
+.mxbn .mxbn-pane .mxbn-vbk.mxbn-vbk .mxbn-sel,.mxbn .mxbn-pane .mxbn-vbk.mxbn-vbk .mxbn-vsel{background:#fffaf0!important;border:1px solid #c9a44a!important}
 </style>
 CSS;
 }

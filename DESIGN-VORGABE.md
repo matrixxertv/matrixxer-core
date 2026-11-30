@@ -249,3 +249,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.605.0: Deep Dive als Prozess: Schritte 1 bis 3 verknüpft (Reiter mit Stand, Weiter zum nächsten Schritt, Vorwissen für die Begleitung), Formular heißt "Selbst eintragen", Felder lesbar
 - 1.605.1: Deep Dive Reiter luftiger und Nummern lesbar, Gesprächszeit nachbuchen als goldener Knopf
 - 1.605.2: Ego & Aspekte im Mentor Portal zeigt nur noch die Vertiefung (Gespräch mit einem Aspekt, Deep Dive, Mein Weg, Wissen); Rad, Wechsel, Trigger, Überblick bleiben im BaseCamp
+- 1.605.3: Selbsterkenntnis Im Überblick mit Wissen und Mein Weg (6 Kacheln), beides aus Ego & Aspekte entfernt; Kachel Wer war heute am Steuer in Creme mit dunkler Schrift
