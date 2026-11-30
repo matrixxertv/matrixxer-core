@@ -221,3 +221,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.594.2: Atmen Wochenplan: Schild „heute“ lesbar (Gold auf Schwarz, am Handy umgekehrt).
 - 1.595.0 (30.11.2026) Atmen Wochenplan: ✏️ je Tag öffnet die Felder des Tages direkt in der Tabelle (Speichern/Abbrechen), „Alle Tage ändern“ oben, Zeile „Plan selbst ändern“ entfällt, „Plan löschen“ als grauer Link unter der Tabelle.
 - 1.595.0 (Ergänzung): Tippfeld-Knopf „Eintragen“ (Gefühl, Körper) in Check-in und Logbuch gold mit dunkler Schrift, vorher dunkelblau auf dunkel.
+- 1.595.1: Fehlerbehebung Wochenplan (Plan blieb leer, weil am Funktionsende das return fehlte).
