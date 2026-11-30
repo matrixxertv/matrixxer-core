@@ -1683,6 +1683,9 @@ html body .mxat .mxat-wz.heute{background:#f6e6b4;box-shadow:inset 0 0 0 2px #d1
 /* 1.594.1 Check-in: grauer Link „Tragenden Satz anpassen oder ändern“ unten in der Satz-Karte */
 html body a.mxjz-sl.mxjz-sl{display:block;margin:12px 0 0;padding:4px 0;text-align:center;font-size:13px;font-weight:600;color:#7d7766!important;-webkit-text-fill-color:#7d7766!important;text-decoration:none!important;background:none!important;border:0!important}
 html body a.mxjz-sl.mxjz-sl:hover{color:#5a5546!important;-webkit-text-fill-color:#5a5546!important;text-decoration:underline!important}
+/* 1.594.2 Atmen Wochenplan: Schild „heute“ gold auf schwarz lesbar */
+html body .mxat.mxat.mxat .mxat-wz>b em,html body .mxat.mxat.mxat .mxat-wz.heute>b em{background:#15161c!important;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+@media(max-width:700px){html body .mxat.mxat.mxat .mxat-wz>b em{background:#ebd38f!important;color:#15161c!important;-webkit-text-fill-color:#15161c!important}}
 CSS;
 }
 

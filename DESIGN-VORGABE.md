@@ -218,3 +218,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.593.1: Atmen Wochenplan: Schrift in der dunklen Kachel „Für alle 7 Tage“ hell und lesbar, Dauer-Feld breiter (kein Abschneiden).
 - 1.594.0 (30.11.2026) Atmen „Mein Wochenplan“ als Tabelle: Tage untereinander, Tageszeiten als Spalten (Handy: je Tag eine Karte mit drei Zeilen), heutiger Tag goldfarben mit Schild, freie Zeiten als Strich.
 - 1.594.1: Check-in, Karte „Mein tragender Satz“: unten grauer Link mit Zahnrad „Tragenden Satz anpassen oder ändern …“, führt in Konto & Einstellungen, Mein Tag, Satz.
+- 1.594.2: Atmen Wochenplan: Schild „heute“ lesbar (Gold auf Schwarz, am Handy umgekehrt).
