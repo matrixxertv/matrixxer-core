@@ -260,3 +260,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.607.0: Wissen im Überblick mit Reiter 'Stimmen in deinem Kopf: Wahrheit oder Lüge'; Selbsterkenntnis: zwei Knöpfe 'Das große Bild' und 'Die Stimmen im Kopf'
 - 1.607.1: Im großen Bild eine Kachel 'Stimmen in deinem Kopf: Wahrheit oder Lüge' mit Knopf zur Infokarte (nach Punkt 9 Erkennen)
 - 1.607.2: Knöpfe 'Das große Bild' und 'Die Stimmen im Kopf' goldgefüllt mit schwarzer Schrift
+- 1.607.3: Symbole der Knöpfe große Bild (Auge) und Stimmen im Kopf (Sprechblase) als dunkle Linien-Symbole
