@@ -1792,7 +1792,7 @@ function mxfn_karte( $uid, $k ) {
 	try {
 		$r = $fn( $uid ); if ( ! is_array( $r ) ) { return (string) $r; }
 		if ( 'tag' !== $k && empty( $r['eigene_zus'] ) ) { $r['zus'] = mxfn_zus_html( $uid, $k ) . (string) ( $r['zus'] ?? '' ); }
-		return mxfn_bau( $r );
+		$h = mxfn_bau( $r ); if ( 'selbst' === $k ) { $h .= '<p style="margin:16px 0 0"><button type="button" data-mxwg="1" style="width:100%;min-height:44px;padding:10px 18px;border:1px solid #d9b95f;border-radius:999px;background:#d9b95f;color:#1a1405;font-weight:800;font-size:14px;cursor:pointer">📈 Mein Weg: vom Mitspieler zum Beobachter</button></p>'; } return $h;
 	} catch ( \Throwable $e ) { if ( function_exists( 'error_log' ) ) { error_log( 'Matrixxer Core, Mein Fortschritt, Karte ' . $k . ': ' . $e->getMessage() ); } return mxfn_leer( 'Diese Auswertung ist gerade nicht verfügbar. Bitte versuche es später noch einmal.' ); }
 }
 // Karte nachladen: die Seite selbst wird mit mxfn_k aufgerufen und liefert nur die Karte (so stimmen Adressen und Rechte wie auf der Seite)

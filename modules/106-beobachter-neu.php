@@ -1164,6 +1164,7 @@ var farbe=function(ob){if(beob(ob))return GRUEN;var i=(C.std||[]).indexOf(ob);if
  var wzBlatt=function(ti,h,c){var B=blattC(c,ti,""),bd=B.bd;B.fu.className="mxbn-sf ein";var f=btn("mxbn-pr","Fertig");f.onclick=B.zu;B.fu.appendChild(f);var d=el("div","mxbn-wz");d.innerHTML=h;bd.appendChild(d)};
  var wegBlatt=function(w,ti){var B=blattC("#4f9a45",ti,""),bd=B.bd;B.fu.className="mxbn-sf ein";var f=btn("mxbn-pr","Fertig");f.onclick=B.zu;B.fu.appendChild(f);var fuell=function(){bd.innerHTML="";wegBau(bd,w)};
   if(WEG){fuell();return}bd.appendChild(el("p","mxbn-lade","Lädt …"));post({o:"weg"},function(er,d){if(er||!d||!d.weg){bd.innerHTML="";bd.appendChild(el("p","mxbn-je",er||"Das lässt sich gerade nicht laden."));return}WEG=d.weg;fuell()})};
+ window.mxbnWeg=function(){wegBlatt("alle","📈 Mein Weg")};if(!window.mxbnWegK){window.mxbnWegK=1;document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-mxwg]");if(!b)return;e.preventDefault();var x=document.querySelector(".mxfg:not([hidden]) .mxfg-x");if(x)x.click();if(window.mxbnWeg)window.mxbnWeg()})}
 
  var breit2=function(){return !!(window.matchMedia&&window.matchMedia("(min-width:980px)").matches)};
  var rsAuf=breit2()||!C.rszu;
@@ -1267,7 +1268,6 @@ var farbe=function(ob){if(beob(ob))return GRUEN;var i=(C.std||[]).indexOf(ob);if
   ut("📚","Alles im Überblick","Aspekte · Trigger · Glaubenssätze · Widerstände · Rad",function(){slAlles("as")});
   if(C.wza)ut("🧰","Werkzeuge","Kleine Übungen für den Alltag",function(){wzBlatt("🧰 Werkzeuge: Aspekte",C.wza,"#4f9a45")});
   if(C.wia&&!C.mp)ut("📖","Wissen","Die Aspekte verstehen",function(){wzBlatt("📖 Wissen: Aspekte",C.wia,"#4f9a45")});
-  if(!C.mp)ut("📈","Mein Weg","Vom Mitspieler zum Beobachter",function(){wegBlatt("alle","📈 Mein Weg")});
   if((C.dd||C.ddz)&&!C.mp){var dt=ut("🧭","Deep Dive",C.dd?"Sätze ändern, Trigger und Aspekte integrieren":"Öffnet am 27. November",function(){if(C.dd)ddBlatt();else ddSperre()});if(dt)dt.className+=" mxbn-dg"+(C.dd?"":" zu")}
   // seit 1.544.0: Mein Fortschritt ist eine Kachel im Raster (4 × 2)
   var ft=null;if(window.mxfnHat&&window.mxfnAuf&&window.mxfnHat("selbst")){ft=ut("📈","Mein Fortschritt","Punkte und Level",function(){window.mxfnAuf("selbst")});if(ft){ug.insertBefore(ft,ug.querySelector(".mxbn-dg"))}}
