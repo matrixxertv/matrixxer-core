@@ -1125,6 +1125,25 @@ html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] details.mxd
 html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] details.mxdl-fest .mxdl-sec.on{background:transparent!important;border-left-color:#d9b95f!important}
 html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] details.mxdl-fest>summary,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] details.mxdl-fest .mxdl-sec>b{color:#fff!important;-webkit-text-fill-color:#fff!important}
 html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] details.mxdl-fest :is(.mxdl-leer,small){color:#e8e0f6!important;-webkit-text-fill-color:#e8e0f6!important}
+/* 1.605.0 Deep Dive als Prozess in 4 Reitern, Lesbarkeit Selbst eintragen */
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button{background:transparent!important;border:1px solid #6b5a30!important;border-radius:14px!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button small,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button b{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button small{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button.on,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button.on:is(:hover,:focus){background:#d9b95f!important;border-color:#d9b95f!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button.on small,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button.on b{color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button.ok b::after{content:" ✓";color:#ebd38f;-webkit-text-fill-color:#ebd38f;font-weight:800}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button.on.ok b::after{color:#1a1405;-webkit-text-fill-color:#1a1405}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button.of small::before{content:"● ";color:#d9b95f;-webkit-text-fill-color:#d9b95f}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button.t4{border-style:dashed!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-lk{margin:0 0 10px;padding:8px 12px;border:1px solid #6b5a30;border-radius:12px;color:#e8e0f6;-webkit-text-fill-color:#e8e0f6;font-size:13.5px;line-height:1.4}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-fa::placeholder,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-fsel,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] #mxdl-t::placeholder{color:#5d5290!important;-webkit-text-fill-color:#5d5290!important;opacity:1!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-fa,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-fsel{color:#241a52!important;-webkit-text-fill-color:#241a52!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-fl,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-fi{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-fmz div,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-fmz div.pol{background:#0b0818!important;border:1px solid #6b5a30!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-fmz div small,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-fmz i{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-fv{background:transparent!important;border:1px solid #6b5a30!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] #mxdl-fst,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-m{color:#e8e0f6}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] #mxdl-fok{background:#d9b95f!important;border:1px solid #d9b95f!important;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}
 CSS;
 }
 

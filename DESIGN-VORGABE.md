@@ -246,3 +246,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.604.2: Meine Analyse: Reiter als runde Knöpfe (feine Goldlinie, aktiver Reiter Gold mit schwarzer Schrift)
 - 1.604.3: Deep Dive (Gespräch/Protokoll) im Schwarz-Gold-Schema: Rahmen schwarz mit Goldkante, Reiter und Knöpfe Gold, Antworten und Eingabe helle Lesefläche
 - 1.604.4: Deep Dive im Mentor Portal: Beispiel-Vorschläge unter der Frage ausgeblendet
+- 1.605.0: Deep Dive als Prozess: Schritte 1 bis 3 verknüpft (Reiter mit Stand, Weiter zum nächsten Schritt, Vorwissen für die Begleitung), Formular heißt "Selbst eintragen", Felder lesbar
