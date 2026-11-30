@@ -1648,6 +1648,18 @@ html body .mxat .mxat-alle .mxat-pr{margin:0 0 8px}
 html body .mxat .mxat-sb{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;align-items:center;margin:14px -14px 0;padding:10px 14px;background:#f6efe0;border-top:1px solid rgba(180,140,60,.45)}
 html body .mxat .mxat-sb .mxk-btn{flex:1 1 auto}
 html body .mxat .mxat-del{flex:0 0 auto;min-height:44px;padding:0 12px;border:0;background:none;color:#b42318;font:inherit;font-size:13.5px;font-weight:700;text-decoration:underline;cursor:pointer}
+/* 1.593.0 Logbuch: „Mein Tag bisher“ wie die anderen Kacheln (goldener Kopfbalken, dunkler Körper, Einträge in Creme) */
+html body .mxln.mxln.mxln .mxln-bt.mxln-bt{padding:0 0 10px!important;border:1px solid rgba(222,200,146,.65)!important;border-radius:16px!important;background:linear-gradient(180deg,#15161c,#08090c)!important;overflow:hidden}
+html body .mxln.mxln.mxln .mxln-bt.mxln-bt>.mxln-bth{margin:0 0 10px!important;padding:11px 14px!important;align-items:center;background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;border-radius:0!important}
+html body .mxln.mxln.mxln .mxln-bt.mxln-bt>.mxln-bth b{font-size:17px!important;color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
+html body .mxln.mxln.mxln .mxln-bt.mxln-bt>.mxln-bth small{font-size:13px!important;color:#4a3a10!important;-webkit-text-fill-color:#4a3a10!important}
+html body .mxln.mxln.mxln .mxln-bt.mxln-bt>.mxln-info{margin:auto!important;padding:14px 18px!important;text-align:center;font-size:14px!important;line-height:1.45;color:#e8dcc0!important;-webkit-text-fill-color:#e8dcc0!important;background:none!important}
+html body .mxln.mxln.mxln .mxln-bt.mxln-bt .mxln-zs{padding:0 10px!important;gap:6px!important;background:none!important}
+html body .mxln.mxln.mxln .mxln-bt.mxln-bt .mxln-zi{padding:7px 10px!important;border-radius:10px!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(222,200,146,.22)!important}
+html body .mxln.mxln.mxln .mxln-bt.mxln-bt .mxln-zi time,html body .mxln.mxln.mxln .mxln-bt.mxln-bt .mxln-zi b{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body .mxln.mxln.mxln .mxln-bt.mxln-bt .mxln-zi,html body .mxln.mxln.mxln .mxln-bt.mxln-bt .mxln-zi span,html body .mxln.mxln.mxln .mxln-bt.mxln-bt .mxln-zi span span{color:#f6efdc!important;-webkit-text-fill-color:#f6efdc!important}
+html body .mxln.mxln.mxln .mxln-bt.mxln-bt .mxln-zi b{-webkit-text-fill-color:#ebd38f!important}
+html body .mxln.mxln.mxln .mxln-bt.mxln-bt .mxln-zi i{background:#2a2417!important}
 CSS;
 }
 
