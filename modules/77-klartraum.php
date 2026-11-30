@@ -486,41 +486,56 @@ document.addEventListener("click",function(e){var a=e.target.closest&&e.target.c
 var h=a.getAttribute("href");if(!h||h.charAt(0)==="#"||/^(mailto|tel|javascript):/i.test(h))return;var u;try{u=new URL(h,location.href)}catch(x){return}if(u.origin!==location.origin)return;
 var c=new URL(location.href);if(u.pathname!==c.pathname||u.searchParams.get("ansicht")!==c.searchParams.get("ansicht")||u.searchParams.get("mp")!==c.searchParams.get("mp")||u.searchParams.get("reihe")!==c.searchParams.get("reihe"))return;e.preventDefault();laden(u.href,null,true)});
 document.addEventListener("submit",function(e){var f=e.target;if(!f||!f.closest||!f.closest(".mxkt")||(f.method||"get").toLowerCase()!=="post")return;var ac=f.getAttribute("action")||"";if(ac.indexOf("admin-post.php")<0)return;e.preventDefault();var fd;try{fd=new FormData(f,e.submitter)}catch(x){fd=new FormData(f)}laden(ac,{method:"POST",body:fd,credentials:"same-origin"},true)});
-document.addEventListener("click",function(e){var s=e.target.closest&&e.target.closest(".mxkt summary.mxlu-h");if(!s||e.defaultPrevented)return;if(e.target.closest("a,button,input,select,textarea,form"))return;var d=s.parentNode;if(!d||d.tagName!=="DETAILS")return;e.preventDefault();d.open=!d.open});window.addEventListener("popstate",function(){if(wurzel()&&document.querySelector(".mxkt-rt"))laden(location.href,null,false)})})();</script>';
+document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;var nb=t.closest(".mxkt button.mxlu-nb");if(nb){var m=nb.closest(".mxlu-md"),id=nb.getAttribute("data-mxd");m.querySelectorAll(".mxlu-nb").forEach(function(x){x.classList.toggle("on",x===nb)});m.querySelectorAll(".mxlu-pn").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-mxd")===id)});return}var ph=t.closest(".mxkt button.mxlu-ph");if(ph){var p=ph.parentNode,md=p.closest(".mxlu-md");if(md&&!md.classList.contains("mxlu-solo")&&window.matchMedia("(min-width:900px)").matches)return;p.classList.toggle("on")}});window.addEventListener("popstate",function(){if(wurzel()&&document.querySelector(".mxkt-rt"))laden(location.href,null,false)})})();</script>';
 	return $c . mxkt_l_css() . $j;
 }
 function mxkt_l_css() {
 	$q = 'html body .mxkt.mxkt.mxkt ';
+	$cr = '#f3ead2'; $mu = '#c9c0e6'; $go = '#ebd38f';
 	return '<style>'
-	. $q . '.mxlu-z{margin:0 0 10px;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important;font-size:.9rem;line-height:1.4}'
+	. $q . '.mxlu-z{margin:0 0 10px;color:' . $go . '!important;-webkit-text-fill-color:' . $go . '!important;font-size:.9rem;line-height:1.4}'
 	. $q . '.mxlu-n{display:grid;gap:8px;margin:0 0 12px}' . $q . '.mxlu-n>div{min-width:0;padding:8px 10px;border-radius:14px;background:#120c2e;border:1px solid #6b5a30}'
-	. $q . '.mxlu-n small{display:block;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important;font-size:.72rem;line-height:1.2}' . $q . '.mxlu-n b{display:block;margin-top:2px;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:.95rem;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+	. $q . '.mxlu-n small{display:block;color:' . $go . '!important;-webkit-text-fill-color:' . $go . '!important;font-size:.72rem;line-height:1.2}' . $q . '.mxlu-n b{display:block;margin-top:2px;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:.95rem;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
 	. $q . '.mxlu-n span{display:block;height:5px;margin-top:6px;border-radius:99px;background:#3a3050;overflow:hidden}' . $q . '.mxlu-n u{display:block;height:100%;background:var(--a,#d9b95f);text-decoration:none}'
-	. $q . '.mxlu-p{display:block;margin:0 0 10px;padding:0;border-radius:16px;border:0;border-top:4px solid var(--a,#d9b95f);background:#e4dcf8;color:#241a52;overflow:hidden}'
-	. $q . '.mxlu-h{display:flex;align-items:center;gap:10px;margin:0;padding:12px 14px;list-style:none;cursor:default}' . $q . 'summary.mxlu-h{cursor:pointer}' . $q . 'summary.mxlu-h::-webkit-details-marker{display:none}'
-	. $q . '.mxlu-h .mxlu-i{font-style:normal;font-size:1.15rem;line-height:1}' . $q . '.mxlu-h b{color:#6a4f10!important;-webkit-text-fill-color:#6a4f10!important;font-size:1rem;line-height:1.25}'
-	. $q . '.mxlu-h em{margin-left:auto;padding:2px 10px;border-radius:99px;background:#d3c8f1;color:#241a52!important;-webkit-text-fill-color:#241a52!important;font-style:normal;font-size:.78rem;font-weight:700;white-space:nowrap}'
-	. $q . '.mxlu-pf{flex:none;width:9px;height:9px;border-right:2.5px solid #6a4f10;border-bottom:2.5px solid #6a4f10;transform:rotate(45deg);margin:0 4px 3px 2px}' . $q . 'details[open]>summary .mxlu-pf{transform:rotate(-135deg);margin-bottom:-3px}' . $q . '.mxlu-h em+.mxlu-pf{margin-left:4px}' . $q . '.mxlu-h b+.mxlu-pf{margin-left:auto}'
-	. $q . '.mxlu-b{padding:0 14px 12px;color:#241a52}'
-	. $q . '.mxlu-r{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid #cdc1ee}' . $q . '.mxlu-b>.mxlu-r:first-child,' . $q . '.mxlu-kl+.mxlu-r{border-top:0}' . $q . '.mxlu-r.mxlu-an{margin:0 -8px;padding:8px;border-radius:12px;background:#f6f2ff;border-top-color:transparent}'
-	. $q . '.mxlu-d{flex:none;width:22px;text-align:center;line-height:1.4}' . $q . '.mxlu-t{flex:1;min-width:0;color:#241a52}'
-	. $q . '.mxlu-t a{color:#241a52!important;-webkit-text-fill-color:#241a52!important;font-weight:700;text-decoration:none!important}' . $q . '.mxlu-t a:hover{text-decoration:underline!important}' . $q . '.mxlu-g{color:#7b72a8;font-weight:700}'
-	. $q . '.mxlu-t small{display:block;margin-top:1px;color:#5d5290!important;-webkit-text-fill-color:#5d5290!important;font-size:.8rem;line-height:1.35}' . $q . '.mxlu-tx{display:block;line-height:1.45;white-space:pre-wrap}'
-	. $q . '.mxlu-k{margin:0 0 6px;color:#5d5290!important;-webkit-text-fill-color:#5d5290!important;font-size:.86rem;line-height:1.45}' . $q . '.mxlu-kl{margin:10px 0 2px;color:#6a4f10!important;-webkit-text-fill-color:#6a4f10!important;font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em}' . $q . '.mxlu-kl2{margin-top:4px}'
-	. $q . '.mxlu-zg{margin:0 0 4px;font-weight:700;color:#241a52!important;-webkit-text-fill-color:#241a52!important}'
-	. $q . '.mxlu-u{margin:8px 0 0;padding:0;border:0;background:transparent}' . $q . '.mxlu-u>summary{cursor:pointer;font-weight:700;font-size:.9rem;color:#6a4f10!important;-webkit-text-fill-color:#6a4f10!important}'
-	. $q . '.mxlu-ak{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 0;color:#5d5290;font-size:.86rem}'
+	/* Liste links, Inhalt rechts */
+	. $q . '.mxlu-md{display:grid;grid-template-columns:minmax(230px,290px) minmax(0,1fr);gap:14px;align-items:start}' . $q . '.mxlu-md.mxlu-solo{display:block}'
+	. $q . '.mxlu-nav{display:flex;flex-direction:column;gap:6px}'
+	. $q . 'button.mxlu-nb{display:flex;align-items:center;gap:9px;width:100%;margin:0;padding:10px 12px;border-radius:14px;border:1px solid #6b5a30;background:#120c2e;color:#fff!important;-webkit-text-fill-color:#fff!important;font:inherit;text-align:left;cursor:pointer;box-shadow:none}'
+	. $q . 'button.mxlu-nb b{flex:1;min-width:0;font-size:.92rem;font-weight:600;line-height:1.25;color:inherit!important;-webkit-text-fill-color:inherit!important}' . $q . 'button.mxlu-nb em{flex:none;padding:1px 8px;border-radius:99px;background:#2a2150;font-style:normal;font-size:.74rem;font-weight:700;color:' . $go . '!important;-webkit-text-fill-color:' . $go . '!important}'
+	. $q . 'button.mxlu-nb.on{background:#d9b95f;border-color:#d9b95f;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}' . $q . 'button.mxlu-nb.on b{font-weight:800}' . $q . 'button.mxlu-nb.on em{background:rgba(26,20,5,.16);color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}'
+	. $q . '.mxlu-i{font-style:normal;font-size:1.1rem;line-height:1;flex:none}'
+	/* Inhalt: dunkel mit Goldkante und Akzentstreifen */
+	. $q . '.mxlu-pn{display:none;margin:0;border-radius:16px;border:1px solid #6b5a30;border-top:4px solid var(--a,#d9b95f);background:linear-gradient(180deg,#171036,#0d0922);color:' . $cr . ';overflow:hidden}' . $q . '.mxlu-pn.on{display:block}'
+	. $q . 'button.mxlu-ph{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:12px 14px;border:0;background:transparent;color:' . $go . '!important;-webkit-text-fill-color:' . $go . '!important;font:inherit;text-align:left;box-shadow:none;cursor:default;pointer-events:none}'
+	. $q . 'button.mxlu-ph b{flex:1;min-width:0;font-size:1.02rem;line-height:1.25;color:' . $go . '!important;-webkit-text-fill-color:' . $go . '!important}' . $q . 'button.mxlu-ph em{flex:none;padding:2px 10px;border-radius:99px;background:#2a2150;font-style:normal;font-size:.78rem;font-weight:700;color:' . $go . '!important;-webkit-text-fill-color:' . $go . '!important}'
+	. $q . '.mxlu-pf{display:none;flex:none;width:9px;height:9px;border-right:2.5px solid ' . $go . ';border-bottom:2.5px solid ' . $go . ';transform:rotate(45deg);margin:0 4px 3px 2px}' . $q . '.mxlu-pn.on .mxlu-pf{transform:rotate(-135deg);margin-bottom:-3px}'
+	. $q . '.mxlu-pb{padding:0 14px 14px;color:' . $cr . '}'
+	. $q . '.mxlu-solo .mxlu-pn{display:block}' . $q . '.mxlu-solo .mxlu-pb{display:none}' . $q . '.mxlu-solo .mxlu-pn.on .mxlu-pb{display:block}' . $q . '.mxlu-solo button.mxlu-ph{cursor:pointer;pointer-events:auto}' . $q . '.mxlu-solo .mxlu-pf{display:block}'
+	/* Zeilen */
+	. $q . '.mxlu-r{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid #3a3050}' . $q . '.mxlu-pb>.mxlu-r:first-child,' . $q . '.mxlu-kl+.mxlu-r{border-top:0}' . $q . '.mxlu-r.mxlu-an{margin:0 -8px;padding:9px 8px;border-radius:12px;background:rgba(217,185,95,.14);border-top-color:transparent}'
+	. $q . '.mxlu-d{flex:none;width:22px;text-align:center;line-height:1.4}' . $q . '.mxlu-t{flex:1;min-width:0;color:' . $cr . '}'
+	. $q . '.mxlu-t a{color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:700;text-decoration:none!important}' . $q . '.mxlu-t a:hover{color:' . $go . '!important;-webkit-text-fill-color:' . $go . '!important}' . $q . '.mxlu-g{color:#8f86b8;font-weight:700}'
+	. $q . '.mxlu-t small{display:block;margin-top:1px;color:' . $mu . '!important;-webkit-text-fill-color:' . $mu . '!important;font-size:.8rem;line-height:1.35}' . $q . '.mxlu-tx{display:block;line-height:1.45;white-space:pre-wrap;color:' . $cr . '}'
+	. $q . '.mxlu-k,' . $q . '.mxlu-pb .mxk-small{margin:0 0 6px;color:' . $mu . '!important;-webkit-text-fill-color:' . $mu . '!important;font-size:.86rem;line-height:1.45}' . $q . '.mxlu-kl{margin:10px 0 2px;color:' . $go . '!important;-webkit-text-fill-color:' . $go . '!important;font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em}' . $q . '.mxlu-kl2{margin-top:4px}'
+	. $q . '.mxlu-zg{margin:0 0 4px;font-weight:700;color:' . $cr . '!important;-webkit-text-fill-color:' . $cr . '!important}'
+	. $q . '.mxlu-u{margin:8px 0 0;padding:0;border:0;background:transparent}' . $q . '.mxlu-u>summary{cursor:pointer;font-weight:700;font-size:.9rem;color:' . $go . '!important;-webkit-text-fill-color:' . $go . '!important}'
+	. $q . '.mxlu-ak{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 0;color:' . $mu . ';font-size:.86rem}'
 	. $q . '.mxlu-bts{display:flex;flex-direction:column;gap:8px}' . $q . 'a.mxlu-bt{display:block;padding:11px 14px;border-radius:999px;background:#d9b95f;border:1px solid #b8932f;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important;font-weight:800;text-align:center;text-decoration:none!important}'
-	. $q . '.mxlu-w{padding:10px 12px;border-radius:12px;background:#f6f2ff;white-space:pre-wrap;line-height:1.55;color:#241a52}'
-	. $q . '.mxlu-x{flex:none;width:32px;height:32px;min-height:0;padding:0;border-radius:50%;border:1px solid #8a7ccf;background:transparent;color:#5d5290!important;-webkit-text-fill-color:#5d5290!important;font-size:14px;cursor:pointer}'
+	. $q . '.mxlu-w{padding:10px 12px;border-radius:12px;background:#0b0818;border:1px solid #3a3050;white-space:pre-wrap;line-height:1.55;color:' . $cr . '}'
+	. $q . 'button.mxlu-x{flex:none;width:32px;height:32px;min-height:0;padding:0;border-radius:50%;border:1px solid #8a7440;background:transparent;color:' . $go . '!important;-webkit-text-fill-color:' . $go . '!important;font-size:14px;cursor:pointer;box-shadow:none}'
 	. $q . '.mxlu-sel{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid #b8a9e6;background:#f6f2ff;color:#241a52;font:inherit}'
-	. $q . '.mxlu-ck{display:flex;gap:10px;align-items:flex-start;margin:8px 0;color:#241a52}' . $q . '.mxlu-ck input{width:22px;height:22px;flex:none}'
-	. $q . '.mxlu-leer{padding:12px 14px;border-radius:14px;background:#120c2e;border:1px solid #6b5a30;color:#f3ead2!important;-webkit-text-fill-color:#f3ead2!important}'
+	. $q . '.mxlu-ck{display:flex;gap:10px;align-items:flex-start;margin:8px 0;color:' . $cr . '}' . $q . '.mxlu-ck input{width:22px;height:22px;flex:none}'
+	. $q . '.mxlu-pb label,' . $q . '.mxlu-pb label.mxkt-l{color:' . $cr . '!important;-webkit-text-fill-color:' . $cr . '!important}'
+	. $q . '.mxlu-leer{padding:12px 14px;border-radius:14px;background:#120c2e;border:1px solid #6b5a30;color:' . $cr . '!important;-webkit-text-fill-color:' . $cr . '!important}'
+	. $q . '.mxlu-pb .mxk-btn.mxk-btn2{background:transparent!important;color:' . $go . '!important;-webkit-text-fill-color:' . $go . '!important;border:1px solid #8a7440!important}'
+	. $q . '.mxlu-pb .mxkt-rang{background:#0b0818!important;border:1px solid #3a3050!important;color:' . $cr . '!important}' . $q . '.mxlu-pb .mxkt-rang b{color:' . $go . '!important;-webkit-text-fill-color:' . $go . '!important}' . $q . '.mxlu-pb .mxkt-rang span{color:' . $mu . '!important}'
 	. $q . '.mxlu .mxkt-hk{margin:0!important;border:1px solid #b8932f!important;background:#f6f2ff!important}'
+	/* Chat */
 	. $q . '.mxtf-m.a{background:#f6f2ff!important;color:#241a52!important;-webkit-text-fill-color:#241a52!important}' . $q . '.mxtf-m.u{background:#d9b95f!important;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}' . $q . '.mxtf-m.u *{color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}'
 	. $q . '.mxtf-chips button{border-color:#b8a9e6!important;background:#f6f2ff!important;color:#241a52!important;-webkit-text-fill-color:#241a52!important}'
-	. $q . '.mxtf-step{color:#6a4f10!important;-webkit-text-fill-color:#6a4f10!important}'
-	. '@media(max-width:560px){' . $q . '.mxlu-n{gap:6px}' . $q . '.mxlu-n>div{padding:7px 8px}' . $q . '.mxlu-n b{font-size:.85rem}' . $q . '.mxlu-h{padding:11px 12px}' . $q . '.mxlu-b{padding:0 12px 10px}}'
+	. $q . '.mxtf-step{color:' . $go . '!important;-webkit-text-fill-color:' . $go . '!important}'
+	. '@media(max-width:899px){' . $q . '.mxlu-md{display:block}' . $q . '.mxlu-nav{display:none}' . $q . '.mxlu-pn{display:block;margin:0 0 10px}' . $q . '.mxlu-pb{display:none}' . $q . '.mxlu-pn.on .mxlu-pb{display:block}' . $q . 'button.mxlu-ph{cursor:pointer;pointer-events:auto}' . $q . '.mxlu-pf{display:block}}'
+	. '@media(max-width:560px){' . $q . '.mxlu-n{gap:6px}' . $q . '.mxlu-n>div{padding:7px 8px}' . $q . '.mxlu-n b{font-size:.85rem}' . $q . 'button.mxlu-ph{padding:11px 12px}' . $q . '.mxlu-pb{padding:0 12px 12px}}'
 	. '</style>';
 }
 function mxkt_html() {
@@ -739,13 +754,30 @@ function mxkt_rangliste_html( $modul ) {
 // Seit 1.612.0: einheitlicher Aufbau der Luna-Reiter. Bausteine: mxkt_l_panel (Bereich, aufklappbar), mxkt_l_zahlen (Zahlenkacheln), mxkt_l_zeile (Zeile mit Status).
 // Jeder Reiter hat eine eigene Akzentfarbe (Streifen oben im Bereich).
 // ---------------------------------------------------------------------------
-function mxkt_l_wrap( $akzent, $zeile, $inner ) {
-	return '<div class="mxlu" style="--a:' . esc_attr( $akzent ) . '">' . ( '' !== $zeile ? '<p class="mxlu-z">' . $zeile . '</p>' : '' ) . $inner . '</div>';
+function mxkt_l_buf( $op, $x = null ) {
+	static $b = array();
+	if ( 'add' === $op ) { $b[] = $x; return ''; }
+	$r = $b; $b = array(); return $r;
 }
+// Bereiche (Seit 1.613.0): am Desktop links eine Liste, rechts der Inhalt des gewählten Bereichs; am Handy klappen die Bereiche untereinander auf
 function mxkt_l_panel( $icon, $titel, $meta, $inner, $offen = false, $fest = false ) {
-	$kopf = '<i class="mxlu-i" aria-hidden="true">' . $icon . '</i><b>' . esc_html( $titel ) . '</b>' . ( '' !== (string) $meta ? '<em>' . esc_html( $meta ) . '</em>' : '' );
-	if ( $fest ) { return '<section class="mxlu-p"><div class="mxlu-h">' . $kopf . '</div><div class="mxlu-b">' . $inner . '</div></section>'; }
-	return '<details class="mxlu-p"' . ( $offen ? ' open' : '' ) . '><summary class="mxlu-h">' . $kopf . '<span class="mxlu-pf" aria-hidden="true"></span></summary><div class="mxlu-b">' . $inner . '</div></details>';
+	return mxkt_l_buf( 'add', array( $icon, $titel, (string) $meta, $inner, (bool) $offen ) );
+}
+function mxkt_l_wrap( $akzent, $zeile, $inner ) {
+	$b = mxkt_l_buf( 'flush' ); $md = '';
+	if ( $b ) {
+		$solo = 1 === count( $b ); $an = 0;
+		if ( ! $solo ) { foreach ( $b as $i => $x ) { if ( $x[4] ) { $an = $i; break; } } }
+		$nav = ''; $pn = '';
+		foreach ( $b as $i => $x ) {
+			$on = $solo ? $x[4] : ( $i === $an );
+			$kopf = '<i class="mxlu-i" aria-hidden="true">' . $x[0] . '</i><b>' . esc_html( $x[1] ) . '</b>' . ( '' !== $x[2] ? '<em>' . esc_html( $x[2] ) . '</em>' : '' );
+			$nav .= '<button type="button" class="mxlu-nb' . ( $on ? ' on' : '' ) . '" data-mxd="' . (int) $i . '">' . $kopf . '</button>';
+			$pn .= '<section class="mxlu-pn' . ( $on ? ' on' : '' ) . '" data-mxd="' . (int) $i . '"><button type="button" class="mxlu-ph">' . $kopf . '<span class="mxlu-pf" aria-hidden="true"></span></button><div class="mxlu-pb">' . $x[3] . '</div></section>';
+		}
+		$md = '<div class="mxlu-md' . ( $solo ? ' mxlu-solo' : '' ) . '">' . ( $solo ? '' : '<nav class="mxlu-nav">' . $nav . '</nav>' ) . '<div class="mxlu-pane">' . $pn . '</div></div>';
+	}
+	return '<div class="mxlu" style="--a:' . esc_attr( $akzent ) . '">' . ( '' !== $zeile ? '<p class="mxlu-z">' . $zeile . '</p>' : '' ) . $inner . $md . '</div>';
 }
 function mxkt_l_zahlen( $liste ) {
 	$h = '<div class="mxlu-n" style="grid-template-columns:repeat(' . count( $liste ) . ',minmax(0,1fr))">';
