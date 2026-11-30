@@ -998,10 +998,38 @@ html body .mxw-b.mxw-in .mxw-g{background:#4a3a8a;border:0;color:#f1ecff;min-hei
 html body .mxw-b.mxw-in .mxw-g.on{background:#3d3182;box-shadow:none}
 html body .mxw-b.mxw-in .mxw-g b{color:#f1ecff;-webkit-text-fill-color:#f1ecff}
 html body .mxw-b.mxw-in .mxw-g small,html body .mxw-b.mxw-in .mxw-g .mxw-del{color:#d8cffb;-webkit-text-fill-color:#d8cffb}html body .mxw-b.mxw-in .mxw-gn{color:#f1ecff;-webkit-text-fill-color:#f1ecff}
-html body .mxw-b.mxw-in .mxp-bud.mxp-bud{display:block;width:100%;box-sizing:border-box;margin:14px 0 0!important;float:none;background:#3d3182!important;border:0!important;border-radius:14px!important;box-shadow:none!important;padding:12px 14px!important;color:#f1ecff!important}
-html body .mxw-b.mxw-in .mxp-bud :is(b,small,span,p,div){color:#f1ecff!important;-webkit-text-fill-color:#f1ecff!important}
-html body .mxw-b.mxw-in .mxp-bud :is(button,a){display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:8px;background:#51439e!important;border:0!important;border-radius:12px!important;color:#f1ecff!important;-webkit-text-fill-color:#f1ecff!important;font-weight:700}
 @media(max-width:600px){html body .mxw-b.mxw-in.mxw-in{padding:12px}}
+html body .mxw-b.mxw-in.mxw-in.mxw-in{display:grid;grid-template-columns:minmax(250px,1fr) minmax(0,2.5fr);grid-template-areas:"k k" "gh ov" "bud bud";gap:16px;align-items:start;padding:20px 22px;border-radius:20px;background:#0b0820;border:1px solid #4a3d96;box-shadow:0 0 28px rgba(124,77,255,.16)}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-k{grid-area:k;margin:0;padding:0 0 12px;border:0;border-bottom:1px solid #2f2770;border-radius:0;background:transparent;text-align:left}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-k small{color:#ebd38f;letter-spacing:.14em;font-size:.72rem}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-k b{font-size:1.45rem;font-weight:600;color:#fff;margin:2px 0 0}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-k p{margin:4px 0 0;font-size:.9rem;color:#cdbcff}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-ov{grid-area:ov;min-width:0}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-w{height:62vh;height:62dvh;min-height:440px;max-height:700px;background:#1d1647;border:1px solid #6b57c9;border-radius:18px;box-shadow:0 0 22px rgba(124,77,255,.2)}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-top{background:transparent;padding:10px 12px 0;justify-content:flex-end}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-neu{background:linear-gradient(135deg,#b79cf5,#8f6ee0);border:1px solid #d1ab56;color:#1c0f4f;-webkit-text-fill-color:#1c0f4f;font-weight:700;border-radius:999px;box-shadow:0 0 10px rgba(183,156,245,.35)}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-log{background:transparent}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-a,html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-a *{-webkit-text-fill-color:#f1ecff}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-a{background:#2f2570;border:1px solid #8f7fe0;border-radius:16px 16px 16px 4px;color:#f1ecff}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-u{background:linear-gradient(135deg,#b79cf5,#8f6ee0);color:#1c0f4f;border-radius:16px 16px 4px 16px;font-weight:500}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-u,html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-u *{-webkit-text-fill-color:#1c0f4f}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-q{border-top:1px solid #3a3176}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-s button{background:transparent;border:1px solid #8f7fe0;color:#cdbcff;-webkit-text-fill-color:#cdbcff}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-s button:hover{background:#2f2570}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-f{background:#15103a;border-top:1px solid #3a3176;padding:10px 12px;border-radius:0 0 18px 18px}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-f textarea{background:#0b0820;color:#f1ecff;-webkit-text-fill-color:#f1ecff;border:1px solid #6b57c9;border-radius:999px}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-f button{background:linear-gradient(135deg,#b79cf5,#8f6ee0);border:1px solid #d1ab56;color:#1c0f4f;-webkit-text-fill-color:#1c0f4f}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gh{grid-area:gh;margin:0;padding:14px;border-radius:16px;background:#1d1647;border:1px solid #6b57c9;box-shadow:none}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gh h3{color:#ebd38f;letter-spacing:.1em;font-size:.78rem}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gs,html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gd select{background:#0b0820;border:1px solid #6b57c9;color:#f1ecff;-webkit-text-fill-color:#f1ecff}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gp{background:transparent;border:0;color:#cdbcff;-webkit-text-fill-color:#cdbcff;min-height:0;padding:2px 0;text-align:right;text-decoration:underline;font-size:.85rem}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gl{grid-template-columns:minmax(0,1fr);max-height:52vh;overflow:auto}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-g{background:#2f2570;border:1px solid #6b57c9;min-height:52px}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-g.on{background:#3a2e86;border-color:#d1ab56;box-shadow:none}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gmk{color:#8f7fe0}
+html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gmr{background:transparent;border:1px solid #6b57c9;color:#cdbcff}
+html body .mxw-b.mxw-in .mxp-bud{grid-area:bud;margin:2px 0 0}
+@media(max-width:800px){html body .mxw-b.mxw-in.mxw-in.mxw-in{grid-template-columns:minmax(0,1fr);grid-template-areas:"k" "ov" "gh" "bud";padding:14px}html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-w{min-height:380px;height:58dvh}html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-gl{max-height:none}}
 </style>
 <div class="mxw-b__CLS__" id="__ID__">
 __KOPF__
@@ -1069,7 +1097,7 @@ HTML;
 	$kopf = $inline
 		? '<div class="mxw-k"><small>🧭 Im Mentor Portal</small><b>Matrixxer AI-Mind</b><p>Unser Wissen, unsere Stimme. Hier ist das gesammelte Wissen aus den Artikeln und Videos von Matrixxer und Matrixblogger.</p></div>'
 		: '<button type="button" class="mxw-start"><span>💬</span><div>Chat mit uns<small>Frag uns, was dich beschäftigt</small></div></button><p class="mxw-h">Chat mit Nicki und Jonathan — aus unseren Videos und Artikeln.</p>';
-	return str_replace( array( '__ID__', '__NAME__', '__NONCE__', '__AJ__', '__PRE__', '__KOPF__', '__CLS__', '__INL__', '__SUB__', '__NEU__', '__HIST__', '__BUD__' ), array( $id, $name, wp_create_nonce( 'mxw' ), esc_js( admin_url( 'admin-ajax.php' ) ), esc_textarea( $pre ), $kopf, $inline ? ' mxw-in' : '', $inline ? 'true' : 'false', $inline ? 'KI in unserer Stimme · Nicki &amp; Jonathan' : 'Nicki &amp; Jonathan · Matrixxer Academy', $inline ? '<button type="button" class="mxw-neu">＋ Neues Gespräch</button>' : '', $inline ? '<div class="mxw-gh"><h3>🗂️ Meine früheren Gespräche <small class="mxw-gc"></small></h3><input type="search" class="mxw-gs" placeholder="Gespräch suchen: Wort oder Thema" aria-label="Gespräch suchen"><button type="button" class="mxw-gp">Nach Datum filtern ▾</button><div class="mxw-gd" hidden><select class="mxw-gj" aria-label="Jahr"></select><select class="mxw-gm" aria-label="Monat"></select></div><div class="mxw-gl"></div></div>' : '', $inline && function_exists( 'mxp_bud_balken' ) ? mxp_bud_balken() : '' ), $tpl );
+	return str_replace( array( '__ID__', '__NAME__', '__NONCE__', '__AJ__', '__PRE__', '__KOPF__', '__CLS__', '__INL__', '__SUB__', '__NEU__', '__HIST__', '__BUD__' ), array( $id, $name, wp_create_nonce( 'mxw' ), esc_js( admin_url( 'admin-ajax.php' ) ), esc_textarea( $pre ), $kopf, $inline ? ' mxw-in' : '', $inline ? 'true' : 'false', $inline ? 'KI in unserer Stimme · Nicki &amp; Jonathan' : 'Nicki &amp; Jonathan · Matrixxer Academy', $inline ? '<button type="button" class="mxw-neu">＋ Neues Gespräch</button>' : '', $inline ? '<div class="mxw-gh"><h3>🗂️ Meine früheren Gespräche <small class="mxw-gc"></small></h3><input type="search" class="mxw-gs" placeholder="Gespräch suchen: Wort oder Thema" aria-label="Gespräch suchen"><button type="button" class="mxw-gp">Nach Datum filtern ▾</button><div class="mxw-gd" hidden><select class="mxw-gj" aria-label="Jahr"></select><select class="mxw-gm" aria-label="Monat"></select></div><div class="mxw-gl"></div></div>' : '', $inline && function_exists( 'mxp_bud_balken' ) ? mxp_bud_balken( true ) : '' ), $tpl );
 }
 function mxw_traum_text( $uid = 0 ) {
 	if ( ! function_exists( 'mxtr_t' ) ) { return ''; }
