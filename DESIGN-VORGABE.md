@@ -259,3 +259,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.606.1: Stimmen-Grundwissen als Weg in 5 Schritten (kennenlernen, woher, unterscheiden, Lüge erkennen, ins Herz) statt kurzem Schluss
 - 1.607.0: Wissen im Überblick mit Reiter 'Stimmen in deinem Kopf: Wahrheit oder Lüge'; Selbsterkenntnis: zwei Knöpfe 'Das große Bild' und 'Die Stimmen im Kopf'
 - 1.607.1: Im großen Bild eine Kachel 'Stimmen in deinem Kopf: Wahrheit oder Lüge' mit Knopf zur Infokarte (nach Punkt 9 Erkennen)
+- 1.607.2: Knöpfe 'Das große Bild' und 'Die Stimmen im Kopf' goldgefüllt mit schwarzer Schrift
