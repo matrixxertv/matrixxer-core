@@ -473,7 +473,7 @@ function mxkt_reiter( $v ) {
 	return $h . '</nav>';
 }
 function mxkt_reiter_css_js() {
-	$c = '<style>.mxkt .mxkt-rt{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:8px;border-radius:18px;background:#0b0818;border:1px solid #8a7440}.mxkt .mxkt-rt a{flex:1 1 130px;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid #6b5a30;background:transparent;color:#f3ead2!important;-webkit-text-fill-color:#f3ead2!important;font-weight:700;font-size:14.5px;line-height:1.2;text-decoration:none!important;text-align:center}.mxkt .mxkt-rt a i{font-style:normal}.mxkt .mxkt-rt a.on{background:#d9b95f;border-color:#d9b95f;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}.mxkt.mxkt-lade{opacity:.55;pointer-events:none}</style>';
+	$c = '<style>.mxkt .mxkt-rt{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:8px;border-radius:18px;background:#0b0818;border:1px solid #8a7440}.mxkt .mxkt-rt a{flex:1 1 130px;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid #6b5a30;background:transparent;color:#f3ead2!important;-webkit-text-fill-color:#f3ead2!important;font-weight:700;font-size:14.5px;line-height:1.2;text-decoration:none!important;text-align:center}.mxkt .mxkt-rt a i{font-style:normal}.mxkt .mxkt-rt a.on{background:#d9b95f;border-color:#d9b95f;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}.mxkt.mxkt-lade{opacity:.55;pointer-events:none}html body .mxkt.mxkt>h2,html body .mxkt.mxkt>h3,html body .mxkt.mxkt>h4,html body .mxkt.mxkt>p,html body .mxkt.mxkt>small{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}html body .mxkt.mxkt .mxkt-unav{background:#0b0818!important;border:1px solid #8a7440!important;box-shadow:none!important}html body .mxkt.mxkt .mxkt-unav a{background:transparent!important;border:1px solid #6b5a30!important;color:#f3ead2!important;-webkit-text-fill-color:#f3ead2!important}html body .mxkt.mxkt .mxkt-unav a.on{background:#d9b95f!important;border-color:#d9b95f!important;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}</style>';
 	$j = '<script>(function(){if(window.mxktNav)return;window.mxktNav=1;var busy=false;
 function wurzel(){return document.querySelector(".mxkt")}
 function tausche(t,url,push){var d=new DOMParser().parseFromString(t,"text/html"),n=d.querySelector(".mxkt"),R=wurzel();if(!n||!R){location.href=url;return}
@@ -498,7 +498,7 @@ function mxkt_html() {
 function mxkt_html_roh() {
 	$h = mxkt_css() . ( function_exists( 'mxtf_css' ) ? mxtf_css() : '' ) . '<div class="mxkt">';
 	$v = isset( $_GET['v'] ) ? sanitize_key( wp_unslash( $_GET['v'] ) ) : '';
-	$zur = mxco_zurueck( mxkt_url() );
+	$zur = ''; // seit 1.608.1 kein Zurück-Knopf mehr: die Reiter oben führen überall hin
 	$items = mxkt_items();
 	if ( 'gespraech' === $v ) {
 		$k = sanitize_key( wp_unslash( $_GET['k'] ?? 'frei' ) );
