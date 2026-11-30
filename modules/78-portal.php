@@ -1125,7 +1125,7 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	if ( ! is_string( $x ) || ! in_array( $ans, array( 'wissen', 'transformation', 'klartraum', 'uebung' ), true ) || ! mxp_ok() ) { return $x; }
 	if ( 'uebung' === $ans && empty( $_GET['reihe'] ) && empty( $_GET['meld'] ) ) { return $x; }
 	if ( false !== strpos( $x, 'mxp-kost' ) || false !== strpos( $x, 'noch geschlossen' ) ) { return $x; }
-	return $x . mxp_bud_balken() . mxp_kostenhinweis( 'chat' );
+	return $x . ( 'wissen' === $ans ? '' : mxp_bud_balken() ) . mxp_kostenhinweis( 'chat' ); // AI Mind hat die Gesprächszeit schon in der Kachel
 }, 99, 3 );
 
 // Wandel und Klartraum wohnen im Mentor Portal, nicht im BaseCamp

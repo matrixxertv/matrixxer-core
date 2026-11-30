@@ -230,3 +230,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.598.0: Meine Analyse neu aufgebaut: Reiter als Text mit Linie, links Startkarte mit Ring und einem Knopf (Quellen klein darunter), rechts „Zuletzt“ mit den letzten Analysen, unten schmale Gesprächszeit mit Nachbuchen-Knopf (immer sichtbar).
 - 1.599.0: Meine Analyse: Datenquellen direkt auf der Seite an- und abwählen (Knopf „Quellen auswählen“, fünf Gruppen, Auswahl-Chips, sofort gespeichert, gleiche Freigaben wie in den Einstellungen, Zähler live, Start-Knopf aus bei 0 Quellen).
 - 1.600.0: Matrixxer AI-Mind neu gestaltet im Flieder-Look mit Gold-Akzent: Kopfzeile ruhig, links frühere Gespräche, rechts der Chat (flieder Blasen, runde Eingabe, Senden-Knopf Flieder mit Goldrand), unten schmale Gesprächszeit mit Nachbuchen. Am Handy Chat zuerst.
+- 1.600.1: AI-Mind: Gesprächszeit nur noch einmal (in der Kachel), die doppelte Zeile unter der Kachel entfernt.
