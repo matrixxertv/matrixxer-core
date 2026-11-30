@@ -257,3 +257,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.605.8: Mein Weg in Mein Fortschritt: Schrift dunkel auf hellem Grund, lesbar
 - 1.606.0: Grundwissen über die Stimmen im Kopf (Archonten/Programme, nur das Herz ist still) in allen KI-Gesprächen, zum Abschluss jedes Gesprächs
 - 1.606.1: Stimmen-Grundwissen als Weg in 5 Schritten (kennenlernen, woher, unterscheiden, Lüge erkennen, ins Herz) statt kurzem Schluss
+- 1.607.0: Wissen im Überblick mit Reiter 'Stimmen in deinem Kopf: Wahrheit oder Lüge'; Selbsterkenntnis: zwei Knöpfe 'Das große Bild' und 'Die Stimmen im Kopf'
