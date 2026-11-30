@@ -335,6 +335,7 @@ function mxp_kosten_log( $tag, $u ) {
 	}
 	if ( ! isset( $o['seit'] ) ) { $o['seit'] = wp_date( 'Y-m-d' ); }
 	update_option( 'mxp_kosten', $o, false );
+	mxp_guth_pruefen();
 	if ( function_exists( 'mxp_bud_zaehlen' ) ) { mxp_bud_zaehlen( $tag, $d ); }
 	if ( function_exists( 'mxp_cstat' ) ) { mxp_cstat( $tag, $d ); }
 }
@@ -544,10 +545,56 @@ function mxp_bud_verbrauch_html() {
 	}
 	return $h;
 }
+// Restguthaben bei Anthropic: Anthropic bietet keinen Abruf, deshalb trägt die Administratorin ihren Stand ein, der Zähler rechnet die danach angefallenen Kosten ab
+function mxp_kosten_summe() {
+	$o = get_option( 'mxp_kosten', array() ); $sum = 0.0;
+	foreach ( (array) ( $o['gesamt'] ?? array() ) as $g ) { if ( is_array( $g ) ) { $g = array_pad( array_map( 'floatval', $g ), 5, 0 ); $sum += mxp_betrag( $g ); } }
+	return $sum;
+}
+function mxp_guth_rest() {
+	$g = get_option( 'mxp_guth', array() ); if ( ! is_array( $g ) || ! isset( $g['stand'] ) ) { return null; }
+	$grenze = isset( $g['grenze'] ) ? (float) $g['grenze'] : 5.0;
+	$rest = (float) $g['stand'] - max( 0.0, mxp_kosten_summe() - (float) ( $g['kosten'] ?? 0 ) );
+	return array( 'rest' => $rest, 'stand' => (float) $g['stand'], 'datum' => (string) ( $g['datum'] ?? '' ), 'grenze' => $grenze, 'niedrig' => $rest < $grenze );
+}
+function mxp_guth_zahl( $r, $gross = false ) {
+	$st = 'font-weight:800;' . ( $r['niedrig'] ? 'color:#c0121f;' : '' ) . ( $gross ? 'font-size:22px;' : '' );
+	return '<b style="' . $st . '">' . esc_html( ( $r['rest'] < 0 ? '0,00 $' : mxp_usd( $r['rest'] ) ) ) . '</b>';
+}
+function mxp_guth_pruefen() {
+	$r = mxp_guth_rest(); if ( ! $r || ! $r['niedrig'] ) { return; }
+	$g = get_option( 'mxp_guth', array() ); $heute = wp_date( 'Y-m-d' );
+	if ( ( $g['mail'] ?? '' ) === $heute ) { return; }
+	$g['mail'] = $heute; update_option( 'mxp_guth', $g, false );
+	wp_mail( get_option( 'admin_email' ), 'Matrixxer: KI-Guthaben fast aufgebraucht (noch ca. ' . mxp_usd( max( 0, $r['rest'] ) ) . ')',
+		"Das geschätzte Restguthaben bei Anthropic liegt unter " . mxp_usd( $r['grenze'] ) . ".\n\nGeschätzt noch: " . mxp_usd( max( 0, $r['rest'] ) ) . "\n\nBitte bald aufladen, sonst stehen die KI-Funktionen (AI Mind, Meine Analyse, Traumdeutung u. a.) still:\nhttps://platform.claude.com/settings/billing\n\nDanach unter Admin > Zahlen > KI-Kosten den neuen Stand eintragen.\n\nDie Zahl ist eine Schätzung aus deinem Eintrag minus den gezählten Kosten. Maßgeblich ist das Guthaben in deinem Anthropic-Konto." );
+}
+function mxp_guth_html() {
+	$r = mxp_guth_rest();
+	$h = '<div class="mxp-guth" style="margin:0 0 14px">';
+	if ( $r ) {
+		$h .= '<p style="margin:0 0 6px;font-size:18px">Restguthaben ca. ' . mxp_guth_zahl( $r, true ) . ( $r['niedrig'] ? ' <b style="color:#c0121f">· Bald aufladen!</b>' : '' ) . '</p><small class="mxk-small">Eingetragen: ' . esc_html( mxp_usd( $r['stand'] ) ) . ( $r['datum'] ? ' am ' . esc_html( date_i18n( 'j. F', strtotime( $r['datum'] . ' 12:00' ) ) ) : '' ) . ', seitdem abgerechnet. Warnung per E-Mail unter ' . esc_html( mxp_usd( $r['grenze'] ) ) . '.</small>';
+	}
+	$h .= '<details class="mxap-ul"' . ( $r ? '' : ' open' ) . '><summary>Guthaben eintragen</summary><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:grid;gap:8px;margin:8px 0 0"><input type="hidden" name="action" value="mxp_guth">' . wp_nonce_field( 'mxp_guth', 'n', true, false )
+		. '<label>Mein Guthaben laut Anthropic jetzt (in $)<input type="text" inputmode="decimal" name="stand" value="" placeholder="z. B. 25,00" style="width:100%"></label>'
+		. '<label>Warnen unter (in $)<input type="text" inputmode="decimal" name="grenze" value="' . esc_attr( $r ? number_format( $r['grenze'], 2, ',', '' ) : '5,00' ) . '" style="width:100%"></label>'
+		. '<button type="submit" class="mxk-btn">Speichern</button></form></details></div>';
+	return $h;
+}
+add_action( 'admin_post_mxp_guth', function () {
+	check_admin_referer( 'mxp_guth', 'n' ); if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Nur für die Administratorin.' ); }
+	$ziel = wp_get_referer() ?: home_url( '/community/' );
+	$gr = round( max( 0, (float) str_replace( ',', '.', (string) ( $_POST['grenze'] ?? '5' ) ) ), 2 );
+	$alt = get_option( 'mxp_guth', array() ); $alt = is_array( $alt ) ? $alt : array();
+	$roh = trim( (string) ( $_POST['stand'] ?? '' ) );
+	if ( '' === $roh ) { $alt['grenze'] = $gr; update_option( 'mxp_guth', $alt, false ); }
+	else { update_option( 'mxp_guth', array( 'stand' => round( (float) str_replace( ',', '.', $roh ), 2 ), 'kosten' => mxp_kosten_summe(), 'datum' => wp_date( 'Y-m-d' ), 'grenze' => $gr, 'mail' => '' ), false ); }
+	wp_safe_redirect( $ziel ); exit;
+} );
 function mxp_kosten_html() {
 	$o = get_option( 'mxp_kosten', array() ); if ( ! is_array( $o ) ) { $o = array(); }
 	$m = wp_date( 'Y-m' ); $leer = array( 0, 0, 0, 0, 0 );
-	$h = '@@KOPF@@<div class="mxk-card mxp-kosten"><h3>Kostenzähler (KI)</h3><p class="mxk-small">Was die KI-Aufrufe bei Anthropic bisher gekostet haben, in US-Dollar. Gezählt wird mit den echten Verbrauchsdaten jeder Antwort.</p><p><a class="mxk-btn" href="https://platform.claude.com/settings/billing" target="_blank" rel="noopener noreferrer">Guthaben bei Anthropic aufladen ↗</a></p><div class="mxp-tab"><div class="mxp-z mxp-kopf"><span></span><span>Dieser Monat</span><span>Insgesamt</span><span>Antworten</span></div>';
+	$h = '@@KOPF@@<div class="mxk-card mxp-kosten"><h3>Kostenzähler (KI)</h3><p class="mxk-small">Was die KI-Aufrufe bei Anthropic bisher gekostet haben, in US-Dollar. Gezählt wird mit den echten Verbrauchsdaten jeder Antwort.</p><p><a class="mxk-btn" href="https://platform.claude.com/settings/billing" target="_blank" rel="noopener noreferrer">Guthaben bei Anthropic aufladen ↗</a></p>' . mxp_guth_html() . '<div class="mxp-tab"><div class="mxp-z mxp-kopf"><span></span><span>Dieser Monat</span><span>Insgesamt</span><span>Antworten</span></div>';
 	$sm = 0; $sg = 0; $sn = 0;
 	foreach ( mxp_tags() as $t => $n ) {
 		$a = $o[ $m ][ $t ] ?? $leer; $g = $o['gesamt'][ $t ] ?? $leer; $va = mxp_betrag( $a ); $vg = mxp_betrag( $g ); $sm += $va; $sg += $vg; $sn += $g[4];
@@ -577,7 +624,7 @@ function mxp_kosten_html() {
 	}
 	$h .= '<p class="mxk-small" style="margin:6px 0 0">Je Spalte: Kosten pro KI-Antwort · Anteil der Eingabe, der günstig aus dem Zwischenspeicher gelesen wurde. Je höher der Anteil, desto weniger kostet eine Antwort. „Mit Sparmodus“ zählt ab der Einführung' . ( ! empty( $cs['seit'] ) ? ' (' . esc_html( date_i18n( 'j. F', strtotime( $cs['seit'] . ' 12:00' ) ) ) . ')' : '' ) . '.</p></div>';
 	$kp = function ( $z, $l ) { return '<div style="flex:1 1 120px;background:#fff;border:1px solid #dcdcde;border-radius:12px;padding:12px 14px"><b style="display:block;font-size:22px;color:#14112b">' . esc_html( $z ) . '</b><span style="font-size:13px;color:#50575e">' . esc_html( $l ) . '</span></div>'; };
-	$kopf = '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px">' . $kp( mxp_usd( $sm ), 'diesen Monat' ) . $kp( mxp_usd( $sg ), 'insgesamt' ) . $kp( (string) (int) $sn, 'KI-Antworten' ) . '</div>';
+	$gr = mxp_guth_rest(); $kopf = '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px">' . ( $gr ? '<div style="flex:1 1 120px;background:#fff;border:1px solid ' . ( $gr['niedrig'] ? '#c0121f' : '#dcdcde' ) . ';border-radius:12px;padding:12px 14px">' . mxp_guth_zahl( $gr, true ) . '<br><span style="font-size:13px;color:#50575e">Restguthaben ca.</span></div>' : '' ) . $kp( mxp_usd( $sm ), 'diesen Monat' ) . $kp( mxp_usd( $sg ), 'insgesamt' ) . $kp( (string) (int) $sn, 'KI-Antworten' ) . '</div>';
 	$h = str_replace( '@@KOPF@@', $kopf, $h ) . '</details>';
 	return $h . '<p class="mxk-small">Gezählt seit ' . esc_html( $seit ) . '. Das ist eine Berechnung mit dem Preis von Sonnet 5 (2 $ pro Million Eingabe-Token, 10 $ pro Million Ausgabe-Token). Maßgeblich ist immer die Rechnung in deinem Anthropic-Konto.</p></div>';
 }

@@ -241,3 +241,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.602.5: Liste links und Karte rechts immer gleich hoch (AI Mind, Traumdeutung, Meine Analyse); Analyse im selben Schema: schwarz mit Gold, nur die Lesefläche (Details rechts) helles Flieder
 - 1.603.0: Admin KI-Kosten: Direktlink 'Guthaben bei Anthropic aufladen' (Anthropic Billing) zum Nachkaufen von Gesprächszeit
 - 1.603.1: Traumliste: Finden & Verstehen, Nach Datum filtern, Nach Art filtern in Gold mit schwarzer Schrift
+- 1.604.0: Admin KI-Kosten: Restguthaben (Eintrag minus gezählte Kosten), rot fett und E-Mail einmal täglich bei Unterschreiten der Grenze (Standard 5 $)
