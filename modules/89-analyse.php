@@ -547,14 +547,14 @@ html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qc{display:flex;flex-wrap:wrap;gap:
 html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qb{cursor:pointer;padding:7px 14px;border-radius:999px;border:1px solid #4a3d96;background:transparent;color:#b9aee6!important;-webkit-text-fill-color:#b9aee6!important;font-size:.88rem;font-weight:500}
 html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qb.on{background:linear-gradient(135deg,#b79cf5,#8f6ee0);border-color:#d1ab56;color:#1c0f4f!important;-webkit-text-fill-color:#1c0f4f!important;font-weight:700}
 html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qb.on:before{content:"✓ "}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f{background:#2a1f78;border:1px solid #a99bf5;box-shadow:0 0 28px rgba(150,120,255,.28)}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-tabs{border-bottom-color:#5b4ec0}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-hero,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qp,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-zu{background:#3b2f95;border-color:#7f70d6}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-ring{border-color:#a99bf5}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qg{border-top-color:#5b4ec0}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qb{border-color:#a99bf5;color:#e2d9ff!important;-webkit-text-fill-color:#e2d9ff!important}
+html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f{background:#0f0b2a;border:1px solid #5b4fb8;box-shadow:none}
+html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-tabs{border-bottom-color:#2f2770}
+html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-hero,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qp,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-zu{background:#171240;border-color:#3a3176}
+html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-ring{border-color:#5b4fb8}
+html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qg{border-top-color:#2f2770}
+html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qb{border-color:#5b4fb8;color:#e2d9ff!important;-webkit-text-fill-color:#e2d9ff!important}
 html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-hs,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qu,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-zu small{color:#d6cdff!important;-webkit-text-fill-color:#d6cdff!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-z,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-bx{background:#3b2f95;border:1px solid #7f70d6}
+html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-z,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-bx{background:#171240;border:1px solid #3a3176}
 </style>';
 }
 // Datenquellen direkt auf der Seite an- und abwählen (gleiche Freigaben wie in den Einstellungen, wird sofort gespeichert)

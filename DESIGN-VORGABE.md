@@ -235,3 +235,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.601.1: Schnelleinstieg nur noch in der Mentor-Portal-Übersicht; Traumdeutung-Seite (Liste, Suche, Chips) im dunklen Flieder wie Analyse/AI Mind
 - 1.602.0: Schnelleinstieg als drei Karten (Meine Analyse / AI-Mind / Traumdeutung) in der Mentor-Portal-Übersicht; Deutungs-Box und Reiter Traum/Deutung im dunklen Flieder
 - 1.602.1: Schnelleinstieg-Karten wieder entfernt (Übersicht im Mentor Portal wie vorher)
+- 1.602.2: Analyse, AI Mind, Traumdeutung ruhiger: dunkle Hauptfläche (#0f0b2a/#171240), dünne Linien, Gold und mittleres Lila nur als Akzent
