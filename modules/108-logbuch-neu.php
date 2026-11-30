@@ -1502,7 +1502,7 @@ function mxln_js() {
   var kt=el("div","mxln-kt");kt.appendChild(el("span","",L.q||L.j||L.m||L.wo?"Gefunden":"Frühere Einträge"));kt.appendChild(el("small","",L.total===1?"1 Eintrag":L.total+" Einträge"));LB.appendChild(kt);
   if(!L.rows.length){LB.appendChild(el("p","mxln-info",L.q||L.j||L.m||L.wo?"Dazu gibt es keinen Eintrag.":"Hier erscheinen deine früheren Einträge."));return}
   var li=el("div","mxln-liste");L.rows.forEach(function(x){li.appendChild(tbZeile(x,0))});LB.appendChild(li);
-  if(L.more){var mb=btn("mxln-gh","Mehr laden");mb.style.cssText="margin-top:10px;width:100%";mb.onclick=function(){mb.disabled=true;lade(1)};LB.appendChild(mb)}};
+  if(L.more){var mb=btn("mxln-gh mxln-mehr","Mehr laden");mb.style.cssText="margin-top:10px;width:100%";mb.onclick=function(){mb.disabled=true;lade(1)};LB.appendChild(mb)}};
  var lade=function(mehr){if(L.laedt)return;L.laedt=true;post({o:"tbl",q:L.q,j:L.j,m:L.m,wo:L.wo,off:mehr?L.rows.length:0},function(er,d){L.laedt=false;if(er){toast(er,1);return}L.rows=mehr?L.rows.concat(d.rows||[]):(d.rows||[]);if(d.jahre)L.jahre=d.jahre;L.total=d.total||0;L.more=!!d.more;L.da=true;if(LB)zListe()})};
  var zeitwahl=function(){var dz=el("div","mxln-dz"),sj=el("select","mxln-sel"),sm=el("select","mxln-sel"),sw=el("select","mxln-sel"),p2=function(n){return (n<10?"0":"")+n},ymd=function(d){return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())},
    mon=function(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x},

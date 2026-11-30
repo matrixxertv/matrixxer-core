@@ -1445,7 +1445,7 @@ function mxnn_js() {
     hb.onclick=function(){MOPEN[g.k]=!MOPEN[g.k];if(suche&&!MOPEN[g.k]){MOPEN[g.k]=false}var o=!bd.hidden;bd.hidden=o;hb.classList.toggle("on",!o);hb.textContent=(o?"▸ ":"▾ ")+(MM[parseInt(q[1],10)-1]||"")+" "+q[0]+" · "+g.r.length+(g.r.length===1?" Traum":" Träume");MOPEN[g.k]=!o};
     li.appendChild(hb);li.appendChild(bd)})}
   else L.rows.forEach(function(x){li.appendChild(zeile(x,0))});LB.appendChild(li);
-  if(L.more){var mb=btn("mxnn-gh","Mehr laden");mb.style.cssText="margin-top:10px;width:100%";mb.onclick=function(){mb.disabled=true;lade(1,0)};LB.appendChild(mb)}};
+  if(L.more){var mb=btn("mxnn-gh mxnn-mehr","Mehr laden");mb.style.cssText="margin-top:10px;width:100%";mb.onclick=function(){mb.disabled=true;lade(1,0)};LB.appendChild(mb)}};
  var lade=function(mehr,voll){if(L.laedt)return;L.laedt=true;var mit=ATL||C.v2?0:1;post({o:"liste",ids:L.ids?L.ids.join(","):"",arten:(L.arten||[]).join(","),nichts:L.nichts?1:0,q:L.q,kat:L.kat,art:L.art,j:L.j,m:L.m,wo:L.wo,off:mehr?L.rows.length:0,atl:mit},function(er,d){L.laedt=false;if(er){toast(er,1);return}
    L.rows=mehr?L.rows.concat(d.rows||[]):(d.rows||[]);if(d.jahre)L.jahre=d.jahre;L.total=d.total||0;L.nn=d.nn||0;L.more=!!d.more;L.da=true;if(tab!=="traeume")return;if(voll||mit)zeichne();else zListe()})};
  var traeume=function(){ZR=ZB=THT=THS=ZAK=CHB=null;var su=el("div","mxnn-such"),si=el("input","mxnn-in"),nb=btn("mxnn-pr","+ Traum");si.type="search";si.maxLength=80;si.placeholder="In deinen Träumen suchen";si.value=L.q;si.setAttribute("aria-label","In deinen Träumen suchen");

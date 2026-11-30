@@ -267,3 +267,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.608.1: Luna ohne Zurück-Knopf, Überschriften lesbar (gold), zweite Reiterleiste schwarz-gold
 - 1.608.2: Luna-Reiter 'Nachtlabor' heißt jetzt 'Mein Fortschritt'
 - 1.609.0: Klartraum mit Luna neu: 4 Reiter (Heute, Mit Luna sprechen, Lehrplan, Mein Weg), Übungen im Lehrplan, Fortschritt/Erkenntnisse/Lehrerin in Mein Weg, schwarz-gold-creme Optik
+- 1.610.0: Klartraum mit Luna im Stil von Meine Analyse (schwarz/Gold, helle Lesefläche), 6 Reiter inkl. Übungen, Lehrplan ohne Übungen, Fortschritt und Erkenntnisse eigene Reiter; Mehr-laden-Knopf (Träume, Logbuch) gold
