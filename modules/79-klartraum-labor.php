@@ -114,7 +114,7 @@ function mxkl_zeichen_html() {
 }
 
 function mxkl_labor_html() {
-	$h = '<div class="mxk-card"><h3>🔬 Dein Nachtlabor</h3><p class="mxk-small">Hier siehst du, was in deinen Nächten passiert: Fortschritt, wiederkehrende Traumzeichen, was deine Erinnerung beeinflusst, und der Wochenrückblick mit Luna.</p><p style="margin:0"><a class="mxk-btn" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => 'woche' ) ) ) . '">🗓 Wochenrückblick mit Luna</a></p></div>';
+	$h = '<div class="mxk-card"><h3>📈 Dein Fortschritt</h3><p class="mxk-small">Hier siehst du, was in deinen Nächten passiert: Fortschritt, wiederkehrende Traumzeichen, was deine Erinnerung beeinflusst, und der Wochenrückblick mit Luna.</p><p style="margin:0"><a class="mxk-btn" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => 'woche' ) ) ) . '">🗓 Wochenrückblick mit Luna</a></p></div>';
 	$h .= mxkl_kurve_html() . mxkl_zeichen_html() . mxkt_faktoren_html();
 	return mxkl_css() . $h;
 }

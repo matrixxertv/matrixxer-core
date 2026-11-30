@@ -466,7 +466,7 @@ function mxkt_reiter( $v ) {
 		array( 'gespraech', '💬', 'Mit ' . mxkt_name() . ' sprechen', array( 'v' => 'gespraech', 'k' => 'frei' ) ),
 		array( 'uebungen', '🏋', 'Übungen', array( 'v' => 'uebungen' ) ),
 		array( 'plan', '📚', 'Mein Unterricht', array( 'v' => 'plan' ) ),
-		array( 'labor', '🔬', 'Nachtlabor', array( 'v' => 'labor' ) ),
+		array( 'labor', '📈', 'Mein Fortschritt', array( 'v' => 'labor' ) ),
 	);
 	$h = '<nav class="mxkt-rt" aria-label="Klartraum mit ' . esc_attr( mxkt_name() ) . '">';
 	foreach ( $t as $x ) { $h .= '<a class="' . ( $x[0] === $ak ? 'on' : '' ) . '" href="' . esc_url( mxkt_url( $x[3] ) ) . '"><i>' . $x[1] . '</i><span>' . esc_html( $x[2] ) . '</span></a>'; }
