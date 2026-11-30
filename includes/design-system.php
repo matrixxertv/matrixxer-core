@@ -1660,6 +1660,12 @@ html body .mxln.mxln.mxln .mxln-bt.mxln-bt .mxln-zi time,html body .mxln.mxln.mx
 html body .mxln.mxln.mxln .mxln-bt.mxln-bt .mxln-zi,html body .mxln.mxln.mxln .mxln-bt.mxln-bt .mxln-zi span,html body .mxln.mxln.mxln .mxln-bt.mxln-bt .mxln-zi span span{color:#f6efdc!important;-webkit-text-fill-color:#f6efdc!important}
 html body .mxln.mxln.mxln .mxln-bt.mxln-bt .mxln-zi b{-webkit-text-fill-color:#ebd38f!important}
 html body .mxln.mxln.mxln .mxln-bt.mxln-bt .mxln-zi i{background:#2a2417!important}
+/* 1.593.1 Atmen: Schrift in der dunklen Kachel „Für alle 7 Tage“ hell, Dauer-Feld breit genug */
+html body .mxat.mxat.mxat.mxat .mxat-alle>b{color:#f6e7b8!important;-webkit-text-fill-color:#f6e7b8!important}
+html body .mxat.mxat.mxat.mxat .mxat-alle>small{color:#f1ede4!important;-webkit-text-fill-color:#f1ede4!important}
+html body .mxat.mxat.mxat.mxat .mxat-alle .mxat-pr>span{color:#f6e7b8!important;-webkit-text-fill-color:#f6e7b8!important}
+html body .mxat.mxat .mxat-pr{grid-template-columns:72px minmax(0,1fr) 156px}
+@media(max-width:560px){html body .mxat.mxat .mxat-pr{grid-template-columns:62px minmax(0,1fr) 128px}}
 CSS;
 }
 
