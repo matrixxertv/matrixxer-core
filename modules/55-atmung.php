@@ -212,10 +212,16 @@ add_action( 'admin_post_mxat_plan_detail', function () {
 } );
 function mxat_plan_uebersicht( $uid ) {
 	$plan = mxat_plan( $uid ); if ( ! $plan ) { return '<p class="mxk-small">Noch kein Plan gespeichert.</p>'; }
-	$pr = mxat_prog(); $sl = mxat_slots(); $heute = (int) wp_date( 'N' ); $pd = mxat_plan_dauer( $uid ); $eig = mxat_plan_eigen( $uid ); $h = '<div class="mxat-uv">';
+	$pr = mxat_prog(); $sl = mxat_slots(); $heute = (int) wp_date( 'N' ); $pd = mxat_plan_dauer( $uid ); $eig = mxat_plan_eigen( $uid ); $h = '<div class="mxat-wp" role="table"><div class="mxat-wk0" role="row"><span></span>';
+	foreach ( $sl as $k => $nm ) { $h .= '<span role="columnheader">' . esc_html( $nm ) . '</span>'; }
+	$h .= '</div>';
 	foreach ( mxat_tage() as $d => $dn ) {
-		$t = array(); foreach ( $sl as $k => $nm ) { if ( ! empty( $plan[ $d ][ $k ] ) && isset( $pr[ $plan[ $d ][ $k ] ] ) ) { $t[] = '<span>' . esc_html( $nm ) . ':</span> ' . esc_html( $pr[ $plan[ $d ][ $k ] ][0] ) . ( isset( $pd[ $d ][ $k ] ) && ( $eig[ $d ][ $k ] ?? '' ) === $plan[ $d ][ $k ] ? ' <span>(' . esc_html( mxat_dauer_text( $pd[ $d ][ $k ] ) ) . ')</span>' : '' ); } }
-		$h .= '<div' . ( $d === $heute ? ' class="heute"' : '' ) . '><b>' . esc_html( mb_substr( $dn, 0, 2 ) ) . '</b><div>' . ( $t ? implode( '<br>', $t ) : '<span>frei</span>' ) . '</div></div>';
+		$h .= '<div class="mxat-wz' . ( $d === $heute ? ' heute' : '' ) . '" role="row"><b role="rowheader">' . esc_html( $dn ) . ( $d === $heute ? '<em>heute</em>' : '' ) . '</b>';
+		foreach ( $sl as $k => $nm ) {
+			if ( ! empty( $plan[ $d ][ $k ] ) && isset( $pr[ $plan[ $d ][ $k ] ] ) ) { $h .= '<span class="c" role="cell" data-l="' . esc_attr( $nm ) . '">' . esc_html( $pr[ $plan[ $d ][ $k ] ][0] ) . ( isset( $pd[ $d ][ $k ] ) && ( $eig[ $d ][ $k ] ?? '' ) === $plan[ $d ][ $k ] ? ' <small>' . esc_html( mxat_dauer_text( $pd[ $d ][ $k ] ) ) . '</small>' : '' ) . '</span>'; }
+			else { $h .= '<span class="c leer" role="cell" data-l="' . esc_attr( $nm ) . '">–</span>'; }
+		}
+		$h .= '</div>';
 	}
 	return $h . '</div>';
 }

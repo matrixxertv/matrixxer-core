@@ -1666,6 +1666,20 @@ html body .mxat.mxat.mxat.mxat .mxat-alle>small{color:#f1ede4!important;-webkit-
 html body .mxat.mxat.mxat.mxat .mxat-alle .mxat-pr>span{color:#f6e7b8!important;-webkit-text-fill-color:#f6e7b8!important}
 html body .mxat.mxat .mxat-pr{grid-template-columns:72px minmax(0,1fr) 156px}
 @media(max-width:560px){html body .mxat.mxat .mxat-pr{grid-template-columns:62px minmax(0,1fr) 128px}}
+/* 1.594.0 Atmen: Mein Wochenplan als Tabelle (Tage untereinander, Tageszeiten nebeneinander) */
+html body .mxat .mxat-wp{margin:8px 0 16px;border-radius:16px;overflow:hidden;border:1px solid rgba(180,140,60,.55);background:#fffaf0}
+html body .mxat .mxat-wk0,html body .mxat .mxat-wz{display:grid;grid-template-columns:130px repeat(3,minmax(0,1fr));align-items:center}
+html body .mxat .mxat-wk0{background:linear-gradient(180deg,#15161c,#08090c)}
+html body .mxat.mxat.mxat .mxat-wk0>span{padding:10px 12px;font-size:14px;font-weight:800;letter-spacing:.03em;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body .mxat .mxat-wz{border-top:1px solid rgba(180,140,60,.28)}
+html body .mxat .mxat-wz:nth-child(even){background:#fbf3e2}
+html body .mxat.mxat.mxat .mxat-wz>b{padding:11px 12px;font-size:15px;color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
+html body .mxat .mxat-wz>b em{display:inline-block;margin-left:7px;padding:2px 8px;border-radius:99px;background:#15161c;color:#ebd38f;font-size:11.5px;font-style:normal;font-weight:700}
+html body .mxat.mxat.mxat .mxat-wz>.c{padding:11px 12px;font-size:14.5px;line-height:1.35;color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important;min-width:0;overflow-wrap:anywhere}
+html body .mxat.mxat.mxat .mxat-wz>.c small{display:block;font-size:12px;color:#7a5a10!important;-webkit-text-fill-color:#7a5a10!important}
+html body .mxat.mxat.mxat .mxat-wz>.c.leer{color:#b3a37c!important;-webkit-text-fill-color:#b3a37c!important}
+html body .mxat .mxat-wz.heute{background:#f6e6b4;box-shadow:inset 0 0 0 2px #d1ab56}
+@media(max-width:700px){html body .mxat .mxat-wk0{display:none}html body .mxat .mxat-wz{grid-template-columns:1fr;padding:0 0 8px}html body .mxat .mxat-wz>b{background:linear-gradient(180deg,#15161c,#08090c);margin:0 0 6px}html body .mxat.mxat.mxat .mxat-wz>b{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}html body .mxat .mxat-wz>.c{display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px;padding:5px 12px}html body .mxat .mxat-wz>.c::before{content:attr(data-l);font-weight:800;color:#7a5a10}html body .mxat .mxat-wz>.c.leer{display:none}}
 CSS;
 }
 

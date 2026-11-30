@@ -216,3 +216,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.592.0 (30.11.2026) Atmen, Wochenplan selbst ändern: eine Zeile je Tageszeit (Übung + Dauer nebeneinander), „Für alle 7 Tage“ als eigene dunkle Kachel, Tage zum Aufklappen mit Kurzvorschau (heute offen), Speichern-Leiste unten fest sichtbar.
 - 1.593.0 (30.11.2026) Logbuch „Mein Tag bisher“ passend zu den anderen Kacheln: goldener Kopfbalken, dunkler Körper mit Goldrand, Einträge in Creme mit goldener Uhrzeit (vorher mintgrün mit türkisem Rand).
 - 1.593.1: Atmen Wochenplan: Schrift in der dunklen Kachel „Für alle 7 Tage“ hell und lesbar, Dauer-Feld breiter (kein Abschneiden).
+- 1.594.0 (30.11.2026) Atmen „Mein Wochenplan“ als Tabelle: Tage untereinander, Tageszeiten als Spalten (Handy: je Tag eine Karte mit drei Zeilen), heutiger Tag goldfarben mit Schild, freie Zeiten als Strich.
