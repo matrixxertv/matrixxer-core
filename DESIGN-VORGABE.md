@@ -233,3 +233,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.600.1: AI-Mind: Gesprächszeit nur noch einmal (in der Kachel), die doppelte Zeile unter der Kachel entfernt.
 - 1.601.0: Meine Analyse, AI Mind und Traumdeutung in gemeinsamem helleren Flieder (Rahmen #2a1f78, Flächen #3b2f95, Rand #a99bf5); Schnelleinstieg (Meine Analyse / Traumdeutung / Ruhepol) unten über der Gesprächszeit
 - 1.601.1: Schnelleinstieg nur noch in der Mentor-Portal-Übersicht; Traumdeutung-Seite (Liste, Suche, Chips) im dunklen Flieder wie Analyse/AI Mind
+- 1.602.0: Schnelleinstieg als drei Karten (Meine Analyse / AI-Mind / Traumdeutung) in der Mentor-Portal-Übersicht; Deutungs-Box und Reiter Traum/Deutung im dunklen Flieder
