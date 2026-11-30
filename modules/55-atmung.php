@@ -296,9 +296,9 @@ function mxat_plan_html( $uid ) {
 		$h .= '<div class="mxat-eb"><button type="button" class="mxk-btn" data-mxsave="1">Speichern</button><button type="button" class="mxat-del" data-mxcancel="1">Abbrechen</button></div></div></div>';
 	}
 	$h .= '</div><p class="mxk-small" id="mxat-plan-m" style="margin:6px 0 0"></p><p style="margin:6px 0 0;text-align:right"><button type="button" class="mxat-del" id="mxat-plan-del">Plan löschen und neu beginnen</button></p><button type="button" id="mxat-plan-save" hidden>Speichern</button>'
-		. mxat_plan_leer_hinweis( $wp )
+		. mxat_plan_leer_hinweis( $wp ) . mxat_modus_html( $uid ) . mxat_quelle_html( $uid )
 		. '<details class="mxat-wk"><summary><i>&#10024;</i><span><b>Plan vorschlagen lassen</b><small>Wähle dein Ziel, wir verteilen die Übungen.</small></span></summary>' . mxat_vorschlag_html() . '</details>';
-	return $h . '<details class="mxat-wk"><summary><i>&#128260;</i><span><b>Einstellungen zum Plan</b><small>Plan behalten oder jede Woche neu, Quelle wählen.</small></span></summary>' . mxat_modus_html( $uid ) . mxat_quelle_html( $uid ) . '</details></div>';
+	return $h . '</div>';
 }
 add_action( 'admin_post_mxat_ergebnis', function () {
 	if ( ! is_user_logged_in() ) { wp_send_json_error(); }
