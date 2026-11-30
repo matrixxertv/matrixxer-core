@@ -457,7 +457,7 @@ function mxp_bud_pruefen( $tag ) {
 	$mehr = function_exists( 'mxgp_darf_sehen' ) && mxgp_darf_sehen() && mxgp_kaufbar() ? ' Wenn du vorher weitermachen möchtest, tippe unten bei der Gesprächszeit auf „Gesprächszeit nachbuchen“.' : '';
 	return 'Deine Gesprächszeit für diesen Monat ist aufgebraucht. Am ' . $next . ' geht es weiter.' . $mehr . ' Alles bisher Festgehaltene ist gespeichert.';
 }
-function mxp_bud_balken() {
+function mxp_bud_balken( $immer = false ) {
 	if ( ! is_user_logged_in() ) { return ''; }
 	$uid = get_current_user_id(); $adm = user_can( $uid, 'manage_options' ); $e = mxp_bud_einst();
 	if ( ! $adm && ! $e['aktiv'] ) { return ''; }
@@ -469,7 +469,7 @@ function mxp_bud_balken() {
 	if ( $gilt && $rest <= 10 ) { $h .= '<small class="mxp-warn">Deine Gesprächszeit ist fast aufgebraucht. Am ' . esc_html( $next ) . ' startet dein neuer Monat.</small>'; } // die Erklärung steht sonst nur als Tooltip
 	$zus = function_exists( 'mxgp_rest' ) ? mxgp_rest( $uid ) : 0.0;
 	if ( $zus > 0 ) { $h .= '<b class="mxp-bud-z">＋ ' . (int) mxgp_prozent( $zus, $uid ) . ' % Zusatz-Gesprächszeit</b>'; }
-	if ( function_exists( 'mxgp_knopf_html' ) ) { $h .= mxgp_knopf_html( $rest ); }
+	if ( function_exists( 'mxgp_knopf_html' ) ) { $h .= mxgp_knopf_html( $rest, $immer ); }
 	if ( $adm ) { $h .= '<small class="mxp-adm">' . ( $e['aktiv'] && $e['test'] ? 'Test für dich aktiv' : ( $e['aktiv'] ? 'Als Administratorin hast du kein Limit' : 'Vorschau, das Budget ist noch ausgeschaltet' ) ) . ' · verbraucht ' . esc_html( mxp_usd( $used ) ) . ' von ' . esc_html( mxp_usd( $lim ) ) . '</small>'; }
 	return $h . '</div>';
 }

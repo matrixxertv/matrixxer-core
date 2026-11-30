@@ -138,10 +138,10 @@ function mxgp_darf_sehen( $uid = 0 ) {
 	return mxgp_kaufbar() && function_exists( 'mxp_hat_paket' ) && mxp_hat_paket( $uid );
 }
 // $rest_prozent: wie viel Monats-Gesprächszeit noch da ist. Der Knopf erscheint erst, wenn es eng wird (höchstens 30 %), damit die Leiste sonst schmal bleibt. Die Leitung sieht ihn immer.
-function mxgp_knopf_html( $rest_prozent = 0 ) {
+function mxgp_knopf_html( $rest_prozent = 0, $immer = false ) {
 	static $einmal = false; $uid = get_current_user_id(); if ( ! mxgp_darf_sehen( $uid ) ) { return ''; }
 	$adm = function_exists( 'user_can' ) && user_can( $uid, 'manage_options' );
-	if ( ! $adm && (int) $rest_prozent > 30 ) { return ''; }
+	if ( ! $immer && ! $adm && (int) $rest_prozent > 30 ) { return ''; }
 	$h = '<button type="button" class="mxgp-kn" onclick="var k=document.getElementById(\'mxgp-karte\');if(k){if(k.parentNode!==document.body){document.body.appendChild(k);}k.hidden=false;}">＋ Gesprächszeit nachbuchen</button>';
 	if ( $einmal ) { return $h; } $einmal = true;
 	$h .= '<style>.mxp-bud .mxgp-kn,.mxgp-kn{display:block;width:100%;min-height:40px;margin:6px 0 0;padding:6px 12px;border-radius:999px;border:1.5px solid #c9a44a;background:#fff8e6;color:#5a4208;font-weight:800;font-size:13px;line-height:1.2;cursor:pointer}'
