@@ -217,5 +217,5 @@ function mxtd_panel( $uid ) {
 		. 'if(d&&confirm("Diese Analyse löschen?")){post({action:"mxtd_loeschen",id:d.getAttribute("data-del")},function(r){if(r&&r.success){var n=d.closest(".mxtd-an");if(n)n.remove()}})}});'
 		. 'var G=document.getElementById("mxtd-gl"),S=document.getElementById("mxtd-gs");G.onchange=function(){S.textContent="Speichere …";post({action:"mxtd_glossar",g:G.value},function(r){S.textContent=r&&r.success?"✅ Gespeichert":"⚠️ Nicht gespeichert"})};'
 		. '})();</script>';
-	return $h . ( function_exists( 'mxp_schnell_html' ) ? mxp_schnell_html( 'traum' ) : '' ) . ( function_exists( 'mxp_kostenhinweis' ) ? mxp_kostenhinweis( 'traumdeutung' ) : '' );
+	return $h . ( function_exists( 'mxp_kostenhinweis' ) ? mxp_kostenhinweis( 'traumdeutung' ) : '' );
 }

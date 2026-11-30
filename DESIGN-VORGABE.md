@@ -232,3 +232,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.600.0: Matrixxer AI-Mind neu gestaltet im Flieder-Look mit Gold-Akzent: Kopfzeile ruhig, links frühere Gespräche, rechts der Chat (flieder Blasen, runde Eingabe, Senden-Knopf Flieder mit Goldrand), unten schmale Gesprächszeit mit Nachbuchen. Am Handy Chat zuerst.
 - 1.600.1: AI-Mind: Gesprächszeit nur noch einmal (in der Kachel), die doppelte Zeile unter der Kachel entfernt.
 - 1.601.0: Meine Analyse, AI Mind und Traumdeutung in gemeinsamem helleren Flieder (Rahmen #2a1f78, Flächen #3b2f95, Rand #a99bf5); Schnelleinstieg (Meine Analyse / Traumdeutung / Ruhepol) unten über der Gesprächszeit
+- 1.601.1: Schnelleinstieg nur noch in der Mentor-Portal-Übersicht; Traumdeutung-Seite (Liste, Suche, Chips) im dunklen Flieder wie Analyse/AI Mind
