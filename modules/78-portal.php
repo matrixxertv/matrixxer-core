@@ -1070,19 +1070,6 @@ function mxp_teil_html( $x ) {
 	return null;
 }
 
-// Schnelleinstieg (nur Übersicht im Mentor Portal): drei Karten Meine Analyse / AI-Mind / Traumdeutung
-function mxp_schnell_html() {
-	$td = function_exists( 'mxtd_ok' ) && mxtd_ok() && function_exists( 'mxnn_url' );
-	$an = function_exists( 'mxan_zugang' ) && mxan_zugang() && function_exists( 'mxan_karte_html' );
-	$wi = function_exists( 'mxp_hat_zugang' ) && mxp_hat_zugang( 'wissen' );
-	if ( ! $td && ! $an && ! $wi ) { return ''; }
-	$k = array();
-	if ( $an ) { $k[] = '<div class="mxsn-k"><small>Meine Analyse</small><b>Deine nächste Analyse</b><span class="mxsn-z">' . esc_html( wp_date( 'j. F Y' ) ) . '</span><a class="mxsn-g" href="' . esc_url( mxp_url( 'analyse' ) ) . '">Analyse starten</a></div>'; }
-	if ( $wi ) { $u = esc_url( mxp_url( 'wissen' ) ); $k[] = '<div class="mxsn-k"><small>AI-Mind</small><b>Stell uns deine Frage</b><a class="mxsn-z" href="' . $u . '">Hey, schön, dass du da bist.</a><a class="mxsn-o" href="' . $u . '">Wie lerne ich Klarträumen?</a></div>'; }
-	if ( $td ) { $u = esc_url( mxnn_url( array( 'nn' => 'traeume' ) ) ); $k[] = '<div class="mxsn-k"><small>Traumdeutung</small><b>Frage dein Traumjournal</b><a class="mxsn-e" href="' . $u . '">Deine Frage an die Träume …</a><a class="mxsn-g" href="' . $u . '">Fragen</a></div>'; }
-	$c = '<style>html body .mxsn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0 0;padding:16px;border-radius:24px;background:#1a1450;border:1px solid #6b5fd0}html body .mxsn-k{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:18px;border-radius:20px;background:#2b2468;border:1px solid #6b5fd0;min-width:0}html body .mxsn-k small{font-size:.74rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#ebd38f}html body .mxsn-k b{font-size:1.15rem;font-weight:600;line-height:1.25;color:#fff}html body .mxsn-k a{box-sizing:border-box;width:100%;text-decoration:none;font-size:.95rem;line-height:1.35}html body .mxsn-z{display:block;padding:12px 14px;border-radius:14px;background:#40359a;border:1px solid #6b5fd0;color:#fff!important;-webkit-text-fill-color:#fff!important}html body .mxsn-k a.mxsn-z{border-color:#a99bf5}html body .mxsn-o{display:block;padding:12px 14px;border-radius:999px;border:1px solid #a99bf5;color:#d6cdff!important;-webkit-text-fill-color:#d6cdff!important}html body .mxsn-e{display:block;min-height:46px;padding:12px 14px;border-radius:16px;background:#1a1450;border:1px solid #a99bf5;color:#b9aee6!important;-webkit-text-fill-color:#b9aee6!important}html body .mxsn-k a.mxsn-g{width:auto;padding:11px 22px;border-radius:999px;background:#b79cf5;border:1px solid #d1ab56;color:#1c0f4f!important;-webkit-text-fill-color:#1c0f4f!important;font-weight:600}@media(max-width:700px){html body .mxsn{grid-template-columns:minmax(0,1fr);padding:12px}}</style>';
-	return $c . '<section class="mxsn" aria-label="Schnelleinstieg">' . implode( '', $k ) . '</section>';
-}
 // Startseite des Mentor Portals: Gesprächszeit, Begrüßung und die Portale
 function mxp_start_html() {
 	$u = wp_get_current_user(); $vn = trim( (string) strtok( (string) $u->display_name, ' ' ) );
@@ -1107,7 +1094,7 @@ function mxp_start_html() {
 	. '}</style>';
 	$js = '<script>(function(){function f(){var m=document.querySelector(".mxpm");if(!m)return;m.style.marginTop="";m.style.paddingTop="";if(window.innerWidth>700)return;var r=m.getBoundingClientRect(),b=document.querySelector(".mxsb"),app=/mxapp/.test(document.documentElement.className+" "+document.body.className);var t=app?-(window.pageYOffset||0):(b?b.getBoundingClientRect().top-10:r.top);var d=Math.max(0,Math.round(r.top-t));m.style.marginTop=(-d)+"px";m.style.paddingTop=(12+d)+"px"}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",f)}else{f()}window.addEventListener("load",f);window.addEventListener("resize",f);setTimeout(f,400)})();</script>';
 	$bb = mxp_bud_balken(); $h .= '<div class="mxpm">';
-	$h .= '<div class="mxp-gr"><small>&#129517; Im Mentor Portal</small><b>' . esc_html( $gr . ( '' !== $vn ? ', ' . $vn : '' ) ) . '.</b><p>Durch welches Portal gehst du heute?</p></div>' . mxp_tore_html( true ) . ( function_exists( 'mxp_schnell_html' ) ? mxp_schnell_html() : '' ) . ( '' !== $bb ? '<div class="mxp-budw">' . $bb . '</div>' : '' ) . '</div>' . $js;
+	$h .= '<div class="mxp-gr"><small>&#129517; Im Mentor Portal</small><b>' . esc_html( $gr . ( '' !== $vn ? ', ' . $vn : '' ) ) . '.</b><p>Durch welches Portal gehst du heute?</p></div>' . mxp_tore_html( true ) . ( '' !== $bb ? '<div class="mxp-budw">' . $bb . '</div>' : '' ) . '</div>' . $js;
 	return $h;
 }
 
