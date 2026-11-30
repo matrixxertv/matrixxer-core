@@ -530,6 +530,11 @@ function mxkt_l_css() {
 	. $q . '.mxlu-pb .mxk-btn.mxk-btn2{background:transparent!important;color:' . $go . '!important;-webkit-text-fill-color:' . $go . '!important;border:1px solid #8a7440!important}'
 	. $q . '.mxlu-pb .mxkt-rang{background:#0b0818!important;border:1px solid #3a3050!important;color:' . $cr . '!important}' . $q . '.mxlu-pb .mxkt-rang b{color:' . $go . '!important;-webkit-text-fill-color:' . $go . '!important}' . $q . '.mxlu-pb .mxkt-rang span{color:' . $mu . '!important}'
 	. $q . '.mxlu .mxkt-hk{margin:0!important;border:1px solid #b8932f!important;background:#f6f2ff!important}'
+	. $q . '.mxlu .mxkt-hk :is(label,small,span,p,b,div,summary,li,h3,h4,em,strong):not([style]):not(.mxk-btn){color:#241a52!important;-webkit-text-fill-color:#241a52!important}'
+	. $q . '.mxlu .mxkt-hk :is(.mxk-small,small,.mxkt-g small){color:#5d5290!important;-webkit-text-fill-color:#5d5290!important}'
+	. $q . '.mxlu .mxkt-hk :is(a,button).mxk-btn:not(.mxk-btn2){background:#d9b95f!important;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important;border:1px solid #b8932f!important}'
+	. $q . '.mxlu .mxkt-hk .mxk-btn.mxk-btn2{background:transparent!important;color:#241a52!important;-webkit-text-fill-color:#241a52!important;border:1px solid #6a4f10!important}'
+	. $q . '.mxlu .mxkt-hk :is(textarea,input,select){background:#fff!important;color:#241a52!important;-webkit-text-fill-color:#241a52!important;border:1px solid #b8a9e6!important}'
 	/* Chat */
 	. $q . '.mxtf-m.a{background:#f6f2ff!important;color:#241a52!important;-webkit-text-fill-color:#241a52!important}' . $q . '.mxtf-m.u{background:#d9b95f!important;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}' . $q . '.mxtf-m.u *{color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}'
 	. $q . '.mxtf-chips button{border-color:#b8a9e6!important;background:#f6f2ff!important;color:#241a52!important;-webkit-text-fill-color:#241a52!important}'

@@ -274,3 +274,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.612.1: Luna: Aufklapp-Bereiche per Skript sicher bedienbar, Reiterwechsel ohne Zwischenspeicher
 - 1.612.2: Luna: Bereiche waren unsichtbar (Klassenname kollidierte mit einer Schaltfläche in der App), Klassen umbenannt
 - 1.613.0: Luna: Übungen, Lehrplan, Erkenntnisse am Desktop mit Liste links und Inhalt rechts, am Handy aufklappbar; dunkle Flächen mit Goldkante statt Flieder
+- 1.613.1: Luna: Karte Jetzt dran lesbar
