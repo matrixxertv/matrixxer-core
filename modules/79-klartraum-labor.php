@@ -55,12 +55,10 @@ function mxkl_rc_karte() {
 }
 
 add_filter( 'mxkt_start_extra', function ( $h ) {
-	$ticks = count( mxkl_ticks_heute() ); $ges = count( mxkl_tag_alle() );
-	return $h . mxkl_rc_karte() . '<div class="mxk-card"><p style="margin:0"><a class="mxk-btn mxk-btn2" href="' . esc_url( mxkt_url( array( 'v' => 'tag' ) ) ) . '">☀️ Mein Tag im Kloster: ' . (int) $ticks . ' von ' . (int) $ges . ' Schritten heute</a></p></div>';
+	return $h . mxkl_rc_karte();
 } );
 add_filter( 'mxkt_hub_extra', function ( $h ) {
-	return $h . '<a href="' . esc_url( mxkt_url( array( 'v' => 'tag' ) ) ) . '">☀️ Mein Tag im Kloster<small>Tagesplan von morgens bis in die Nacht, Wecker-Plan</small></a>'
-		. '<a href="' . esc_url( mxkt_url( array( 'v' => 'labor' ) ) ) . '">🔬 Nachtlabor<small>Fortschritt, Traumzeichen, Wochenrückblick</small></a>';
+	return $h . '<a href="' . esc_url( mxkt_url( array( 'v' => 'labor' ) ) ) . '">🔬 Nachtlabor<small>Fortschritt, Traumzeichen, Wochenrückblick</small></a>';
 } );
 
 add_filter( 'mxkt_view', function ( $x, $v ) {

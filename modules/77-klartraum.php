@@ -489,7 +489,7 @@ function mxkt_html() {
 		. '<a href="' . esc_url( $nl ) . '">🔬 Nachtlabor<small>Traumjournal, Intention, Zähler, Entspannen, Auswertung</small></a>'
 		. '<a href="' . esc_url( mxkt_url( array( 'v' => 'uebungen' ) ) ) . '">🏋 Übungen<small>Grundübungen, Zusatzübungen von ' . esc_html( mxkt_name() ) . ', frei üben</small></a>'
 		. '<a href="' . esc_url( mxkt_url( array( 'v' => 'plan' ) ) ) . '">📚 Mein Unterricht<small>Lehrplan, Erkenntnisse und Sätze, ' . esc_html( mxkt_name() ) . '</small></a>'
-		. '<a href="' . esc_url( mxkt_url( array( 'v' => 'tag' ) ) ) . '">☀️ Mein Tag im Kloster<small>' . esc_html( $kl ) . '</small></a></div>';
+		. '</div>';
 	return $h . '</div>';
 }
 
@@ -689,8 +689,8 @@ function mxkt_uebungen_html() {
 		if ( ! $n ) { continue; }
 		$h .= '<details class="mxkt-m"' . ( $akt && $akt['modul'] === $mid ? ' open' : '' ) . '><summary>' . esc_html( $m['titel'] ) . ' <small style="font-weight:400">(' . (int) $ok . ' von ' . (int) $n . ')</small></summary>' . $z . '</details>';
 	}
-	$fr = '<a href="' . esc_url( mxkt_url( array( 'v' => 'tag' ) ) ) . '">☀️ Mein Tag im Kloster</a>';
-	if ( function_exists( 'mxnl_url' ) ) { $fr = '<a href="' . esc_url( mxnl_url() ) . '">🔬 Nachtlabor: Zähler für Reality Checks und Austritte</a> · <a href="' . esc_url( mxnl_url( 'entspannen' ) ) . '">🌀 Entspannen</a> · ' . $fr; }
+	$fr = '';
+	if ( function_exists( 'mxnl_url' ) ) { $fr = '<a href="' . esc_url( mxnl_url() ) . '">🔬 Nachtlabor: Zähler für Reality Checks und Austritte</a> · <a href="' . esc_url( mxnl_url( 'entspannen' ) ) . '">🌀 Entspannen</a>'; }
 	return $h . '<h4 style="margin:14px 0 6px">🌿 Frei üben</h4><div class="mxk-card"><p class="mxk-small" style="margin:0 0 6px">Das kannst du jederzeit machen, auch unabhängig vom Lehrplan:</p><p style="margin:0;line-height:1.9">' . $fr . '</p></div>';
 }
 
