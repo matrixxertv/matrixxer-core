@@ -434,9 +434,6 @@ html body .mxan-f .mxan-x{display:none;cursor:pointer;border:1px solid rgba(179,
 
 html body .mxan-f.mxan-f{background:#2b2262!important;border:1px solid #9a85f0;box-shadow:none;color:#f1ecff!important;padding:18px}
 html body .mxan-f.mxan-f .mxan-bud{margin:0 0 16px}
-html body .mxan-f.mxan-f .mxan-bud>*{width:100%!important;max-width:none!important;margin:0!important;float:none!important;background:#3d3182!important;border:0!important;border-radius:14px!important;box-shadow:none!important;padding:12px 14px!important}
-html body .mxan-f.mxan-f .mxan-bud :is(b,small,span,p,div){color:#f1ecff!important;-webkit-text-fill-color:#f1ecff!important}
-html body .mxan-f.mxan-f .mxan-bud :is(button,a){background:#51439e!important;border:0!important;color:#f1ecff!important;-webkit-text-fill-color:#f1ecff!important;border-radius:12px!important;min-height:44px;font-weight:700}
 html body .mxan-f.mxan-f .mxan-gr{margin:0 0 12px}
 html body .mxan-f.mxan-f .mxan-gr small{color:#b9a4ff!important;-webkit-text-fill-color:#b9a4ff!important;font-size:.75rem;letter-spacing:.1em}
 html body .mxan-f.mxan-f h2.mxan-t{color:#f1ecff!important;-webkit-text-fill-color:#f1ecff!important;font-size:1.5rem;margin:2px 0 0}
@@ -528,7 +525,7 @@ function mxan_karte_html( $zurueck, $bud = false, $extra = '' ) {
 	if ( $l && ! $laeuft && '' === $fe ) { $fe = 'Die letzte Erstellung wurde unterbrochen, bevor ein Text fertig war. Bitte versuche es noch einmal.'; }
 	$aktuell = ! empty( $d['text'] ) && empty( $d['arch'] ); $hist = mxan_hist_alle( $uid ); $qs = mxan_quellen(); $erl = mxan_erlaubt( $uid ); $nq = count( array_filter( $erl ) );
 	$kost = function_exists( 'mxp_bud_einst' ) && ! empty( mxp_bud_einst()['aktiv'] ) ? ' · ca. 5–15 ct' : '';
-	$h = mxan_css() . '<div class="mxan-f" id="mxan">' . ( $bud && function_exists( 'mxp_bud_balken' ) ? '<div class="mxan-bud">' . mxp_bud_balken() . '</div>' : '' )
+	$h = mxan_css() . '<div class="mxan-f" id="mxan">'
 		. '<div class="mxan-gr"><small>🧭 Im Mentor Portal</small><h2 class="mxan-t">🧠 Meine Analyse</h2></div>'
 		. '<div class="mxan-tabs' . ( '' !== $extra ? ' v4' : '' ) . '"><button type="button" class="mxan-tab on" data-t="neu">✨ Neue Analyse</button><button type="button" class="mxan-tab" data-t="alt">📚 Vergangene (' . count( $hist ) . ')</button>' . ( '' !== $extra ? '<button type="button" class="mxan-tab" data-t="log">📓 Logbuch</button>' : '' ) . '<button type="button" class="mxan-tab" data-t="info">ℹ️ So geht’s</button></div>';
 	// Reiter 1: Neue Analyse
@@ -575,7 +572,7 @@ function mxan_karte_html( $zurueck, $bud = false, $extra = '' ) {
 		. '<p class="mxan-hint" style="margin:10px 0 0;color:#cfc6ff!important">Je mehr du einträgst und freigibst, desto genauer wird sie. Alles bleibt nur bei dir.</p></div>'
 		. '<div class="mxan-bx"><h3>So geht’s</h3><ol class="mxan-so"><li><b>Freigeben:</b> Du bestimmst in den Einstellungen, was gelesen werden darf.</li><li><b>Starten:</b> Im Reiter „Neue Analyse“ auf den Knopf tippen, das dauert etwa eine Minute.</li><li><b>Lesen:</b> Die Analyse erscheint in Themen-Karten, „Das Wichtigste“ steht oben.</li><li><b>Aufbewahren:</b> Sobald du die Seite wieder öffnest, wandert sie zu „Vergangene“.</li></ol></div>'
 		. '<div class="mxan-bx"><h3>🔒 Datenschutz &amp; Kosten</h3><p style="margin:0">Dafür werden nur die angehakten Daten an die KI (Claude) gesendet. Du kannst jederzeit eine neue Analyse schreiben lassen, sie wird von deiner Gesprächszeit abgezogen.</p></div></div>';
-	$h .= ( function_exists( 'mxp_kostenhinweis' ) ? mxp_kostenhinweis( 'analyse' ) : '' )
+	$h .= ( $bud && function_exists( 'mxp_bud_balken' ) ? '<div class="mxan-bud">' . mxp_bud_balken() . '</div>' : '' ) . ( function_exists( 'mxp_kostenhinweis' ) ? mxp_kostenhinweis( 'analyse' ) : '' )
 		. '<script>(function(){var r=document.getElementById("mxan");if(!r)return;var t=r.querySelectorAll(".mxan-tab"),p=r.querySelectorAll(".mxan-p");t.forEach(function(b){b.onclick=function(){t.forEach(function(x){x.classList.toggle("on",x===b)});p.forEach(function(x){x.classList.toggle("on",x.getAttribute("data-p")===b.getAttribute("data-t"))})}});'
 		. 'var c=r.querySelector("[data-chips]"),cc=r.querySelector(".mxan-chips");if(c&&cc)c.onclick=function(){cc.hidden=!cc.hidden;c.textContent=cc.hidden?"anzeigen":"verbergen"};'
 		. 'var z=r.querySelectorAll(".mxan-z"),dt=r.querySelectorAll(".mxan-dt"),sp=r.querySelector(".mxan-split");z.forEach(function(b){b.onclick=function(){z.forEach(function(x){x.classList.toggle("on",x===b)});dt.forEach(function(x){x.classList.toggle("on",x.getAttribute("data-i")===b.getAttribute("data-i"))});if(sp)sp.classList.add("zu")}});'

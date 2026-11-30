@@ -454,7 +454,7 @@ function mxp_bud_pruefen( $tag ) {
 	$e = mxp_bud_einst(); if ( mxp_bud_verbrauch( get_current_user_id() ) < mxp_bud_limit( get_current_user_id() ) ) { return ''; }
 	if ( function_exists( 'mxgp_rest' ) && mxgp_rest( get_current_user_id() ) > 0 ) { return ''; } // nachgebuchte Gesprächszeit ist noch da
 	$next = date_i18n( 'j. F', strtotime( 'first day of next month', current_time( 'timestamp' ) ) );
-	$mehr = function_exists( 'mxgp_darf_sehen' ) && mxgp_darf_sehen() && mxgp_kaufbar() ? ' Wenn du vorher weitermachen möchtest, tippe oben bei der Gesprächszeit auf „Gesprächszeit nachbuchen“.' : '';
+	$mehr = function_exists( 'mxgp_darf_sehen' ) && mxgp_darf_sehen() && mxgp_kaufbar() ? ' Wenn du vorher weitermachen möchtest, tippe unten bei der Gesprächszeit auf „Gesprächszeit nachbuchen“.' : '';
 	return 'Deine Gesprächszeit für diesen Monat ist aufgebraucht. Am ' . $next . ' geht es weiter.' . $mehr . ' Alles bisher Festgehaltene ist gespeichert.';
 }
 function mxp_bud_balken() {
@@ -462,16 +462,15 @@ function mxp_bud_balken() {
 	$uid = get_current_user_id(); $adm = user_can( $uid, 'manage_options' ); $e = mxp_bud_einst();
 	if ( ! $adm && ! $e['aktiv'] ) { return ''; }
 	$gilt = mxp_bud_gilt( $uid ); $used = mxp_bud_verbrauch( $uid ); $lim = mxp_bud_limit( $uid ); $pct = $lim > 0 ? min( 100, max( 0, round( $used / $lim * 100 ) ) ) : 0; $rest = 100 - $pct;
-	$farbe = $rest <= 10 ? '#d64545' : ( $rest <= 30 ? '#e0a02b' : '#4caf7d' );
+	$farbe = $rest <= 10 ? '#e07a8c' : ( $rest <= 30 ? '#ebd38f' : '#cdbcff' ); // Flieder, Gold ab 30 %, weiches Rot ab 10 %
 	$next = date_i18n( 'j. F', strtotime( 'first day of next month', current_time( 'timestamp' ) ) );
-	$h = '<style>.mxp-bud{display:block;width:fit-content;max-width:100%;margin:0 0 8px auto;padding:3px 10px 5px;border-radius:10px;background:#f3f0ff;border:1px solid #d9d0ff;color:#241a4d;font-size:11.5px;line-height:1.3}.mxp-bud b{font-size:11.5px;font-weight:700}.mxp-bud small{display:none}.mxp-bud .mxp-bud-z{display:block;margin-top:3px;color:#5a4208}.mxp-bud .ba{height:4px;border-radius:99px;background:#e1dbf7;margin-top:3px;overflow:hidden}.mxp-bud .ba i{display:block;height:100%;border-radius:99px}</style>';
+	$h = '<style>html body .mxp-bud.mxp-bud{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;width:auto;max-width:100%;margin:18px 0 0;padding:10px 2px 0;border:0;border-top:1px solid #3a3176;border-radius:0;background:transparent;box-shadow:none;color:#b9aee6;font-size:12px;line-height:1.3}html body .mxp-bud>b{font-size:12px;font-weight:600;color:#b9aee6;-webkit-text-fill-color:#b9aee6;white-space:nowrap}html body .mxp-bud small{display:none}html body .mxp-bud small.mxp-warn,html body .mxp-bud small.mxp-adm{display:block;flex:0 0 100%;font-size:11.5px;color:#8f7fe0;-webkit-text-fill-color:#8f7fe0}html body .mxp-bud small.mxp-warn{color:#f0b3bd;-webkit-text-fill-color:#f0b3bd}html body .mxp-bud .mxp-bud-z{display:inline;margin:0;color:#ebd38f;-webkit-text-fill-color:#ebd38f;font-weight:600}html body .mxp-bud .ba{flex:0 1 220px;width:220px;max-width:100%;height:4px;margin:0;border-radius:99px;background:#3a3176;overflow:hidden}html body .mxp-bud .ba i{display:block;height:100%;border-radius:99px}html body .mxp-bud .mxgp-kn{display:inline-block;width:auto;min-height:0;margin:0;padding:5px 14px;border-radius:999px;border:1px solid #d1ab56;background:linear-gradient(135deg,#b79cf5,#8f6ee0);color:#1c0f4f;-webkit-text-fill-color:#1c0f4f;font-size:12px;font-weight:700;box-shadow:0 0 10px rgba(183,156,245,.35)}</style>';
 	$h .= '<div class="mxp-bud" title="Gesprächszeit diesen Monat, gilt für alle Mentor-Portal-Bereiche. Am ' . esc_attr( $next ) . ' startet dein neuer Monat."><b>💬 Gesprächszeit: noch ' . (int) $rest . ' %</b><div class="ba"><i style="width:' . (int) $rest . '%;background:' . $farbe . '"></i></div>';
-	if ( $gilt && $rest <= 10 ) { $h .= '<small>Deine Gesprächszeit ist fast aufgebraucht. Am ' . esc_html( $next ) . ' startet dein neuer Monat.</small>'; }
-	elseif ( $gilt ) { $h .= '<small>Gilt gemeinsam für alle Mentor-Portal-Bereiche. Am ' . esc_html( $next ) . ' startet dein neuer Monat.</small>'; }
+	if ( $gilt && $rest <= 10 ) { $h .= '<small class="mxp-warn">Deine Gesprächszeit ist fast aufgebraucht. Am ' . esc_html( $next ) . ' startet dein neuer Monat.</small>'; } // die Erklärung steht sonst nur als Tooltip
 	$zus = function_exists( 'mxgp_rest' ) ? mxgp_rest( $uid ) : 0.0;
 	if ( $zus > 0 ) { $h .= '<b class="mxp-bud-z">＋ ' . (int) mxgp_prozent( $zus, $uid ) . ' % Zusatz-Gesprächszeit</b>'; }
 	if ( function_exists( 'mxgp_knopf_html' ) ) { $h .= mxgp_knopf_html( $rest ); }
-	if ( $adm ) { $h .= '<small>' . ( $e['aktiv'] && $e['test'] ? 'Test für dich aktiv' : ( $e['aktiv'] ? 'Als Administratorin hast du kein Limit' : 'Vorschau, das Budget ist noch ausgeschaltet' ) ) . ' · verbraucht ' . esc_html( mxp_usd( $used ) ) . ' von ' . esc_html( mxp_usd( $lim ) ) . '</small>'; }
+	if ( $adm ) { $h .= '<small class="mxp-adm">' . ( $e['aktiv'] && $e['test'] ? 'Test für dich aktiv' : ( $e['aktiv'] ? 'Als Administratorin hast du kein Limit' : 'Vorschau, das Budget ist noch ausgeschaltet' ) ) . ' · verbraucht ' . esc_html( mxp_usd( $used ) ) . ' von ' . esc_html( mxp_usd( $lim ) ) . '</small>'; }
 	return $h . '</div>';
 }
 // Speichern per normalem Formular (funktioniert ohne JavaScript, auch in der App)
@@ -610,7 +609,7 @@ function mxp_mini( $aktiv ) {
 	$o = mxp_css() . '<nav class="mxp-mini" aria-label="Mentor Portal">';
 	$kz = array( 'wissen' => 'wissen', 'transformation' => 'wandel', 'klartraum' => 'klartraum' );
 	foreach ( $t as $k => $x ) { if ( isset( $kz[ $k ] ) && ! mxp_hat_zugang( $kz[ $k ] ) ) { continue; } $o .= '<a class="' . ( $k === $aktiv ? 'is-on' : '' ) . '" href="' . esc_url( $x[2] ) . '"' . ( $k === $aktiv ? ' aria-current="page"' : '' ) . '><i>' . $x[0] . '</i>' . esc_html( $x[1] ) . '</a>'; }
-	return $o . '</nav>' . ( '' === $aktiv ? '' : mxp_bud_balken() );
+	return $o . '</nav>';
 }
 
 // Die Portale (seit 1.530.0): sechs individuelle Tore (Wandel, Deep Dive mit Ego & Aspekte, AI Mind, Klartraum, Astralreisen, Dissoziation mit Matrix & Realität) und drei Kacheln (Meine Analyse, Traumdeutung, Ruhepol).
@@ -1079,7 +1078,7 @@ function mxp_start_html() {
 	. 'html:has(.mxpm){background:#05030f!important}body:has(.mxpm),body:has(.mxpm) :is(#page,.site,#content,.site-content,.ast-container,#primary,.site-main,main,article,.entry-content,.ast-article-single,.ast-separate-container .ast-article-single,.ast-plain-container,.mxk.mxco){background:transparent!important;background-image:none!important;box-shadow:none!important}'
 	. 'body:has(.mxpm):before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(420px 420px at 12% 16%,rgba(124,77,255,.34),transparent 100%),radial-gradient(440px 440px at 92% 40%,rgba(39,193,201,.26),transparent 100%),radial-gradient(420px 420px at 18% 70%,rgba(194,87,138,.24),transparent 100%),radial-gradient(460px 460px at 85% 92%,rgba(240,200,98,.2),transparent 100%)}'
 	. '.mxco-titel:has(+ .mxpm),.mxpm .mxco-titel{display:none!important}'
-	. '.mxpm{position:relative}.mxpm .mxp-bud{background:rgba(255,255,255,.08);border-color:rgba(240,200,98,.5);color:#f3efff}.mxpm .mxp-bud .ba{background:rgba(255,255,255,.18)}'
+	. '.mxpm{position:relative}'
 	. '.mxp-gr{text-align:center;margin:6px 0 14px}.mxp-gr small{display:block;font-size:.72rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#f0c862}.mxp-gr b{display:block;margin:4px 0 0;font-family:Georgia,"Times New Roman",serif;font-size:1.75rem;line-height:1.2;color:#fff}.mxp-gr p{margin:4px 0 0;color:#cfc6ff;font-size:1rem;font-style:italic}'
 	. '.mxpm{box-sizing:border-box;margin:6px 0 16px;padding:14px 16px 16px;border-radius:30px;background:linear-gradient(180deg,rgba(58,36,140,.5),rgba(14,8,42,.82));border:1.5px solid rgba(240,200,98,.4);box-shadow:0 0 0 1px rgba(255,255,255,.05),0 18px 50px rgba(0,0,0,.5),0 0 60px rgba(124,77,255,.18)}.mxpm>.mxpt{background:none!important;border:0!important;box-shadow:none!important;padding:0 0 4px!important;overflow:visible!important}'
 	. 'body:has(.mxpm) .mxa-mini a,body:has(.mxpm) .mxa-mini a span{color:#fff!important;opacity:1!important}'
@@ -1094,8 +1093,8 @@ function mxp_start_html() {
 	. '.mxpm .mxpt-n{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin-top:12px!important}.mxpm .mxpt .mxpt-n>*{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;font-size:.76rem!important;min-height:52px!important;gap:3px!important;padding:6px 3px!important;text-align:center}.mxpm .mxpt-n .rp-t{align-items:center!important}.mxpm .mxpt-z{font-size:.7rem!important;margin-top:8px!important}.mxpm .mxpt-n svg.ic{display:block!important;width:18px!important;height:18px!important}.mxpm .mxpt-n svg.sl{width:11px!important;height:11px!important}'
 	. '}</style>';
 	$js = '<script>(function(){function f(){var m=document.querySelector(".mxpm");if(!m)return;m.style.marginTop="";m.style.paddingTop="";if(window.innerWidth>700)return;var r=m.getBoundingClientRect(),b=document.querySelector(".mxsb"),app=/mxapp/.test(document.documentElement.className+" "+document.body.className);var t=app?-(window.pageYOffset||0):(b?b.getBoundingClientRect().top-10:r.top);var d=Math.max(0,Math.round(r.top-t));m.style.marginTop=(-d)+"px";m.style.paddingTop=(12+d)+"px"}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",f)}else{f()}window.addEventListener("load",f);window.addEventListener("resize",f);setTimeout(f,400)})();</script>';
-	$bb = mxp_bud_balken(); $h .= '<div class="mxpm">' . ( '' !== $bb ? '<div class="mxp-budw">' . $bb . '</div>' : '' );
-	$h .= '<div class="mxp-gr"><small>&#129517; Im Mentor Portal</small><b>' . esc_html( $gr . ( '' !== $vn ? ', ' . $vn : '' ) ) . '.</b><p>Durch welches Portal gehst du heute?</p></div>' . mxp_tore_html( true ) . '</div>' . $js;
+	$bb = mxp_bud_balken(); $h .= '<div class="mxpm">';
+	$h .= '<div class="mxp-gr"><small>&#129517; Im Mentor Portal</small><b>' . esc_html( $gr . ( '' !== $vn ? ', ' . $vn : '' ) ) . '.</b><p>Durch welches Portal gehst du heute?</p></div>' . mxp_tore_html( true ) . ( '' !== $bb ? '<div class="mxp-budw">' . $bb . '</div>' : '' ) . '</div>' . $js;
 	return $h;
 }
 
@@ -1104,7 +1103,7 @@ add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
 	if ( ! mxp_ok() || ! in_array( $aktiv, mxp_ansichten(), true ) ) { return $h; }
 	$reihe = isset( $_GET['reihe'] ) ? sanitize_key( wp_unslash( $_GET['reihe'] ) ) : '';
 	$ak = 'uebung' === $aktiv ? ( in_array( $reihe, array( 'astral', 'dissoziation', 'luzid' ), true ) ? $reihe : '' ) : $aktiv;
-	return $h . ( '' === $ak || 'wissen' === $aktiv || 'analyse' === $aktiv ? '' : mxp_bud_balken() ); // bei AI Mind und Analyse sitzt die Gesprächszeit im Rahmen // die Reiter AI-Mind, Wandel usw. sind erstmal weg
+	return $h; // bei AI Mind und Analyse sitzt die Gesprächszeit im Rahmen // die Reiter AI-Mind, Wandel usw. sind erstmal weg
 }, 20, 3 );
 
 // Zugang: nur die Admin-Person. Alle anderen sehen nur den Hinweis.
@@ -1126,7 +1125,7 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	if ( ! is_string( $x ) || ! in_array( $ans, array( 'wissen', 'transformation', 'klartraum', 'uebung' ), true ) || ! mxp_ok() ) { return $x; }
 	if ( 'uebung' === $ans && empty( $_GET['reihe'] ) && empty( $_GET['meld'] ) ) { return $x; }
 	if ( false !== strpos( $x, 'mxp-kost' ) || false !== strpos( $x, 'noch geschlossen' ) ) { return $x; }
-	return $x . mxp_kostenhinweis( 'chat' );
+	return $x . mxp_bud_balken() . mxp_kostenhinweis( 'chat' );
 }, 99, 3 );
 
 // Wandel und Klartraum wohnen im Mentor Portal, nicht im BaseCamp
