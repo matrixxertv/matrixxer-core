@@ -1621,6 +1621,33 @@ html body #mxtd#mxtd details.mxtd-an>summary,html body #mxtd#mxtd details.mxtd-a
 html body #mxtd#mxtd details.mxtd-an .mxk-small{color:#6a5fa0!important;-webkit-text-fill-color:#6a5fa0!important}
 html body .mxum-ov .mxum-sh .mxum-g .mxum-t.voll .mxum-vl{display:grid;gap:7px;margin:12px 0 0;padding:0;list-style:none;text-align:left}
 html body .mxum-ov .mxum-sh .mxum-g .mxum-t.voll .mxum-vl li{margin:0;padding:0;font-size:.9rem;font-weight:600;line-height:1.35;color:#ece6ff;-webkit-text-fill-color:#ece6ff}
+/* 1.592.0 Atmen: Wochenplan selbst ändern ordentlich (eine Zeile je Tageszeit, Tage aufklappbar, Speichern immer sichtbar) */
+html body .mxat .mxat-alle{margin:10px 0 12px;padding:12px;border-radius:14px;background:linear-gradient(180deg,#15161c,#08090c);border:1px solid rgba(222,200,146,.65)}
+html body .mxat .mxat-alle>b{display:block;color:#f6e7b8!important;font-size:16px}
+html body .mxat .mxat-alle>small{display:block;margin:2px 0 10px;color:#f1ede4!important;font-size:13px}
+html body .mxat .mxat-alle .mxat-pr>span{color:#f6e7b8}
+html body .mxat .mxat-tage{display:grid;gap:8px}
+html body .mxat details.mxat-tag{border-radius:14px;border:1px solid rgba(180,140,60,.45);background:#fffaf0;color:#2a1c00;overflow:hidden}
+html body .mxat details.mxat-tag>summary{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;list-style:none;color:#2a1c00}
+html body .mxat details.mxat-tag>summary::-webkit-details-marker{display:none}
+html body .mxat details.mxat-tag>summary::after{content:"\25BE";margin-left:auto;color:#8a6a1a;font-size:18px}
+html body .mxat details.mxat-tag[open]>summary::after{content:"\25B4"}
+html body .mxat details.mxat-tag>summary b{flex:0 0 auto;font-size:15.5px;color:#2a1c00}
+html body .mxat details.mxat-tag>summary b em{font-style:normal;font-size:11.5px;font-weight:700;margin-left:6px;padding:2px 8px;border-radius:99px;background:#15161c;color:#ebd38f}
+html body .mxat details.mxat-tag>summary small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6b5a30;font-size:13px}
+html body .mxat details.mxat-tag[open]>summary{border-bottom:1px solid rgba(180,140,60,.3)}
+html body .mxat details.mxat-tag[open]>summary small{display:none}
+html body .mxat details.mxat-tag>.mxat-pr{margin:10px 12px 0}
+html body .mxat details.mxat-tag>.mxat-pr:last-child{margin-bottom:12px}
+html body .mxat .mxat-pr{display:grid;grid-template-columns:72px minmax(0,1fr) 118px;gap:8px;align-items:center}
+html body .mxat .mxat-pr>span{font-size:14px;font-weight:700}
+html body .mxat .mxat-pr select{width:100%;min-width:0;min-height:44px;font-size:15px;margin:0}
+html body .mxat .mxat-pr select.mxat-ds{margin:0;font-size:13.5px}
+@media(max-width:560px){html body .mxat .mxat-pr{grid-template-columns:64px minmax(0,1fr) 98px;gap:6px}html body .mxat .mxat-pr select.mxat-ds{font-size:12.5px}}
+html body .mxat .mxat-alle .mxat-pr{margin:0 0 8px}
+html body .mxat .mxat-sb{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;align-items:center;margin:14px -14px 0;padding:10px 14px;background:#f6efe0;border-top:1px solid rgba(180,140,60,.45)}
+html body .mxat .mxat-sb .mxk-btn{flex:1 1 auto}
+html body .mxat .mxat-del{flex:0 0 auto;min-height:44px;padding:0 12px;border:0;background:none;color:#b42318;font:inherit;font-size:13.5px;font-weight:700;text-decoration:underline;cursor:pointer}
 CSS;
 }
 

@@ -272,12 +272,17 @@ function mxat_plan_html( $uid ) {
 	$h = '<div class="mxk-card"><h3>&#128197; Mein Wochenplan</h3>' . mxat_plan_uebersicht( $uid )
 		. '<details class="mxat-wk"><summary><i>&#10024;</i><span><b>Plan vorschlagen lassen</b><small>Wähle dein Ziel, wir verteilen die Übungen.</small></span></summary>' . mxat_vorschlag_html() . '</details>'
 		. '<details class="mxat-wk"' . ( $plan ? '' : ' open' ) . '><summary><i>&#9997;&#65039;</i><span><b>' . ( $plan ? 'Plan selbst ändern' : 'Plan selbst bauen' ) . '</b><small>Für jeden Tag und jede Tageszeit eine Übung wählen.</small></span></summary>'
-		. '<p class="mxk-small">Wähle für jeden Tag und jede Tageszeit eine Übung, oder lass es frei („–“). Bei Atemübungen mit festem Rhythmus kannst du die Dauer wählen (3, 5, 10 Min. oder frei üben). Am Plantag steht oben „Heute dran“.</p>'
-		. '<p class="mxk-small" style="margin:8px 0 4px"><b>Für alle 7 Tage auf einmal</b> (die Auswahl gilt sofort für jeden Tag, einzelne Tage änderst du darunter):</p>';
-	foreach ( $sl as $k => $nm ) { $h .= '<div class="mxat-pz"><span>' . esc_html( $nm ) . '</span><select id="mxat-all-' . esc_attr( $k ) . '" data-mxatall="' . esc_attr( $k ) . '">' . $opt( '' ) . '</select>' . $dsel( null, 'data-mxatalld="' . esc_attr( $k ) . '"' ) . '</div>'; }
-	$h .= '<hr style="margin:12px 0;border:0;border-top:1px solid #e3ddf7">';
-	foreach ( mxat_tage() as $d => $dn ) { $h .= '<p style="margin:10px 0 4px"><b>' . esc_html( $dn ) . '</b></p>'; foreach ( $sl as $k => $nm ) { $h .= '<div class="mxat-pz"><span>' . esc_html( $nm ) . '</span><select data-mxatp="' . (int) $d . '-' . esc_attr( $k ) . '">' . $opt( (string) ( $plan[ $d ][ $k ] ?? '' ) ) . '</select>' . $dsel( $pd[ $d ][ $k ] ?? null, 'data-mxatd="' . (int) $d . '-' . esc_attr( $k ) . '"' ) . '</div>'; } }
-	return $h . '<p style="margin:14px 0 0"><button type="button" class="mxk-btn" id="mxat-plan-save">Wochenplan speichern</button> <button type="button" class="mxk-btn" id="mxat-plan-del" style="background:#fff!important;color:#b42318!important;border:1.5px solid #b42318">Plan löschen und neu beginnen</button></p><p class="mxk-small" id="mxat-plan-m" style="margin:6px 0 0"></p></details>'
+		. '<p class="mxk-small">Wähle für jeden Tag und jede Tageszeit eine Übung, oder lass es frei („–“). Bei Übungen mit festem Rhythmus kannst du die Dauer wählen. Am Plantag steht oben „Heute dran“.</p>'
+		. '<div class="mxat-alle"><b>&#9889; Für alle 7 Tage auf einmal</b><small>Die Auswahl gilt sofort für jeden Tag. Einzelne Tage änderst du darunter.</small>';
+	foreach ( $sl as $k => $nm ) { $h .= '<div class="mxat-pr"><span>' . esc_html( $nm ) . '</span><select id="mxat-all-' . esc_attr( $k ) . '" data-mxatall="' . esc_attr( $k ) . '" aria-label="' . esc_attr( $nm ) . '">' . $opt( '' ) . '</select>' . $dsel( null, 'data-mxatalld="' . esc_attr( $k ) . '"' ) . '</div>'; }
+	$h .= '</div><div class="mxat-tage">'; $heute = (int) wp_date( 'N' );
+	foreach ( mxat_tage() as $d => $dn ) {
+		$vs = array(); foreach ( $sl as $k => $nm ) { $v = (string) ( $plan[ $d ][ $k ] ?? '' ); if ( '' !== $v && isset( $pr[ $v ] ) ) { $vs[] = preg_replace( '/:.*$/', '', $pr[ $v ][0] ); } }
+		$h .= '<details class="mxat-tag"' . ( $d === $heute ? ' open' : '' ) . '><summary><b>' . esc_html( $dn ) . ( $d === $heute ? ' <em>heute</em>' : '' ) . '</b><small>' . ( $vs ? esc_html( implode( ' · ', $vs ) ) : 'noch frei' ) . '</small></summary>';
+		foreach ( $sl as $k => $nm ) { $h .= '<div class="mxat-pr"><span>' . esc_html( $nm ) . '</span><select data-mxatp="' . (int) $d . '-' . esc_attr( $k ) . '" aria-label="' . esc_attr( $dn . ' ' . $nm ) . '">' . $opt( (string) ( $plan[ $d ][ $k ] ?? '' ) ) . '</select>' . $dsel( $pd[ $d ][ $k ] ?? null, 'data-mxatd="' . (int) $d . '-' . esc_attr( $k ) . '"' ) . '</div>'; }
+		$h .= '</details>';
+	}
+	return $h . '</div><div class="mxat-sb"><button type="button" class="mxk-btn" id="mxat-plan-save">Wochenplan speichern</button><button type="button" class="mxat-del" id="mxat-plan-del">Plan löschen</button></div><p class="mxk-small" id="mxat-plan-m" style="margin:6px 0 0"></p></details>'
 		. '<details class="mxat-wk"><summary><i>&#128260;</i><span><b>Einstellungen zum Plan</b><small>Plan behalten oder jede Woche neu, Quelle wählen.</small></span></summary>' . mxat_modus_html( $uid ) . mxat_quelle_html( $uid ) . '</details></div>';
 }
 add_action( 'admin_post_mxat_ergebnis', function () {
