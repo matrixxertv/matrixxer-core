@@ -334,11 +334,26 @@ function mxan_stil( $titel ) {
 	foreach ( $m as $w => $s ) { if ( false !== mb_stripos( $titel, $w ) ) { return $s; } }
 	return array( '📄', '#b388ff' );
 }
+// Kurzvorschau für die zugeklappte Zeile: erster Satz des Abschnitts (höchstens etwa 110 Zeichen)
+function mxan_vorschau( $text ) {
+	foreach ( preg_split( '/\r\n|\r|\n/', (string) $text ) as $z ) {
+		$z = trim( (string) preg_replace( '/^(?:##\s*|-\s+)/u', '', trim( $z ) ) ); if ( '' === $z ) { continue; }
+		if ( preg_match( '/^(.{20,}?[.!?])(\s|$)/us', $z, $m ) && mb_strlen( $m[1] ) <= 120 ) { return $m[1]; }
+		return mb_strlen( $z ) > 110 ? rtrim( mb_substr( $z, 0, 108 ) ) . ' …' : $z;
+	}
+	return '';
+}
+// Daten (20.11.) und Mengen (17 Nennungen) im Fließtext leicht hervorheben, ohne in HTML-Tags einzugreifen
+function mxan_zahlen_hervor( $html ) {
+	$teile = preg_split( '/(<[^>]+>)/', (string) $html, -1, PREG_SPLIT_DELIM_CAPTURE ); $o = '';
+	foreach ( $teile as $t ) { $o .= ( '' !== $t && '<' === $t[0] ) ? $t : (string) preg_replace( '/(\b\d{1,2}\.\d{1,2}\.(?:\d{4})?|\b\d+(?:\s?(?:Nennungen|Stunden|Tage|Tagen|Wochen|Mal|Minuten|Punkte)\b))/u', '<span class="mxan-num">$1</span>', $t ); }
+	return $o;
+}
 function mxan_karten_html( $text, $erste_offen = true ) {
 	$h = '<div class="mxan-kg">'; $i = 0;
 	foreach ( mxan_abschnitte( $text ) as $a ) {
-		list( $sy, $fa ) = mxan_stil( $a['titel'] ); $wicht = 0 === $i; $offen = $wicht && $erste_offen;
-		$h .= '<details class="mxan-k' . ( $wicht ? ' mxan-w' : '' ) . '" style="--c:' . $fa . '"' . ( $offen ? ' open' : '' ) . '><summary><span class="mxan-sy">' . $sy . '</span><span>' . esc_html( '' !== $a['titel'] ? $a['titel'] : 'Analyse' ) . '</span></summary><div class="mxan-kb">' . mxan_text_html( $a['text'] ) . '</div></details>';
+		list( $sy, $fa ) = mxan_stil( $a['titel'] ); $wicht = 0 === $i; $offen = $wicht && $erste_offen; $kz = mxan_vorschau( $a['text'] );
+		$h .= '<details class="mxan-k' . ( $wicht ? ' mxan-w' : '' ) . '" style="--c:' . $fa . '"' . ( $offen ? ' open' : '' ) . '><summary><span class="mxan-sy">' . $sy . '</span><span class="mxan-st2"><b>' . esc_html( '' !== $a['titel'] ? $a['titel'] : 'Analyse' ) . '</b>' . ( '' !== $kz && ! $wicht ? '<small>' . esc_html( $kz ) . '</small>' : '' ) . '</span></summary><div class="mxan-kb">' . mxan_zahlen_hervor( mxan_text_html( $a['text'] ) ) . '</div></details>';
 		$i++;
 	}
 	return $h . '</div>';
@@ -462,6 +477,44 @@ html body .mxan-f.mxan-f .mxan-z{display:block;width:100%;min-width:0;max-width:
 html body .mxan-f.mxan-f .mxan-z small{white-space:normal;overflow:hidden;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
 @media(max-width:700px){html body .mxan-f.mxan-f .mxan-split{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){html body .mxan-f.mxan-f .mxan-split.zu .mxan-det{background:#2b2262}html body .mxan-f.mxan-f .mxan-tab{font-size:.84rem}}
+html body .mxan-f.mxan-f.mxan-f .mxan-kg{grid-template-columns:minmax(0,1fr);gap:8px}
+html body .mxan-f.mxan-f.mxan-f details.mxan-k{background:#231b4d;border:1px solid #3a3176;border-left-width:1px;border-radius:14px}
+html body .mxan-f.mxan-f.mxan-f details.mxan-k[open]{border-color:#5a4cc0}
+html body .mxan-f.mxan-f.mxan-f details.mxan-k.mxan-w{background:#1f1948;border-left:4px solid #ebd38f}
+html body .mxan-f.mxan-f.mxan-f details.mxan-k>summary{display:grid;grid-template-columns:28px minmax(0,1fr) 20px;align-items:center;gap:10px;padding:13px 16px}
+html body .mxan-f.mxan-f.mxan-f details.mxan-k>summary::after{margin-left:0;color:#cdbcff;font-size:1.1rem;text-align:right}
+html body .mxan-f.mxan-f.mxan-f .mxan-st2{display:flex;flex-direction:column;min-width:0}
+html body .mxan-f.mxan-f.mxan-f .mxan-st2 b{color:#cdbcff!important;-webkit-text-fill-color:#cdbcff!important;font-size:1.03rem}
+html body .mxan-f.mxan-f.mxan-f details.mxan-w .mxan-st2 b{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body .mxan-f.mxan-f.mxan-f .mxan-st2 small{margin-top:2px;font-weight:500;font-size:.86rem;color:#b9aee6!important;-webkit-text-fill-color:#b9aee6!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .mxan-f.mxan-f.mxan-f details.mxan-k[open] .mxan-st2 small{display:none}
+html body .mxan-f.mxan-f.mxan-f .mxan-kb{padding:2px 20px 18px 54px;max-width:84ch;font-size:1.02rem;line-height:1.75;color:#eae5ff!important;-webkit-text-fill-color:#eae5ff!important}
+html body .mxan-f.mxan-f.mxan-f .mxan-kb p{margin:0 0 12px}
+html body .mxan-f.mxan-f.mxan-f .mxan-kb :is(p,li,span){color:#eae5ff!important;-webkit-text-fill-color:#eae5ff!important}
+html body .mxan-f.mxan-f.mxan-f .mxan-kb .mxan-num{color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:700;background:rgba(205,188,255,.16);border-radius:6px;padding:0 5px}
+html body .mxan-f.mxan-f.mxan-f .mxan-kb h4{color:#cdbcff!important;-webkit-text-fill-color:#cdbcff!important}
+html body .mxan-f.mxan-f.mxan-f .mxan-bx{background:#231b4d;border:1px solid #3a3176}
+html body .mxan-f.mxan-f.mxan-f .mxan-z{background:#231b4d;border:1px solid #3a3176}
+html body .mxan-f.mxan-f.mxan-f .mxan-z.on{background:#2d2466;border-color:#5a4cc0}
+html body .mxan-f.mxan-f.mxan-f :is(.mxan-chip,.mxan-x,.mxan-lila){background:#2d2466;border:1px solid #3a3176}
+html body .mxan-f.mxan-f.mxan-f{background:#171233!important;border:1px solid #5a4cc0}
+html body .mxan-f.mxan-f.mxan-f .mxan-ls{position:sticky;top:76px;align-self:start}
+@media(max-width:700px){html body .mxan-f.mxan-f.mxan-f .mxan-kb{padding:2px 14px 16px 14px}html body .mxan-f.mxan-f.mxan-f details.mxan-k>summary{padding:12px 12px}}
+/* Farben aus dem Menü: leuchtendes Flieder mit dunkler Schrift, Rand hell mit Schein */
+html body .mxan-f.mxan-f.mxan-f{background:#0b0820!important;border:1px solid #b9a5f0;box-shadow:0 0 22px rgba(185,165,240,.35)}
+html body .mxan-f.mxan-f.mxan-f details.mxan-k{background:#150f33;border-color:#4a3d96}
+html body .mxan-f.mxan-f.mxan-f details.mxan-k[open]{border-color:#b9a5f0;box-shadow:0 0 14px rgba(185,165,240,.28)}
+html body .mxan-f.mxan-f.mxan-f details.mxan-k[open]>summary{background:linear-gradient(180deg,#b79cf5,#8f6ee0);border-radius:13px 13px 0 0;box-shadow:0 2px 14px rgba(185,165,240,.4)}
+html body .mxan-f.mxan-f.mxan-f details.mxan-k[open]>summary .mxan-st2 b,html body .mxan-f.mxan-f.mxan-f details.mxan-k[open]>summary::after{color:#1c0f4f!important;-webkit-text-fill-color:#1c0f4f!important}
+html body .mxan-f.mxan-f.mxan-f details.mxan-k.mxan-w{background:#150f33;border-left:1px solid #b9a5f0}
+html body .mxan-f.mxan-f.mxan-f details.mxan-w .mxan-st2 b{color:#cdbcff!important;-webkit-text-fill-color:#cdbcff!important}
+html body .mxan-f.mxan-f.mxan-f details.mxan-w[open]>summary .mxan-st2 b{color:#1c0f4f!important;-webkit-text-fill-color:#1c0f4f!important}
+html body .mxan-f.mxan-f.mxan-f .mxan-bar .mxan-gold,html body .mxan-f.mxan-f.mxan-f .mxan-gold{background:linear-gradient(180deg,#b79cf5,#8f6ee0)!important;color:#1c0f4f!important;-webkit-text-fill-color:#1c0f4f!important;font-weight:800;box-shadow:0 0 18px rgba(185,165,240,.45)}
+html body .mxan-f.mxan-f.mxan-f .mxan-gold:hover,html body .mxan-f.mxan-f.mxan-f .mxan-gold:focus{background:linear-gradient(180deg,#c5adff,#9b7cec)!important;color:#1c0f4f!important}
+html body .mxan-f.mxan-f.mxan-f .mxan-z.on,html body .mxan-f.mxan-f.mxan-f .mxan-tab.on{background:linear-gradient(180deg,#b79cf5,#8f6ee0)!important;border-color:#d8cffb;box-shadow:0 0 14px rgba(185,165,240,.4)}
+html body .mxan-f.mxan-f.mxan-f .mxan-z.on :is(b,small),html body .mxan-f.mxan-f.mxan-f .mxan-tab.on,html body .mxan-f.mxan-f.mxan-f .mxan-tab.on small{color:#1c0f4f!important;-webkit-text-fill-color:#1c0f4f!important}
+html body .mxan-f.mxan-f.mxan-f .mxan-z,html body .mxan-f.mxan-f.mxan-f .mxan-bx{background:#150f33;border-color:#4a3d96}
+html body .mxan-f.mxan-f.mxan-f :is(.mxan-chip,.mxan-x,.mxan-lila){background:#150f33;border:1px solid #6a58c8}
 </style>';
 }
 // Seite „Meine Analyse“ als Cockpit mit Reitern. $zurueck: Adresse nach dem Erstellen. $bud: Gesprächszeit im Rahmen zeigen. $extra: weitere Karte (Logbuch-Auswertung) als eigener Reiter
