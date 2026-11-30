@@ -1144,6 +1144,14 @@ html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-fmz d
 html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-fv{background:transparent!important;border:1px solid #6b5a30!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
 html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] #mxdl-fst,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-m{color:#e8e0f6}
 html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] #mxdl-fok{background:#d9b95f!important;border:1px solid #d9b95f!important;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}
+/* 1.605.1 Reiter luftiger, Gesprächszeit-Knopf gold */
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs.v4{display:flex!important;flex-wrap:wrap;gap:10px!important;margin:0 0 14px!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button{flex:0 0 auto;width:auto!important;min-height:46px!important;padding:8px 20px!important;font-size:15px}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button b::before{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important;margin-right:7px}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button.on b::before{color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}
+@media(max-width:560px){html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button{flex:1 1 calc(50% - 10px);padding:8px 10px!important;font-size:14px}}
+html body .mxp-bud.mxp-bud .mxgp-kn.mxgp-kn,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxp-bud .mxgp-kn.mxgp-kn{display:inline-block!important;width:auto!important;min-height:40px!important;margin:6px 0 0!important;padding:9px 22px!important;border:1px solid #d9b95f!important;border-radius:999px!important;background:#d9b95f!important;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important;font-size:14px!important;font-weight:800!important;text-decoration:none!important;box-shadow:none!important}
+html body .mxp-bud.mxp-bud .mxgp-kn.mxgp-kn:hover{background:#ebd38f!important}
 CSS;
 }
 
