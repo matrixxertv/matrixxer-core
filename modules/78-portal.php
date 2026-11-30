@@ -93,7 +93,7 @@ function mxp_menue_roh() {
 	if ( function_exists( 'mxnn_url' ) ) { $o[] = array( '🔮', 'Traumdeutung', 'Träume deuten lassen', mxnn_url( array( 'nn' => 'traeume' ) ) ); }
 	$o[] = array( '📈', 'Meine Analyse', 'Auswertung mit KI', mxp_url( 'analyse' ) );
 	$o[] = array( '🚀', 'Astralreisen', 'Übungsreihe', mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) );
-	$o[] = array( '🌀', 'Dissoziation', 'Übungsreihe, dazu Matrix & Realität', mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) );
+	$o[] = array( '🌀', 'Dissoziation', 'Die Übungsreihe', mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) );
 	if ( function_exists( 'mxst_url' ) ) { $o[] = array( '🧘', 'Ruhepol', 'Nervensystem beruhigen', mxst_url() ); }
 	return $o;
 }
@@ -781,7 +781,7 @@ function mxp_tore_html( $gross = false ) {
 		array( 'wissen', 'AI Mind', 'Matrixxer', mxp_hat_zugang( 'wissen' ) ? mxp_url( 'wissen' ) : '' ),
 		array( 'klartraum', 'Klartraum', 'mit Luna', mxp_hat_zugang( 'klartraum' ) ? mxp_url( 'klartraum' ) : '' ),
 		array( 'astral', 'Astral&shy;reisen', '', isset( $akt['astral'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : '' ),
-		array( 'dissoziation', 'Dissozia&shy;tion', 'Matrix & Realität', isset( $akt['dissoziation'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) : '' ),
+		array( 'dissoziation', 'Dissozia&shy;tion', '', isset( $akt['dissoziation'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) : '' ),
 	);
 	$adm = current_user_can( 'manage_options' );
 	$schloss = '<svg viewBox="0 0 24 24" fill="none" stroke="#f3d27a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
@@ -815,7 +815,7 @@ function mxp_tore_html( $gross = false ) {
 function mxp_teile() {
 	return array(
 		'deepdive'     => array( 'Deep Dive', '#4fd6cf', array( '' => array( 'Deep Dive', 'Das geführte Gespräch' ), ) ),
-		'dissoziation' => array( 'Dissoziation', '#e7a3c4', array( '' => array( 'Dissoziation', 'Die Übungsreihe' ), 'matrix' => array( 'Matrix & Realität', 'Reality Switch und Traumzeichen' ) ) ),
+		'dissoziation' => array( 'Dissoziation', '#e7a3c4', array( '' => array( 'Dissoziation', 'Die Übungsreihe' )) ),
 	);
 }
 function mxp_teil_url( $p, $teil = '' ) {
