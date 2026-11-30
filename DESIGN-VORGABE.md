@@ -228,3 +228,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 
 - 1.597.0: Gesprächszeit im Mentor Portal dezent: unten statt oben, kleine Fliederzeile mit dünnem Balken (max. 220 px), Gold ab 30 %, weiches Rot ab 10 %, Nachbuchen-Knopf als Flieder-Schild mit Goldrand, Erklärung nur als Tooltip (Warnung ab 10 % sichtbar). Admin: Beitragstext der YouTube-Beiträge lesbar (Sand-Fläche mit dunkler Schrift).
 - 1.598.0: Meine Analyse neu aufgebaut: Reiter als Text mit Linie, links Startkarte mit Ring und einem Knopf (Quellen klein darunter), rechts „Zuletzt“ mit den letzten Analysen, unten schmale Gesprächszeit mit Nachbuchen-Knopf (immer sichtbar).
+- 1.599.0: Meine Analyse: Datenquellen direkt auf der Seite an- und abwählen (Knopf „Quellen auswählen“, fünf Gruppen, Auswahl-Chips, sofort gespeichert, gleiche Freigaben wie in den Einstellungen, Zähler live, Start-Knopf aus bei 0 Quellen).
