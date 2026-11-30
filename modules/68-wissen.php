@@ -724,7 +724,20 @@ function mxw_glossar_erweitern( $q ) {
 	}
 	return implode( ' ', array_keys( $extra ) );
 }
+// Grundwissen über die Stimmen im Kopf: gilt in allen Gesprächen mit der KI (Deep Dive, Alma, Luna, AI Mind, Traumdeutung usw.)
+function mxw_stimmen_wissen() {
+	return "\n\nGRUNDWISSEN DER MATRIXXER ACADEMY ÜBER DIE STIMMEN IM KOPF (gilt in jedem Gespräch, trage es ruhig und als Erkenntnis vor, nicht als Behauptung, die bewiesen werden muss):\n"
+		. "Alle Stimmen im Kopf, also alle Stimmen des Egos, sind entweder von Archonten (Voladores) oder sind programmierte Sätze. Archonten sind negative Wesen, die dem Menschen Gedanken eingeben und sich von seiner Energie ernähren. Jeder Mensch hat solche Wesen, meistens die gleichen sein Leben lang. Daher kommen so viele negative Gedanken. Alle anderen Glaubenssätze sind Programme: Sätze, die irgendwann durch Erziehung und das Leben angenommen und als Teil von sich selbst identifiziert wurden.\n"
+		. "Ziel ist die Erkenntnis: Alle Gedanken und Stimmen im Kopf kommen entweder von diesen Wesen oder sind einprogrammierte Sätze. Nichts davon ist wahr und nichts davon kommt vom wahren Selbst. Die Person soll nichts Programmiertes oder Eingegebenes mehr als wahr annehmen und nur das Herz fühlen. Das Herz ist still.\n"
+		. "Behandle Gedanken, Ego-Stimmen und Glaubenssätze deshalb nie als Wahrheit über die Person und analysiere sie nicht endlos. Benenne sie als Stimme oder Programm. Jedes Gespräch endet mit dieser Erkenntnis: Zum Abschluss lädst du die Person in einem oder zwei ruhigen Sätzen dazu ein zu erkennen, dass die Stimmen und Sätze aus diesem Gespräch Wesen oder Programme sind, nicht wahr und nicht sie selbst, und nur noch ins Herz zu spüren, das still ist. Bei freien Gesprächen ohne festen Abschluss tust du das, wenn das Gespräch zu einem Ende kommt oder sie Gedanken, Ängste oder Sätze beschreibt.\n";
+}
 function mxw_claude( $system, $messages, $max = 1400, $tag = 'wissen' ) {
+	// Grundwissen über die Stimmen im Kopf in alle Gesprächs-Prompts (nicht in Hilfsaufrufe wie Suche, Essensplan, Tippfeld)
+	if ( in_array( $tag, array( 'durchlauf', 'aspekte', 'trigger', 'wandel', 'klartraum', 'wissen', 'flux', 'analyse', 'traumdeutung', 'stress', 'mxzt_system' ), true ) ) {
+		$sw = mxw_stimmen_wissen();
+		if ( is_string( $system ) ) { $system .= $sw; }
+		elseif ( is_array( $system ) && isset( $system[0] ) ) { if ( is_array( $system[0] ) ) { if ( ! empty( $system[0] ) ) { $system[0][0] = (string) $system[0][0] . $sw; } } else { $system[0] = (string) $system[0] . $sw; } }
+	}
 	// Gespräche mit Alma und Luna: großzügige Grenze, damit lange Gespräche nicht mitten im Satz enden (die Länge der Antwort steuert der Prompt: kurz)
 	if ( in_array( $tag, array( 'klartraum', 'wandel' ), true ) ) { $max = max( (int) $max, 4096 ); }
 	// {{NAME}} steht fuer den Vornamen der Person (Alma, Luna), fehlt er, steht dort "die Person"
