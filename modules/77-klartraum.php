@@ -796,6 +796,8 @@ function mxkt_l_css() {
 	. $y . '.mxtf-panel{background:#0f0a26!important;border:1px solid #6b5a30!important;color:' . $cr . '!important}' . $y . '.mxtf-bz p,' . $y . '.mxtf-sl.ok{color:' . $cr . '!important}' . $y . '.mxtf-bz small,' . $y . '.mxtf-sl b{color:' . $go . '!important}' . $y . '.mxtf-sl{color:' . $mu . '!important;border-top-color:#3a3050!important}' . $y . '.mxtf-sl.on{background:#d9b95f!important;color:#1a1405!important}' . $y . '.mxtf-sl.on b{color:#1a1405!important}'
 	. $y . '.mxtf-faden{background:#171036!important;border:1px solid #6b5a30!important;color:' . $cr . '!important}' . $y . '.mxtf-faden>b,' . $y . '.mxtf-fz p{color:' . $cr . '!important}' . $y . '.mxtf-faden>small,' . $y . '.mxtf-fz span{color:' . $go . '!important}' . $y . '.mxtf-fz{border-top-color:#3a3050!important}'
 	. '@media(max-width:899px){' . $q . '.mxlg{display:flex;flex-direction:column}' . $q . '.mxlg-r{order:1}' . $q . '.mxlg-l{order:2;position:static;max-height:none;overflow:visible}' . $q . '.mxlu-md{display:block}' . $q . '.mxlu-nav{display:none}' . $q . '.mxlu-pn{display:block;margin:0 0 10px}' . $q . '.mxlu-pb{display:none}' . $q . '.mxlu-pn.on .mxlu-pb{display:block}' . $q . 'button.mxlu-ph{cursor:pointer;pointer-events:auto}' . $q . '.mxlu-pf{display:block}}'
+	. $q . '.mxlg-tg{display:none}'
+	. '@media(max-width:899px){' . $q . '.mxlg-tg{display:flex;order:0;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:12px 14px;border-radius:14px;border:1px solid #6b5a30;background:#120c2e;color:#ebd38f;font:inherit;font-weight:700;text-align:left;cursor:pointer;-webkit-text-fill-color:#ebd38f}' . $q . '.mxlg-tg b{flex:1;min-width:0;font-size:.98rem;line-height:1.25;color:#ebd38f}' . $q . '.mxlg-tg small{display:block;font-weight:400;font-size:.76rem;color:#c9c0e6;-webkit-text-fill-color:#c9c0e6}' . $q . '.mxlg-tg em{flex:none;font-style:normal;font-size:.78rem;padding:2px 10px;border-radius:99px;background:#2a2150}' . $q . '.mxlg-tg i{flex:none;font-style:normal;transition:transform .2s}' . $q . '.mxlg.auf .mxlg-tg i{transform:rotate(180deg)}' . $q . '.mxlg-tg~.mxlg-l{display:none;order:1;margin:0 0 10px}' . $q . '.mxlg.auf .mxlg-tg~.mxlg-l{display:block}' . $q . '.mxlg-tg~.mxlg-r{order:2}}'
 	. '@media(max-width:560px){' . $q . '.mxlu-n{gap:6px}' . $q . '.mxlu-n>div{padding:7px 8px}' . $q . '.mxlu-n b{font-size:.85rem}' . $q . 'button.mxlu-ph{padding:11px 12px}' . $q . '.mxlu-pb{padding:0 12px 12px}}'
 	. '</style>';
 }
@@ -1139,7 +1141,11 @@ function mxkt_l_gespraeche( $k ) {
 }
 // Seit 1.614.0: Gesprächsseite mit der Liste links (Klassen einklappbar) und dem Chat rechts; am Handy steht der Chat oben
 function mxkt_lg_wrap( $liste, $rechts ) {
-	return '<div class="mxlu mxlg"><div class="mxlg-l">' . $liste . '</div><div class="mxlg-r">' . $rechts . '</div></div>';
+	$items = mxkt_items(); $p = mxkt_prog(); $k = isset( $_GET['k'] ) ? sanitize_key( wp_unslash( $_GET['k'] ) ) : '';
+	$lb = isset( $items[ $k ] ) ? $items[ $k ]['titel'] : ( 'woche' === $k ? 'Wochenrückblick' : ( 'frei' === $k ? 'Frei sprechen' : 'Gespräche' ) );
+	$ge = 0; foreach ( $items as $id => $it ) { if ( isset( $p['done'][ $id ] ) ) { $ge++; } }
+	$tg = '<button type="button" class="mxlg-tg" aria-expanded="false" onclick="var w=this.parentNode;w.classList.toggle(\'auf\');this.setAttribute(\'aria-expanded\',w.classList.contains(\'auf\'))"><b><small>Gespräche mit ' . esc_html( mxkt_name() ) . ' · Auswahl</small>' . esc_html( $lb ) . '</b><em>' . (int) $ge . ' geschafft</em><i aria-hidden="true">▾</i></button>';
+	return '<div class="mxlu mxlg">' . $tg . '<div class="mxlg-l">' . $liste . '</div><div class="mxlg-r">' . $rechts . '</div></div>';
 }
 
 function mxkt_uebungen_html() {
