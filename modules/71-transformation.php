@@ -86,6 +86,13 @@ function mxtf_themen() {
 			'lust-genuss' => array( 'Lust, Genuss und Hingabe', 'Was erlaube ich mir an Freude und Genuss, und was nicht?' ),
 			'weiblich-nein' => array( 'Nein sagen und mich schützen', 'Wann habe ich Ja gesagt, obwohl mein Körper Nein sagte?' ),
 		) ),
+		'maennlichkeit' => array( '🛡 Männlichkeit', array(
+			'maennlichkeit-grund' => array( 'Meine Männlichkeit: Was bedeutet das für mich?', 'Was habe ich über Mannsein gelernt, und von wem?' ),
+			'vaterlinie' => array( 'Die männliche Linie (Vater, Großvater)', 'Welche Rollen und welches Schweigen wurde in der Linie der Männer weitergegeben?' ),
+			'staerke-verletzlich' => array( 'Stärke zeigen und verletzlich sein dürfen', 'Wann durfte ich schwach sein, und was passierte, wenn ich es zeigte?' ),
+			'gefuehle-zeigen' => array( 'Gefühle zeigen und Hilfe annehmen', 'Welche Gefühle waren erlaubt, welche nicht?' ),
+			'leistung-wert' => array( 'Leistung, Versorgerrolle und Wert', 'Wann hing mein Wert an meiner Leistung, und wie fühlt es sich an, nichts zu leisten?' ),
+		) ),
 		'verlust' => array( '🕊 Loslassen und Verlustangst', array(
 			'bindung' => array( 'Bindung und Klammern', 'Woran halte ich fest, und was fürchte ich, wenn ich loslasse?' ),
 			'verlassenwerden' => array( 'Angst, verlassen zu werden', 'Wann wurde ich zum ersten Mal verlassen oder habe mich so gefühlt?' ),

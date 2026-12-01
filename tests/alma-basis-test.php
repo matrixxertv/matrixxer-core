@@ -1,0 +1,67 @@
+<?php
+/**
+ * Prüfung für Alma Basis (Wissen als Basis, Fundament, Prüfstein, Zahlen, Nachprüfung). Aufruf (Kommandozeile, ohne WordPress):
+ *   php tests/alma-basis-test.php
+ */
+if ( PHP_SAPI !== 'cli' ) { exit; }
+require __DIR__ . '/bootstrap.php';
+if ( ! function_exists( 'current_time' ) ) { function current_time( $t ) { return 'timestamp' === $t ? $GLOBALS['MXT_NOW'] : gmdate( 'Y-m-d', $GLOBALS['MXT_NOW'] ); } }
+if ( ! function_exists( 'wp_kses' ) ) { function wp_kses( $s ) { return $s; } }
+require __DIR__ . '/../modules/88-beobachter.php';
+require __DIR__ . '/../modules/106-beobachter-neu.php';
+require __DIR__ . '/../modules/71-transformation.php';
+require __DIR__ . '/../modules/72c-alma-erkl.php';
+require __DIR__ . '/../modules/72b-alma-basis.php';
+require __DIR__ . '/../modules/72-transformation-weg.php';
+$fehler = array(); $zahl = 0;
+function pruefe( $ok, $text ) { global $fehler, $zahl; $zahl++; if ( ! $ok ) { $fehler[] = $text; } }
+
+// Wissen als Basis
+$w = mxab_wissen_prompt();
+pruefe( false !== strpos( $w, 'Du bist nicht dein Ego' ) && false !== strpos( $w, 'Das Rad mit den 12 Kammern' ), 'Wissen enthält Ego und Rad' );
+pruefe( false !== strpos( $w, 'Zurück ins Herz' ) && false !== strpos( $w, 'Programm oder Eingabe' ), 'Wissen enthält die Stimmen im Kopf' );
+pruefe( false !== strpos( $w, 'Was sind Glaubenssätze' ) && false !== strpos( $w, 'Was ist ein Trigger' ), 'Wissen enthält Glaubenssätze und Trigger' );
+pruefe( false !== strpos( $w, 'Urangst' ) && false === strpos( $w, '<' ), 'Wissen ist reiner Text mit der Urangst' );
+$f = apply_filters_test( 'mxam_prompt', 'X', 'alma', false ); 
+function apply_filters_test( $n, $t, $b, $k ) { foreach ( $GLOBALS['MXT_HOOKS'][ $n ] ?? array() as $cb ) { $t = $cb( $t, $b, $k ); } return $t; }
+$f = apply_filters_test( 'mxam_prompt', 'X', 'alma', false );
+pruefe( 0 === strpos( $f, 'X' ) && strlen( $f ) > 5000, 'Filter hängt das Wissen an Almas Prompt' );
+pruefe( 'X' === apply_filters_test( 'mxam_prompt', 'X', 'alma', true ) && 'X' === apply_filters_test( 'mxam_prompt', 'X', 'luna', false ), 'Kurzer Prompt und andere Begleiter bleiben unberührt' );
+
+// Programm
+$alle = mxtf_sitzungen(); $ids = array_keys( $alle ); $pr = mxtf_programm();
+pruefe( 'start' === $pr[0]['id'] && 'fundament' === $pr[1]['id'] && 'gefuehle' === $pr[2]['id'], 'Reihenfolge: Ankommen, Fundament, Gefühle und Körper zuerst' );
+pruefe( array_search( 'gefuehle', array_column( $pr, 'id' ) ) < array_search( 'anteile', array_column( $pr, 'id' ) ), 'Gefühle und Körper vor Ego und Anteilen' );
+pruefe( isset( $alle['pruef-1'], $alle['pruef-2'], $alle['pruef-3'], $alle['abschluss'] ), 'Prüfsteine und Abschluss sind da' );
+foreach ( array( 'beziehung', 'arbeit', 'identitaet', 'zukunft', 'maennlich' ) as $m ) { pruefe( in_array( $m, array_column( $pr, 'id' ), true ), 'Modul ' . $m ); }
+$ohne = array(); foreach ( $alle as $id => $s ) { if ( 'sitzung' === $s['typ'] && '' === $s['erkl'] ) { $ohne[] = $id; } }
+pruefe( ! $ohne, 'Jede Sitzung hat einen Erklärtext, es fehlen: ' . implode( ',', $ohne ) );
+$alt = ''; foreach ( mxab_erkl() as $e ) { $alt .= $e[0] . $e[1]; }
+pruefe( ! preg_match( '/Jonathan|Vietnam|Graz|Nicki/u', $alt ), 'Erklärtexte nennen keine bestimmte Person' );
+$st = mxtf_schritte_roh( array( 'id' => 'x', 'titel' => 'T', 'typ' => 'sitzung', 'impuls' => '?', 'erkl' => '', 'fokus' => '' ), false, array() );
+pruefe( 15 === count( $st ) && 'asp' === $st[5][0], 'Erstsitzung hat den Aspekt-Schritt nach der Herkunft' );
+pruefe( 5 === count( mxtf_schritte_roh( $alle['f-modell'], false, array() ) ), 'Fundament-Sitzung hat fünf Schritte' );
+pruefe( false !== strpos( mxtf_loes_hinweis( 'asp' ), 'Gegenpol' ), 'Alma bekommt für den Aspekt-Schritt einen Auftrag' );
+
+// Zahlen
+$w1 = mxab_zahlen_parse( 'Selbstwert 4, Beziehungen und Grenzen 6, Loslassen und Verlustangst 3, Ängste und Zukunft 7, Kindheit und Familie 5, Geld und Arbeit 8' );
+pruefe( 6 === count( $w1 ) && 4 === $w1['selbstwert'] && 8 === $w1['geld'] && 3 === $w1['loslassen'], 'Zahlen aus dem Text gelesen' );
+pruefe( 2 === count( mxab_zahlen_parse( "Selbstwert 3\nKindheit 5\nhallo" ) ), 'Zeilenweise Zahlen' );
+
+// Ende: Startwert, Prüfstein, Nachprüfung
+$p = array( 'done' => array(), 'wdh' => array(), 'task' => array(), 'neu' => array() );
+mxab_nach_ende( $p, 'ankommen', $alle['ankommen'], array( 'ans' => array( 'a1' => 'Selbstwert 4, Kindheit 6, Geld 5' ) ), true );
+$s = mxab_start(); pruefe( 4 === ( $s['w']['selbstwert'] ?? 0 ), 'Startwert gespeichert' );
+mxab_nach_ende( $p, 'pruef-1', $alle['pruef-1'], array( 'ans' => array( 'q1' => 'Selbstwert 6, Kindheit 7, Geld 6' ) ), true );
+$l = mxab_letzte(); pruefe( 6 === ( $l['w']['selbstwert'] ?? 0 ), 'Prüfstein gespeichert' );
+mxab_nach_ende( $p, 'vergleichen', $alle['vergleichen'], array( 'ans' => array() ), true );
+pruefe( isset( $p['np']['vergleichen'] ) && $p['np']['vergleichen'] - $GLOBALS['MXT_NOW'] === 14 * DAY_IN_SECONDS, 'Gelöstes Thema kommt nach 14 Tagen zur Nachprüfung' );
+mxab_nach_ende( $p, 'vergleichen', $alle['vergleichen'], array( 'ans' => array() ), true );
+pruefe( $p['np']['vergleichen'] - $GLOBALS['MXT_NOW'] === 28 * DAY_IN_SECONDS, 'Zweite Nachprüfung vier Wochen später' );
+mxab_nach_ende( $p, 'vergleichen', $alle['vergleichen'], array( 'ans' => array() ), true );
+pruefe( ! isset( $p['np']['vergleichen'] ), 'Danach keine weitere Nachprüfung' );
+mxab_nach_ende( $p, 'f-modell', $alle['f-modell'], array( 'ans' => array() ), true );
+pruefe( ! isset( $p['np']['f-modell'] ), 'Fundament wird nicht nachgeprüft' );
+
+if ( $fehler ) { echo "FEHLER (" . count( $fehler ) . " von $zahl):\n - " . implode( "\n - ", $fehler ) . "\n"; exit( 1 ); }
+echo "ALLES OK (Alma Basis, $zahl Prüfungen)\n";
