@@ -624,7 +624,7 @@ function mxkt_html_roh() {
 		$k = sanitize_key( wp_unslash( $_GET['k'] ?? 'frei' ) );
 		if ( 'frei' !== $k && 'woche' !== $k && ! isset( $items[ $k ] ) ) { $k = 'frei'; }
 		if ( isset( $items[ $k ] ) && ! mxkt_frei( $k ) ) { return $h . $zur . '<div class="mxk-card"><h3>Noch gesperrt</h3><p>Diese Lektion öffnet sich, sobald du die davor abgeschlossen hast. Aktuell ist dran: <b>' . esc_html( ( mxkt_aktuell()['titel'] ?? '' ) ) . '</b>.</p></div></div>'; }
-		if ( isset( $items[ $k ] ) && in_array( $items[ $k ]['typ'], array( 'lektion', 'auswertung', 'pruefung' ), true ) && ! mxkt_chat( $k ) && ! isset( $_GET['los'] ) ) { return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( $k ), mxkt_stufe_html( $items[ $k ] ) . mxkt_start_karte( $items[ $k ], $k ) ) . '</div>'; }
+		if ( isset( $items[ $k ] ) && in_array( $items[ $k ]['typ'], array( 'lektion', 'auswertung', 'pruefung', 'training' ), true ) && ! mxkt_chat( $k ) && ! isset( $_GET['los'] ) ) { return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( $k ), mxkt_stufe_html( $items[ $k ] ) . mxkt_start_karte( $items[ $k ], $k ) ) . '</div>'; }
 		return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( $k ), ( isset( $items[ $k ] ) ? mxkt_stufe_html( $items[ $k ] ) . mxkt_kacheln( $k ) : '' ) . mxkt_gespraech_html( $k ) ) . '</div>';
 	}
 	if ( 'nacht' === $v ) { return $h . $zur . mxkt_nacht_html() . '</div>'; }
@@ -759,8 +759,17 @@ add_action( 'wp_ajax_mxkt_faden', function () {
 // Klarer Beginn und klares Ende einer Stunde
 function mxkt_start_karte( $it, $k ) {
 	$min = 'lektion' === $it['typ'] ? 'Etwa 15 bis 20 Minuten. ' : '';
-	return ( function_exists( 'mxtf_sitzung_css' ) ? mxtf_sitzung_css() : '' ) . '<div class="mxk-card mxtf-fertig"><div class="mxtf-fh" style="background:linear-gradient(135deg,#5b34d1,#8a63ff)">🔔 Beginn der Stunde</div><div class="mxtf-fb"><h3>' . esc_html( $it['titel'] ) . '</h3><p>' . esc_html( $it['text'] ) . '</p><p>' . $min . esc_html( mxkt_name() ) . ' begrüßt dich, erklärt Schritt für Schritt, fragt nach und beendet die Stunde selbst, sobald das Ziel erreicht ist. Mit „Pause“ kannst du jederzeit unterbrechen und später genau hier weitermachen.</p></div>'
-		. '<div class="mxtf-fk"><a class="mxk-btn" style="display:block;width:100%;max-width:520px;margin:12px auto 8px;text-align:center;box-sizing:border-box" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $k, 'los' => 1 ) ) ) . '">▶ Stunde beginnen</a><a class="mxk-btn mxk-btn2" style="display:block;width:100%;max-width:520px;margin:8px auto;text-align:center;box-sizing:border-box" href="' . esc_url( mxkt_url() ) . '">Zurück zur Übersicht</a></div></div>';
+	$tr = 'training' === $it['typ']; $emp = '';
+	if ( $tr ) {
+		$min = 'Diese Übung läuft ' . (int) mxkt_tage_soll( $it ) . ( 'technik' === $it['art'] ? ' Nächte' : ' Tage' ) . '. ';
+		$p = mxkt_prog();
+		foreach ( mxkt_items() as $xid => $x ) {
+			if ( $xid === $it['id'] ) { break; }
+			if ( $x['modul'] === $it['modul'] && 'lektion' === $x['typ'] && ! isset( $p['done'][ $xid ] ) ) { $emp = '<p style="margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#2a2150!important;border:1px solid #8a7440;color:#f3ead2!important;-webkit-text-fill-color:#f3ead2!important">💡 Empfohlen: erst die Lektion <a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $xid ) ) ) . '" style="color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important"><b>' . esc_html( $x['titel'] ) . '</b></a>. Du kannst die Übung trotzdem schon beginnen.</p>'; break; }
+		}
+	}
+	return ( function_exists( 'mxtf_sitzung_css' ) ? mxtf_sitzung_css() : '' ) . '<div class="mxk-card mxtf-fertig"><div class="mxtf-fh" style="background:linear-gradient(135deg,#5b34d1,#8a63ff)">' . ( $tr ? '🏋 Worum es in dieser Übung geht' : '🔔 Beginn der Stunde' ) . '</div><div class="mxtf-fb"><h3>' . esc_html( $it['titel'] ) . '</h3><p>' . esc_html( $it['text'] ) . '</p><p>' . $min . esc_html( mxkt_name() ) . ( $tr ? ' erklärt dir zuerst kurz die Theorie und begleitet dich dann beim Üben. Mit „Pause“ kannst du jederzeit unterbrechen.' : ' begrüßt dich, erklärt Schritt für Schritt, fragt nach und beendet die Stunde selbst, sobald das Ziel erreicht ist. Mit „Pause“ kannst du jederzeit unterbrechen und später genau hier weitermachen.' ) . '</p>' . $emp . '</div>'
+		. '<div class="mxtf-fk"><a class="mxk-btn" style="display:block;width:100%;max-width:520px;margin:12px auto 8px;text-align:center;box-sizing:border-box" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $k, 'los' => 1 ) ) ) . '">' . ( $tr ? '▶ Übung beginnen' : '▶ Stunde beginnen' ) . '</a><a class="mxk-btn mxk-btn2" style="display:block;width:100%;max-width:520px;margin:8px auto;text-align:center;box-sizing:border-box" href="' . esc_url( mxkt_url() ) . '">Zurück zur Übersicht</a></div></div>';
 }
 function mxkt_ende_karte( $it, $k ) {
 	$nx = mxkt_aktuell(); $zu = ( $nx && $nx['id'] !== $k ) ? '<div class="mxtf-fn"><small>Als Nächstes</small><b>' . esc_html( $nx['titel'] ) . '</b></div>' : '';
