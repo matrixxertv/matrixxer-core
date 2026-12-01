@@ -583,7 +583,11 @@ function mxkt_flieder_css() {
 		$q . '.mxnm-p.on button[type=submit],' . $q . '.mxnm-p.on .mxk-btn:not(.mxk-btn2){color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}',
 		$q . ':is(.mxnm-p.on,.mxlu-pn:not(.mxlg-pn),.mxlg-r.mxlg-r .mxk-card) :is(textarea,input)::placeholder{color:#8a7fb8!important;-webkit-text-fill-color:#8a7fb8!important;opacity:1}',
 		$q . '.mxnm-d>summary{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}',
-		'@media(max-width:899px){' . $q . '.mxlu-pn{display:block}}',
+		$q . '.mxst-d{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 18px;padding:10px 16px!important;margin:0 0 12px!important}',
+		$q . '.mxst-dk{display:flex!important;align-items:center;gap:12px;margin:0!important}' . $q . '.mxst-dk>span{font-size:1.6rem;line-height:1}' . $q . '.mxst-dk b{display:block;font-size:1.05rem!important;line-height:1.2}' . $q . '.mxst-dk small{display:block;font-size:.84rem!important;margin:2px 0 0!important}',
+		$q . '.mxst-kv{display:flex!important;align-items:flex-end;gap:8px;margin:0!important;height:auto!important;min-height:0!important}' . $q . '.mxst-kv>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:16px;min-height:0!important;height:auto!important}' . $q . '.mxst-kv i{width:14px!important}' . $q . '.mxst-kv u{font-size:.6rem!important;line-height:1}',
+		$q . '.mxst-dn{grid-column:1/-1;margin:0!important;font-size:.76rem!important;opacity:.8}' . $q . '.mxst-dm{grid-column:1/-1}',
+		'@media(max-width:899px){' . $q . '.mxlu-pn{display:block}' . $q . '.mxst-d{grid-template-columns:1fr}' . $q . '.mxst-kv{justify-content:flex-start}}',
 	);
 	return '<style>' . implode( '', $f ) . '</style>';
 }
@@ -1645,7 +1649,7 @@ function mxkt_dranbleiben_html() {
 	$k = mxkt_kurve(); $mx = 1; $kl = 0; foreach ( $k as $x ) { $mx = max( $mx, $x['e'] ); $kl += $x['k']; }
 	$h = mxkt_start_css() . '<div class="mxst-d"><div class="mxst-dk"><span>🔥</span><div><b>' . (int) $s['serie'] . ( 1 === (int) $s['serie'] ? ' Tag' : ' Tage' ) . ' in Folge</b><small>Rekord ' . (int) $s['best'] . ' · ' . ( $s['heute'] ? 'heute schon erledigt ✓' : 'heute noch offen' ) . '</small></div></div><div class="mxst-kv" aria-label="Deine letzten 8 Wochen">';
 	foreach ( $k as $x ) { $h .= '<div title="' . esc_attr( 'Woche ab ' . $x['von'] . ': ' . $x['e'] . ' von 7 Tagen erinnert, ' . $x['k'] . ' Klartraum' ) . '"><i style="height:' . max( 4, (int) round( 46 * $x['e'] / $mx ) ) . 'px"></i><u>' . ( $x['k'] ? str_repeat( '★', min( 3, (int) $x['k'] ) ) : '·' ) . '</u></div>'; }
-	$h .= '</div><small class="mxst-dn">Balken: Tage mit erinnertem Traum pro Woche, Sterne: Klarträume. Zusammen in 8 Wochen: ' . (int) $kl . '.</small>';
+	$h .= '</div><small class="mxst-dn">Letzte 8 Wochen: Balken = Tage mit erinnertem Traum, ★ = Klartraum (' . (int) $kl . ' gesamt)</small>';
 	if ( ! $s['heute'] ) {
 		$lang = $s['ohne'] >= 5;
 		$h .= '<div class="mxst-dm"><b>' . ( $lang ? 'Schön, dass du wieder da bist.' : 'Heute nur eine Minute reicht.' ) . '</b><span>' . ( $lang ? 'Kein Druck, du fängst nicht von vorn an. Mach heute nur das: ' : 'Wenn heute wenig Zeit ist, mach nur das: ' ) . 'Beim Aufwachen 60 Sekunden still bleiben und ein Wort aufschreiben, und abends den Satz einmal sagen. Das zählt als Tag.</span>'
