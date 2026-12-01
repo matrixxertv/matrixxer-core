@@ -293,3 +293,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.615.13: Deep Dive: Gesprächszeit-Kachel liegt unterhalb der großen Kachel (nicht mehr darin), nur sichtbar wenn Deep Dive offen ist.
 - 1.615.14: Deep Dive: Gesprächszeit-Kachel wirklich unterhalb der großen Kachel (1.615.13 enthielt die Änderung nicht).
 - 1.616.0: Klartraum mit Luna: Start ist jetzt eine Übersicht (Weitermachen öffnet laufende bzw. nächste Stunde, vier Kacheln, letzter festgehaltener Punkt, Wochenrückblick, Gesprächszeit als dunkellila Kachel unten); Luna kennt im freien Gespräch ihren Stand im Lehrplan.
+- 1.616.1: Luna-Lehrplan: „Klassenarbeit“ heißt jetzt überall „Meilenstein“
