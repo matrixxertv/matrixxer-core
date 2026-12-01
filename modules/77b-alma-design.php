@@ -27,11 +27,13 @@ function mxal_reiter_html( $v, $t = '' ) {
 }
 function mxal_kopf_html() {
 	$chip = '';
+	try {
 	if ( function_exists( 'mxtf_sitzungen' ) && function_exists( 'mxtf_prog' ) ) {
 		$alle = mxtf_sitzungen(); $p = mxtf_prog(); $n = count( $alle ); $f = 0;
 		foreach ( $alle as $id => $s ) { if ( isset( $p['done'][ $id ] ) && ! isset( $p['wdh'][ $id ] ) ) { $f++; } }
 		if ( $n ) { $chip = '<span class="mxkt-chip">' . (int) $f . ' von ' . (int) $n . '</span>'; }
 	}
+	} catch ( \Throwable $e ) { $chip = ''; }
 	return '<div class="mxkt-gr"><div><small>Mentor Portal</small><h2>✨ Wandel mit ' . esc_html( mxtf_name() ) . '</h2></div>' . $chip . '</div>';
 }
 
@@ -72,7 +74,7 @@ function mxal_css() {
 		$q . '.mxtf-chips button{background:#fff!important;border:1px solid #b7a9e3!important;color:' . $t . $tx . $t . '!important}',
 		$q . '.mxtf-in{background:transparent!important}',
 		// Das alte Vierer-Menü fällt weg, die Reiter oben übernehmen
-		$q . '.mxhub-g{display:none!important}',
+		$q . '.mxhub-g{display:block!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;visibility:hidden!important}', // bleibt als unsichtbarer Anker für #mxtf-hub, sonst springt die App ins Leere
 		// Fortschrittsbalken
 		$q . '.mxk-card>div[style*="e6e0fa"]{background:#d8cff2!important}',
 		// Handy: Reiter oben, volle Breite
@@ -84,6 +86,9 @@ function mxal_css() {
 // Rahmen um jede Alma-Seite (Mentor-Portal-Zugang vorausgesetzt)
 function mxal_rahmen( $x ) {
 	if ( ! is_string( $x ) || '' === $x ) { return $x; }
+	try { return mxal_rahmen_roh( $x ); } catch ( \Throwable $e ) { return $x; } // geht im Rahmen etwas schief, kommt die Seite wie früher
+}
+function mxal_rahmen_roh( $x ) {
 	if ( false !== strpos( $x, 'noch geschlossen' ) ) { return $x; }
 	$v = isset( $_GET['v'] ) ? sanitize_key( wp_unslash( $_GET['v'] ) ) : '';
 	$t = isset( $_GET['t'] ) ? sanitize_key( wp_unslash( $_GET['t'] ) ) : '';
