@@ -283,3 +283,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.615.3: Frage des Tages: Frage im dunklen Blatt hell und lesbar.
 - 1.615.4: Lichtblick und weitere Blätter: Hinweis- und Beschriftungstexte im dunklen Blatt hell.
 - 1.615.5: Frage des Tages und Lichtblick: Text im dunklen Blatt jetzt wirklich hell (stärkere Regel).
+- 1.615.6: Logbuch-Fenster neues Design: Sand-Fläche, dunkle Kopfleiste mit goldenem Titel, Sand-Fußleiste (Frage des Tages, Lichtblick u.a.).
