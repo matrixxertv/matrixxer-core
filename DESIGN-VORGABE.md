@@ -286,3 +286,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.615.6: Logbuch-Fenster neues Design: Sand-Fläche, dunkle Kopfleiste mit goldenem Titel, Sand-Fußleiste (Frage des Tages, Lichtblick u.a.).
 - 1.615.7: Logbuch-Fenster: Sand-Hintergrund auch im Inhaltsbereich (Seite schien durch).
 - 1.615.8: Logbuch-Fenster: Sand zusätzlich per Innenschatten (Fenster-Inhalt war bei Nicki durchsichtig).
+- 1.615.9: App: das Menü-Skript machte Logbuch-Fenster per Inline-Style durchsichtig (Design blinkte hell, dann alt); Fenster jetzt ausgenommen.
