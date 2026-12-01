@@ -301,3 +301,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.621.0: Luna: Reiter Lehrplan entfällt, Liste im Reiter Lehrplan & Luna zeigt jetzt auch alle Übungen mit Klassenziel und Knopf Jetzt dran; Kurs-Optionen weiter über Link
 - 1.622.0: Luna: jede Übung öffnet zuerst die Karte (Worum es geht, Dauer, Empfehlung Lektion), Luna startet erst nach Übung beginnen
 - 1.623.0: Luna: Reiter Heute üben (Check-in oben, Kernpfad-Karte, Klassenlisten raus), Check-in-Knopf auf Start, ruhigere Optik (Zahlenzeile, helle Karten, einheitliche Goldlinien)
+- 1.624.0: Luna Nacht-Seite neu: Kacheln (Heute Nacht, Wecker, Einschlafreise, Nachts wach, Morgen, Gemeinsame Nacht, FLUX, Nur für dich), Inhalt öffnet darunter
