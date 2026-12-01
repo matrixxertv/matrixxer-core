@@ -591,8 +591,7 @@ function mxkt_baukasten_css() {
 	. $q . '.mxst-t{justify-content:flex-start;min-height:92px}' . $q . '.mxst-t b{display:block;font-size:1rem;font-weight:700;line-height:1.25;color:#f3ead2!important;-webkit-text-fill-color:#f3ead2!important}' . $q . '.mxst-t b i{display:block;margin:0 0 5px;font-style:normal;font-size:1.4rem;line-height:1}'
 	. $q . '.mxst-t small,' . $q . '.mxnm-tb button small{display:block;font-size:.8rem;font-weight:400;line-height:1.3;opacity:1;color:var(--mu)!important;-webkit-text-fill-color:var(--mu)!important}'
 	. $q . '.mxnm-tb button.on{border-color:var(--g)!important;background:#1b1538!important;box-shadow:inset 0 0 0 1px var(--g)!important}'
-	. $q . '.mxnm-tb button[data-p=flux],' . $q . '.mxnm-tb button[data-p=admin]{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:10px;padding:10px 14px}'
-	. $q . '.mxnm-tb button[data-p=admin]{background:transparent!important}'
+	. $q . '.mxnm-d{margin:18px 0 0;padding:10px 0 0;border-top:1px solid #2c2616}' . $q . '.mxnm-d>summary{cursor:pointer;font-weight:700;color:var(--gl)!important;-webkit-text-fill-color:var(--gl)!important}'
 	/* Jetzt dran: helle Karte mit dem einen Hauptknopf */
 	. $q . '.mxst-jd{margin:0 0 12px;padding:16px 18px;border-radius:18px;border:0!important;background:var(--cr)!important;box-shadow:none!important}'
 	. $q . '.mxst-jd,' . $q . '.mxst-jd *{color:var(--ct)!important;-webkit-text-fill-color:var(--ct)!important}'
@@ -1216,7 +1215,7 @@ function mxkt_system_roh( $k ) {
 		. ( $it && in_array( $it['typ'], array( 'lektion', 'auswertung' ), true ) ? "\n\nSTUNDENENDE: Du leitest diese Stunde und beendest sie selbst. Eine Stunde hat einen klaren Anfang (die Begrüßung) und ein klares Ende. Sobald das Ziel der Stunde erreicht ist und sie die Kernpunkte verstanden hat (meist nach etwa 8 bis 14 Nachrichten von ihr), sprichst du eine kurze Schlussrunde: höchstens 3 Sätze, was sie mitnimmt und was sie bis zur nächsten Stunde tut. Setze danach als allerletzte Zeile genau: [[ENDE]]. Setze [[ENDE]] nie zu früh, nie mitten in einer Erklärung und nie, solange sie noch eine offene Frage hat. Fragt sie nach der Schlussrunde noch etwas, beantworte es und setze kein zweites [[ENDE]]." : '' )
 		. ( '' !== ( $lbt = mxkt_logbuch_text() ) ? "\nIHR LOGBUCH (hat sie selbst in der App eingetragen, du kannst es jederzeit nutzen):\n" . $lbt . "WICHTIG: Sie führt bereits ein Traumprotokoll (siehe oben) und im Logbuch Zyklus, Stimmung, Energie und Schlaf. Gib ihr deshalb KEINE Übung, bei der sie nur dasselbe aufschreiben oder beobachten soll (Traumtagebuch, Zyklus beobachten, Schlaf-, Stimmungs- oder Energieprotokoll). Frag auch nicht nach Daten, die dort schon stehen. Nutze sie stattdessen aktiv: verbinde ihre Träume mit Zyklusphase, Schlaf und Stimmung, und sag ihr, was dir auffällt.\n" : '' )
 		. ( function () { $s = mxkt_serie(); if ( ! $s['hat'] ) { return ''; } return "\nDRANBLEIBEN: Sie hat gerade " . $s['serie'] . ' Tage in Folge etwas gemacht (Rekord ' . $s['best'] . '), seit ' . $s['ohne'] . ' Tagen ohne Eintrag. ' . ( $s['ohne'] >= 5 ? 'Sie war eine Weile weg: Begrüße sie warm und ohne jeden Vorwurf, biete die Ein-Minuten-Version an (60 Sekunden still aufwachen, ein Wort aufschreiben, abends den Satz einmal sagen) statt des ganzen Plans.' : ( $s['serie'] >= 7 ? 'Würdige kurz, dass sie dranbleibt.' : '' ) ) . "\n"; } )()
-		. ( function () { $o = ''; if ( mxkt_gemeinsam_mit( get_current_user_id(), mxkt_gemeinsam_tag() ) ) { $o .= 'Sie macht bei der gemeinsamen Klartraum-Nacht (Freitag auf Samstag) mit. '; } if ( mxkt_flux_cfg()['an'] && in_array( mxkt_flux_tag(), mxkt_flux_liste(), true ) ) { $o .= 'Sie hat sich für die FLUX-Nacht eingetragen (FLUX: der Seelenkomplex aus der achten Dimension, nach Nickis Lehre). Unterstütze ihre Absicht, ohne etwas zu versprechen oder zu bewerten; hilf ihr später, Symbole und Bilder aus der Nacht zu betrachten. '; } return '' !== $o ? "\nNÄCHTE: " . $o . "\n" : ''; } )()
+		. ( function () { $o = ''; if ( mxkt_gemeinsam_mit( get_current_user_id(), mxkt_gemeinsam_tag() ) ) { $o .= 'Sie macht bei der gemeinsamen Klartraum-Nacht (Freitag auf Samstag) mit. '; } if ( '' !== mxkt_flux_woche()[2] ) { $o .= 'Sie hat sich für diese Woche die FLUX-Nacht in der Nacht auf den ' . mxkt_flux_tagname( mxkt_flux_woche()[2] ) . ' ausgesucht (jede Woche darf sie sich eine Nacht wählen; FLUX: der Seelenkomplex aus der achten Dimension, nach Nickis Lehre). Unterstütze ihre Absicht, ohne etwas zu versprechen oder zu bewerten; hilf ihr später, Symbole und Bilder aus der Nacht zu betrachten. '; } return '' !== $o ? "\nNÄCHTE: " . $o . "\n" : ''; } )()
 		. ( $akt ? "\nSTAND IM LEHRPLAN: Sie ist gerade bei " . $plan[ $akt['modul'] ]['titel'] . ' → ' . $akt['titel'] . ' (' . ( 'lektion' === $akt['typ'] ? 'Lektion' : ( 'auswertung' === $akt['typ'] ? 'Auswertung' : ( 'pruefung' === $akt['typ'] ? 'Meilenstein' : 'Training' ) ) ) . '). Erledigt hat sie ' . count( array_intersect_key( $p['done'], $items ) ) . ' von ' . count( $items ) . " Schritten. " . ( ( ! $it || $it['id'] !== $akt['id'] ) ? "Sprich mit ihr im Wissen darum, wo sie steht: greife den Stoff dieser Lektion auf, wenn es zum Thema passt, und sage ihr, dass sie diese Lektion links in der Liste anklicken kann, wenn sie sie jetzt machen möchte. Dränge nicht, und erkläre den Lehrplan nicht ungefragt.\n" : "\n" ) : "\nSie hat den Lehrplan komplett durchlaufen.\n" )
 		. apply_filters( 'mxkt_system_extra', '', $k )
 		. "\nHeute ist " . wp_date( 'j.n.Y' ) . '.';
@@ -1270,7 +1269,7 @@ function mxkt_notizen_html() {
 	}
 	$opt = ''; foreach ( $ty as $k => $v ) { $opt .= '<option value="' . esc_attr( $k ) . '">' . esc_html( $v[0] . ' ' . $v[1] ) . '</option>'; }
 	$h .= mxkt_l_panel( '＋', 'Selbst etwas festhalten', '', '<form method="post" action="' . $post . '"><input type="hidden" name="action" value="mxkt_notiz_add">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false ) . '<label class="mxkt-l">Art</label><select name="typ" class="mxlu-sel">' . $opt . '</select><label class="mxkt-l">Text</label><textarea name="t" maxlength="300" rows="3"></textarea><p style="margin:10px 0 0"><button class="mxk-btn">Festhalten</button></p></form>' );
-	if ( ! $n ) { return mxkt_l_wrap( '#c0566f', 'Was ' . esc_html( $nm ) . ' im Gespräch für dich festhält, dein Fortschritt und deine Traumzeichen. Deine Sätze erscheinen auch bei „Entspannen“.', $h . '<p class="mxlu-k mxlu-leer">Noch nichts festgehalten. Sobald im Gespräch etwas Wichtiges entsteht, steht es hier.</p>' ); }
+	if ( ! $n ) { return mxkt_l_wrap( '#c0566f', 'Was ' . esc_html( $nm ) . ' im Gespräch für dich festhält, dein Fortschritt und deine Traumzeichen. Noch nichts festgehalten: Sobald im Gespräch etwas Wichtiges entsteht, steht es hier.', $h ); }
 	foreach ( $ty as $k => $v ) {
 		$l = array_filter( $n, function ( $x ) use ( $k ) { return $x['typ'] === $k; } ); if ( ! $l ) { continue; }
 		$z = '';
@@ -1505,7 +1504,8 @@ function mxkt_nacht_html() {
 	$tk = mxkt_nacht_techniken();
 	$h = mxkt_nacht_css() . '<div class="mxnm mxnm-ohnejs" id="mxnm">';
 	$fl = mxkt_flux_html(); $ad = mxkt_nacht_admin_html(); $gn = mxkt_gemeinsam_html();
-	$tl = array( array( 'abend', '🌙', 'Abend', 'Satz, Wecker, Reise' ), array( 'nacht', '👁', 'Nachts wach', 'Technik' ), array( 'morgen', '☀️', 'Morgen', 'Traum festhalten' ) );
+	list( , , $fgew ) = mxkt_flux_woche(); $gmit = mxkt_gemeinsam_mit( $uid, mxkt_gemeinsam_tag() );
+	$tl = array( array( 'abend', '🌙', 'Abend', 'Satz und Wecker' ), array( 'nacht', '👁', 'Nachts wach', 'Technik Schritt für Schritt' ), array( 'morgen', '☀️', 'Morgen', 'Traum festhalten' ), array( 'reise', '🎧', 'Einschlafreise', 'Immer da: Audio und Atmen' ), array( 'flux', '🔮', 'FLUX-Nacht', '' !== $fgew ? '✓ ' . mxkt_flux_tagname( $fgew ) : 'Diese Woche noch frei' ), array( 'gn', '🌌', 'Gemeinsame Nacht', 'Fr auf Sa' . ( $gmit ? ' · ✓ dabei' : '' ) ) );
 	$h .= '<div class="mxnm-tb" role="tablist">'; foreach ( $tl as $x ) { $h .= '<button type="button" data-p="' . $x[0] . '">' . $x[1] . ' ' . esc_html( $x[2] ) . '<small>' . esc_html( $x[3] ) . '</small></button>'; } $h .= '</div>';
 	$mm = array( 'gnok' => '✓ Gespeichert.', 'fluxok' => '✓ Gespeichert.', 'audiook' => '✓ Gespeichert.', 'audioleer' => 'Es wurde keine Datei oder Adresse angegeben.' ); if ( isset( $mm[ $_GET['m'] ?? '' ] ) ) { $h .= '<p class="mxnm-gr">' . esc_html( $mm[ $_GET['m'] ] ) . '</p>'; }
 	if ( 'mailok' === ( $_GET['m'] ?? '' ) ) { $h .= '<p class="mxnm-gr">✓ Erinnerung gespeichert.</p>'; }
@@ -1516,15 +1516,13 @@ function mxkt_nacht_html() {
 	if ( '' !== $mis ) { $h .= '<p class="mxnm-k">🧭 Deine Missionskarte</p><p class="mxnm-gr" style="font-size:21px">' . esc_html( $mis ) . '</p>'; }
 	$h .= '<p class="mxnm-k">Tipp: Helligkeit ganz runter, Nachtmodus an, Stift und Zettel oder dieses Fenster griffbereit.</p>';
 	// Wecker
-	$h .= '<details class="mxnm-d" open><summary>⏰ Wecker-Plan</summary><label for="mxnm-bett" class="mxnm-k">Ich gehe ins Bett um</label><select id="mxnm-bett">' . $o . '</select>'
+	$h .= '<h3 style="margin-top:22px">⏰ Wecker-Plan</h3><label for="mxnm-bett" class="mxnm-k">Ich gehe ins Bett um</label><select id="mxnm-bett">' . $o . '</select>'
 		. '<div id="mxnm-wz" style="margin-top:10px"></div><p class="mxnm-k">Wach-zurück-ins-Bett: Wecker etwa 5 bis 6 Stunden nach dem Einschlafen. Stell ihn leise und sanft. Es reicht, es 2 bis 3 Nächte pro Woche zu machen, am besten vor einem freien Morgen.</p>'
-		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin-top:12px"><input type="hidden" name="action" value="mxkt_mail_h">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false ) . '<label for="mxnm-mh2" class="mxnm-k">Morgens per E-Mail erinnern (zur Ortszeit deines Geräts)</label><select id="mxnm-mh2" name="h">' . $mo . '</select><button class="mxnm-b zwei">Speichern</button></form></details>';
+		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin-top:12px"><input type="hidden" name="action" value="mxkt_mail_h">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false ) . '<label for="mxnm-mh2" class="mxnm-k">Morgens per E-Mail erinnern (zur Ortszeit deines Geräts)</label><select id="mxnm-mh2" name="h">' . $mo . '</select><button class="mxnm-b zwei">Speichern</button></form></div>';
 	// Einschlafreise
-	$h .= '<details class="mxnm-d"><summary>🎧 Einschlafreise</summary>' . ( function_exists( 'mxat_html' ) && function_exists( 'mxco_url' ) ? '<a class="mxnm-b zwei" href="' . esc_url( mxco_url( array( 'ansicht' => 'atmen' ) ) ) . '">🌬 Zum Einschlafen: ruhig atmen</a>' : '' ) . mxkt_audio_html( array( 'frei' ), '🎧 Einschlafreisen' ) . '</details>';
-	$h .= '<details class="mxnm-d"><summary>🌌 Gemeinsame Nacht</summary>' . $gn . '</details>';
-	if ( '' !== $fl ) { $h .= '<details class="mxnm-d"><summary>🔮 FLUX-Nacht</summary>' . $fl . '</details>'; }
-	if ( '' !== $ad ) { $h .= '<details class="mxnm-d"><summary>⚙ Nur für dich</summary>' . str_replace( array( '<details class="mxnm-ad"><summary>⚙ Nur für dich: Einschlafreisen und FLUX-Nacht</summary>', '</details>' ), array( '<div class="mxnm-ad">', '</div>' ), $ad ) . '</details>'; }
-	$h .= '</div>';
+	$h .= '<div class="mxnm-p" data-p="reise"><h3>🎧 Einschlafreise</h3><p class="mxnm-k">Immer verfügbar, auch mitten in der Nacht.</p>' . ( function_exists( 'mxat_html' ) && function_exists( 'mxco_url' ) ? '<a class="mxnm-b zwei" href="' . esc_url( mxco_url( array( 'ansicht' => 'atmen' ) ) ) . '">🌬 Zum Einschlafen: ruhig atmen</a>' : '' ) . mxkt_audio_html( array( 'frei' ), '🎧 Einschlafreisen' ) . '</div>';
+	$h .= '<div class="mxnm-p" data-p="gn"><h3>🌌 Gemeinsame Nacht</h3>' . $gn . '</div>';
+	$h .= '<div class="mxnm-p" data-p="flux">' . $fl . '</div>';
 	// Nachts
 	$ex = array( 'mild' => 'Der einfachste Einstieg, empfohlen zum Start', 'ssild' => 'Sehen, Hören, Fühlen im Wechsel', 'wild' => 'Für Fortgeschrittene: wach hinüber in den Traum' );
 	$h .= '<div class="mxnm-p" data-p="nacht"><h3>Du bist nachts aufgewacht? So geht’s.</h3><ol class="mxnm-st">'
@@ -1543,12 +1541,13 @@ function mxkt_nacht_html() {
 		. '<button type="button" class="mxnm-b zwei" id="mxnm-mic" style="display:none">🎙 Sprechen</button><p class="mxnm-k" id="mxnm-mh">Tipp: Tippe auf das Mikrofon deiner Tastatur und sprich den Traum einfach hinein.</p>'
 		. ( mxkt_flux_gestern() ? '<label for="mxnm-fx" class="mxnm-k" style="display:block;margin-top:10px">🔮 FLUX-Nacht: Symbole, Bilder, Gefühle oder Botschaften (freiwillig)</label><textarea id="mxnm-fx" name="flux" style="min-height:110px"></textarea>' : '' ) . '<label for="mxnm-art" class="mxnm-k" style="display:block;margin-top:10px">Was war es?</label><select id="mxnm-art" name="art"><option value="traum">Traum</option><option value="praeluzid">Präluzid (ich ahnte, dass ich träume)</option><option value="klar">Klartraum</option><option value="hypno">Hypnagoger Zustand</option><option value="nichts">Nichts erinnert</option></select>'
 		. '<button class="mxnm-b">Im Traumprotokoll speichern</button></form></div>';
+	if ( '' !== $ad ) { $h .= '<details class="mxnm-d"><summary>⚙ Nur für dich: Einschlafreisen und FLUX-Text</summary>' . str_replace( array( '<details class="mxnm-ad"><summary>⚙ Nur für dich: Einschlafreisen und FLUX-Nacht</summary>', '</details>' ), array( '<div class="mxnm-ad">', '</div>' ), $ad ) . '</details>'; }
 	$js = array( 'tk' => array_map( function ( $t ) { return array( 'n' => $t[0], 'u' => $t[1], 's' => array_map( function ( $s ) { return $s[0]; }, $t[2] ) ); }, $tk ), 'bett' => $bett, 'ajax' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'mxnn' ) );
 	$h .= '</div><script>(function(){var D=' . wp_json_encode( $js ) . ',R=document.getElementById("mxnm");if(!R||R.getAttribute("data-i"))return;R.setAttribute("data-i","1");R.classList.remove("mxnm-ohnejs");
 function q(s){return R.querySelector(s)}function qa(s){return R.querySelectorAll(s)}function z(n){return(n<10?"0":"")+n}
 function teil(p){qa(".mxnm-p").forEach(function(e){e.classList.toggle("on",e.getAttribute("data-p")===p)});qa(".mxnm-tb button").forEach(function(e){e.classList.toggle("on",e.getAttribute("data-p")===p)})}
 qa(".mxnm-tb button").forEach(function(b){b.addEventListener("click",function(){teil(b.getAttribute("data-p"))})});
-var hh=new Date().getHours(),tq="";try{tq=new URLSearchParams(location.search).get("t")||""}catch(e){}if(/^(satz|wecker|reise|gn|flux|admin)$/.test(tq))tq="abend";if(tq&&!q(".mxnm-p[data-p="+tq+"]"))tq="";teil(tq?tq:(hh>=17||hh<1?"abend":(hh<5?"nacht":(hh<12?"morgen":"abend"))));
+var hh=new Date().getHours(),tq="";try{tq=new URLSearchParams(location.search).get("t")||""}catch(e){}if(/^(satz|wecker)$/.test(tq))tq="abend";if(tq==="admin")tq="abend";if(tq&&!q(".mxnm-p[data-p="+tq+"]"))tq="";teil(tq?tq:(hh>=17||hh<1?"abend":(hh<5?"nacht":(hh<12?"morgen":"abend"))));
 var u=q("#mxnm-uhr");if(u){var d=new Date();u.value=d.getHours()+":"+z(d.getMinutes())}
 function weck(){var v=q("#mxnm-bett").value.split(":"),m=parseInt(v[0],10)*60+parseInt(v[1],10),o="";[[270,"4:30 Std. (Ende eines Zyklus)"],[330,"5:30 Std. (Wach-zurück-ins-Bett)"],[360,"6:00 Std. (Wach-zurück-ins-Bett)"],[450,"7:30 Std. (Traumfenster am Morgen)"]].forEach(function(a){var t=(m+15+a[0])%1440;o+="<div class=mxnm-z><span>"+a[1]+"</span><b>"+z(Math.floor(t/60))+":"+z(t%60)+" Uhr</b></div>"});q("#mxnm-wz").innerHTML="<p class=mxnm-k>Wecker, wenn du etwa 15 Minuten nach dem Hinlegen einschläfst:</p>"+o}
 var sel=q("#mxnm-bett");if(sel){weck();sel.addEventListener("change",function(){weck();var f=new FormData();f.append("action","mxnn");f.append("o","bett");f.append("v",sel.value);f.append("n",D.nonce);fetch(D.ajax,{method:"POST",body:f,credentials:"same-origin"}).catch(function(){})})}
@@ -1647,7 +1646,7 @@ add_action( 'admin_post_mxkt_audio_add', function () {
 	}
 	if ( '' === $u ) { $u = esc_url_raw( wp_unslash( $_POST['u'] ?? '' ) ); }
 	if ( '' !== $u ) { $a = mxkt_audio_liste(); $a[] = array( 't' => '' !== $t ? mb_substr( $t, 0, 80 ) : 'Einschlafreise', 'u' => $u, 'k' => $k ); update_option( 'mxkt_audio', array_values( $a ), false ); }
-	mxkt_zurueck( array( 'v' => 'nacht', 'm' => '' !== $u ? 'audiook' : 'audioleer' ) );
+	mxkt_zurueck( array( 'v' => 'nacht', 'm' => '' !== $u ? 'audiook' : 'audioleer', 't' => 'reise' ) );
 } );
 add_action( 'admin_post_mxkt_audio_del', function () {
 	mxkt_post_ok(); if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Kein Zugriff.' ); }
@@ -1662,7 +1661,7 @@ add_action( 'admin_post_mxkt_gnacht', function () {
 	mxkt_post_ok(); $uid = get_current_user_id(); $tag = mxkt_gemeinsam_tag(); $a = get_user_meta( $uid, 'mxkl_gnacht', true ); $a = is_array( $a ) ? $a : array(); $z = get_option( 'mxkt_gnacht_z', array() ); $z = is_array( $z ) ? $z : array();
 	if ( in_array( $tag, $a, true ) ) { $a = array_values( array_diff( $a, array( $tag ) ) ); $z[ $tag ] = max( 0, (int) ( $z[ $tag ] ?? 0 ) - 1 ); } else { $a[] = $tag; $z[ $tag ] = (int) ( $z[ $tag ] ?? 0 ) + 1; }
 	update_user_meta( $uid, 'mxkl_gnacht', array_slice( $a, -20 ) ); krsort( $z ); update_option( 'mxkt_gnacht_z', array_slice( $z, 0, 12, true ), false );
-	mxkt_zurueck( array( 'v' => 'nacht', 'm' => 'gnok' ) );
+	mxkt_zurueck( array( 'v' => 'nacht', 'm' => 'gnok', 't' => 'gn' ) );
 } );
 function mxkt_gemeinsam_html() {
 	$uid = get_current_user_id(); $tag = mxkt_gemeinsam_tag(); $mit = mxkt_gemeinsam_mit( $uid, $tag ); $z = (int) ( get_option( 'mxkt_gnacht_z', array() )[ $tag ] ?? 0 );
@@ -1675,23 +1674,41 @@ function mxkt_gemeinsam_html() {
 }
 
 // FLUX-Nacht: einmal pro Woche, Wochentag und Einladungstext stellt Nicki im Admin-Bereich ein
-function mxkt_flux_cfg() { $c = get_option( 'mxkt_flux', array() ); $c = is_array( $c ) ? $c : array(); return $c + array( 'an' => 0, 'tag' => 3, 'text' => "Heute Nacht lädst du FLUX ein, dich auf dem Weg in den Klartraum zu begleiten. FLUX ist der Seelenkomplex aus der achten Dimension, der reinen Informationsebene. Setz vor dem Einschlafen die klare Absicht: „FLUX, ich lade dich ein, mir zu helfen, in meinem Traum wach zu werden.“ Sei offen für Traumsymbole, Bilder, Gefühle und Energie. Es gibt nichts zu erzwingen." ); }
-function mxkt_flux_tag() { $c = mxkt_flux_cfg(); $h = current_time( 'Y-m-d' ); $w = (int) wp_date( 'w', strtotime( $h . ' 12:00' ) ); $plus = ( (int) $c['tag'] - $w + 7 ) % 7; return wp_date( 'Y-m-d', strtotime( $h . ' 12:00' ) + $plus * DAY_IN_SECONDS ); }
+function mxkt_flux_cfg() { $c = get_option( 'mxkt_flux', array() ); $c = is_array( $c ) ? $c : array(); return $c + array( 'an' => 0, 'tag' => 3, 'text' => "In dieser Nacht lädst du FLUX ein, dich auf dem Weg in den Klartraum zu begleiten. FLUX ist der Seelenkomplex aus der achten Dimension, der reinen Informationsebene. Setz vor dem Einschlafen die klare Absicht: „FLUX, ich lade dich ein, mir zu helfen, in meinem Traum wach zu werden.“ Sei offen für Traumsymbole, Bilder, Gefühle und Energie. Es gibt nichts zu erzwingen." ); }
 function mxkt_flux_liste() { $a = get_user_meta( get_current_user_id(), 'mxkl_flux', true ); return is_array( $a ) ? $a : array(); }
+// Woche (Montag bis Sonntag) und die in dieser Woche schon gewählte FLUX-Nacht (leer = noch frei)
+function mxkt_flux_woche() {
+	$h = current_time( 'Y-m-d' ); $n = (int) wp_date( 'N', strtotime( $h . ' 12:00' ) );
+	$mo = wp_date( 'Y-m-d', strtotime( $h . ' 12:00' ) - ( $n - 1 ) * DAY_IN_SECONDS ); $so = wp_date( 'Y-m-d', strtotime( $mo . ' 12:00' ) + 6 * DAY_IN_SECONDS ); $gew = '';
+	foreach ( mxkt_flux_liste() as $d ) { if ( $d >= $mo && $d <= $so ) { $gew = $d; } }
+	return array( $mo, $so, $gew );
+}
+function mxkt_flux_tagname( $d ) { $w = array( 'Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag' ); return $w[ (int) wp_date( 'w', strtotime( $d . ' 12:00' ) ) ] . ', ' . wp_date( 'j.n.', strtotime( $d . ' 12:00' ) ); }
 add_action( 'admin_post_mxkt_flux', function () {
-	mxkt_post_ok(); $tag = mxkt_flux_tag(); $a = mxkt_flux_liste(); if ( in_array( $tag, $a, true ) ) { $a = array_values( array_diff( $a, array( $tag ) ) ); } else { $a[] = $tag; }
-	update_user_meta( get_current_user_id(), 'mxkl_flux', array_slice( $a, -20 ) ); mxkt_zurueck( array( 'v' => 'nacht', 'm' => 'fluxok' ) );
+	mxkt_post_ok(); list( , $so, $gew ) = mxkt_flux_woche(); $t = sanitize_text_field( wp_unslash( $_POST['tag'] ?? '' ) ); $heute = current_time( 'Y-m-d' );
+	if ( '' === $gew && preg_match( '/^\d{4}-\d{2}-\d{2}$/', $t ) && $t >= $heute && $t <= $so ) { $a = mxkt_flux_liste(); $a[] = $t; update_user_meta( get_current_user_id(), 'mxkl_flux', array_slice( $a, -20 ) ); }
+	mxkt_zurueck( array( 'v' => 'nacht', 'm' => 'fluxok', 't' => 'flux' ) );
+} );
+add_action( 'admin_post_mxkt_flux_aus', function () {
+	mxkt_post_ok(); list( , , $gew ) = mxkt_flux_woche();
+	if ( '' !== $gew && $gew > current_time( 'Y-m-d' ) ) { update_user_meta( get_current_user_id(), 'mxkl_flux', array_values( array_diff( mxkt_flux_liste(), array( $gew ) ) ) ); }
+	mxkt_zurueck( array( 'v' => 'nacht', 'm' => 'fluxok', 't' => 'flux' ) );
 } );
 add_action( 'admin_post_mxkt_flux_cfg', function () {
 	mxkt_post_ok(); if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Kein Zugriff.' ); }
-	update_option( 'mxkt_flux', array( 'an' => empty( $_POST['an'] ) ? 0 : 1, 'tag' => max( 0, min( 6, (int) ( $_POST['tag'] ?? 3 ) ) ), 'text' => mb_substr( sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) ), 0, 1500 ) ), false );
-	mxkt_zurueck( array( 'v' => 'nacht', 'm' => 'fluxok' ) );
+	update_option( 'mxkt_flux', array( 'an' => 1, 'tag' => 3, 'text' => mb_substr( sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) ), 0, 1500 ) ), false );
+	mxkt_zurueck( array( 'v' => 'nacht', 'm' => 'fluxok', 't' => 'admin' ) );
 } );
+// Seit 1.630.0 immer verfügbar: einmal pro Woche suchst du dir eine Nacht aus, danach ist die Woche gesperrt
 function mxkt_flux_html() {
-	$c = mxkt_flux_cfg(); if ( ! $c['an'] ) { return ''; } $tag = mxkt_flux_tag(); $mit = in_array( $tag, mxkt_flux_liste(), true ); $heute = current_time( 'Y-m-d' ) === $tag;
-	$w = array( 'Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag' );
-	return '<div class="mxnm-kt" style="border-color:#d4b45a"><b>🔮 FLUX-Nacht · ' . ( $heute ? 'heute Nacht' : esc_html( $w[ (int) $c['tag'] ] . ', ' . wp_date( 'j.n.', strtotime( $tag . ' 12:00' ) ) ) ) . '</b><span class="mxnm-k" style="white-space:pre-line">' . esc_html( $c['text'] ) . '</span>'
-		. mxkt_audio_html( array( 'flux' ), '🎧 Zum Einschlafen' ) . mxkt_form( 'mxkt_flux', array(), $mit ? '✓ Ich bin dabei (nochmal tippen: abmelden)' : '🔮 Ich lade FLUX ein', 'mxnm-b' . ( $mit ? ' zwei' : '' ) ) . '</div>';
+	$c = mxkt_flux_cfg(); list( , $so, $gew ) = mxkt_flux_woche(); $heute = current_time( 'Y-m-d' );
+	$h = '<h3>🔮 FLUX-Nacht</h3><p class="mxnm-k">Einmal pro Woche: Du suchst dir eine Nacht aus, in der du FLUX einlädst.</p><p class="mxnm-k" style="white-space:pre-line">' . esc_html( $c['text'] ) . '</p>' . mxkt_audio_html( array( 'flux' ), '🎧 Zum Einschlafen' );
+	if ( '' !== $gew ) {
+		$h .= '<div class="mxnm-kt"><b>✓ Diese Woche: ' . ( $gew === $heute ? 'heute Nacht' : esc_html( mxkt_flux_tagname( $gew ) ) ) . '</b><span class="mxnm-k">Diese Woche hast du deine FLUX-Nacht schon gewählt. Nächste Woche kannst du dir wieder einen Tag aussuchen. Luna weiß Bescheid und begleitet dich dabei.</span>' . ( $gew > $heute ? mxkt_form( 'mxkt_flux_aus', array(), 'Anderen Tag wählen', 'mxnm-b zwei' ) : '' ) . '</div>';
+		return $h;
+	}
+	$o = ''; for ( $t = $heute; $t <= $so; $t = wp_date( 'Y-m-d', strtotime( $t . ' 12:00' ) + DAY_IN_SECONDS ) ) { $o .= '<option value="' . esc_attr( $t ) . '">' . esc_html( ( $t === $heute ? 'Heute Nacht · ' : '' ) . mxkt_flux_tagname( $t ) ) . '</option>'; }
+	return $h . '<div class="mxnm-kt"><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxkt_flux">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false ) . '<label for="mxnm-fxt" class="mxnm-k">Welche Nacht möchtest du FLUX einladen?</label><select id="mxnm-fxt" name="tag">' . $o . '</select><button class="mxnm-b">🔮 Diese Nacht wählen</button></form><span class="mxnm-k">Diese Woche noch frei. Nach der Wahl ist die Woche gesperrt.</span></div>';
 }
 function mxkt_flux_gestern() { $l = mxkt_flux_liste(); $h = current_time( 'Y-m-d' ); return in_array( $h, $l, true ) || in_array( wp_date( 'Y-m-d', strtotime( $h . ' 12:00' ) - DAY_IN_SECONDS ), $l, true ); }
 
@@ -1704,7 +1721,7 @@ function mxkt_nacht_admin_html() {
 		. '<form method="post" enctype="multipart/form-data" action="' . $act . '"><input type="hidden" name="action" value="mxkt_audio_add">' . $nf . '<p class="mxnm-k">Neue Einschlafreise (Audio hochladen, zum Beispiel in deiner Stimme)</p>'
 		. '<input type="text" name="t" maxlength="80" placeholder="Titel" style="width:100%;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:1px solid #6b5a30;background:#0c0e16;color:#f3e3b0;margin-bottom:8px"><select name="k">' . $ak . '</select><input type="file" name="datei" accept="audio/*" style="margin-top:8px;color:#e8d9ae"><button class="mxnm-b zwei">Hochladen</button></form>';
 	foreach ( mxkt_audio_liste() as $i => $x ) { $h .= '<div class="mxnm-z"><span>' . esc_html( $x['t'] ) . ' · ' . esc_html( mxkt_audio_arten()[ $x['k'] ] ?? '' ) . '</span>' . mxkt_form( 'mxkt_audio_del', array( 'i' => $i ), 'Löschen', 'mxk-btn mxk-btn2 mxco-sm' ) . '</div>'; }
-	$h .= '<form method="post" action="' . $act . '" style="margin-top:14px"><input type="hidden" name="action" value="mxkt_flux_cfg">' . $nf . '<p class="mxnm-k">FLUX-Nacht (einmal pro Woche)</p><label class="mxnm-k"><input type="checkbox" name="an" value="1"' . ( $c['an'] ? ' checked' : '' ) . '> FLUX-Nacht für alle anzeigen</label>'
-		. '<select name="tag">' . $o . '</select><textarea name="text" style="min-height:160px;margin-top:8px">' . esc_textarea( $c['text'] ) . '</textarea><button class="mxnm-b zwei">Speichern</button></form></details>';
+	$h .= '<form method="post" action="' . $act . '" style="margin-top:14px"><input type="hidden" name="action" value="mxkt_flux_cfg">' . $nf . '<p class="mxnm-k">FLUX-Nacht: Einladungstext (die FLUX-Nacht ist immer für alle da, jede Person wählt einmal pro Woche eine Nacht)</p>'
+		. '<textarea name="text" style="min-height:160px;margin-top:8px">' . esc_textarea( $c['text'] ) . '</textarea><button class="mxnm-b zwei">Speichern</button></form></details>';
 	return $h;
 }
