@@ -288,3 +288,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.615.8: Logbuch-Fenster: Sand zusätzlich per Innenschatten (Fenster-Inhalt war bei Nicki durchsichtig).
 - 1.615.9: App: das Menü-Skript machte Logbuch-Fenster per Inline-Style durchsichtig (Design blinkte hell, dann alt); Fenster jetzt ausgenommen.
 - 1.615.10: Tragender Satz: +1-Knopf klein und rechts neben dem Zähler statt quer über die Breite.
+- 1.615.11: Träume (Nachtlabor): Hintergrundkachel in dunklem Lila statt Fast-Schwarz.
