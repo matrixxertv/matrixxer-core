@@ -281,3 +281,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.615.1: Mein Tag: Was soll hier stehen und Zähler einstellen gleich gestaltet und nebeneinander.
 - 1.615.2: Mein Tag: Fußknöpfe einzeilig, Zähler einstellen ohne (im Konto).
 - 1.615.3: Frage des Tages: Frage im dunklen Blatt hell und lesbar.
+- 1.615.4: Lichtblick und weitere Blätter: Hinweis- und Beschriftungstexte im dunklen Blatt hell.
