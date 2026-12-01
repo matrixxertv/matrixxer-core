@@ -277,3 +277,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.613.1: Luna: Karte Jetzt dran lesbar
 - 1.613.2: Luna: Zahlenkacheln in Gold, Karte Jetzt dran vorausgeklappt
 - 1.614.0: Luna Mit Luna sprechen: Liste links (Klassen einklappbar, aktuelle offen), Chat rechts und dunkel in Gold; am Handy Chat oben. Fortschritt ist jetzt ein Bereich in Erkenntnisse, der Reiter entfällt.
+- 1.615.0: Mein Tag kompakter: Titel und Zähler in einer Zeile, Heute Pause neben Mein Tag bisher, flache Stationen-Kacheln (Symbol links), niedrigere Reiter. Nichts entfernt.

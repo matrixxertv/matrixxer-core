@@ -332,11 +332,12 @@ function mxdd_html( $uid ) {
 	foreach ( $teile as $g => $tl ) { foreach ( $tl[0] as $x ) { $sn = mxdd_station( $x, $g ); $snk[ $sn ] = ( $snk[ $sn ] ?? '' ) . mxdd_kachel( $x, $uid, $jz ); } }
 	$ende = add_query_arg( 'dlende', '1', $heute );
 	$pz = function_exists( 'mxtg_pause_heute' ) && mxtg_pause_heute( $uid );
-	$top = '<div class="mxdd-top"><b>Mein Tag</b>' . ( function_exists( 'mxtg_pause_heute' ) ? '<button type="button" class="mxdd-pz' . ( $pz ? ' on' : '' ) . '" data-n="' . esc_attr( wp_create_nonce( 'mxdd_pz' ) ) . '" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '">' . ( $pz ? '⏸ Pause-Tag ✓' : '⏸ Heute Pause' ) . '</button>' : '' ) . '<span class="mxdd-n">' . (int) $ok . ' von ' . (int) $tot . ' erledigt</span></div>'
+	$bis = ''; if ( function_exists( 'mxln_bisher_html' ) ) { try { $bis = mxln_bisher_html( $uid ); } catch ( \Throwable $e ) { } } // „Mein Tag bisher“ steht seit 1.615.0 neben „Heute Pause“
+	$top = '<div class="mxdd-top"><b>Mein Tag</b><span class="mxdd-n">' . (int) $ok . ' von ' . (int) $tot . ' erledigt</span></div>'
+		. '<div class="mxdd-r2">' . ( function_exists( 'mxtg_pause_heute' ) ? '<button type="button" class="mxdd-pz' . ( $pz ? ' on' : '' ) . '" data-n="' . esc_attr( wp_create_nonce( 'mxdd_pz' ) ) . '" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '">' . ( $pz ? '⏸ Pause-Tag ✓' : '⏸ Heute Pause' ) . '</button>' : '' ) . $bis . '</div>'
 		. ( function_exists( 'mxtg_pause_heute' ) ? '<p class="mxdd-pzi"' . ( $pz ? '' : ' hidden' ) . '>⏸ Heute ist Pause. Offene Punkte zählen nicht als vergessen und deine Serie bleibt. Was du einträgst, zählt trotzdem. Zum Zurücknehmen nochmal auf den Knopf tippen.</p>' : '' )
 		. '<span class="mxdd-bar"><i style="width:' . (int) round( 100 * $ok / max( 1, $tot ) ) . '%"></i></span>'
 		. '<p class="mxdd-fertig" hidden>🎉 Alles geschafft für heute. Schön!</p>';
-	if ( function_exists( 'mxln_bisher_html' ) ) { try { $top .= mxln_bisher_html( $uid ); } catch ( \Throwable $e ) { } } // „Mein Tag bisher“ ganz oben, über den Stationen
 	$ci = (string) apply_filters( 'mxdd_oben', '', $uid ); // der Check-in (modules/111-checkin.php) mit seinen Bausteinen: steht in der Karte der Stationen
 	if ( ! ( function_exists( 'mxci_aktiv' ) && mxci_aktiv() ) ) { $top .= $ci; $ci = ''; } // ohne Check-in bleiben die Streifen der Morgen- und Abend-Runde oben stehen
 	$h = mxdd_stationen_html( $ci, $snk );
@@ -346,7 +347,7 @@ function mxdd_html( $uid ) {
 	if ( function_exists( 'mxst_voll' ) && function_exists( 'mxst_html' ) && mxst_voll() ) {
 		$tabs = '<div class="mxdd-tabs"><button type="button" class="on" data-t="d">☀️ Daily ToDo</button><button type="button" data-t="r">🧘 Ruhepol</button></div>';
 	}
-	return mxdd_css() . '<div class="mxdd-w">' . $tabs . '<div class="mxdd"' . $wurzel . '>' . $top . $h . $zkh . $ft . '</div><div class="mxdd-rp" hidden></div></div>' . mxdd_js() . mxdd_stationen_js() . ( '' !== $tabs ? mxdd_tabs_js() : '' );
+	return mxdd_css() . mxdd_kompakt_css() . '<div class="mxdd-w">' . $tabs . '<div class="mxdd"' . $wurzel . '>' . $top . $h . $zkh . $ft . '</div><div class="mxdd-rp" hidden></div></div>' . mxdd_js() . mxdd_stationen_js() . ( '' !== $tabs ? mxdd_tabs_js() : '' );
 }
 // Seit 1.534.0: die Zähler als kompakte Kacheln unten in „Mein Tag“, direkt zum Antippen (gleiche Auswahl wie die Zähler-Karte oben; ausgeblendete Zähler fehlen auch hier).
 function mxdd_zaehler_html( $uid ) {
@@ -384,6 +385,23 @@ function mxdd_zaehler_html( $uid ) {
 		. 'if(zx){f.append("action","mxa_zx");f.append("k",zx);f.append("n",C.xn);u=C.xu}else{f.append("action","mxz_plus");f.append("mxz_fe","1");f.append("z",b.getAttribute("data-zk-z"));f.append("art","a");f.append("ajax","1");f.append("_wpnonce",C.zn);u=C.zp}'
 		. 'fetch(u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){fin();if(!j||!j.success)return;var d=j.data||{},n=zx?+d.n:+d.heute;if(isNaN(n))return;set(b,n,+d.ziel||0);if(zx){try{document.dispatchEvent(new CustomEvent("mx:zahl",{detail:{k:zx,n:n}}))}catch(x){}}}).catch(fin)});})();</script>';
 	return $css . '<div class="mxdd-zk"><h4>🔢 Zähler · tippen zum Zählen</h4><div class="mxdd-zg">' . $k . '</div></div>' . $js;
+}
+// Seit 1.615.0: Mein Tag kompakt (Titel und Zähler in einer Zeile, „Heute Pause“ neben „Mein Tag bisher“, flache Stationen-Kacheln, niedrige Reiter)
+function mxdd_kompakt_css() {
+	$w = 'html body .mxdd-w ';
+	return '<style>'
+	. $w . '.mxdd .mxdd-top{display:flex!important;flex-wrap:nowrap!important;align-items:baseline!important;justify-content:space-between!important;gap:10px!important;margin:0 0 8px!important}'
+	. $w . '.mxdd .mxdd-top b{font-size:20px!important;line-height:1.2!important}' . $w . '.mxdd .mxdd-top .mxdd-n{margin:0 0 0 auto!important;font-size:13px!important;white-space:nowrap}'
+	. $w . '.mxdd .mxdd-r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px;align-items:stretch;margin:0 0 10px}' . $w . '.mxdd .mxdd-r2:not(:has(.mxdd-pz)){grid-template-columns:minmax(0,1fr)}'
+	. $w . '.mxdd .mxdd-r2:has(.mxln-bisher[open]){display:block}' . $w . '.mxdd .mxdd-r2:has(.mxln-bisher[open]) .mxdd-pz{width:100%!important;margin:0 0 8px!important}'
+	. $w . '.mxdd .mxdd-r2 .mxdd-pz{display:flex!important;align-items:center;justify-content:center;width:auto!important;margin:0!important;padding:6px 8px!important;min-height:0!important;font-size:13.5px!important;border-radius:16px!important;white-space:normal;text-align:center;line-height:1.2}'
+	. $w . '.mxdd .mxdd-r2 .mxln-bisher{margin:0!important;border-radius:16px!important}' . $w . '.mxdd .mxdd-r2 .mxln-bisher>summary{min-height:0!important;padding:6px 10px!important;gap:8px!important}'
+	. $w . '.mxdd .mxdd-r2 .mxln-bisher>summary>i{font-size:20px!important}' . $w . '.mxdd .mxdd-r2 .mxln-bisher>summary b{font-size:14px!important}' . $w . '.mxdd .mxdd-r2 .mxln-bisher>summary small{font-size:12px!important;line-height:1.25!important}' . $w . '.mxdd .mxdd-r2 .mxln-bisher>summary>em{font-size:20px!important}'
+	. $w . '.mxdd-tabs{margin:0 0 8px!important;padding:3px!important}' . $w . '.mxdd-tabs button{min-height:0!important;padding:7px 8px!important;font-size:14px!important;line-height:1.2!important}'
+	. $w . '.mxdd .mxsn-g{gap:8px}' . $w . '.mxdd .mxsn-t{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"i b" "i s";align-items:center;justify-items:start;column-gap:10px;row-gap:0;min-height:0!important;padding:10px 12px!important;text-align:left!important;border-radius:16px!important}'
+	. $w . '.mxdd .mxsn-t i{grid-area:i;height:auto!important;font-size:28px!important}' . $w . '.mxdd .mxsn-t b{grid-area:b;font-size:15px!important;line-height:1.2!important;overflow-wrap:anywhere;text-align:left}' . $w . '.mxdd .mxsn-t small{grid-area:s;min-height:0!important;font-size:13px!important;text-align:left}' . $w . '.mxdd .mxsn-t small:empty{display:none}'
+	. $w . '.mxdd .mxsn-t:has(small:empty) i{grid-row:1/3}'
+	. '</style>';
 }
 // „Heute Pause“ (seit 1.535.0): Aussehen und Klick des Knopfes oben in Mein Tag
 function mxdd_pause_assets() {
