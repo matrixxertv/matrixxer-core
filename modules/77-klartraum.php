@@ -502,22 +502,26 @@ function mxkt_unt_nav( $v ) {
 
 // Seit 1.608.0: ein fester Reiter-Kopf (Start, Mit Luna sprechen, Übungen, Mein Unterricht, Nachtlabor). Ein Klick tauscht nur den Inhalt darunter aus, die Seite lädt nicht neu und man bleibt im Luna-Bereich.
 function mxkt_reiter( $v ) {
-	$ak = 'uebungen' === $v ? 'uebungen' : ( 'plan' === $v ? 'gespraech' : ( in_array( $v, array( 'labor', 'weg', 'notizen', 'lehrer' ), true ) ? 'notizen' : ( '' === $v ? 'start' : $v ) ) );
-	// Symbol, lange Beschriftung (Desktop), kurze Beschriftung (Handy)
-	$t = array(
-		array( 'start', '🌌', 'Start', 'Start', array() ),
-		array( 'gespraech', '💬', 'Lehrplan & ' . mxkt_name(), 'Lehrplan', array( 'v' => 'gespraech', 'k' => 'frei' ) ),
-		array( 'uebungen', '✅', 'Heute üben', 'Üben', array( 'v' => 'uebungen' ) ),
-		array( 'nacht', '🌙', 'Nacht', 'Nacht', array( 'v' => 'nacht' ) ),
-		array( 'notizen', '📌', 'Erkenntnisse', 'Erkenntnisse', array( 'v' => 'notizen' ) ),
-	);
 	$chip = '';
 	$akt = mxkt_aktuell();
 	if ( $akt ) {
 		$plan = mxkt_plan(); $pt = (string) ( $plan[ $akt['modul'] ]['titel'] ?? '' );
 		$chip = '<span class="mxkt-chip">' . esc_html( preg_match( '/Klasse\s*(\d+)/u', $pt, $mm ) ? 'Klasse ' . $mm[1] : $pt ) . '</span>';
 	}
-	$h = '<div class="mxkt-gr"><div><small>Mentor Portal</small><h2>🌌 Klartraum mit ' . esc_html( mxkt_name() ) . '</h2></div>' . $chip . '</div><nav class="mxkt-rt" aria-label="Klartraum mit ' . esc_attr( mxkt_name() ) . '">';
+	return '<div class="mxkt-gr"><div><small>Mentor Portal</small><h2>🌙 Klartraum mit ' . esc_html( mxkt_name() ) . '</h2></div>' . $chip . '</div>';
+}
+// Untere Leiste (seit 1.628.0): bleibt am Handy unten am Bildschirm, am Desktop schwebt sie am Ende der Seite
+function mxkt_dock( $v ) {
+	$ak = 'uebungen' === $v ? 'uebungen' : ( in_array( $v, array( 'pfad', 'plan' ), true ) ? 'pfad' : ( in_array( $v, array( 'labor', 'weg', 'notizen', 'lehrer' ), true ) ? 'notizen' : ( '' === $v ? 'start' : $v ) ) );
+	$t = array(
+		array( 'start', '🌙', mxkt_name(), mxkt_name(), array() ),
+		array( 'gespraech', '💬', 'Sprechen', 'Sprechen', array( 'v' => 'gespraech', 'k' => 'frei' ) ),
+		array( 'pfad', '🎓', 'Mondpfad', 'Pfad', array( 'v' => 'pfad' ) ),
+		array( 'uebungen', '✅', 'Heute üben', 'Üben', array( 'v' => 'uebungen' ) ),
+		array( 'nacht', '🌌', 'Nacht', 'Nacht', array( 'v' => 'nacht' ) ),
+		array( 'notizen', '📌', 'Erkenntnisse', 'Notizen', array( 'v' => 'notizen' ) ),
+	);
+	$h = '<nav class="mxkt-rt" aria-label="Klartraum mit ' . esc_attr( mxkt_name() ) . '">';
 	foreach ( $t as $x ) { $h .= '<a class="' . ( $x[0] === $ak ? 'on' : '' ) . '" href="' . esc_url( mxkt_url( $x[4] ) ) . '"' . ( $x[0] === $ak ? ' aria-current="page"' : '' ) . '><i aria-hidden="true">' . $x[1] . '</i><span class="mxkt-rl">' . esc_html( $x[2] ) . '</span><span class="mxkt-rk">' . esc_html( $x[3] ) . '</span></a>'; }
 	return $h . '</nav>';
 }
@@ -551,13 +555,34 @@ function mxkt_baukasten_css() {
 	. $q . '.mxkt-gr small{display:block;margin:0 0 2px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--gl)!important;-webkit-text-fill-color:var(--gl)!important}'
 	. $q . '.mxkt-gr h2{margin:0;font-size:1.45rem;line-height:1.2}'
 	. $q . '.mxkt-chip{flex:none;padding:5px 12px;border-radius:999px;border:1px solid var(--ln);color:var(--gl)!important;-webkit-text-fill-color:var(--gl)!important;font-size:.82rem;font-weight:700;white-space:nowrap}'
-	/* Reiter: fünf gleich breite Felder, am Handy Symbol über kurzer Beschriftung */
-	. $q . '.mxkt-rt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 14px}'
-	. $q . '.mxkt-rt a{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;min-width:0;padding:11px 8px;border-radius:14px;border:1px solid var(--ln);background:transparent;color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:700;font-size:.95rem;line-height:1.15;text-align:center}'
-	. $q . '.mxkt-rt a i{font-style:normal;font-size:1.1rem;line-height:1}'
-	. $q . '.mxkt-rt a .mxkt-rk{display:none}'
-	. $q . '.mxkt-rt a.on{background:var(--g);border-color:var(--g);color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}'
-	. '@media(max-width:700px){' . $q . '.mxkt-gr h2{font-size:1.2rem}' . $q . '.mxkt-rt{gap:5px}' . $q . '.mxkt-rt a{flex-direction:column;gap:3px;padding:8px 1px;border-radius:12px;font-size:.66rem}' . $q . '.mxkt-rt a i{font-size:1.25rem}' . $q . '.mxkt-rt a .mxkt-rl{display:none}' . $q . '.mxkt-rt a .mxkt-rk{display:block}}'
+	/* Untere Leiste: sechs Felder, aktives Feld gold; am Handy bleibt sie unten am Bildschirm */
+	. $q . '.mxkt-rt{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;position:sticky;bottom:10px;z-index:20;margin:18px 0 0;padding:6px;border-radius:22px;border:1px solid var(--ln);background:rgba(12,9,30,.95)}'
+	. $q . '.mxkt-rt a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;padding:7px 2px;border-radius:16px;border:0;background:transparent;color:#cdbf94!important;-webkit-text-fill-color:#cdbf94!important;font-weight:600;font-size:.68rem;line-height:1.1;text-align:center}'
+	. $q . '.mxkt-rt a i{font-style:normal;font-size:1.3rem;line-height:1}'
+	. $q . '.mxkt-rt a .mxkt-rl{display:none}' . $q . '.mxkt-rt a .mxkt-rk{display:block}'
+	. $q . '.mxkt-rt a.on{background:var(--g);color:#1a1405!important;-webkit-text-fill-color:#1a1405!important;font-weight:800}'
+	. '@media(min-width:700px){' . $q . '.mxkt-rt{max-width:780px;margin:22px auto 0}' . $q . '.mxkt-rt a{font-size:.78rem;flex-direction:row;gap:7px;padding:10px 6px;white-space:nowrap}' . $q . '.mxkt-rt a .mxkt-rl{display:block}' . $q . '.mxkt-rt a .mxkt-rk{display:none}}'
+	. '@media(max-width:700px){' . $q . '.mxkt-gr h2{font-size:1.2rem}}'
+	/* Nachthimmel hinter allem */
+	. $k . '{background-color:#0b0818!important;background-image:radial-gradient(120% 45% at 50% 0%,#1a1440 0%,rgba(11,8,24,0) 70%),radial-gradient(1.2px 1.2px at 12% 18%,#fff 60%,transparent),radial-gradient(1px 1px at 82% 12%,#fff 60%,transparent),radial-gradient(1px 1px at 68% 40%,#fff 55%,transparent),radial-gradient(1.2px 1.2px at 28% 62%,#fff 55%,transparent),radial-gradient(1px 1px at 90% 78%,#fff 55%,transparent),radial-gradient(1px 1px at 8% 90%,#fff 55%,transparent)!important}'
+	/* Mondorbit */
+	. $q . '.mxor{position:relative;max-width:560px;height:430px;margin:0 auto 6px}'
+	. $q . '.mxor-mond{position:absolute;left:50%;top:50%;width:250px;height:250px;margin:-125px 0 0 -125px}' . $q . '.mxor-mond svg{display:block;width:100%;height:100%}'
+	. $q . '.mxor-tx{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}' . $q . '.mxor-tx b{font-size:1.15rem;color:#2a1f08!important;-webkit-text-fill-color:#2a1f08!important}' . $q . '.mxor-tx small{font-size:.85rem;font-weight:700;color:#4a3a14!important;-webkit-text-fill-color:#4a3a14!important}'
+	. $q . 'a.mxor-s{position:absolute;display:flex;flex-direction:column;gap:2px;width:42%;max-width:190px;min-height:0;margin:0;padding:10px 12px;border-radius:16px;border:1px solid var(--ln)!important;background:rgba(17,13,38,.94)!important;text-decoration:none!important;text-align:left;box-shadow:none!important}'
+	. $q . '.mxor-s b{display:block;font-size:.95rem;color:#f3ead2!important;-webkit-text-fill-color:#f3ead2!important}' . $q . '.mxor-s b i{font-style:normal;margin-right:6px}' . $q . '.mxor-s small{font-size:.76rem;line-height:1.3;color:var(--mu)!important;-webkit-text-fill-color:var(--mu)!important}'
+	. $q . '.mxor-ol{left:0;top:14px}' . $q . '.mxor-or{right:0;top:14px}' . $q . '.mxor-ul{left:0;bottom:14px}' . $q . '.mxor-ur{right:0;bottom:14px}'
+	. $q . '.mxor-nx{margin:8px 0 14px;text-align:center;font-size:.85rem;color:var(--mu)!important;-webkit-text-fill-color:var(--mu)!important}'
+	. $q . 'a.mxst-go{max-width:520px;margin:14px auto 0!important}'
+	. '@media(max-width:420px){' . $q . '.mxor{height:400px}' . $q . '.mxor-mond{width:210px;height:210px;margin:-105px 0 0 -105px}}'
+	/* Mondpfad */
+	. $q . '.mxpf-w{position:relative;display:flex;flex-direction:column;gap:12px;margin:6px 0 14px;padding-left:0}'
+	. $q . '.mxpf-k{border:1px solid var(--ln);border-radius:18px;background:var(--ti);padding:0 12px}' . $q . '.mxpf-k.akt{border-color:var(--g);box-shadow:0 0 0 1px var(--g) inset}' . $q . '.mxpf-k.zu{opacity:.72}'
+	. $q . '.mxpf-k>summary{display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer;list-style:none}' . $q . '.mxpf-k>summary::-webkit-details-marker{display:none}'
+	. $q . '.mxpf-k>summary::after{content:"\\25BE";margin-left:6px;color:var(--gl);transition:transform .2s}' . $q . '.mxpf-k[open]>summary::after{transform:rotate(180deg)}'
+	. $q . '.mxor-mo{flex:none}' . $q . '.mxpf-t{flex:1;min-width:0}' . $q . '.mxpf-t b{display:block;font-size:1rem;color:#f3ead2!important;-webkit-text-fill-color:#f3ead2!important}' . $q . '.mxpf-t small{display:block;font-size:.8rem;color:var(--mu)!important;-webkit-text-fill-color:var(--mu)!important}'
+	. $q . '.mxpf-k>summary em{font-style:normal;font-size:.8rem;font-weight:800;color:var(--gl)!important;-webkit-text-fill-color:var(--gl)!important}'
+	. $q . '.mxpf-b{padding:0 0 12px}'
 	/* Kacheln (Start und Nacht): eine Form für alle */
 	. $q . '.mxst-k,' . $q . '.mxnm-tb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}' . $q . '.mxst-k{grid-auto-rows:1fr}'
 	. '@media(min-width:700px){' . $q . '.mxst-k,' . $q . '.mxnm-tb{grid-template-columns:repeat(3,minmax(0,1fr))}}'
@@ -694,7 +719,8 @@ function mxkt_html() {
 	$v = isset( $_GET['v'] ) ? sanitize_key( wp_unslash( $_GET['v'] ) ) : '';
 	$x = mxkt_html_roh(); $m = '<div class="mxkt">'; $pos = strpos( $x, $m );
 	if ( false === $pos ) { return $x; }
-	return mxkt_reiter_css_js() . substr( $x, 0, $pos + strlen( $m ) ) . mxkt_reiter( $v ) . substr( $x, $pos + strlen( $m ) );
+	$ende = strrpos( $x, '</div>' ); if ( false === $ende || $ende <= $pos ) { $ende = strlen( $x ); }
+	return mxkt_reiter_css_js() . substr( $x, 0, $pos + strlen( $m ) ) . mxkt_reiter( $v ) . substr( $x, $pos + strlen( $m ), $ende - $pos - strlen( $m ) ) . mxkt_dock( $v ) . substr( $x, $ende );
 }
 
 function mxkt_html_roh() {
@@ -709,6 +735,7 @@ function mxkt_html_roh() {
 		if ( isset( $items[ $k ] ) && in_array( $items[ $k ]['typ'], array( 'lektion', 'auswertung', 'pruefung', 'training' ), true ) && ! mxkt_chat( $k ) && ! isset( $_GET['los'] ) ) { return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( $k ), mxkt_stufe_html( $items[ $k ] ) . mxkt_start_karte( $items[ $k ], $k ) ) . '</div>'; }
 		return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( $k ), ( isset( $items[ $k ] ) ? mxkt_stufe_html( $items[ $k ] ) . mxkt_kacheln( $k ) : '' ) . mxkt_gespraech_html( $k ) ) . '</div>';
 	}
+	if ( 'pfad' === $v ) { return $h . $zur . mxkt_pfad_html() . '</div>'; }
 	if ( 'nacht' === $v ) { return $h . $zur . mxkt_nacht_html() . '</div>'; }
 	if ( 'uebungen' === $v ) { return $h . $zur . mxkt_uebungen_html() . '</div>'; }
 	if ( 'plan' === $v ) { return $h . $zur . mxkt_plan_html() . '</div>'; }
@@ -720,40 +747,66 @@ function mxkt_html_roh() {
 	if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card"><p style="margin:0">' . esc_html( $msg[ $m ] ) . '</p></div>'; }
 	$p = mxkt_prog(); $it = mxkt_aktuell(); $plan = mxkt_plan();
 	$fertig = count( array_intersect_key( $p['done'], $items ) ); $ges = count( $items );
-	$h .= '<div class="mxkt-kopf mxst-jd"><small class="mxst-eb">👉 ' . ( $it ? 'Jetzt dran' : 'Geschafft' ) . '</small><h3>' . ( $it ? esc_html( $plan[ $it['modul'] ]['titel'] ) : 'Lehrplan geschafft' ) . '</h3><p>' . ( $it ? esc_html( $plan[ $it['modul'] ]['ziel'] ) : 'Du hast alle Schritte durchlaufen. Dein Lehrer begleitet dich weiter.' ) . '</p>'
-		. '<div class="mxkt-bar"><i style="width:' . ( $ges ? round( 100 * $fertig / $ges ) : 0 ) . '%"></i></div><small class="mxst-bs">' . (int) $fertig . ' von ' . (int) $ges . ' Schritten im Lehrplan geschafft · offen, ohne Enddatum</small>' . ( $it ? mxkt_weiter_knopf( $it ) : '' ) . '</div>';
-	if ( $it ) { if ( 'lektion' !== $it['typ'] ) { $h .= mxkt_heute_karte( $it ); } /* Lektion: nur der dunkle Kopf mit „Weitermachen“, die Karte darunter war doppelt */ foreach ( mxkt_aktive() as $aid => $ax ) { if ( $aid !== $it['id'] ) { $h .= '<p class="mxk-small" style="margin:0 0 4px">Läuft parallel:</p>' . mxkt_heute_karte( $ax ) . mxkt_form( 'mxkt_parallel', array( 'id' => $aid, 'was' => 'stop' ), 'Parallel beenden', 'mxk-btn mxk-btn2 mxco-sm' ); } } }
+	$xh = '';
+	if ( $it ) { if ( 'lektion' !== $it['typ'] ) { $xh .= mxkt_heute_karte( $it ); } /* Lektion: nur der dunkle Kopf mit „Weitermachen“, die Karte darunter war doppelt */ foreach ( mxkt_aktive() as $aid => $ax ) { if ( $aid !== $it['id'] ) { $xh .= '<p class="mxk-small" style="margin:0 0 4px">Läuft parallel:</p>' . mxkt_heute_karte( $ax ) . mxkt_form( 'mxkt_parallel', array( 'id' => $aid, 'was' => 'stop' ), 'Parallel beenden', 'mxk-btn mxk-btn2 mxco-sm' ); } } }
+	$GLOBALS['mxkt_xh'] = $xh;
 	$h .= mxkt_start_uebersicht( $it, $items, $p, $plan, $fertig, $ges );
 	return $h . '</div>';
 }
 
-// Start als Übersicht (seit 1.626.0): sechs gleich große Kacheln (Lehrplan, Üben, Sprechen, Rückblick, Nacht, Erkenntnisse), darunter Dranbleiben, letzter Punkt und Gesprächszeit
+// Mond als SVG: $f = beleuchteter Anteil 0..1 (Neumond bis Vollmond), wird für den Mondpfad benutzt
+function mxkt_mond_svg( $f, $px = 44, $fertig = false ) {
+	$f = max( 0, min( 1, (float) $f ) ); $r = 20; $c = 22; $rx = $r * abs( 1 - 2 * $f ); $sw = $f < 0.5 ? 0 : 1;
+	$lit = $f >= 0.995 ? '<circle cx="22" cy="22" r="20" fill="#ebd38f"/>' : ( $f <= 0.005 ? '' : '<path d="M22 2 A20 20 0 0 1 22 42 A' . round( $rx, 2 ) . ' 20 0 0 ' . $sw . ' 22 2Z" fill="#ebd38f"/>' );
+	return '<svg class="mxor-mo" width="' . (int) $px . '" height="' . (int) $px . '" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="#1c1640" stroke="' . ( $fertig ? '#ebd38f' : '#6b5a30' ) . '" stroke-width="1.2"/>' . $lit . '</svg>';
+}
+
+// Start als Mondorbit (seit 1.628.0): großer Mond mit Fortschrittsring, vier Kacheln am Rand, ein Hauptknopf, darunter Dranbleiben, letzter Punkt und Gesprächszeit
 function mxkt_start_uebersicht( $it, $items, $p, $plan, $fertig, $ges ) {
 	$n = mxkt_notizen(); $ty = mxkt_notiz_typen(); $nm = mxkt_name();
-	$ks = '';
-	if ( $it ) {
-		$kn = preg_match( '/Klasse\s*(\d+)/u', (string) $plan[ $it['modul'] ]['titel'], $mm ) ? 'Klasse ' . $mm[1] : (string) $plan[ $it['modul'] ]['titel'];
-		$mi = 0; $md = 0; foreach ( $items as $id => $x ) { if ( $x['modul'] === $it['modul'] ) { $mi++; if ( isset( $p['done'][ $id ] ) ) { $md++; } } }
-		$ks = $kn . ' · ' . $md . ' von ' . $mi . ' Schritten';
-	} else { $ks = 'Alles geschafft'; }
+	$kn = $it ? ( preg_match( '/Klasse\s*(\d+)/u', (string) $plan[ $it['modul'] ]['titel'], $mm ) ? 'Klasse ' . $mm[1] : (string) $plan[ $it['modul'] ]['titel'] ) : 'Geschafft';
+	$pr = $ges ? max( 0, min( 100, round( 100 * $fertig / $ges ) ) ) : 0; $um = 2 * M_PI * 96; $da = round( $um * $pr / 100, 1 );
 	$ht = function_exists( 'mxkl_ticks_heute' ) && function_exists( 'mxkl_tag_alle' ) ? count( mxkl_ticks_heute() ) . ' von ' . count( mxkl_tag_alle() ) . ' erledigt' : 'Täglicher Check-in';
-	$kach = array(
-		array( '🎓', 'Lehrplan & ' . $nm, $ks, mxkt_url( array( 'v' => 'gespraech', 'k' => 'frei' ) ) ),
-		array( '✅', 'Heute üben', $ht, mxkt_url( array( 'v' => 'uebungen' ) ) ),
-		array( '💬', 'Frei sprechen', 'Traum erzählen, Fragen stellen', mxkt_url( array( 'v' => 'gespraech', 'k' => 'frei' ) ) ),
-		array( '🗓', 'Wochenrückblick', 'Auf die letzten 7 Tage schauen', mxkt_url( array( 'v' => 'gespraech', 'k' => 'woche' ) ) ),
-		array( '🌙', 'Nacht-Modus', 'Wecker, Technik, Traum festhalten', mxkt_url( array( 'v' => 'nacht' ) ) ),
-		array( '📌', 'Erkenntnisse', count( $n ) . ' festgehalten', mxkt_url( array( 'v' => 'notizen' ) ) ),
+	$sat = array(
+		array( 'ol', '✅', 'Üben', $ht, mxkt_url( array( 'v' => 'uebungen' ) ) ),
+		array( 'or', '🌌', 'Nacht', 'Wecker, Technik, Traum', mxkt_url( array( 'v' => 'nacht' ) ) ),
+		array( 'ul', '📌', 'Erkenntnisse', count( $n ) . ' festgehalten', mxkt_url( array( 'v' => 'notizen' ) ) ),
+		array( 'ur', '🗓', 'Rückblick', 'Die letzten 7 Tage', mxkt_url( array( 'v' => 'gespraech', 'k' => 'woche' ) ) ),
 	);
-	$h = mxkt_start_css() . '<div class="mxst-k">';
-	foreach ( $kach as $x ) { $h .= '<a class="mxst-t" href="' . esc_url( $x[3] ) . '"><b><i aria-hidden="true">' . $x[0] . '</i>' . esc_html( $x[1] ) . '</b><small>' . esc_html( $x[2] ) . '</small></a>'; }
+	$h = mxkt_start_css() . '<div class="mxor"><div class="mxor-mond"><svg viewBox="0 0 240 240" aria-hidden="true"><defs><radialGradient id="mxorm" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#fff6d8"/><stop offset=".55" stop-color="#e7cf8c"/><stop offset="1" stop-color="#a98a38"/></radialGradient><radialGradient id="mxorg"><stop offset="0" stop-color="#ebd38f" stop-opacity=".38"/><stop offset="1" stop-color="#ebd38f" stop-opacity="0"/></radialGradient></defs>'
+		. '<circle cx="120" cy="120" r="118" fill="url(#mxorg)"/><circle cx="120" cy="120" r="96" fill="none" stroke="#2a2150" stroke-width="7"/><circle cx="120" cy="120" r="96" fill="none" stroke="#d9b95f" stroke-width="7" stroke-linecap="round" stroke-dasharray="' . $da . ' ' . round( $um, 1 ) . '" transform="rotate(-90 120 120)"/>'
+		. '<circle cx="120" cy="120" r="80" fill="url(#mxorm)"/><g fill="#b9993f" opacity=".32"><circle cx="92" cy="98" r="11"/><circle cx="150" cy="146" r="15"/><circle cx="102" cy="152" r="6"/></g></svg><div class="mxor-tx"><b>' . esc_html( $kn ) . '</b><small>' . (int) $fertig . ' von ' . (int) $ges . '</small></div></div>';
+	foreach ( $sat as $x ) { $h .= '<a class="mxor-s mxor-' . $x[0] . '" href="' . esc_url( $x[4] ) . '"><b><i aria-hidden="true">' . $x[1] . '</i>' . esc_html( $x[2] ) . '</b><small>' . esc_html( $x[3] ) . '</small></a>'; }
 	$h .= '</div>';
-	$h .= mxkt_dranbleiben_html();
+	if ( $it ) { $h .= mxkt_weiter_knopf( $it ) . '<p class="mxor-nx">Nächste Stunde: ' . esc_html( $it['titel'] ) . '</p>'; }
+	$h .= (string) ( $GLOBALS['mxkt_xh'] ?? '' ) . mxkt_dranbleiben_html();
 	if ( $n ) {
 		$l = reset( $n );
 		$h .= '<div class="mxst-f"><small>' . esc_html( ( $ty[ $l['typ'] ][0] ?? '📌' ) . ' Dein letzter festgehaltener Punkt · ' . wp_date( 'j.n.', strtotime( $l['ts'] . ' 12:00' ) ) ) . '</small><p>' . esc_html( $l['t'] ) . '</p></div>';
 	}
 	if ( function_exists( 'mxp_bud_balken' ) ) { $h .= '<div class="mxst-bud">' . mxp_bud_balken() . '</div>'; }
+	return $h;
+}
+
+// Mondpfad (seit 1.628.0): der Lehrplan als Weg durch die Mondphasen, jede Klasse ein Mond, der sich mit deinem Fortschritt füllt
+function mxkt_pfad_html() {
+	$items = mxkt_items(); $p = mxkt_prog(); $akt = mxkt_aktuell(); $nm = mxkt_name(); $ges = 0; $fert = 0;
+	$row = function ( $id, $it ) use ( $p, $akt ) {
+		$dn = isset( $p['done'][ $id ] ); $fr = mxkt_frei( $id ); $ist = $akt && $akt['id'] === $id;
+		$ico = $dn ? '✅' : ( $ist ? '👉' : ( $fr ? ( 'training' === $it['typ'] ? '🏋' : '○' ) : '🔒' ) );
+		$typ = 'lektion' === $it['typ'] ? 'Lektion' : ( 'pruefung' === $it['typ'] ? 'Meilenstein' : ( 'training' === $it['typ'] ? 'Übung' . ( mxkt_wahlfrei( $it, $p ) ? ' · freiwillig' : '' ) : 'Auswertung' ) );
+		$t = $fr ? '<a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $id ) ) ) . '">' . esc_html( $it['titel'] ) . '</a>' : '<span class="mxlu-g">' . esc_html( $it['titel'] ) . '</span>';
+		return '<div class="mxlu-r' . ( $ist ? ' mxlu-an' : '' ) . '"><span class="mxlu-d" aria-hidden="true">' . $ico . '</span><div class="mxlu-t">' . $t . '<small>' . esc_html( $typ . ( $dn ? ' · geschafft' : ( $fr ? '' : ' · noch gesperrt' ) ) ) . '</small></div></div>';
+	};
+	$h = '<div class="mxpf"><p class="mxlu-z">Dein Lehrplan als Weg durch die Mondphasen: Mit jedem Schritt füllt sich der Mond einer Klasse. Offen, ohne Enddatum.</p><div class="mxpf-w">';
+	foreach ( mxkt_plan() as $mid => $m ) {
+		$z = ''; $n = 0; $g = 0;
+		foreach ( $items as $id => $it ) { if ( $it['modul'] !== $mid ) { continue; } $n++; if ( isset( $p['done'][ $id ] ) ) { $g++; } $z .= $row( $id, $it ); }
+		if ( ! $n ) { continue; }
+		$ges += $n; $fert += $g; $ist = $akt && $akt['modul'] === $mid; $dn = $g >= $n; $kl = preg_match( '/Klasse\s*(\d+):?\s*(.*)/u', (string) $m['titel'], $mm ) ? array( 'Klasse ' . $mm[1], $mm[2] ) : array( (string) $m['titel'], '' );
+		$h .= '<details class="mxpf-k' . ( $ist ? ' akt' : '' ) . ( $dn ? ' fertig' : '' ) . ( ! $ist && ! $dn && ! $g ? ' zu' : '' ) . '"' . ( $ist ? ' open' : '' ) . '><summary>' . mxkt_mond_svg( $n ? $g / $n : 0, 46, $dn ) . '<span class="mxpf-t"><b>' . esc_html( $kl[0] ) . '</b><small>' . esc_html( $kl[1] ) . '</small></span><em>' . (int) $g . '/' . (int) $n . '</em></summary><div class="mxpf-b"><p class="mxlu-z">' . esc_html( $m['ziel'] ) . '</p>' . $z . '</div></details>';
+	}
+	$h .= '</div><p class="mxlu-z"><a href="' . esc_url( mxkt_url( array( 'v' => 'plan' ) ) ) . '">⚙ Rangliste, Klasse überspringen, Kurs neu beginnen</a></p></div>';
 	return $h;
 }
 function mxkt_start_css() {
