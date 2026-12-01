@@ -502,13 +502,12 @@ function mxkt_unt_nav( $v ) {
 
 // Seit 1.608.0: ein fester Reiter-Kopf (Start, Mit Luna sprechen, Übungen, Mein Unterricht, Nachtlabor). Ein Klick tauscht nur den Inhalt darunter aus, die Seite lädt nicht neu und man bleibt im Luna-Bereich.
 function mxkt_reiter( $v ) {
-	$ak = 'uebungen' === $v ? 'uebungen' : ( 'plan' === $v ? 'plan' : ( in_array( $v, array( 'labor', 'weg', 'notizen', 'lehrer' ), true ) ? 'notizen' : ( '' === $v ? 'start' : $v ) ) );
+	$ak = 'uebungen' === $v ? 'uebungen' : ( 'plan' === $v ? 'gespraech' : ( in_array( $v, array( 'labor', 'weg', 'notizen', 'lehrer' ), true ) ? 'notizen' : ( '' === $v ? 'start' : $v ) ) );
 	$t = array(
 		array( 'start', '🌌 Start', array() ),
-		array( 'gespraech', '💬 Mit ' . mxkt_name() . ' sprechen', array( 'v' => 'gespraech', 'k' => 'frei' ) ),
+		array( 'gespraech', '💬 Lehrplan & ' . mxkt_name(), array( 'v' => 'gespraech', 'k' => 'frei' ) ),
 		array( 'uebungen', '🏋 Übungen', array( 'v' => 'uebungen' ) ),
 		array( 'nacht', '🌙 Nacht', array( 'v' => 'nacht' ) ),
-		array( 'plan', '📚 Lehrplan', array( 'v' => 'plan' ) ),
 		array( 'notizen', '📌 Erkenntnisse', array( 'v' => 'notizen' ) ),
 	);
 	$h = '<div class="mxkt-gr"><small>🧭 Im Mentor Portal</small><h2>🌌 Klartraum mit ' . esc_html( mxkt_name() ) . '</h2></div><nav class="mxkt-rt" aria-label="Klartraum mit ' . esc_attr( mxkt_name() ) . '">';
@@ -537,7 +536,7 @@ function mxkt_l_css() {
 	return '<style>'
 	. $q . '.mxlu-z{margin:0 0 10px;color:' . $go . '!important;-webkit-text-fill-color:' . $go . '!important;font-size:.9rem;line-height:1.4}'
 	. $q . '.mxlu-n{display:grid;gap:8px;margin:0 0 12px}' . $q . '.mxlu-n>div{min-width:0;padding:8px 10px;border-radius:14px;background:#d9b95f;border:1px solid #b8932f}'
-	. $q . '.mxlu-n small{display:block;color:#3a2c08!important;-webkit-text-fill-color:#3a2c08!important;font-weight:600;font-size:.72rem;line-height:1.2}' . $q . '.mxlu-n b{display:block;margin-top:2px;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important;font-size:.95rem;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+	. $q . 'a.mxlu-weiter{display:block;margin:0 0 10px;padding:12px 14px;border-radius:14px;text-align:center;text-decoration:none!important;line-height:1.3}' . $q . '.mxlu-n small{overflow-wrap:anywhere;display:block;color:#3a2c08!important;-webkit-text-fill-color:#3a2c08!important;font-weight:600;font-size:.72rem;line-height:1.2}' . $q . '.mxlu-n b{display:block;margin-top:2px;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important;font-size:.95rem;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
 	. $q . '.mxlu-n span{display:block;height:5px;margin-top:6px;border-radius:99px;background:rgba(26,20,5,.22);overflow:hidden}' . $q . '.mxlu-n u{display:block;height:100%;background:#1a1405;text-decoration:none}'
 	/* Liste links, Inhalt rechts */
 	. $q . '.mxlu-md{display:grid;grid-template-columns:minmax(230px,290px) minmax(0,1fr);gap:14px;align-items:start}' . $q . '.mxlu-md.mxlu-solo{display:block}'
@@ -657,8 +656,8 @@ function mxkt_start_uebersicht( $it, $items, $p, $plan, $fertig, $ges ) {
 	}
 	$ht = function_exists( 'mxkl_ticks_heute' ) && function_exists( 'mxkl_tag_alle' ) ? count( mxkl_ticks_heute() ) . ' von ' . count( mxkl_tag_alle() ) : '';
 	$kach = array(
-		array( '🎓', 'Du bist in', $kn, $ks, mxkt_url( array( 'v' => 'plan' ) ) ),
-		array( '📚', 'Lehrplan', (int) $fertig . ' von ' . (int) $ges, 'Schritte geschafft', mxkt_url( array( 'v' => 'plan' ) ) ),
+		array( '🎓', 'Du bist in', $kn, $ks, mxkt_url( array( 'v' => 'gespraech', 'k' => 'frei' ) ) ),
+		array( '📚', 'Lehrplan', (int) $fertig . ' von ' . (int) $ges, 'Schritte geschafft', mxkt_url( array( 'v' => 'gespraech', 'k' => 'frei' ) ) ),
 		array( '📌', 'Festgehalten', (string) count( $n ), 'Erkenntnisse', mxkt_url( array( 'v' => 'notizen' ) ) ),
 	);
 	$kach[] = '' !== $ht ? array( '🏋️', 'Heute', $ht, 'Übungen erledigt', mxkt_url( array( 'v' => 'uebungen' ) ) ) : array( '🗝', 'Traumzeichen', '', 'Meine Zeichen', mxkt_url( array( 'v' => 'notizen', 'm' => 'ok' ) ) );
@@ -924,24 +923,24 @@ function mxkt_l_gespraeche( $k ) {
 		$t = $frei ? '<a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $id ) ) ) . '">' . esc_html( $titel ) . '</a>' : '<span class="mxlu-g">' . esc_html( $titel ) . '</span>';
 		return '<div class="mxlu-r' . ( $id === $k ? ' mxlu-an' : '' ) . '"><span class="mxlu-d" aria-hidden="true">' . $ico . '</span><div class="mxlu-t">' . $t . ( '' !== $sub ? '<small>' . esc_html( $sub ) . '</small>' : '' ) . '</div></div>';
 	};
-	$b = $row( 'frei', '💬', 'Frei sprechen', 'Traum erzählen, Fragen stellen' ) . $row( 'woche', '🗓', 'Wochenrückblick', 'Auf die letzten sieben Tage schauen' );
+	$b = ( $akt ? '<a class="mxk-btn mxlu-weiter" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $akt['id'] ) ) ) . '">👉 Jetzt dran: ' . esc_html( $akt['titel'] ) . '</a>' : '' ) . $row( 'frei', '💬', 'Frei sprechen', 'Traum erzählen, Fragen stellen' ) . $row( 'woche', '🗓', 'Wochenrückblick', 'Auf die letzten sieben Tage schauen' );
 	$offen = isset( $items[ $k ] ) ? $items[ $k ]['modul'] : ( $akt ? $akt['modul'] : '' );
 	$ge = 0;
 	foreach ( mxkt_plan() as $mid => $m ) {
 		$z = ''; $n = 0; $g = 0;
 		foreach ( $items as $id => $it ) {
-			if ( $it['modul'] !== $mid || 'training' === $it['typ'] ) { continue; }
+			if ( $it['modul'] !== $mid ) { continue; }
 			$n++; $dn = isset( $p['done'][ $id ] ); $fr = mxkt_frei( $id ); $c = mxkt_chat( $id ); $ist = $akt && $akt['id'] === $id;
-			$ico = $dn ? '✅' : ( $ist ? '👉' : ( $c ? '💬' : ( $fr ? '○' : '🔒' ) ) );
-			$typ = 'lektion' === $it['typ'] ? 'Lektion' : ( 'pruefung' === $it['typ'] ? 'Meilenstein' : 'Auswertung' );
+			$ico = $dn ? '✅' : ( $ist ? '👉' : ( $c ? '💬' : ( $fr ? ( 'training' === $it['typ'] ? '🏋' : '○' ) : '🔒' ) ) );
+			$typ = 'lektion' === $it['typ'] ? 'Lektion' : ( 'pruefung' === $it['typ'] ? 'Meilenstein' : ( 'training' === $it['typ'] ? 'Übung · ' . (int) mxkt_tage_soll( $it ) . ( 'technik' === $it['art'] ? ' Nächte' : ' Tage' ) . ( mxkt_wahlfrei( $it, $p ) ? ' · freiwillig' : '' ) : 'Auswertung' ) );
 			$sub = $typ . ( $dn ? ' · geschafft' : ( $c ? ' · begonnen' : ( $fr ? '' : ' · noch gesperrt' ) ) );
 			$z .= $row( $id, $ico, $it['titel'], $sub, $fr ); if ( $dn ) { $g++; }
 		}
 		if ( ! $n ) { continue; }
 		$ge += $g;
-		$b .= '<details class="mxlg-kl"' . ( $mid === $offen ? ' open' : '' ) . '><summary><b>' . esc_html( $m['titel'] ) . '</b><em>' . ( $g >= $n ? '✅ ' : '' ) . (int) $g . ' von ' . (int) $n . '</em></summary>' . $z . '</details>';
+		$b .= '<details class="mxlg-kl"' . ( $mid === $offen ? ' open' : '' ) . '><summary><b>' . esc_html( $m['titel'] ) . '</b><em>' . ( $g >= $n ? '✅ ' : '' ) . (int) $g . ' von ' . (int) $n . '</em></summary><p class="mxlu-z" style="margin:6px 0">' . esc_html( $m['ziel'] ) . '</p>' . $z . '</details>';
 	}
-	return '<section class="mxlu-pn on mxlg-pn"><div class="mxlg-h"><i class="mxlu-i" aria-hidden="true">🧑‍🏫</i><b>Gespräche mit ' . esc_html( $nm ) . '</b><em>' . (int) $ge . ' geschafft</em></div><div class="mxlg-b">' . $b . '</div></section>';
+	return '<section class="mxlu-pn on mxlg-pn"><div class="mxlg-h"><i class="mxlu-i" aria-hidden="true">🧑‍🏫</i><b>Gespräche mit ' . esc_html( $nm ) . '</b><em>' . (int) $ge . ' geschafft</em></div><div class="mxlg-b">' . $b . '<p class="mxlu-z" style="margin:10px 0 0"><a href="' . esc_url( mxkt_url( array( 'v' => 'plan' ) ) ) . '">⚙ Rangliste, Klasse überspringen, Kurs neu beginnen</a></p></div></section>';
 }
 // Seit 1.614.0: Gesprächsseite mit der Liste links (Klassen einklappbar) und dem Chat rechts; am Handy steht der Chat oben
 function mxkt_lg_wrap( $liste, $rechts ) {
@@ -992,7 +991,7 @@ function mxkt_plan_html() {
 		$zeug = $pid ? ( isset( $p['done'][ $pid ] ) ? '✅ Zeugnis: ' . esc_html( $p['done'][ $pid ]['res'] ) : '📝 Meilenstein noch offen' ) : ( $alle && $fert >= $alle ? '✅ Klasse abgeschlossen' : '' );
 		$z = '<p class="mxlu-k">' . esc_html( $m['ziel'] ) . '</p>' . ( '' !== $zeug ? '<p class="mxlu-zg">' . $zeug . '</p>' : '' );
 		foreach ( $items as $id => $it ) {
-			if ( $it['modul'] !== $mid || 'training' === $it['typ'] ) { continue; } $dn = $p['done'][ $id ] ?? null; $ist = $akt && $akt['id'] === $id;
+			if ( $it['modul'] !== $mid ) { continue; } $dn = $p['done'][ $id ] ?? null; $ist = $akt && $akt['id'] === $id;
 			$z .= mxkt_l_zeile( $dn ? '✅' : ( $ist ? '👉' : '○' ), '<a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $id ) ) ) . '">' . ( $it['eigen'] ? '💡 ' : '' ) . esc_html( $it['titel'] ) . '</a>', esc_html( $dn ? $dn['res'] : mb_substr( $it['text'], 0, 110 ) . ( mb_strlen( $it['text'] ) > 110 ? ' …' : '' ) ), $dn ? mxkt_form( 'mxkt_zurueck', array( 'id' => $id ), 'Wiederholen', 'mxk-btn mxk-btn2 mxco-sm' ) : '' );
 		}
 		$z .= '<details class="mxlu-u"><summary>🏆 Rangliste</summary>' . mxkt_rangliste_html( $mid ) . '</details>';
