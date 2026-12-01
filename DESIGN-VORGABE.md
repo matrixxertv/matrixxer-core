@@ -300,3 +300,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.620.0: Luna Etappe 4: Einschlafreisen (Audio, Upload im Admin-Bereich des Nacht-Modus), gemeinsame Klartraum-Nacht (Fr auf Sa), FLUX-Nacht (einmal pro Woche, Wochentag und Text einstellbar, Anmeldung, Symbole am Morgen), Neu-Liste und Funktionen aktualisiert
 - 1.621.0: Luna: Reiter Lehrplan entfällt, Liste im Reiter Lehrplan & Luna zeigt jetzt auch alle Übungen mit Klassenziel und Knopf Jetzt dran; Kurs-Optionen weiter über Link
 - 1.622.0: Luna: jede Übung öffnet zuerst die Karte (Worum es geht, Dauer, Empfehlung Lektion), Luna startet erst nach Übung beginnen
+- 1.623.0: Luna: Reiter Heute üben (Check-in oben, Kernpfad-Karte, Klassenlisten raus), Check-in-Knopf auf Start, ruhigere Optik (Zahlenzeile, helle Karten, einheitliche Goldlinien)
