@@ -634,7 +634,7 @@ function mxkt_html_roh() {
 	if ( in_array( $v, array( 'notizen', 'lehrer', 'labor', 'weg' ), true ) ) { return $h . $zur . mxkt_notizen_html() . '</div>'; } // seit 1.614.0: Fortschritt ist ein Bereich in Erkenntnisse
 	if ( 'weg' === $v ) { $v = 'labor'; }
 	$fx = apply_filters( 'mxkt_view', null, $v ); if ( is_string( $fx ) ) { if ( 'labor' === $v && function_exists( 'mxnl_url' ) ) { $fx .= '<div class="mxk-card"><p style="margin:0"><a href="' . esc_url( mxnl_url() ) . '">🔬 Traumjournal, Zähler und Entspannen im Nachtlabor ›</a></p></div>'; } return $h . $zur . $fx . '</div>'; }
-	$msg = array( 'pause' => 'Pause gespeichert. Das Gespräch bleibt genau so, wie es ist. Du kannst jederzeit weitermachen.', 'ok' => 'Check-in gespeichert.', 'weiter' => 'Training abgeschlossen und ausgewertet. Weiter geht es mit dem nächsten Schritt.', 'mehr' => 'Zwei Tage verlängert.', 'skip' => 'Übersprungen.', 'name' => 'Gespeichert.', 'parallel' => 'Gespeichert. Deine Übungen laufen jetzt parallel, du siehst sie unter „Heute“.', 'neu' => 'Der Kurs beginnt neu. Dein alter Stand ist gesichert. Luna weiß jetzt nichts mehr über dich, sie lernt dich in der ersten Lektion kennen.', 'neu0' => 'Es wurde nichts geändert. Setz bitte das Häkchen, wenn du sicher neu beginnen willst.', 'bestanden' => 'Meilenstein bestanden. Glückwunsch, du kommst in die nächste Klasse.', 'nichtbest' => 'Das hat noch nicht gereicht, das ist okay. Schau dir die Hinweise an oder sprich mit Luna über die Gründe, dann versuchst du es nochmal.', 'fertig' => 'Lektion abgeschlossen. Dein Lehrer hat sich das Wichtige gemerkt.' );
+	$msg = array( 'pause' => 'Pause gespeichert. Das Gespräch bleibt genau so, wie es ist. Du kannst jederzeit weitermachen.', 'ok' => 'Check-in gespeichert.', 'weiter' => 'Training abgeschlossen und ausgewertet. Weiter geht es mit dem nächsten Schritt.', 'mehr' => 'Zwei Tage verlängert.', 'mini' => 'Deine Minute zählt als heute geschafft. Schön, dass du dran bleibst.', 'skip' => 'Übersprungen.', 'name' => 'Gespeichert.', 'parallel' => 'Gespeichert. Deine Übungen laufen jetzt parallel, du siehst sie unter „Heute“.', 'neu' => 'Der Kurs beginnt neu. Dein alter Stand ist gesichert. Luna weiß jetzt nichts mehr über dich, sie lernt dich in der ersten Lektion kennen.', 'neu0' => 'Es wurde nichts geändert. Setz bitte das Häkchen, wenn du sicher neu beginnen willst.', 'bestanden' => 'Meilenstein bestanden. Glückwunsch, du kommst in die nächste Klasse.', 'nichtbest' => 'Das hat noch nicht gereicht, das ist okay. Schau dir die Hinweise an oder sprich mit Luna über die Gründe, dann versuchst du es nochmal.', 'fertig' => 'Lektion abgeschlossen. Dein Lehrer hat sich das Wichtige gemerkt.' );
 	$m = isset( $_GET['m'] ) ? sanitize_key( wp_unslash( $_GET['m'] ) ) : '';
 	if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card"><p style="margin:0">' . esc_html( $msg[ $m ] ) . '</p></div>'; }
 	$p = mxkt_prog(); $it = mxkt_aktuell(); $plan = mxkt_plan();
@@ -665,6 +665,7 @@ function mxkt_start_uebersicht( $it, $items, $p, $plan, $fertig, $ges ) {
 	$h = mxkt_start_css() . '<div class="mxst-k">';
 	foreach ( $kach as $x ) { $h .= '<a class="mxst-t" href="' . esc_url( $x[4] ) . '"><span class="mxst-i">' . $x[0] . '</span><small>' . esc_html( $x[1] ) . '</small><b>' . $x[2] . '</b><em>' . esc_html( $x[3] ) . '</em></a>'; }
 	$h .= '</div>';
+	$h .= mxkt_dranbleiben_html();
 	if ( $n ) {
 		$l = reset( $n );
 		$h .= '<div class="mxst-f"><small>' . esc_html( ( $ty[ $l['typ'] ][0] ?? '📌' ) . ' Dein letzter festgehaltener Punkt · ' . wp_date( 'j.n.', strtotime( $l['ts'] . ' 12:00' ) ) ) . '</small><p>' . esc_html( $l['t'] ) . '</p></div>';
@@ -686,6 +687,10 @@ function mxkt_start_css() {
 		. $y . 'f{margin:0 0 12px;padding:14px 16px;border-radius:16px;background:linear-gradient(165deg,#171036,#0d0922)!important;border:1px solid #6b5a30!important}'
 		. $y . 'f small{display:block;font-size:12px;font-weight:700;color:#c9c0e6!important;-webkit-text-fill-color:#c9c0e6!important}'
 		. $y . 'f p{margin:6px 0 0;font-size:16px;line-height:1.45;color:#f3ead2!important;-webkit-text-fill-color:#f3ead2!important}'
+		. $y . 'd{margin:0 0 12px;padding:14px 16px;border-radius:16px;background:linear-gradient(165deg,#171036,#0d0922)!important;border:1px solid #6b5a30!important}'
+		. $y . 'dk{display:flex;gap:12px;align-items:center}.mxkt .mxst-dk>span{font-size:30px}' . $y . 'dk b{display:block;font-size:20px;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}' . $y . 'dk small,' . $y . 'dn{color:#c9c0e6!important;-webkit-text-fill-color:#c9c0e6!important;font-size:12px}'
+		. $y . 'kv{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;align-items:end;height:74px;margin:12px 0 4px}' . $y . 'kv>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;height:100%}' . $y . 'kv i{display:block;width:100%;max-width:26px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#d4b45a,#8a7440)}' . $y . 'kv u{text-decoration:none;font-size:11px;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important;height:14px;line-height:14px}'
+		. $y . 'dm{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(212,180,90,.1);border:1px dashed #8a7440}' . $y . 'dm b{display:block;color:#f3ead2!important;-webkit-text-fill-color:#f3ead2!important;margin-bottom:4px}' . $y . 'dm span{display:block;font-size:14px;line-height:1.45;color:#d6cdf0!important;-webkit-text-fill-color:#d6cdf0!important;margin-bottom:8px}'
 		. $y . 'w{display:block;margin:0 0 12px;padding:13px 16px;border-radius:999px;text-align:center;font-weight:800;text-decoration:none!important;background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid #af8e3f!important;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}'
 		. '</style>';
 }
@@ -1075,6 +1080,7 @@ function mxkt_system_roh( $k ) {
 		. ( $it && 't0b' === $it['id'] ? "\n\nERWARTUNG: Hilf ihr, das Gefühl von Gewissheit zu finden und in ihren Satz zu bringen. Frage nach etwas, bei dem sie sich ganz sicher ist, und verbinde das Gefühl mit dem Satz." : '' )
 		. ( $it && in_array( $it['typ'], array( 'lektion', 'auswertung' ), true ) ? "\n\nSTUNDENENDE: Du leitest diese Stunde und beendest sie selbst. Eine Stunde hat einen klaren Anfang (die Begrüßung) und ein klares Ende. Sobald das Ziel der Stunde erreicht ist und sie die Kernpunkte verstanden hat (meist nach etwa 8 bis 14 Nachrichten von ihr), sprichst du eine kurze Schlussrunde: höchstens 3 Sätze, was sie mitnimmt und was sie bis zur nächsten Stunde tut. Setze danach als allerletzte Zeile genau: [[ENDE]]. Setze [[ENDE]] nie zu früh, nie mitten in einer Erklärung und nie, solange sie noch eine offene Frage hat. Fragt sie nach der Schlussrunde noch etwas, beantworte es und setze kein zweites [[ENDE]]." : '' )
 		. ( '' !== ( $lbt = mxkt_logbuch_text() ) ? "\nIHR LOGBUCH (hat sie selbst in der App eingetragen, du kannst es jederzeit nutzen):\n" . $lbt . "WICHTIG: Sie führt bereits ein Traumprotokoll (siehe oben) und im Logbuch Zyklus, Stimmung, Energie und Schlaf. Gib ihr deshalb KEINE Übung, bei der sie nur dasselbe aufschreiben oder beobachten soll (Traumtagebuch, Zyklus beobachten, Schlaf-, Stimmungs- oder Energieprotokoll). Frag auch nicht nach Daten, die dort schon stehen. Nutze sie stattdessen aktiv: verbinde ihre Träume mit Zyklusphase, Schlaf und Stimmung, und sag ihr, was dir auffällt.\n" : '' )
+		. ( function () { $s = mxkt_serie(); if ( ! $s['hat'] ) { return ''; } return "\nDRANBLEIBEN: Sie hat gerade " . $s['serie'] . ' Tage in Folge etwas gemacht (Rekord ' . $s['best'] . '), seit ' . $s['ohne'] . ' Tagen ohne Eintrag. ' . ( $s['ohne'] >= 5 ? 'Sie war eine Weile weg: Begrüße sie warm und ohne jeden Vorwurf, biete die Ein-Minuten-Version an (60 Sekunden still aufwachen, ein Wort aufschreiben, abends den Satz einmal sagen) statt des ganzen Plans.' : ( $s['serie'] >= 7 ? 'Würdige kurz, dass sie dranbleibt.' : '' ) ) . "\n"; } )()
 		. ( $akt ? "\nSTAND IM LEHRPLAN: Sie ist gerade bei " . $plan[ $akt['modul'] ]['titel'] . ' → ' . $akt['titel'] . ' (' . ( 'lektion' === $akt['typ'] ? 'Lektion' : ( 'auswertung' === $akt['typ'] ? 'Auswertung' : ( 'pruefung' === $akt['typ'] ? 'Meilenstein' : 'Training' ) ) ) . '). Erledigt hat sie ' . count( array_intersect_key( $p['done'], $items ) ) . ' von ' . count( $items ) . " Schritten. " . ( ( ! $it || $it['id'] !== $akt['id'] ) ? "Sprich mit ihr im Wissen darum, wo sie steht: greife den Stoff dieser Lektion auf, wenn es zum Thema passt, und sage ihr, dass sie diese Lektion links in der Liste anklicken kann, wenn sie sie jetzt machen möchte. Dränge nicht, und erkläre den Lehrplan nicht ungefragt.\n" : "\n" ) : "\nSie hat den Lehrplan komplett durchlaufen.\n" )
 		. apply_filters( 'mxkt_system_extra', '', $k )
 		. "\nHeute ist " . wp_date( 'j.n.Y' ) . '.';
@@ -1358,9 +1364,11 @@ function mxkt_nacht_html() {
 	$heute = array(); foreach ( mxkt_aktive() as $x ) { if ( 'technik' === $x['art'] ) { $heute[] = $x['titel']; } }
 	$zeiten = array(); for ( $m = 18 * 60; $m <= 27 * 60 + 30; $m += 30 ) { $t = sprintf( '%02d:%02d', floor( $m / 60 ) % 24, $m % 60 ); $zeiten[ $t ] = $t; }
 	$o = ''; foreach ( $zeiten as $t ) { $o .= '<option value="' . esc_attr( $t ) . '"' . ( $t === $bett ? ' selected' : '' ) . '>' . esc_html( $t ) . ' Uhr</option>'; }
+	$mh = (int) get_user_meta( $uid, 'mxkl_mail_h', true ); $mo = '<option value="0"' . ( $mh ? '' : ' selected' ) . '>Keine Erinnerung</option>'; for ( $i = 5; $i <= 10; $i++ ) { $mo .= '<option value="' . $i . '"' . ( $mh === $i ? ' selected' : '' ) . '>' . $i . ':00 Uhr</option>'; }
 	$tk = mxkt_nacht_techniken();
 	$h = mxkt_nacht_css() . '<div class="mxnm mxnm-ohnejs" id="mxnm">';
 	$h .= '<div class="mxnm-tb" role="tablist"><button type="button" data-p="abend">🌙 Abend</button><button type="button" data-p="nacht">👁 Nachts wach</button><button type="button" data-p="morgen">☀️ Morgen</button></div>';
+	if ( 'mailok' === ( $_GET['m'] ?? '' ) ) { $h .= '<p class="mxnm-gr">✓ Erinnerung gespeichert.</p>'; }
 	if ( 'traum' === ( $_GET['m'] ?? '' ) ) { $h .= '<p class="mxnm-gr">✓ Gespeichert. Dein Traum steht jetzt im Traumprotokoll, und ' . esc_html( $nm ) . ' kennt ihn.</p>'; }
 	// Abend
 	$h .= '<div class="mxnm-p" data-p="abend"><h3>Heute Nacht</h3><p class="mxnm-k">Dein Satz für heute. Sag ihn beim Einschlafen langsam und mit Gewissheit.</p><p class="mxnm-gr">„' . esc_html( $satz ) . '“</p>';
@@ -1368,7 +1376,8 @@ function mxkt_nacht_html() {
 	if ( '' !== $mis ) { $h .= '<p class="mxnm-k">🧭 Deine Missionskarte</p><p class="mxnm-gr" style="font-size:21px">' . esc_html( $mis ) . '</p>'; }
 	$h .= '<label for="mxnm-bett" class="mxnm-k">Ich gehe ins Bett um</label><select id="mxnm-bett">' . $o . '</select>'
 		. '<div id="mxnm-wz" style="margin-top:10px"></div><p class="mxnm-k">Wach-zurück-ins-Bett: Wecker etwa 5 bis 6 Stunden nach dem Einschlafen. Stell ihn leise und sanft. Es reicht, es 2 bis 3 Nächte pro Woche zu machen, am besten vor einem freien Morgen.</p>'
-		. '<p class="mxnm-k">Tipp: Helligkeit ganz runter, Nachtmodus an, Stift und Zettel oder dieses Fenster griffbereit.</p></div>';
+		. '<p class="mxnm-k">Tipp: Helligkeit ganz runter, Nachtmodus an, Stift und Zettel oder dieses Fenster griffbereit.</p>'
+		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin-top:12px"><input type="hidden" name="action" value="mxkt_mail_h">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false ) . '<label for="mxnm-mh2" class="mxnm-k">Morgens per E-Mail erinnern (zur Ortszeit deines Geräts)</label><select id="mxnm-mh2" name="h">' . $mo . '</select><button class="mxnm-b zwei">Speichern</button></form></div>';
 	// Nachts
 	$h .= '<div class="mxnm-p" data-p="nacht"><h3>Du bist wach</h3><p class="mxnm-k">Bleib ruhig und liegen. Wähle eine Technik und tippe dich durch.</p><div class="mxnm-tk">';
 	foreach ( $tk as $key => $t ) { $h .= '<button type="button" data-t="' . esc_attr( $key ) . '">' . esc_html( $t[0] ) . '</button>'; }
@@ -1388,7 +1397,7 @@ function mxkt_nacht_html() {
 function q(s){return R.querySelector(s)}function qa(s){return R.querySelectorAll(s)}function z(n){return(n<10?"0":"")+n}
 function teil(p){qa(".mxnm-p").forEach(function(e){e.classList.toggle("on",e.getAttribute("data-p")===p)});qa(".mxnm-tb button").forEach(function(e){e.classList.toggle("on",e.getAttribute("data-p")===p)})}
 qa(".mxnm-tb button").forEach(function(b){b.addEventListener("click",function(){teil(b.getAttribute("data-p"))})});
-var hh=new Date().getHours();teil(hh>=17||hh<1?"abend":(hh<5?"nacht":(hh<12?"morgen":"abend")));
+var hh=new Date().getHours(),tq="";try{tq=new URLSearchParams(location.search).get("t")||""}catch(e){}teil(tq==="morgen"||tq==="nacht"||tq==="abend"?tq:(hh>=17||hh<1?"abend":(hh<5?"nacht":(hh<12?"morgen":"abend"))));
 var u=q("#mxnm-uhr");if(u){var d=new Date();u.value=d.getHours()+":"+z(d.getMinutes())}
 function weck(){var v=q("#mxnm-bett").value.split(":"),m=parseInt(v[0],10)*60+parseInt(v[1],10),o="";[[270,"4:30 Std. (Ende eines Zyklus)"],[330,"5:30 Std. (Wach-zurück-ins-Bett)"],[360,"6:00 Std. (Wach-zurück-ins-Bett)"],[450,"7:30 Std. (Traumfenster am Morgen)"]].forEach(function(a){var t=(m+15+a[0])%1440;o+="<div class=mxnm-z><span>"+a[1]+"</span><b>"+z(Math.floor(t/60))+":"+z(t%60)+" Uhr</b></div>"});q("#mxnm-wz").innerHTML="<p class=mxnm-k>Wecker, wenn du etwa 15 Minuten nach dem Hinlegen einschläfst:</p>"+o}
 var sel=q("#mxnm-bett");if(sel){weck();sel.addEventListener("change",function(){weck();var f=new FormData();f.append("action","mxnn");f.append("o","bett");f.append("v",sel.value);f.append("n",D.nonce);fetch(D.ajax,{method:"POST",body:f,credentials:"same-origin"}).catch(function(){})})}
@@ -1400,3 +1409,68 @@ q("#mxnm-wt").addEventListener("click",function(){timer("#mxnm-cd",900,"Jetzt wi
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=q("#mxnm-mic");if(SR&&mic){mic.style.display="block";var rec=null,an=false;mic.addEventListener("click",function(){if(an&&rec){rec.stop();return}rec=new SR();rec.lang="de-DE";rec.continuous=true;rec.interimResults=false;rec.onresult=function(e){var s="";for(var k=e.resultIndex;k<e.results.length;k++){if(e.results[k].isFinal)s+=e.results[k][0].transcript+" "}var ta=q("#mxnm-t");ta.value=(ta.value?ta.value+" ":"")+s.trim()};rec.onend=function(){an=false;mic.textContent="🎙 Sprechen"};try{rec.start();an=true;mic.textContent="⏹ Aufnahme beenden"}catch(x){}})}})();</script>';
 	return $h;
 }
+
+// ---------------------------------------------------------------------------
+// Dranbleiben (seit 1.619.0): Serie, Wochenkurve, Ein-Minuten-Version nach einer Pause, Morgen-Erinnerung per E-Mail
+// ---------------------------------------------------------------------------
+function mxkt_aktive_tage() {
+	$d = array();
+	foreach ( mxkt_log() as $t => $x ) { if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $t ) ) { $d[ $t ] = 1; } }
+	foreach ( mxkt_traeume( 200 ) as $t => $x ) { $d[ $t ] = 1; }
+	foreach ( (array) ( mxkt_prog()['mini'] ?? array() ) as $t ) { $d[ $t ] = 1; }
+	return $d;
+}
+// Serie: Tage in Folge mit etwas Erledigtem (Check-in, Traumprotokoll oder die Ein-Minuten-Version). Heute noch offen? Dann zählt es ab gestern.
+function mxkt_serie() {
+	$d = mxkt_aktive_tage(); $heute = current_time( 'Y-m-d' ); $s = 0; $t = $heute;
+	if ( ! isset( $d[ $t ] ) ) { $t = wp_date( 'Y-m-d', strtotime( $t . ' 12:00' ) - DAY_IN_SECONDS ); }
+	while ( isset( $d[ $t ] ) ) { $s++; $t = wp_date( 'Y-m-d', strtotime( $t . ' 12:00' ) - DAY_IN_SECONDS ); }
+	$best = 0; $lauf = 0; $ks = array_keys( $d ); sort( $ks ); $vor = '';
+	foreach ( $ks as $k ) { $lauf = ( '' !== $vor && wp_date( 'Y-m-d', strtotime( $vor . ' 12:00' ) + DAY_IN_SECONDS ) === $k ) ? $lauf + 1 : 1; $best = max( $best, $lauf ); $vor = $k; }
+	$letzter = $ks ? end( $ks ) : ''; $ohne = '' === $letzter ? 0 : (int) floor( ( strtotime( $heute . ' 12:00' ) - strtotime( $letzter . ' 12:00' ) ) / DAY_IN_SECONDS );
+	return array( 'serie' => $s, 'best' => max( $best, $s ), 'ohne' => $ohne, 'heute' => isset( $d[ $heute ] ), 'hat' => (bool) $d );
+}
+// Letzte 8 Wochen (je 7 Tage rückwärts ab heute): Tage mit erinnertem Traum und Klarträume
+function mxkt_kurve() {
+	$tr = mxkt_traeume( 70 ); $heute = strtotime( current_time( 'Y-m-d' ) . ' 12:00' ); $o = array();
+	for ( $w = 7; $w >= 0; $w-- ) {
+		$e = 0; $k = 0; $pz = 0;
+		for ( $i = 0; $i < 7; $i++ ) { $t = wp_date( 'Y-m-d', $heute - ( $w * 7 + $i ) * DAY_IN_SECONDS ); if ( isset( $tr[ $t ] ) ) { if ( 'nichts' !== $tr[ $t ]['art'] ) { $e++; } if ( 'klar' === $tr[ $t ]['art'] ) { $k++; } if ( 'praeluzid' === $tr[ $t ]['art'] ) { $pz++; } } }
+		$o[] = array( 'e' => $e, 'k' => $k, 'p' => $pz, 'von' => wp_date( 'j.n.', $heute - ( $w * 7 + 6 ) * DAY_IN_SECONDS ) );
+	}
+	return $o;
+}
+add_action( 'admin_post_mxkt_mini', function () {
+	mxkt_post_ok(); $p = mxkt_prog(); $t = current_time( 'Y-m-d' ); $m = (array) ( $p['mini'] ?? array() ); if ( ! in_array( $t, $m, true ) ) { $m[] = $t; } $p['mini'] = array_slice( $m, -120 ); mxkt_prog_save( $p );
+	mxkt_zurueck( array( 'm' => 'mini' ) );
+} );
+function mxkt_dranbleiben_html() {
+	$s = mxkt_serie(); if ( ! $s['hat'] ) { return ''; }
+	$k = mxkt_kurve(); $mx = 1; $kl = 0; foreach ( $k as $x ) { $mx = max( $mx, $x['e'] ); $kl += $x['k']; }
+	$h = '<div class="mxst-d"><div class="mxst-dk"><span>🔥</span><div><b>' . (int) $s['serie'] . ( 1 === (int) $s['serie'] ? ' Tag' : ' Tage' ) . ' in Folge</b><small>Rekord ' . (int) $s['best'] . ' · ' . ( $s['heute'] ? 'heute schon erledigt ✓' : 'heute noch offen' ) . '</small></div></div><div class="mxst-kv" aria-label="Deine letzten 8 Wochen">';
+	foreach ( $k as $x ) { $h .= '<div title="' . esc_attr( 'Woche ab ' . $x['von'] . ': ' . $x['e'] . ' von 7 Tagen erinnert, ' . $x['k'] . ' Klartraum' ) . '"><i style="height:' . max( 4, (int) round( 46 * $x['e'] / $mx ) ) . 'px"></i><u>' . ( $x['k'] ? str_repeat( '★', min( 3, (int) $x['k'] ) ) : '·' ) . '</u></div>'; }
+	$h .= '</div><small class="mxst-dn">Balken: Tage mit erinnertem Traum pro Woche, Sterne: Klarträume. Zusammen in 8 Wochen: ' . (int) $kl . '.</small>';
+	if ( ! $s['heute'] ) {
+		$lang = $s['ohne'] >= 5;
+		$h .= '<div class="mxst-dm"><b>' . ( $lang ? 'Schön, dass du wieder da bist.' : 'Heute nur eine Minute reicht.' ) . '</b><span>' . ( $lang ? 'Kein Druck, du fängst nicht von vorn an. Mach heute nur das: ' : 'Wenn heute wenig Zeit ist, mach nur das: ' ) . 'Beim Aufwachen 60 Sekunden still bleiben und ein Wort aufschreiben, und abends den Satz einmal sagen. Das zählt als Tag.</span>'
+			. mxkt_form( 'mxkt_mini', array(), 'Ich habe meine Minute gemacht', 'mxk-btn mxk-btn2 mxco-sm' ) . '</div>';
+	}
+	return $h . '</div>';
+}
+// Morgen-Erinnerung per E-Mail zur gewählten Stunde (Ortszeit der Person), nur wenn noch nichts erledigt ist
+add_action( 'init', function () { if ( ! wp_next_scheduled( 'mxkt_cron' ) ) { wp_schedule_event( time() + 420, 'hourly', 'mxkt_cron' ); } } );
+add_action( 'mxkt_cron', function () {
+	$ids = get_users( array( 'meta_key' => 'mxkl_mail_h', 'meta_compare' => 'EXISTS', 'fields' => 'ID', 'number' => 500 ) );
+	foreach ( $ids as $uid ) {
+		$uid = (int) $uid; $h = (int) get_user_meta( $uid, 'mxkl_mail_h', true ); if ( $h < 4 || $h > 11 ) { continue; }
+		$z = (string) get_user_meta( $uid, 'mx_tz', true ); try { $tz = new DateTimeZone( function_exists( 'mxzt_ok' ) && mxzt_ok( $z ) ? $z : wp_timezone_string() ); } catch ( Exception $e ) { $tz = wp_timezone(); }
+		$jetzt = new DateTime( 'now', $tz ); $heute = $jetzt->format( 'Y-m-d' ); if ( (int) $jetzt->format( 'G' ) < $h || (int) $jetzt->format( 'G' ) > $h + 2 ) { continue; }
+		if ( get_user_meta( $uid, 'mxkl_mail_tag', true ) === $heute ) { continue; }
+		update_user_meta( $uid, 'mxkl_mail_tag', $heute ); $u = get_userdata( $uid ); if ( ! $u ) { continue; }
+		wp_mail( $u->user_email, 'Bleib kurz still: Was war gerade?', 'Guten Morgen ' . ( function_exists( 'mxco_name' ) ? mxco_name( $uid ) : '' ) . ",\n\nbevor du aufstehst: 60 Sekunden still liegen, Augen zu, und fragen „Was war gerade?“. Dann halte den Traum fest, auch Fetzen zählen.\n\nHier geht es direkt zum Nacht-Modus:\n" . mxkt_url( array( 'v' => 'nacht', 't' => 'morgen' ) ) . "\n\nDu kannst diese Mail im Nacht-Modus unter „Abend“ jederzeit ausschalten." );
+	}
+} );
+add_action( 'admin_post_mxkt_mail_h', function () {
+	mxkt_post_ok(); $h = (int) ( $_POST['h'] ?? 0 ); if ( $h >= 4 && $h <= 11 ) { update_user_meta( get_current_user_id(), 'mxkl_mail_h', $h ); } else { delete_user_meta( get_current_user_id(), 'mxkl_mail_h' ); }
+	mxkt_zurueck( array( 'v' => 'nacht', 'm' => 'mailok' ) );
+} );
