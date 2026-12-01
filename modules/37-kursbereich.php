@@ -624,7 +624,7 @@ function mxk_order_user( $order ) {
 // Neues Produkt ohne eigene Zeile: Zuordnung wie bei den anderen Produkten derselben Kategorie
 function mxk_kurse_fuer_produkt( $pid, $map ) {
 	if ( ! empty( $map[ $pid ] ) ) { return (array) $map[ $pid ]; }
-	$refs = array( 'energie-essenzen' => array( 20793, 24278, 20307, 21800, 21801, 23995, 16099, 21803, 20349, 21101, 20336, 21266, 20331, 20774, 20323, 20773, 21646, 23999, 19784, 15932, 15942, 20797, 27853 ), 'flux-transmissionen' => array( 28744, 28742, 28738, 28729, 28730 ) );
+	$refs = array( 'energie-essenzen' => array( 20793, 24278, 20307, 21800, 21801, 23995, 16099, 21803, 20349, 21101, 20336, 21266, 20331, 20774, 20323, 20773, 21646, 23999, 19784, 15932, 15942, 20797, 27853, 21684 ), 'flux-transmissionen' => array( 28744, 28742, 28738, 28729, 28730 ) );
 	foreach ( $refs as $cat => $ids ) {
 		if ( ! has_term( $cat, 'product_cat', $pid ) ) { continue; }
 		foreach ( $ids as $r ) { if ( ! empty( $map[ $r ] ) ) { return (array) $map[ $r ]; } }
@@ -1288,7 +1288,7 @@ add_action( 'admin_post_mxk_clean_blocks', function () {
 
 // Bisherige Zuordnung aus dem Modul "WooCommerce -> LifterLMS" (Produkt-ID => LifterLMS-Mitgliedschaft/Kurs)
 function mxk_legacy_pairs() {
-	$essenz = array( 20793, 24278, 20307, 21800, 21801, 23995, 16099, 21803, 20349, 21101, 20336, 21266, 20331, 20774, 20323, 20773, 21646, 23999, 19784, 15932, 15942, 20797, 27853 );
+	$essenz = array( 20793, 24278, 20307, 21800, 21801, 23995, 16099, 21803, 20349, 21101, 20336, 21266, 20331, 20774, 20323, 20773, 21646, 23999, 19784, 15932, 15942, 20797, 27853, 21684 );
 	$pairs = array();
 	foreach ( $essenz as $pid ) { $pairs[ $pid ] = 33411; }
 	$pairs += array( 28749 => 33485, 25799 => 33489, 32762 => 33483, 28744 => 33492, 28742 => 33492, 28738 => 33492, 28729 => 33492, 28730 => 33492,

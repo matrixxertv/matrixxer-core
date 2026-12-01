@@ -77,6 +77,7 @@ function matrixxer_digistore_create_woo_order( WP_REST_Request $request ) {
 		'575651' => 15942, // MindShift
 		'575742' => 20797, // Holistix
 		'575636' => 27853, // Garden of the Gods
+		'575732' => 21684, // ChakraStar
 
 		// Light Reset / Change NOW / Lifetimer
 		'575633' => 28749, // Flux Light Reset
