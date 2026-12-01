@@ -1743,5 +1743,7 @@ add_action( 'wp_head', function () {
 		. 'html body .mxln-sh.mxln-sh .mxln-sc.mxln-sc .mxln-sk{background:linear-gradient(180deg,#1a1b22,#0b0c10)!important;margin:0!important;padding:14px 16px!important;border-bottom:1px solid #af8e3f!important}'
 		. 'html body .mxln-sh.mxln-sh .mxln-sc.mxln-sc .mxln-sb{background:#ece4d0!important;background-color:#ece4d0!important;opacity:1!important;margin:0!important;border-radius:0!important}'
 		. 'html body .mxln-sh.mxln-sh .mxln-sc.mxln-sc .mxln-sf{background:#e2dac6!important;border-top:1px solid #c9b684!important}'
+		. 'html body .mxln-sh.mxln-sh .mxln-sc.mxln-sc{box-shadow:inset 0 0 0 9999px #ece4d0,0 12px 44px rgba(0,0,0,.55)!important;isolation:isolate}'
+		. 'html body .mxln-sh.mxln-sh .mxln-sc.mxln-sc .mxln-sb.mxln-sb{box-shadow:inset 0 0 0 9999px #ece4d0!important;mix-blend-mode:normal!important;backdrop-filter:none!important}'
 		. '</style>';
 }, 100 );
