@@ -598,9 +598,51 @@ function mxkt_html_roh() {
 	$h .= '<div class="mxkt-kopf"><small>🌌 Klartraum mit ' . esc_html( mxkt_name() ) . '</small><h3 style="margin:4px 0 2px">' . ( $it ? esc_html( $plan[ $it['modul'] ]['titel'] ) : 'Lehrplan geschafft' ) . '</h3><p style="margin:0">' . ( $it ? esc_html( $plan[ $it['modul'] ]['ziel'] ) : 'Du hast alle Schritte durchlaufen. Dein Lehrer begleitet dich weiter.' ) . '</p>'
 		. '<div class="mxkt-bar"><i style="width:' . ( $ges ? round( 100 * $fertig / $ges ) : 0 ) . '%"></i></div><small>' . (int) $fertig . ' von ' . (int) $ges . ' Schritten im Lehrplan geschafft · offen, ohne Enddatum</small>' . ( $it ? mxkt_weiter_knopf( $it ) : '' ) . '</div>';
 	if ( $it ) { if ( 'lektion' !== $it['typ'] ) { $h .= mxkt_heute_karte( $it ); } /* Lektion: nur der dunkle Kopf mit „Weitermachen“, die Karte darunter war doppelt */ foreach ( mxkt_aktive() as $aid => $ax ) { if ( $aid !== $it['id'] ) { $h .= '<p class="mxk-small" style="margin:0 0 4px">Läuft parallel:</p>' . mxkt_heute_karte( $ax ) . mxkt_form( 'mxkt_parallel', array( 'id' => $aid, 'was' => 'stop' ), 'Parallel beenden', 'mxk-btn mxk-btn2 mxco-sm' ); } } }
-	$nl = function_exists( 'mxnl_url' ) ? mxnl_url() : mxkt_url( array( 'v' => 'labor' ) );
-	$kl = function_exists( 'mxkl_ticks_heute' ) ? ( count( mxkl_ticks_heute() ) . ' von ' . count( mxkl_tag_alle() ) . ' Schritten heute' ) : 'Tagesplan von morgens bis in die Nacht';
+	$h .= mxkt_start_uebersicht( $it, $items, $p, $plan, $fertig, $ges );
 	return $h . '</div>';
+}
+
+// Start als Uebersicht: vier Kacheln, roter Faden, Wochenrueckblick (seit 1.616.0)
+function mxkt_start_uebersicht( $it, $items, $p, $plan, $fertig, $ges ) {
+	$n = mxkt_notizen(); $ty = mxkt_notiz_typen();
+	$kn = '-'; $ks = '';
+	if ( $it ) {
+		$kn = preg_match( '/Klasse\s*(\d+)/u', (string) $plan[ $it['modul'] ]['titel'], $mm ) ? 'Klasse ' . $mm[1] : esc_html( $plan[ $it['modul'] ]['titel'] );
+		$mi = 0; $md = 0; foreach ( $items as $id => $x ) { if ( $x['modul'] === $it['modul'] ) { $mi++; if ( isset( $p['done'][ $id ] ) ) { $md++; } } }
+		$ks = $md . ' von ' . $mi . ' Schritten';
+	}
+	$ht = function_exists( 'mxkl_ticks_heute' ) && function_exists( 'mxkl_tag_alle' ) ? count( mxkl_ticks_heute() ) . ' von ' . count( mxkl_tag_alle() ) : '';
+	$kach = array(
+		array( '🎓', 'Du bist in', $kn, $ks, mxkt_url( array( 'v' => 'plan' ) ) ),
+		array( '📚', 'Lehrplan', (int) $fertig . ' von ' . (int) $ges, 'Schritte geschafft', mxkt_url( array( 'v' => 'plan' ) ) ),
+		array( '📌', 'Festgehalten', (string) count( $n ), 'Erkenntnisse', mxkt_url( array( 'v' => 'notizen' ) ) ),
+	);
+	$kach[] = '' !== $ht ? array( '🏋️', 'Heute', $ht, 'Übungen erledigt', mxkt_url( array( 'v' => 'uebungen' ) ) ) : array( '🗝', 'Traumzeichen', '', 'Meine Zeichen', mxkt_url( array( 'v' => 'notizen', 'm' => 'ok' ) ) );
+	$h = mxkt_start_css() . '<div class="mxst-k">';
+	foreach ( $kach as $x ) { $h .= '<a class="mxst-t" href="' . esc_url( $x[4] ) . '"><span class="mxst-i">' . $x[0] . '</span><small>' . esc_html( $x[1] ) . '</small><b>' . $x[2] . '</b><em>' . esc_html( $x[3] ) . '</em></a>'; }
+	$h .= '</div>';
+	if ( $n ) {
+		$l = reset( $n );
+		$h .= '<div class="mxst-f"><small>' . esc_html( ( $ty[ $l['typ'] ][0] ?? '📌' ) . ' Dein letzter festgehaltener Punkt · ' . wp_date( 'j.n.', strtotime( $l['ts'] . ' 12:00' ) ) ) . '</small><p>' . esc_html( $l['t'] ) . '</p></div>';
+	}
+	$h .= '<a class="mxst-w" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => 'woche' ) ) ) . '">🗓 Wochenrückblick mit ' . esc_html( mxkt_name() ) . ' öffnen</a>';
+	return $h;
+}
+function mxkt_start_css() {
+	static $d = false; if ( $d ) { return ''; } $d = true;
+	$y = 'html body .mxkt .mxst-';
+	return '<style>'
+		. $y . 'k{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 12px}@media(min-width:900px){' . $y . 'k{grid-template-columns:repeat(4,minmax(0,1fr))}}'
+		. $y . 't.mxst-t{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:10px;row-gap:1px;align-items:center;padding:12px 14px;border-radius:16px;background:linear-gradient(165deg,#171036,#0d0922)!important;border:1px solid #6b5a30!important;text-decoration:none!important;min-width:0}'
+		. $y . 't .mxst-i{grid-row:1/4;font-size:26px;line-height:1}'
+		. $y . 't small{font-size:12px;font-weight:700;color:#c9c0e6!important;-webkit-text-fill-color:#c9c0e6!important;letter-spacing:.03em}'
+		. $y . 't b{font-size:19px;font-weight:800;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important;line-height:1.15}'
+		. $y . 't em{font-style:normal;font-size:12px;color:#d6cdf0!important;-webkit-text-fill-color:#d6cdf0!important}'
+		. $y . 'f{margin:0 0 12px;padding:14px 16px;border-radius:16px;background:linear-gradient(165deg,#171036,#0d0922)!important;border:1px solid #6b5a30!important}'
+		. $y . 'f small{display:block;font-size:12px;font-weight:700;color:#c9c0e6!important;-webkit-text-fill-color:#c9c0e6!important}'
+		. $y . 'f p{margin:6px 0 0;font-size:16px;line-height:1.45;color:#f3ead2!important;-webkit-text-fill-color:#f3ead2!important}'
+		. $y . 'w{display:block;margin:0 0 12px;padding:13px 16px;border-radius:999px;text-align:center;font-weight:800;text-decoration:none!important;background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid #af8e3f!important;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}'
+		. '</style>';
 }
 
 // Kompakte Orientierungskarte (wie bei Alma): Luna und Modul, Titel, drei Zahlenkacheln mit Balken
@@ -680,8 +722,20 @@ function mxkt_ende_chat( $c ) { $l = $c ? end( $c ) : null; return $l && 's' ===
 
 // Der aktuelle Schritt: Lektion, Training mit Check-in oder Auswertung
 // Eine einzige zusammenklappbare Karte: oben Schritt und Fortschritt, aufgeklappt die Anleitung und der Check-in
+function mxkt_weiter_ziel( $it ) {
+	// Die Stunde laeuft noch oder wurde nicht begonnen: genau dort weitermachen. Ist sie beendet, geht es zur naechsten.
+	if ( 'lektion' === $it['typ'] || 'auswertung' === $it['typ'] || 'pruefung' === $it['typ'] ) {
+		$c = mxkt_chat( $it['id'] );
+		if ( $c && mxkt_ende_chat( $c ) ) {
+			$p = mxkt_prog(); $weiter = false;
+			foreach ( mxkt_items() as $id => $x ) { if ( $weiter && ! isset( $p['done'][ $id ] ) ) { return $x; } if ( $id === $it['id'] ) { $weiter = true; } }
+		}
+	}
+	return $it;
+}
 function mxkt_weiter_knopf( $it ) {
-	$gl = esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $it['id'] ) ) );
+	$z = mxkt_weiter_ziel( $it );
+	$gl = esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $z['id'] ) ) );
 	$st = 'display:block;text-align:center;margin:14px 0 0;background:linear-gradient(135deg,#e9cf86,#d4b46a)!important;color:#2a1670!important;font-weight:800;text-decoration:none!important';
 	$h = '<a class="mxk-btn" style="' . $st . '" href="' . $gl . '">▶ Weitermachen mit ' . esc_html( mxkt_name() ) . '</a>';
 	return $h;
@@ -971,6 +1025,7 @@ function mxkt_system_roh( $k ) {
 		. ( '' !== $o ? "\nIhre letzten Einträge im Traumprotokoll (neueste zuerst):\n" . $o : "\nIm Traumprotokoll steht aus den letzten 30 Tagen noch nichts.\n" )
 		. ( $it && in_array( $it['typ'], array( 'lektion', 'auswertung' ), true ) ? "\n\nSTUNDENENDE: Du leitest diese Stunde und beendest sie selbst. Eine Stunde hat einen klaren Anfang (die Begrüßung) und ein klares Ende. Sobald das Ziel der Stunde erreicht ist und sie die Kernpunkte verstanden hat (meist nach etwa 8 bis 14 Nachrichten von ihr), sprichst du eine kurze Schlussrunde: höchstens 3 Sätze, was sie mitnimmt und was sie bis zur nächsten Stunde tut. Setze danach als allerletzte Zeile genau: [[ENDE]]. Setze [[ENDE]] nie zu früh, nie mitten in einer Erklärung und nie, solange sie noch eine offene Frage hat. Fragt sie nach der Schlussrunde noch etwas, beantworte es und setze kein zweites [[ENDE]]." : '' )
 		. ( '' !== ( $lbt = mxkt_logbuch_text() ) ? "\nIHR LOGBUCH (hat sie selbst in der App eingetragen, du kannst es jederzeit nutzen):\n" . $lbt . "WICHTIG: Sie führt bereits ein Traumprotokoll (siehe oben) und im Logbuch Zyklus, Stimmung, Energie und Schlaf. Gib ihr deshalb KEINE Übung, bei der sie nur dasselbe aufschreiben oder beobachten soll (Traumtagebuch, Zyklus beobachten, Schlaf-, Stimmungs- oder Energieprotokoll). Frag auch nicht nach Daten, die dort schon stehen. Nutze sie stattdessen aktiv: verbinde ihre Träume mit Zyklusphase, Schlaf und Stimmung, und sag ihr, was dir auffällt.\n" : '' )
+		. ( $akt ? "\nSTAND IM LEHRPLAN: Sie ist gerade bei " . $plan[ $akt['modul'] ]['titel'] . ' → ' . $akt['titel'] . ' (' . ( 'lektion' === $akt['typ'] ? 'Lektion' : ( 'auswertung' === $akt['typ'] ? 'Auswertung' : ( 'pruefung' === $akt['typ'] ? 'Klassenarbeit' : 'Training' ) ) ) . '). Erledigt hat sie ' . count( array_intersect_key( $p['done'], $items ) ) . ' von ' . count( $items ) . " Schritten. " . ( ( ! $it || $it['id'] !== $akt['id'] ) ? "Sprich mit ihr im Wissen darum, wo sie steht: greife den Stoff dieser Lektion auf, wenn es zum Thema passt, und sage ihr, dass sie diese Lektion links in der Liste anklicken kann, wenn sie sie jetzt machen möchte. Dränge nicht, und erkläre den Lehrplan nicht ungefragt.\n" : "\n" ) : "\nSie hat den Lehrplan komplett durchlaufen.\n" )
 		. apply_filters( 'mxkt_system_extra', '', $k )
 		. "\nHeute ist " . wp_date( 'j.n.Y' ) . '.';
 	return $s . mxkt_notiz_prompt();
