@@ -291,3 +291,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.615.11: Träume (Nachtlabor): Hintergrundkachel in dunklem Lila statt Fast-Schwarz.
 - 1.615.12: Deep Dive: Gesprächszeit als eigene Kachel in dunklem Lila (für alle Gespräch-Reiter und Protokoll).
 - 1.615.13: Deep Dive: Gesprächszeit-Kachel liegt unterhalb der großen Kachel (nicht mehr darin), nur sichtbar wenn Deep Dive offen ist.
+- 1.615.14: Deep Dive: Gesprächszeit-Kachel wirklich unterhalb der großen Kachel (1.615.13 enthielt die Änderung nicht).

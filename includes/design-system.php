@@ -1752,5 +1752,6 @@ add_action( 'wp_head', function () {
 		. 'html body .mxp-dd .mxp-bud.mxp-bud.mxp-bud.mxp-bud>b{color:#f3ead2!important;-webkit-text-fill-color:#f3ead2!important;font-size:14px!important}'
 		. 'html body .mxp-dd .mxp-bud.mxp-bud.mxp-bud.mxp-bud small{color:#d6cdf0!important;-webkit-text-fill-color:#d6cdf0!important}'
 		. 'html body .mxp-dd .mxp-bud.mxp-bud.mxp-bud.mxp-bud .ba{background:rgba(255,255,255,.18)!important;height:6px!important;border-radius:6px!important}'
+		. 'html body .mxbo-pane[data-t="durchlauf"]:not(.on)+.mxdl-budx{display:none!important}html body .mxdl-budx{display:block}'
 		. '</style>';
 }, 100 );
