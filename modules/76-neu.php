@@ -32,13 +32,17 @@ function mxnw_funktionen() {
 		array( '🧭', 'Mentor Portal', 'Der Bereich für Tiefgänger im Frühzugang, er gehört nicht zum kostenlosen BaseCamp: AI-Mind, Wandel, Klartraum mit Luna, Tiefengespräch und Ruhepol.', 'portal' ),
 		array( '🧠', 'AI-Mind', 'Fragen an das Wissen aus Blog und Videos von Nicki und Jonathan.', 'portal' ),
 		array( '🦋', 'Wandel', 'Innere Arbeit mit Alma für Ego-Transformation: geführte Sitzungen und Gespräche zum Nachlesen. Themen: Selbstwert und Selbstbild, Kindheit und Familie, Ängste und Blockaden, Glaubenssätze, Ego, Anteile und Schatten, Gefühle und Körper, Weiblichkeit, Loslassen und Verlustangst, Beziehungen und Grenzen, Arbeit, Erfolg und Geld, spirituelle Entwicklung, Vertrauen und Versorgtsein, Identität und Sinn, Neu verankern.', 'portal' ),
-		array( '🌌', 'Klartraum mit Luna', 'Einzelunterricht mit Luna, deiner persönlichen Traumlehrerin, Schritt für Schritt bis zum Klartraum. Erst eine Bestandsaufnahme: Was bremst dich? Dann Lektionen und Trainings zu Traumerinnerung (10 Methoden), 16 Reality Checks, Auslösern und Einschlaf-Sätzen, 10 Klartraum-Techniken und Klarträume halten. Jede Übung trainierst du mehrere Tage mit täglichem Check-in, Ranglisten zeigen, was bei dir wirkt. Dazu das Nachtlabor mit Tagesplan „Mein Tag im Kloster“, Reality-Check-Zähler, Wecker-Plan, Fortschrittskurve, Traumzeichen und Wochenrückblick mit Luna.', 'portal' ),
+		array( '🌌', 'Klartraum mit Luna', 'Einzelunterricht mit Luna, deiner persönlichen Traumlehrerin, Schritt für Schritt bis zum Klartraum. Erst eine Bestandsaufnahme: Was bremst dich? Dann Lektionen und Trainings zu Traumerinnerung (10 Methoden), 16 Reality Checks, Auslösern und Einschlaf-Sätzen, 10 Klartraum-Techniken und Klarträume halten. Jede Übung trainierst du mehrere Tage mit täglichem Check-in, Ranglisten zeigen, was bei dir wirkt. Luna wählt für dich einen Kernpfad aus Checks und Techniken, die übrigen sind freiwillig. Dazu der Nacht-Modus (dunkel, mit Wecker-Plan, Technik Schritt für Schritt und Traum festhalten per Tippen oder Sprache), Einschlafreisen als Audio, die gemeinsame Klartraum-Nacht, Serie und Wochenkurve, Tagesplan „Mein Tag im Kloster“, Reality-Check-Zähler, Traumzeichen und Wochenrückblick mit Luna.', 'portal' ),
 	);
 	return $f;
 }
 // Reiter "Neu": Datum => Liste von array( Status, Text ). Status: neu | test | bald | leer
 function mxnw_liste() {
 	return array(
+		'2026-12-01' => array(
+			array( 'neu', '<b>Klartraum mit Luna: Nacht-Modus</b>: Eine dunkle Ansicht für die Nacht mit deinem Wecker-Plan, Mild, Ssild und Wild Schritt für Schritt und einem Feld, um den Traum am Morgen sofort festzuhalten, auch per Sprache. Dazu Einschlafreisen zum Anhören, eine gemeinsame Klartraum-Nacht jeden Freitag und eine Serie, die zeigt, wie du dranbleibst.' ),
+			array( 'neu', '<b>Klartraum-Lehrplan neu geordnet</b>: Eine Probenacht schon in Klasse 2, tägliche Achtsamkeit, Fehlersuche und ein Protokoll mit vier Übungswochen. Luna wählt deinen Kernpfad, die anderen Übungen bleiben freiwillig. Wer noch keinen Klartraum hatte, bekommt einen neuen Nachtplan statt eines Stopps.' ),
+		),
 		'2026-11-25' => array(
 			array( 'neu', '<b>Finden &amp; Verstehen</b>: Eine neue Kachel neben Konto &amp; Settings mit einer Suche über alles, was du aufgeschrieben hast: Logbuch, Trigger, Träume, Alma, Aspekte und mehr. Du musst nicht wissen, wo du etwas eingetragen hast. Die Suche versteht Tippfehler, ähnliche Wörter und Zeitangaben wie „letzte Woche“ oder „im Oktober“.' ),
 		),
