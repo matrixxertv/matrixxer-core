@@ -294,3 +294,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.615.14: Deep Dive: Gesprächszeit-Kachel wirklich unterhalb der großen Kachel (1.615.13 enthielt die Änderung nicht).
 - 1.616.0: Klartraum mit Luna: Start ist jetzt eine Übersicht (Weitermachen öffnet laufende bzw. nächste Stunde, vier Kacheln, letzter festgehaltener Punkt, Wochenrückblick, Gesprächszeit als dunkellila Kachel unten); Luna kennt im freien Gespräch ihren Stand im Lehrplan.
 - 1.616.1: Luna-Lehrplan: „Klassenarbeit“ heißt jetzt überall „Meilenstein“
+- 1.617.0: Luna-Lehrplan Etappe 1: Probenacht (Klasse 2), Achtsamkeit (Klasse 3), Erwartung und Gewissheit (Klasse 4), Fehlersuche (Klasse 5), Kernpfad (Luna wählt Checks und Techniken, Rest freiwillig), Protokoll-Wochen mit Meilenstein als neue Klasse 6, Halten als Klasse 7 mit Probelauf, Missionskarte und nächstem Nachtplan; Schleife bei noch keinem Klartraum
