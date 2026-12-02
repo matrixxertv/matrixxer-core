@@ -1914,12 +1914,6 @@ function mxkt_tag_panel() {
 		$l = ''; foreach ( $nacht as $it ) { $l .= '<li>' . esc_html( $it['titel'] ) . '</li>'; }
 		$h .= '<div class="mxnm-kt"><b>🌙 Für Nacht und Morgen</b><ul class="mxhz-ul">' . $l . '</ul><span class="mxnm-k">Das bereitest du am <a href="' . esc_url( mxkt_heute_url( 'abend' ) ) . '">Abend</a> vor und trägst es am <a href="' . esc_url( mxkt_heute_url( 'morgen' ) ) . '">Morgen</a> ein.</span></div>';
 	}
-	if ( $akt && 'training' !== $akt['typ'] ) {
-		$h .= '<div class="mxnm-kt"><b>👉 Jetzt dran im Lehrplan</b><span>' . esc_html( $akt['titel'] ) . '</span>' . mxkt_weiter_knopf( $akt ) . '</div>';
-	}
-	if ( function_exists( 'mxnl_url' ) ) {
-		$h .= '<div class="mxnm-kt"><b>🌿 Frei üben</b><span class="mxnm-k">Das geht jederzeit, auch unabhängig vom Lehrplan.</span><a class="mxhz-bt" href="' . esc_url( mxnl_url() ) . '">🔬 Nachtlabor: Zähler für Reality Checks und Austritte</a><a class="mxhz-bt" href="' . esc_url( mxnl_url( 'entspannen' ) ) . '">🌀 Entspannen</a></div>';
-	}
 	return $h;
 }
 
