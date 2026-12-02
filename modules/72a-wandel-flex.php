@@ -69,12 +69,12 @@ function mxfx_start_html( $id ) {
 }
 function mxfx_start_knoepfe( $id ) {
 	if ( 'ankommen' === $id ) { return ''; }
-	return '<p style="text-align:center;margin:8px 0 0">' . mxtf_form( 'mxfx_park', array( 's' => $id ), 'Gerade nicht greifbar, später', 'mxk-btn mxk-btn2' ) . ' <a class="mxk-btn mxk-btn2" href="' . esc_url( mxtf_url( array( 'vorschlag' => 1 ) ) ) . '">Alma, was passt heute?</a></p>';
+	return '<div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:12px 0 0;text-align:center"><span style="display:block;margin:0">' . mxtf_form( 'mxfx_park', array( 's' => $id ), 'Gerade nicht greifbar, später', 'mxk-btn mxk-btn2' ) . '</span><a class="mxk-btn mxk-btn2" style="margin:0" href="' . esc_url( mxtf_url( array( 'vorschlag' => 1 ) ) ) . '">Alma, was passt heute?</a></div>';
 }
 // Kleine Zeile in der laufenden Sitzung
 function mxfx_park_zeile( $id ) {
 	if ( 'ankommen' === $id ) { return ''; }
-	return '<p class="mxk-small" style="text-align:center;margin:4px 0 12px">Gerade nicht greifbar? ' . mxtf_form( 'mxfx_park', array( 's' => $id ), 'Thema zurückstellen', 'mxk-btn mxk-btn2' ) . ' <a href="' . esc_url( mxtf_url( array( 'vorschlag' => 1 ) ) ) . '">Etwas anderes vorschlagen lassen</a></p>';
+	return '<div class="mxk-small" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;text-align:center;margin:4px 0 12px"><span>Gerade nicht greifbar?</span><span style="display:block;margin:0">' . mxtf_form( 'mxfx_park', array( 's' => $id ), 'Thema zurückstellen', 'mxk-btn mxk-btn2' ) . '</span><a href="' . esc_url( mxtf_url( array( 'vorschlag' => 1 ) ) ) . '">Etwas anderes vorschlagen lassen</a></div>';
 }
 
 // Vorschläge von Alma für heute (ein KI-Aufruf pro Tag und Klick, das Ergebnis bleibt für den Tag gespeichert)
