@@ -1593,7 +1593,7 @@ function mxkt_heute_html() {
 	$sp = array( array( 'reise', '🎧', 'Einschlafreise', 'immer da' ), array( 'flux', '🔮', 'FLUX-Nacht', '' !== $fgew ? '✓ ' . mxkt_flux_tagname( $fgew ) : 'Woche noch frei' ), array( 'gn', '🌌', 'Gemeinsame Nacht', 'Fr auf Sa' . ( $gmit ? ' · ✓ dabei' : '' ) ) );
 	$nv = '<nav class="mxnm-nv" role="tablist"><p class="mxnm-nl">Dein Tag in 4 Schritten</p><div class="mxnm-ns">'; foreach ( $sg as $i => $x ) { $nv .= '<button type="button" data-p="' . $x[0] . '"><i>' . ( $i + 1 ) . '</i><span><b>' . esc_html( preg_replace( '/^\d · /', '', $x[2] ) ) . '</b><small>' . esc_html( $x[3] ) . '</small></span></button>'; } $nv .= '</div>';
 	$nv .= '<p class="mxnm-nl">Immer verfügbar</p><div class="mxnm-nx">'; foreach ( $sp as $x ) { $nv .= '<button type="button" data-p="' . $x[0] . '"><u>' . $x[1] . '</u><span><b>' . esc_html( $x[2] ) . '</b><small>' . esc_html( $x[3] ) . '</small></span></button>'; } $nv .= '</div></nav>';
-	$mm = array( 'ok' => '✓ Check-in gespeichert.', 'tagok' => '✓ Gespeichert.', 'mini' => '✓ Deine Minute zählt als heute geschafft. Schön, dass du dranbleibst.', 'parallel' => '✓ Gespeichert. Deine Übungen laufen jetzt parallel.', 'uebok' => '✓ Deine Übungen von letzter Nacht sind gespeichert.', 'leer' => 'Bitte schreib etwas auf oder wähle „Nichts erinnert“.', 'ankerok' => '✓ Anker gezählt. Schön.', 'gewok' => '✓ Deine Gewissheit für heute Nacht ist gespeichert.', 'gnok' => '✓ Gespeichert.', 'fluxok' => '✓ Gespeichert.', 'audiook' => '✓ Gespeichert.', 'audioleer' => 'Es wurde keine Datei oder Adresse angegeben.' ); if ( isset( $mm[ $_GET['m'] ?? '' ] ) ) { $h .= '<p class="mxnm-gr">' . esc_html( $mm[ $_GET['m'] ] ) . '</p>'; }
+	$mm = array( 'ok' => '✓ Check-in gespeichert.', 'tagok' => '✓ Gespeichert.', 'mini' => '✓ Deine Minute zählt als heute geschafft. Schön, dass du dranbleibst.', 'parallel' => '✓ Gespeichert. Deine Übungen laufen jetzt parallel.', 'uebok' => '✓ Deine Übungen von letzter Nacht sind gespeichert.', 'leer' => 'Bitte schreib etwas auf oder wähle „Nichts erinnert“.', 'ankerok' => '✓ Anker gezählt. Schön.', 'symok' => '✓ Danke, dein Ergebnis zählt für alle.', 'gewok' => '✓ Deine Gewissheit für heute Nacht ist gespeichert.', 'gnok' => '✓ Gespeichert.', 'fluxok' => '✓ Gespeichert.', 'audiook' => '✓ Gespeichert.', 'audioleer' => 'Es wurde keine Datei oder Adresse angegeben.' ); if ( isset( $mm[ $_GET['m'] ?? '' ] ) ) { $h .= '<p class="mxnm-gr">' . esc_html( $mm[ $_GET['m'] ] ) . '</p>'; }
 	if ( 'mailok' === ( $_GET['m'] ?? '' ) ) { $h .= '<p class="mxnm-gr">✓ Erinnerung gespeichert.</p>'; }
 	if ( 'wach' === ( $_GET['m'] ?? '' ) ) { $h .= '<p class="mxnm-gr">✓ Gespeichert. Deine Notiz steht mit Uhrzeit im Traumprotokoll.</p>'; }
 	if ( 'traum' === ( $_GET['m'] ?? '' ) ) { $h .= '<p class="mxnm-gr">✓ Gespeichert. Dein Traum steht jetzt im Traumprotokoll, und ' . esc_html( $nm ) . ' kennt ihn.</p>'; }
@@ -1602,7 +1602,7 @@ function mxkt_heute_html() {
 	// Heute Nacht
 	$h .= '<div class="mxnm-p" data-p="abend"><div class="mxnm-2"><div><h3>Heute Nacht</h3><p class="mxnm-k">Dein Satz für heute. Sag ihn beim Einschlafen langsam und mit Gewissheit.</p><p class="mxnm-gr">„' . esc_html( $satz ) . '“</p>';
 	if ( $heute ) { $h .= '<p class="mxnm-k">Deine Technik gerade: ' . esc_html( implode( ', ', $heute ) ) . '. Unter „Nachts wach“ führt dich der Ablauf Schritt für Schritt.</p>'; }
-	$h .= mxkt_gew_form();
+	$h .= mxkt_gew_form() . mxkt_mond_html();
 	if ( '' !== $mis ) { $h .= '<p class="mxnm-k">🧭 Deine Missionskarte</p><p class="mxnm-gr" style="font-size:21px">' . esc_html( $mis ) . '</p>'; }
 	$h .= '<p class="mxnm-k">Tipp: Helligkeit ganz runter, Nachtmodus an, Stift und Zettel oder dieses Fenster griffbereit.</p></div>';
 	// Wecker
@@ -1760,6 +1760,7 @@ function mxkt_gemeinsam_html() {
 	$h = '<div class="mxnm-kt"><b>🌌 Gemeinsame Klartraum-Nacht: ' . esc_html( wp_date( 'j.n.', strtotime( $tag . ' 12:00' ) ) ) . ' auf ' . esc_html( wp_date( 'j.n.', strtotime( $tag . ' 12:00' ) + DAY_IN_SECONDS ) ) . '</b>'
 		. '<span class="mxnm-k">Jeden Freitag auf Samstag: Alle, die dabei sind, üben in derselben Nacht, am besten mit Wach-zurück-ins-Bett am freien Morgen.' . ( '' !== $mond ? ' Mond: ' . esc_html( $mond ) . '.' : '' ) . ( $z >= 3 ? ' ' . (int) $z . ' Träumende sind dabei.' : '' ) . '</span>'
 		. mxkt_form( 'mxkt_gnacht', array(), $mit ? '✓ Ich bin dabei (nochmal tippen: abmelden)' : 'Ich bin dabei', 'mxnm-b' . ( $mit ? ' zwei' : '' ) );
+	$h .= mxkt_zsym_html( $tag );
 	if ( function_exists( 'mxco_url' ) ) { $h .= '<a class="mxnm-k" style="display:block;margin-top:8px" href="' . esc_url( mxco_url( array( 'ansicht' => 'austausch' ) ) ) . '">💬 Danach im Austausch erzählen, wie es war ›</a>'; }
 	return $h . '</div>';
 }
@@ -1981,6 +1982,7 @@ function mxkt_heute_css() {
 	$P = $q . '.mxnm-p.on '; $N = $q . '#mxnm.mxnm-dunkel ';
 	return '<style>'
 		. $P . '.mxhz-ton{margin:12px 0;padding:12px 14px;border:1px solid #c4b8ec;border-left:4px solid #d9b95f;border-radius:14px;background:#f8f5fe}' . $P . '.mxhz-ton button{margin:6px 0 0}'
+		. $P . '.mxhz-zs{margin:10px 0;padding:10px 12px;border:1px solid #c4b8ec;border-left:4px solid #d9b95f;border-radius:12px;background:#f8f5fe}' . $P . '.mxhz-zs b{display:block;margin-bottom:3px}' . $P . '.mxhz-mo{margin:12px 0}' . $P . '.mxhz-mo ul{margin:8px 0 6px 18px;padding:0}' . $P . '.mxhz-mo li{margin:0 0 4px;font-size:.92rem}'
 		. $P . '.mxhz-iv{margin:0 0 12px}' . $P . '.mxhz-iv .mxhz-ib{display:none}' . $P . '.mxhz-iv.auf .mxhz-ib{display:block;padding:12px 14px;border:1px solid #c4b8ec;border-left:4px solid #d9b95f;border-radius:14px;background:#f8f5fe}' . $P . '.mxhz-iv.auf textarea{min-height:70px}'
 		. $P . '.mxhz-gew{margin:14px 0}' . $P . '.mxhz-gew label{display:block;margin-bottom:6px}' . $P . '.mxhz-gew input[type=range]{display:block;width:100%;margin:8px 0 2px;accent-color:#b8932f}' . $P . '.mxhz-gew output{display:block;text-align:center;font-weight:800;color:#241a4a!important;-webkit-text-fill-color:#241a4a!important}' . $P . '.mxhz-gew button{margin-top:8px}'
 		. $P . '.mxnm-tc{border-top:1px solid #b8932f!important;border-radius:14px!important}' . $P . '.mxnm-tkw select{width:100%;margin:6px 0 0}' . $P . '.mxnm-sl li.jetzt{background:#efe6c8!important}'
@@ -2108,4 +2110,36 @@ function mxkt_ton_html( $modus ) {
 			. mxkt_form( 'mxkt_anker', array(), '✓ Anker gesetzt (' . $n . ' diese Woche)', 'mxnm-b' ) . '</div>';
 	}
 	return '<div class="mxhz-ton" data-min="20" data-vol="0.12"><b>🔈 Dein Klarheits-Ton</b><p class="mxnm-k">Im zweiten Fenster ganz leise (20 Minuten), wenn du ihn tagsüber als Anker geübt hast. Er schaltet sich selbst ab.</p><audio preload="none" src="' . esc_url( $u ) . '"></audio><button type="button" class="mxnm-b zwei ton" data-t="🔈 Ton leise starten">🔈 Ton leise starten</button></div>';
+}
+
+// ---- Schritt 5b (1.650.0): Gemeinsames Zielsymbol und Mondphasen-Nächte ----
+function mxkt_zsymbole() { return array( '🔑 ein Schlüssel', '🪞 ein Spiegel', '🦋 ein Schmetterling', '🌊 Wasser', '🚪 eine Tür', '🕯 eine Kerze', '🪜 eine Treppe', '🐦 ein Vogel', '🌳 ein Baum', '⭐ ein Stern', '🧭 ein Kompass', '🌉 eine Brücke' ); }
+function mxkt_zsym( $tag ) { $l = mxkt_zsymbole(); return $l[ abs( crc32( 'mx' . $tag ) ) % count( $l ) ]; }
+// Freitag der gerade vergangenen Nacht, solange es Samstag oder Sonntag ist (Zeit des Geräts: Zeit der Website als Grundlage)
+function mxkt_zsym_letzte() { $h = current_time( 'Y-m-d' ); $w = (int) wp_date( 'w', strtotime( $h . ' 12:00' ) ); return 6 === $w ? wp_date( 'Y-m-d', strtotime( $h . ' 12:00' ) - DAY_IN_SECONDS ) : ( 0 === $w ? wp_date( 'Y-m-d', strtotime( $h . ' 12:00' ) - 2 * DAY_IN_SECONDS ) : '' ); }
+add_action( 'admin_post_mxkt_zsym', function () {
+	mxkt_post_ok(); $t = mxkt_zsym_letzte(); $w = sanitize_key( $_POST['w'] ?? '' ); $uid = get_current_user_id(); $m = get_user_meta( $uid, 'mxkl_zsym', true ); $m = is_array( $m ) ? $m : array();
+	if ( '' !== $t && in_array( $w, array( 'ja', 'nein' ), true ) && ! isset( $m[ $t ] ) ) {
+		$m[ $t ] = $w; update_user_meta( $uid, 'mxkl_zsym', array_slice( $m, -12, null, true ) );
+		$z = get_option( 'mxkt_zsym_z', array() ); $z = is_array( $z ) ? $z : array(); $z[ $t ][ $w ] = (int) ( $z[ $t ][ $w ] ?? 0 ) + 1; krsort( $z ); update_option( 'mxkt_zsym_z', array_slice( $z, 0, 12, true ), false );
+	}
+	mxkt_zurueck( array( 'v' => 'heute', 'm' => 'symok', 't' => 'gn' ) );
+} );
+function mxkt_zsym_html( $tag ) {
+	$h = '<div class="mxhz-zs"><b>🎯 Zielsymbol dieser Nacht: ' . esc_html( mxkt_zsym( $tag ) ) . '</b><span class="mxnm-k">Alle, die dabei sind, nehmen dasselbe Symbol mit in den Schlaf. Stell es dir beim Einschlafen vor und halte im Traum danach Ausschau. Das Symbol ist der Wecker für deine Klarheit.</span></div>';
+	$t = mxkt_zsym_letzte(); if ( '' === $t ) { return $h; }
+	$m = get_user_meta( get_current_user_id(), 'mxkl_zsym', true ); $m = is_array( $m ) ? $m : array(); $z = get_option( 'mxkt_zsym_z', array() ); $ja = (int) ( $z[ $t ]['ja'] ?? 0 ); $ne = (int) ( $z[ $t ]['nein'] ?? 0 );
+	$h .= '<div class="mxhz-zs"><b>Letzte Nacht: ' . esc_html( mxkt_zsym( $t ) ) . '</b>';
+	if ( isset( $m[ $t ] ) ) { $h .= '<span class="mxnm-k">Du hast eingetragen: ' . ( 'ja' === $m[ $t ] ? 'gesehen' : 'nicht gesehen' ) . '.</span>'; }
+	else { $h .= '<span class="mxnm-k">Ist dir das Symbol im Traum begegnet?</span><div class="mxnm-tr">' . mxkt_form( 'mxkt_zsym', array( 'w' => 'ja' ), 'Ja, gesehen', 'mxnm-b' ) . mxkt_form( 'mxkt_zsym', array( 'w' => 'nein' ), 'Nein', 'mxnm-b zwei' ) . '</div>'; }
+	if ( $ja + $ne >= 3 ) { $h .= '<span class="mxnm-k">Gemeinsam: ' . $ja . ' von ' . ( $ja + $ne ) . ' Träumenden haben es gesehen.</span>'; }
+	return $h . '</div>';
+}
+// Mondphasen-Nächte der nächsten 14 Tage: ein Ritual zum Mitmachen, keine wissenschaftlich belegte Wirkung
+function mxkt_mond_html() {
+	if ( ! function_exists( 'mxtr_mond' ) ) { return ''; }
+	$tp = array( '🌑' => 'Absicht für die nächsten Wochen aufschreiben', '🌒' => 'Neu starten: eine Technik frisch beginnen', '🌓' => 'Dranbleiben, auch wenn es zäh ist', '🌔' => 'Aufbauen: Doppelfenster ausprobieren', '🌕' => 'Intensive Nacht: Zielsymbol oder FLUX-Nacht', '🌖' => 'Träume auswerten und danken', '🌗' => 'Loslassen: Muster in „Meine Nacht-Muster“ ansehen', '🌘' => 'Ruhe, nur Traumprotokoll führen' );
+	$z = ''; $heute = current_time( 'Y-m-d' );
+	for ( $i = 0; $i < 14; $i++ ) { $d = wp_date( 'Y-m-d', strtotime( $heute . ' 12:00' ) + $i * DAY_IN_SECONDS ); $m = mxtr_mond( $d ); $k = mb_substr( $m, 0, 1 ); $z .= '<li><b>' . esc_html( wp_date( 'D j.n.', strtotime( $d . ' 12:00' ) ) ) . '</b> ' . esc_html( $m ) . ( isset( $tp[ $k ] ) ? ' · ' . esc_html( $tp[ $k ] ) : '' ) . '</li>'; }
+	return '<details class="mxhz-mo"><summary>🌙 Mondphasen-Nächte (14 Tage)</summary><ul>' . $z . '</ul><p class="mxk-small">Ein Ritual zum Mitmachen. Eine Wirkung auf Klarträume ist wissenschaftlich nicht belegt.</p></details>';
 }

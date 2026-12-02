@@ -17,10 +17,11 @@ function esc_js( $s ) { return addslashes( (string) $s ); } function wp_json_enc
 function sanitize_key( $s ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $s ) ); } function sanitize_text_field( $s ) { return trim( strip_tags( (string) $s ) ); } function sanitize_textarea_field( $s ) { return trim( strip_tags( (string) $s ) ); }
 function wp_unslash( $s ) { return $s; } function wp_nonce_field() { return '<input type="hidden" name="_wpnonce" value="n">'; } function wp_create_nonce() { return 'n'; }
 function wp_date( $f, $t = null ) { return gmdate( $f, null === $t ? $GLOBALS['NOW'] : $t ); } function current_time( $f ) { return 'timestamp' === $f ? $GLOBALS['NOW'] : gmdate( $f, $GLOBALS['NOW'] ); }
-$GLOBALS['NOW'] = gmmktime( 14, 0, 0, 12, 2, 2026 );
+$GLOBALS['NOW'] = getenv( 'MXNOW' ) ? strtotime( getenv( 'MXNOW' ) . ' UTC' ) : gmmktime( 14, 0, 0, 12, 2, 2026 );
 function number_format_i18n( $v, $d = 0 ) { return number_format( $v, $d, ',', '.' ); } function wp_strip_all_tags( $s ) { return strip_tags( (string) $s ); } function wp_generate_password() { return 'abc'; }
 function mxco_url( $a = array() ) { return 'http://x.test/app?' . http_build_query( $a ); } function mxnl_url( $x = '' ) { return 'http://x.test/nachtlabor' . ( $x ? '?t=' . $x : '' ); }
 function get_posts() { return array( (object) array( 'ID' => 5 ) ); } function get_post_meta() { return 'https://gehirnkicker.de/Gehirnkicker_Klartraeumen-320kb.mp3'; }
+function mxtr_mond( $t ) { $n = array( '🌑 Neumond', '🌓 erstes Viertel', '🌕 Vollmond', '🌗 letztes Viertel' ); return $n[ (int) ( strtotime( $t ) / 86400 ) % 4 ]; }
 function wp_die( $m = '' ) { die( $m ); } function wp_safe_redirect( $u ) { $GLOBALS['REDIR'] = $u; throw new Exception( 'redirect' ); } function wp_next_scheduled() { return true; } function wp_schedule_event() {}
 require "$R/modules/77-klartraum.php";
 $tag = function ( $n ) { return gmdate( 'Y-m-d', $GLOBALS['NOW'] - $n * DAY_IN_SECONDS ); };
