@@ -433,6 +433,49 @@ function mxab_thema_alma( $t, $th ) {
 	return $css . '<details class="mxtf-b" open><summary>🦋 Mit ' . esc_html( $nm ) . ' darüber sprechen</summary><div style="padding:0 6px 10px">' . mxtf_begleiter( $t ) . '</div></details>' . $js;
 }
 
+// Seit 1.642.0: eigene Abläufe für Aspekt-Sitzungen und für Ego-Muster
+function mxab_aspekt_ids() { return array( 'inneres-kind', 'beschuetzer', 'antreiber', 'rebell', 'helfer', 'schatten' ); }
+function mxab_ego_ids() { return array( 'ego-stolz', 'spirituelles-ego', 'besser-besonders', 'selbstueberschaetzung', 'egoismus', 'narzissmus' ); }
+function mxab_aspekt_schritte( $s ) {
+	$id = (string) ( $s['id'] ?? '' ); $asp = in_array( $id, mxab_aspekt_ids(), true ); if ( ! $asp && ! in_array( $id, mxab_ego_ids(), true ) ) { return array(); }
+	$T = (string) $s['titel']; $erkl = ! empty( $s['erkl'] ) ? $s['erkl'] . "\n\n" : ''; $imp = (string) ( $s['impuls'] ?? '' );
+	$an = array( 'g0', 'Ankommen', "Nimm drei langsame Atemzüge, lang ausatmen. Wie geht es dir gerade, 1 (sehr schlecht) bis 10 (sehr gut)? Und was ist heute da?", '' );
+	if ( $asp ) {
+		return array( $an,
+			array( 'g1', 'Wann er übernimmt', "Heute geht es um einen Aspekt, also eine Rolle in dir: {$T}.\n\n" . $erkl . $imp . "\n\nErkennst du ihn? Denk an eine konkrete Situation aus letzter Zeit, in der er am Steuer war. Was ist passiert, und wie hast du dich verhalten?", 'sit' ),
+			array( 'g2', 'Was du dabei fühlst', "Spür in diese Situation hinein: Was fühlst du, wenn er übernimmt, und wo im Körper sitzt das? Wie stark ist es, 0 bis 10? Wenn du nichts spürst: Was bist du in dem Moment ausgewichen?", 'gef' ),
+			array( 'g3', 'Was er für dich tut', "Jeder Aspekt hat einen Vorteil, sonst würde er nicht übernehmen. Was bringt dir dieser Aspekt in dem Moment, wie stehst du durch ihn da? Und wovor schützt er dich? Was wäre schwer zu spüren, wenn er nicht übernähme?", 'schutz' ),
+			array( 'g4', 'Der Satz, den er spricht', "Welchen Satz über dich oder das Leben spricht dieser Aspekt? Schreib ihn so, wie er in dir klingt. Wenn du ihn nicht findest, frag dich: Und was würde das über mich bedeuten?", 'gedanke' ),
+			array( 'g5', 'Woher er kommt', "Woher kennst du ihn? Wann ist er entstanden, wer hat das vorgelebt oder gesagt, und was war damals los? Es muss nicht die Kindheit sein.", 'herkunft' ),
+			array( 'g6', 'Ist der Satz wahr, und was ist sein Gegenpol?', "Jetzt prüfen wir den Satz: Ist er wirklich ganz wahr? Welche echten Belege gibt es dagegen?\n\nUnd dann: Jeder Aspekt hat eine andere Seite, die er dir nicht erlaubt. Was verbietest du dir, solange er am Steuer ist?", 'wahr' ),
+			array( 'g7', 'Der Blick des Beobachters', "Schau jetzt von außen, als der Beobachter, der alle deine Aspekte sieht, ohne einer zu sein. Der Beobachter steht für sich. Was siehst du, wenn du {$T} und seine andere Seite nebeneinander betrachtest? Welcher neue, ehrliche Satz fühlt sich stimmiger an? Er muss nicht perfekt sein.", 'neu' ),
+			array( 'g8', 'Kleine Übung bis zum nächsten Mal', "Wie erkennst du diesen Aspekt in den nächsten Tagen im Alltag, und was tust du in dem Moment anders? Es darf etwas ganz Kleines sein. Wenn du magst, schlage ich dir etwas vor.", 'tun' ),
+			array( 'g9', 'Abschluss', "Wie geht es dir jetzt, 1 bis 10? Was nimmst du aus der Sitzung mit? Sag mir ehrlich: Fühlt sich das Thema gelöst an, oder braucht es noch eine Runde?", '' ),
+		);
+	}
+	return array( $an,
+		array( 'g1', 'Worum es geht', "Heute geht es um: {$T}.\n\n" . $erkl . $imp . "\n\nSchau ehrlich und ohne Urteil hin: Wo zeigt sich das bei dir, in einer konkreten Situation aus letzter Zeit?", 'sit' ),
+		array( 'g2', 'Was du dabei fühlst', "Was fühlst du in dieser Situation, und wo im Körper? Und wie fühlt es sich an, wenn du dir vorstellst, dass dieses Muster ganz wegfiele?", 'gef' ),
+		array( 'g3', 'Was es für dich tut', "Jedes Muster schützt vor etwas. Was bringt es dir, wie stehst du dadurch da, und wovor schützt es dich?", 'schutz' ),
+		array( 'g4', 'Woher es kommt', "Woher kennst du das? Wann ist es entstanden, und wer hat es dir vorgelebt oder beigebracht? Es muss nicht die Kindheit sein.", 'herkunft' ),
+		array( 'g5', 'Der ehrliche Blick', "Wo hilft dir das wirklich, und wo kostet es dich etwas, in Beziehungen, im Beruf oder in dir selbst? Schreib beides, es gibt hier kein Richtig oder Falsch.", 'wahr' ),
+		array( 'g6', 'Neuer Satz', "Schau von außen, als der Beobachter, der alle deine Aspekte sieht, ohne einer zu sein. Welcher neue, ehrliche Satz fühlt sich stimmiger an? Er muss nicht perfekt sein.", 'neu' ),
+		array( 'g7', 'Kleine Übung bis zum nächsten Mal', "Was nimmst du dir bis zum nächsten Mal vor, das zu diesem Satz passt? Es darf etwas ganz Kleines sein. Wenn du magst, schlage ich dir etwas vor.", 'tun' ),
+		array( 'g8', 'Abschluss', "Wie geht es dir jetzt, 1 bis 10? Was nimmst du mit? Sag mir ehrlich: Fühlt sich das Thema gelöst an, oder braucht es noch eine Runde?", '' ),
+	);
+}
+// Das Formular zum Thema der Sitzung, vorbefüllt mit dem, was du in der laufenden Sitzung schon geschrieben hast
+function mxab_sitzung_formular( $id ) {
+	if ( ! function_exists( 'mxtf_sitzungen' ) || ! function_exists( 'mxtf_thema' ) ) { return ''; }
+	$alle = mxtf_sitzungen(); if ( ! isset( $alle[ $id ] ) || ! in_array( $alle[ $id ]['typ'] ?? '', array( 'sitzung', 'positiv' ), true ) || ! mxtf_thema( $id ) ) { return ''; }
+	$s = $alle[ $id ]; $laufend = mxtf_sess(); $z = $laufend[ $id ] ?? array(); $pre = array();
+	if ( ! empty( $z['ans'] ) ) { foreach ( mxtf_schritte( $s, ! empty( $z['wdh'] ), array() ) as $st ) { if ( '' !== $st[3] && ! empty( $z['ans'][ $st[0] ] ) ) { $pre[ $st[3] ] = trim( ( $pre[ $st[3] ] ?? '' ) . "\n" . $z['ans'][ $st[0] ] ); } } }
+	$h = '<div class="mxk-card mxtf-f"><h3>📝 Mein Eintrag zu „' . esc_html( $s['titel'] ) . '“</h3><p class="mxk-small">' . ( $pre ? 'Das hast du in dieser Sitzung schon geschrieben, du kannst es ergänzen. ' : '' ) . 'Du kannst auch selbst schreiben. Beim Beenden der Sitzung wird alles in diesen Eintrag übernommen. Nur du siehst das.</p>'
+		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtf_save"><input type="hidden" name="t" value="' . esc_attr( $id ) . '"><input type="hidden" name="sz" value="' . esc_attr( $id ) . '">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false );
+	foreach ( mxtf_felder_fuer( $id ) as $k => $f ) { $h .= mxtf_feld_html( $k, $f, $pre[ $k ] ?? '' ); }
+	return $h . '<p style="text-align:center"><button class="mxk-btn">Eintrag speichern</button></p></form></div>';
+}
+
 // Seit 1.640.0: der ganze Kurs wie im Lehrplan von Luna. Links das Menü (Alma sprechen, Module mit allen Sitzungen), rechts der Inhalt.
 function mxab_kurs_wrap( $aktiv, $inner ) {
 	if ( ! function_exists( 'mxtf_programm' ) ) { return $inner; }

@@ -78,5 +78,20 @@ $kw = mxab_kurs_wrap( 'f-modell', '<p>INHALT</p>' );
 pruefe( false !== strpos( $kw, 'mxab-kl' ) && false !== strpos( $kw, '<p>INHALT</p>' ) && substr_count( $kw, 'mxab-ks' ) >= count( $alle ), 'Kurs-Menü links mit allen Sitzungen, Inhalt rechts' );
 pruefe( 1 === preg_match( '/mxab-ks on" href="[^"]*f-modell/', $kw ), 'Aktive Sitzung ist markiert' );
 
+// Aspekt- und Ego-Abläufe
+$ra = mxtf_schritte( $alle['rebell'], false, array() ); $ta = implode( ' ', array_map( function ( $x ) { return $x[1] . ' ' . $x[2]; }, $ra ) );
+pruefe( count( $ra ) === 10 && false === strpos( $ta, 'Welcher Aspekt spricht' ), 'Aspekt-Sitzung: 10 Schritte, keine Frage nach dem Aspekt' );
+pruefe( false !== strpos( $ta, 'Gegenpol' ) && false !== strpos( $ta, 'Beobachter steht für sich' ), 'Aspekt-Sitzung hat Gegenpol und Beobachter' );
+$re = mxtf_schritte( $alle['narzissmus'], false, array() ); $te = implode( ' ', array_map( function ( $x ) { return $x[2]; }, $re ) );
+pruefe( count( $re ) === 9 && false === strpos( $te, 'Aspekt spricht' ), 'Ego-Muster: 9 Schritte ohne Aspekt-Frage' );
+pruefe( 'Aufgabe' !== '' && count( mxtf_schritte( $alle['rebell'], true, array() ) ) > 10, 'Wiederholung bleibt der bisherige Ablauf' );
+if ( ! function_exists( 'wp_nonce_field' ) ) { function wp_nonce_field() { return ''; } }
+if ( ! function_exists( 'esc_textarea' ) ) { function esc_textarea( $s ) { return htmlspecialchars( (string) $s ); } }
+if ( ! function_exists( 'selected' ) ) { function selected( $a, $b, $e = true ) { return (string) $a === (string) $b ? ' selected' : ''; } }
+if ( ! function_exists( 'admin_url' ) ) { function admin_url( $p = '' ) { return 'https://x.test/' . $p; } }
+$fo = mxab_sitzung_formular( 'rebell' );
+pruefe( false !== strpos( $fo, 'name="sz"' ) && false !== strpos( $fo, 'f_sit' ), 'Formular unter der Sitzung' );
+pruefe( '' === mxab_sitzung_formular( 'ankommen' ), 'Kein Formular bei Ankommen' );
+
 if ( $fehler ) { echo "FEHLER (" . count( $fehler ) . " von $zahl):\n - " . implode( "\n - ", $fehler ) . "\n"; exit( 1 ); }
 echo "ALLES OK (Alma Basis, $zahl Prüfungen)\n";

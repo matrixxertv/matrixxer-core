@@ -283,7 +283,9 @@ add_action( 'admin_post_mxtf_save', function () {
 	$d = mxtf_daten();
 	if ( mxtf_einzeln( $t ) ) { $d = array_values( array_filter( $d, function ( $x ) use ( $t ) { return $x['t'] !== $t; } ) ); }
 	$d[] = array( 'id' => wp_generate_password( 8, false ), 't' => $t, 'ts' => current_time( 'timestamp' ), 'f' => $f );
-	mxtf_save_daten( $d ); mxtf_back( array( 't' => $t, 'tm' => 'ok' ) );
+	mxtf_save_daten( $d ); $zs = sanitize_key( $_POST['sz'] ?? '' );
+	if ( '' !== $zs && function_exists( 'mxtf_sitzungen' ) && isset( mxtf_sitzungen()[ $zs ] ) ) { mxtf_back( array( 'v' => 'sitzung', 'sz' => $zs, 'tm' => 'ok' ) ); }
+	mxtf_back( array( 't' => $t, 'tm' => 'ok' ) );
 } );
 add_action( 'admin_post_mxtf_del', function () {
 	mxtf_post_ok(); $id = sanitize_text_field( $_POST['id'] ?? '' ); $t = sanitize_key( $_POST['t'] ?? '' );
@@ -604,7 +606,7 @@ function mxtf_html( $uid ) {
 	if ( 'gespraeche' === $v ) { return $h . $zur . mxtf_gespraeche_html(); }
 	if ( 'gedaechtnis' === $v ) { return $h . $zur . mxtf_gedaechtnis_html(); }
 	if ( 'begleiter' === $v ) { return $h . $zur . mxtf_begleiter( $t ); }
-	if ( 'sitzung' === $v && function_exists( 'mxtf_sitzung_html' ) ) { $sz = sanitize_key( wp_unslash( $_GET['sz'] ?? '' ) ); return $h . ( function_exists( 'mxab_kurs_wrap' ) ? mxab_kurs_wrap( $sz, mxtf_sitzung_html( $sz ) ) : mxtf_sitzung_html( $sz ) ); }
+	if ( 'sitzung' === $v && function_exists( 'mxtf_sitzung_html' ) ) { $sz = sanitize_key( wp_unslash( $_GET['sz'] ?? '' ) ); return $h . ( function_exists( 'mxab_kurs_wrap' ) ? mxab_kurs_wrap( $sz, mxtf_sitzung_html( $sz ) . ( function_exists( 'mxab_sitzung_formular' ) ? mxab_sitzung_formular( $sz ) : '' ) ) : mxtf_sitzung_html( $sz ) ); }
 	if ( 'pfad' === $v && function_exists( 'mxtf_weg_liste' ) ) { return $h . $zur . mxtf_weg_liste(); }
 	if ( 'pfad' === $v ) { return $h . $zur . mxtf_pfad(); }
 	if ( 'glauben' === $v ) {
