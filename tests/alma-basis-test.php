@@ -73,5 +73,10 @@ pruefe( $fm && false !== strpos( $fm['h'], 'Hallo zwei' ) && false !== strpos( $
 pruefe( $fm && 0 === strpos( $fm['g'], '2. ' ), 'Gruppe ist das Modul mit Nummer' );
 pruefe( empty( mxab_gespraeche_items( 80, true ) ), 'Freie Gespräche sind getrennt, Sitzungen tauchen dort nicht auf' );
 
+// Kurs mit Menü links
+$kw = mxab_kurs_wrap( 'f-modell', '<p>INHALT</p>' );
+pruefe( false !== strpos( $kw, 'mxab-kl' ) && false !== strpos( $kw, '<p>INHALT</p>' ) && substr_count( $kw, 'mxab-ks' ) >= count( $alle ), 'Kurs-Menü links mit allen Sitzungen, Inhalt rechts' );
+pruefe( 1 === preg_match( '/mxab-ks on" href="[^"]*f-modell/', $kw ), 'Aktive Sitzung ist markiert' );
+
 if ( $fehler ) { echo "FEHLER (" . count( $fehler ) . " von $zahl):\n - " . implode( "\n - ", $fehler ) . "\n"; exit( 1 ); }
 echo "ALLES OK (Alma Basis, $zahl Prüfungen)\n";

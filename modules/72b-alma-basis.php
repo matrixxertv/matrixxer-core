@@ -420,6 +420,49 @@ function mxab_sitzungen_items() {
 	return $o;
 }
 
+// Seit 1.640.0: der ganze Kurs wie im Lehrplan von Luna. Links das Menü (Alma sprechen, Module mit allen Sitzungen), rechts der Inhalt.
+function mxab_kurs_wrap( $aktiv, $inner ) {
+	if ( ! function_exists( 'mxtf_programm' ) ) { return $inner; }
+	static $css = false; $p = mxtf_prog(); $sess = mxtf_sess(); $prog = mxtf_programm(); $ges = 0; $fg = 0; $nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma';
+	$st = function ( $id ) use ( $p, $sess ) { return isset( $sess[ $id ] ) ? '▶' : ( isset( $p['wdh'][ $id ] ) ? '🔁' : ( isset( $p['done'][ $id ] ) ? '✔' : '○' ) ); };
+	$nx = function_exists( 'mxtf_naechste' ) ? mxtf_naechste() : null; $nid = $nx ? $nx[0]['id'] : '';
+	$am = ''; foreach ( $prog as $m ) { foreach ( $m['sitzungen'] as $x ) { if ( $x['id'] === $aktiv ) { $am = $m['id']; } } } if ( '' === $am && $nid ) { foreach ( $prog as $m ) { foreach ( $m['sitzungen'] as $x ) { if ( $x['id'] === $nid ) { $am = $m['id']; } } } }
+	$nav = '<a class="mxab-kt" href="' . esc_url( mxtf_url( array( 'v' => 'thema' ) ) ) . '"><b>💬 ' . esc_html( $nm ) . ' sprechen</b><small>Frei reden, Fragen stellen</small></a>'
+		. '<a class="mxab-kt' . ( '' === $aktiv && isset( $_GET['v'] ) && 'themen' === $_GET['v'] ? ' on' : '' ) . '" href="' . esc_url( mxtf_url( array( 'v' => 'themen' ) ) ) . '"><b>📚 Themen</b><small>Eigene Themen und Glaubenssätze</small></a>';
+	$opt = '<option value="">Sitzung wählen …</option>'; $mn = 0;
+	foreach ( $prog as $m ) {
+		$mn++; $fm = 0; foreach ( $m['sitzungen'] as $x ) { $ges++; if ( isset( $p['done'][ $x['id'] ] ) && ! isset( $p['wdh'][ $x['id'] ] ) ) { $fm++; $fg++; } }
+		$nav .= '<details class="mxab-km"' . ( $m['id'] === $am ? ' open' : '' ) . '><summary><b>' . esc_html( $mn . '. ' . preg_replace( '/^[^\p{L}\p{N}]+/u', '', (string) $m['titel'] ) ) . '</b><em>' . $fm . '/' . count( $m['sitzungen'] ) . '</em></summary>';
+		$opt .= '<optgroup label="' . esc_attr( $mn . '. ' . preg_replace( '/^[^\p{L}\p{N}]+/u', '', (string) $m['titel'] ) ) . '">';
+		foreach ( $m['sitzungen'] as $x ) {
+			$sy = $st( $x['id'] ); $u = mxtf_url_sitzung( $x['id'] );
+			$nav .= '<a class="mxab-ks' . ( $x['id'] === $aktiv ? ' on' : '' ) . '" href="' . esc_url( $u ) . '"><i>' . $sy . '</i><span>' . esc_html( $x['titel'] ) . ( $x['id'] === $nid ? ' <u>jetzt dran</u>' : '' ) . '</span></a>';
+			$opt .= '<option value="' . esc_url( $u ) . '"' . ( $x['id'] === $aktiv ? ' selected' : '' ) . '>' . $sy . ' ' . esc_html( $x['titel'] ) . '</option>';
+		}
+		$nav .= '</details>'; $opt .= '</optgroup>';
+	}
+	$o = '';
+	if ( ! $css ) {
+		$css = true;
+		$q = 'html body .mxkt.mxal.mxal .mxab-kw ';
+		$o .= '<style>.mxab-kw{display:grid;grid-template-columns:minmax(250px,320px) minmax(0,1fr);gap:16px;align-items:start;margin:0 0 14px}.mxab-kl{max-height:calc(100vh - 120px);overflow:auto;padding:12px;border-radius:18px;background:#ece6f9;border:1px solid #d9cffb;border-top:4px solid #d9b95f}.mxab-kr{min-width:0}.mxab-ksel{display:none}'
+			. $q . '.mxab-kl .mxab-kz{margin:0 0 8px;font-size:.82rem;color:#5a4b94!important;-webkit-text-fill-color:#5a4b94!important}'
+			. $q . '.mxab-kt{display:block;margin:0 0 6px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid #d9cffb;text-decoration:none!important}'
+			. $q . '.mxab-kt b{display:block;font-size:.95rem;color:#2a1670!important;-webkit-text-fill-color:#2a1670!important}' . $q . '.mxab-kt small{display:block;font-size:.8rem;color:#5a4b94!important;-webkit-text-fill-color:#5a4b94!important}'
+			. $q . '.mxab-kt.on{background:linear-gradient(135deg,#e9cf86,#b88a2e);border-color:#e9cf86}'
+			. $q . 'details.mxab-km{margin:6px 0 0;border:0;background:transparent}' . $q . 'details.mxab-km>summary{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 6px;cursor:pointer;list-style:none;border-radius:12px}'
+			. $q . 'details.mxab-km>summary::-webkit-details-marker{display:none}' . $q . 'details.mxab-km>summary b{font-size:.9rem;color:#2a1670!important;-webkit-text-fill-color:#2a1670!important}'
+			. $q . 'details.mxab-km>summary em{font-style:normal;font-size:.78rem;font-weight:800;color:#6b5a30!important;-webkit-text-fill-color:#6b5a30!important}'
+			. $q . 'a.mxab-ks{display:flex;gap:8px;align-items:flex-start;margin:2px 0 2px 6px;padding:8px 10px;border-radius:12px;text-decoration:none!important;background:transparent}'
+			. $q . 'a.mxab-ks i{font-style:normal;flex:none;width:18px;text-align:center}' . $q . 'a.mxab-ks span{font-size:.92rem;line-height:1.3;color:#2a1670!important;-webkit-text-fill-color:#2a1670!important}'
+			. $q . 'a.mxab-ks span u{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:99px;background:#4a3a8a;font-size:.7rem;text-decoration:none;color:#fff!important;-webkit-text-fill-color:#fff!important}'
+			. $q . 'a.mxab-ks:hover{background:#fff}' . $q . 'a.mxab-ks.on{background:linear-gradient(135deg,#e9cf86,#b88a2e)}' . $q . 'a.mxab-ks.on span{color:#241800!important;-webkit-text-fill-color:#241800!important;font-weight:700}'
+			. '@media(max-width:860px){.mxab-kw{display:block}.mxab-kl{display:none}.mxab-ksel{display:block;width:100%;box-sizing:border-box;margin:0 0 12px;padding:12px;border-radius:12px;border:1px solid #b7a9e3;background:#fff;font:inherit;font-size:16px;color:#2a1670}}</style>'
+			. '<script>document.addEventListener("change",function(e){var s=e.target;if(s.classList&&s.classList.contains("mxab-ksel")&&s.value){window.location=s.value}})</script>';
+	}
+	return $o . '<div class="mxab-kw"><aside class="mxab-kl" aria-label="Kurs"><p class="mxab-kz">' . esc_html( $fg . ' von ' . $ges . ' Sitzungen geschafft' ) . '</p>' . $nav . '</aside><div class="mxab-kr"><select class="mxab-ksel" aria-label="Sitzung wählen">' . $opt . '</select>' . $inner . '</div></div>';
+}
+
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	if ( 'transformation' !== $ans || ! is_string( $x ) || ! function_exists( 'mxtf_ok' ) || ! mxtf_ok() || false !== strpos( $x, 'noch geschlossen' ) ) { return $x; }
 	try {
