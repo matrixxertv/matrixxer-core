@@ -100,11 +100,18 @@ function mxab_lehre_alle() {
 	return $d;
 }
 function mxab_lehre( $id ) { $a = mxab_lehre_alle(); return $a[ $id ] ?? null; }
+// Seit 1.637.4: Fundament-Sitzungen fragen zuerst „Kennst du das schon?“. Wer es kennt, bekommt keine Erklärung, sondern übt am echten Fall (Hinweis für Alma samt Erklärtext für Neue).
+function mxab_lehre_fokus( $id ) {
+	$d = mxab_lehre( $id ); if ( ! $d ) { return ''; }
+	if ( 'abschluss' === $id ) { return $d[5]; }
+	return 'KENNT SIE DAS SCHON? Im Schritt „Worum es geht“ hast du gefragt, ob sie das Thema schon kennt. Sagt sie ja (oder zeigt ihre Antwort, dass sie es kennt): erkläre nichts, wiederhole das Modell nicht und lehre nicht. Stelle ihr stattdessen die Erfahrungsfrage des Schritts, arbeite mit ihren eigenen Worten an einem echten Beispiel aus ihrem Leben (ihr eigener Aspekt, ihr eigener Satz, ihr eigener Körper) und prüfe in ein, zwei Rückfragen, ob sie es wirklich anwenden kann. Finde dabei etwas, das für sie neu oder tiefer ist (zum Beispiel Vorteil und Angst hinter ihrem Aspekt) und benenne es als Gewinn dieser Sitzung. Sagt sie nein oder unsicher: erkläre es kurz in eigenen Worten und mit Beispielen aus ihren Antworten, nach diesem Erklärtext: „' . $d[1] . '“. ' . $d[5];
+}
 function mxab_lehre_schritte( $s ) {
 	$d = mxab_lehre( $s['id'] ); if ( ! $d ) { return null; }
+	$kennt = 'abschluss' === $s['id'] ? $d[1] . "\n\n" . $d[2] : "Kennst du das schon? Schreib kurz „kenne ich“, dann üben wir es gleich an einem echten Fall von dir. Oder schreib „erklär es mir“, dann bekommst du eine kurze Erklärung.\n\nDanach geht es um deine Erfahrung: " . $d[2];
 	return array(
 		array( 'f0', 'Ankommen', "Nimm drei langsame Atemzüge, lang ausatmen. Wie geht es dir gerade, 1 (sehr schlecht) bis 10 (sehr gut)?", '' ),
-		array( 'f1', 'Worum es geht', $d[1] . "\n\n" . $d[2], 'sit' ),
+		array( 'f1', 'Worum es geht', $kennt, 'sit' ),
 		array( 'f2', 'Bei dir selbst', $d[3], 'gef' ),
 		array( 'f3', 'Kleine Übung', $d[4], 'tun' ),
 		array( 'f4', 'Abschluss', "Wie geht es dir jetzt, 1 bis 10? Was nimmst du mit? Und sag mir ehrlich: Ist dir das klar, oder soll ich es dir noch einmal anders erklären?", '' ),

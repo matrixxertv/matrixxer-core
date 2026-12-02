@@ -37,7 +37,7 @@ function mxtf_programm() {
 	foreach ( $m as $mod ) {
 		$ses = array();
 		foreach ( $mod[2] as $slug ) {
-			if ( function_exists( 'mxab_lehre' ) && mxab_lehre( $slug ) ) { $ld = mxab_lehre( $slug ); $ses[] = array( 'id' => $slug, 'typ' => 'lehre', 'titel' => $ld[0], 'fokus' => $ld[5], 'nr' => ++$i ); continue; }
+			if ( function_exists( 'mxab_lehre' ) && mxab_lehre( $slug ) ) { $ld = mxab_lehre( $slug ); $ses[] = array( 'id' => $slug, 'typ' => 'lehre', 'titel' => $ld[0], 'fokus' => mxab_lehre_fokus( $slug ), 'nr' => ++$i ); continue; }
 			if ( 0 === strpos( $slug, 'pruef-' ) ) { $ses[] = array( 'id' => $slug, 'typ' => 'pruef', 'titel' => function_exists( 'mxab_pruef_titel' ) ? mxab_pruef_titel( $slug ) : 'Prüfstein', 'fokus' => 'Prüfstein: Es wird gemessen, nicht gelöst. Vergleiche die neuen Zahlen ehrlich mit den Startzahlen, benenne konkrete Veränderungen mit Beleg aus dem Alltag. Wurde ein Bereich nicht besser, frage nach dem Warum und schlage das passende Thema vor. Kein Schönreden, kein Drama.', 'nr' => ++$i ); continue; }
 			$typ = in_array( $slug, array( 'ankommen' ), true ) ? 'ankommen' : ( in_array( $slug, array( 'staerken', 'andere-version', 'switch', 'tragende' ), true ) ? 'link' : ( in_array( $slug, array( 'versorgt', 'hoeheres-selbst', 'richtige-zeit', 'fuelle', 'richtig-sein', 'geborgen', 'geliebt' ), true ) ? 'positiv' : 'sitzung' ) );
 			if ( 'link' === $typ ) {
