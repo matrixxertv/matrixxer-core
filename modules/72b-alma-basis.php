@@ -348,23 +348,23 @@ add_action( 'admin_post_mxab_m_weg', function () {
 // ---------------------------------------------------------------------------
 // Alle Gespräche mit Alma an einem Ort (seit 1.638.0): freie Gespräche, abgeschlossene und laufende Sitzungen
 // ---------------------------------------------------------------------------
-function mxab_gespraeche_items( $max = 80 ) {
+function mxab_gespraeche_items( $max = 80, $nur_frei = false ) {
 	$uid = get_current_user_id(); $roh = array(); $nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma';
 	$meta = function ( $k ) use ( $uid ) { $d = get_user_meta( $uid, $k, true ); return is_array( $d ) ? $d : array(); };
 	$hat_u = function ( $msgs ) { foreach ( (array) $msgs as $m ) { if ( 'u' === ( $m['r'] ?? '' ) ) { return true; } } return false; };
 	$erste = function ( $msgs ) { foreach ( (array) $msgs as $m ) { if ( 'u' === ( $m['r'] ?? '' ) ) { return trim( mb_strimwidth( preg_replace( '/\s+/u', ' ', (string) ( $m['t'] ?? '' ) ), 0, 52, ' …' ) ); } } return ''; };
 	foreach ( $meta( 'mxtf_gespr' ) as $x ) { if ( ! empty( $x['msgs'] ) && $hat_u( $x['msgs'] ) ) { $roh[] = array( 'ts' => (int) ( $x['ts'] ?? 0 ), 't' => $erste( $x['msgs'] ) ?: 'Freies Gespräch', 's' => 'Frei gesprochen mit ' . $nm, 'm' => $x['msgs'] ); } }
-	foreach ( $meta( 'mxtf_chats' ) as $runden ) {
+	foreach ( $nur_frei ? array() : $meta( 'mxtf_chats' ) as $runden ) {
 		if ( isset( $runden['msgs'] ) ) { $runden = array( $runden ); }
 		foreach ( (array) $runden as $x ) { if ( ! empty( $x['msgs'] ) ) { $roh[] = array( 'ts' => (int) ( $x['ts'] ?? 0 ), 't' => (string) ( $x['t'] ?? 'Sitzung' ), 's' => 'Sitzung', 'm' => $x['msgs'] ); } }
 	}
-	foreach ( $meta( 'mxtf_arch' ) as $x ) {
+	foreach ( $nur_frei ? array() : $meta( 'mxtf_arch' ) as $x ) {
 		if ( empty( $x['msgs'] ) ) { continue; } $dopp = false;
 		foreach ( $roh as $r ) { if ( $r['t'] === (string) ( $x['t'] ?? '' ) && abs( $r['ts'] - (int) ( $x['ts'] ?? 0 ) ) < 300 ) { $dopp = true; break; } }
 		if ( ! $dopp ) { $roh[] = array( 'ts' => (int) ( $x['ts'] ?? 0 ), 't' => (string) ( $x['t'] ?? 'Sitzung' ), 's' => 'Sitzung', 'm' => $x['msgs'] ); }
 	}
 	$sitz = function_exists( 'mxtf_sitzungen' ) ? mxtf_sitzungen() : array();
-	foreach ( $meta( 'mxtf_sess' ) as $id => $z ) {
+	foreach ( $nur_frei ? array() : $meta( 'mxtf_sess' ) as $id => $z ) {
 		if ( empty( $z['msgs'] ) || ! $hat_u( $z['msgs'] ) ) { continue; }
 		$ts = 0; foreach ( $z['msgs'] as $m ) { $ts = max( $ts, (int) ( $m['ts'] ?? 0 ) ); }
 		$roh[] = array( 'ts' => $ts ?: time(), 't' => ( $sitz[ $id ]['titel'] ?? (string) $id ), 's' => 'Sitzung läuft noch', 'm' => $z['msgs'] );
@@ -378,7 +378,44 @@ function mxab_gespraeche_items( $max = 80 ) {
 			$b .= 's' === ( $m['r'] ?? '' ) ? '<p class="mxk-small" style="text-align:center;margin:4px 0">' . esc_html( $t ) . '</p>' : mxtf_bubble( 'u' === ( $m['r'] ?? '' ) ? 'u' : 'a', $t );
 		}
 		$b .= '</div>';
-		$o[] = array( 't' => ( $r['ts'] ? wp_date( 'j.n.', $r['ts'] ) . ' · ' : '' ) . $r['t'], 's' => $r['s'] . ( $r['ts'] ? ', ' . wp_date( 'H:i', $r['ts'] ) . ' Uhr' : '' ), 'g' => $r['ts'] ? wp_date( 'F Y', $r['ts'] ) : 'Früher', 'h' => '<h4 style="margin:0 0 8px">' . esc_html( $r['t'] ) . '</h4>' . $b );
+		$o[] = array( 't' => ( $r['ts'] ? wp_date( 'j.n.', $r['ts'] ) . ' · ' : '' ) . $r['t'], 's' => $r['s'] . ( $r['ts'] ? ', ' . wp_date( 'H:i', $r['ts'] ) . ' Uhr' : '' ), 'g' => ( $nur_frei ? 'Freie Gespräche · ' : '' ) . ( $r['ts'] ? wp_date( 'F Y', $r['ts'] ) : 'Früher' ), 'h' => '<h4 style="margin:0 0 8px">' . esc_html( $r['t'] ) . '</h4>' . $b );
+	}
+	return $o;
+}
+
+// Seit 1.639.0: der Kurs wie im Lehrplan. Links Module und Sitzungen, rechts die ganze Sitzung mit allen Runden, Datum und Lektion.
+function mxab_sitzungen_items() {
+	if ( ! function_exists( 'mxtf_programm' ) ) { return array(); }
+	$uid = get_current_user_id(); $nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma'; $p = mxtf_prog();
+	$lauf = get_user_meta( $uid, 'mxtf_sess', true ); $lauf = is_array( $lauf ) ? $lauf : array();
+	$prog = mxtf_programm(); $ges = 0; foreach ( $prog as $m ) { $ges += count( $m['sitzungen'] ); }
+	$chat = function ( $msgs ) {
+		$b = '<div class="mxtf-chat" style="max-height:none">';
+		foreach ( (array) $msgs as $m ) {
+			$t = (string) ( $m['t'] ?? '' ); if ( '' === $t ) { continue; }
+			$b .= 's' === ( $m['r'] ?? '' ) ? '<div class="mxtf-step">' . esc_html( $t ) . '</div>' : mxtf_bubble( 'u' === ( $m['r'] ?? '' ) ? 'u' : 'a', $t );
+		}
+		return $b . '</div>';
+	};
+	$o = array(); $mn = 0;
+	foreach ( $prog as $m ) {
+		$mn++; $gt = $mn . '. ' . preg_replace( '/^[^\p{L}\p{N}]+/u', '', (string) $m['titel'] );
+		foreach ( $m['sitzungen'] as $s ) {
+			$id = $s['id']; $d = $p['done'][ $id ] ?? array(); $runden = mxtf_chat_liste( $id, $s['titel'] ); $l = isset( $lauf[ $id ]['msgs'] ) ? $lauf[ $id ]['msgs'] : array();
+			$hatl = false; foreach ( (array) $l as $x ) { if ( 'u' === ( $x['r'] ?? '' ) ) { $hatl = true; } }
+			$n = count( $runden ) + ( $hatl ? 1 : 0 ); $ts = $d['ts'] ?? 0; if ( $runden ) { $e = end( $runden ); $ts = max( (int) $ts, (int) $e['ts'] ); }
+			$st = $hatl ? '💬 läuft' : ( $d ? ( ! empty( $d['skip'] ) ? '✓ übersprungen' : '✅ geschafft' ) : ( $n ? '💬 begonnen' : '⚪ noch nicht gemacht' ) );
+			$sub = $st . ( $n ? ' · ' . $n . ( 1 === $n ? ' Runde' : ' Runden' ) : '' ) . ( $ts ? ' · zuletzt ' . wp_date( 'j.n.Y', (int) $ts ) : '' );
+			$h = '<p class="mxk-small" style="margin:0 0 2px">' . esc_html( 'Modul ' . $mn . ' von ' . count( $prog ) . ': ' . $m['titel'] ) . '</p><h4 style="margin:0 0 4px">' . esc_html( 'Sitzung ' . (int) ( $s['nr'] ?? 0 ) . ' von ' . $ges . ': ' . $s['titel'] ) . '</h4>'
+				. '<p class="mxk-small" style="margin:0 0 10px">' . esc_html( $sub ) . ( ! empty( $d['n'] ) ? ' · ' . (int) $d['n'] . 'x gemacht' : '' ) . ( isset( $d['vor'], $d['nach'] ) && ( $d['vor'] || $d['nach'] ) ? ' · Gefühl vorher ' . (int) $d['vor'] . ', nachher ' . (int) $d['nach'] : '' ) . '</p>';
+			if ( ! $n ) { $h .= '<p>Diese Sitzung hast du noch nicht gemacht. Du startest sie im Reiter „Weg“ von ' . esc_html( $nm ) . '.</p>'; }
+			if ( $hatl ) { $h .= '<h5 style="margin:10px 0 6px">Läuft gerade (noch nicht abgeschlossen)</h5>' . $chat( $l ); }
+			$k = count( $runden );
+			foreach ( array_reverse( $runden, true ) as $i => $x ) {
+				$h .= '<h5 style="margin:14px 0 6px">' . ( $k > 1 ? 'Runde ' . ( $i + 1 ) . ' von ' . $k . ' · ' : '' ) . esc_html( wp_date( 'j. F Y, H:i', (int) $x['ts'] ) ) . ' Uhr</h5>' . $chat( $x['msgs'] );
+			}
+			$o[] = array( 't' => $s['titel'], 's' => $sub, 'g' => $gt, 'h' => $h );
+		}
 	}
 	return $o;
 }

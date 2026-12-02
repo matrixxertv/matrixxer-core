@@ -391,9 +391,10 @@ function mxtf_gedaechtnis_html() {
 	// Seit 1.638.0: links Menü (Gedächtnis und alle Gespräche nach Monat), rechts der Inhalt
 	if ( function_exists( 'mxen_md' ) && function_exists( 'mxab_gespraeche_items' ) ) {
 		$mi = array( array( 't' => '🧠 Das weiß ' . $nm . ' über dich', 's' => 'Gemerktes, du kannst es ändern', 'g' => 'Gedächtnis', 'h' => $k( '#4b2fd0', '🧠 Das weiß ' . $nm . ' über dich', $b ) ) );
-		$gl = mxab_gespraeche_items();
+		if ( function_exists( 'mxab_sitzungen_items' ) ) { foreach ( mxab_sitzungen_items() as $it ) { $mi[] = $it; } }
+		$gl = mxab_gespraeche_items( 80, true );
 		foreach ( $gl as $it ) { $mi[] = $it; }
-		if ( ! $gl ) { $mi[] = array( 't' => 'Noch keine Gespräche', 's' => '', 'g' => 'Gespräche', 'h' => '<p>Sobald du mit ' . esc_html( $nm ) . ' sprichst oder eine Sitzung machst, steht das Gespräch hier.</p>' ); }
+		if ( ! $gl ) { $mi[] = array( 't' => 'Noch keine freien Gespräche', 's' => '', 'g' => 'Freie Gespräche', 'h' => '<p>Wenn du frei mit ' . esc_html( $nm ) . ' sprichst, steht das Gespräch hier.</p>' ); }
 		return $css . mxen_md( $mi );
 	}
 	$a = get_user_meta( get_current_user_id(), 'mxtf_arch', true );

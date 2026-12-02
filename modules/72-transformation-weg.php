@@ -542,8 +542,8 @@ function mxtf_chat_merken( $id, $titel, $msgs ) {
 	$uid = get_current_user_id(); $c = get_user_meta( $uid, 'mxtf_chats', true ); $c = is_array( $c ) ? $c : array();
 	$alt = isset( $c[ $id ] ) ? $c[ $id ] : array(); if ( isset( $alt['msgs'] ) ) { $alt = array( $alt ); }
 	$alt[] = array( 't' => $titel, 'ts' => current_time( 'timestamp' ), 'msgs' => $msgs );
-	$c[ $id ] = array_slice( $alt, -8 );
-	if ( count( $c ) > 100 ) { $c = array_slice( $c, -100, null, true ); }
+	$c[ $id ] = array_slice( $alt, -40 );
+	if ( count( $c ) > 200 ) { $c = array_slice( $c, -200, null, true ); }
 	update_user_meta( $uid, 'mxtf_chats', $c );
 }
 // Alle abgeschlossenen Runden einer Sitzung (aus dem Sitzungs-Speicher, sonst aus dem Archiv mit gleichem Titel)
