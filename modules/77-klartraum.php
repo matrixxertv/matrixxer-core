@@ -1914,6 +1914,9 @@ function mxkt_tag_panel() {
 		$l = ''; foreach ( $nacht as $it ) { $l .= '<li>' . esc_html( $it['titel'] ) . '</li>'; }
 		$h .= '<div class="mxnm-kt"><b>🌙 Für Nacht und Morgen</b><ul class="mxhz-ul">' . $l . '</ul><span class="mxnm-k">Das bereitest du am <a href="' . esc_url( mxkt_heute_url( 'abend' ) ) . '">Abend</a> vor und trägst es am <a href="' . esc_url( mxkt_heute_url( 'morgen' ) ) . '">Morgen</a> ein.</span></div>';
 	}
+	// Zähler und Entspannen direkt auf der Seite (ohne wegzuführen)
+	if ( function_exists( 'mxnl_zaehler_karte' ) ) { $h .= '<div class="mxhz-zk"><b>🔢 Zähler</b>' . mxnl_zaehler_karte( 'reality', '🔍' ) . mxnl_zaehler_karte( 'austritte', '🚪' ) . '</div>'; }
+	if ( function_exists( 'mxnl_entspannen_html' ) ) { $h .= '<details class="mxhz-mo mxhz-en"><summary>🌀 Entspannen (Hypnose zum Üben)</summary>' . mxnl_entspannen_html() . '</details>'; }
 	return $h;
 }
 
@@ -1979,6 +1982,7 @@ function mxkt_heute_css() {
 	return '<style>'
 		. $P . '.mxhz-ton{margin:12px 0;padding:12px 14px;border:1px solid #c4b8ec;border-left:4px solid #d9b95f;border-radius:14px;background:#f8f5fe}' . $P . '.mxhz-ton button{margin:6px 0 0}'
 		. $P . '.mxhz-zs{margin:10px 0;padding:10px 12px;border:1px solid #c4b8ec;border-left:4px solid #d9b95f;border-radius:12px;background:#f8f5fe}' . $P . '.mxhz-zs b{display:block;margin-bottom:3px}' . $P . '.mxhz-mo{margin:12px 0}' . $P . '.mxhz-mo ul{margin:8px 0 6px 18px;padding:0}' . $P . '.mxhz-mo li{margin:0 0 4px;font-size:.92rem}'
+		. $P . '.mxhz-zk{margin:12px 0}' . $P . '.mxhz-zk>b{display:block;margin-bottom:6px}' . $P . '.mxhz-zk .mxk-card{margin:0 0 10px}' . $P . '.mxhz-en>summary{cursor:pointer;font-weight:700}'
 		. $P . '.mxhz-iv .mxhz-ib#mxnm-itx{display:none;margin-top:8px;padding:12px 14px;border:1px solid #c4b8ec;border-left:4px solid #d9b95f;border-radius:14px;background:#f8f5fe}' . $P . '.mxhz-iv #mxnm-itb{margin-top:6px}'
 		. $P . '.mxhz-iv{margin:0 0 12px}' . $P . '.mxhz-iv .mxhz-ib{display:none}' . $P . '.mxhz-iv.auf .mxhz-ib{display:block;padding:12px 14px;border:1px solid #c4b8ec;border-left:4px solid #d9b95f;border-radius:14px;background:#f8f5fe}' . $P . '.mxhz-iv.auf textarea{min-height:70px}'
 		. $P . '.mxhz-gew{margin:14px 0}' . $P . '.mxhz-gew label{display:block;margin-bottom:6px}' . $P . '.mxhz-gew input[type=range]{display:block;width:100%;margin:8px 0 2px;accent-color:#b8932f}' . $P . '.mxhz-gew output{display:block;text-align:center;font-weight:800;color:#241a4a!important;-webkit-text-fill-color:#241a4a!important}' . $P . '.mxhz-gew button{margin-top:8px}'

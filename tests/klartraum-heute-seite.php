@@ -23,6 +23,7 @@ function mxco_url( $a = array() ) { return 'http://x.test/app?' . http_build_que
 function get_posts() { return array( (object) array( 'ID' => 5 ) ); } function get_post_meta() { return 'https://gehirnkicker.de/Gehirnkicker_Klartraeumen-320kb.mp3'; }
 function mxtr_mond( $t ) { $n = array( '🌑 Neumond', '🌓 erstes Viertel', '🌕 Vollmond', '🌗 letztes Viertel' ); return $n[ (int) ( strtotime( $t ) / 86400 ) % 4 ]; }
 function wp_die( $m = '' ) { die( $m ); } function wp_safe_redirect( $u ) { $GLOBALS['REDIR'] = $u; throw new Exception( 'redirect' ); } function wp_next_scheduled() { return true; } function wp_schedule_event() {}
+if ( getenv( 'MXSTUB' ) ) { require getenv( 'MXSTUB' ); }
 require "$R/modules/77-klartraum.php";
 $tag = function ( $n ) { return gmdate( 'Y-m-d', $GLOBALS['NOW'] - $n * DAY_IN_SECONDS ); };
 $done = array(); $ids = array( 'd0', 'd1', 'd2', 'd3', 'g1', 'g2', 'g3', 'g4', 'g_p', 'e0', 'e1', 'e2', 'e2p', 'e3', 'e4', 'e5', 'e6', 'e7', 'e8', 'e9', 'e10', 'e_a', 'e_p' );
