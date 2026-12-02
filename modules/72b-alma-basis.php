@@ -227,7 +227,7 @@ function mxab_satz_der_woche() {
 	foreach ( (array) $p['neu'] as $id => $s ) { $ts = (int) ( $p['done'][ $id ]['ts'] ?? 0 ); if ( '' !== trim( (string) $s ) && $ts >= $best ) { $best = $ts; $satz = trim( (string) $s ); } }
 	return $satz;
 }
-function mxab_start_html() {
+function mxab_start_html( $mit_fundament = true ) {
 	if ( ! function_exists( 'mxtf_sitzungen' ) ) { return ''; }
 	$alle = mxtf_sitzungen(); $p = mxtf_prog(); $n = count( $alle ); $nx = mxtf_naechste(); $tage = mxab_tage_seit_start();
 	$st = mxab_start(); $l = mxab_letzte(); $proz = mxab_bruecke_prozent();
@@ -278,7 +278,7 @@ function mxab_start_html() {
 	// Fundament
 	$fu = ''; $fd = 0; $fn = 0;
 	foreach ( $alle as $id => $x ) { if ( 'lehre' !== ( $x['typ'] ?? '' ) || 'abschluss' === $id ) { continue; } $fn++; $ok = isset( $p['done'][ $id ] ); if ( $ok ) { $fd++; } $fu .= '<a class="mxab-t' . ( $ok ? '' : '' ) . '" href="' . esc_url( mxtf_url_sitzung( $id ) ) . '"><b>' . ( $ok ? '✔ ' : '○ ' ) . esc_html( mb_strimwidth( $x['titel'], 0, 26, '…' ) ) . '</b></a>'; }
-	$g4 = $fn ? '<div class="mxab-c"><h3>Fundament</h3><p class="mxab-k">' . ( $fd >= $fn ? 'Dein Fundament steht. Du kannst jede Sitzung wiederholen.' : (int) $fd . ' von ' . (int) $fn . ': Spüren, Modell, Beobachter, Stimmen, Anker. Das trägt alles Weitere.' ) . '</p><div class="mxab-g z2 z3d">' . $fu . '</div></div>' : '';
+	$g4 = ( $fn && $mit_fundament ) ? '<div class="mxab-c"><h3>Fundament</h3><p class="mxab-k">' . ( $fd >= $fn ? 'Dein Fundament steht. Du kannst jede Sitzung wiederholen.' : (int) $fd . ' von ' . (int) $fn . ': Spüren, Modell, Beobachter, Stimmen, Anker. Das trägt alles Weitere.' ) . '</p><div class="mxab-g z2 z3d">' . $fu . '</div></div>' : '';
 	$vs = function_exists( 'mxfx_vorschlag_html' ) ? mxfx_vorschlag_html() : '';
 	return $h . '<div class="mxab-cols"><div>' . $g1 . $g2 . '</div><div>' . $g3 . $g4 . '</div></div>' . $vs;
 }

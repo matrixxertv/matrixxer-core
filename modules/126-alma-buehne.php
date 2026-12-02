@@ -14,14 +14,14 @@ function mxb_erlaubt() { return array( 'v', 't', 'sz', 'art', 'wt', 'tm', 'z', '
 // ---------------------------------------------------------------------------
 function mxb_heute_html() {
 	$nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma';
-	$h = '<div class="mxk-card"><h3>☀️ Heute</h3><p>Hier fängt dein Tag mit ' . esc_html( $nm ) . ' an. Du kannst gleich losreden oder dort weitermachen, wo du aufgehört hast.</p>'
+	$h = '<div class="mxk-card"><h3>🧭 Übersicht</h3><p>Dein Stand auf einen Blick. Du kannst gleich mit ' . esc_html( $nm ) . ' losreden oder dort weitermachen, wo du aufgehört hast.</p>'
 		. '<p><a class="mxk-btn" data-p="v=begleiter" href="' . esc_url( mxtf_url( array( 'v' => 'begleiter' ) ) ) . '">💬 Mit ' . esc_html( $nm ) . ' sprechen</a></p></div>';
-	if ( function_exists( 'mxab_start_html' ) ) { $h .= mxab_start_html(); }
+	if ( function_exists( 'mxab_start_html' ) ) { $h .= mxab_start_html( false ); } // ohne Fundament: das sind die ersten Lektionen im Kurs
 	return $h;
 }
 
 function mxb_ernte_html() {
-	$h = '';
+	$h = '<button type="button" class="mxb-ex">✕ Schließen</button>';
 	$kopf = function ( $t ) { return '<h4 class="mxb-eh">' . $t . '</h4>'; };
 	// 1. Vorschläge, die auf ein Okay warten (tragende Sätze, Stärken)
 	if ( function_exists( 'mxen_vor_html' ) ) { $v = mxen_vor_html( true ); if ( '' !== $v ) { $h .= $v; } }
@@ -65,7 +65,7 @@ add_action( 'wp_ajax_mxb_raum', function () {
 	if ( ! function_exists( 'mxtf_ok' ) || ! mxtf_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
 	$q = array(); parse_str( (string) wp_unslash( $_POST['p'] ?? '' ), $roh );
 	foreach ( mxb_erlaubt() as $k ) { if ( isset( $roh[ $k ] ) && is_string( $roh[ $k ] ) ) { $q[ $k ] = sanitize_text_field( $roh[ $k ] ); } }
-	try { wp_send_json_success( array( 'html' => mxb_raum_html( $q ) ) ); }
+	try { $n = ( 'ernte' === ( $q['raum'] ?? '' ) && function_exists( 'mxen_vor' ) ) ? count( (array) mxen_vor() ) : 0; wp_send_json_success( array( 'html' => mxb_raum_html( $q ), 'n' => $n ) ); }
 	catch ( \Throwable $e ) { wp_send_json_error( 'Dieser Bereich konnte gerade nicht geladen werden.' ); }
 } );
 
@@ -76,7 +76,7 @@ function mxb_weg_html() {
 	$nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma';
 	$a = function ( $ic, $t, $p, $s = '' ) { $q = array(); parse_str( $p, $q ); return '<a class="mxb-i" data-p="' . esc_attr( $p ) . '" href="' . esc_url( mxtf_url( $q ) ) . '"><i>' . $ic . '</i><span>' . esc_html( $t ) . ( '' !== $s ? '<small>' . esc_html( $s ) . '</small>' : '' ) . '</span></a>'; };
 	$h = '<input type="search" class="mxb-q" placeholder="Im Weg suchen" aria-label="Im Weg suchen">';
-	$h .= $a( '☀️', 'Heute', 'raum=heute', 'Dein Stand und der nächste Schritt' );
+	$h .= $a( '🧭', 'Übersicht', 'raum=heute', 'Dein Stand und der nächste Schritt' );
 	$h .= $a( '💬', $nm . ' sprechen', 'v=begleiter', 'Frei reden, Fragen stellen' );
 	$h .= $a( '📝', 'Über einen Eintrag sprechen', 'v=thema', 'Trigger, Glaubenssatz, Zukunft …' );
 	// Kurs
@@ -112,57 +112,75 @@ function mxb_weg_html() {
 // Die Seite
 // ---------------------------------------------------------------------------
 function mxb_css() {
+	$f = 'html body .mxb-wrap ';
 	return '<style>'
-		. '.mxb{display:grid;grid-template-columns:minmax(230px,280px) minmax(0,1fr) minmax(250px,320px);gap:14px;align-items:start;margin:0 0 14px}'
-		. '.mxb-w,.mxb-er{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;border-radius:18px;padding:12px}'
-		. '.mxb-w{background:#1b1340;border:1px solid #d9b95f;border-top:4px solid #d9b95f}'
-		. '.mxb-er{background:#ece6f9;border:1px solid #c4b8ec;border-top:4px solid #d9b95f}'
+		. '.mxb-wrap{--w:min(calc(100vw - 32px),1700px);position:relative;left:50%;width:var(--w);margin:0 0 14px calc(var(--w) / -2);box-sizing:border-box;padding:14px;border-radius:22px;background:#0b0818;border:1px solid #8a7440}'
+		. '.mxb{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr) minmax(260px,340px);gap:14px;align-items:start}'
+		. '.mxb-w{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;border-radius:16px;padding:12px;background:#1b1340;border:1px solid #6e5a24}'
+		. '.mxb-er{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}'
 		. '.mxb-st{min-width:0}'
-		. 'html body .mxb-w .mxb-q{width:100%;box-sizing:border-box;margin:0 0 8px;padding:9px 12px;border-radius:12px;border:1px solid #6e5fb4;background:#120c2e;color:#fff;-webkit-text-fill-color:#fff;font:inherit;font-size:15px}'
-		. 'html body .mxb-w a.mxb-i{display:flex;gap:9px;align-items:flex-start;margin:2px 0;padding:8px 10px;border-radius:12px;text-decoration:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important}'
-		. 'html body .mxb-w a.mxb-i i{font-style:normal;flex:none;width:20px;text-align:center}'
-		. 'html body .mxb-w a.mxb-i span{font-size:.94rem;line-height:1.3;font-weight:700;color:#fff!important;-webkit-text-fill-color:#fff!important}'
-		. 'html body .mxb-w a.mxb-i small{display:block;font-weight:400;font-size:.76rem;color:#cfc3f5!important;-webkit-text-fill-color:#cfc3f5!important}'
-		. 'html body .mxb-w a.mxb-i:hover{background:#2a1f66}'
-		. 'html body .mxb-w a.mxb-i.on{background:linear-gradient(135deg,#e9cf86,#b88a2e)}'
-		. 'html body .mxb-w a.mxb-i.on span,html body .mxb-w a.mxb-i.on i{color:#241800!important;-webkit-text-fill-color:#241800!important}'
-		. 'html body .mxb-w a.mxb-i.on small{color:#4b3a10!important;-webkit-text-fill-color:#4b3a10!important}'
-		. 'html body .mxb-w a.mxb-s{margin-left:8px;padding:6px 8px}html body .mxb-w a.mxb-s span{font-weight:500;font-size:.88rem}'
-		. 'html body .mxb-w a.mxb-s span u{margin-left:4px;padding:1px 7px;border-radius:99px;background:#d9b95f;font-size:.68rem;text-decoration:none;color:#241800!important;-webkit-text-fill-color:#241800!important}'
+		. $f . '.mxkt.mxkt.mxkt.mxkt.mxkt.mxb-st,' . $f . '.mxkt.mxkt.mxkt.mxkt.mxkt.mxb-er,' . $f . '.mxkt.mxkt.mxkt.mxkt.mxkt.mxb-kopf{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}'
+		. '.mxb-kopf{margin:0 0 12px}'
+		. '.mxb-bar{display:none;gap:8px;margin:0 0 12px}'
+		. 'html body .mxb-bar button{flex:1;padding:11px 12px;border-radius:14px;border:1px solid #d9b95f;background:#241a5a;color:#fff;-webkit-text-fill-color:#fff;font:inherit;font-weight:700;text-align:left;cursor:pointer}'
+		. 'html body .mxb-bar button.neu{background:linear-gradient(135deg,#e9cf86,#b88a2e);color:#241800;-webkit-text-fill-color:#241800}'
+		. $f . '.mxb-q{width:100%;box-sizing:border-box;margin:0 0 8px;padding:9px 12px;border-radius:12px;border:1px solid #6e5fb4;background:#120c2e;color:#fff;-webkit-text-fill-color:#fff;font:inherit;font-size:15px}'
+		. $f . 'a.mxb-i{display:flex;gap:9px;align-items:flex-start;margin:2px 0;padding:8px 10px;border-radius:12px;text-decoration:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important}'
+		. $f . 'a.mxb-i i{font-style:normal;flex:none;width:20px;text-align:center}'
+		. $f . 'a.mxb-i span{font-size:.94rem;line-height:1.3;font-weight:700;color:#fff!important;-webkit-text-fill-color:#fff!important}'
+		. $f . 'a.mxb-i small{display:block;font-weight:400;font-size:.76rem;color:#cfc3f5!important;-webkit-text-fill-color:#cfc3f5!important}'
+		. $f . 'a.mxb-i:hover{background:#2a1f66}'
+		. $f . 'a.mxb-i.on{background:linear-gradient(135deg,#e9cf86,#b88a2e)}'
+		. $f . 'a.mxb-i.on span,' . $f . 'a.mxb-i.on i{color:#241800!important;-webkit-text-fill-color:#241800!important}'
+		. $f . 'a.mxb-i.on small{color:#4b3a10!important;-webkit-text-fill-color:#4b3a10!important}'
+		. $f . 'a.mxb-s{margin-left:8px;padding:6px 8px}' . $f . 'a.mxb-s span{font-weight:500;font-size:.88rem}'
+		. $f . 'a.mxb-s span u{margin-left:4px;padding:1px 7px;border-radius:99px;background:#d9b95f;font-size:.68rem;text-decoration:none;color:#241800!important;-webkit-text-fill-color:#241800!important}'
 		. '.mxb-g{margin:14px 0 4px;padding:0 6px;font-size:.74rem;letter-spacing:.04em;text-transform:uppercase;color:#d9b95f}'
-		. 'html body .mxb-w details.mxb-m{margin:4px 0;border:0;background:transparent}'
-		. 'html body .mxb-w details.mxb-m>summary{display:flex;justify-content:space-between;gap:8px;padding:7px 8px;cursor:pointer;list-style:none;border-radius:12px;color:#fff}'
-		. 'html body .mxb-w details.mxb-m>summary::-webkit-details-marker{display:none}'
-		. 'html body .mxb-w details.mxb-m>summary b{font-size:.9rem;color:#fff!important;-webkit-text-fill-color:#fff!important}'
-		. 'html body .mxb-w details.mxb-m>summary em{font-style:normal;font-size:.76rem;font-weight:800;color:#d9b95f!important;-webkit-text-fill-color:#d9b95f!important}'
+		. $f . 'details.mxb-m{margin:4px 0;border:0;background:transparent}'
+		. $f . 'details.mxb-m>summary{display:flex;justify-content:space-between;gap:8px;padding:7px 8px;cursor:pointer;list-style:none;border-radius:12px;color:#fff}'
+		. $f . 'details.mxb-m>summary::-webkit-details-marker{display:none}'
+		. $f . 'details.mxb-m>summary b{font-size:.9rem;color:#fff!important;-webkit-text-fill-color:#fff!important}'
+		. $f . 'details.mxb-m>summary em{font-style:normal;font-size:.76rem;font-weight:800;color:#d9b95f!important;-webkit-text-fill-color:#d9b95f!important}'
 		. '.mxb-er .mxb-eh{margin:0 0 6px;font-size:.95rem}.mxb-er .mxb-ec{padding:12px 14px}.mxb-el{margin:0;padding:0;list-style:none}.mxb-el li{margin:0 0 8px;font-size:.9rem;line-height:1.35}'
 		. '.mxb-er .mxk-card{margin:0 0 10px}.mxb-er .mxen-vz textarea{width:100%;box-sizing:border-box}.mxb-er .mxen-vb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}'
-		. '.mxb-lade{padding:18px;text-align:center;color:#5d5290}'
+		. '.mxb-ex{display:none;margin:0 0 10px;padding:8px 12px;border-radius:12px;border:1px solid #b7a9e3;background:#fff;color:#241a4a;font:inherit;font-weight:700;cursor:pointer}'
+		. '.mxb-lade{padding:18px;text-align:center;color:#d9cffb}'
 		. '.mxb-st .mxhub-g{display:none!important}.mxb-st .mxab-kw{display:block!important}.mxb-st .mxab-kl,.mxb-st .mxab-ksel{display:none!important}'
-		. '.mxb-kn{display:none}'
-		. '@media(max-width:1100px){.mxb{grid-template-columns:minmax(220px,260px) minmax(0,1fr)}.mxb-er{grid-column:1/-1;position:static;max-height:none}}'
-		. '@media(max-width:760px){.mxb{display:block}.mxb-w{position:static;max-height:none;margin:0 0 12px}.mxb-w.zu .mxb-wi{display:none}.mxb-kn{display:block;width:100%;margin:0 0 8px;padding:10px;border-radius:12px;border:1px solid #d9b95f;background:#241a5a;color:#fff;font:inherit;font-weight:700;text-align:left}.mxb-er{margin-top:12px}}'
+		// mittel (unter 1000 px Breite): Weg und Bühne, die Ernte öffnet als Karte
+		. '.mxb-wrap.eng .mxb{grid-template-columns:minmax(220px,270px) minmax(0,1fr)}'
+		. '.mxb-wrap.eng .mxb-bar,.mxb-wrap.mob .mxb-bar{display:flex}'
+		. '.mxb-wrap.eng .mxb-er,.mxb-wrap.mob .mxb-er{display:none;position:fixed;right:16px;bottom:16px;top:auto;width:min(440px,calc(100vw - 32px));max-height:82vh;overflow:auto;z-index:99999;padding:12px;border-radius:18px;background:#ece6f9;border:2px solid #d9b95f;box-shadow:0 12px 40px rgba(0,0,0,.5)}'
+		. '.mxb-wrap.eng .mxb-er.offen,.mxb-wrap.mob .mxb-er.offen{display:block}'
+		. '.mxb-wrap.eng .mxb-ex,.mxb-wrap.mob .mxb-ex{display:block}'
+		// Handy (unter 700 px): eine Spalte, Weg klappt auf
+		. '.mxb-wrap.mob{padding:10px;border-radius:16px}'
+		. '.mxb-wrap.mob .mxb{display:block}'
+		. '.mxb-wrap.mob .mxb-w{position:static;max-height:none;margin:0 0 12px}.mxb-wrap.mob .mxb-w.zu{display:none}'
 		. '</style>';
 }
 
 function mxb_js() {
 	$ajax = admin_url( 'admin-ajax.php' ); $n = wp_create_nonce( 'mxb' );
 	return '<script>(function(){'
-		. 'var R=document.getElementById("mxb");if(!R)return;var ST=R.querySelector(".mxb-st"),ER=R.querySelector(".mxb-er"),W=R.querySelector(".mxb-w"),U=' . wp_json_encode( $ajax ) . ',N=' . wp_json_encode( $n ) . ',OK=' . wp_json_encode( mxb_erlaubt() ) . ',cur="raum=heute",tm=null,seq=0;'
+		. 'var R=document.getElementById("mxb-wrap");if(!R)return;var ST=R.querySelector(".mxb-st"),ER=R.querySelector(".mxb-er"),W=R.querySelector(".mxb-w"),EK=R.querySelector(".mxb-ek"),WK=R.querySelector(".mxb-wk"),U=' . wp_json_encode( $ajax ) . ',N=' . wp_json_encode( $n ) . ',OK=' . wp_json_encode( mxb_erlaubt() ) . ',cur="raum=heute",tm=null,seq=0;'
+		. 'function lay(){var w=R.getBoundingClientRect().width;R.classList.toggle("eng",w<1000&&w>=700);R.classList.toggle("mob",w<700);if(w>=1000)ER.classList.remove("offen")}'
+		. 'lay();if(window.ResizeObserver){new ResizeObserver(lay).observe(R)}else{window.addEventListener("resize",lay)}'
 		. 'function qs(s){var u=new URLSearchParams(s),o=[];OK.forEach(function(k){if(u.get(k))o.push(k+"="+encodeURIComponent(u.get(k)))});return o.join("&")}'
 		. 'function setHTML(el,h){el.innerHTML=h;el.querySelectorAll("script").forEach(function(o){var s=document.createElement("script");for(var i=0;i<o.attributes.length;i++){s.setAttribute(o.attributes[i].name,o.attributes[i].value)}s.text=o.text;o.parentNode.replaceChild(s,o)})}'
 		. 'function post(p){var f=new FormData();f.append("action","mxb_raum");f.append("n",N);f.append("p",p);return fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()})}'
-		. 'function mark(){var key=cur,m=null;W.querySelectorAll("a.mxb-i").forEach(function(a){var on=a.getAttribute("data-p")===key;a.classList.toggle("on",on);if(on)m=a});if(m){var d=m.closest("details");if(d)d.open=true}var kn=R.querySelector(".mxb-kn");if(kn&&m)kn.querySelector("b").textContent=m.querySelector("span").firstChild.textContent}'
-		. 'function ernte(){post("raum=ernte").then(function(j){if(j&&j.success)setHTML(ER,j.data.html||"")})}'
-		. 'function load(p,push){p=qs(p)||"raum=heute";cur=p;var my=++seq;mark();ST.innerHTML="<div class=\"mxb-lade\">Einen Moment …</div>";'
+		. 'function mark(){var key=cur,m=null;W.querySelectorAll("a.mxb-i").forEach(function(a){var on=a.getAttribute("data-p")===key;a.classList.toggle("on",on);if(on)m=a});if(m){var d=m.closest("details");if(d)d.open=true;if(WK)WK.querySelector("b").textContent="Dein Weg: "+m.querySelector("span").firstChild.textContent.trim()}}'
+		. 'function ernte(){post("raum=ernte").then(function(j){if(!j||!j.success)return;setHTML(ER,j.data.html||"");var n=j.data.n||0;if(EK){EK.classList.toggle("neu",n>0);EK.querySelector("b").textContent="🌾 Ernte"+(n>0?" · "+n+" wartet":"")}})}'
+		. 'function load(p,push){p=qs(p)||"raum=heute";cur=p;var my=++seq;mark();ER.classList.remove("offen");ST.innerHTML="<div class=\"mxb-lade\">Einen Moment …</div>";'
 		. 'if(push){try{history.pushState(null,"","#"+p)}catch(e){}}'
-		. 'post(p).then(function(j){if(my!==seq)return;if(j&&j.success){setHTML(ST,j.data.html||"");}else{ST.innerHTML="<div class=\"mxk-card\"><p>"+(j&&j.data?j.data:"Das hat leider nicht geklappt.")+"</p></div>"}if(window.matchMedia("(max-width:760px)").matches){W.classList.add("zu");ST.scrollIntoView({behavior:"smooth",block:"start"})}}).catch(function(){ST.innerHTML="<div class=\"mxk-card\"><p>Keine Verbindung. Bitte noch einmal.</p></div>"})}'
+		. 'post(p).then(function(j){if(my!==seq)return;if(j&&j.success){setHTML(ST,j.data.html||"");}else{ST.innerHTML="<div class=\"mxk-card\"><p>"+(j&&j.data?j.data:"Das hat leider nicht geklappt.")+"</p></div>"}if(R.classList.contains("mob")){W.classList.add("zu");ST.scrollIntoView({behavior:"smooth",block:"start"})}}).catch(function(){ST.innerHTML="<div class=\"mxk-card\"><p>Keine Verbindung. Bitte noch einmal.</p></div>"})}'
 		. 'function fromUrl(u){try{var x=new URL(u,location.href);return x.search.indexOf("ansicht=transformation")>-1?qs(x.search):null}catch(e){return null}}'
-		. 'R.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a||!R.contains(a)||e.metaKey||e.ctrlKey||e.shiftKey||a.target==="_blank")return;var p=a.getAttribute("data-p")||fromUrl(a.href);if(p===null||p===undefined)return;e.preventDefault();load(p,true)});'
+		. 'R.addEventListener("click",function(e){var x=e.target.closest&&e.target.closest(".mxb-ex");if(x){ER.classList.remove("offen");return}var a=e.target.closest&&e.target.closest("a[href]");if(!a||!R.contains(a)||e.metaKey||e.ctrlKey||e.shiftKey||a.target==="_blank")return;var p=a.getAttribute("data-p")||fromUrl(a.href);if(p===null||p===undefined)return;e.preventDefault();load(p,true)});'
 		. 'R.addEventListener("submit",function(e){var f=e.target;if(!f||f.tagName!=="FORM"||!R.contains(f))return;var ac=f.getAttribute("action")||"";if(ac.indexOf("admin-post.php")<0)return;var act=f.querySelector("[name=action]");if(act&&/export|download/i.test(act.value))return;e.preventDefault();var fd=new FormData(f);if(e.submitter&&e.submitter.name){fd.append(e.submitter.name,e.submitter.value)}var inE=ER.contains(f),was=cur;'
 		. 'fetch(ac,{method:"POST",body:fd,credentials:"same-origin",redirect:"follow"}).then(function(r){var p=inE?null:fromUrl(r.url);ernte();if(inE){if(/^v=weg/.test(was))load(was,false);else mark()}else{load(p||was,true)}}).catch(function(){alert("Das hat leider nicht geklappt. Bitte noch einmal.")})});'
 		. 'var qi=R.querySelector(".mxb-q");if(qi){qi.addEventListener("input",function(){var t=qi.value.trim().toLowerCase();W.querySelectorAll("a.mxb-i").forEach(function(a){a.style.display=!t||a.textContent.toLowerCase().indexOf(t)>-1?"":"none"});W.querySelectorAll("details.mxb-m").forEach(function(d){var any=false;d.querySelectorAll("a.mxb-i").forEach(function(a){if(a.style.display!=="none")any=true});d.style.display=any?"":"none";if(t&&any)d.open=true})})}'
-		. 'var kn=R.querySelector(".mxb-kn");if(kn){kn.addEventListener("click",function(){W.classList.toggle("zu")})}'
+		. 'if(WK){WK.addEventListener("click",function(){W.classList.toggle("zu")})}'
+		. 'if(EK){EK.addEventListener("click",function(){ER.classList.toggle("offen")})}'
+		. 'if(R.classList.contains("mob"))W.classList.add("zu");'
 		. 'window.addEventListener("popstate",function(){load(location.hash.replace(/^#/,""),false)});'
 		. 'var mo=new MutationObserver(function(ms){var neu=false;ms.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1&&(n.classList.contains("mxtf-row")||n.querySelector&&n.querySelector(".mxtf-m.a:not(.typ)")))neu=true})});if(neu){clearTimeout(tm);tm=setTimeout(ernte,2500)}});mo.observe(ST,{childList:true,subtree:true});'
 		. 'var start=location.hash.replace(/^#/,"")||qs(location.search)||"raum=heute";load(start,false);ernte();'
@@ -170,16 +188,17 @@ function mxb_js() {
 }
 
 function mxb_seite_html() {
-	$nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma';
 	$kopf = function_exists( 'mxal_kopf_html' ) ? mxal_kopf_html() : '';
 	$css = function_exists( 'mxkt_reiter_css_js' ) ? preg_replace( '~<script\b.*?</script>~s', '', mxkt_reiter_css_js() ) : '';
 	$alma = function_exists( 'mxal_css' ) ? mxal_css() : '';
-	return $css . $alma . mxb_css() . '<div class="mxkt mxal mxb-kopf" style="margin:0 0 10px">' . $kopf . '</div>'
+	return $css . $alma . mxb_css() . '<div class="mxb-wrap" id="mxb-wrap">'
+		. '<div class="mxkt mxal mxb-kopf">' . $kopf . '</div>'
+		. '<div class="mxb-bar"><button type="button" class="mxb-wk"><b>Dein Weg</b></button><button type="button" class="mxb-ek"><b>🌾 Ernte</b></button></div>'
 		. '<div class="mxb" id="mxb">'
-		. '<aside class="mxb-w" aria-label="Dein Weg"><button type="button" class="mxb-kn"><b>Dein Weg</b></button><div class="mxb-wi">' . mxb_weg_html() . '</div></aside>'
+		. '<aside class="mxb-w" aria-label="Dein Weg"><div class="mxb-wi">' . mxb_weg_html() . '</div></aside>'
 		. '<main class="mxkt mxal mxb-st" aria-live="polite"><div class="mxb-lade">Einen Moment …</div></main>'
 		. '<aside class="mxkt mxal mxb-er" aria-label="Ernte"></aside>'
-		. '</div>' . mxb_js();
+		. '</div></div>' . mxb_js();
 }
 
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
