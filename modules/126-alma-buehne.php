@@ -12,12 +12,134 @@ function mxb_erlaubt() { return array( 'v', 't', 'sz', 'art', 'wt', 'tm', 'z', '
 // ---------------------------------------------------------------------------
 // Räume (Inhalt der Bühne und der Ernte)
 // ---------------------------------------------------------------------------
+function mxb_bild( $n ) {
+	return defined( 'MXC_FILE' ) && function_exists( 'plugins_url' ) ? plugins_url( 'img/wandel/' . $n . '.webp', MXC_FILE ) . '?v=' . ( defined( 'MXC_VERSION' ) ? MXC_VERSION : '1' ) : '';
+}
+
+// Die Übersicht: Garten mit dem Wandel von Raupe über Kokon zum Schmetterling
 function mxb_heute_html() {
 	$nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma';
-	$h = '<div class="mxk-card"><h3>🧭 Übersicht</h3><p>Dein Stand auf einen Blick. Du kannst gleich mit ' . esc_html( $nm ) . ' losreden oder dort weitermachen, wo du aufgehört hast.</p>'
-		. '<p><a class="mxk-btn" data-p="v=begleiter" href="' . esc_url( mxtf_url( array( 'v' => 'begleiter' ) ) ) . '">💬 Mit ' . esc_html( $nm ) . ' sprechen</a></p></div>';
-	if ( function_exists( 'mxab_start_html' ) ) { $h .= mxab_start_html( false ); } // ohne Fundament: das sind die ersten Lektionen im Kurs
+	$u = wp_get_current_user(); $vn = trim( (string) ( $u->first_name ?: $u->display_name ) );
+	$ln = function ( $p, $cls, $in ) { $q = array(); parse_str( $p, $q ); return '<a class="' . $cls . '" data-p="' . esc_attr( $p ) . '" href="' . esc_url( mxtf_url( $q ) ) . '">' . $in . '</a>'; };
+	$fmt = function ( $x ) { return str_replace( '.', ',', (string) $x ); };
+	// Kurs: Fortschritt gesamt, in vier Abschnitten, und der nächste Schritt
+	$ges = 0; $fg = 0; $bal = ''; $nx = null; $gr = array();
+	if ( function_exists( 'mxtf_programm' ) ) {
+		$p = mxtf_prog(); $nx = function_exists( 'mxtf_naechste' ) ? mxtf_naechste() : null;
+		$teile = array(
+			array( 'Ankommen und Fundament', array( 'start', 'fundament' ) ),
+			array( 'Gefühle und innere Anteile', array( 'gefuehle', 'pruefstein1', 'anteile' ) ),
+			array( 'Selbstwert und Beziehungen', array( 'selbstwert', 'beziehung', 'pruefstein2' ) ),
+			array( 'Tiefe, Zukunft und Vertrauen', array() ),
+		);
+		$vergeben = array(); foreach ( $teile as $t ) { foreach ( $t[1] as $mid ) { $vergeben[] = $mid; } }
+		foreach ( mxtf_programm() as $m ) {
+			$ti = 3; foreach ( $teile as $i => $t ) { if ( in_array( $m['id'], $t[1], true ) ) { $ti = $i; } }
+			foreach ( $m['sitzungen'] as $x ) {
+				$ges++; $gr[ $ti ][1] = ( $gr[ $ti ][1] ?? 0 ) + 1;
+				if ( isset( $p['done'][ $x['id'] ] ) && ! isset( $p['wdh'][ $x['id'] ] ) ) { $fg++; $gr[ $ti ][0] = ( $gr[ $ti ][0] ?? 0 ) + 1; }
+			}
+		}
+		foreach ( $teile as $i => $t ) {
+			$a = (int) ( $gr[ $i ][0] ?? 0 ); $b = (int) ( $gr[ $i ][1] ?? 0 ); if ( ! $b ) { continue; }
+			$bal .= '<div class="mxg-bz"><span>' . esc_html( $t[0] ) . '</span><em>' . $a . ' von ' . $b . '</em><div class="mxg-bar"><u style="width:' . ( $a ? max( 4, (int) round( 100 * $a / $b ) ) : 0 ) . '%"></u></div></div>';
+		}
+	}
+	$fr = $ges ? $fg / $ges : 0;
+	$ph = $fr < 0.34 ? 0 : ( $fr < 0.67 ? 1 : 2 );
+	$phn = array( array( 'Raupe', 'Erkunden', 'raupe', '🐛' ), array( 'Kokon', 'Auflösen', 'kokon', '🌙' ), array( 'Schmetterling', 'Verkörpern', 'falter', '🦋' ) );
+	$pos = min( 96, max( 4, (int) round( 100 * $fr ) ) );
+	$stops = '';
+	foreach ( $phn as $i => $s ) {
+		$stops .= '<div class="mxg-st' . ( $i === $ph ? ' hier' : '' ) . ( $i < $ph ? ' fertig' : '' ) . '"><span class="mxg-bild"><img src="' . esc_url( mxb_bild( $s[2] ) ) . '" alt="" loading="lazy"><i>' . $s[3] . '</i></span><b>' . esc_html( $s[0] ) . '</b><small>' . esc_html( $s[1] ) . '</small>' . ( $i === $ph ? '<u>du bist hier</u>' : '' ) . '</div>';
+	}
+	// Weiter-Knopf
+	if ( $nx ) { list( $s, $wdh ) = $nx; $weiter = $ln( 'v=sitzung&sz=' . $s['id'], 'mxg-btn gold', ( $wdh ? 'Wiederholung' : 'Weiter' ) . ': Sitzung ' . (int) $s['nr'] . ' · ' . esc_html( mb_strimwidth( (string) $s['titel'], 0, 38, '…' ) ) . ' ›' ); }
+	else { $weiter = $ln( 'v=pfad', 'mxg-btn gold', 'Alle Sitzungen ansehen ›' ); }
+	// Schmetterling: vier Flügel
+	$sa = function_exists( 'mxen_aktuell' ) ? mxen_aktuell( 'tragsatz' ) : null; $st_ = function_exists( 'mxen_aktuell' ) ? mxen_aktuell( 'staerken' ) : null;
+	$gel = 0; if ( function_exists( 'mxtf_sitzungen' ) ) { $al = mxtf_sitzungen(); $pp = mxtf_prog(); foreach ( (array) $pp['done'] as $id => $d ) { if ( ! empty( $d['geloest'] ) && in_array( $al[ $id ]['typ'] ?? '', array( 'sitzung', 'positiv' ), true ) ) { $gel++; } } }
+	$rit = 0; if ( function_exists( 'mxwt_tage' ) ) { foreach ( mxwt_tage() as $tg ) { $rit += count( (array) ( $tg['ritual'] ?? array() ) ); } }
+	$kurz = function ( $a, $n ) { return $a ? esc_html( mb_strimwidth( str_replace( "\n", ' · ', (string) $a['t'] ), 0, $n, ' …' ) ) : ''; };
+	$fl = array(
+		array( 'Satz', '🌟', 'v=weg', (bool) $sa, $sa ? $kurz( $sa, 70 ) : 'Noch kein tragender Satz', '#ffd86b' ),
+		array( 'Stärken', '⭐', 'v=weg', (bool) $st_, $st_ ? $kurz( $st_, 70 ) : 'Noch keine festgehalten', '#ff7ad0' ),
+		array( 'Beweise', '📏', 'v=beweis', $gel > 0, $gel > 0 ? $gel . ' Themen gelöst' : 'Kommen mit den Sitzungen', '#4de8d4' ),
+		array( 'Rituale', '🕯', 'v=tage', $rit > 0, $rit > 0 ? $rit . ' festgehalten' : 'Noch keine', '#c9a8ff' ),
+	);
+	$fk = ''; $svg = '<svg viewBox="0 0 120 90" class="mxg-sv" aria-hidden="true"><path d="M60 45 C40 10 6 12 10 40 C12 56 38 56 60 45Z" fill="' . ( $fl[0][3] ? $fl[0][5] : 'none' ) . '"/><path d="M60 45 C80 10 114 12 110 40 C108 56 82 56 60 45Z" fill="' . ( $fl[1][3] ? $fl[1][5] : 'none' ) . '"/><path d="M60 47 C36 56 14 62 24 78 C36 90 54 70 60 47Z" fill="' . ( $fl[2][3] ? $fl[2][5] : 'none' ) . '"/><path d="M60 47 C84 56 106 62 96 78 C84 90 66 70 60 47Z" fill="' . ( $fl[3][3] ? $fl[3][5] : 'none' ) . '"/><rect x="58" y="30" width="4" height="40" rx="2" class="k"/></svg>';
+	foreach ( $fl as $f ) { $fk .= $ln( $f[2], 'mxg-fl' . ( $f[3] ? ' an' : '' ), '<i style="--c:' . $f[5] . '">' . $f[1] . '</i><b>' . esc_html( $f[0] ) . '</b><small>' . $f[4] . '</small>' ); }
+	// Wartet auf dich
+	$nv = function_exists( 'mxen_vor' ) ? count( (array) mxen_vor() ) : 0; $ntr = 0;
+	if ( function_exists( 'mxwt_tage' ) ) { $tg = mxwt_tage(); $ntr = count( (array) ( ( $tg[ current_time( 'Y-m-d' ) ] ?? array() )['trigger'] ?? array() ) ); }
+	$op = 'var e=document.querySelector(".mxb-ek");if(e&&e.offsetParent){e.click()}else{var r=document.querySelector(".mxb-er");if(r){r.scrollIntoView({behavior:"smooth"})}}';
+	$wart = '<ul class="mxg-wl">'
+		. '<li><b>' . (int) $nv . '</b> ' . ( 1 === $nv ? 'Vorschlag wartet' : 'Vorschläge warten' ) . ' auf dein Okay <small>(Sätze, Stärken)</small></li>'
+		. '<li><b>' . (int) $ntr . '</b> ' . ( 1 === $ntr ? 'Trigger' : 'Trigger' ) . ' heute festgehalten</li></ul>'
+		. '<button type="button" class="mxg-btn" onclick=\'' . $op . '\'>🌾 Zur Ernte ›</button>';
+	// Selbstwert
+	$w = '';
+	if ( function_exists( 'mxab_start' ) ) {
+		$s0 = mxab_start(); $l0 = mxab_letzte(); $a = ! empty( $s0['w'] ) ? mxab_mittel( $s0['w'] ) : 0; $j = ! empty( $l0['w'] ) ? mxab_mittel( $l0['w'] ) : 0; $v = $j ?: $a;
+		$sap = ! $a ? '🌰' : ( $v < 4.5 ? '🌱' : ( $v < 7 ? '🌿' : '🌳' ) );
+		$w = '<div class="mxg-sw"><span class="mxg-sap">' . $sap . '</span><div>' . ( $a ? '<b>Start ' . esc_html( $fmt( $a ) ) . '</b>' . ( $j ? ' → <b>jetzt ' . esc_html( $fmt( $j ) ) . '</b>' : ' → Prüfstein in zwei Wochen' ) . '<small>Ø von 10, höher ist besser</small>' : '<b>Noch kein Ausgangswert</b><small>Mit „Wo stehe ich?“ legst du ihn fest.</small>' ) . '</div></div>'
+			. $ln( 'v=beweis', 'mxg-btn', 'Meine Werte ansehen ›' );
+	}
+	$bg = esc_url( mxb_bild( 'bg' ) );
+	$h = mxb_heute_css();
+	$h .= '<div class="mxg" data-v="foto" style="--bg:url(\'' . $bg . '\')">'
+		. '<div class="mxg-vs" role="group" aria-label="Vorschau der Optik"><span>Optik:</span><button type="button" data-v="hell">Hell</button><button type="button" data-v="leuchtend">Leuchtend</button><button type="button" data-v="foto" class="on">Foto</button></div>'
+		. '<section class="mxg-hero"><div class="mxg-gr"><h2>Hallo' . ( '' !== $vn ? ' ' . esc_html( $vn ) : '' ) . '</h2><p>Schön, dass du da bist. Dein Garten wächst, Schritt für Schritt.</p></div>'
+		. '<div class="mxg-weg"><h3>Dein Wandel</h3><div class="mxg-pfad"><i style="width:' . $pos . '%"></i></div><div class="mxg-sts">' . $stops . '</div></div>'
+		. '<div class="mxg-bt">' . $weiter . $ln( 'v=begleiter', 'mxg-btn glas', '💬 Mit ' . esc_html( $nm ) . ' sprechen' ) . '</div></section>'
+		. '<div class="mxg-gitter">'
+		. '<section class="mxg-k"><h3>Dein Weg im Kurs</h3><p class="mxg-s">' . (int) $fg . ' von ' . (int) $ges . ' Sitzungen</p>' . $bal . '</section>'
+		. '<section class="mxg-k mxg-fk"><h3>Mein Schmetterling</h3><div class="mxg-fw">' . $svg . '<p class="mxg-s">Jeder Flügel leuchtet, sobald er sich füllt.</p></div><div class="mxg-fg">' . $fk . '</div></section>'
+		. '<section class="mxg-k"><h3>Wartet auf dich</h3>' . $wart . '</section>'
+		. '<section class="mxg-k"><h3>Mein Selbstwert</h3>' . $w . '</section>'
+		. '</div></div>'
+		. '<script>(function(){var r=document.currentScript.previousElementSibling;if(!r||!r.classList.contains("mxg"))return;var k="mxg_v",v="foto";try{v=localStorage.getItem(k)||"foto"}catch(e){}function s(x){r.setAttribute("data-v",x);r.querySelectorAll(".mxg-vs button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-v")===x)});try{localStorage.setItem(k,x)}catch(e){}}s(v);r.querySelectorAll(".mxg-vs button").forEach(function(b){b.addEventListener("click",function(){s(b.getAttribute("data-v"))})})})();</script>';
 	return $h;
+}
+
+function mxb_heute_css() {
+	$c = array(
+		'.mxg{--tx:#2f4a2a;--k:#fffaf0;--kr:#b88a2e;--g:#d9b95f;--m:#6f8a52;position:relative;border-radius:20px;overflow:hidden;padding:14px;background:linear-gradient(#fdf6e3,#e3efc9 60%,#cfe3b0);color:var(--tx)}',
+		'.mxg[data-v=leuchtend]{--tx:#f6efd6;--k:rgba(7,40,44,.88);--kr:#e8c768;--g:#ffd86b;--m:#9be8c8;background:linear-gradient(160deg,#241047,#0f4a55 55%,#062a22)}',
+		'.mxg[data-v=foto]{--tx:#fff7e3;--k:rgba(10,22,20,.62);--kr:rgba(232,199,104,.7);--g:#ffd86b;--m:#cfeedd;background:linear-gradient(rgba(8,16,14,.38),rgba(8,16,14,.58)),#0c1a17 var(--bg) center/cover no-repeat}',
+		'.mxg-vs{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin:0 0 10px;font-size:12px;opacity:.9}.mxg-vs button{padding:5px 10px;border-radius:999px;border:1px solid var(--kr);background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}.mxg-vs button.on{background:var(--g);color:#2b1f00}',
+		'.mxg-hero{padding:6px 4px 16px}.mxg-gr h2{margin:0;font-size:1.9rem;line-height:1.15;color:var(--tx)!important;-webkit-text-fill-color:var(--tx)!important}.mxg-gr p{margin:4px 0 14px;color:var(--m);font-size:1.02rem}',
+		'.mxg-weg{padding:14px 14px 10px;border-radius:18px;background:var(--k);border:1px solid var(--kr)}.mxg[data-v=foto] .mxg-weg,.mxg[data-v=foto] .mxg-k{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}',
+		'.mxg-weg h3,.mxg-k h3{margin:0 0 8px;font-size:1.05rem;color:var(--g)!important;-webkit-text-fill-color:var(--g)!important}.mxg[data-v=hell] .mxg-weg h3,.mxg[data-v=hell] .mxg-k h3{color:#8a6a1c!important;-webkit-text-fill-color:#8a6a1c!important}',
+		'.mxg-pfad{height:6px;border-radius:99px;background:rgba(127,127,127,.25);margin:4px 8% 12px;position:relative}.mxg-pfad i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8bd35e,var(--g),#ff7ad0)}',
+		'.mxg-sts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.mxg-st{text-align:center;position:relative;opacity:.72}.mxg-st.hier,.mxg-st.fertig{opacity:1}',
+		'.mxg-bild{display:block;width:min(120px,100%);aspect-ratio:1;margin:0 auto 6px;border-radius:50%;overflow:hidden;border:2px solid var(--kr)}.mxg-st.hier .mxg-bild{box-shadow:0 0 0 4px rgba(255,216,107,.35),0 0 22px rgba(255,216,107,.6)}.mxg-bild img{width:100%;height:100%;object-fit:cover;display:block}.mxg-bild i{display:none;font-style:normal;font-size:2.4rem;line-height:1.9}',
+		'.mxg:not([data-v=foto]) .mxg-bild img{display:none}.mxg:not([data-v=foto]) .mxg-bild i{display:block;text-align:center}',
+		'.mxg-st b{display:block;color:var(--tx);font-size:.98rem}.mxg-st small{display:block;color:var(--m);font-size:.8rem}.mxg-st u{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:99px;background:var(--g);color:#2b1f00;font-size:.75rem;font-weight:800;text-decoration:none}',
+		'.mxg-bt{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}',
+		'.mxg-gitter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}',
+		'.mxg-k{padding:14px 16px;border-radius:18px;background:var(--k);border:1px solid var(--kr);box-sizing:border-box}',
+		'.mxg-s{margin:0 0 8px;font-size:.85rem;color:var(--m)}',
+		'.mxg-bz{margin:0 0 10px}.mxg-bz span{font-weight:700;font-size:.92rem}.mxg-bz em{float:right;font-style:normal;font-size:.82rem;color:var(--m)}',
+		'.mxg-bar{height:8px;border-radius:99px;background:rgba(127,127,127,.25);margin-top:4px;overflow:hidden;clear:both}.mxg-bar u{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8bd35e,var(--g))}',
+		'.mxg-fw{display:flex;gap:12px;align-items:center;margin:0 0 10px}.mxg-sv{width:84px;flex:none;stroke:var(--kr);stroke-width:1.6}.mxg-sv .k{fill:var(--kr);stroke:none}.mxg-fw .mxg-s{margin:0}',
+		'.mxg-fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}',
+		'.mxg-fl{display:block;padding:10px;border-radius:14px;border:1px solid var(--kr);background:rgba(127,127,127,.12);text-decoration:none;min-height:86px;box-sizing:border-box}.mxg-fl.an{background:rgba(255,216,107,.16)}',
+		'.mxg-fl i{font-style:normal;font-size:1.3rem;filter:drop-shadow(0 0 6px var(--c))}.mxg-fl b{display:block;color:var(--tx)!important;-webkit-text-fill-color:var(--tx)!important;font-size:.95rem}.mxg-fl small{display:block;color:var(--m)!important;-webkit-text-fill-color:var(--m)!important;font-size:.78rem;line-height:1.3;margin-top:2px}',
+		'.mxg-wl{margin:0 0 10px;padding:0;list-style:none}.mxg-wl li{margin:0 0 6px;font-size:.95rem}.mxg-wl b{display:inline-block;min-width:1.6em;padding:0 6px;border-radius:99px;background:var(--g);color:#2b1f00;text-align:center}.mxg-wl small{color:var(--m)}',
+		'.mxg-sw{display:flex;gap:12px;align-items:center;margin:0 0 10px}.mxg-sap{font-size:2.6rem;line-height:1}.mxg-sw b{color:var(--tx)}.mxg-sw small{display:block;color:var(--m);font-size:.8rem}',
+		'a.mxg-btn,button.mxg-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 20px;border-radius:999px;border:1px solid var(--kr);background:rgba(127,127,127,.15);color:var(--tx)!important;-webkit-text-fill-color:var(--tx)!important;font:inherit;font-weight:800;font-size:.95rem;text-decoration:none!important;cursor:pointer;box-sizing:border-box;text-align:center}',
+		'a.mxg-btn.gold{background:linear-gradient(135deg,#f1d98f,#c9a13b);border-color:#c9a13b;color:#2b1f00!important;-webkit-text-fill-color:#2b1f00!important}a.mxg-btn.glas{background:rgba(255,255,255,.14)}',
+		'@media(max-width:899px){.mxg-gitter{grid-template-columns:1fr}.mxg-bt a.mxg-btn{width:100%}}',
+		'@media(max-width:560px){.mxg{padding:10px}.mxg-gr h2{font-size:1.55rem}.mxg-sts{grid-template-columns:1fr;gap:12px}.mxg-st{display:grid;grid-template-columns:76px 1fr;gap:0 12px;text-align:left;align-items:center}.mxg-bild{grid-row:1/4;width:76px;margin:0}.mxg-pfad{display:none}.mxg-bild i{font-size:1.8rem;line-height:2.1}}',
+	);
+	$css = implode( '', $c );
+	$css = preg_replace_callback( '~([^{}]+)\{~', function ( $m ) {
+		$s = trim( $m[1] ); if ( '' === $s || '@' === $s[0] ) { return $m[0]; }
+		$p = array(); foreach ( explode( ',', $s ) as $x ) { $p[] = 'html body .mxb-wrap ' . trim( $x ); }
+		return implode( ',', $p ) . '{';
+	}, $css );
+	return '<style>' . $css . '</style>';
 }
 
 function mxb_ernte_html() {
