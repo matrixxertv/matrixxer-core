@@ -1597,7 +1597,7 @@ function mxkt_heute_html() {
 	$sp = array( array( 'reise', '🎧', 'Einschlafreise', 'immer da' ), array( 'flux', '🔮', 'FLUX-Nacht', '' !== $fgew ? '✓ ' . mxkt_flux_tagname( $fgew ) : 'Woche noch frei' ), array( 'gn', '🌌', 'Gemeinsame Nacht', 'Fr auf Sa' . ( $gmit ? ' · ✓ dabei' : '' ) ) );
 	$nv = '<nav class="mxnm-nv" role="tablist"><p class="mxnm-nl">Dein Tag in 4 Schritten</p><div class="mxnm-ns">'; foreach ( $sg as $i => $x ) { $nv .= '<button type="button" data-p="' . $x[0] . '"><i>' . ( $i + 1 ) . '</i><span><b>' . esc_html( preg_replace( '/^\d · /', '', $x[2] ) ) . '</b><small>' . esc_html( $x[3] ) . '</small></span></button>'; } $nv .= '</div>';
 	$nv .= '<p class="mxnm-nl">Immer verfügbar</p><div class="mxnm-nx">'; foreach ( $sp as $x ) { $nv .= '<button type="button" data-p="' . $x[0] . '"><u>' . $x[1] . '</u><span><b>' . esc_html( $x[2] ) . '</b><small>' . esc_html( $x[3] ) . '</small></span></button>'; } $nv .= '</div></nav>';
-	$mm = array( 'ok' => '✓ Check-in gespeichert.', 'tagok' => '✓ Gespeichert.', 'mini' => '✓ Deine Minute zählt als heute geschafft. Schön, dass du dranbleibst.', 'parallel' => '✓ Gespeichert. Deine Übungen laufen jetzt parallel.', 'uebok' => '✓ Deine Übungen von letzter Nacht sind gespeichert.', 'leer' => 'Bitte schreib etwas auf oder wähle „Nichts erinnert“.', 'ankerok' => '✓ Anker gezählt. Schön.', 'symok' => '✓ Danke, dein Ergebnis zählt für alle.', 'gewok' => '✓ Deine Gewissheit für heute Nacht ist gespeichert.', 'gnok' => '✓ Gespeichert.', 'fluxok' => '✓ Deine FLUX-Nacht ist eingetragen.', 'audiook' => '✓ Gespeichert.', 'audioleer' => 'Es wurde keine Datei oder Adresse angegeben.' ); if ( isset( $mm[ $_GET['m'] ?? '' ] ) ) { $h .= '<p class="mxnm-gr">' . esc_html( $mm[ $_GET['m'] ] ) . '</p>'; }
+	$mm = array( 'ok' => '✓ Check-in gespeichert.', 'tagok' => '✓ Gespeichert.', 'mini' => '✓ Deine Minute zählt als heute geschafft. Schön, dass du dranbleibst.', 'parallel' => '✓ Gespeichert. Deine Übungen laufen jetzt parallel.', 'uebok' => '✓ Deine Übungen von letzter Nacht sind gespeichert.', 'leer' => 'Bitte schreib etwas auf oder wähle „Nichts erinnert“.', 'ankerok' => '✓ Anker gezählt. Schön.', 'symok' => '✓ Danke, dein Ergebnis zählt für alle.', 'gewok' => '✓ Deine Gewissheit für heute Nacht ist gespeichert.', 'gnok' => '✓ Gespeichert.', 'gnfehler' => 'Das hat nicht geklappt. Bitte versuch es noch einmal.' . ( current_user_can( 'manage_options' ) && isset( $_GET['fe'] ) ? ' Fehler: ' . sanitize_text_field( wp_unslash( $_GET['fe'] ) ) : '' ), 'fluxok' => '✓ Deine FLUX-Nacht ist eingetragen.', 'audiook' => '✓ Gespeichert.', 'audioleer' => 'Es wurde keine Datei oder Adresse angegeben.' ); if ( isset( $mm[ $_GET['m'] ?? '' ] ) ) { $h .= '<p class="mxnm-gr">' . esc_html( $mm[ $_GET['m'] ] ) . '</p>'; }
 	if ( 'mailok' === ( $_GET['m'] ?? '' ) ) { $h .= '<p class="mxnm-gr">✓ Erinnerung gespeichert.</p>'; }
 	if ( 'wach' === ( $_GET['m'] ?? '' ) ) { $h .= '<p class="mxnm-gr">✓ Gespeichert. Deine Notiz steht mit Uhrzeit im Traumprotokoll.</p>'; }
 	if ( 'traum' === ( $_GET['m'] ?? '' ) ) { $h .= '<p class="mxnm-gr">✓ Gespeichert. Dein Traum steht jetzt im Traumprotokoll, und ' . esc_html( $nm ) . ' kennt ihn.</p>'; }
@@ -1757,10 +1757,14 @@ add_action( 'admin_post_mxkt_audio_del', function () {
 function mxkt_gemeinsam_tag() { $h = current_time( 'Y-m-d' ); $w = (int) wp_date( 'w', strtotime( $h . ' 12:00' ) ); $plus = ( 5 - $w + 7 ) % 7; return wp_date( 'Y-m-d', strtotime( $h . ' 12:00' ) + $plus * DAY_IN_SECONDS ); }
 function mxkt_gemeinsam_mit( $uid, $tag ) { $a = get_user_meta( $uid, 'mxkl_gnacht', true ); return is_array( $a ) && in_array( $tag, $a, true ); }
 add_action( 'admin_post_mxkt_gnacht', function () {
-	mxkt_post_ok(); $uid = get_current_user_id(); $tag = mxkt_gemeinsam_tag(); $a = get_user_meta( $uid, 'mxkl_gnacht', true ); $a = is_array( $a ) ? $a : array(); $z = get_option( 'mxkt_gnacht_z', array() ); $z = is_array( $z ) ? $z : array();
+	mxkt_post_ok(); $fehler = '';
+	try {
+	$uid = get_current_user_id(); $tag = mxkt_gemeinsam_tag(); $a = get_user_meta( $uid, 'mxkl_gnacht', true ); $a = is_array( $a ) ? $a : array(); $z = get_option( 'mxkt_gnacht_z', array() ); $z = is_array( $z ) ? $z : array();
 	if ( in_array( $tag, $a, true ) ) { $a = array_values( array_diff( $a, array( $tag ) ) ); $z[ $tag ] = max( 0, (int) ( $z[ $tag ] ?? 0 ) - 1 ); } else { $a[] = $tag; $z[ $tag ] = (int) ( $z[ $tag ] ?? 0 ) + 1; }
 	update_user_meta( $uid, 'mxkl_gnacht', array_slice( $a, -20 ) ); krsort( $z ); update_option( 'mxkt_gnacht_z', array_slice( $z, 0, 12, true ), false );
-	mxkt_zurueck( array( 'v' => 'heute', 'm' => 'gnok', 't' => 'gn' ) );
+
+	} catch ( Throwable $ex ) { $fehler = $ex->getMessage() . ' (' . basename( $ex->getFile() ) . ':' . $ex->getLine() . ')'; }
+	mxkt_zurueck( array( 'v' => 'heute', 'm' => '' === $fehler ? 'gnok' : 'gnfehler', 't' => 'gn' ) + ( '' !== $fehler && current_user_can( 'manage_options' ) ? array( 'fe' => rawurlencode( mb_substr( $fehler, 0, 200 ) ) ) : array() ) );
 } );
 function mxkt_gemeinsam_html() {
 	$uid = get_current_user_id(); $tag = mxkt_gemeinsam_tag(); $mit = mxkt_gemeinsam_mit( $uid, $tag ); $z = (int) ( get_option( 'mxkt_gnacht_z', array() )[ $tag ] ?? 0 );
@@ -1990,6 +1994,9 @@ function mxkt_heute_css() {
 		. $P . '.mxhz-ton{margin:12px 0;padding:12px 14px;border:1px solid #c4b8ec;border-left:4px solid #d9b95f;border-radius:14px;background:#f8f5fe}' . $P . '.mxhz-ton button{margin:6px 0 0}'
 		. $P . '.mxhz-zs{margin:10px 0;padding:10px 12px;border:1px solid #c4b8ec;border-left:4px solid #d9b95f;border-radius:12px;background:#f8f5fe}' . $P . '.mxhz-zs b{display:block;margin-bottom:3px}' . $P . '.mxhz-mo{margin:12px 0}' . $P . '.mxhz-mo ul{margin:8px 0 6px 18px;padding:0}' . $P . '.mxhz-mo li{margin:0 0 4px;font-size:.92rem}'
 		. $P . '.mxhz-zk{margin:12px 0}' . $P . '.mxhz-zk>b{display:block;margin-bottom:6px}' . $P . '.mxhz-zk .mxk-card{margin:0 0 10px}' . $P . '.mxhz-en>summary{cursor:pointer;font-weight:700}'
+		. $P . '.mxhz-zg{text-align:center}' . $P . '.mxhz-sb{display:block;margin:10px auto 4px;padding:14px;background:#14102a!important;border:1px solid #c9a24d!important;border-radius:50%;width:112px;height:112px;cursor:pointer;box-shadow:0 0 22px rgba(232,200,116,.35)}' . $P . '.mxhz-sv{width:100%;height:100%;filter:drop-shadow(0 0 4px rgba(232,200,116,.7));animation:mxhzp 4s ease-in-out infinite}' . $P . '.mxhz-sn{display:block;font-weight:700;margin-bottom:6px}'
+		. $P . '.mxhz-sx{display:none;position:fixed;inset:0;z-index:99999;background:#05030f;flex-direction:column;align-items:center;justify-content:center;color:#f6e6b4;cursor:pointer}' . $P . '.mxhz-sx.on{display:flex}' . $P . '.mxhz-sx .mxhz-sv.gross{width:min(70vw,360px);height:min(70vw,360px)}' . $P . '.mxhz-sx p{font-size:1.6rem;margin:18px 0 4px;color:#f6e6b4}' . $P . '.mxhz-sx small{opacity:.6}'
+		. '@keyframes mxhzp{0%,100%{opacity:.85;transform:scale(.97)}50%{opacity:1;transform:scale(1.03)}}'
 		. $P . '.mxhz-iv .mxhz-ib#mxnm-itx{display:none;margin-top:8px;padding:12px 14px;border:1px solid #c4b8ec;border-left:4px solid #d9b95f;border-radius:14px;background:#f8f5fe}' . $P . '.mxhz-iv #mxnm-itb{margin-top:6px}'
 		. $P . '.mxhz-iv{margin:0 0 12px}' . $P . '.mxhz-iv .mxhz-ib{display:none}' . $P . '.mxhz-iv.auf .mxhz-ib{display:block;padding:12px 14px;border:1px solid #c4b8ec;border-left:4px solid #d9b95f;border-radius:14px;background:#f8f5fe}' . $P . '.mxhz-iv.auf textarea{min-height:70px}'
 		. $P . '.mxhz-gew{margin:14px 0}' . $P . '.mxhz-gew label{display:block;margin-bottom:6px}' . $P . '.mxhz-gew input[type=range]{display:block;width:100%;margin:8px 0 2px;accent-color:#b8932f}' . $P . '.mxhz-gew output{display:block;text-align:center;font-weight:800;color:#241a4a!important;-webkit-text-fill-color:#241a4a!important}' . $P . '.mxhz-gew button{margin-top:8px}'
@@ -2122,8 +2129,34 @@ function mxkt_ton_html( $modus ) {
 }
 
 // ---- Schritt 5b (1.650.0): Gemeinsames Zielsymbol und Mondphasen-Nächte ----
-function mxkt_zsymbole() { return array( '🔑 ein Schlüssel', '🪞 ein Spiegel', '🦋 ein Schmetterling', '🌊 Wasser', '🚪 eine Tür', '🕯 eine Kerze', '🪜 eine Treppe', '🐦 ein Vogel', '🌳 ein Baum', '⭐ ein Stern', '🧭 ein Kompass', '🌉 eine Brücke' ); }
-function mxkt_zsym( $tag ) { $l = mxkt_zsymbole(); return $l[ abs( crc32( 'mx' . $tag ) ) % count( $l ) ]; }
+function mxkt_zsymbole() {
+	$w = '<path d="M6 %d q6 -8 13 0 t13 0 t13 0 t13 0"/>';
+	return array(
+		'schluessel' => array( 'ein Schlüssel', '<circle cx="22" cy="22" r="12"/><circle cx="22" cy="22" r="4"/><path d="M31 31 L54 54 M44 44 l6 -6 M49 49 l5 -5"/>' ),
+		'spiegel'    => array( 'ein Spiegel', '<ellipse cx="32" cy="27" rx="16" ry="20"/><ellipse cx="32" cy="27" rx="11" ry="15"/><path d="M32 47 V58 M23 58 H41 M24 18 q3 -5 8 -6"/>' ),
+		'schmetterling' => array( 'ein Schmetterling', '<path d="M32 22 C22 4 4 10 9 27 C12 35 24 36 32 32 C40 36 52 35 55 27 C60 10 42 4 32 22 Z"/><path d="M32 32 C24 38 14 44 20 55 C26 58 31 47 32 38 C33 47 38 58 44 55 C50 44 40 38 32 32 Z"/><path d="M32 22 V14 M32 14 q-3 -6 -8 -7 M32 14 q3 -6 8 -7"/>' ),
+		'wasser'     => array( 'Wasser', sprintf( $w, 26 ) . sprintf( $w, 38 ) . sprintf( $w, 50 ) . '<path d="M32 4 C27 11 26 15 32 19 C38 15 37 11 32 4 Z"/>' ),
+		'tuer'       => array( 'eine Tür', '<path d="M17 57 V15 Q17 8 24 8 H40 Q47 8 47 15 V57 M10 57 H54"/><path d="M25 18 H39 M25 26 H39"/><circle cx="40" cy="38" r="2.4"/>' ),
+		'kerze'      => array( 'eine Kerze', '<rect x="25" y="29" width="14" height="26" rx="2"/><path d="M32 6 C25 15 25 22 32 27 C39 22 39 15 32 6 Z M32 27 V29 M18 55 H46"/>' ),
+		'treppe'     => array( 'eine Treppe', '<path d="M8 56 H20 V44 H32 V32 H44 V20 H56 M8 56 V62 M20 56 V62 M32 44 V62 M44 32 V62"/><circle cx="52" cy="10" r="3"/>' ),
+		'vogel'      => array( 'ein Vogel', '<path d="M6 34 C15 22 26 22 32 33 C38 22 49 22 58 34 C49 31 40 33 32 44 C24 33 15 31 6 34 Z"/><path d="M32 33 V46"/>' ),
+		'baum'       => array( 'ein Baum', '<path d="M32 6 C19 6 12 20 20 29 C11 33 15 46 28 44 V57 M36 57 V44 C49 46 53 33 44 29 C52 20 45 6 32 6 Z M26 57 H38 M32 44 V30 M32 36 l-6 -5 M32 32 l6 -5"/>' ),
+		'stern'      => array( 'ein Stern', '<path d="M32 5 L39 24 L59 25 L43 38 L49 58 L32 46 L15 58 L21 38 L5 25 L25 24 Z"/><circle cx="32" cy="32" r="4"/>' ),
+		'kompass'    => array( 'ein Kompass', '<circle cx="32" cy="32" r="25"/><circle cx="32" cy="32" r="21"/><path d="M32 13 L38 32 L32 51 L26 32 Z M26 32 H38 M32 5 V9 M32 55 V59 M5 32 H9 M55 32 H59"/>' ),
+		'bruecke'    => array( 'eine Brücke', '<path d="M5 44 Q32 12 59 44 M5 44 H59 M15 34 V44 M23 28 V44 M32 25 V44 M41 28 V44 M49 34 V44"/><path d="M5 53 q6 -4 13 0 t13 0 t13 0 t13 0"/>' ),
+	);
+}
+// Pro Freitag ein Symbol: in Runden von 12 Wochen, jedes Symbol genau einmal, jede Runde neu gemischt
+function mxkt_zsym_key( $tag ) {
+	$l = array_keys( mxkt_zsymbole() ); $n = count( $l ); $w = (int) floor( strtotime( $tag . ' 12:00' ) / ( 7 * DAY_IN_SECONDS ) ); $r = intdiv( $w, $n ); $pos = $w - $r * $n;
+	usort( $l, function ( $a, $b ) use ( $r ) { return crc32( 'mx' . $r . $a ) <=> crc32( 'mx' . $r . $b ); } );
+	return $l[ $pos ];
+}
+function mxkt_zsym( $tag ) { $l = mxkt_zsymbole(); return $l[ mxkt_zsym_key( $tag ) ][0]; }
+function mxkt_zsym_svg( $tag, $gross = false ) {
+	$l = mxkt_zsymbole(); $k = mxkt_zsym_key( $tag );
+	return '<svg class="mxhz-sv' . ( $gross ? ' gross' : '' ) . '" viewBox="0 0 64 64" role="img" aria-label="' . esc_attr( $l[ $k ][0] ) . '" fill="none" stroke="#e8c874" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' . $l[ $k ][1] . '</svg>';
+}
 // Freitag der gerade vergangenen Nacht, solange es Samstag oder Sonntag ist (Zeit des Geräts: Zeit der Website als Grundlage)
 function mxkt_zsym_letzte() { $h = current_time( 'Y-m-d' ); $w = (int) wp_date( 'w', strtotime( $h . ' 12:00' ) ); return 6 === $w ? wp_date( 'Y-m-d', strtotime( $h . ' 12:00' ) - DAY_IN_SECONDS ) : ( 0 === $w ? wp_date( 'Y-m-d', strtotime( $h . ' 12:00' ) - 2 * DAY_IN_SECONDS ) : '' ); }
 add_action( 'admin_post_mxkt_zsym', function () {
@@ -2135,7 +2168,7 @@ add_action( 'admin_post_mxkt_zsym', function () {
 	mxkt_zurueck( array( 'v' => 'heute', 'm' => 'symok', 't' => 'gn' ) );
 } );
 function mxkt_zsym_html( $tag ) {
-	$h = '<div class="mxhz-zs"><b>🎯 Zielsymbol dieser Nacht: ' . esc_html( mxkt_zsym( $tag ) ) . '</b><span class="mxnm-k">Alle, die dabei sind, nehmen dasselbe Symbol mit in den Schlaf. Stell es dir beim Einschlafen vor und halte im Traum danach Ausschau. Das Symbol ist der Wecker für deine Klarheit.</span></div>';
+	$h = '<div class="mxhz-zs mxhz-zg"><b>🎯 Zielsymbol dieser Nacht</b><button type="button" class="mxhz-sb" onclick="this.parentNode.querySelector(\'.mxhz-sx\').classList.add(\'on\')" aria-label="Symbol groß ansehen">' . mxkt_zsym_svg( $tag ) . '</button><span class="mxhz-sn">' . esc_html( ucfirst( mxkt_zsym( $tag ) ) ) . '</span><span class="mxnm-k">Alle, die dabei sind, nehmen dasselbe Symbol mit in den Schlaf. Stell es dir beim Einschlafen vor und halte im Traum danach Ausschau. Das Symbol ist der Wecker für deine Klarheit. Tippe auf das Symbol, um es dir einzuprägen.</span><div class="mxhz-sx" onclick="this.classList.remove(\'on\')">' . mxkt_zsym_svg( $tag, true ) . '<p>' . esc_html( ucfirst( mxkt_zsym( $tag ) ) ) . '</p><small>Tippen zum Schließen</small></div></div>';
 	$t = mxkt_zsym_letzte(); if ( '' === $t ) { return $h; }
 	$m = get_user_meta( get_current_user_id(), 'mxkl_zsym', true ); $m = is_array( $m ) ? $m : array(); $z = get_option( 'mxkt_zsym_z', array() ); $ja = (int) ( $z[ $t ]['ja'] ?? 0 ); $ne = (int) ( $z[ $t ]['nein'] ?? 0 );
 	$h .= '<div class="mxhz-zs"><b>Letzte Nacht: ' . esc_html( mxkt_zsym( $t ) ) . '</b>';
