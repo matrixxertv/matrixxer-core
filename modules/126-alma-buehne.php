@@ -102,7 +102,7 @@ function mxb_heute_html() {
 	return $h;
 }
 
-function mxb_heute_css() {
+function mxb_heute_css( $mehr = array() ) {
 	$c = array(
 		'.mxg{--tx:#2f4a2a;--k:#fffaf0;--kr:#b88a2e;--g:#d9b95f;--m:#6f8a52;position:relative;border-radius:20px;overflow:hidden;padding:14px;background:linear-gradient(#fdf6e3,#e3efc9 60%,#cfe3b0);color:var(--tx)}',
 		'.mxg[data-v=leuchtend]{--tx:#f6efd6;--k:rgba(7,40,44,.88);--kr:#e8c768;--g:#ffd86b;--m:#9be8c8;background:linear-gradient(160deg,#241047,#0f4a55 55%,#062a22)}',
@@ -133,13 +133,62 @@ function mxb_heute_css() {
 		'@media(max-width:899px){.mxg-gitter{grid-template-columns:1fr}.mxg-bt a.mxg-btn{width:100%}}',
 		'@media(max-width:560px){.mxg{padding:10px}.mxg-gr h2{font-size:1.55rem}.mxg-sts{grid-template-columns:1fr;gap:12px}.mxg-st{display:grid;grid-template-columns:76px 1fr;gap:0 12px;text-align:left;align-items:center}.mxg-bild{grid-row:1/4;width:76px;margin:0}.mxg-pfad{display:none}.mxg-bild i{font-size:1.8rem;line-height:2.1}}',
 	);
-	$css = implode( '', $c );
+	$css = implode( '', array_merge( $c, $mehr ) );
 	$css = preg_replace_callback( '~([^{}]+)\{~', function ( $m ) {
 		$s = trim( $m[1] ); if ( '' === $s || '@' === $s[0] ) { return $m[0]; }
 		$p = array(); foreach ( explode( ',', $s ) as $x ) { $p[] = 'html body .mxb-wrap ' . trim( $x ); }
 		return implode( ',', $p ) . '{';
 	}, $css );
 	return '<style>' . $css . '</style>';
+}
+
+// Die Übersicht der Bereiche (Hub wie bei Luna): von hier erreicht man alles
+function mxb_uebersicht_html() {
+	$nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma';
+	$ln = function ( $p, $cls, $in ) { $q = array(); parse_str( $p, $q ); return '<a class="' . $cls . '" data-p="' . esc_attr( $p ) . '" href="' . esc_url( mxtf_url( $q ) ) . '">' . $in . '</a>'; };
+	$ges = 0; $fg = 0; $nx = null;
+	if ( function_exists( 'mxtf_programm' ) ) {
+		$p = mxtf_prog(); $nx = function_exists( 'mxtf_naechste' ) ? mxtf_naechste() : null;
+		foreach ( mxtf_programm() as $m ) { foreach ( $m['sitzungen'] as $x ) { $ges++; if ( isset( $p['done'][ $x['id'] ] ) && ! isset( $p['wdh'][ $x['id'] ] ) ) { $fg++; } } }
+	}
+	$fr = $ges ? $fg / $ges : 0; $ph = $fr < 0.34 ? 0 : ( $fr < 0.67 ? 1 : 2 );
+	$phn = array( array( 'Raupe', 'raupe', '🐛' ), array( 'Kokon', 'kokon', '🌙' ), array( 'Schmetterling', 'falter', '🦋' ) );
+	$grad = (int) round( 360 * $fr );
+	$nv = function_exists( 'mxen_vor' ) ? count( (array) mxen_vor() ) : 0;
+	$kachel = function ( $ic, $t, $s, $p ) use ( $ln ) { return $ln( $p, 'mxg-hk', '<i>' . $ic . '</i><span><b>' . esc_html( $t ) . '</b><small>' . esc_html( $s ) . '</small></span>' ); };
+	$h = '<div class="mxg mxg-hub" data-v="foto" style="--bg:url(\'' . esc_url( mxb_bild( 'bg' ) ) . '\')">'
+		. '<div class="mxg-hh"><h2>🧭 Übersicht</h2><p>Von hier aus kommst du in alle Bereiche.</p></div>'
+		. '<div class="mxg-hg">'
+		. $kachel( '💬', 'Mit ' . $nm . ' sprechen', 'Frei reden, Fragen stellen', 'v=begleiter' )
+		. $kachel( '🧭', 'Kurs', ( $nx ? 'Nächste: Sitzung ' . (int) $nx[0]['nr'] : 'Alle Sitzungen' ), 'v=pfad' )
+		. '<div class="mxg-med"><div class="mxg-ring" style="--w:' . $grad . 'deg"><span class="mxg-bild"><img src="' . esc_url( mxb_bild( $phn[ $ph ][1] ) ) . '" alt="" loading="lazy"><i>' . $phn[ $ph ][2] . '</i></span></div><b>' . esc_html( $phn[ $ph ][0] ) . '</b><small>' . (int) $fg . ' von ' . (int) $ges . ' Sitzungen</small></div>'
+		. $kachel( '📚', 'Themen', 'Eigene Themen, Pfad, Werkzeuge', 'v=themen' )
+		. $kachel( '🌱', 'Ich', 'Entwicklung, Verlauf, Gedächtnis', 'v=weg' )
+		. '</div>'
+		. '<div class="mxg-bt">' . ( $nx ? $ln( 'v=sitzung&sz=' . $nx[0]['id'], 'mxg-btn gold', '▶ Weitermachen: Sitzung ' . (int) $nx[0]['nr'] ) : $ln( 'v=begleiter', 'mxg-btn gold', '▶ Weitermachen mit ' . esc_html( $nm ) ) ) . '</div>'
+		. '<h3 class="mxg-uh">Weitere Bereiche</h3><div class="mxg-hm">'
+		. $kachel( '🗂', 'Alle Gespräche', 'Nachlesen nach Datum', 'v=gespraeche' )
+		. $kachel( '📆', 'Verlauf und Tage', 'Trigger, Rückfälle, Erfolge', 'v=tage' )
+		. $kachel( '🧠', 'Gedächtnis', 'Das weiß ' . $nm . ' über dich', 'v=gedaechtnis' )
+		. $kachel( '💭', 'Glaubenssätze', 'Alt und neu', 'v=glauben' )
+		. $kachel( '📏', 'Beweise', 'Was sich belegbar verändert hat', 'v=beweis' )
+		. $kachel( '📝', 'Über einen Eintrag sprechen', 'Trigger, Glaubenssatz, Zukunft', 'v=thema' )
+		. '<button type="button" class="mxg-hk" onclick=\'var e=document.querySelector(".mxb-ek");if(e&&e.offsetParent){e.click()}else{var r=document.querySelector(".mxb-er");if(r){r.scrollIntoView({behavior:"smooth"})}}\'><i>🌾</i><span><b>Ernte</b><small>' . ( $nv ? (int) $nv . ' warten auf dein Okay' : 'Was heute festgehalten wurde' ) . '</small></span></button>'
+		. '</div></div>'
+		. '<script>(function(){var r=document.currentScript.previousElementSibling,v="foto";try{v=localStorage.getItem("mxg_v")||"foto"}catch(e){}if(r)r.setAttribute("data-v",v)})();</script>';
+	$hub = array(
+		'.mxg-hub .mxg-hh h2{margin:0;font-size:1.6rem;color:var(--tx)!important;-webkit-text-fill-color:var(--tx)!important}.mxg-hub .mxg-hh p{margin:4px 0 14px;color:var(--m)}',
+		'.mxg-hg,.mxg-hm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mxg-hg{max-width:760px;margin:0 auto}.mxg-hm{max-width:1100px;margin:0 auto}@media(min-width:900px){.mxg-hm{grid-template-columns:repeat(3,minmax(0,1fr))}}',
+		'.mxg-med{grid-column:1/-1;order:0;text-align:center}.mxg-hg>a:nth-child(1){order:-2}.mxg-hg>a:nth-child(2){order:-2}',
+		'a.mxg-hk,button.mxg-hk{display:flex;gap:10px;align-items:center;padding:14px 16px;border-radius:16px;border:1px solid var(--kr);background:var(--k);text-decoration:none!important;font:inherit;text-align:left;cursor:pointer;color:var(--tx)!important;box-sizing:border-box;min-height:76px}',
+		'.mxg-hk i{font-style:normal;font-size:1.5rem;flex:none}.mxg-hk b{display:block;color:var(--tx)!important;-webkit-text-fill-color:var(--tx)!important;font-size:1rem}.mxg-hk small{display:block;color:var(--m)!important;-webkit-text-fill-color:var(--m)!important;font-size:.82rem;line-height:1.3;margin-top:2px}',
+		'.mxg-hub[data-v=foto] .mxg-hk{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.mxg-hk:hover{border-color:var(--g)}',
+		'.mxg-ring{width:170px;height:170px;margin:4px auto 8px;border-radius:50%;padding:8px;box-sizing:border-box;background:conic-gradient(var(--g) var(--w),rgba(127,127,127,.3) 0)}.mxg-ring .mxg-bild{width:100%;height:100%;margin:0;border:0}',
+		'.mxg-med b{display:block;color:var(--tx)!important;-webkit-text-fill-color:var(--tx)!important;font-size:1.1rem}.mxg-med small{display:block;color:var(--m)!important;-webkit-text-fill-color:var(--m)!important}',
+		'.mxg-hub .mxg-bt{justify-content:center;margin:14px 0 8px}.mxg-hub .mxg-bt a.mxg-btn{min-width:min(100%,420px)}',
+		'.mxg-uh{margin:18px 0 10px;font-size:1.05rem;color:var(--g)!important;-webkit-text-fill-color:var(--g)!important}',
+	);
+	return mxb_heute_css( $hub ) . $h;
 }
 
 function mxb_ernte_html() {
@@ -173,6 +222,7 @@ function mxb_ernte_html() {
 function mxb_raum_html( $q ) {
 	$raum = $q['raum'] ?? '';
 	if ( 'ernte' === $raum ) { return mxb_ernte_html(); }
+	if ( 'uebersicht' === $raum ) { return mxb_uebersicht_html(); }
 	if ( 'heute' === $raum || ( empty( $q['v'] ) && empty( $q['t'] ) && empty( $q['sz'] ) ) ) { return mxb_heute_html(); }
 	$_GET = array( 'ansicht' => 'transformation' ); foreach ( mxb_erlaubt() as $k ) { if ( isset( $q[ $k ] ) && '' !== $q[ $k ] ) { $_GET[ $k ] = $q[ $k ]; } }
 	$_REQUEST = array_merge( (array) $_REQUEST, $_GET );
@@ -198,7 +248,8 @@ function mxb_weg_html() {
 	$nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma';
 	$a = function ( $ic, $t, $p, $s = '' ) { $q = array(); parse_str( $p, $q ); return '<a class="mxb-i" data-p="' . esc_attr( $p ) . '" href="' . esc_url( mxtf_url( $q ) ) . '"><i>' . $ic . '</i><span>' . esc_html( $t ) . ( '' !== $s ? '<small>' . esc_html( $s ) . '</small>' : '' ) . '</span></a>'; };
 	$h = '<input type="search" class="mxb-q" placeholder="Im Weg suchen" aria-label="Im Weg suchen">';
-	$h .= $a( '🧭', 'Übersicht', 'raum=heute', 'Dein Stand und der nächste Schritt' );
+	$h .= $a( '🏡', 'Start', 'raum=heute', 'Dein Garten und der nächste Schritt' );
+	$h .= $a( '🧭', 'Übersicht', 'raum=uebersicht', 'Alle Bereiche auf einen Blick' );
 	$h .= $a( '💬', $nm . ' sprechen', 'v=begleiter', 'Frei reden, Fragen stellen' );
 	$h .= $a( '📝', 'Über einen Eintrag sprechen', 'v=thema', 'Trigger, Glaubenssatz, Zukunft …' );
 	// Kurs
