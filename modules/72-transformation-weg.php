@@ -448,6 +448,8 @@ add_action( 'wp_ajax_mxtf_s_senden', function () {
 	$sp = ( $r[0] && function_exists( 'mxfx_sprung_extrahieren' ) ) ? mxfx_sprung_extrahieren( $reply ) : null;
 	if ( $r[0] && function_exists( 'mxwt_verarbeiten' ) ) { $GLOBALS['mxen_ctx'] = 'Sitzung „' . $s['titel'] . '“'; $reply = mxwt_verarbeiten( $reply ); unset( $GLOBALS['mxen_ctx'] ); }
 	if ( 'tun' === $step[3] && preg_match( '/^\s*ÜBUNG:\s*(.+)$/mu', $reply, $um ) ) { $z['uebung'] = mb_substr( trim( $um[1] ), 0, 300 ); $reply = trim( preg_replace( '/^\s*ÜBUNG:\s*(.+)$/mu', 'Deine Übung bis zur nächsten Sitzung: ' . $z['uebung'], $reply, 1 ) ); }
+	// Seit 1.637.2: ist der Schritt erledigt, steht immer derselbe klare Hinweis unter Almas Antwort (nicht nur, wenn die KI daran denkt)
+	if ( $weiter && ! $abhaken && false === mb_stripos( $reply, 'Schritt abschließen' ) ) { $reply .= "\n\n✔ Schritt abgeschlossen. " . ( $z['step'] + 1 >= count( $st ) ? 'Das war der letzte Schritt: Tippe unten auf „Schritt abschließen“, dann ist die Sitzung geschafft.' : 'Bitte tippe unten auf „Schritt abschließen“ und starte danach den nächsten Schritt.' ); }
 	$z['msgs'][] = array( 'r' => 'a', 't' => $reply, 'ts' => time() ) + ( $sp ? array( 'sp' => $sp ) : array() ); $all[ $id ] = $z; mxtf_sess_save( $all );
 	wp_send_json_success( array( 'reply' => $reply, 'weiter' => $weiter, 'abhaken' => $abhaken, 'sprung' => $sp ) );
 } );
