@@ -114,6 +114,7 @@ function mxb_weg_html() {
 function mxb_css() {
 	$f = 'html body .mxb-wrap ';
 	return '<style>'
+		. 'html:has(.mxb-wrap),html:has(.mxb-wrap) body{overflow-x:clip!important}'
 		. '.mxb-wrap{--w:min(calc(100vw - 32px),1700px);position:relative;left:50%;width:var(--w);margin:0 0 14px calc(var(--w) / -2);box-sizing:border-box;padding:14px;border-radius:22px;background:#0b0818;border:1px solid #8a7440}'
 		. '.mxb{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr) minmax(260px,340px);gap:14px;align-items:start}'
 		. '.mxb-w{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;border-radius:16px;padding:12px;background:#1b1340;border:1px solid #6e5a24}'
@@ -164,6 +165,7 @@ function mxb_js() {
 	return '<script>(function(){'
 		. 'var R=document.getElementById("mxb-wrap");if(!R)return;var ST=R.querySelector(".mxb-st"),ER=R.querySelector(".mxb-er"),W=R.querySelector(".mxb-w"),EK=R.querySelector(".mxb-ek"),WK=R.querySelector(".mxb-wk"),U=' . wp_json_encode( $ajax ) . ',N=' . wp_json_encode( $n ) . ',OK=' . wp_json_encode( mxb_erlaubt() ) . ',cur="raum=heute",tm=null,seq=0;'
 		. 'function lay(){var w=R.getBoundingClientRect().width;R.classList.toggle("eng",w<1000&&w>=700);R.classList.toggle("mob",w<700);if(w>=1000)ER.classList.remove("offen")}'
+		. '(function(){var q=R.parentElement;while(q&&q!==document.documentElement){var c=getComputedStyle(q);if(c.overflowX!=="visible"||c.overflowY!=="visible"||c.contain!=="none"||(c.clipPath&&c.clipPath!=="none")){q.style.setProperty("overflow","visible","important");q.style.setProperty("contain","none","important");q.style.setProperty("clip-path","none","important")}q=q.parentElement}})();'
 		. 'lay();if(window.ResizeObserver){new ResizeObserver(lay).observe(R)}else{window.addEventListener("resize",lay)}'
 		. 'function qs(s){var u=new URLSearchParams(s),o=[];OK.forEach(function(k){if(u.get(k))o.push(k+"="+encodeURIComponent(u.get(k)))});return o.join("&")}'
 		. 'function setHTML(el,h){el.innerHTML=h;el.querySelectorAll("script").forEach(function(o){var s=document.createElement("script");for(var i=0;i<o.attributes.length;i++){s.setAttribute(o.attributes[i].name,o.attributes[i].value)}s.text=o.text;o.parentNode.replaceChild(s,o)})}'
