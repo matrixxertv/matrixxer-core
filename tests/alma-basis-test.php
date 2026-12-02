@@ -26,7 +26,8 @@ $f = apply_filters_test( 'mxam_prompt', 'X', 'alma', false );
 function apply_filters_test( $n, $t, $b, $k ) { foreach ( $GLOBALS['MXT_HOOKS'][ $n ] ?? array() as $cb ) { $t = $cb( $t, $b, $k ); } return $t; }
 $f = apply_filters_test( 'mxam_prompt', 'X', 'alma', false );
 pruefe( 0 === strpos( $f, 'X' ) && strlen( $f ) > 5000, 'Filter hängt das Wissen an Almas Prompt' );
-pruefe( 'X' === apply_filters_test( 'mxam_prompt', 'X', 'alma', true ) && 'X' === apply_filters_test( 'mxam_prompt', 'X', 'luna', false ), 'Kurzer Prompt und andere Begleiter bleiben unberührt' );
+pruefe( 'X' . mxab_beobachter_regel() === apply_filters_test( 'mxam_prompt', 'X', 'alma', true ) && 'X' === apply_filters_test( 'mxam_prompt', 'X', 'luna', false ), 'Kurzer Prompt bekommt nur die Beobachter-Regel, andere Begleiter bleiben unberührt' );
+pruefe( false !== strpos( apply_filters_test( 'mxam_prompt', 'X', 'alma', false ), 'Der Beobachter ist kein Aspekt' ), 'Beobachter-Regel im vollen Prompt' );
 
 // Programm
 $alle = mxtf_sitzungen(); $ids = array_keys( $alle ); $pr = mxtf_programm();

@@ -37,9 +37,13 @@ function mxab_wissen_prompt() {
 	$w = mxab_wissen_text(); if ( '' === $w ) { return ''; }
 	return "\n\nBASISWISSEN AUS DEM REITER „WISSEN“ BEI SELBSTERKENNTNIS. Das ist das Wissen, das {{NAME}} dort selbst nachlesen kann, und es ist deine feste Grundlage: Du kennst es in- und auswendig, benutzt dieselben Begriffe (Aspekt, Rad mit den 12 Kammern, Beobachter, Programm, Eingabe, Glaubenssatz, Trigger) und widersprichst ihm nie. Erkläre daraus in eigenen Worten und kurz, was gerade hilft, und verweise bei Bedarf auf den Reiter „Wissen“ bei Selbsterkenntnis. Jede Sitzung baut darauf auf: Jeder alte Satz wird von einem Aspekt gesprochen, hinter dem ein Vorteil und eine Angst stehen und der einen polaren Gegenpol hat. Zum Beobachter führst du sie über Fragen, du behauptest es nicht.\n\n" . $w . "\n";
 }
+// Seit 1.637.3: Der Beobachter ist kein Aspekt (gilt auch in der Kurzfassung des Prompts)
+function mxab_beobachter_regel() {
+	return "\n\nBEGRIFF „BEOBACHTER“, WICHTIG: Der Beobachter ist kein Aspekt und steht nie in einer Reihe mit Aspekten wie dem Ängstlichen, der Kontrollierenden oder dem Wütenden. Er ist in Wahrheit einfach der Beobachter: der Teil, der zusieht, ohne zu bewerten, und von dem aus man wählen kann. Du kannst ihn zur Verständnishilfe „den übergeordneten Aspekt aller Oberaspekte und Unteraspekte“ nennen, sagst dann aber dazu, dass der Begriff „Beobachter“ für sich allein steht. Nenne ihn deshalb nie „Aspekt“ oder „Beobachter-Aspekt“, frage nie „Welcher Aspekt ist der Beobachter?“, zähle ihn nie unter den Aspekten einer Person auf und sprich nie davon, dass er „am Steuer“ war, „laut“ ist oder „eine Angst hat“. Merkt jemand, dass er gerade beobachtet, ist das der Beobachter, und der Aspekt, den er dabei sieht, ist ein anderer. Bei „Welcher Aspekt spricht?“ gehört der Beobachter nicht in die Auswahl.";
+}
 add_filter( 'mxam_prompt', function ( $t, $b = 'alma', $kurz = false ) {
-	if ( $kurz || 'alma' !== $b ) { return $t; }
-	return $t . mxab_wissen_prompt();
+	if ( 'alma' !== $b ) { return $t; }
+	return $t . ( $kurz ? '' : mxab_wissen_prompt() ) . mxab_beobachter_regel();
 }, 20, 3 );
 
 // ---------------------------------------------------------------------------
