@@ -72,11 +72,10 @@ function mxb_heute_html() {
 	// Wartet auf dich
 	$nv = function_exists( 'mxen_vor' ) ? count( (array) mxen_vor() ) : 0; $ntr = 0;
 	if ( function_exists( 'mxwt_tage' ) ) { $tg = mxwt_tage(); $ntr = count( (array) ( ( $tg[ current_time( 'Y-m-d' ) ] ?? array() )['trigger'] ?? array() ) ); }
-	$op = 'var e=document.querySelector(".mxb-ek");if(e&&e.offsetParent){e.click()}else{var r=document.querySelector(".mxb-er");if(r){r.scrollIntoView({behavior:"smooth"})}}';
 	$wart = '<ul class="mxg-wl">'
 		. '<li><b>' . (int) $nv . '</b> ' . ( 1 === $nv ? 'Vorschlag wartet' : 'Vorschläge warten' ) . ' auf dein Okay <small>(Sätze, Stärken)</small></li>'
 		. '<li><b>' . (int) $ntr . '</b> ' . ( 1 === $ntr ? 'Trigger' : 'Trigger' ) . ' heute festgehalten</li></ul>'
-		. '<button type="button" class="mxg-btn" onclick=\'' . $op . '\'>🌾 Zur Ernte ›</button>';
+		. $ln( 'raum=ernte', 'mxg-btn', '🌾 Zur Ernte ›' );
 	// Selbstwert
 	$w = '';
 	if ( function_exists( 'mxab_start' ) ) {
@@ -88,7 +87,6 @@ function mxb_heute_html() {
 	$bg = esc_url( mxb_bild( 'bg' ) );
 	$h = mxb_heute_css();
 	$h .= '<div class="mxg" data-v="foto" style="--bg:url(\'' . $bg . '\')">'
-		. '<div class="mxg-vs" role="group" aria-label="Vorschau der Optik"><span>Optik:</span><button type="button" data-v="hell">Hell</button><button type="button" data-v="leuchtend">Leuchtend</button><button type="button" data-v="foto" class="on">Foto</button></div>'
 		. '<section class="mxg-hero"><div class="mxg-gr"><h2>Hallo' . ( '' !== $vn ? ' ' . esc_html( $vn ) : '' ) . '</h2><p>Schön, dass du da bist. Dein Garten wächst, Schritt für Schritt.</p></div>'
 		. mxb_hub_teil()
 		. '<div class="mxg-weg"><h3>Dein Wandel</h3><div class="mxg-pfad"><i style="width:' . $pos . '%"></i></div><div class="mxg-sts">' . $stops . '</div></div></section>'
@@ -97,8 +95,7 @@ function mxb_heute_html() {
 		. '<section class="mxg-k mxg-fk"><h3>Mein Schmetterling</h3><div class="mxg-fw">' . $svg . '<p class="mxg-s">Jeder Flügel leuchtet, sobald er sich füllt.</p></div><div class="mxg-fg">' . $fk . '</div></section>'
 		. '<section class="mxg-k"><h3>Wartet auf dich</h3>' . $wart . '</section>'
 		. '<section class="mxg-k"><h3>Mein Selbstwert</h3>' . $w . '</section>'
-		. '</div></div>'
-		. '<script>(function(){var r=document.currentScript.previousElementSibling;if(!r||!r.classList.contains("mxg"))return;var k="mxg_v",v="foto";try{v=localStorage.getItem(k)||"foto"}catch(e){}function s(x){r.setAttribute("data-v",x);r.querySelectorAll(".mxg-vs button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-v")===x)});try{localStorage.setItem(k,x)}catch(e){}}s(v);r.querySelectorAll(".mxg-vs button").forEach(function(b){b.addEventListener("click",function(){s(b.getAttribute("data-v"))})})})();</script>';
+		. '</div></div>';
 	return $h;
 }
 
@@ -183,7 +180,7 @@ function mxb_hub_teil() {
 		. $kachel( '💭', 'Glaubenssätze', 'Alt und neu', 'v=glauben' )
 		. $kachel( '📏', 'Beweise', 'Was sich belegbar verändert hat', 'v=beweis' )
 		. $kachel( '📝', 'Über einen Eintrag sprechen', 'Trigger, Glaubenssatz, Zukunft', 'v=thema' )
-		. '<button type="button" class="mxg-hk" onclick=\'var e=document.querySelector(".mxb-ek");if(e&&e.offsetParent){e.click()}else{var r=document.querySelector(".mxb-er");if(r){r.scrollIntoView({behavior:"smooth"})}}\'><i>🌾</i><span><b>Ernte</b><small>' . ( $nv ? (int) $nv . ' warten auf dein Okay' : 'Was heute festgehalten wurde' ) . '</small></span></button>'
+			. $kachel( '🌾', 'Ernte', $nv ? (int) $nv . ' warten auf dein Okay' : 'Was heute festgehalten wurde', 'raum=ernte' )
 		. '</div>';
 	return $h;
 }
@@ -244,7 +241,7 @@ function mxb_weg_html() {
 	$nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma';
 	$a = function ( $ic, $t, $p, $s = '' ) { $q = array(); parse_str( $p, $q ); return '<a class="mxb-i" data-p="' . esc_attr( $p ) . '" href="' . esc_url( mxtf_url( $q ) ) . '"><i>' . $ic . '</i><span>' . esc_html( $t ) . ( '' !== $s ? '<small>' . esc_html( $s ) . '</small>' : '' ) . '</span></a>'; };
 	$h = '<input type="search" class="mxb-q" placeholder="Im Weg suchen" aria-label="Im Weg suchen">';
-	$h .= $a( '🏡', 'Start', 'raum=heute', 'Dein Garten, alle Bereiche, der nächste Schritt' );
+	$h .= '<a class="mxb-i" data-voll="1" href="' . esc_url( mxtf_url() ) . '"><i>🏡</i><span>Start<small>Dein Garten, alle Bereiche</small></span></a>';
 	$h .= $a( '💬', $nm . ' sprechen', 'v=begleiter', 'Frei reden, Fragen stellen' );
 	$h .= $a( '📝', 'Über einen Eintrag sprechen', 'v=thema', 'Trigger, Glaubenssatz, Zukunft …' );
 	// Kurs
@@ -345,7 +342,7 @@ function mxb_js() {
 		. 'post(p).then(function(j){if(my!==seq)return;if(j&&j.success){setHTML(ST,j.data.html||"");}else{ST.innerHTML="<div class=\"mxk-card\"><p>"+(j&&j.data?j.data:"Das hat leider nicht geklappt.")+"</p></div>"}if(R.classList.contains("mob")){W.classList.add("zu");ST.scrollIntoView({behavior:"smooth",block:"start"})}}).catch(function(){ST.innerHTML="<div class=\"mxk-card\"><p>Keine Verbindung. Bitte noch einmal.</p></div>"})}'
 		. 'window.mxbNav=function(u,x){var p=u==null?cur:(String(u).indexOf("?")>-1?fromUrl(u):String(u));if(p===null||p===undefined)p=cur;if(x)p+="&"+x;load(p,u!=null||!!x);ernte()};'
 		. 'function fromUrl(u){try{var x=new URL(u,location.href);return x.search.indexOf("ansicht=transformation")>-1?qs(x.search):null}catch(e){return null}}'
-		. 'R.addEventListener("click",function(e){var x=e.target.closest&&e.target.closest(".mxb-ex");if(x){ER.classList.remove("offen");return}var a=e.target.closest&&e.target.closest("a[href]");if(!a||!R.contains(a)||e.metaKey||e.ctrlKey||e.shiftKey||a.target==="_blank")return;var p=a.getAttribute("data-p")||fromUrl(a.href);if(p===null||p===undefined)return;e.preventDefault();load(p,true)});'
+		. 'R.addEventListener("click",function(e){var x=e.target.closest&&e.target.closest(".mxb-ex");if(x){ER.classList.remove("offen");return}var a=e.target.closest&&e.target.closest("a[href]");if(!a||!R.contains(a)||e.metaKey||e.ctrlKey||e.shiftKey||a.target==="_blank"||a.hasAttribute("data-voll"))return;var p=a.getAttribute("data-p")||fromUrl(a.href);if(p===null||p===undefined)return;e.preventDefault();load(p,true)});'
 		. 'R.addEventListener("submit",function(e){var f=e.target;if(!f||f.tagName!=="FORM"||!R.contains(f))return;var ac=f.getAttribute("action")||"";if(ac.indexOf("admin-post.php")<0)return;var act=f.querySelector("[name=action]");if(act&&/export|download/i.test(act.value))return;e.preventDefault();var fd=new FormData(f);if(e.submitter&&e.submitter.name){fd.append(e.submitter.name,e.submitter.value)}var inE=ER.contains(f),was=cur;'
 		. 'fetch(ac,{method:"POST",body:fd,credentials:"same-origin",redirect:"follow"}).then(function(r){var p=inE?null:fromUrl(r.url);ernte();if(inE){if(/^v=weg/.test(was))load(was,false);else mark()}else{load(p||was,true)}}).catch(function(){alert("Das hat leider nicht geklappt. Bitte noch einmal.")})});'
 		. 'var qi=R.querySelector(".mxb-q");if(qi){qi.addEventListener("input",function(){var t=qi.value.trim().toLowerCase();W.querySelectorAll("a.mxb-i").forEach(function(a){a.style.display=!t||a.textContent.toLowerCase().indexOf(t)>-1?"":"none"});W.querySelectorAll("details.mxb-m").forEach(function(d){var any=false;d.querySelectorAll("a.mxb-i").forEach(function(a){if(a.style.display!=="none")any=true});d.style.display=any?"":"none";if(t&&any)d.open=true})})}'
@@ -372,8 +369,20 @@ function mxb_seite_html() {
 		. '</div></div>' . mxb_js();
 }
 
+
+// Die Startseite des Portals „Wandel mit Alma“: nur der Garten, ohne Menü links und Ernte rechts.
+// Jeder Klick darauf öffnet den passenden Bereich in der Seite mit Weg, Bühne und Ernte.
+function mxb_start_seite_html() {
+	$sprung = '<script>(function(){var h=location.hash;if(/^#(v|t|sz|raum)=/.test(h)){location.replace(location.pathname+location.search+(location.search?"&":"?")+h.slice(1))}})();</script>';
+	return $sprung . mxb_heute_html();
+}
+function mxb_ist_start() {
+	foreach ( array( 'v', 't', 'sz', 'raum', 'los', 'art', 'wt', 'tm', 'z', 'w' ) as $k ) { if ( isset( $_GET[ $k ] ) && '' !== $_GET[ $k ] ) { return false; } }
+	return true;
+}
+
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	if ( 'transformation' !== $ans || ! is_string( $x ) || ! empty( $GLOBALS['mxb_frag'] ) || isset( $_GET['alt'] ) ) { return $x; }
 	if ( ! function_exists( 'mxtf_ok' ) || ! mxtf_ok() || false !== strpos( $x, 'noch geschlossen' ) ) { return $x; }
-	try { return mxb_seite_html(); } catch ( \Throwable $e ) { return $x; } // geht etwas schief, kommt die alte Ansicht
+	try { return mxb_ist_start() ? mxb_start_seite_html() : mxb_seite_html(); } catch ( \Throwable $e ) { return $x; } // geht etwas schief, kommt die alte Ansicht
 }, 70, 3 );
