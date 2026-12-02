@@ -1633,7 +1633,7 @@ function mxkt_heute_html() {
 		. mxkt_morgen_felder_html() . '<button class="mxnm-b">Im Traumprotokoll speichern</button></form></div></div></div>';
 	$h .= '</div></div>';
 	if ( '' !== $ad ) { $h .= '<details class="mxnm-d"><summary>⚙ Nur für dich: Einschlafreisen und FLUX-Text</summary>' . str_replace( array( '<details class="mxnm-ad"><summary>⚙ Nur für dich: Einschlafreisen und FLUX-Nacht</summary>', '</details>' ), array( '<div class="mxnm-ad">', '</div>' ), $ad ) . '</details>'; }
-	$js = array( 'tk' => array_map( function ( $t ) { return array( 'n' => $t[0], 'u' => $t[1], 's' => array_map( function ( $s ) { return $s[0]; }, $t[2] ), 'p' => array_map( function ( $s ) { return (int) $s[1]; }, $t[2] ) ); }, $tk ), 'bett' => $bett, 'ajax' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'mxnn' ) );
+	$js = array( 'tk' => array_map( function ( $t ) { return array( 'n' => $t[0], 'u' => $t[1], 's' => array_map( function ( $s ) { return $s[0]; }, $t[2] ), 'p' => array_map( function ( $s ) { return (int) $s[1]; }, $t[2] ) ); }, $tk ), 'bett' => $bett, 'ajax' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'mxnn' ), 'nt' => wp_create_nonce( 'mxkt_tiefer' ) );
 	$h .= '</div><script>(function(){var D=' . wp_json_encode( $js ) . ',R=document.getElementById("mxnm");if(!R||R.getAttribute("data-i"))return;R.setAttribute("data-i","1");R.classList.remove("mxnm-ohnejs");
 function q(s){return R.querySelector(s)}function qa(s){return R.querySelectorAll(s)}function z(n){return(n<10?"0":"")+n}
 function teil(p){qa(".mxnm-p").forEach(function(e){e.classList.toggle("on",e.getAttribute("data-p")===p)});qa(".mxnm-nv button").forEach(function(e){e.classList.toggle("on",e.getAttribute("data-p")===p)})}
@@ -1650,6 +1650,7 @@ var iv=q("#mxnm-iv");if(iv){var IQ=[["Was war das letzte Bild oder die letzte Sz
 function ifin(){var t=q("#mxnm-t"),o=[];IQ.forEach(function(x,n){if(ia[n])o.push(x[1]+": "+ia[n])});if(t&&o.length){t.value=(t.value?t.value+"\n\n":"")+o.join("\n")}iv.classList.remove("auf");q("#mxnm-ig").style.display="";q("#mxnm-ik").style.display="block"}
 q("#mxnm-ig").addEventListener("click",function(){ii=0;ia=[];iv.classList.add("auf");q("#mxnm-ig").style.display="none";q("#mxnm-ik").style.display="none";ifr()});
 ib.addEventListener("click",function(){ia[ii]=ie.value.trim();if(ii>=IQ.length-1){ifin()}else{ii++;ifr()}});ix.addEventListener("click",function(){ia[ii]="";if(ii>=IQ.length-1){ifin()}else{ii++;ifr()}});ie.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ib.click()}})}
+var itb=q("#mxnm-itb");if(itb){var itq=q("#mxnm-itq"),itx=q("#mxnm-itx"),ita=q("#mxnm-ita"),its=q("#mxnm-its"),itn=0;itb.addEventListener("click",function(){var t=q("#mxnm-t");if(!t||t.value.trim().length<5){itb.textContent="Schreib erst ein paar Worte zum Traum oder nutze die Fragen oben.";return}itb.disabled=true;itb.textContent="… einen Moment";var f=new FormData();f.append("action","mxkt_tiefer");f.append("_ajax_nonce",D.nt);f.append("t",t.value);fetch(D.ajax,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){itb.disabled=false;itb.textContent="🔍 Nachfragen";if(j&&j.success){itq.textContent=j.data;itx.style.display="block";ita.value="";ita.focus()}else{itb.textContent=(j&&j.data)||"Das hat gerade nicht geklappt."}}).catch(function(){itb.disabled=false;itb.textContent="Das hat gerade nicht geklappt."})});its.addEventListener("click",function(){var t=q("#mxnm-t"),a=ita.value.trim();if(a&&t){t.value=t.value+"\n\nNachgefragt: "+itq.textContent+"\n"+a}itx.style.display="none";itb.textContent="🔍 Noch eine Nachfrage"})}
 var key="";function pg(){var all=qa("#mxnm-s li"),ok=qa("#mxnm-s li.ok").length;q("#mxnm-pg").textContent=key?ok+" von "+all.length+" Schritten":"";q("#mxnm-ok").style.display=key&&all.length&&ok===all.length?"block":"none"}
 function zeig(){var ol=q("#mxnm-s");ol.innerHTML="";qa(".mxnm-tk button").forEach(function(e){e.classList.toggle("on",e.getAttribute("data-t")===key)});if(!key||!D.tk[key]){q("#mxnm-tt").textContent="Wähle oben eine Technik, dann siehst du hier ihre Schritte.";pg();return}var t=D.tk[key];stopp();q("#mxnm-tt").textContent=t.n+" · "+t.u;t.s.forEach(function(x,n){var li=document.createElement("li");var sp=document.createElement("span");sp.textContent=n+1;li.appendChild(sp);li.appendChild(document.createTextNode(x));li.addEventListener("click",function(){li.classList.toggle("ok");pg()});ol.appendChild(li)});pg()}
 var ts=q("#mxnm-tsel"),sy=window.speechSynthesis,sv=null,sa=false;function stopp(){sa=false;if(sv){clearTimeout(sv);sv=null}try{if(sy)sy.cancel()}catch(e){}var b=q("#mxnm-vl");if(b)b.textContent="🔊 Vorlesen"}
@@ -1984,6 +1985,7 @@ function mxkt_heute_css() {
 	return '<style>'
 		. $P . '.mxhz-ton{margin:12px 0;padding:12px 14px;border:1px solid #c4b8ec;border-left:4px solid #d9b95f;border-radius:14px;background:#f8f5fe}' . $P . '.mxhz-ton button{margin:6px 0 0}'
 		. $P . '.mxhz-zs{margin:10px 0;padding:10px 12px;border:1px solid #c4b8ec;border-left:4px solid #d9b95f;border-radius:12px;background:#f8f5fe}' . $P . '.mxhz-zs b{display:block;margin-bottom:3px}' . $P . '.mxhz-mo{margin:12px 0}' . $P . '.mxhz-mo ul{margin:8px 0 6px 18px;padding:0}' . $P . '.mxhz-mo li{margin:0 0 4px;font-size:.92rem}'
+		. $P . '.mxhz-iv .mxhz-ib#mxnm-itx{display:none;margin-top:8px;padding:12px 14px;border:1px solid #c4b8ec;border-left:4px solid #d9b95f;border-radius:14px;background:#f8f5fe}' . $P . '.mxhz-iv #mxnm-itb{margin-top:6px}'
 		. $P . '.mxhz-iv{margin:0 0 12px}' . $P . '.mxhz-iv .mxhz-ib{display:none}' . $P . '.mxhz-iv.auf .mxhz-ib{display:block;padding:12px 14px;border:1px solid #c4b8ec;border-left:4px solid #d9b95f;border-radius:14px;background:#f8f5fe}' . $P . '.mxhz-iv.auf textarea{min-height:70px}'
 		. $P . '.mxhz-gew{margin:14px 0}' . $P . '.mxhz-gew label{display:block;margin-bottom:6px}' . $P . '.mxhz-gew input[type=range]{display:block;width:100%;margin:8px 0 2px;accent-color:#b8932f}' . $P . '.mxhz-gew output{display:block;text-align:center;font-weight:800;color:#241a4a!important;-webkit-text-fill-color:#241a4a!important}' . $P . '.mxhz-gew button{margin-top:8px}'
 		. $P . '.mxnm-tc{border-top:1px solid #b8932f!important;border-radius:14px!important}' . $P . '.mxnm-tkw select{width:100%;margin:6px 0 0}' . $P . '.mxnm-sl li.jetzt{background:#efe6c8!important}'
@@ -2086,6 +2088,7 @@ function mxkt_muster_html() {
 function mxkt_interview_html() {
 	$nm = esc_html( mxkt_name() );
 	return '<div class="mxhz-iv" id="mxnm-iv"><button type="button" class="mxnm-b zwei" id="mxnm-ig">🧑‍🏫 ' . $nm . ' fragt dich nach deinem Traum</button><p class="mxnm-k" id="mxnm-ik" style="display:none">✓ Deine Antworten stehen im Traumtext. Du kannst sie unten noch ändern.</p>'
+		. '<button type="button" class="mxnm-b zwei" id="mxnm-itb">🔍 ' . $nm . ' fragt tiefer nach (KI)</button><div class="mxhz-ib" id="mxnm-itx"><p class="mxnm-k"><b>' . $nm . ':</b> <span id="mxnm-itq"></span></p><textarea id="mxnm-ita" rows="3" placeholder="Deine Antwort"></textarea><div class="mxnm-tr"><button type="button" class="mxnm-b" id="mxnm-its">Antwort übernehmen</button></div></div>'
 		. '<div class="mxhz-ib"><p class="mxnm-k"><b>' . $nm . ':</b> <span id="mxnm-iq"></span></p><textarea id="mxnm-ie" rows="3" placeholder="Ein Satz oder ein Wort genügt"></textarea><small class="mxk-small" id="mxnm-ip"></small>'
 		. '<div class="mxnm-tr"><button type="button" class="mxnm-b" id="mxnm-in">Weiter</button><button type="button" class="mxnm-b zwei" id="mxnm-ix">Überspringen</button></div></div></div>';
 }
@@ -2151,3 +2154,15 @@ function mxkt_lock_html() {
 		. '<select id="mxnm-ls" aria-label="Stil"><option value="nacht">Nachthimmel mit Gold</option><option value="gold">Dunkel mit warmem Gold</option><option value="klar">Tiefblau mit hellem Licht</option></select>'
 		. '<button type="button" class="mxnm-b zwei" id="mxnm-lk">⬇ Bild erstellen</button></div>';
 }
+
+// Luna fragt mit der KI tiefer nach (eine Frage pro Klick, höchstens 10 am Tag)
+add_action( 'wp_ajax_mxkt_tiefer', function () {
+	check_ajax_referer( 'mxkt_tiefer' ); if ( ! mxkt_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
+	if ( ! function_exists( 'mxw_claude' ) ) { wp_send_json_error( 'Die KI-Verbindung ist nicht aktiv.' ); }
+	$uid = get_current_user_id(); $d = current_time( 'Y-m-d' ); $z = get_user_meta( $uid, 'mxkl_tiefer', true ); $z = is_array( $z ) && ( $z[0] ?? '' ) === $d ? $z : array( $d, 0 );
+	if ( (int) $z[1] >= 10 ) { wp_send_json_error( 'Für heute reicht es mit den Nachfragen. Morgen wieder.' ); }
+	$t = mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['t'] ?? '' ) ) ), 0, 3000 ); if ( mb_strlen( $t ) < 5 ) { wp_send_json_error( 'Schreib bitte erst etwas.' ); }
+	$sys = 'Du bist ' . mxkt_name() . ', eine warme, klare Klartraum-Lehrerin. Die Schülerin erinnert sich gerade an einen Traum (Erinnerungs-Interview). Stelle genau EINE kurze Nachfrage auf Deutsch (höchstens 20 Wörter), die ihr hilft, mehr zu erinnern: nach Sinneseindrücken, Körperempfindungen, Details, Übergängen, Gesprächen oder Seltsamem, das sie noch nicht genannt hat. Keine Deutung, keine Bewertung, kein Lob, keine Einleitung. Nur die Frage.';
+	$r = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => "Bisher erinnert:\n" . $t ) ), 120, 'klartraum' ); if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
+	$z[1]++; update_user_meta( $uid, 'mxkl_tiefer', $z ); wp_send_json_success( mb_substr( trim( (string) $r[1] ), 0, 300 ) );
+} );
