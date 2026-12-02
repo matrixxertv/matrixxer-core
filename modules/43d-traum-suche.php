@@ -94,7 +94,7 @@ function mxtj_antwort( $uid, $p ) {
 	$words = mxtj_woerter( $p['q'] ); $html = '';
 	if ( $liste ) {
 		$it = array(); foreach ( $rows as $r ) { $it[] = array( 'tag' => $r->tag, 'html' => mxtj_zeile( $r, $words ) ); }
-		$html = $it ? ( function_exists( 'mxco_gruppiert' ) ? mxco_gruppiert( $it ) : implode( '', array_column( $it, 'html' ) ) ) : '';
+		$html = $it ? ( function_exists( 'mxco_gruppiert' ) ? mxco_gruppiert( $it, true ) : implode( '', array_column( $it, 'html' ) ) ) : '';
 	} else { foreach ( $rows as $r ) { $html .= mxtj_karte( $r, $words ); } }
 	return array( 'html' => $html, 'total' => $total, 'n' => count( $rows ), 'more' => ! $liste && ( $off + count( $rows ) ) < $total, 'cnt' => $cnt );
 }

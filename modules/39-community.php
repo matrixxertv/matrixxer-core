@@ -832,8 +832,17 @@ function mxco_admin_page() {
 
 
 // Gruppiert Eintraege nach Jahr > Monat > Woche (aufklappbar). $items: array( array( 'tag' => 'Y-m-d', 'html' => '...' ), ... ), neueste zuerst.
-function mxco_gruppiert( $items ) {
+// Seit 1.637.0: links Liste (nach Monat), rechts Anzeige; am Handy Dropdown. $alt = true behält die alten Aufklapp-Zeilen (Suche).
+function mxco_gruppiert( $items, $alt = false ) {
 	if ( ! $items ) { return ''; }
+	if ( ! $alt && function_exists( 'mxen_md' ) ) {
+		$mi = array(); $heute = current_time( 'Y-m-d' );
+		foreach ( $items as $it ) {
+			$ts = strtotime( $it['tag'] . ' 12:00:00' ); $sn = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( preg_replace( '/<(script|style)\b.*?<\/\1>/is', '', (string) $it['html'] ) ) ) );
+			$mi[] = array( 't' => $it['tag'] === $heute ? 'Heute' : wp_date( 'D, j. F', $ts ), 's' => mb_strimwidth( $sn, 0, 48, ' …' ), 'g' => wp_date( 'F Y', $ts ), 'h' => $it['html'] );
+		}
+		return mxen_md( $mi );
+	}
 	$g = array();
 	foreach ( $items as $it ) {
 		$ts = strtotime( $it['tag'] . ' 12:00:00' );
