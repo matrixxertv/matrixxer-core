@@ -555,6 +555,15 @@ function mxtf_pfad() {
 }
 function mxtf_themen_inhalt() {
 	$h = '';
+	// Seit 1.641.0: die ersten vier Module des Kurses stehen auch hier
+	if ( function_exists( 'mxtf_programm' ) ) {
+		$pr = mxtf_prog(); $se = mxtf_sess();
+		foreach ( array_slice( mxtf_programm(), 0, 4 ) as $m ) {
+			$h .= '<details class="mxtf-b"><summary>' . esc_html( $m['titel'] ) . '</summary>';
+			foreach ( $m['sitzungen'] as $x ) { $sy = isset( $se[ $x['id'] ] ) ? '▶' : ( isset( $pr['wdh'][ $x['id'] ] ) ? '🔁' : ( isset( $pr['done'][ $x['id'] ] ) ? '✔' : '○' ) ); $h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url_sitzung( $x['id'] ) ) . '"><span>' . $sy . ' ' . esc_html( $x['titel'] ) . '</span><em>' . (int) $x['nr'] . '</em></a>'; }
+			$h .= '</details>';
+		}
+	}
 	foreach ( mxtf_themen() as $key => $b ) {
 		if ( 'verankern' === $key ) { continue; }
 		$h .= '<details class="mxtf-b"><summary>' . esc_html( $b[0] ) . '</summary>';
@@ -612,12 +621,13 @@ function mxtf_html( $uid ) {
 
 	if ( $t && ( $th = mxtf_thema( $t ) ) ) {
 		$felder = mxtf_felder_fuer( $t ); $ein = mxtf_einzeln( $t ); $alle = array_reverse( array_filter( mxtf_daten(), function ( $x ) use ( $t ) { return $x['t'] === $t; } ) );
-		$h .= $zur . '<div class="mxk-card"><h3>' . esc_html( $th[0] ) . '</h3><p>' . esc_html( $th[1] ) . '</p><p class="mxk-small">Du musst nicht alle Felder ausfüllen. Schreibe, was kommt. Nur du siehst das.</p></div>';
+		$h .= '<div class="mxk-card"><h3>' . esc_html( $th[0] ) . '</h3><p>' . esc_html( $th[1] ) . '</p><p class="mxk-small">Du musst nicht alle Felder ausfüllen. Schreibe, was kommt. Nur du siehst das.</p></div>';
 		if ( 'andere-version' === $t ) {
 			$l = get_user_meta( get_current_user_id(), 'mxtf_switch', true ); $l = is_array( $l ) ? $l : array(); $heute = 0; $tag = current_time( 'Y-m-d' );
 			foreach ( $l as $ts ) { if ( wp_date( 'Y-m-d', (int) $ts ) === $tag ) { $heute++; } }
 			$h .= '<div class="mxk-card"><h3>Der Switch in 3 Schritten</h3><div class="mxtf-sw"><div><b>1. Atem</b><br>Drei langsame Atemzüge, lang ausatmen. Der Körper wird weich.</div><div><b>2. Körper</b><br>Stell dich oder setz dich wie sie: Schultern, Blick, Kiefer, Stimme.</div><div><b>3. Satz und Bild</b><br>Ihren Satz innerlich sagen, ihr Bild sehen und fühlen. Dann wollen: Ich bin sie.</div></div><p>' . mxtf_form( 'mxtf_switch', array(), 'Switch gemacht', 'mxk-btn' ) . ' <span class="mxk-small">Heute: ' . (int) $heute . ' · insgesamt: ' . count( $l ) . '</span></p></div>';
 		}
+		if ( function_exists( 'mxab_thema_alma' ) ) { $h .= mxab_thema_alma( $t, $th ); }
 		$pre = $ein && $alle ? reset( $alle ) : null;
 		$h .= '<div class="mxk-card mxtf-f"><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtf_save"><input type="hidden" name="t" value="' . esc_attr( $t ) . '">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false );
 		foreach ( $felder as $k => $f ) { $h .= mxtf_feld_html( $k, $f, $pre ? ( $pre['f'][ $k ] ?? '' ) : '' ); }
@@ -634,6 +644,7 @@ function mxtf_html( $uid ) {
 				$h .= '</dl><p style="margin-top:12px">' . mxtf_form( 'mxtf_del', array( 'id' => $x['id'], 't' => $t ), 'Löschen' ) . '</p></div>';
 			}
 		}
+		if ( function_exists( 'mxab_kurs_wrap' ) ) { return mxab_kurs_wrap( '', $h ); }
 		return $h;
 	}
 
