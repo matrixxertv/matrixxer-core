@@ -374,7 +374,7 @@ function mxb_seite_html() {
 // Jeder Klick darauf öffnet den passenden Bereich in der Seite mit Weg, Bühne und Ernte.
 function mxb_start_seite_html() {
 	$sprung = '<script>(function(){var h=location.hash;if(/^#(v|t|sz|raum)=/.test(h)){location.replace(location.pathname+location.search+(location.search?"&":"?")+h.slice(1))}})();</script>';
-	return $sprung . mxb_heute_html();
+	return $sprung . '<div class="mxb-wrap mxb-start">' . mxb_heute_html() . '</div>';
 }
 function mxb_ist_start() {
 	foreach ( array( 'v', 't', 'sz', 'raum', 'los', 'art', 'wt', 'tm', 'z', 'w' ) as $k ) { if ( isset( $_GET[ $k ] ) && '' !== $_GET[ $k ] ) { return false; } }
