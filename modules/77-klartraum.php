@@ -1290,6 +1290,7 @@ function mxkt_notizen_html() {
 		$h .= function_exists( 'mxkl_css' ) ? mxkl_css() : '';
 		$h .= mxkt_l_panel( '📈', 'Mein Fortschritt', '', '<p class="mxlu-k">Was in deinen Nächten passiert: Fortschritt und Erinnerung im Verlauf.</p><div class="mxlu-bts"><a class="mxlu-bt" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => 'woche' ) ) ) . '">🗓 Wochenrückblick mit ' . esc_html( $nm ) . '</a></div>' . mxkl_kurve_html(), $fo && ! $zo );
 		$h .= mxkt_l_panel( '🗝', 'Meine Traumzeichen', (string) count( mxkl_zeichen() ), mxkl_zeichen_html(), $zo );
+		$h .= mxkt_l_panel( '🔭', 'Meine Nacht-Muster', '', mxkt_muster_html() );
 		$h .= mxkt_l_panel( '🛏', 'Was deine Erinnerung beeinflusst', '', mxkt_faktoren_html() );
 	}
 	$opt = ''; foreach ( $ty as $k => $v ) { $opt .= '<option value="' . esc_attr( $k ) . '">' . esc_html( $v[0] . ' ' . $v[1] ) . '</option>'; }
@@ -1586,7 +1587,7 @@ function mxkt_heute_html() {
 	$sp = array( array( 'reise', '🎧', 'Einschlafreise', 'immer da' ), array( 'flux', '🔮', 'FLUX-Nacht', '' !== $fgew ? '✓ ' . mxkt_flux_tagname( $fgew ) : 'Woche noch frei' ), array( 'gn', '🌌', 'Gemeinsame Nacht', 'Fr auf Sa' . ( $gmit ? ' · ✓ dabei' : '' ) ) );
 	$nv = '<nav class="mxnm-nv" role="tablist"><p class="mxnm-nl">Dein Tag in 4 Schritten</p><div class="mxnm-ns">'; foreach ( $sg as $i => $x ) { $nv .= '<button type="button" data-p="' . $x[0] . '"><i>' . ( $i + 1 ) . '</i><span><b>' . esc_html( preg_replace( '/^\d · /', '', $x[2] ) ) . '</b><small>' . esc_html( $x[3] ) . '</small></span></button>'; } $nv .= '</div>';
 	$nv .= '<p class="mxnm-nl">Immer verfügbar</p><div class="mxnm-nx">'; foreach ( $sp as $x ) { $nv .= '<button type="button" data-p="' . $x[0] . '"><u>' . $x[1] . '</u><span><b>' . esc_html( $x[2] ) . '</b><small>' . esc_html( $x[3] ) . '</small></span></button>'; } $nv .= '</div></nav>';
-	$mm = array( 'ok' => '✓ Check-in gespeichert.', 'tagok' => '✓ Gespeichert.', 'mini' => '✓ Deine Minute zählt als heute geschafft. Schön, dass du dranbleibst.', 'parallel' => '✓ Gespeichert. Deine Übungen laufen jetzt parallel.', 'uebok' => '✓ Deine Übungen von letzter Nacht sind gespeichert.', 'leer' => 'Bitte schreib etwas auf oder wähle „Nichts erinnert“.', 'gnok' => '✓ Gespeichert.', 'fluxok' => '✓ Gespeichert.', 'audiook' => '✓ Gespeichert.', 'audioleer' => 'Es wurde keine Datei oder Adresse angegeben.' ); if ( isset( $mm[ $_GET['m'] ?? '' ] ) ) { $h .= '<p class="mxnm-gr">' . esc_html( $mm[ $_GET['m'] ] ) . '</p>'; }
+	$mm = array( 'ok' => '✓ Check-in gespeichert.', 'tagok' => '✓ Gespeichert.', 'mini' => '✓ Deine Minute zählt als heute geschafft. Schön, dass du dranbleibst.', 'parallel' => '✓ Gespeichert. Deine Übungen laufen jetzt parallel.', 'uebok' => '✓ Deine Übungen von letzter Nacht sind gespeichert.', 'leer' => 'Bitte schreib etwas auf oder wähle „Nichts erinnert“.', 'gewok' => '✓ Deine Gewissheit für heute Nacht ist gespeichert.', 'gnok' => '✓ Gespeichert.', 'fluxok' => '✓ Gespeichert.', 'audiook' => '✓ Gespeichert.', 'audioleer' => 'Es wurde keine Datei oder Adresse angegeben.' ); if ( isset( $mm[ $_GET['m'] ?? '' ] ) ) { $h .= '<p class="mxnm-gr">' . esc_html( $mm[ $_GET['m'] ] ) . '</p>'; }
 	if ( 'mailok' === ( $_GET['m'] ?? '' ) ) { $h .= '<p class="mxnm-gr">✓ Erinnerung gespeichert.</p>'; }
 	if ( 'wach' === ( $_GET['m'] ?? '' ) ) { $h .= '<p class="mxnm-gr">✓ Gespeichert. Deine Notiz steht mit Uhrzeit im Traumprotokoll.</p>'; }
 	if ( 'traum' === ( $_GET['m'] ?? '' ) ) { $h .= '<p class="mxnm-gr">✓ Gespeichert. Dein Traum steht jetzt im Traumprotokoll, und ' . esc_html( $nm ) . ' kennt ihn.</p>'; }
@@ -1595,11 +1596,12 @@ function mxkt_heute_html() {
 	// Heute Nacht
 	$h .= '<div class="mxnm-p" data-p="abend"><div class="mxnm-2"><div><h3>Heute Nacht</h3><p class="mxnm-k">Dein Satz für heute. Sag ihn beim Einschlafen langsam und mit Gewissheit.</p><p class="mxnm-gr">„' . esc_html( $satz ) . '“</p>';
 	if ( $heute ) { $h .= '<p class="mxnm-k">Deine Technik gerade: ' . esc_html( implode( ', ', $heute ) ) . '. Unter „Nachts wach“ führt dich der Ablauf Schritt für Schritt.</p>'; }
+	$h .= mxkt_gew_form();
 	if ( '' !== $mis ) { $h .= '<p class="mxnm-k">🧭 Deine Missionskarte</p><p class="mxnm-gr" style="font-size:21px">' . esc_html( $mis ) . '</p>'; }
 	$h .= '<p class="mxnm-k">Tipp: Helligkeit ganz runter, Nachtmodus an, Stift und Zettel oder dieses Fenster griffbereit.</p></div>';
 	// Wecker
 	$h .= '<div><h3>⏰ Wecker-Plan</h3><label for="mxnm-bett" class="mxnm-k">Ich gehe ins Bett um</label><select id="mxnm-bett">' . $o . '</select>'
-		. '<div id="mxnm-wz" style="margin-top:10px"></div><button type="button" class="mxnm-b zwei" id="mxnm-ics" style="margin-top:8px">📅 Wecker-Plan in meinen Kalender (.ics)</button><p class="mxnm-k">Wach-zurück-ins-Bett: Wecker etwa 5 bis 6 Stunden nach dem Einschlafen. Stell ihn leise und sanft. Es reicht, es 2 bis 3 Nächte pro Woche zu machen, am besten vor einem freien Morgen.</p>'
+		. '<div id="mxnm-wz" style="margin-top:10px"></div>' . ( ( $tf = mxkt_traumfenster() ) && $tf['best'] ? '<p class="mxnm-k">⏰ Dein persönliches Traumfenster: <b>' . esc_html( mxkt_uhr_text( $tf['best'] ) ) . ' Uhr</b>. Wecker etwa ' . esc_html( mxkt_uhr_text( $tf['best'] - 15 ) ) . ' Uhr.</p>' : '' ) . '<button type="button" class="mxnm-b zwei" id="mxnm-ics" style="margin-top:8px">📅 Wecker-Plan in meinen Kalender (.ics)</button><p class="mxnm-k">Wach-zurück-ins-Bett: Wecker etwa 5 bis 6 Stunden nach dem Einschlafen. Stell ihn leise und sanft. Es reicht, es 2 bis 3 Nächte pro Woche zu machen, am besten vor einem freien Morgen.</p>'
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin-top:12px"><input type="hidden" name="action" value="mxkt_mail_h">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false ) . '<label for="mxnm-mh2" class="mxnm-k">Morgens per E-Mail erinnern (zur Ortszeit deines Geräts)</label><select id="mxnm-mh2" name="h">' . $mo . '</select><button class="mxnm-b zwei">Speichern</button></form></div></div></div>';
 	// Einschlafreise
 	$h .= '<div class="mxnm-p" data-p="reise"><h3>🎧 Einschlafreise</h3><p class="mxnm-k">Immer verfügbar, auch mitten in der Nacht.</p>' . ( function_exists( 'mxat_html' ) && function_exists( 'mxco_url' ) ? '<a class="mxnm-b zwei" href="' . esc_url( mxco_url( array( 'ansicht' => 'atmen' ) ) ) . '">🌬 Zum Einschlafen: ruhig atmen</a>' : '' ) . mxkt_audio_html( array( 'frei' ), '🎧 Einschlafreisen' ) . '</div>';
@@ -1967,6 +1969,7 @@ function mxkt_heute_css() {
 	$q = 'html body .mxkt.mxkt.mxkt.mxkt.mxkt.mxkt.mxkt '; $t = '#241a4a'; $m = '#5d5290'; $a = '#4a3a8a'; $x = '!important;-webkit-text-fill-color:';
 	$P = $q . '.mxnm-p.on '; $N = $q . '#mxnm.mxnm-dunkel ';
 	return '<style>'
+		. $P . '.mxhz-gew{margin:14px 0}' . $P . '.mxhz-gew label{display:block;margin-bottom:6px}' . $P . '.mxhz-gew input[type=range]{display:block;width:100%;margin:8px 0 2px;accent-color:#b8932f}' . $P . '.mxhz-gew output{display:block;text-align:center;font-weight:800;color:#241a4a!important;-webkit-text-fill-color:#241a4a!important}' . $P . '.mxhz-gew button{margin-top:8px}'
 		. $P . '.mxnm-tc{border-top:1px solid #b8932f!important;border-radius:14px!important}' . $P . '.mxnm-tkw select{width:100%;margin:6px 0 0}' . $P . '.mxnm-sl li.jetzt{background:#efe6c8!important}'
 		. $N . ',' . $N . '*{background-image:none!important;box-shadow:none!important}' . $N . '.mxnm-p.on,' . $N . '.mxnm-nv,' . $N . '.mxnm-tc,' . $N . '.mxnm-sl li,' . $N . '.mxnm-cd{background:#000!important;border-color:#2b0f0f!important}'
 		. $N . '*{color:#8c3a3a!important;-webkit-text-fill-color:#8c3a3a!important;border-color:#2b0f0f!important}' . $N . 'button,' . $N . 'select,' . $N . 'textarea,' . $N . 'input{background:#120505!important;color:#a24444!important;-webkit-text-fill-color:#a24444!important;border:1px solid #3a1414!important}'
@@ -1988,4 +1991,77 @@ function mxkt_heute_css() {
 		. $P . '.mxhz-ch input:checked+span{background:#d9b95f;border-color:#b8932f;color:#1a1405' . $x . '#1a1405!important;font-weight:700}'
 		. $q . '.mxnm-ns button.jetzt small::after{content:" · jetzt dran";color:#ebd38f' . $x . '#ebd38f!important;font-weight:700}'
 		. '</style>';
+}
+
+// ---- Schritt 3 (1.647.0): Auswertung: Traumfenster, Schwellen-Signatur, Gewissheitsskala ----
+// Alle Traum-Sequenzen der letzten Tage (nur die mit Luna geteilten, ab dem letzten Neustart)
+function mxkt_seqs( $tage = 240 ) {
+	if ( ! function_exists( 'mxtr_t' ) ) { return array(); }
+	global $wpdb; $ab = wp_date( 'Y-m-d', current_time( 'timestamp' ) - $tage * DAY_IN_SECONDS ); $nu = mxkt_neu(); if ( '' !== $nu && $nu > $ab ) { $ab = $nu; }
+	$r = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, uhr, wann, art, tags FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND tag>=%s ORDER BY tag ASC, id ASC', get_current_user_id(), $ab ) );
+	if ( function_exists( 'mxtr_luna_tage' ) ) { $lm = mxtr_luna_tage( get_current_user_id() ); $r = array_filter( (array) $r, function ( $x ) use ( $lm ) { return ! isset( $lm[ $x->tag ] ) || (int) $lm[ $x->tag ] === 1; } ); }
+	$o = array(); foreach ( (array) $r as $x ) { $o[] = array( 'tag' => $x->tag, 'uhr' => (string) $x->uhr, 'wann' => (string) $x->wann, 'art' => (string) $x->art, 'tags' => (string) $x->tags ); }
+	return $o;
+}
+function mxkt_uhr_text( $min ) { $min = ( $min + 1440 ) % 1440; return sprintf( '%02d:%02d', floor( $min / 60 ), $min % 60 ); }
+// Persönliches Traumfenster: in welcher halben Stunde der Nacht erinnerst du dich am häufigsten? (nächtliche Einträge zwischen 2 und 9 Uhr)
+function mxkt_traumfenster() {
+	$b = array(); $n = 0;
+	foreach ( mxkt_seqs() as $s ) {
+		if ( 'nacht' !== $s['wann'] || 'nichts' === $s['art'] || ! preg_match( '/^(\d{1,2}):(\d{2})$/', $s['uhr'], $m ) ) { continue; }
+		$h = (int) $m[1]; if ( $h < 2 || $h > 9 ) { continue; }
+		$k = $h * 60 + (int) floor( (int) $m[2] / 30 ) * 30; $b[ $k ] = ( $b[ $k ] ?? 0 ) + 1; $n++;
+	}
+	ksort( $b ); if ( $n < 4 ) { return array( 'n' => $n, 'best' => null, 'b' => $b ); }
+	$best = 0; $c = 0; foreach ( $b as $k => $v ) { if ( $v > $c ) { $c = $v; $best = $k; } }
+	return array( 'n' => $n, 'best' => $best, 'cnt' => $c, 'b' => $b );
+}
+// Schwellen-Signatur: was kommt in deinen Klar- und Präluzidträumen auffällig öfter vor als in den übrigen Träumen?
+function mxkt_schwelle() {
+	$k = 0; $a = 0; $tk = array(); $ta = array();
+	foreach ( mxkt_seqs() as $s ) {
+		if ( 'nichts' === $s['art'] ) { continue; }
+		$kl = in_array( $s['art'], array( 'klar', 'praeluzid' ), true ); if ( $kl ) { $k++; } else { $a++; }
+		foreach ( array_filter( explode( ',', $s['tags'] ) ) as $g ) { if ( $kl ) { $tk[ $g ] = ( $tk[ $g ] ?? 0 ) + 1; } else { $ta[ $g ] = ( $ta[ $g ] ?? 0 ) + 1; } }
+	}
+	$z = array(); if ( $k >= 3 && $a >= 3 ) {
+		foreach ( $tk as $g => $v ) { if ( $v < 2 ) { continue; } $l = function_exists( 'mxtr_tag_label' ) ? mxtr_tag_label( $g ) : ''; if ( '' === $l ) { continue; } $p1 = round( 100 * $v / $k ); $p2 = round( 100 * ( $ta[ $g ] ?? 0 ) / $a ); if ( $p1 - $p2 >= 20 ) { $z[ sprintf( '%03d', $p1 - $p2 ) . $g ] = array( $l, $v, $p1, $p2 ); } }
+		krsort( $z );
+	}
+	return array( 'k' => $k, 'a' => $a, 'z' => array_slice( array_values( $z ), 0, 5 ) );
+}
+// Gewissheitsskala: Nächte mit Gewissheit 7 bis 10 gegen 0 bis 6, Ergebnis ist ein Klar- oder Präluzidtraum am nächsten Morgen
+function mxkt_gewissheit() {
+	$l = mxkt_log(); $erg = array(); foreach ( mxkt_seqs() as $s ) { if ( in_array( $s['art'], array( 'klar', 'praeluzid' ), true ) ) { $erg[ $s['tag'] ] = 1; } }
+	$hoch = array( 0, 0 ); $tief = array( 0, 0 ); $n = 0;
+	foreach ( $l as $d => $x ) {
+		if ( ! isset( $x['_gew'] ) ) { continue; } $n++; $e = isset( $erg[ wp_date( 'Y-m-d', strtotime( $d . ' 12:00' ) + DAY_IN_SECONDS ) ] ) ? 1 : 0;
+		if ( (int) $x['_gew'] >= 7 ) { $hoch[0]++; $hoch[1] += $e; } else { $tief[0]++; $tief[1] += $e; }
+	}
+	return array( 'n' => $n, 'hoch' => $hoch, 'tief' => $tief );
+}
+add_action( 'admin_post_mxkt_gew', function () {
+	mxkt_post_ok(); $v = max( 0, min( 10, (int) ( $_POST['gew'] ?? 0 ) ) ); $d = current_time( 'Y-m-d' ); $l = mxkt_log(); $l[ $d ]['_gew'] = $v; mxkt_log_save( $l );
+	mxkt_zurueck( array( 'v' => 'heute', 't' => 'abend', 'm' => 'gewok' ) );
+} );
+function mxkt_gew_form() {
+	$l = mxkt_log(); $d = current_time( 'Y-m-d' ); $w = isset( $l[ $d ]['_gew'] ) ? (int) $l[ $d ]['_gew'] : 5;
+	return '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="mxhz-gew"><input type="hidden" name="action" value="mxkt_gew">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false )
+		. '<label for="mxnm-gew" class="mxnm-k"><b>Wie sicher bist du heute?</b> „Heute Nacht werde ich klar.“ Von 0 (gar nicht) bis 10 (ganz sicher).</label>'
+		. '<input type="range" id="mxnm-gew" name="gew" min="0" max="10" step="1" value="' . $w . '" oninput="this.nextElementSibling.textContent=this.value"><output class="mxnm-gr" style="font-size:22px">' . $w . '</output>'
+		. '<button class="mxnm-b zwei">' . ( isset( $l[ $d ]['_gew'] ) ? 'Neu speichern' : 'Gewissheit speichern' ) . '</button></form>';
+}
+function mxkt_muster_html() {
+	$f = mxkt_traumfenster(); $h = '<div class="mxkt-m"><p><b>⏰ Dein Traumfenster</b></p>';
+	if ( $f['best'] ) {
+		$h .= '<p>Du erinnerst dich meist zwischen <b>' . esc_html( mxkt_uhr_text( $f['best'] ) . ' und ' . mxkt_uhr_text( $f['best'] + 30 ) ) . ' Uhr</b> (' . (int) $f['cnt'] . ' von ' . (int) $f['n'] . ' nächtlichen Einträgen). Stell deinen Wecker auf etwa ' . esc_html( mxkt_uhr_text( $f['best'] - 15 ) ) . ' Uhr.</p>';
+		$mx = max( $f['b'] ); $h .= '<div class="mxhz-kv" style="height:46px">'; foreach ( $f['b'] as $k => $v ) { $h .= '<i title="' . esc_attr( mxkt_uhr_text( $k ) . ': ' . $v ) . '" style="height:' . max( 8, (int) round( 100 * $v / $mx ) ) . '%"></i>'; } $h .= '</div><span class="mxhz-kn">von ' . esc_html( mxkt_uhr_text( min( array_keys( $f['b'] ) ) ) ) . ' bis ' . esc_html( mxkt_uhr_text( max( array_keys( $f['b'] ) ) + 30 ) ) . ' Uhr, je eine Säule pro halbe Stunde</span>';
+	} else { $h .= '<p class="mxk-small">Noch ' . max( 1, 4 - (int) $f['n'] ) . ' nächtliche Einträge mit Uhrzeit, dann zeigt sich hier dein persönliches Fenster. Die Uhrzeit trägt sich automatisch ein, wenn du morgens oder nachts wach etwas aufschreibst.</p>'; }
+	$s = mxkt_schwelle(); $h .= '<p style="margin-top:14px"><b>🚪 Deine Schwellen-Signatur</b></p>';
+	if ( $s['z'] ) { $h .= '<p>Was in deinen Klar- und Präluzidträumen auffällig öfter vorkommt als sonst:</p><ul>'; foreach ( $s['z'] as $x ) { $h .= '<li>' . esc_html( $x[0] ) . ': in ' . (int) $x[2] . ' % deiner Klarträume, sonst in ' . (int) $x[3] . ' %</li>'; } $h .= '</ul><p class="mxk-small">Das sind deine persönlichen Vorboten. Wenn du sie im Traum bemerkst, mach einen Reality Check.</p>'; }
+	else { $h .= '<p class="mxk-small">Sobald du mindestens 3 Klar- oder Präluzidträume und 3 andere Träume mit „Was hast du erlebt?“ eingetragen hast, zeigt sich hier, was bei dir davor liegt (jetzt: ' . (int) $s['k'] . ' klare, ' . (int) $s['a'] . ' andere).</p>'; }
+	$g = mxkt_gewissheit(); $h .= '<p style="margin-top:14px"><b>🎯 Deine Gewissheit</b></p>';
+	if ( $g['hoch'][0] >= 3 && $g['tief'][0] >= 3 ) { $h .= '<p>Nächte mit Gewissheit 7 bis 10: ' . round( 100 * $g['hoch'][1] / $g['hoch'][0] ) . ' % Klar- oder Präluzidtraum (' . (int) $g['hoch'][0] . ' Nächte). Mit 0 bis 6: ' . round( 100 * $g['tief'][1] / $g['tief'][0] ) . ' % (' . (int) $g['tief'][0] . ' Nächte).</p>'; }
+	else { $h .= '<p class="mxk-small">Trag abends unter „Heute“ → „Abend“ deine Gewissheit ein (0 bis 10). Nach je 3 Nächten mit hoher und niedriger Gewissheit siehst du hier, ob sie bei dir wirkt (bisher ' . (int) $g['n'] . ' Nächte).</p>'; }
+	return $h . '</div>';
 }
