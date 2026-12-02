@@ -16,7 +16,7 @@ function mxal_reiter_html( $v, $t = '' ) {
 		array( 'start', '✨', 'Start', 'Start', array() ),
 		array( 'thema', '💬', mxtf_name() . ' sprechen', 'Sprechen', array( 'v' => 'thema' ) ),
 		array( 'weg', '🌱', 'Entwicklung', 'Weg', array( 'v' => 'weg' ) ),
-		array( 'gedaechtnis', '🧠', mxtf_name() . ' weiß', 'Weiß', array( 'v' => 'gedaechtnis' ) ),
+		array( 'gedaechtnis', '🧠', 'Gedächtnis', 'Gedächtnis', array( 'v' => 'gedaechtnis' ) ),
 		array( 'themen', '📚', 'Themen', 'Themen', array( 'v' => 'themen' ) ),
 	);
 	$h = '<nav class="mxkt-rt mxal-rt" aria-label="' . esc_attr( mxtf_name() ) . '">';

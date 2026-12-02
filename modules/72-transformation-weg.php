@@ -365,7 +365,7 @@ function mxtf_sitzung_html( $id ) {
 	if ( ! $gest && isset( $_GET['los'] ) ) { if ( function_exists( 'mxfx_entparken' ) ) { mxfx_entparken( $id ); } $gest = true; $z['gest'] = 1; $all[ $id ] = $z; mxtf_sess_save( $all ); }
 	if ( ! $gest ) {
 		return mxtf_sitzung_css() . $zur . mxtf_nachlesen_html( $id, $s ) . $kopf
-			. '<div class="mxk-card mxtf-fertig"><div class="mxtf-fh" style="background:linear-gradient(135deg,#5b34d1,#8a63ff)">🔔 Beginn der Sitzung</div>'
+			. '<div class="mxk-card mxtf-fertig"><div class="mxtf-fh" style="background:linear-gradient(135deg,#5b34d1,#8a63ff);color:#fff!important;-webkit-text-fill-color:#fff!important">🔔 Beginn der Sitzung</div>'
 			. '<div class="mxtf-fb"><h3>' . esc_html( $s['titel'] ) . ( $z['wdh'] ? ' · Wiederholung' : '' ) . '</h3><p>Das ist eine eigene Sitzung mit ' . (int) $nn . ' Schritten. Sie beginnt, wenn du unten auf den Knopf tippst, und endet, wenn du den letzten Schritt abgeschlossen hast. Mit „Pause“ kannst du jederzeit unterbrechen und später genau hier weitermachen.</p></div>'
 			. '<div class="mxtf-fa" style="background:#f6f3ff"><small>Der Ablauf</small>' . mxtf_schrittliste( $st, -1, false ) . '</div>'
 			. ( function_exists( 'mxfx_start_html' ) ? mxfx_start_html( $id ) : '' )
@@ -377,7 +377,7 @@ function mxtf_sitzung_html( $id ) {
 	if ( $zw ) {
 		$x = $st[ $ak ]; $nx = $st[ $ak + 1 ]; $ans = trim( (string) ( $z['ans'][ $x[0] ] ?? '' ) );
 		$h = mxtf_sitzung_css() . $zur . mxtf_nachlesen_html( $id, $s ) . $kopf . $kach
-			. '<div class="mxk-card mxtf-fertig"><div class="mxtf-fh">✔ Schritt ' . ( $ak + 1 ) . ' von ' . (int) $nn . ' abgeschlossen</div>'
+			. '<div class="mxk-card mxtf-fertig"><div class="mxtf-fh" style="color:#fff!important;-webkit-text-fill-color:#fff!important">✔ Schritt ' . ( $ak + 1 ) . ' von ' . (int) $nn . ' abgeschlossen</div>'
 			. '<div class="mxtf-fb"><h3>' . esc_html( $x[1] ) . '</h3><p>Dieser Schritt ist beendet. Dein Gespräch dazu ist gespeichert und bleibt oben zum Nachlesen da.</p></div>'
 			. ( '' !== $ans ? '<div class="mxtf-fa"><small>Das hast du in diesem Schritt festgehalten</small><p>' . esc_html( mb_strimwidth( $ans, 0, 600, ' …' ) ) . '</p></div>' : '' )
 			. '<div class="mxtf-fn"><small>Als Nächstes</small><b>Schritt ' . ( $ak + 2 ) . ' von ' . (int) $nn . ': ' . esc_html( $nx[1] ) . '</b></div>'
@@ -576,6 +576,6 @@ function mxtf_chatlink( $id, $titel ) {
 
 // Klares Ende: die Abschlusskarte nach einer Sitzung
 function mxtf_ende_karte( $s, $id, $m ) {
-	return mxtf_sitzung_css() . '<div class="mxk-card mxtf-fertig"><div class="mxtf-fh">✔ Sitzung beendet</div><div class="mxtf-fb"><h3>' . esc_html( $s['titel'] ) . '</h3><p>' . ( 'wdh' === $m ? 'Diese Sitzung ist beendet. Das Thema kommt in ein, zwei Tagen zur Wiederholung, so festigt es sich.' : 'Diese Sitzung ist abgeschlossen. Schön, dass du drangeblieben bist.' ) . ' Dein Gespräch ist gespeichert und lässt sich jederzeit nachlesen.</p></div>'
+	return mxtf_sitzung_css() . '<div class="mxk-card mxtf-fertig"><div class="mxtf-fh" style="color:#fff!important;-webkit-text-fill-color:#fff!important">✔ Sitzung beendet</div><div class="mxtf-fb"><h3>' . esc_html( $s['titel'] ) . '</h3><p>' . ( 'wdh' === $m ? 'Diese Sitzung ist beendet. Das Thema kommt in ein, zwei Tagen zur Wiederholung, so festigt es sich.' : 'Diese Sitzung ist abgeschlossen. Schön, dass du drangeblieben bist.' ) . ' Dein Gespräch ist gespeichert und lässt sich jederzeit nachlesen.</p></div>'
 		. '<div class="mxtf-fk"><a class="mxk-btn mxk-btn2" style="display:block;text-align:center;margin:8px 0" href="' . esc_url( mxtf_url( array( 'v' => 'chat', 'sz' => $id ) ) ) . '">💬 Gespräch nachlesen</a></div></div>';
 }
