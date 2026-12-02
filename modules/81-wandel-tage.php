@@ -168,8 +168,8 @@ function mxwt_tage_map() {
 function mxwt_tage_html() {
 	$h = mxwt_css() . '<p class="mxk-small">Eine Zeile pro Tag. Alma trägt hier ein, was ihr zusammen durcharbeitet. Du musst nichts selbst ausfüllen.</p>';
 	$heute = current_time( 'Y-m-d' ); $gr = array(); $map = mxwt_tage_map();
-	foreach ( $map as $tag => $zeilen ) { $gr[] = array( 'tag' => $tag, 'html' => '<div style="padding:8px 0"><b>' . esc_html( $tag === $heute ? 'Heute' : wp_date( 'l, j. F Y', strtotime( $tag . ' 12:00:00' ) ) ) . '</b>' . $zeilen . '</div>' ); }
-	if ( ! empty( $gr ) && function_exists( 'mxco_gruppiert' ) ) { $h .= '<div class="mxk-card">' . mxco_gruppiert( $gr ) . '</div>'; }
+	foreach ( $map as $tag => $zeilen ) { $ts = strtotime( $tag . ' 12:00:00' ); $gr[] = array( 't' => $tag === $heute ? 'Heute' : wp_date( 'D, j. F', $ts ), 'g' => wp_date( 'F Y', $ts ), 'h' => '<h4 style="margin:0 0 6px">' . esc_html( $tag === $heute ? 'Heute' : wp_date( 'l, j. F Y', $ts ) ) . '</h4>' . $zeilen ); }
+	if ( ! empty( $gr ) && function_exists( 'mxen_md' ) ) { $h .= '<div class="mxk-card">' . mxen_md( $gr ) . '</div>'; }
 	if ( ! $map ) { $h .= '<div class="mxk-card"><p>Noch nichts festgehalten. Sprich mit Alma, sie trägt es für dich ein.</p></div>'; }
 	return $h;
 }
@@ -195,7 +195,7 @@ function mxwt_stand_karte() {
 	$klar = trim( (string) preg_replace( '/\s+/u', ' ', (string) preg_replace( '/^(Erkenntnisse|Was ich erreicht habe|Wo ich gerade stehe)\s*:?\s*$/mu', '', $s['text'] ) ) );
 	$h = '<p style="margin:0 0 6px">' . esc_html( mb_strlen( $klar ) > 280 ? mb_substr( $klar, 0, 280 ) . ' …' : $klar ) . '</p><p class="mxk-small" style="margin:0 0 8px">Stand vom ' . esc_html( wp_date( 'j. F Y, H:i', (int) $s['ts'] ) ) . '</p>';
 	$out = ''; foreach ( preg_split( '/\n{1,}/', $s['text'] ) as $zeile ) { $zeile = trim( $zeile ); if ( '' === $zeile ) { continue; } $out .= preg_match( '/^(Erkenntnisse|Was ich erreicht habe|Wo ich gerade stehe)\s*:?$/u', $zeile ) ? '<h4>' . esc_html( rtrim( $zeile, ':' ) ) . '</h4>' : '<p>' . esc_html( $zeile ) . '</p>'; }
-	$hist = ''; if ( ! empty( $s['hist'] ) ) { $hist .= '<h4>Frühere Stände</h4>'; foreach ( array_reverse( $s['hist'] ) as $x ) { $hist .= '<details class="mxtf-b"><summary>' . esc_html( wp_date( 'j. F Y', (int) $x['ts'] ) ) . '</summary><div class="mxwt-s" style="padding:0 0 10px">' . wpautop( esc_html( $x['text'] ) ) . '</div></details>'; } }
+	$hist = ''; if ( ! empty( $s['hist'] ) ) { $hist .= '<h4>Frühere Stände</h4>'; $mi = array(); foreach ( array_reverse( $s['hist'] ) as $x ) { $mi[] = array( 't' => wp_date( 'j. F Y', (int) $x['ts'] ), 'h' => '<div class="mxwt-s">' . wpautop( esc_html( $x['text'] ) ) . '</div>' ); } $hist .= mxen_md( $mi ); }
 	return $h . '<details class="mxwt-s"><summary><b>Ganzen Stand lesen</b></summary>' . $out . $hist . '</details><p style="margin:10px 0 0">' . mxtf_form( 'mxwt_stand_neu', array(), 'Jetzt aktualisieren', 'mxk-btn mxk-btn2' ) . '</p>';
 }
 function mxwt_stand_html( $kurz = false ) {
@@ -212,6 +212,6 @@ function mxwt_stand_html( $kurz = false ) {
 	$h .= '<p>' . mxtf_form( 'mxwt_stand_neu', array(), 'Jetzt aktualisieren', 'mxk-btn' ) . '</p>';
 	$sae = array(); foreach ( $d as $tag => $arten ) { foreach ( array( 'satz' => 'Satz', 'ritual' => 'Ritual', 'handlung' => 'Handlung' ) as $k => $nm ) { foreach ( (array) ( $arten[ $k ] ?? array() ) as $x ) { $sae[] = array( $tag, $k, $x['t'] ); } } }
 	if ( $sae && ! $kurz ) { $h .= '<div class="mxk-card"><h3>Meine Sätze, Rituale und Handlungen</h3>'; foreach ( array_slice( $sae, 0, 25 ) as $x ) { $h .= '<div class="mxwt-e"><span>' . $typen[ $x[1] ][0] . '</span><div><b>' . esc_html( $typen[ $x[1] ][1] . ' · ' . wp_date( 'j.n.', strtotime( $x[0] . ' 12:00:00' ) ) ) . '</b><p>' . esc_html( $x[2] ) . '</p></div></div>'; } $h .= '</div>'; }
-	if ( ! empty( $s['hist'] ) ) { $h .= '<h3 class="mxco-h">Frühere Stände</h3>'; foreach ( array_reverse( $s['hist'] ) as $x ) { $h .= '<details class="mxtf-b"><summary>' . esc_html( wp_date( 'j. F Y', (int) $x['ts'] ) ) . '</summary><div class="mxwt-s" style="padding:0 16px 14px">' . wpautop( esc_html( $x['text'] ) ) . '</div></details>'; } }
+	if ( ! empty( $s['hist'] ) ) { $h .= '<h3 class="mxco-h">Frühere Stände</h3>'; $mi = array(); foreach ( array_reverse( $s['hist'] ) as $x ) { $mi[] = array( 't' => wp_date( 'j. F Y', (int) $x['ts'] ), 'h' => '<div class="mxwt-s">' . wpautop( esc_html( $x['text'] ) ) . '</div>' ); } $h .= '<div class="mxk-card">' . mxen_md( $mi ) . '</div>'; }
 	return $h;
 }
