@@ -93,7 +93,7 @@ function mxal_rahmen( $x ) {
 	try { return mxal_rahmen_roh( $x ); } catch ( \Throwable $e ) { return $x; } // geht im Rahmen etwas schief, kommt die Seite wie früher
 }
 function mxal_rahmen_roh( $x ) {
-	if ( false !== strpos( $x, 'noch geschlossen' ) ) { return $x; }
+	if ( false !== strpos( $x, 'noch geschlossen' ) || ! empty( $GLOBALS['mxb_frag'] ) ) { return $x; } // seit 1.643.0: die Bühne holt nur den Inhalt ohne Rahmen
 	$v = isset( $_GET['v'] ) ? sanitize_key( wp_unslash( $_GET['v'] ) ) : '';
 	$t = isset( $_GET['t'] ) ? sanitize_key( wp_unslash( $_GET['t'] ) ) : '';
 	if ( in_array( $v, array( 'thema', 'gedaechtnis', 'themen' ), true ) && function_exists( 'mxtf_weg_start' ) ) { $pre = mxtf_weg_start(); if ( '' !== $pre && false !== strpos( $x, $pre ) ) { $x = str_replace( $pre, '', $x ); } } // Mein Weg steht nur auf Start und Entwicklung
