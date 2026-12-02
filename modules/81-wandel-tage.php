@@ -139,7 +139,7 @@ function mxwt_start() {
 }
 // Wandel-Startseite: Mein Weg, dann vier Kacheln nebeneinander. Der Inhalt der gewählten Kachel erscheint direkt darunter (nochmal tippen = zu).
 function mxwt_hub( $aktiv = '' ) {
-	$K = array( 'thema' => array( '💬', 'Alma sprechen' ), 'weg' => array( '🌱', 'Entwicklung' ), 'gedaechtnis' => array( '🧠', 'Alma weiß' ), 'themen' => array( '📚', 'Themen' ) );
+	$K = array( 'thema' => array( '💬', 'Alma sprechen' ), 'weg' => array( '🌱', 'Entwicklung' ), 'gedaechtnis' => array( '🧠', 'Gedächtnis' ), 'themen' => array( '📚', 'Themen' ) );
 	$h = '<style>.mxhub-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px;scroll-margin-top:80px}.mxhub-k{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:78px;padding:10px 4px;border-radius:16px;background:#120c2e;color:#fff!important;text-decoration:none!important;text-align:center;box-sizing:border-box}.mxhub-k i{font-style:normal;font-size:24px;line-height:1}.mxhub-k span{font-size:13px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}.mxhub-k.on{background:linear-gradient(135deg,#7c4dff,#4b2fd0)}@media(max-width:420px){.mxhub-k{min-height:72px}.mxhub-k span{font-size:11px}}</style>';
 	if ( function_exists( 'mxtf_weg_start' ) ) { $h .= mxtf_weg_start(); }
 	$h .= ( function_exists( 'mxen_karte' ) ? mxen_karte() : '' ) . ( 'weg' !== $aktiv && function_exists( 'mxen_vor_hinweis' ) ? mxen_vor_hinweis() : '' ) . '<div class="mxhub-g" id="mxtf-hub">';
@@ -182,11 +182,15 @@ function mxwt_weg_html() {
 	if ( 'ziel' === $t && in_array( $wp, array( 'tragsatz', 'staerken' ), true ) ) { $t = 'saetze'; } // alte Links
 	$alt = array( 'stand' => 'uebersicht', 'ziel' => 'uebersicht', 'tage' => 'verlauf', 'paare' => 'saetze' ); if ( isset( $alt[ $t ] ) ) { $t = $alt[ $t ]; }
 	if ( ! isset( $T[ $t ] ) ) { $t = 'uebersicht'; }
-	mxen_alt_sammeln();
-	$h = mxen_css() . mxwt_css() . mxen_nav( $T, $t );
-	if ( 'uebersicht' === $t ) { return $h . mxen_uebersicht_html(); }
-	if ( 'saetze' === $t ) { return $h . mxen_saetze_html(); }
-	return $h . mxen_verlauf_html( $wp );
+	try {
+		mxen_alt_sammeln();
+		$h = mxen_css() . mxwt_css() . mxen_nav( $T, $t );
+		if ( 'uebersicht' === $t ) { return $h . mxen_uebersicht_html(); }
+		if ( 'saetze' === $t ) { return $h . mxen_saetze_html(); }
+		return $h . mxen_verlauf_html( $wp );
+	} catch ( \Throwable $e ) { // Seit 1.638.0: kein weißer Fehlerbildschirm mehr; Admins sehen den genauen Fehler
+		return ( function_exists( 'mxen_css' ) ? mxen_css() : '' ) . ( function_exists( 'mxen_nav' ) ? mxen_nav( $T, $t ) : '' ) . '<div class="mxk-card"><p>Dieser Bereich konnte gerade nicht geladen werden.</p>' . ( current_user_can( 'manage_options' ) ? '<p class="mxk-small">Fehler: ' . esc_html( $e->getMessage() . ' (' . basename( $e->getFile() ) . ':' . $e->getLine() . ')' ) . '</p>' : '' ) . '</div>';
+	}
 }
 // Kurzfassung von „Wo stehe ich“ für die Karte auf „Heute“
 function mxwt_stand_karte() {

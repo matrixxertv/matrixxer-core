@@ -345,6 +345,44 @@ add_action( 'admin_post_mxab_m_weg', function () {
 	mxtf_back( array( 'v' => 'beweis' ) );
 } );
 // Start und Beweise in die Alma-Seite einsetzen (vor dem Rahmen aus 77b, der bei 60 läuft)
+// ---------------------------------------------------------------------------
+// Alle Gespräche mit Alma an einem Ort (seit 1.638.0): freie Gespräche, abgeschlossene und laufende Sitzungen
+// ---------------------------------------------------------------------------
+function mxab_gespraeche_items( $max = 80 ) {
+	$uid = get_current_user_id(); $roh = array(); $nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma';
+	$meta = function ( $k ) use ( $uid ) { $d = get_user_meta( $uid, $k, true ); return is_array( $d ) ? $d : array(); };
+	$hat_u = function ( $msgs ) { foreach ( (array) $msgs as $m ) { if ( 'u' === ( $m['r'] ?? '' ) ) { return true; } } return false; };
+	$erste = function ( $msgs ) { foreach ( (array) $msgs as $m ) { if ( 'u' === ( $m['r'] ?? '' ) ) { return trim( mb_strimwidth( preg_replace( '/\s+/u', ' ', (string) ( $m['t'] ?? '' ) ), 0, 52, ' …' ) ); } } return ''; };
+	foreach ( $meta( 'mxtf_gespr' ) as $x ) { if ( ! empty( $x['msgs'] ) && $hat_u( $x['msgs'] ) ) { $roh[] = array( 'ts' => (int) ( $x['ts'] ?? 0 ), 't' => $erste( $x['msgs'] ) ?: 'Freies Gespräch', 's' => 'Frei gesprochen mit ' . $nm, 'm' => $x['msgs'] ); } }
+	foreach ( $meta( 'mxtf_chats' ) as $runden ) {
+		if ( isset( $runden['msgs'] ) ) { $runden = array( $runden ); }
+		foreach ( (array) $runden as $x ) { if ( ! empty( $x['msgs'] ) ) { $roh[] = array( 'ts' => (int) ( $x['ts'] ?? 0 ), 't' => (string) ( $x['t'] ?? 'Sitzung' ), 's' => 'Sitzung', 'm' => $x['msgs'] ); } }
+	}
+	foreach ( $meta( 'mxtf_arch' ) as $x ) {
+		if ( empty( $x['msgs'] ) ) { continue; } $dopp = false;
+		foreach ( $roh as $r ) { if ( $r['t'] === (string) ( $x['t'] ?? '' ) && abs( $r['ts'] - (int) ( $x['ts'] ?? 0 ) ) < 300 ) { $dopp = true; break; } }
+		if ( ! $dopp ) { $roh[] = array( 'ts' => (int) ( $x['ts'] ?? 0 ), 't' => (string) ( $x['t'] ?? 'Sitzung' ), 's' => 'Sitzung', 'm' => $x['msgs'] ); }
+	}
+	$sitz = function_exists( 'mxtf_sitzungen' ) ? mxtf_sitzungen() : array();
+	foreach ( $meta( 'mxtf_sess' ) as $id => $z ) {
+		if ( empty( $z['msgs'] ) || ! $hat_u( $z['msgs'] ) ) { continue; }
+		$ts = 0; foreach ( $z['msgs'] as $m ) { $ts = max( $ts, (int) ( $m['ts'] ?? 0 ) ); }
+		$roh[] = array( 'ts' => $ts ?: time(), 't' => ( $sitz[ $id ]['titel'] ?? (string) $id ), 's' => 'Sitzung läuft noch', 'm' => $z['msgs'] );
+	}
+	usort( $roh, function ( $a, $b ) { return $b['ts'] <=> $a['ts']; } );
+	$o = array();
+	foreach ( array_slice( $roh, 0, $max ) as $r ) {
+		$b = '<div class="mxtf-chat" style="max-height:none">';
+		foreach ( (array) $r['m'] as $m ) {
+			$t = (string) ( $m['t'] ?? '' ); if ( '' === $t ) { continue; }
+			$b .= 's' === ( $m['r'] ?? '' ) ? '<p class="mxk-small" style="text-align:center;margin:4px 0">' . esc_html( $t ) . '</p>' : mxtf_bubble( 'u' === ( $m['r'] ?? '' ) ? 'u' : 'a', $t );
+		}
+		$b .= '</div>';
+		$o[] = array( 't' => ( $r['ts'] ? wp_date( 'j.n.', $r['ts'] ) . ' · ' : '' ) . $r['t'], 's' => $r['s'] . ( $r['ts'] ? ', ' . wp_date( 'H:i', $r['ts'] ) . ' Uhr' : '' ), 'g' => $r['ts'] ? wp_date( 'F Y', $r['ts'] ) : 'Früher', 'h' => '<h4 style="margin:0 0 8px">' . esc_html( $r['t'] ) . '</h4>' . $b );
+	}
+	return $o;
+}
+
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	if ( 'transformation' !== $ans || ! is_string( $x ) || ! function_exists( 'mxtf_ok' ) || ! mxtf_ok() || false !== strpos( $x, 'noch geschlossen' ) ) { return $x; }
 	try {

@@ -166,7 +166,7 @@ function mxnw_liste() {
 		),
 		'2026-11-07' => array(
 			array( 'neu', '<b>Meine Entwicklung</b>: Alma schlägt tragende Sätze vor, du bestätigst. Dazu „Alt → Neu“ und „Mein Satz heute“.' ),
-			array( 'neu', '<b>Alma weiß</b>: Was Alma über dich gemerkt hat, steht als Stichpunkte da.' ),
+			array( 'neu', '<b>Gedächtnis</b>: Was Alma über dich gemerkt hat und alle deine Gespräche, links Liste, rechts Inhalt.' ),
 			array( 'neu', '<b>Muster bei Triggern und Rückfällen</b>: die Übersicht zählt, was sich wiederholt.' ),
 			array( 'neu', '<b>Alt → Neu</b>: Suche, Filter und Auswahl wie im Nachtlabor.' ),
 			array( 'neu', '<b>Heute für dich</b>: „Tag durchgehen“ mit „Später“ für aufgeschobene Punkte.' ),
