@@ -257,8 +257,11 @@ function mxb_weg_html() {
 	$nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma';
 	$a = function ( $ic, $t, $p, $s = '' ) { $q = array(); parse_str( $p, $q ); return '<a class="mxb-i" data-p="' . esc_attr( $p ) . '" href="' . esc_url( mxtf_url( $q ) ) . '"><i>' . $ic . '</i><span>' . esc_html( $t ) . ( '' !== $s ? '<small>' . esc_html( $s ) . '</small>' : '' ) . '</span></a>'; };
 	$h = '<input type="search" class="mxb-q" placeholder="Im Weg suchen" aria-label="Im Weg suchen">';
+	$h .= '<div class="mxb-grp" data-g="g">';
 	$h .= $a( '💬', $nm . ' sprechen', 'v=begleiter', 'Frei reden, Fragen stellen' );
 	$h .= $a( '📝', 'Über einen Eintrag sprechen', 'v=thema', 'Trigger, Glaubenssatz, Zukunft …' );
+	$h .= $a( '🗂', 'Alle Gespräche', 'v=gespraeche', 'Archiv, nachlesen nach Datum' );
+	$h .= '</div><div class="mxb-grp" data-g="k" style="display:none">';
 	// Kurs
 	if ( function_exists( 'mxtf_programm' ) ) {
 		$p = mxtf_prog(); $se = mxtf_sess(); $prog = mxtf_programm(); $ges = 0; $fg = 0; $nx = function_exists( 'mxtf_naechste' ) ? mxtf_naechste() : null; $nid = $nx ? $nx[0]['id'] : '';
@@ -273,20 +276,18 @@ function mxb_weg_html() {
 			}
 			$mods .= '<details class="mxb-m"' . ( $m['id'] === $am ? ' open' : '' ) . '><summary><b>' . esc_html( $mn . '. ' . preg_replace( '/^[^\p{L}\p{N}]+/u', '', (string) $m['titel'] ) ) . '</b><em>' . $fm . '/' . count( $m['sitzungen'] ) . '</em></summary>' . $zl . '</details>';
 		}
-		$h .= '<div class="mxb-g">Kurs · ' . (int) $fg . ' von ' . (int) $ges . '</div>' . $mods;
 		$h .= $a( '🧭', 'Alle Sitzungen der Reihe nach', 'v=pfad' );
+		$h .= '<div class="mxb-g">Kurs · ' . (int) $fg . ' von ' . (int) $ges . '</div>' . $mods;
 	}
-	$h .= '<div class="mxb-g">Themen und Gespräche</div>';
+	$h .= '</div><div class="mxb-grp" data-g="r" style="display:none">';
 	$h .= $a( '📚', 'Themen', 'v=themen', 'Eigene Themen, Pfad, Werkzeuge' );
-	$h .= $a( '🗂', 'Alle Gespräche', 'v=gespraeche', 'Nachlesen nach Datum' );
-	$h .= '<div class="mxb-g">Ich</div>';
 	$h .= $a( '🌱', 'Entwicklung', 'v=weg', 'Ziel, Sätze, Stärken, Verlauf' );
 	$h .= $a( '📆', 'Verlauf und Tage', 'v=tage', 'Trigger, Rückfälle, Erfolge' );
 	$h .= $a( '🧠', 'Gedächtnis', 'v=gedaechtnis', 'Das weiß ' . $nm . ' über dich' );
 	$h .= $a( '💭', 'Glaubenssätze', 'v=glauben', 'Alt und neu' );
 	$h .= $a( '📏', 'Beweise', 'v=beweis', 'Was sich belegbar verändert hat' );
 	$h .= $a( '🌾', 'Ernte', 'raum=ernte', 'Heute festgehalten, Vorschläge' );
-	return $h;
+	return $h . '</div>';
 }
 
 // ---------------------------------------------------------------------------
@@ -351,7 +352,9 @@ function mxb_js() {
 		. 'function qs(s){var u=new URLSearchParams(s),o=[];OK.forEach(function(k){if(u.get(k))o.push(k+"="+encodeURIComponent(u.get(k)))});return o.join("&")}'
 		. 'function setHTML(el,h){el.innerHTML=h;el.querySelectorAll("script").forEach(function(o){var s=document.createElement("script");for(var i=0;i<o.attributes.length;i++){s.setAttribute(o.attributes[i].name,o.attributes[i].value)}s.text=o.text;o.parentNode.replaceChild(s,o)})}'
 		. 'function post(p){var f=new FormData();f.append("action","mxb_raum");f.append("n",N);f.append("p",p);return fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()})}'
-		. 'function mark(){var key=cur,m=null;W.querySelectorAll("a.mxb-i").forEach(function(a){var on=a.getAttribute("data-p")===key;a.classList.toggle("on",on);if(on)m=a});if(m){var d=m.closest("details");if(d)d.open=true;}}'
+		. 'var TB=R.querySelectorAll(".mxb-tabs button"),tcur="g";function tab(t){tcur=t;TB.forEach(function(b){b.classList.toggle("on",b.getAttribute("data-t")===t)});W.querySelectorAll(".mxb-grp").forEach(function(g){g.style.display=g.getAttribute("data-g")===t?"":"none"})}'
+		. 'TB.forEach(function(b){b.addEventListener("click",function(){var t=b.getAttribute("data-t");tab(t);var g=W.querySelector(".mxb-grp[data-g=\""+t+"\"] a.mxb-i");if(g)g.click()})});'
+		. 'function mark(){var key=cur,m=null;W.querySelectorAll("a.mxb-i").forEach(function(a){var on=a.getAttribute("data-p")===key;a.classList.toggle("on",on);if(on)m=a});if(m){var d=m.closest("details");if(d)d.open=true;var gr=m.closest(".mxb-grp");if(gr)tab(gr.getAttribute("data-g"))}}'
 		. 'function ernte(){post("raum=ernte").then(function(j){if(!j||!j.success)return;setHTML(ER,j.data.html||"");var n=j.data.n||0;if(EK){EK.classList.toggle("neu",n>0);EK.querySelector("b").textContent="🌾 Ernte"+(n>0?" · "+n+" wartet":"")}})}'
 		. 'function load(p,push){p=qs(p)||"raum=heute";var hp=p.replace(/&?los=1/,"")||"raum=heute";cur=hp;var my=++seq;mark();ER.classList.remove("offen");ST.innerHTML="<div class=\"mxb-lade\">Einen Moment …</div>";'
 		. 'if(push){try{history.pushState(null,"","#"+hp)}catch(e){}}'
@@ -361,7 +364,7 @@ function mxb_js() {
 		. 'R.addEventListener("click",function(e){var x=e.target.closest&&e.target.closest(".mxb-ex");if(x){ER.classList.remove("offen");return}var a=e.target.closest&&e.target.closest("a[href]");if(!a||!R.contains(a)||e.metaKey||e.ctrlKey||e.shiftKey||a.target==="_blank"||a.hasAttribute("data-voll"))return;var p=a.getAttribute("data-p")||fromUrl(a.href);if(p===null||p===undefined)return;e.preventDefault();load(p,true)});'
 		. 'R.addEventListener("submit",function(e){var f=e.target;if(!f||f.tagName!=="FORM"||!R.contains(f))return;var ac=f.getAttribute("action")||"";if(ac.indexOf("admin-post.php")<0)return;var act=f.querySelector("[name=action]");if(act&&/export|download/i.test(act.value))return;e.preventDefault();var fd=new FormData(f);if(e.submitter&&e.submitter.name){fd.append(e.submitter.name,e.submitter.value)}var inE=ER.contains(f),was=cur;'
 		. 'fetch(ac,{method:"POST",body:fd,credentials:"same-origin",redirect:"follow"}).then(function(r){var p=inE?null:fromUrl(r.url);ernte();if(inE){if(/^v=weg/.test(was))load(was,false);else mark()}else{load(p||was,true)}}).catch(function(){alert("Das hat leider nicht geklappt. Bitte noch einmal.")})});'
-		. 'var qi=R.querySelector(".mxb-q");if(qi){qi.addEventListener("input",function(){var t=qi.value.trim().toLowerCase();W.querySelectorAll("a.mxb-i").forEach(function(a){a.style.display=!t||a.textContent.toLowerCase().indexOf(t)>-1?"":"none"});W.querySelectorAll("details.mxb-m").forEach(function(d){var any=false;d.querySelectorAll("a.mxb-i").forEach(function(a){if(a.style.display!=="none")any=true});d.style.display=any?"":"none";if(t&&any)d.open=true})})}'
+		. 'var qi=R.querySelector(".mxb-q");if(qi){qi.addEventListener("input",function(){var t=qi.value.trim().toLowerCase();if(t){W.querySelectorAll(".mxb-grp").forEach(function(g){g.style.display=""})}else{tab(tcur)}W.querySelectorAll("a.mxb-i").forEach(function(a){a.style.display=!t||a.textContent.toLowerCase().indexOf(t)>-1?"":"none"});W.querySelectorAll("details.mxb-m").forEach(function(d){var any=false;d.querySelectorAll("a.mxb-i").forEach(function(a){if(a.style.display!=="none")any=true});d.style.display=any?"":"none";if(t&&any)d.open=true})})}'
 		. 'if(WK){WK.addEventListener("click",function(){W.classList.toggle("zu")})}'
 		. 'if(EK){EK.addEventListener("click",function(){ER.classList.toggle("offen")})}'
 		. 'if(R.classList.contains("mob"))W.classList.add("zu");'
@@ -377,7 +380,7 @@ function mxb_seite_html() {
 	$alma = function_exists( 'mxal_css' ) ? mxal_css() : '';
 	$chip = preg_match( '~<span class="mxkt-chip">.*?</span>~s', $kopf, $m ) ? $m[0] : '';
 	$p = 'html body .mxb-wrap .mxb-hd.mxkt.mxkt.mxkt.mxkt.mxkt ';
-	$hcss = '<style>' . $p . '{display:flex!important;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px!important;padding:10px 16px!important;border-radius:20px!important;border:1.5px solid #d9b95f!important;background:linear-gradient(135deg,#1d1450 0%,#0b0818 60%)!important;box-shadow:0 0 22px rgba(217,185,95,.28),inset 0 0 0 1px rgba(255,255,255,.05)!important}'
+	$hcss = '<style>html body .mxb-wrap .mxb-tabs{display:flex;gap:8px;margin:0 0 12px}html body .mxb-wrap .mxb-tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;border-radius:14px;border:1px solid #8a7440;background:#0b0818;color:#e9dcae;-webkit-text-fill-color:#e9dcae;font:inherit;font-weight:700;cursor:pointer}html body .mxb-wrap .mxb-tabs button.on{background:linear-gradient(135deg,#f6e2a0,#d9b95f);border-color:#f6e2a0;color:#241800;-webkit-text-fill-color:#241800}html body .mxb-wrap .mxb-tabs button i{font-style:normal}' . $p . '{display:flex!important;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px!important;padding:10px 16px!important;border-radius:20px!important;border:1.5px solid #d9b95f!important;background:linear-gradient(135deg,#1d1450 0%,#0b0818 60%)!important;box-shadow:0 0 22px rgba(217,185,95,.28),inset 0 0 0 1px rgba(255,255,255,.05)!important}'
 		. $p . '.mxb-hl{flex:1;min-width:0}' . $p . '.mxb-hl small{display:inline-block;margin:0 0 1px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#d9b95f!important;-webkit-text-fill-color:#d9b95f!important}' . $p . '.mxb-hl h2{margin:0;font-size:1.3rem;line-height:1.15;color:#fff!important;-webkit-text-fill-color:#fff!important}'
 		. $p . '.mxkt-chip{flex:none;margin:0}'
 		. $p . '.mxb-ha{display:flex;gap:8px;align-items:center}html body .mxb-wrap.eng .mxb-hd .mxb-ha button.mxb-wk{display:none!important}'
@@ -388,6 +391,7 @@ function mxb_seite_html() {
 	return $css . $alma . mxb_css() . $hcss . '<div class="mxb-wrap" id="mxb-wrap">'
 		. '<div class="mxkt mxal mxb-kopf mxb-hd"><div class="mxb-hl"><small>Mentor Portal</small><h2>✨ Wandel mit ' . esc_html( mxtf_name() ) . '</h2></div>' . $chip
 		. '<div class="mxb-ha"><a class="mxb-hs" data-voll="1" href="' . esc_url( mxtf_url() ) . '">🏡 Start</a><button type="button" class="mxb-wk"><b>Dein Weg</b></button><button type="button" class="mxb-ek"><b>🌾 Ernte</b></button></div></div>'
+		. '<nav class="mxb-tabs" aria-label="Bereiche"><button type="button" class="on" data-t="g"><i>💬</i>Gespräche</button><button type="button" data-t="k"><i>📖</i>Kurs</button><button type="button" data-t="r"><i>🌿</i>Mein Raum</button></nav>'
 		. '<div class="mxb" id="mxb">'
 		. '<aside class="mxb-w" aria-label="Dein Weg"><div class="mxb-wi">' . mxb_weg_html() . '</div></aside>'
 		. '<main class="mxkt mxal mxb-st" aria-live="polite"><div class="mxb-lade">Einen Moment …</div></main>'
