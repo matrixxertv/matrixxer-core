@@ -53,18 +53,26 @@ function mxal_eintraege( $uid ) {
 function mxal_finden( $uid, $key ) { foreach ( mxal_eintraege( $uid ) as $e ) { if ( $e['key'] === $key ) { return $e; } } return null; }
 
 function mxal_html() {
-	$uid = get_current_user_id(); $A = mxal_arten(); $filter = isset( $_GET['art'] ) ? sanitize_key( wp_unslash( $_GET['art'] ) ) : '';
-	$h = '<div class="mxk-card"><h3>💬 Mit ' . esc_html( mxtf_name() ) . ' über ein Thema sprechen</h3><p>Such dir einen Eintrag aus. ' . esc_html( mxtf_name() ) . ' bekommt genau diesen Eintrag mit allen Feldern und beginnt dort. Der Text geht für die Antwort an die KI.</p>';
-	$h .= '<p class="mxk-small" style="margin:0">So geht es: 1. Tippe auf eine Kachel, zum Beispiel Trigger. 2. Such den Eintrag. 3. Tippe auf „Darüber sprechen“.</p></div>';
-	$grp = array();
+	// Seit 1.663.0: kompakte Auswahl statt langer Listen: 1. Art wählen, 2. Eintrag wählen (mit Suche), 3. Vorschau und "Darüber sprechen"
+	$uid = get_current_user_id(); $A = mxal_arten(); $nm = esc_html( mxtf_name() );
+	$hint = array( 'trigger' => 'Situationen, die dich getriggert haben', 'glaub' => 'Alte und neue Sätze über dich', 'logbuch' => 'Dein privates Tageslogbuch', 'tagebuch' => 'Deine Journal-Einträge', 'traum' => 'Träume aus deinem Traumjournal' );
+	$n = array(); $daten = array();
 	foreach ( mxal_eintraege( $uid ) as $e ) {
-		$grp[ $e['art'] ][] = array( 'tag' => $e['tag'], 'html' => '<div class="mxbo-not" style="padding:10px 0;border-top:1px solid #e6e0fa"><small><b>' . esc_html( $A[ $e['art'] ][0] . ' ' . $A[ $e['art'] ][1] . ' · ' . wp_date( 'j. F', strtotime( $e['tag'] . ' 12:00:00' ) ) ) . '</b></small><p style="margin:4px 0 8px">' . esc_html( $e['titel'] ) . '</p>' . mxtf_form( 'mxal_start', array( 'w' => $e['key'] ), 'Darüber sprechen', 'mxk-btn' ) . '</div>' );
+		$n[ $e['art'] ] = ( $n[ $e['art'] ] ?? 0 ) + 1;
+		$daten[] = array( 'k' => $e['key'], 'a' => $e['art'], 'd' => wp_date( 'j.n.Y', strtotime( $e['tag'] . ' 12:00:00' ) ), 't' => mxal_kurz( $e['titel'], 80 ), 'v' => mxal_kurz_zeilen( trim( wp_strip_all_tags( (string) $e['text'] ) ), 700 ) );
 	}
-	foreach ( $A as $k => $a ) {
-		$n = count( $grp[ $k ] ?? array() );
-		$h .= '<details class="mxtf-b"><summary>' . $a[0] . ' ' . esc_html( $a[1] . ( 'trigger' === $k ? '' : '' ) ) . ' <small>(' . $n . ')</small></summary><div style="padding:0 12px 12px">'
-			. ( $n ? mxco_gruppiert( $grp[ $k ] ) : '<p class="mxk-small">Hier gibt es noch nichts. Trage zuerst etwas ein.</p>' ) . '</div></details>';
-	}
+	$st = 'width:100%;box-sizing:border-box;padding:12px 14px;font-size:1rem;border-radius:12px;border:1px solid #cdbfff;background:#fff;color:#14112b';
+	$h = '<div class="mxk-card"><h3>💬 Über einen Eintrag mit ' . $nm . ' sprechen</h3><p class="mxk-small" style="margin:0">Wähle, was du besprechen möchtest. ' . $nm . ' bekommt genau diesen Eintrag mit allen Feldern und beginnt dort. Der Text geht für die Antwort an die KI.</p></div>';
+	$h .= '<div class="mxk-card" id="mxal-w"><p style="margin:0 0 6px"><b>1. Was möchtest du besprechen?</b></p><select id="mxal-art" style="' . $st . '"><option value="">Alle Einträge durchsuchen …</option>';
+	foreach ( $A as $k => $a ) { $c = (int) ( $n[ $k ] ?? 0 ); $h .= '<option value="' . esc_attr( $k ) . '"' . ( $c ? '' : ' disabled' ) . '>' . esc_html( $a[0] . ' ' . $a[1] . ' (' . $c . ') · ' . ( $hint[ $k ] ?? '' ) ) . '</option>'; }
+	$h .= '</select>'
+		. '<p style="margin:14px 0 6px"><b>2. Welcher Eintrag?</b></p><input type="search" id="mxal-q" placeholder="🔍 Stichwort suchen …" autocomplete="off" maxlength="80" style="' . $st . ';margin:0 0 8px"><select id="mxal-e" style="' . $st . '"></select>'
+		. '<div id="mxal-v" style="display:none;margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#f6f3ff;border:1px solid #e0d9fa"><small id="mxal-vk" style="display:block;font-weight:700;margin:0 0 4px"></small><div id="mxal-vt" style="white-space:pre-wrap;line-height:1.5;max-height:200px;overflow:auto"></div></div>'
+		. '<div style="margin:14px 0 0">' . str_replace( 'name="w"', 'name="w" id="mxal-key"', mxtf_form( 'mxal_start', array( 'w' => '' ), 'Darüber sprechen', 'mxk-btn' ) ) . '</div></div>';
+	$h .= '<script>(function(){var D=' . wp_json_encode( $daten, JSON_HEX_TAG | JSON_HEX_AMP ) . ',A=' . wp_json_encode( $A, JSON_HEX_TAG | JSON_HEX_AMP ) . ',art=document.getElementById("mxal-art"),q=document.getElementById("mxal-q"),e=document.getElementById("mxal-e"),v=document.getElementById("mxal-v"),vk=document.getElementById("mxal-vk"),vt=document.getElementById("mxal-vt"),kf=document.getElementById("mxal-key"),bt=kf?kf.form.querySelector("button"):null;if(!art||!e)return;'
+		. 'function pick(){var d=null;for(var i=0;i<D.length;i++){if(D[i].k===e.value){d=D[i];break}}if(!d){v.style.display="none";if(kf)kf.value="";if(bt)bt.disabled=true;return}vk.textContent=A[d.a][0]+" "+A[d.a][1]+" · "+d.d;vt.textContent=d.v;v.style.display="";kf.value=d.k;bt.disabled=false}'
+		. 'function fill(){var t=q.value.trim().toLowerCase(),a=art.value,r=[];D.forEach(function(d){if(a&&d.a!==a)return;if(t&&(d.t+" "+d.v).toLowerCase().indexOf(t)<0)return;r.push(d)});e.innerHTML="";var o=document.createElement("option");o.value="";o.textContent=r.length?"Eintrag auswählen … ("+r.length+")":"Nichts gefunden";e.appendChild(o);r.slice(0,100).forEach(function(d){var p=document.createElement("option");p.value=d.k;p.textContent=d.d+" · "+(a?"":A[d.a][0]+" ")+d.t;e.appendChild(p)});if(r.length>100){var m=document.createElement("option");m.disabled=true;m.textContent="… weitere: bitte mit der Suche eingrenzen";e.appendChild(m)}e.value="";pick()}'
+		. 'art.addEventListener("change",fill);q.addEventListener("input",fill);e.addEventListener("change",pick);fill();})();</script>';
 	if ( function_exists( 'mxtf_gespraeche_html' ) ) { $h .= '<details class="mxtf-b"><summary>🗂 Frühere Gespräche</summary><div style="padding:0 12px 12px">' . preg_replace( '/^<div class="mxk-card"><h3>Meine Gespräche<\/h3>.*?<\/div>/s', '', mxtf_gespraeche_html(), 1 ) . '</div></details>'; }
 	return $h;
 }
