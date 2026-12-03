@@ -256,7 +256,7 @@ function mxb_ernte_html() {
 function mxb_dd_ok() { return function_exists( 'mxdk_ok' ) && function_exists( 'mxdk_pane' ) && mxdk_ok(); }
 function mxb_ddmodus_html( $modus ) {
 	if ( ! mxb_dd_ok() || ! function_exists( 'mxbn_html' ) ) { return '<div class="mxk-card"><p>Dieser Bereich ist für dich noch nicht freigeschaltet.</p></div>'; }
-	return ( function_exists( 'mxp_dd_css' ) ? mxp_dd_css() : '' ) . '<div class="mxp-dd mxp-dd-mod mxb-dd">' . mxbn_html( array( 'slim' => 1, 'zu' => 1, 'mp' => 1, 'modus' => $modus ) ) . '</div>';
+	return '<style>html body .mxb-dd-mod .mxbn-pane{display:block!important;column-count:1!important;grid-template-columns:none!important}html body .mxb-dd-mod .mxbn-karte{display:block!important;width:100%!important;max-width:none!important;float:none!important;margin:0 0 14px!important}html body .mxb-dd-mod .mxbn-karte .mxbn-kt{display:block!important}html body .mxb-dd-mod .mxbn-karte .mxbn-kt span{display:block!important;white-space:normal!important}html body .mxb-dd-mod .mxbn-karte .mxbn-kt small{display:block!important;margin:3px 0 0!important;white-space:normal!important}html body .mxb-dd-mod .mxbn-sel{width:100%!important;max-width:none!important}</style>' . ( function_exists( 'mxp_dd_css' ) ? mxp_dd_css() : '' ) . '<div class="mxp-dd mxp-dd-mod mxb-dd mxb-dd-mod">' . mxbn_html( array( 'slim' => 1, 'zu' => 1, 'mp' => 1, 'modus' => $modus ) ) . '</div>';
 }
 function mxb_ddego_html() {
 	if ( ! mxb_dd_ok() || ! function_exists( 'mxbn_html' ) ) { return '<div class="mxk-card"><p>Dieser Bereich ist für dich noch nicht freigeschaltet.</p></div>'; }
@@ -327,7 +327,7 @@ function mxb_weg_dd_html() {
 	return '<div class="mxb-grp" data-g="d">'
 		. $a( '🧭', 'Worum geht es?', 'raum=deepdive', 'Einführung und Start' )
 		. $a( '⚡', '1 · Trigger verarbeiten', 'raum=deepdive&dd=1', 'Vom Auslöser bis zur Integration' )
-		. $a( '☯️', '2 · Mit einem Aspekt sprechen', 'raum=deepdive&dd=2', 'Die zwei Seiten, Angst und Stärke' )
+		. $a( '☯️', '2 · Die zwei Seiten eines Aspekts', 'raum=deepdive&dd=2', 'Angst dahinter und Stärke darin' )
 		. $a( '🔎', '3 · Alle Glaubenssätze', 'raum=deepdive&dd=3', 'Thema für Thema herausarbeiten' )
 		. ( function_exists( 'mxbn_html' ) ? $a( '🎭', 'Aspektarbeit', 'raum=ddasp', 'Rad, alle Aspekte, Gespräch mit einem Aspekt' ) . $a( '🛡️', 'Widerstände', 'raum=ddws', 'Festhalten und auflösen' ) : '' )
 		. $a( '📜', 'Meine Deep Dives', 'raum=deepdive&dds=protokoll', 'Protokoll nachlesen' )
