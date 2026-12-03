@@ -352,8 +352,8 @@ function mxb_js() {
 		. 'function qs(s){var u=new URLSearchParams(s),o=[];OK.forEach(function(k){if(u.get(k))o.push(k+"="+encodeURIComponent(u.get(k)))});return o.join("&")}'
 		. 'function setHTML(el,h){el.innerHTML=h;el.querySelectorAll("script").forEach(function(o){var s=document.createElement("script");for(var i=0;i<o.attributes.length;i++){s.setAttribute(o.attributes[i].name,o.attributes[i].value)}s.text=o.text;o.parentNode.replaceChild(s,o)})}'
 		. 'function post(p){var f=new FormData();f.append("action","mxb_raum");f.append("n",N);f.append("p",p);return fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()})}'
-		. 'var TB=R.querySelectorAll(".mxb-tabs button"),tcur="g";function tab(t){tcur=t;TB.forEach(function(b){b.classList.toggle("on",b.getAttribute("data-t")===t)});W.querySelectorAll(".mxb-grp").forEach(function(g){g.style.display=g.getAttribute("data-g")===t?"":"none"})}'
-		. 'TB.forEach(function(b){b.addEventListener("click",function(){var t=b.getAttribute("data-t");tab(t);var g=W.querySelector(".mxb-grp[data-g=\""+t+"\"] a.mxb-i");if(g)g.click()})});'
+		. 'var TB=R.querySelectorAll(".mxb-ha button[data-t]"),tcur="g";function tab(t){tcur=t;TB.forEach(function(b){b.classList.toggle("on",b.getAttribute("data-t")===t)});W.querySelectorAll(".mxb-grp").forEach(function(g){g.style.display=g.getAttribute("data-g")===t?"":"none"})}'
+		. 'TB.forEach(function(b){b.addEventListener("click",function(){var t=b.getAttribute("data-t");tab(t);W.classList.remove("zu");var g=W.querySelector(".mxb-grp[data-g=\""+t+"\"] a.mxb-i");if(g)g.click()})});'
 		. 'function mark(){var key=cur,m=null;W.querySelectorAll("a.mxb-i").forEach(function(a){var on=a.getAttribute("data-p")===key;a.classList.toggle("on",on);if(on)m=a});if(m){var d=m.closest("details");if(d)d.open=true;var gr=m.closest(".mxb-grp");if(gr)tab(gr.getAttribute("data-g"))}}'
 		. 'function ernte(){post("raum=ernte").then(function(j){if(!j||!j.success)return;setHTML(ER,j.data.html||"");var n=j.data.n||0;if(EK){EK.classList.toggle("neu",n>0);EK.querySelector("b").textContent="🌾 Ernte"+(n>0?" · "+n+" wartet":"")}})}'
 		. 'function load(p,push){p=qs(p)||"raum=heute";var hp=p.replace(/&?los=1/,"")||"raum=heute";cur=hp;var my=++seq;mark();ER.classList.remove("offen");ST.innerHTML="<div class=\"mxb-lade\">Einen Moment …</div>";'
@@ -367,7 +367,7 @@ function mxb_js() {
 		. 'var qi=R.querySelector(".mxb-q");if(qi){qi.addEventListener("input",function(){var t=qi.value.trim().toLowerCase();if(t){W.querySelectorAll(".mxb-grp").forEach(function(g){g.style.display=""})}else{tab(tcur)}W.querySelectorAll("a.mxb-i").forEach(function(a){a.style.display=!t||a.textContent.toLowerCase().indexOf(t)>-1?"":"none"});W.querySelectorAll("details.mxb-m").forEach(function(d){var any=false;d.querySelectorAll("a.mxb-i").forEach(function(a){if(a.style.display!=="none")any=true});d.style.display=any?"":"none";if(t&&any)d.open=true})})}'
 		. 'if(WK){WK.addEventListener("click",function(){W.classList.toggle("zu")})}'
 		. 'if(EK){EK.addEventListener("click",function(){ER.classList.toggle("offen")})}'
-		. 'if(R.classList.contains("mob"))W.classList.add("zu");'
+		. 'tab("g");if(R.classList.contains("mob"))W.classList.add("zu");'
 		. 'window.addEventListener("popstate",function(){load(location.hash.replace(/^#/,""),false)});'
 		. 'var mo=new MutationObserver(function(ms){var neu=false;ms.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1&&(n.classList.contains("mxtf-row")||n.querySelector&&n.querySelector(".mxtf-m.a:not(.typ)")))neu=true})});if(neu){clearTimeout(tm);tm=setTimeout(ernte,2500)}});mo.observe(ST,{childList:true,subtree:true});'
 		. 'var start=location.hash.replace(/^#/,"")||qs(location.search)||"raum=heute";load(start,false);ernte();'
@@ -378,20 +378,19 @@ function mxb_seite_html() {
 	$kopf = function_exists( 'mxal_kopf_html' ) ? mxal_kopf_html() : '';
 	$css = function_exists( 'mxkt_reiter_css_js' ) ? preg_replace( '~<script\b.*?</script>~s', '', mxkt_reiter_css_js() ) : '';
 	$alma = function_exists( 'mxal_css' ) ? mxal_css() : '';
-	$chip = preg_match( '~<span class="mxkt-chip">.*?</span>~s', $kopf, $m ) ? $m[0] : '';
+	$chip = preg_match( '~<span class="mxkt-chip">(.*?)</span>~s', $kopf, $m ) ? trim( wp_strip_all_tags( $m[1] ) ) : '';
 	$p = 'html body .mxb-wrap .mxb-hd.mxkt.mxkt.mxkt.mxkt.mxkt ';
-	$hcss = '<style>html body .mxb-wrap .mxb-tabs{display:flex;gap:8px;margin:0 0 12px}html body .mxb-wrap .mxb-tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;border-radius:14px;border:1px solid #8a7440;background:#0b0818;color:#e9dcae;-webkit-text-fill-color:#e9dcae;font:inherit;font-weight:700;cursor:pointer}html body .mxb-wrap .mxb-tabs button.on{background:linear-gradient(135deg,#f6e2a0,#d9b95f);border-color:#f6e2a0;color:#241800;-webkit-text-fill-color:#241800}html body .mxb-wrap .mxb-tabs button i{font-style:normal}' . $p . '{display:flex!important;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px!important;padding:10px 16px!important;border-radius:20px!important;border:1.5px solid #d9b95f!important;background:linear-gradient(135deg,#1d1450 0%,#0b0818 60%)!important;box-shadow:0 0 22px rgba(217,185,95,.28),inset 0 0 0 1px rgba(255,255,255,.05)!important}'
+	$hcss = '<style>' . $p . '{display:flex!important;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px!important;padding:10px 16px!important;border-radius:20px!important;border:1.5px solid #d9b95f!important;background:linear-gradient(135deg,#1d1450 0%,#0b0818 60%)!important;box-shadow:0 0 22px rgba(217,185,95,.28),inset 0 0 0 1px rgba(255,255,255,.05)!important}'
 		. $p . '.mxb-hl{flex:1;min-width:0}' . $p . '.mxb-hl small{display:inline-block;margin:0 0 1px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#d9b95f!important;-webkit-text-fill-color:#d9b95f!important}' . $p . '.mxb-hl h2{margin:0;font-size:1.3rem;line-height:1.15;color:#fff!important;-webkit-text-fill-color:#fff!important}'
 		. $p . '.mxkt-chip{flex:none;margin:0}'
-		. $p . '.mxb-ha{display:flex;gap:8px;align-items:center}html body .mxb-wrap.eng .mxb-hd .mxb-ha button.mxb-wk{display:none!important}'
+		. $p . '.mxb-ha{display:flex;gap:8px;align-items:center}html body .mxb-wrap .mxb-hd .mxb-ha button.mxb-wk,html body .mxb-wrap .mxb-hd .mxb-ha button.mxb-ek{display:none!important}'
 		. $p . '.mxb-ha a,' . $p . '.mxb-ha button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px;border-radius:999px;font:inherit;font-weight:700;font-size:.95rem;line-height:1.2;text-decoration:none!important;cursor:pointer;min-width:0;flex:none}'
-		. $p . '.mxb-ha a.mxb-hs{border:1px solid #f6e2a0;background:linear-gradient(135deg,#f6e2a0,#d9b95f);color:#241800!important;-webkit-text-fill-color:#241800!important}'
+		. $p . '.mxb-ha a.mxb-hs{border:1px solid #d9b95f;background:#241a5a;color:#fff!important;-webkit-text-fill-color:#fff!important}' . $p . '.mxb-ha button.on{background:linear-gradient(135deg,#f6e2a0,#d9b95f);border-color:#f6e2a0;color:#241800!important;-webkit-text-fill-color:#241800!important}'
 		. $p . '.mxb-ha button{border:1px solid #d9b95f;background:#241a5a;color:#fff!important;-webkit-text-fill-color:#fff!important}' . $p . '.mxb-ha button.neu{background:linear-gradient(135deg,#e9cf86,#b88a2e);color:#241800!important;-webkit-text-fill-color:#241800!important}'
 		. '@media(max-width:699px){' . $p . '{padding:10px 12px!important}' . $p . '.mxb-ha{width:100%}' . $p . '.mxb-ha a,' . $p . '.mxb-ha button{flex:1;padding:9px 8px}}</style>';
 	return $css . $alma . mxb_css() . $hcss . '<div class="mxb-wrap" id="mxb-wrap">'
-		. '<div class="mxkt mxal mxb-kopf mxb-hd"><div class="mxb-hl"><small>Mentor Portal</small><h2>✨ Wandel mit ' . esc_html( mxtf_name() ) . '</h2></div>' . $chip
-		. '<div class="mxb-ha"><a class="mxb-hs" data-voll="1" href="' . esc_url( mxtf_url() ) . '">🏡 Start</a><button type="button" class="mxb-wk"><b>Dein Weg</b></button><button type="button" class="mxb-ek"><b>🌾 Ernte</b></button></div></div>'
-		. '<nav class="mxb-tabs" aria-label="Bereiche"><button type="button" class="on" data-t="g"><i>💬</i>Gespräche</button><button type="button" data-t="k"><i>📖</i>Kurs</button><button type="button" data-t="r"><i>🌿</i>Mein Raum</button></nav>'
+		. '<div class="mxkt mxal mxb-kopf mxb-hd"><div class="mxb-hl"><small>Mentor Portal' . ( '' !== $chip ? ' · Kurs: ' . esc_html( $chip ) : '' ) . '</small><h2>✨ Wandel mit ' . esc_html( mxtf_name() ) . '</h2></div>'
+		. '<div class="mxb-ha"><a class="mxb-hs" data-voll="1" href="' . esc_url( mxtf_url() ) . '">🏡 Start</a><button type="button" data-t="k">📖 Kurs</button><button type="button" data-t="g">💬 Gespräche</button><button type="button" data-t="r">🌿 Mein Raum</button><button type="button" class="mxb-wk" style="display:none"><b>Dein Weg</b></button><button type="button" class="mxb-ek" style="display:none"><b>🌾 Ernte</b></button></div></div>'
 		. '<div class="mxb" id="mxb">'
 		. '<aside class="mxb-w" aria-label="Dein Weg"><div class="mxb-wi">' . mxb_weg_html() . '</div></aside>'
 		. '<main class="mxkt mxal mxb-st" aria-live="polite"><div class="mxb-lade">Einen Moment …</div></main>'
