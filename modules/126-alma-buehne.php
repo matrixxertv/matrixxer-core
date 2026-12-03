@@ -254,6 +254,10 @@ function mxb_ernte_html() {
 
 // Seit 1.688.0: Deep Dive mit Alma direkt in der Bühne (ohne den Bereich zu verlassen)
 function mxb_dd_ok() { return function_exists( 'mxdk_ok' ) && function_exists( 'mxdk_pane' ) && mxdk_ok(); }
+function mxb_ddmodus_html( $modus ) {
+	if ( ! mxb_dd_ok() || ! function_exists( 'mxbn_html' ) ) { return '<div class="mxk-card"><p>Dieser Bereich ist für dich noch nicht freigeschaltet.</p></div>'; }
+	return ( function_exists( 'mxp_dd_css' ) ? mxp_dd_css() : '' ) . '<div class="mxp-dd mxp-dd-ego mxb-dd">' . mxbn_html( array( 'slim' => 1, 'zu' => 1, 'mp' => 1, 'modus' => $modus ) ) . '</div>';
+}
 function mxb_ddego_html() {
 	if ( ! mxb_dd_ok() || ! function_exists( 'mxbn_html' ) ) { return '<div class="mxk-card"><p>Dieser Bereich ist für dich noch nicht freigeschaltet.</p></div>'; }
 	return ( function_exists( 'mxp_dd_css' ) ? mxp_dd_css() : '' ) . '<div class="mxp-dd mxp-dd-ego mxb-dd">' . mxbn_html( array( 'slim' => 1, 'zu' => 1, 'mp' => 1 ) ) . '</div>';
@@ -277,6 +281,8 @@ function mxb_raum_html( $q ) {
 	if ( 'ernte' === $raum ) { return mxb_ernte_html(); }
 	if ( 'deepdive' === $raum ) { return mxb_deepdive_html( $q ); }
 	if ( 'ddego' === $raum ) { return mxb_ddego_html(); }
+	if ( 'ddasp' === $raum ) { return mxb_ddmodus_html( 'asp' ); }
+	if ( 'ddws' === $raum ) { return mxb_ddmodus_html( 'ws' ); }
 	if ( 'heute' === $raum || ( empty( $q['v'] ) && empty( $q['t'] ) && empty( $q['sz'] ) ) ) { return mxb_heute_html(); }
 	// Seit 1.683.0: alte Adressen führen zu den neuen Punkten in Mein Raum
 	$vv = $q['v'] ?? '';
@@ -331,7 +337,8 @@ function mxb_weg_html() {
 			. $a( '⚡', '1 · Trigger verarbeiten', 'raum=deepdive&dd=1', 'Vom Auslöser bis zur Integration' )
 			. $a( '☯️', '2 · Mit einem Aspekt sprechen', 'raum=deepdive&dd=2', 'Die zwei Seiten, Angst und Stärke' )
 			. $a( '🔎', '3 · Alle Glaubenssätze', 'raum=deepdive&dd=3', 'Thema für Thema herausarbeiten' )
-			. ( function_exists( 'mxbn_html' ) ? $a( '🎭', 'Aspektarbeit', 'raum=ddego', 'Deine Aspekte ansehen und bearbeiten' ) : '' )
+			. ( function_exists( 'mxbn_html' ) ? $a( '🎭', 'Aspektarbeit', 'raum=ddasp', 'Rad, alle Aspekte, Gespräch mit einem Aspekt' )
+			. $a( '🛡️', 'Widerstände', 'raum=ddws', 'Festhalten und auflösen' ) : '' )
 			. $a( '📜', 'Meine Deep Dives', 'raum=deepdive&dds=protokoll', 'Protokoll nachlesen' )
 			. '</div>';
 	}
@@ -438,7 +445,7 @@ function mxb_js() {
 		. 'function mark(){var key=cur,m=null;W.querySelectorAll("a.mxb-i").forEach(function(a){var on=a.getAttribute("data-p")===key;a.classList.toggle("on",on);if(on)m=a});if(!m){var tm=/(?:^|&)t=([^&]+)/.exec(key||"");if(tm){W.querySelectorAll("a.mxb-s").forEach(function(a){if(a.getAttribute("data-p")==="v=sitzung&sz="+tm[1]){a.classList.add("on");m=a}})}}if(m){var d=m.closest("details");if(d)d.open=true;var gr=m.closest(".mxb-grp");if(gr)tab(gr.getAttribute("data-g"))}}'
 		. 'function menu(){post("raum=menu").then(function(j){var m=W.querySelector(".mxb-eig");if(!j||!j.success||!m)return;m.innerHTML=j.data.html||"";mark()})}'
 		. 'function ernte(){post("raum=ernte").then(function(j){if(!j||!j.success)return;var n=j.data.n||0;if(EK){EK.classList.toggle("neu",n>0);EK.querySelector("b").textContent="🌾 Ernte"+(n>0?" · "+n+" wartet":"")}})}'
-		. 'function load(p,push){p=qs(p)||"raum=heute";var hp=p.replace(/&?los=1/,"")||"raum=heute";cur=hp;var my=++seq;if(/(^|&)raum=(deepdive|ddego)/.test(hp)&&tcur!=="d"){tab("d")}mark();ER.classList.remove("offen");ST.innerHTML="<div class=\"mxb-lade\">Einen Moment …</div>";'
+		. 'function load(p,push){p=qs(p)||"raum=heute";var hp=p.replace(/&?los=1/,"")||"raum=heute";cur=hp;var my=++seq;if(/(^|&)raum=(deepdive|ddego|ddasp|ddws)/.test(hp)&&tcur!=="d"){tab("d")}mark();ER.classList.remove("offen");ST.innerHTML="<div class=\"mxb-lade\">Einen Moment …</div>";'
 		. 'if(push){try{history.pushState(null,"","#"+hp)}catch(e){}}'
 		. 'post(p).then(function(j){if(my!==seq)return;if(j&&j.success){setHTML(ST,j.data.html||"");}else{ST.innerHTML="<div class=\"mxk-card\"><p>"+(j&&j.data?j.data:"Das hat leider nicht geklappt.")+"</p></div>"}if(R.classList.contains("mob")){W.classList.add("zu");ST.scrollIntoView({behavior:"smooth",block:"start"})}}).catch(function(){ST.innerHTML="<div class=\"mxk-card\"><p>Keine Verbindung. Bitte noch einmal.</p></div>"})}'
 		. 'window.mxbNav=function(u,x){var p=u==null?cur:(String(u).indexOf("?")>-1?fromUrl(u):String(u));if(p===null||p===undefined)p=cur;if(x)p+="&"+x;load(p,u!=null||!!x);ernte()};'
