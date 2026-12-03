@@ -181,7 +181,7 @@ function mxb_hub_teil() {
 	$grad = (int) round( 360 * $fr );
 	$nv = function_exists( 'mxen_vor' ) ? count( (array) mxen_vor() ) : 0;
 	$kachel = function ( $ic, $t, $s, $p ) use ( $ln ) { return $ln( $p, 'mxg-hk', '<i>' . $ic . '</i><span><b>' . esc_html( $t ) . '</b><small>' . esc_html( $s ) . '</small></span>' ); };
-	$h = '<div class="mxg-hg">'
+	$h = ( function_exists( 'mxp_intro_html' ) ? mxp_intro_html( 'alma' ) : '' ) . '<div class="mxg-hg">'
 		. $kachel( '💬', 'Mit ' . $nm . ' sprechen', 'Frei reden, Fragen stellen', 'v=begleiter' )
 		. $kachel( '🧭', 'Kurs', ( $nx ? 'Nächste: Sitzung ' . (int) $nx[0]['nr'] : 'Alle Sitzungen' ), 'v=pfad' )
 		. '<div class="mxg-med"><div class="mxg-ring" style="--w:' . $grad . 'deg"><span class="mxg-bild"><img src="' . esc_url( mxb_bild( $phn[ $ph ][1] ) ) . '" alt="" loading="lazy"><i>' . $phn[ $ph ][2] . '</i></span></div><b>' . esc_html( $phn[ $ph ][0] ) . '</b><small>' . (int) $fg . ' von ' . (int) $ges . ' Sitzungen</small></div>'
@@ -254,13 +254,18 @@ function mxb_ernte_html() {
 
 // Seit 1.688.0: Deep Dive mit Alma direkt in der Bühne (ohne den Bereich zu verlassen)
 function mxb_dd_ok() { return function_exists( 'mxdk_ok' ) && function_exists( 'mxdk_pane' ) && mxdk_ok(); }
+function mxb_ddego_html() {
+	if ( ! mxb_dd_ok() || ! function_exists( 'mxbn_html' ) ) { return '<div class="mxk-card"><p>Dieser Bereich ist für dich noch nicht freigeschaltet.</p></div>'; }
+	return ( function_exists( 'mxp_dd_css' ) ? mxp_dd_css() : '' ) . '<div class="mxp-dd mxp-dd-ego mxb-dd">' . mxbn_html( array( 'slim' => 1, 'zu' => 1, 'mp' => 1 ) ) . '</div>';
+}
 function mxb_deepdive_html( $q ) {
 	if ( ! mxb_dd_ok() ) { return '<div class="mxk-card"><h3>🧭 Deep Dive mit Alma</h3><p>Dieser Bereich ist für dich noch nicht freigeschaltet.</p></div>'; }
 	$dd = (int) ( $q['dd'] ?? 0 ); $_GET['tab'] = 'durchlauf'; if ( $dd ) { $_GET['dd'] = (string) $dd; } else { unset( $_GET['dd'] ); }
 	$sub = 'protokoll' === ( $q['dds'] ?? '' ) ? 'protokoll' : 'eintragen';
 	$css = '<style>.mxb-dd .mxbo-pane{display:block!important}.mxb-dd .mxbo-sp{display:none!important}.mxb-dd .mxbo-sp.on{display:block!important}.mxb-dd .mxbo-sub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}</style>';
 	$js = '<script>(function(){var p=document.querySelector(\'.mxbo-pane[data-t="durchlauf"]\');if(!p)return;function sub(s){p.querySelectorAll(".mxbo-sub button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-s")===s)});p.querySelectorAll(".mxbo-sp").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-s")===s)})}var sb=p.querySelector(".mxbo-sub");if(sb&&!sb._d){sb._d=1;sb.addEventListener("click",function(e){var b=e.target.closest("button[data-s]");if(b)sub(b.getAttribute("data-s"))})}sub(' . wp_json_encode( $sub ) . ')})();</script>';
-	return ( function_exists( 'mxp_dd_css' ) ? mxp_dd_css() : '' ) . $css . '<div class="mxp-dd mxp-dd-gs mxb-dd">' . mxdk_pane( get_current_user_id() ) . '</div>' . $js;
+	$intro = ( function_exists( 'mxp_intro_html' ) && empty( $q['dd'] ) && empty( $q['dds'] ) ) ? mxp_intro_html( 'deepdive' ) : '';
+	return $intro . ( function_exists( 'mxp_dd_css' ) ? mxp_dd_css() : '' ) . $css . '<div class="mxp-dd mxp-dd-gs mxb-dd">' . mxdk_pane( get_current_user_id() ) . '</div>' . $js;
 }
 
 // Ein Raum der Bühne: bisherige Ansicht ohne Rahmen, Reiter und Gesprächszeit
@@ -269,6 +274,7 @@ function mxb_raum_html( $q ) {
 	if ( 'menu' === $raum ) { return mxb_eigene_menu(); }
 	if ( 'ernte' === $raum ) { return mxb_ernte_html(); }
 	if ( 'deepdive' === $raum ) { return mxb_deepdive_html( $q ); }
+	if ( 'ddego' === $raum ) { return mxb_ddego_html(); }
 	if ( 'heute' === $raum || ( empty( $q['v'] ) && empty( $q['t'] ) && empty( $q['sz'] ) ) ) { return mxb_heute_html(); }
 	// Seit 1.683.0: alte Adressen führen zu den neuen Punkten in Mein Raum
 	$vv = $q['v'] ?? '';
@@ -318,10 +324,11 @@ function mxb_weg_html() {
 	$h .= '</div>';
 	if ( mxb_dd_ok() ) {
 		$h .= '<div class="mxb-grp" data-g="d" style="display:none">'
-			. $a( '🧭', 'Deep Dive mit ' . $nm, 'raum=deepdive', 'Gespräch starten oder weitermachen' )
+			. $a( '🧭', 'Worum geht es? · Deep Dive mit ' . $nm, 'raum=deepdive', 'Einführung, Gespräch starten' )
 			. $a( '⚡', '1 · Trigger verarbeiten', 'raum=deepdive&dd=1', 'Vom Auslöser bis zur Integration' )
 			. $a( '☯️', '2 · Die zwei Seiten', 'raum=deepdive&dd=2', 'Ein Aspekt in der Tiefe' )
 			. $a( '🔎', '3 · Alle Glaubenssätze', 'raum=deepdive&dd=3', 'Thema für Thema herausarbeiten' )
+			. ( function_exists( 'mxbn_html' ) ? $a( '🎭', 'Ego & Aspekte', 'raum=ddego', 'Deine inneren Anteile' ) : '' )
 			. $a( '📜', 'Meine Deep Dives', 'raum=deepdive&dds=protokoll', 'Protokoll nachlesen' )
 			. '</div>';
 	}

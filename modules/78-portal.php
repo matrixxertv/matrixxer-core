@@ -818,7 +818,46 @@ function mxp_teile() {
 		'dissoziation' => array( 'Dissoziation', '#e7a3c4', array( '' => array( 'Dissoziation', 'Die Übungsreihe' )) ),
 	);
 }
+// ---------------------------------------------------------------------------
+// Seit 1.689.0: Einführung "Worum geht es hier?" oben in jedem Bereich des Mentor Portals (gleicher Aufbau überall, Fachbegriffe erklärt)
+// ---------------------------------------------------------------------------
+function mxp_intro_daten() {
+	return array(
+		'alma' => array( 'Wandel mit Alma', 'Alma ist deine persönliche Begleiterin für die innere Arbeit. Du sprichst mit ihr, und sie merkt sich, was dich trägt und was dich noch hält.', 'Du erkennst Muster und alte Sätze, die dich bremsen, und baust Schritt für Schritt neue, tragende Sätze und Stärken auf.',
+			array( array( 'Sprechen', 'Frei mit Alma reden, über einen Eintrag (zum Beispiel einen Trigger) oder im Kurs Sitzung für Sitzung.' ), array( 'Festhalten', 'Alma schlägt vor, was festgehalten wird. Du bestätigst, was stimmt.' ), array( 'Sehen', 'Unter „Mein Raum“ siehst du deine Sätze, Stärken und deinen Verlauf.' ) ),
+			'Trigger = eine plötzliche Reaktion, die du so nicht wolltest. Glaubenssatz = ein Satz, den du für wahr hältst, auch wenn er dich bremst.' ),
+		'deepdive' => array( 'Deep Dive mit Alma', 'Der Deep Dive ist ein geführtes Gespräch in drei Schritten. Alma führt dich, stellt immer nur eine Frage und hält fest, was du sagst.', 'Du gehst einem Auslöser, einem inneren Anteil oder deinen Glaubenssätzen auf den Grund und siehst, was dahinter liegt.',
+			array( array( '1 · Trigger verarbeiten', 'Etwas hat dich gerade getriggert? Vom Auslöser bis zur Lösung, an einem Stück.' ), array( '2 · Die zwei Seiten', 'Du nimmst dir einen Aspekt vor: welche Angst er versteckt und welche Stärke in ihm steckt.' ), array( '3 · Alle Glaubenssätze', 'Thema für Thema holst du auch die versteckten Sätze heraus.' ) ),
+			'Aspekt = ein innerer Anteil von dir (zum Beispiel der Kontrollierende). Trigger = eine plötzliche Reaktion. Glaubenssatz = ein Satz, den du für wahr hältst.' ),
+		'luna' => array( 'Klartraum mit Luna', 'Luna begleitet dich Schritt für Schritt zum Klartraum, also zu einem Traum, in dem du merkst, dass du träumst.', 'Du erinnerst dich besser an deine Träume, lernst Techniken und übst, im Traum bewusst zu bleiben.',
+			array( array( 'Lernen', 'Du gehst den Lehrplan in deinem Tempo durch.' ), array( 'Üben', 'Luna gibt dir Übungen und Techniken für den Alltag und die Nacht.' ), array( 'Sprechen', 'Du kannst Luna jederzeit Fragen zu deinem Weg stellen.' ) ),
+			'Klartraum = ein Traum, in dem du weißt, dass du träumst.' ),
+		'aimind' => array( 'Matrixxer AI Mind', 'Hier stellst du Fragen an das gesammelte Wissen von Nicki und Jonathan aus Blog und Videos. Die Antworten kommen in der Sprache von Matrixxer.', 'Du bekommst schnell eine verständliche Antwort, ohne selbst alle Artikel und Videos durchsuchen zu müssen.',
+			array( array( 'Fragen', 'Schreib deine Frage in eigenen Worten.' ), array( 'Lesen', 'Du bekommst eine Antwort mit Hinweisen auf die Quellen.' ), array( 'Vertiefen', 'Stell Nachfragen oder öffne die Quelle.' ) ),
+			'' ),
+		'analyse' => array( 'Meine Analyse', 'Die Analyse wertet die Daten aus, die du freigegeben hast (zum Beispiel Logbuch, Träume, Aspekte), und zeigt dir, was darin steckt.', 'Du erkennst Muster, die dir im Alltag entgehen, und siehst deine Entwicklung. Du bekommst höchstens drei Punkte zum Dranbleiben.',
+			array( array( 'Freigeben', 'Du bestimmst, welche Daten die KI lesen darf.' ), array( 'Auswerten', 'Die Analyse wird geschrieben, alle 7 Tage ist eine neue möglich.' ), array( 'Nachlesen', 'Jede Analyse bleibt gespeichert unter „Vergangene Analysen“.' ) ),
+			'Aspekt = ein innerer Anteil von dir. Glaubenssatz = ein Satz, den du für wahr hältst.' ),
+	);
+}
+function mxp_intro_html( $key ) {
+	$d = mxp_intro_daten(); if ( ! isset( $d[ $key ] ) ) { return ''; } $x = $d[ $key ];
+	$st = ''; foreach ( $x[3] as $i => $s ) { $st .= '<li><b>' . esc_html( $s[0] ) . '</b><span>' . esc_html( $s[1] ) . '</span></li>'; }
+	return '<style>.mxin{box-sizing:border-box;margin:0 0 14px;padding:16px 18px;border-radius:18px;background:linear-gradient(180deg,#171030,#0b0818);border:1px solid #8a7440;box-shadow:0 0 18px rgba(217,185,95,.12);color:#f1ecff;text-align:left}.mxin *{box-sizing:border-box}.mxin small{display:block;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#ebd38f}.mxin h3{margin:3px 0 8px;font-size:1.2rem;color:#fff;-webkit-text-fill-color:#fff}.mxin p{margin:0 0 7px;font-size:.95rem;line-height:1.5;color:#e6dfff;-webkit-text-fill-color:#e6dfff}.mxin p b{color:#ebd38f;-webkit-text-fill-color:#ebd38f}.mxin ol{list-style:none;margin:10px 0 8px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.mxin li{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(217,185,95,.28)}.mxin li b{display:block;margin:0 0 3px;font-size:.92rem;color:#ebd38f;-webkit-text-fill-color:#ebd38f}.mxin li span{display:block;font-size:.86rem;line-height:1.4;color:#e6dfff;-webkit-text-fill-color:#e6dfff}.mxin .mxin-b{margin:6px 0 0;font-size:.85rem;color:#cfc6f3;-webkit-text-fill-color:#cfc6f3}@media(max-width:700px){.mxin ol{grid-template-columns:1fr}}</style>'
+		. '<div class="mxin" role="note"><small>🧭 Worum geht es hier?</small><h3>' . esc_html( $x[0] ) . '</h3>'
+		. '<p><b>Was ist das?</b> ' . esc_html( $x[1] ) . '</p><p><b>Wofür ist es gut?</b> ' . esc_html( $x[2] ) . '</p><ol>' . $st . '</ol>'
+		. ( '' !== $x[4] ? '<p class="mxin-b"><b>Kurz erklärt:</b> ' . esc_html( $x[4] ) . '</p>' : '' ) . '</div>';
+}
+// Die Einführung steht über den Bereichen, die als eigene Seite laufen (Alma und Deep Dive zeigen sie in ihrer Bühne)
+add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
+	$map = array( 'klartraum' => 'luna', 'wissen' => 'aimind', 'analyse' => 'analyse' );
+	if ( ! is_string( $x ) || ! isset( $map[ $ans ] ) || ! mxp_ok() || false !== strpos( $x, 'noch geschlossen' ) ) { return $x; }
+	return mxp_intro_html( $map[ $ans ] ) . $x;
+}, 60, 3 );
+// Deep Dive wohnt seit 1.689.0 in „Wandel mit Alma“ (Reiter Deep Dive)
+function mxp_dd_in_alma() { return function_exists( 'mxb_seite_html' ) && function_exists( 'mxtf_ok' ) && mxtf_ok(); }
 function mxp_teil_url( $p, $teil = '' ) {
+	if ( 'deepdive' === $p && mxp_dd_in_alma() ) { return mxco_url( array( 'ansicht' => 'transformation' ) ) . '#raum=' . ( 'ego' === $teil ? 'ddego' : 'deepdive' ); }
 	$a = 'dissoziation' === $p ? array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) : array( 'ansicht' => 'uebung', 'mp' => 'deepdive' );
 	if ( '' !== $teil ) { $a['teil'] = $teil; } elseif ( 'deepdive' === $p ) { $a['tab'] = 'durchlauf'; } // die Gesprächs-Ansicht liest ?tab=durchlauf
 	return mxco_url( $a );
@@ -1162,6 +1201,11 @@ function mxp_teil_html( $x ) {
 	$adm = current_user_can( 'manage_options' );
 	if ( ! $adm && ! mxp_hat_zugang( 'durchlauf' ) ) { return null; } // seit 1.553.4: auch Käufer kommen in den Deep Dive (Dissoziation bleibt vorerst nur für die Leitung)
 	$mp = isset( $_GET['mp'] ) ? sanitize_key( wp_unslash( $_GET['mp'] ) ) : ''; $reihe = isset( $_GET['reihe'] ) ? sanitize_key( wp_unslash( $_GET['reihe'] ) ) : ''; $teil = isset( $_GET['teil'] ) ? sanitize_key( wp_unslash( $_GET['teil'] ) ) : '';
+	if ( 'deepdive' === $mp && mxp_dd_in_alma() ) {
+		$dds = isset( $_GET['dds'] ) ? sanitize_key( wp_unslash( $_GET['dds'] ) ) : ''; $ddn = isset( $_GET['dd'] ) ? (int) $_GET['dd'] : 0;
+		$to = mxco_url( array( 'ansicht' => 'transformation' ) ) . '#raum=' . ( 'ego' === $teil ? 'ddego' : 'deepdive' ) . ( 'protokoll' === $dds ? '&dds=protokoll' : '' ) . ( $ddn > 0 && $ddn < 4 ? '&dd=' . $ddn : '' );
+		return '<div class="mxk-card"><p>🧭 Der Deep Dive ist jetzt Teil von „Wandel mit Alma“. <a href="' . esc_url( $to ) . '">Weiter zum Deep Dive mit Alma</a></p></div><script>location.replace(' . wp_json_encode( $to ) . ');</script>';
+	}
 	if ( 'deepdive' === $mp ) {
 		if ( 'ego' === $teil && function_exists( 'mxbn_html' ) ) { return mxp_dd_css() . '<div class="mxp-dd mxp-dd-ego">' . mxp_teil_kopf( 'deepdive', 'ego' ) . mxbn_html( array( 'slim' => 1, 'zu' => 1, 'mp' => 1 ) ) . '</div>'; }
 		if ( function_exists( 'mxbo_html' ) && function_exists( 'mxdk_ok' ) && mxdk_ok() ) { $_GET['tab'] = 'durchlauf'; return mxp_dd_css() . '<div class="mxp-dd mxp-dd-gs">' . mxp_teil_kopf( 'deepdive', '' ) . mxbo_html() . '</div>'; }
