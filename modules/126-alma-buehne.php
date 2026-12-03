@@ -185,7 +185,7 @@ function mxb_hub_teil() {
 		. $kachel( '💬', 'Mit ' . $nm . ' sprechen', 'Frei reden, Fragen stellen', 'v=begleiter' )
 		. $kachel( '🧭', 'Kurs', ( $nx ? 'Nächste: Sitzung ' . (int) $nx[0]['nr'] : 'Alle Sitzungen' ), 'v=pfad' )
 		. '<div class="mxg-med"><div class="mxg-ring" style="--w:' . $grad . 'deg"><span class="mxg-bild"><img src="' . esc_url( mxb_bild( $phn[ $ph ][1] ) ) . '" alt="" loading="lazy"><i>' . $phn[ $ph ][2] . '</i></span></div><b>' . esc_html( $phn[ $ph ][0] ) . '</b><small>' . (int) $fg . ' von ' . (int) $ges . ' Sitzungen</small></div>'
-		. $kachel( '📚', 'Themen', 'Eigene Themen, Pfad, Werkzeuge', 'v=themen' )
+		. $kachel( '📝', 'Über einen Eintrag sprechen', 'Trigger, Glaubenssatz, Thema …', 'v=thema' )
 		. $kachel( '🌱', 'Ich', 'Entwicklung, Verlauf, Gedächtnis', 'v=weg' )
 		. '</div>'
 		. '<div class="mxg-bt">' . ( $nx ? $ln( 'v=sitzung&sz=' . $nx[0]['id'], 'mxg-btn gold', '▶ Weitermachen: Sitzung ' . (int) $nx[0]['nr'] ) : $ln( 'v=begleiter', 'mxg-btn gold', '▶ Weitermachen mit ' . esc_html( $nm ) ) ) . '</div>'
