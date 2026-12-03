@@ -862,15 +862,46 @@ function mxkt_start_uebersicht( $it, $items, $p, $plan, $fertig, $ges ) {
 		array( 'ul', '📌', 'Erkenntnisse', count( $n ) . ' festgehalten', mxkt_url( array( 'v' => 'notizen' ) ) ),
 		array( 'ur', '🗓', 'Rückblick', 'Die letzten 7 Tage', mxkt_url( array( 'v' => 'gespraech', 'k' => 'woche' ) ) ),
 	);
-	$h = mxkt_start_css() . '<div class="mxor"><div class="mxor-mond"><svg viewBox="0 0 240 240" aria-hidden="true"><defs><radialGradient id="mxorm" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#fff6d8"/><stop offset=".55" stop-color="#e7cf8c"/><stop offset="1" stop-color="#a98a38"/></radialGradient></defs>'
-		. '<circle cx="120" cy="120" r="96" fill="none" stroke="#2a2150" stroke-width="7"/><circle cx="120" cy="120" r="96" fill="none" stroke="#d9b95f" stroke-width="7" stroke-linecap="round" stroke-dasharray="' . $da . ' ' . round( $um, 1 ) . '" transform="rotate(-90 120 120)"/>'
-		. '<circle cx="120" cy="120" r="80" fill="url(#mxorm)"/><g fill="#b9993f" opacity=".32"><circle cx="92" cy="98" r="11"/><circle cx="150" cy="146" r="15"/><circle cx="102" cy="152" r="6"/></g></svg><div class="mxor-tx"><b>' . esc_html( $kn ) . '</b><small>' . (int) $fertig . ' von ' . (int) $ges . '</small></div></div>';
+	$ph = mxkt_phase( $it, $plan ); $bild = mxkt_bild( $ph );
+	$h = mxkt_start_css() . mxkt_welt_css() . '<div class="mxor-welt" style="--bg:url(' . esc_url( mxkt_bild( 'bg' ) ) . ')"><p class="mxor-hi">' . esc_html( mxkt_hallo() ) . '</p><div class="mxor"><div class="mxor-mond"><svg viewBox="0 0 240 240" aria-hidden="true"><defs><clipPath id="mxorc"><circle cx="120" cy="120" r="82"/></clipPath></defs>'
+		. '<circle cx="120" cy="120" r="96" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="6"/><circle cx="120" cy="120" r="96" fill="none" stroke="#e6c76a" stroke-width="6" stroke-linecap="round" stroke-dasharray="' . $da . ' ' . round( $um, 1 ) . '" transform="rotate(-90 120 120)"/>'
+		. '<image href="' . esc_url( $bild ) . '" x="38" y="38" width="164" height="164" preserveAspectRatio="xMidYMid slice" clip-path="url(#mxorc)"/><circle cx="120" cy="120" r="82" fill="none" stroke="rgba(235,211,143,.55)" stroke-width="1.2"/></svg><div class="mxor-tx"><b>' . esc_html( $kn ) . '</b><small>' . (int) $fertig . ' von ' . (int) $ges . '</small></div></div>';
 	foreach ( $sat as $x ) { $h .= '<a class="mxor-s mxor-' . $x[0] . '" href="' . esc_url( $x[4] ) . '"><b><i aria-hidden="true">' . $x[1] . '</i>' . esc_html( $x[2] ) . '</b><small>' . esc_html( $x[3] ) . '</small></a>'; }
 	$h .= '</div>';
 	if ( $it ) { $h .= mxkt_weiter_knopf( $it ) . '<p class="mxor-nx">Nächste Stunde: ' . esc_html( $it['titel'] ) . '</p>'; }
 	$s = mxkt_serie();
 	if ( $s['hat'] ) { $h .= '<p class="mxor-se">🔥 ' . (int) $s['serie'] . ( 1 === (int) $s['serie'] ? ' Tag' : ' Tage' ) . ' in Folge · Rekord ' . (int) $s['best'] . ( $s['heute'] ? ' · heute erledigt ✓' : ' · heute noch offen' ) . '</p>'; }
-	return $h;
+	return $h . '</div>';
+}
+
+// Bilder der Startseite (seit 1.658.0): Hintergrund und Mondphasen im Medaillon
+function mxkt_bild( $n ) {
+	return defined( 'MXC_FILE' ) && function_exists( 'plugins_url' ) ? plugins_url( 'img/luna/' . $n . '.webp', MXC_FILE ) . '?v=' . ( defined( 'MXC_VERSION' ) ? MXC_VERSION : '1' ) : '';
+}
+// Mondphase wandelt mit der Klasse: Sichel am Anfang, Halbmond in der Mitte, Vollmond am Ende
+function mxkt_phase( $it, $plan ) {
+	if ( ! $it || ! isset( $plan[ $it['modul'] ] ) ) { return 'voll'; }
+	$k = array_keys( $plan ); $pos = array_search( $it['modul'], $k, true ); $n = count( $k );
+	$f = $n > 1 && false !== $pos ? $pos / ( $n - 1 ) : 0;
+	return $f < 0.34 ? 'sichel' : ( $f < 0.67 ? 'halb' : 'voll' );
+}
+function mxkt_welt_css() {
+	$q = 'html body .mxkt.mxkt.mxkt.mxkt ';
+	return '<style>'
+		. $q . '.mxor-welt{position:relative;margin:0 0 6px;padding:16px 14px 18px;border-radius:22px;border:1px solid rgba(217,185,95,.5);overflow:hidden;background:linear-gradient(180deg,rgba(7,5,22,.45),rgba(7,5,22,.15) 42%,rgba(7,5,22,.6)),var(--bg) 70% 50%/cover no-repeat,#0b0818;box-shadow:0 0 28px rgba(217,185,95,.12)}'
+		. $q . '.mxor-hi{margin:0 0 6px;text-align:center;font-size:1.05rem;font-weight:700;color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 1px 10px rgba(0,0,0,.7)}'
+		. $q . '.mxor-welt .mxor{height:340px;max-width:780px}'
+		. $q . '.mxor-welt .mxor-mond{width:220px;height:220px;margin:-110px 0 0 -110px;filter:drop-shadow(0 0 22px rgba(235,211,143,.38))}'
+		. $q . '.mxor-welt .mxor-tx{inset:auto 0 12px 0;flex-direction:row;gap:8px;align-items:baseline;justify-content:center}'
+		. $q . '.mxor-welt .mxor-tx b,' . $q . '.mxor-welt .mxor-tx small{padding:0;color:#f6e6b4!important;-webkit-text-fill-color:#f6e6b4!important;text-shadow:0 1px 8px rgba(0,0,0,.9)}'
+		. $q . '.mxor-welt .mxor-tx b{font-size:1rem}'
+		. $q . '.mxor-welt a.mxor-s{max-width:270px;background:rgba(10,8,30,.5)!important;border:1px solid rgba(217,185,95,.6)!important;box-shadow:0 0 16px rgba(217,185,95,.14),inset 0 0 18px rgba(255,255,255,.04)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}'
+		. $q . '.mxor-welt .mxor-s b{font-size:1rem;text-shadow:0 1px 6px rgba(0,0,0,.6)}'
+		. $q . '.mxor-welt .mxor-s small{color:#e6dcc0!important;-webkit-text-fill-color:#e6dcc0!important}'
+		. $q . '.mxor-welt a.mxst-go{background:linear-gradient(180deg,#ecd27e,#c9a63f)!important;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important;border:0!important;box-shadow:0 0 22px rgba(236,210,126,.35)!important}'
+		. $q . '.mxor-welt .mxor-nx,' . $q . '.mxor-welt .mxor-se{display:table;margin:8px auto 0;padding:5px 14px;border-radius:999px;background:rgba(10,8,30,.5);border:1px solid rgba(217,185,95,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#f3ead2!important;-webkit-text-fill-color:#f3ead2!important}'
+		. '@media(max-width:420px){' . $q . '.mxor-welt{padding:12px 10px 14px}' . $q . '.mxor-welt .mxor{height:300px}' . $q . '.mxor-welt .mxor-mond{width:170px;height:170px;margin:-85px 0 0 -85px}' . $q . '.mxor-welt a.mxor-s{min-height:62px;justify-content:center;padding:8px 9px}' . $q . '.mxor-welt .mxor-s b{font-size:.86rem;white-space:nowrap}' . $q . '.mxor-welt .mxor-s b i{margin-right:4px}' . $q . '.mxor-welt .mxor-nx,' . $q . '.mxor-welt .mxor-se{border-radius:16px;text-align:center}' . $q . '.mxor-welt .mxor-tx{bottom:8px}' . $q . '.mxor-welt .mxor-tx b{font-size:.85rem}' . $q . '.mxor-welt .mxor-tx small{font-size:.72rem}}'
+		. '</style>';
 }
 
 function mxkt_start_css() {
