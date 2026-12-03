@@ -280,7 +280,6 @@ function mxb_weg_html() {
 		$h .= '<div class="mxb-g">Kurs · ' . (int) $fg . ' von ' . (int) $ges . '</div>' . $mods;
 	}
 	$h .= '</div><div class="mxb-grp" data-g="r" style="display:none">';
-	$h .= $a( '📚', 'Themen', 'v=themen', 'Eigene Themen, Pfad, Werkzeuge' );
 	$h .= $a( '🌱', 'Entwicklung', 'v=weg', 'Ziel, Sätze, Stärken, Verlauf' );
 	$h .= $a( '📆', 'Verlauf und Tage', 'v=tage', 'Trigger, Rückfälle, Erfolge' );
 	$h .= $a( '🧠', 'Gedächtnis', 'v=gedaechtnis', 'Das weiß ' . $nm . ' über dich' );

@@ -613,10 +613,10 @@ function mxtf_pfad() {
 	}
 	return $h;
 }
-function mxtf_themen_inhalt() {
+function mxtf_themen_inhalt( $module = true ) {
 	$h = '';
-	// Seit 1.641.0: die ersten vier Module des Kurses stehen auch hier
-	if ( function_exists( 'mxtf_programm' ) ) {
+	// Seit 1.641.0: die ersten vier Module des Kurses stehen auch hier (seit 1.666.0 im Kurs-Reiter nicht mehr doppelt)
+	if ( $module && function_exists( 'mxtf_programm' ) ) {
 		$pr = mxtf_prog(); $se = mxtf_sess();
 		foreach ( array_slice( mxtf_programm(), 0, 4 ) as $m ) {
 			$h .= '<details class="mxtf-b"><summary>' . esc_html( $m['titel'] ) . '</summary>';
@@ -665,7 +665,11 @@ function mxtf_html( $uid ) {
 	if ( 'gedaechtnis' === $v ) { return $h . $zur . mxtf_gedaechtnis_html(); }
 	if ( 'begleiter' === $v ) { return $h . $zur . mxtf_begleiter( $t ); }
 	if ( 'sitzung' === $v && function_exists( 'mxtf_sitzung_html' ) ) { $sz = sanitize_key( wp_unslash( $_GET['sz'] ?? '' ) ); return $h . ( function_exists( 'mxab_kurs_wrap' ) ? mxab_kurs_wrap( $sz, mxtf_sitzung_html( $sz ) . ( function_exists( 'mxab_sitzung_formular' ) ? mxab_sitzung_formular( $sz ) : '' ) ) : mxtf_sitzung_html( $sz ) ); }
-	if ( 'pfad' === $v && function_exists( 'mxtf_weg_liste' ) ) { return $h . $zur . mxtf_weg_liste(); }
+	if ( 'pfad' === $v && function_exists( 'mxtf_weg_liste' ) ) {
+		// Seit 1.666.0: oben "Mein Weg" und "Was passt heute?", dann alle Sitzungen, unten eingeklappt Themen und Werkzeuge (früher eigener Reiter "Themen")
+		return $h . $zur . ( function_exists( 'mxtf_weg_start' ) ? mxtf_weg_start() : '' ) . mxtf_weg_liste()
+			. '<details class="mxtf-b"><summary>📚 Themen &amp; Werkzeuge <small style="opacity:.7">· eigene Themen, Werkzeuge, Text-Export</small></summary><div style="padding:0 12px 12px">' . mxtf_themen_inhalt( false ) . '</div></details>';
+	}
 	if ( 'pfad' === $v ) { return $h . $zur . mxtf_pfad(); }
 	if ( 'glauben' === $v ) {
 		$h .= $zur . '<div class="mxk-card"><h3>Meine Glaubenssätze</h3><p class="mxk-small">Der alte Satz und, wenn du ihn gefunden hast, der neue.</p></div>';
