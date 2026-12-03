@@ -232,10 +232,19 @@ function mxen_staerken_ueb() {
 	if ( count( $l ) < 2 ) { update_user_meta( $uid, 'mxen_st_ueb', array( 'h' => $h, 'v' => time(), 'l' => array() ) ); return $fall; }
 	update_user_meta( $uid, 'mxen_st_ueb', array( 'h' => $h, 'v' => time(), 'l' => $l ) ); return $l;
 }
+// Einmalig: Stärken, die Alma gesehen hat und die früher in „Meine Stärken“ gelandet sind, dort wieder entfernen (sie stehen getrennt in der Alma-Karte)
+function mxen_st_aufraeumen() {
+	$uid = get_current_user_id(); $ex = get_user_meta( $uid, 'mxen_st_extra', true ); if ( ! is_array( $ex ) || ! $ex ) { return; }
+	$a = mxen_aktuell( 'staerken' ); if ( $a ) {
+		$n = array_map( 'mxen_norm', $ex ); $z = preg_split( '/\R/u', (string) $a['t'] ); $keep = array(); foreach ( $z as $x ) { if ( ! in_array( mxen_norm( $x ), $n, true ) ) { $keep[] = $x; } }
+		if ( count( $keep ) !== count( $z ) && $keep ) { mxen_add( 'staerken', implode( "\n", $keep ), 'selbst', 'Aufgeräumt: Almas Stärken stehen getrennt' ); }
+	}
+	delete_user_meta( $uid, 'mxen_st_extra' );
+}
 function mxen_staerken_uebersicht( $mit_aendern = true ) {
 	$z = mxen_zeilen( 'staerken' );
 	if ( ! $z ) { return '<p class="mxk-small" style="margin:0">Noch keine Stärke festgehalten.</p>'; }
-	$ex = get_user_meta( get_current_user_id(), 'mxen_st_extra', true ); $liste = mxen_staerken_ueb(); foreach ( (array) $ex as $e ) { $da = false; foreach ( $liste as $y ) { if ( mxen_norm( $y ) === mxen_norm( $e ) ) { $da = true; } } if ( ! $da && '' !== trim( (string) $e ) ) { $liste[] = (string) $e; } }
+	mxen_st_aufraeumen(); $liste = mxen_staerken_ueb();
 	$h = '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px">'; foreach ( $liste as $x ) { $h .= '<span style="padding:5px 12px;border-radius:999px;background:rgba(75,47,208,.10);border:1px solid rgba(75,47,208,.25);font-weight:600;font-size:.95rem">' . esc_html( $x ) . '</span>'; } $h .= '</div>';
 	$h .= '<details style="margin-top:6px"><summary class="mxk-small" style="cursor:pointer;font-weight:700">Meine Originaleinträge (' . count( $z ) . ')</summary><ul style="margin:8px 0 0;padding-left:0;list-style:none">';
 	foreach ( array_reverse( $z ) as $x ) { $ts = mxen_satz_datum( $x, 'staerken' ); $h .= '<li style="padding:7px 0;border-top:1px solid rgba(0,0,0,.08)">' . esc_html( $x ) . ( $ts ? '<br><span class="mxk-small">' . esc_html( wp_date( 'j. F Y', $ts ) ) . '</span>' : '' ) . '</li>'; }
@@ -284,28 +293,32 @@ add_action( 'admin_post_mxen_sieht', function () {
 		}
 		if ( '' !== $fehl ) { $m['fehl'] = $fehl; update_user_meta( $uid, 'mxen_sieht', $m ); }
 	} else {
-		$rest = array(); foreach ( $l as $x ) { if ( $x['id'] === $id ) { if ( 'ok' === $do ) { mxen_anfuegen( 'staerken', $x['t'], 'Alma hat es in dir gesehen', 'alma' ); $ex = get_user_meta( $uid, 'mxen_st_extra', true ); $ex = is_array( $ex ) ? $ex : array(); $ex[] = $x['t']; update_user_meta( $uid, 'mxen_st_extra', array_slice( array_values( array_unique( $ex ) ), -40 ) ); $ok_l = get_user_meta( $uid, 'mxen_st_ok', true ); $ok_l = is_array( $ok_l ) ? $ok_l : array(); $ok_l[] = array( 't' => $x['t'], 'b' => $x['b'], 'ts' => time() ); update_user_meta( $uid, 'mxen_st_ok', array_slice( $ok_l, -60 ) ); } } else { $rest[] = $x; } }
-		$m['l'] = $rest; update_user_meta( $uid, 'mxen_sieht', $m );
+		$ids = array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['sel'] ?? array() ) ); $okl = get_user_meta( $uid, 'mxen_st_ok', true ); $okl = is_array( $okl ) ? $okl : array();
+		if ( 'del' === $do ) { $okl = array_values( array_filter( $okl, function ( $x ) use ( $ids ) { return ! in_array( $x['id'] ?? md5( (string) $x['t'] ), $ids, true ); } ) ); update_user_meta( $uid, 'mxen_st_ok', $okl ); }
+		else {
+			$rest = array(); foreach ( $l as $x ) { if ( in_array( $x['id'], $ids, true ) ) { if ( 'ok' === $do ) { $okl[] = array( 'id' => $x['id'], 't' => $x['t'], 'b' => $x['b'], 'ts' => time() ); } } else { $rest[] = $x; } }
+			$m['l'] = $rest; update_user_meta( $uid, 'mxen_sieht', $m ); update_user_meta( $uid, 'mxen_st_ok', array_slice( $okl, -60 ) );
+		}
 	}
 	$r = wp_get_referer(); if ( $r ) { wp_safe_redirect( $r ); exit; }
 	mxtf_back( array( 'v' => 'weg', 'wt' => 'saetze', 'tm' => 'ok' ) );
 } );
+// Auswahl mit Häkchen: ein Formular, am Ende speichern (eine Seitenladung statt eine pro Klick)
+function mxen_wahl_form( $aktion, $liste, $knopf_ok, $knopf_weg, $do_ok = 'ok', $do_weg = 'weg' ) {
+	if ( ! $liste ) { return ''; }
+	$h = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:0"><input type="hidden" name="action" value="' . esc_attr( $aktion ) . '">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false );
+	foreach ( $liste as $x ) { $h .= '<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid rgba(0,0,0,.08);cursor:pointer"><input type="checkbox" name="sel[]" value="' . esc_attr( $x['id'] ?? md5( (string) $x['t'] ) ) . '" style="width:20px;height:20px;margin:2px 0 0;flex:none"><span><b>' . esc_html( $x['t'] ) . '</b><br><span class="mxk-small">' . esc_html( $x['b'] ) . '</span></span></label>'; }
+	$h .= '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="mxk-btn" name="do" value="' . esc_attr( $do_ok ) . '">' . esc_html( $knopf_ok ) . '</button>' . ( '' !== $knopf_weg ? '<button class="mxk-btn mxk-btn2" name="do" value="' . esc_attr( $do_weg ) . '">' . esc_html( $knopf_weg ) . '</button>' : '' ) . '</div></form>';
+	return $h;
+}
 function mxen_sieht_html() {
 	$m = mxen_sieht(); $l = (array) ( $m['l'] ?? array() ); $n = mxtf_name(); $an = (string) ( $m['an'] ?? '' ); $okl = get_user_meta( get_current_user_id(), 'mxen_st_ok', true ); $okl = is_array( $okl ) ? $okl : array();
-	$h = '<p class="mxk-small" style="margin:0 0 8px">' . esc_html( $n ) . ' liest, was du geschrieben und gesagt hast, und zeigt dir, was an dir besonders ist, auch das, was du selbst gar nicht bemerkst. Wähle aus, was zu dir passt.</p>';
+	$h = '<p class="mxk-small" style="margin:0 0 8px">' . esc_html( $n ) . ' liest, was du geschrieben und gesagt hast, und zeigt dir, was an dir besonders ist, auch das, was du selbst gar nicht bemerkst. Setze Häkchen bei dem, was zu dir passt, und speichere am Ende. Diese Stärken sind getrennt von denen, die du selbst nennst.</p>';
 	if ( ! empty( $m['fehl'] ) ) { $h .= '<p class="mxk-small" style="margin:0 0 8px"><b>' . esc_html( $m['fehl'] ) . '</b></p>'; }
 	if ( '' !== $an ) { $h .= '<p class="mxk-small" style="margin:0 0 2px"><b>Almas Gesamtbild</b></p><p style="margin:0 0 10px">' . esc_html( $an ) . '</p>'; }
-	if ( $l ) { $h .= '<p class="mxk-small" style="margin:0 0 2px"><b>⭐ Zur Auswahl</b></p>'; }
-	foreach ( $l as $x ) {
-		$h .= '<div style="padding:8px 0;border-top:1px solid rgba(0,0,0,.08);display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1 1 220px"><b>' . esc_html( $x['t'] ) . '</b><br><span class="mxk-small">' . esc_html( $x['b'] ) . '</span></div><div style="display:flex;gap:6px">'
-			. mxtf_form( 'mxen_sieht', array( 'do' => 'ok', 'id' => $x['id'] ), 'Übernehmen', 'mxk-btn' ) . mxtf_form( 'mxen_sieht', array( 'do' => 'weg', 'id' => $x['id'] ), 'Verwerfen', 'mxk-btn mxk-btn2' ) . '</div></div>';
-	}
+	if ( $l ) { $h .= '<p class="mxk-small" style="margin:0 0 2px"><b>⭐ Zur Auswahl</b></p>' . mxen_wahl_form( 'mxen_sieht', $l, 'Ausgewählte speichern', 'Ausgewählte verwerfen' ); }
 	$h .= '<div style="margin:10px 0 0">' . mxtf_form( 'mxen_sieht', array( 'do' => 'neu' ), ( $l || '' !== $an ) ? 'Nochmal schauen' : '🔭 ' . $n . ', was siehst du in mir?', 'mxk-btn' ) . '</div>';
-	if ( $okl ) {
-		$h .= '<p class="mxk-small" style="margin:14px 0 4px"><b>✅ Von dir übernommen (' . count( $okl ) . ')</b></p><div style="display:flex;flex-wrap:wrap;gap:6px">';
-		foreach ( array_reverse( $okl ) as $x ) { $h .= '<span title="' . esc_attr( $x['b'] ) . '" style="padding:5px 12px;border-radius:999px;background:rgba(14,116,144,.10);border:1px solid rgba(14,116,144,.3);font-weight:600;font-size:.95rem">' . esc_html( $x['t'] ) . '</span>'; }
-		$h .= '</div>';
-	}
+	if ( $okl ) { $h .= '<p class="mxk-small" style="margin:14px 0 0"><b>✅ Von dir gespeichert (' . count( $okl ) . ')</b></p>' . mxen_wahl_form( 'mxen_sieht', array_reverse( $okl ), 'Ausgewählte entfernen', '', 'del' ); }
 	return $h;
 }
 // Wo du wachsen kannst: eigene Karte, eigene Abfrage, nur wenn du es willst
@@ -326,28 +339,24 @@ add_action( 'admin_post_mxen_sw', function () {
 			if ( $neu ) { update_user_meta( $uid, 'mxen_sw', array( 'ts' => time(), 'l' => array_slice( $neu, 0, 6 ), 'fehl' => '' ) ); } else { $fehl = $ok ? 'Diesmal ist nichts aufgefallen.' : (string) $out; }
 		}
 		if ( '' !== $fehl ) { $m['fehl'] = $fehl; update_user_meta( $uid, 'mxen_sw', $m ); }
-	} elseif ( 'del' === $do ) {
-		$rest = array(); foreach ( $okl as $x ) { if ( ( $x['id'] ?? '' ) !== $id ) { $rest[] = $x; } } update_user_meta( $uid, 'mxen_sw_ok', $rest );
 	} else {
-		$rest = array(); foreach ( $l as $x ) { if ( $x['id'] === $id ) { if ( 'ok' === $do ) { $okl[] = array( 'id' => $x['id'], 't' => $x['t'], 'b' => $x['b'], 'ts' => time() ); update_user_meta( $uid, 'mxen_sw_ok', array_slice( $okl, -40 ) ); } } else { $rest[] = $x; } }
-		$m['l'] = $rest; update_user_meta( $uid, 'mxen_sw', $m );
+		$ids = array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['sel'] ?? array() ) );
+		if ( 'del' === $do ) { $okl = array_values( array_filter( $okl, function ( $x ) use ( $ids ) { return ! in_array( $x['id'] ?? md5( (string) $x['t'] ), $ids, true ); } ) ); update_user_meta( $uid, 'mxen_sw_ok', $okl ); }
+		else {
+			$rest = array(); foreach ( $l as $x ) { if ( in_array( $x['id'], $ids, true ) ) { if ( 'ok' === $do ) { $okl[] = array( 'id' => $x['id'], 't' => $x['t'], 'b' => $x['b'], 'ts' => time() ); } } else { $rest[] = $x; } }
+			$m['l'] = $rest; update_user_meta( $uid, 'mxen_sw', $m ); update_user_meta( $uid, 'mxen_sw_ok', array_slice( $okl, -40 ) );
+		}
 	}
 	$r = wp_get_referer(); if ( $r ) { wp_safe_redirect( $r ); exit; }
 	mxtf_back( array( 'v' => 'weg', 'wt' => 'saetze', 'tm' => 'ok' ) );
 } );
 function mxen_sw_html() {
 	$m = mxen_sw(); $l = (array) ( $m['l'] ?? array() ); $n = mxtf_name(); $okl = get_user_meta( get_current_user_id(), 'mxen_sw_ok', true ); $okl = is_array( $okl ) ? $okl : array();
-	$h = '<p class="mxk-small" style="margin:0 0 8px">Nur, wenn du bereit bist: ' . esc_html( $n ) . ' zeigt dir behutsam, wo du noch wachsen kannst. Du entscheidest, was du davon übernimmst.</p>';
+	$h = '<p class="mxk-small" style="margin:0 0 8px">Nur, wenn du bereit bist: ' . esc_html( $n ) . ' zeigt dir behutsam, wo du noch wachsen kannst. Setze Häkchen bei dem, was du übernehmen willst, und speichere am Ende.</p>';
 	if ( ! empty( $m['fehl'] ) ) { $h .= '<p class="mxk-small" style="margin:0 0 8px"><b>' . esc_html( $m['fehl'] ) . '</b></p>'; }
-	foreach ( $l as $x ) {
-		$h .= '<div style="padding:8px 0;border-top:1px solid rgba(0,0,0,.08);display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1 1 220px"><b>' . esc_html( $x['t'] ) . '</b><br><span class="mxk-small">' . esc_html( $x['b'] ) . '</span></div><div style="display:flex;gap:6px">'
-			. mxtf_form( 'mxen_sw', array( 'do' => 'ok', 'id' => $x['id'] ), 'Übernehmen', 'mxk-btn' ) . mxtf_form( 'mxen_sw', array( 'do' => 'weg', 'id' => $x['id'] ), 'Verwerfen', 'mxk-btn mxk-btn2' ) . '</div></div>';
-	}
+	if ( $l ) { $h .= mxen_wahl_form( 'mxen_sw', $l, 'Ausgewählte speichern', 'Ausgewählte verwerfen' ); }
 	$h .= '<div style="margin:10px 0 0">' . mxtf_form( 'mxen_sw', array( 'do' => 'neu' ), $l ? 'Nochmal schauen' : '🌱 ' . $n . ', wo kann ich wachsen?', 'mxk-btn' ) . '</div>';
-	if ( $okl ) {
-		$h .= '<p class="mxk-small" style="margin:14px 0 4px"><b>✅ Von dir übernommen (' . count( $okl ) . ')</b></p>';
-		foreach ( array_reverse( $okl ) as $x ) { $h .= '<div style="padding:6px 0;border-top:1px solid rgba(0,0,0,.08);display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1 1 220px"><b>' . esc_html( $x['t'] ) . '</b><br><span class="mxk-small">' . esc_html( $x['b'] ) . '</span></div>' . mxtf_form( 'mxen_sw', array( 'do' => 'del', 'id' => $x['id'] ?? '' ), 'Entfernen', 'mxk-btn mxk-btn2' ) . '</div>'; }
-	}
+	if ( $okl ) { $h .= '<p class="mxk-small" style="margin:14px 0 0"><b>✅ Von dir gespeichert (' . count( $okl ) . ')</b></p>' . mxen_wahl_form( 'mxen_sw', array_reverse( $okl ), 'Ausgewählte entfernen', '', 'del' ); }
 	return $h;
 }
 // Die vier Punkte (Zukunft, andere Version, tragende Sätze, Stärken) in einem Rahmen, „Mit Alma durchgehen“ als gemeinsame Fußzeile
