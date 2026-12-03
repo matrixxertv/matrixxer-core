@@ -1196,6 +1196,31 @@ html body .mxp-bud.mxp-bud .mxgp-kn.mxgp-kn:hover{background:#ebd38f!important}
 /* 1.605.2 Ego & Aspekte: nur noch, was es im BaseCamp (Selbsterkenntnis) nicht gibt: der Block Vertiefung. Rad, Wechsel, Trigger, Überblick bleiben im BaseCamp, die Daten sind dieselben */
 html body .mxp-dd-ego .mxbn .mxbn-pane.mxbn-pane>*:not(.mxbn-mpx){display:none!important}
 html body .mxp-dd-ego .mxbn .mxbn-pane.mxbn-pane>.mxbn-mpx{display:block!important;margin-top:0!important}
+/* 1.692.0 Lavendel-Optik wie Aspektarbeit: helle Karte, violette Kopfleiste, dunkle Schrift */
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"]{background:#efe8ff;border:1px solid #9a85f0;border-radius:18px;padding:0;overflow:hidden;color:#241a52}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"]::before{content:"🧭 Deep Dive mit Alma";display:block;padding:12px 16px;background:#7459c0;color:#fff;font-size:1.05rem;font-weight:800}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxbo-card{padding:14px 16px}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] :is(p,small,label,li,summary,b,h3,span,div):not(.mxdl-go):not(.mxdl-go *):not(.mxdl-b):not(.mxdl-b *):not(.mxdl-tabs *):not(.mxdl-tl .h *):not(.mxdl-pc):not(button *){color:#241a52!important;-webkit-text-fill-color:#241a52!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button:is(:hover,:focus){color:#4b3a9a!important;-webkit-text-fill-color:#4b3a9a!important;border-bottom-color:transparent!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs{border-bottom-color:#cdbcff!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button.on,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button.on b{color:#241a52!important;-webkit-text-fill-color:#241a52!important;border-bottom-color:#7459c0!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button b::before{color:#7459c0!important;-webkit-text-fill-color:#7459c0!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tl{background:#fff!important;border:1px solid #cdbcff!important;border-radius:14px!important;color:#241a52!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tl .h{background:#7459c0!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tl .h *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tl p{color:#241a52!important;-webkit-text-fill-color:#241a52!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-go,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-go:is(:hover,:focus){background:#7459c0!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-go.zw.mxdl-sm{background:transparent!important;border:1px solid #9a85f0!important;color:#4b3a9a!important;-webkit-text-fill-color:#4b3a9a!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-b.a{background:#fff!important;border:1px solid #cdbcff!important;color:#241a52!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-b.a *{color:#241a52!important;-webkit-text-fill-color:#241a52!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-b.u{background:#7459c0!important;color:#fff!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] #mxdl-t,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-fsel,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-fa,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] #mxdl-lq,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] #mxdl-la,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] #mxdl-ls{background:#fff!important;color:#241a52!important;-webkit-text-fill-color:#241a52!important;border:1px solid #b6a6ee!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] details.mxdl-fest.mxdl-fest{background:#fff!important;border:1px solid #cdbcff!important;color:#241a52!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] details.mxdl-fest.mxdl-fest>summary,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] details.mxdl-fest.mxdl-fest :is(p,span,em,i,li,b,small,.mxdl-leer){color:#241a52!important;-webkit-text-fill-color:#241a52!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] details.mxdl-fest.mxdl-fest .mxdl-sec.on{background:#efe8ff!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] #mxdl-err{color:#b3261e!important;-webkit-text-fill-color:#b3261e!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-hint,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-m{color:#5d5290!important;-webkit-text-fill-color:#5d5290!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-li,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-lg{background:#fff!important;border-color:#cdbcff!important}
 CSS;
 }
 

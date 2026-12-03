@@ -281,6 +281,7 @@ function mxb_raum_html( $q ) {
 	if ( 'ernte' === $raum ) { return mxb_ernte_html(); }
 	if ( 'deepdive' === $raum ) { return mxb_deepdive_html( $q ); }
 	if ( 'ddego' === $raum ) { return mxb_ddego_html(); }
+	if ( 'ddkomplett' === $raum ) { return mxb_ddkomplett_html(); }
 	if ( 'ddasp' === $raum ) { return mxb_ddmodus_html( 'asp' ); }
 	if ( 'ddws' === $raum ) { return mxb_ddmodus_html( 'ws' ); }
 	if ( 'heute' === $raum || ( empty( $q['v'] ) && empty( $q['t'] ) && empty( $q['sz'] ) ) ) { return mxb_heute_html(); }
@@ -301,7 +302,7 @@ function mxb_raum_html( $q ) {
 add_action( 'wp_ajax_mxb_raum', function () {
 	check_ajax_referer( 'mxb', 'n' );
 	$roh = array(); parse_str( (string) wp_unslash( $_POST['p'] ?? '' ), $roh );
-	$ddr = in_array( $roh['raum'] ?? '', array( 'deepdive', 'ddego', 'ddasp', 'ddws' ), true ); // Portal Deep Dive hat eigenen Zugang
+	$ddr = in_array( $roh['raum'] ?? '', array( 'deepdive', 'ddego', 'ddasp', 'ddws', 'ddkomplett' ), true ); // Portal Deep Dive hat eigenen Zugang
 	if ( ! ( $ddr && function_exists( 'mxb_dd_ok' ) && mxb_dd_ok() ) && ( ! function_exists( 'mxtf_ok' ) || ! mxtf_ok() ) ) { wp_send_json_error( 'Kein Zugriff.' ); }
 	$q = array();
 	foreach ( mxb_erlaubt() as $k ) { if ( isset( $roh[ $k ] ) && is_string( $roh[ $k ] ) ) { $q[ $k ] = sanitize_text_field( $roh[ $k ] ); } }
@@ -326,6 +327,7 @@ function mxb_weg_dd_html() {
 	$a = function ( $ic, $t, $p, $s = '' ) { $q = array(); parse_str( $p, $q ); return '<a class="mxb-i" data-p="' . esc_attr( $p ) . '" href="' . esc_url( mxb_dd_url( $q ) ) . '"><i>' . $ic . '</i><span>' . esc_html( $t ) . ( '' !== $s ? '<small>' . esc_html( $s ) . '</small>' : '' ) . '</span></a>'; };
 	return '<div class="mxb-grp" data-g="d">'
 		. $a( '🧭', 'Worum geht es?', 'raum=deepdive', 'Einführung und Start' )
+		. $a( '🦋', 'Kompletter Deep Dive', 'raum=ddkomplett', 'Alle 5 Stationen, Alma führt' )
 		. $a( '⚡', '1 · Trigger verarbeiten', 'raum=deepdive&dd=1', 'Vom Auslöser bis zur Integration' )
 		. $a( '☯️', '2 · Die zwei Seiten eines Aspekts', 'raum=deepdive&dd=2', 'Angst dahinter und Stärke darin' )
 		. $a( '🔎', '3 · Alle Glaubenssätze', 'raum=deepdive&dd=3', 'Thema für Thema herausarbeiten' )
@@ -509,3 +511,100 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	if ( ! function_exists( 'mxtf_ok' ) || ! mxtf_ok() || false !== strpos( $x, 'noch geschlossen' ) ) { return $x; }
 	try { return mxb_ist_start() ? mxb_start_seite_html() : mxb_seite_html(); } catch ( \Throwable $e ) { return $x; } // geht etwas schief, kommt die alte Ansicht
 }, 70, 3 );
+
+// ---------------------------------------------------------------------------
+// Kompletter Deep Dive (seit 1.692.0): fünf Stationen, Einstieg wählbar (mit und ohne Trigger), Fortschritt je Durchlauf
+// ---------------------------------------------------------------------------
+function mxdkk_stationen() {
+	return array(
+		1 => array( '⚡', 'Trigger verarbeiten', 'Etwas hat dich getroffen: vom Auslöser bis zur Lösung.', 'raum=deepdive&dd=1' ),
+		2 => array( '☯️', 'Die zwei Seiten eines Aspekts', 'Welche Angst ein Aspekt tarnt und welche Stärke in ihm steckt.', 'raum=deepdive&dd=2' ),
+		3 => array( '🔎', 'Alle Glaubenssätze', 'Die Sätze dahinter, auch die kleinen und versteckten, werden gesammelt und zugeordnet.', 'raum=deepdive&dd=3' ),
+		4 => array( '🎭', 'Aspektarbeit', 'Dein Rad der Aspekte, alle Aspekte und das Gespräch mit einem Aspekt.', 'raum=ddasp' ),
+		5 => array( '🛡️', 'Widerstände', 'Wogegen du dich innerlich wehrst: festhalten und auflösen.', 'raum=ddws' ),
+	);
+}
+// Einstieg => [Name, Erklärung, Reihenfolge der Stationen]
+function mxdkk_einstiege() {
+	return array(
+		'trigger'    => array( 'Etwas hat mich getriggert', 'Du beginnst mit dem Auslöser und gehst von dort in die Tiefe.', array( 1, 2, 3, 4, 5 ) ),
+		'kennen'     => array( 'Ich will mich kennenlernen, ohne Anlass', 'Du beginnst bei deinen Aspekten. Einen Trigger brauchst du nicht, er kann am Ende dazukommen.', array( 4, 2, 3, 5, 1 ) ),
+		'muster'     => array( 'Mich beschäftigt etwas Wiederkehrendes', 'Ein Muster, eine Angst oder ein Satz, der immer wieder auftaucht. Du beginnst bei den Glaubenssätzen.', array( 3, 2, 4, 5, 1 ) ),
+		'widerstand' => array( 'Ich spüre Widerstand oder eine Blockade', 'Du beginnst bei dem, wogegen du dich wehrst, und schaust dann, welcher Aspekt dahintersteckt.', array( 5, 4, 2, 3, 1 ) ),
+	);
+}
+function mxdkk_meta( $uid ) {
+	$m = get_user_meta( $uid, 'mxdk_komplett', true ); if ( ! is_array( $m ) ) { $m = array(); }
+	$e = (string) ( $m['einstieg'] ?? '' ); if ( ! isset( mxdkk_einstiege()[ $e ] ) ) { $e = ''; }
+	return array( 'einstieg' => $e, 'start' => (int) ( $m['start'] ?? 0 ), 'hand' => array_values( array_filter( array_map( 'intval', (array) ( $m['hand'] ?? array() ) ) ) ) );
+}
+// Stand: Stationen 1 bis 3 sind erledigt, wenn seit dem Start ein beendetes Gespräch dazu existiert; 4 und 5 per Haken
+function mxdkk_stand( $uid ) {
+	$m = mxdkk_meta( $uid ); $done = array();
+	if ( function_exists( 'mxdk_laden' ) ) {
+		foreach ( mxdk_laden( $uid ) as $s ) {
+			if ( ! is_array( $s ) || ! empty( $s['kein'] ) || empty( $s['fertig'] ) ) { continue; }
+			if ( (int) ( $s['ts'] ?? 0 ) < $m['start'] ) { continue; }
+			$t = (int) ( $s['teil'] ?? 1 ); if ( $t >= 1 && $t <= 3 ) { $done[ $t ] = true; }
+		}
+	}
+	foreach ( $m['hand'] as $n ) { if ( in_array( $n, array( 4, 5 ), true ) ) { $done[ $n ] = true; } }
+	$ei = mxdkk_einstiege(); $ord = '' !== $m['einstieg'] ? $ei[ $m['einstieg'] ][2] : array();
+	return array( 'einstieg' => $m['einstieg'], 'order' => $ord, 'done' => (object) $done );
+}
+add_action( 'wp_ajax_mxdkk', function () {
+	check_ajax_referer( 'mxb', 'n' );
+	if ( ! function_exists( 'mxb_dd_ok' ) || ! mxb_dd_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
+	$uid = get_current_user_id(); $m = mxdkk_meta( $uid ); $do = sanitize_key( wp_unslash( $_POST['do'] ?? '' ) );
+	if ( 'einstieg' === $do ) {
+		$e = sanitize_key( wp_unslash( $_POST['e'] ?? '' ) );
+		if ( isset( mxdkk_einstiege()[ $e ] ) ) { update_user_meta( $uid, 'mxdk_komplett', array( 'einstieg' => $e, 'start' => time(), 'hand' => array() ) ); }
+	} elseif ( 'hand' === $do ) {
+		$st = (int) ( $_POST['st'] ?? 0 ); $an = ! empty( $_POST['an'] ); $h = $m['hand'];
+		if ( in_array( $st, array( 4, 5 ), true ) ) { $h = array_values( array_diff( $h, array( $st ) ) ); if ( $an ) { $h[] = $st; } update_user_meta( $uid, 'mxdk_komplett', array( 'einstieg' => $m['einstieg'], 'start' => $m['start'], 'hand' => $h ) ); }
+	} elseif ( 'neu' === $do ) {
+		update_user_meta( $uid, 'mxdk_komplett', array( 'einstieg' => $m['einstieg'], 'start' => time(), 'hand' => array() ) );
+	}
+	wp_send_json_success( mxdkk_stand( $uid ) );
+} );
+function mxb_ddkomplett_html() {
+	if ( ! mxb_dd_ok() ) { return '<div class="mxk-card"><p>Dieser Bereich ist für dich noch nicht freigeschaltet.</p></div>'; }
+	$uid = get_current_user_id(); $st = array(); foreach ( mxdkk_stationen() as $n => $x ) { $q = array(); parse_str( $x[3], $q ); $st[ $n ] = array( 'i' => $x[0], 't' => $x[1], 'd' => $x[2], 'p' => $x[3], 'u' => mxb_dd_url( $q ) ); }
+	$ei = array(); foreach ( mxdkk_einstiege() as $k => $x ) { $ei[ $k ] = array( 'n' => $x[0], 'd' => $x[1] ); }
+	$j = function ( $x ) { return wp_json_encode( $x, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); };
+	$css = '<style>
+.ddk{max-width:860px;margin:0 auto;color:#241a52}.ddk *{box-sizing:border-box}
+.ddk-c{margin:0 0 14px;border-radius:18px;background:#efe8ff;border:1px solid #9a85f0;overflow:hidden}
+.ddk-h{padding:12px 16px;background:#7459c0;color:#fff;font-size:1.05rem;font-weight:800}
+.ddk-b{padding:14px 16px}.ddk-b p{margin:0 0 10px;line-height:1.5;color:#241a52}
+.ddk select{width:100%;min-height:46px;padding:8px 12px;border-radius:12px;border:1px solid #9a85f0;background:#fff;color:#241a52;font-size:1rem;font-weight:700}
+.ddk-ex{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#fff;border-left:4px solid #7459c0;font-size:.95rem}
+.ddk-r{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;margin:0 0 10px;padding:12px;border-radius:14px;background:#fff;border:1px solid #cdbcff}
+.ddk-r.ok{background:#f1f9f4;border-color:#9fcfb2}.ddk-r.nx{border:2px solid #7459c0;box-shadow:0 0 0 3px rgba(116,89,192,.15)}
+.ddk-n{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e4dcf8;font-size:1.3rem}.ddk-r.ok .ddk-n{background:#cfeadb}
+.ddk-r b{display:block;font-size:1rem;color:#241a52}.ddk-r small{display:block;margin:2px 0 0;color:#5d5290;font-size:.86rem;line-height:1.35}
+.ddk-a{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:132px}
+.ddk-a a,.ddk-a button{display:block;text-align:center;padding:9px 12px;border-radius:999px;border:0;background:#7459c0;color:#fff!important;-webkit-text-fill-color:#fff;font-size:.9rem;font-weight:800;text-decoration:none;cursor:pointer}
+.ddk-a button.hk{background:transparent;color:#5d5290!important;-webkit-text-fill-color:#5d5290;border:1px solid #9a85f0;font-weight:700;font-size:.82rem}
+.ddk-r.ok .ddk-a a{background:#fff;color:#4b3a9a!important;-webkit-text-fill-color:#4b3a9a;border:1px solid #9a85f0}
+.ddk-fz{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;font-weight:800;color:#241a52}
+.ddk-bar{height:8px;border-radius:99px;background:#d9cff6;overflow:hidden;margin:0 0 14px}.ddk-bar i{display:block;height:100%;background:#7459c0}
+.ddk-nw{background:transparent;border:0;color:#5d5290;text-decoration:underline;cursor:pointer;font-size:.85rem;padding:0}
+@media(max-width:620px){.ddk-r{grid-template-columns:40px minmax(0,1fr)}.ddk-a{grid-column:1 / -1;flex-direction:row}.ddk-a a,.ddk-a button{flex:1}}
+</style>';
+	$html = '<div class="ddk" id="ddk"><div class="ddk-c"><div class="ddk-h">🦋 Kompletter Deep Dive</div><div class="ddk-b">'
+		. '<p>Alma führt dich durch fünf Stationen, die logisch aufeinander aufbauen. Was du in einer Station festhältst, kennt die nächste und fragt nichts doppelt. Jede Station kannst du auch einzeln machen, du findest sie im Menü links.</p>'
+		. '<label for="ddk-s" style="display:block;margin:0 0 6px;font-weight:800">Wie kommst du heute hierher?</label><select id="ddk-s" aria-label="Wie kommst du heute hierher?"></select><div class="ddk-ex" id="ddk-ex"></div></div></div>'
+		. '<div class="ddk-c" id="ddk-w" style="display:none"><div class="ddk-h">Deine Stationen</div><div class="ddk-b"><div class="ddk-fz"><span id="ddk-fz"></span><button type="button" class="ddk-nw" id="ddk-nw">Neuen Durchlauf beginnen</button></div><div class="ddk-bar"><i id="ddk-bi" style="width:0"></i></div><div id="ddk-l"></div></div></div></div>';
+	$js = '<script>(function(){var U=' . $j( admin_url( 'admin-ajax.php' ) ) . ',N=' . $j( wp_create_nonce( 'mxb' ) ) . ',ST=' . $j( $st ) . ',EI=' . $j( $ei ) . ',S=' . $j( mxdkk_stand( $uid ) ) . ';var s=document.getElementById("ddk-s");if(!s)return;
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function ax(f,cb){var x=new FormData();x.append("action","mxdkk");x.append("n",N);for(var k in f)x.append(k,f[k]);fetch(U,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){S=j.data;draw();if(cb)cb()}})}
+var o=el("option","","Bitte wählen …");o.value="";s.appendChild(o);for(var k in EI){var p=el("option","",EI[k].n);p.value=k;s.appendChild(p)}
+function draw(){s.value=S.einstieg||"";var ex=document.getElementById("ddk-ex");ex.textContent=S.einstieg?EI[S.einstieg].d:"Wähle aus, womit du heute beginnen möchtest. Danach siehst du deine Stationen in der passenden Reihenfolge.";var w=document.getElementById("ddk-w");if(!S.einstieg){w.style.display="none";return}w.style.display="";var l=document.getElementById("ddk-l");l.innerHTML="";var n=0,nx=0,ord=S.order||[];ord.forEach(function(i){if(S.done&&S.done[i])n++;else if(!nx)nx=i});
+document.getElementById("ddk-fz").textContent=n+" von "+ord.length+" Stationen erledigt";document.getElementById("ddk-bi").style.width=Math.round(n*100/ord.length)+"%";
+ord.forEach(function(i,ix){var d=ST[i],ok=!!(S.done&&S.done[i]),r=el("div","ddk-r"+(ok?" ok":"")+(i===nx?" nx":"")),a=el("div","ddk-n",ok?"✓":d.i),m=el("div"),b=el("b","",(ix+1)+" · "+d.t);m.appendChild(b);m.appendChild(el("small","",d.d+(i===1&&S.einstieg!=="trigger"?" Optional: nur, wenn dir ein Anlass einfällt.":"")));var ac=el("div","ddk-a"),g=el("a","",ok?"Noch einmal öffnen":(i===nx?"Jetzt starten":"Öffnen"));g.href=d.u;g.setAttribute("data-p",d.p);ac.appendChild(g);if(i>=4){var h=el("button","hk",ok?"Haken entfernen":"Als erledigt markieren");h.type="button";h.onclick=function(){ax({do:"hand",st:i,an:ok?"":"1"})};ac.appendChild(h)}r.appendChild(a);r.appendChild(m);r.appendChild(ac);l.appendChild(r)})}
+s.onchange=function(){if(s.value)ax({do:"einstieg",e:s.value})};
+document.getElementById("ddk-nw").onclick=function(){if(confirm("Einen neuen Durchlauf beginnen? Alles, was du schon festgehalten hast, bleibt in deinen Bereichen gespeichert. Nur die Häkchen beginnen von vorn."))ax({do:"neu"})};
+draw()})();</script>';
+	return ( function_exists( 'mxp_dd_css' ) ? mxp_dd_css() : '' ) . $css . $html . $js;
+}
