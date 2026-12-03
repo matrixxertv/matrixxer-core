@@ -7,7 +7,9 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 function mxal_kurz( $t, $n ) { $t = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( (string) $t ) ) ); return function_exists( 'mb_substr' ) ? mb_substr( $t, 0, $n ) : substr( $t, 0, $n ); }
-function mxal_arten() { return array( 'trigger' => array( '⚡', 'Trigger' ), 'glaub' => array( '💭', 'Glaubenssatz' ), 'logbuch' => array( '🔒', 'Logbuch' ), 'tagebuch' => array( '📓', 'Tagebuch' ), 'traum' => array( '🌙', 'Traum' ) ); }
+function mxal_arten() { return array( 'trigger' => array( '⚡', 'Trigger' ), 'glaub' => array( '💭', 'Glaubenssatz' ), 'logbuch' => array( '🔒', 'Logbuch' ), 'tagebuch' => array( '📓', 'Tagebuch & 52 Wochen' ), 'traum' => array( '🌙', 'Traum' ), 'gespraech' => array( '🤝', 'Gespräch mit einem Aspekt' ), 'aspekt' => array( '🔄', 'Aspektwechsel & Reality Switch' ), 'widerstand' => array( '🧱', 'Widerstand' ), 'notiz' => array( '📝', 'Aspekt-Notiz' ), 'schnell' => array( '⚡', 'Schnelleintrag' ), 'deutung' => array( '🔮', 'Traumdeutung' ), 'zeichen' => array( '✨', 'Traumzeichen & Vorsatz' ) ); }
+// Datum eines Eintrags (leer, wenn es keins gibt)
+function mxal_datum( $tag, $fmt = 'j.n.Y' ) { return preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $tag ) ? wp_date( $fmt, strtotime( $tag . ' 12:00:00' ) ) : 'ohne Datum'; }
 
 // Alle wählbaren Einträge der Person: array( art, tag (Y-m-d), key, titel, text )
 function mxal_eintraege( $uid ) {
@@ -36,8 +38,8 @@ function mxal_eintraege( $uid ) {
 	global $wpdb;
 	// Tagebuch (Wochen-Journal)
 	if ( function_exists( 'mxco_t' ) ) {
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, tag, text FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d ORDER BY tag DESC LIMIT 200', $uid ), ARRAY_A ) as $r ) {
-			$o[] = array( 'art' => 'tagebuch', 'tag' => (string) $r['tag'], 'key' => 'tagebuch|' . (int) $r['id'], 'titel' => mxal_kurz( $r['text'], 90 ), 'text' => (string) $r['text'] );
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, tag, woche, text FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d ORDER BY tag DESC LIMIT 200', $uid ), ARRAY_A ) as $r ) {
+			$o[] = array( 'art' => 'tagebuch', 'tag' => (string) $r['tag'], 'key' => 'tagebuch|' . (int) $r['id'], 'titel' => mxal_kurz( $r['text'], 90 ), 'text' => ( ! empty( $r['woche'] ) ? '52 Wochen, Woche ' . (int) $r['woche'] . ":\n" : '' ) . (string) $r['text'] );
 		}
 	}
 	// Träume
@@ -45,6 +47,63 @@ function mxal_eintraege( $uid ) {
 		$arten = function_exists( 'mxtr_arten' ) ? mxtr_arten() : array();
 		foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, tag, art, text FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d ORDER BY tag DESC LIMIT 200', $uid ), ARRAY_A ) as $r ) {
 			$o[] = array( 'art' => 'traum', 'tag' => (string) $r['tag'], 'key' => 'traum|' . (int) $r['id'], 'titel' => mxal_kurz( $r['text'], 90 ), 'text' => ( $arten[ $r['art'] ] ?? 'Traum' ) . ":\n" . $r['text'] );
+		}
+	}
+	// Seit 1.664.0: weitere Arten aus Beobachter, Schnelleintrag und Nachtlabor
+	$ts_tag = function ( $ts ) { return wp_date( 'Y-m-d', (int) $ts ?: time() ); };
+	if ( function_exists( 'mxbo_liste_von' ) ) {
+		foreach ( mxbo_liste_von( $uid, 'mxbo_v' ) as $v ) {
+			if ( ! is_array( $v ) ) { continue; } $id = (string) ( $v['id'] ?? ( $v['ts'] ?? '' ) ); if ( '' === $id ) { continue; }
+			$f = array( 'w' => 'Gespräch mit dem Aspekt', 'was' => 'Was er blockiert', 'wann' => 'Wann er auftaucht', 'gef' => 'Gefühl dabei', 'a1' => 'Was willst du für mich erreichen?', 'a2' => 'Wovor hast du Angst?', 'a3' => 'Was brauchst du von mir?', 'ang' => 'Meine Vereinbarung mit ihm' ); $z = array();
+			foreach ( $f as $k => $l ) { if ( '' !== trim( (string) ( $v[ $k ] ?? '' ) ) ) { $z[] = $l . ': ' . trim( (string) $v[ $k ] ); } }
+			if ( $z ) { $o[] = array( 'art' => 'gespraech', 'tag' => $ts_tag( $v['ts'] ?? 0 ), 'key' => 'gespraech|' . $id, 'titel' => mxal_kurz( ( $v['w'] ?? '' ) . ( ! empty( $v['a1'] ) ? ': ' . $v['a1'] : '' ), 90 ), 'text' => implode( "\n", $z ) ); }
+		}
+		foreach ( mxbo_liste_von( $uid, 'mxbo_n' ) as $n ) {
+			if ( ! is_array( $n ) || '' === trim( (string) ( $n['t'] ?? '' ) ) ) { continue; } $id = (string) ( $n['id'] ?? ( $n['ts'] ?? '' ) );
+			$o[] = array( 'art' => 'notiz', 'tag' => $ts_tag( $n['ts'] ?? 0 ), 'key' => 'notiz|' . $id, 'titel' => mxal_kurz( $n['t'], 90 ), 'text' => ( 's' === ( $n['g'] ?? '' ) ? 'Notiz zum Reality Switch' : 'Notiz zu einem Aspekt' ) . ":\n" . trim( (string) $n['t'] ) );
+		}
+	}
+	if ( function_exists( 'mxbo_alle' ) ) {
+		$ba = function_exists( 'mxbo_arten' ) ? mxbo_arten() : array();
+		foreach ( (array) mxbo_alle( $uid ) as $x ) {
+			if ( ! is_array( $x ) ) { continue; } $k = (string) ( $x['k'] ?? '' ); $id = (string) ( $x['id'] ?? ( $x['ts'] ?? '' ) ); if ( '' === $id || ! in_array( $k, array( 'a', 's', 't' ), true ) ) { continue; }
+			$typ = $ba[ $k ][1] ?? 'Eintrag'; $z = array( $typ . ( 'ausgeloest' === ( $x['art'] ?? '' ) ? ' (ausgelöst)' : '' ) );
+			if ( '' !== trim( (string) ( $x['w'] ?? '' ) ) ) { $z[] = ( 'a' === $k ? 'Aspekt: ' : 'Was war: ' ) . trim( (string) $x['w'] ); }
+			if ( '' !== trim( (string) ( $x['t'] ?? '' ) ) ) { $z[] = 'Beschreibung: ' . trim( (string) $x['t'] ); }
+			if ( '' !== trim( (string) ( $x['o'] ?? '' ) ) ) { $z[] = 'Ort: ' . trim( (string) $x['o'] ); }
+			if ( count( $z ) > 1 ) { $o[] = array( 'art' => 'aspekt', 'tag' => $ts_tag( $x['ts'] ?? 0 ), 'key' => 'aspekt|' . $id, 'titel' => mxal_kurz( $typ . ': ' . ( $x['w'] ?? '' ) . ' ' . ( $x['t'] ?? '' ), 90 ), 'text' => implode( "\n", $z ) ); }
+		}
+	}
+	if ( function_exists( 'mxbn_ws_liste' ) ) {
+		$ge = function_exists( 'mxbn_ws_gegen' ) ? mxbn_ws_gegen() : array(); $fo = function_exists( 'mxbn_ws_formen' ) ? mxbn_ws_formen() : array(); $st = function_exists( 'mxbn_ws_stand' ) ? mxbn_ws_stand() : array();
+		foreach ( mxbn_ws_liste( $uid ) as $x ) {
+			$id = (string) ( $x['id'] ?? ( $x['ts'] ?? '' ) ); if ( '' === $id ) { continue; } $z = array();
+			if ( ! empty( $x['g'] ) ) { $z[] = 'Wogegen sich etwas wehrt: ' . ( $ge[ $x['g'] ] ?? $x['g'] ) . ( ! empty( $x['gf'] ) ? ' (' . $x['gf'] . ')' : '' ); }
+			if ( '' !== trim( (string) ( $x['tx'] ?? '' ) ) ) { $z[] = 'Worum es geht: ' . trim( (string) $x['tx'] ); }
+			if ( ! empty( $x['aw'] ) ) { $z[] = 'Wie ich ausweiche: ' . ( is_array( $fo[ $x['aw'] ] ?? null ) ? $fo[ $x['aw'] ][0] : (string) $x['aw'] ); }
+			if ( ! empty( $x['as'] ) ) { $z[] = 'Aspekt: ' . $x['as']; }
+			if ( '' !== trim( (string) ( $x['an'] ?? '' ) ) ) { $z[] = 'Meine Anmerkung: ' . trim( (string) $x['an'] ); }
+			if ( ! empty( $x['st'] ) && isset( $st[ $x['st'] ] ) ) { $z[] = 'Stand: ' . $st[ $x['st'] ]; }
+			if ( $z ) { $o[] = array( 'art' => 'widerstand', 'tag' => $ts_tag( $x['ts'] ?? 0 ), 'key' => 'widerstand|' . $id, 'titel' => mxal_kurz( ( $x['tx'] ?? '' ) ?: ( $ge[ $x['g'] ?? '' ] ?? 'Widerstand' ), 90 ), 'text' => "Widerstand:\n" . implode( "\n", $z ) ); }
+		}
+	}
+	if ( function_exists( 'mxqe_eigene' ) ) {
+		$qa = array( 'erk' => 'Erkenntnis', 'wahr' => 'Wahrnehmung', 'syn' => 'Synchronizität', 'erf' => 'Erfolg', 'notiz' => 'Notiz' );
+		foreach ( mxqe_eigene( $uid ) as $x ) {
+			if ( '' === trim( (string) ( $x['tx'] ?? '' ) ) ) { continue; } $id = (string) ( $x['id'] ?? ( $x['ts'] ?? '' ) );
+			$o[] = array( 'art' => 'schnell', 'tag' => $ts_tag( $x['ts'] ?? 0 ), 'key' => 'schnell|' . $id, 'titel' => mxal_kurz( ( $qa[ $x['k'] ?? '' ] ?? 'Notiz' ) . ': ' . $x['tx'], 90 ), 'text' => ( $qa[ $x['k'] ?? '' ] ?? 'Notiz' ) . ":\n" . trim( (string) $x['tx'] ) );
+		}
+	}
+	foreach ( (array) get_user_meta( $uid, 'mxtd_analysen', true ) as $x ) {
+		if ( ! is_array( $x ) || '' === trim( (string) ( $x['text'] ?? '' ) ) ) { continue; } $t = is_string( $x['ts'] ?? null ) ? (int) strtotime( $x['ts'] ) : (int) ( $x['ts'] ?? 0 );
+		$o[] = array( 'art' => 'deutung', 'tag' => $ts_tag( $t ), 'key' => 'deutung|' . (string) ( $x['id'] ?? $t ), 'titel' => mxal_kurz( $x['titel'] ?? 'Traumdeutung', 90 ), 'text' => 'Traumdeutung' . ( ! empty( $x['frage'] ) ? "\nMeine Frage: " . $x['frage'] : '' ) . "\nDeutung:\n" . trim( (string) $x['text'] ) );
+	}
+	if ( function_exists( 'mxtr_zeichen_liste' ) ) {
+		foreach ( mxtr_zeichen_liste( $uid ) as $i => $x ) { $o[] = array( 'art' => 'zeichen', 'tag' => '', 'key' => 'zeichen|z' . md5( (string) $x['n'] ), 'titel' => mxal_kurz( 'Traumzeichen: ' . $x['n'], 90 ), 'text' => 'Traumzeichen: ' . $x['n'] . ( '' !== trim( (string) ( $x['b'] ?? '' ) ) ? "\nMeine Notiz: " . trim( (string) $x['b'] ) : '' ) ); }
+	}
+	if ( function_exists( 'mxtr_t' ) ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, tag, text FROM ' . mxtr_t( 'vorsatz' ) . ' WHERE user_id=%d ORDER BY tag DESC LIMIT 200', $uid ), ARRAY_A ) as $r ) {
+			if ( '' === trim( (string) $r['text'] ) ) { continue; } $o[] = array( 'art' => 'zeichen', 'tag' => (string) $r['tag'], 'key' => 'zeichen|v' . (int) $r['id'], 'titel' => mxal_kurz( 'Vorsatz: ' . $r['text'], 90 ), 'text' => "Vorsatz für die Nacht:\n" . trim( (string) $r['text'] ) );
 		}
 	}
 	usort( $o, function ( $a, $b ) { return strcmp( $b['tag'], $a['tag'] ); } );
@@ -55,11 +114,11 @@ function mxal_finden( $uid, $key ) { foreach ( mxal_eintraege( $uid ) as $e ) { 
 function mxal_html() {
 	// Seit 1.663.0: kompakte Auswahl statt langer Listen: 1. Art wählen, 2. Eintrag wählen (mit Suche), 3. Vorschau und "Darüber sprechen"
 	$uid = get_current_user_id(); $A = mxal_arten(); $nm = esc_html( mxtf_name() );
-	$hint = array( 'trigger' => 'Situationen, die dich getriggert haben', 'glaub' => 'Alte und neue Sätze über dich', 'logbuch' => 'Dein privates Tageslogbuch', 'tagebuch' => 'Deine Journal-Einträge', 'traum' => 'Träume aus deinem Traumjournal' );
+	$hint = array( 'trigger' => 'Situationen, die dich getriggert haben', 'glaub' => 'Alte und neue Sätze über dich', 'logbuch' => 'Dein privates Tageslogbuch', 'tagebuch' => 'Deine Texte im Tagebuch und in den 52 Wochen', 'traum' => 'Träume aus deinem Traumjournal', 'gespraech' => 'Dein Gespräch mit einem Aspekt in dir', 'aspekt' => 'Wenn du die Rolle gewechselt hast oder die Wirklichkeit anders war', 'widerstand' => 'Wogegen sich etwas in dir wehrt und wie du ausweichst', 'notiz' => 'Eigene Beobachtungen zu Aspekten und Switches', 'schnell' => 'Erkenntnis, Wahrnehmung, Synchronizität, Erfolg, Notiz', 'deutung' => 'Deine gespeicherten Analysen im Nachtlabor', 'zeichen' => 'Deine Traumzeichen und Vorsätze für die Nacht' );
 	$n = array(); $daten = array();
 	foreach ( mxal_eintraege( $uid ) as $e ) {
 		$n[ $e['art'] ] = ( $n[ $e['art'] ] ?? 0 ) + 1;
-		$daten[] = array( 'k' => $e['key'], 'a' => $e['art'], 'd' => wp_date( 'j.n.Y', strtotime( $e['tag'] . ' 12:00:00' ) ), 't' => mxal_kurz( $e['titel'], 80 ), 'v' => mxal_kurz_zeilen( trim( wp_strip_all_tags( (string) $e['text'] ) ), 700 ) );
+		$daten[] = array( 'k' => $e['key'], 'a' => $e['art'], 'd' => mxal_datum( $e['tag'] ), 't' => mxal_kurz( $e['titel'], 80 ), 'v' => mxal_kurz_zeilen( trim( wp_strip_all_tags( (string) $e['text'] ) ), 700 ) );
 	}
 	$st = 'width:100%;box-sizing:border-box;padding:12px 14px;font-size:1rem;border-radius:12px;border:1px solid #cdbfff;background:#fff;color:#14112b';
 	$h = '<div class="mxk-card"><h3>💬 Über einen Eintrag mit ' . $nm . ' sprechen</h3><p class="mxk-small" style="margin:0">Wähle, was du besprechen möchtest. ' . $nm . ' bekommt genau diesen Eintrag mit allen Feldern und beginnt dort. Der Text geht für die Antwort an die KI.</p></div>';
@@ -90,12 +149,12 @@ function mxal_thema() { $t = get_user_meta( get_current_user_id(), 'mxal_thema',
 function mxal_prompt() {
 	$t = mxal_thema(); if ( ! $t ) { return ''; } $A = mxal_arten();
 	if ( 'zukunft' === $t['art'] && function_exists( 'mxen_prompt' ) ) { return mxen_prompt( $t ); }
-	return "\n\nTHEMA DIESES GESPRÄCHS: {{NAME}} hat für dieses Gespräch bewusst einen Eintrag gewählt (" . ( $A[ $t['art'] ][1] ?? 'Eintrag' ) . ' vom ' . wp_date( 'j.n.Y', strtotime( $t['tag'] . ' 12:00:00' ) ) . "). Der Eintrag mit allen Feldern:\n" . $t['text'] . "\n\nBeginne bei diesem Eintrag und bleibe bei diesem Thema, solange {{NAME}} nicht selbst wechselt. Nimm nichts hinzu, was nicht im Eintrag oder in deinem Gedächtnis steht. Stelle weiterhin nur EINE Frage auf einmal.";
+	return "\n\nTHEMA DIESES GESPRÄCHS: {{NAME}} hat für dieses Gespräch bewusst einen Eintrag gewählt (" . ( $A[ $t['art'] ][1] ?? 'Eintrag' ) . ( preg_match( '/^\d{4}/', (string) $t['tag'] ) ? ' vom ' . mxal_datum( $t['tag'] ) : '' ) . "). Der Eintrag mit allen Feldern:\n" . $t['text'] . "\n\nBeginne bei diesem Eintrag und bleibe bei diesem Thema, solange {{NAME}} nicht selbst wechselt. Nimm nichts hinzu, was nicht im Eintrag oder in deinem Gedächtnis steht. Stelle weiterhin nur EINE Frage auf einmal.";
 }
 // Erste Sprechblase, wenn ein Thema gewählt wurde
 function mxal_opener() {
 	$t = mxal_thema(); if ( ! $t ) { return ''; } $A = mxal_arten();
 	if ( 'zukunft' === $t['art'] && function_exists( 'mxen_opener' ) ) { return mxen_opener( $t ); }
 	$n = function_exists( 'mxzt_name' ) ? mxzt_name() : '';
-	return ( '' !== $n ? 'Hallo ' . $n . '.' : 'Hallo.' ) . ' Du hast ' . ( 'glaub' === $t['art'] ? 'diesen Glaubenssatz' : ( 'trigger' === $t['art'] ? 'diesen Trigger' : 'diesen Eintrag' ) ) . ' mitgebracht (' . ( $A[ $t['art'] ][1] ?? '' ) . ', ' . wp_date( 'j. F', strtotime( $t['tag'] . ' 12:00:00' ) ) . '):' . "\n\n„" . mxal_kurz( $t['text'], 400 ) . "“\n\nWas daran beschäftigt dich gerade am meisten?";
+	return ( '' !== $n ? 'Hallo ' . $n . '.' : 'Hallo.' ) . ' Du hast ' . ( 'glaub' === $t['art'] ? 'diesen Glaubenssatz' : ( 'trigger' === $t['art'] ? 'diesen Trigger' : 'diesen Eintrag' ) ) . ' mitgebracht (' . ( $A[ $t['art'] ][1] ?? '' ) . ( preg_match( '/^\d{4}/', (string) $t['tag'] ) ? ', ' . mxal_datum( $t['tag'], 'j. F' ) : '' ) . '):' . "\n\n„" . mxal_kurz( $t['text'], 400 ) . "“\n\nWas daran beschäftigt dich gerade am meisten?";
 }
