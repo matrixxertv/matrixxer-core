@@ -190,7 +190,7 @@ function mxtf_weg_start( $wdh_zeile = true, $kompakt = false ) {
 // Seit 1.673.0: Kurs-Start (frühere Seite "Alle Sitzungen der Reihe nach"); seit 1.674.0 kompakt: oben Mein Weg und Was passt heute nebeneinander, darunter vier kleine Karten
 function mxtf_kurs_start() {
 	$alle = mxtf_sitzungen(); $p = mxtf_prog(); $jetzt = current_time( 'timestamp' );
-	$css = '<style>html body .mxks .mxk-card{margin:0!important;padding:14px 16px!important}html body .mxks .mxk-card h3{font-size:1.1rem!important;margin:0 0 6px!important}html body .mxks #mxfx-karte h3+p.mxk-small{display:none}html body .mxks .mxks-r{display:grid;gap:12px;margin:0 0 12px;align-items:stretch}html body .mxks .mxks-1{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}html body .mxks .mxks-2{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}html body .mxks .mxks-r p{margin:0 0 6px}html body .mxks .mxks-r .mxk-btn{padding:8px 16px}</style>';
+	$css = '<style>html body .mxks .mxk-card{margin:0!important;padding:14px 16px!important}html body .mxks .mxk-card h3{font-size:1.1rem!important;margin:0 0 6px!important}html body .mxks #mxfx-karte h3+p.mxk-small{display:none}html body .mxks .mxks-r{display:grid;gap:12px;margin:0 0 12px;align-items:stretch}html body .mxks .mxks-1{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}html body .mxks .mxks-2{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}html body .mxks .mxks-3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}html body .mxks .mxks-3 .mxk-card{display:flex;flex-direction:column}html body .mxks .mxks-3 .mxk-card p{white-space:pre-line;flex:1 1 auto}html body .mxks .mxks-r p{margin:0 0 6px}html body .mxks .mxks-r .mxk-btn{padding:8px 16px}</style>';
 	$o = '<div class="mxks-r mxks-1">' . mxtf_weg_start( false, true ) . ( function_exists( 'mxfx_vorschlag_html' ) ? mxfx_vorschlag_html() : '' ) . '</div>';
 	$k = '';
 	// Zuletzt geschafft
@@ -207,13 +207,14 @@ function mxtf_kurs_start() {
 		$zl .= '<a class="mxtf-t" href="' . esc_url( mxtf_url_sitzung( $id ) ) . '"><span>' . esc_html( $alle[ $id ]['titel'] ) . '</span><em>' . ( (int) $due <= $jetzt ? 'jetzt dran' : 'ab ' . esc_html( wp_date( 'j.n.', (int) $due ) ) ) . '</em></a>';
 	}
 	if ( '' !== $zl ) { $k .= '<div class="mxk-card"><h3>🔁 Zur Wiederholung</h3>' . $zl . '</div>'; }
-	// Mein tragender Satz und Meine Stärken
+	// Mein tragender Satz und Meine Stärken: vollständig, beide Karten gleich groß
+	$ss = '';
 	if ( function_exists( 'mxen_aktuell' ) ) {
-		$kk = function ( $ic, $t, $key, $leer ) { $a = mxen_aktuell( $key ); $tx = $a ? trim( str_replace( "\n", ' · ', (string) $a['t'] ) ) : ''; if ( '' !== $tx && function_exists( 'mb_strimwidth' ) ) { $tx = mb_strimwidth( $tx, 0, 110, ' …' ); }
+		$kk = function ( $ic, $t, $key, $leer ) { $a = mxen_aktuell( $key ); $tx = $a ? trim( (string) $a['t'] ) : '';
 			return '<div class="mxk-card"><h3>' . $ic . ' ' . esc_html( $t ) . '</h3><p>' . ( '' !== $tx ? esc_html( $tx ) : '<span class="mxk-small">' . esc_html( $leer ) . '</span>' ) . '</p><a class="mxk-small" href="' . esc_url( mxtf_url( array( 'v' => 'weg' ) ) ) . '">' . ( '' !== $tx ? 'Ansehen und ändern' : 'Jetzt festhalten' ) . '</a></div>'; };
-		$k .= $kk( '🌟', 'Mein tragender Satz', 'tragsatz', 'Noch keiner festgehalten.' ) . $kk( '⭐', 'Meine Stärken', 'staerken', 'Noch keine festgehalten.' );
+		$ss = $kk( '🌟', 'Mein tragender Satz', 'tragsatz', 'Noch keiner festgehalten.' ) . $kk( '⭐', 'Meine Stärken', 'staerken', 'Noch keine festgehalten.' );
 	}
-	return $css . '<div class="mxks">' . $o . ( '' !== $k ? '<div class="mxks-r mxks-2">' . $k . '</div>' : '' ) . ( '' !== $lzk ? '<div class="mxks-r">' . $lzk . '</div>' : '' ) . '</div>';
+	return $css . '<div class="mxks">' . $o . ( '' !== $k ? '<div class="mxks-r">' . $k . '</div>' : '' ) . ( '' !== $ss ? '<div class="mxks-r mxks-3">' . $ss . '</div>' : '' ) . ( '' !== $lzk ? '<div class="mxks-r">' . $lzk . '</div>' : '' ) . '</div>';
 }
 function mxtf_position( $id ) {
 	$p = mxtf_prog(); $gesamt = count( mxtf_sitzungen() ); $r = null; $fg = 0;
