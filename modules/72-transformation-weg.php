@@ -367,6 +367,15 @@ function mxtf_sitzung_html( $id ) {
 	// Klarer Beginn: Die Sitzung startet erst, wenn sie bewusst begonnen wird (laufende Sitzungen zählen als begonnen)
 	$gest = ! empty( $z['gest'] ) || $ak > 0 || (bool) array_filter( (array) $z['msgs'], function ( $m ) { return 'u' === ( $m['r'] ?? '' ); } );
 	if ( ! $gest && isset( $_GET['los'] ) ) { if ( function_exists( 'mxfx_entparken' ) ) { mxfx_entparken( $id ); } $gest = true; $z['gest'] = 1; $all[ $id ] = $z; mxtf_sess_save( $all ); }
+	if ( ! $gest && isset( $p['done'][ $id ] ) && ! $wdh ) {
+		// Schon abgeschlossen: kein neuer Beginn, sondern ein ruhiger Hinweis mit Angebot zum Wiederholen
+		$dt = ! empty( $p['done'][ $id ]['ts'] ) ? ' am ' . wp_date( 'j.n.Y', (int) $p['done'][ $id ]['ts'] ) : '';
+		return mxtf_sitzung_css() . $zur . mxtf_nachlesen_html( $id, $s )
+			. '<div class="mxk-card mxtf-fertig"><div class="mxtf-fh" style="color:#fff!important;-webkit-text-fill-color:#fff!important">✔ Sitzung abgeschlossen</div>'
+			. '<div class="mxtf-fb"><h3>' . esc_html( $s['titel'] ) . '</h3><p>Diese Sitzung hast du' . esc_html( $dt ) . ' abgeschlossen. Dein Gespräch dazu ist gespeichert und steht oben zum Nachlesen. Möchtest du sie noch einmal machen, zum Beispiel um etwas zu vertiefen oder neu anzuschauen?</p></div>'
+			. '<div class="mxtf-fk"><button type="button" class="mxk-btn" id="mxtf-los" style="display:block;width:100%;max-width:520px;margin:12px auto 8px;text-align:center">🔁 Noch einmal machen</button></div></div>'
+			. '<script>document.getElementById("mxtf-los").addEventListener("click",function(){this.textContent="Starte …";if(window.mxbNav){mxbNav(null,"los=1")}else{location.href=location.pathname+location.search+(location.search?"&":"?")+"los=1"}})</script>';
+	}
 	if ( ! $gest ) {
 		return mxtf_sitzung_css() . $zur . mxtf_nachlesen_html( $id, $s ) . $kopf
 			. '<div class="mxk-card mxtf-fertig"><div class="mxtf-fh" style="background:linear-gradient(135deg,#5b34d1,#8a63ff);color:#fff!important;-webkit-text-fill-color:#fff!important">🔔 Beginn der Sitzung</div>'
