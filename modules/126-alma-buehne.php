@@ -376,9 +376,19 @@ function mxb_seite_html() {
 	$kopf = function_exists( 'mxal_kopf_html' ) ? mxal_kopf_html() : '';
 	$css = function_exists( 'mxkt_reiter_css_js' ) ? preg_replace( '~<script\b.*?</script>~s', '', mxkt_reiter_css_js() ) : '';
 	$alma = function_exists( 'mxal_css' ) ? mxal_css() : '';
-	return $css . $alma . mxb_css() . '<div class="mxb-wrap" id="mxb-wrap">'
-		. '<div class="mxkt mxal mxb-kopf">' . $kopf . '</div>'
-		. '<div class="mxb-bar"><button type="button" class="mxb-wk"><b>Dein Weg</b></button><button type="button" class="mxb-ek"><b>🌾 Ernte</b></button></div>'
+	$chip = preg_match( '~<span class="mxkt-chip">.*?</span>~s', $kopf, $m ) ? $m[0] : '';
+	$p = 'html body .mxb-wrap .mxb-hd.mxkt.mxkt.mxkt.mxkt.mxkt ';
+	$hcss = '<style>' . $p . '{display:flex!important;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px!important;padding:10px 16px!important;border-radius:20px!important;border:1.5px solid #d9b95f!important;background:linear-gradient(135deg,#1d1450 0%,#0b0818 60%)!important;box-shadow:0 0 22px rgba(217,185,95,.28),inset 0 0 0 1px rgba(255,255,255,.05)!important}'
+		. $p . '.mxb-hl{flex:1;min-width:0}' . $p . '.mxb-hl small{display:inline-block;margin:0 0 1px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#d9b95f!important;-webkit-text-fill-color:#d9b95f!important}' . $p . '.mxb-hl h2{margin:0;font-size:1.3rem;line-height:1.15;color:#fff!important;-webkit-text-fill-color:#fff!important}'
+		. $p . '.mxkt-chip{flex:none;margin:0}'
+		. $p . '.mxb-ha{display:flex;gap:8px;align-items:center}'
+		. $p . '.mxb-ha a,' . $p . '.mxb-ha button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px;border-radius:999px;font:inherit;font-weight:700;font-size:.95rem;line-height:1.2;text-decoration:none!important;cursor:pointer;min-width:0;flex:none}'
+		. $p . '.mxb-ha a.mxb-hs{border:1px solid #f6e2a0;background:linear-gradient(135deg,#f6e2a0,#d9b95f);color:#241800!important;-webkit-text-fill-color:#241800!important}'
+		. $p . '.mxb-ha button{border:1px solid #d9b95f;background:#241a5a;color:#fff!important;-webkit-text-fill-color:#fff!important}' . $p . '.mxb-ha button.neu{background:linear-gradient(135deg,#e9cf86,#b88a2e);color:#241800!important;-webkit-text-fill-color:#241800!important}'
+		. '@media(max-width:699px){' . $p . '{padding:10px 12px!important}' . $p . '.mxb-ha{width:100%}' . $p . '.mxb-ha a,' . $p . '.mxb-ha button{flex:1;padding:9px 8px}}</style>';
+	return $css . $alma . mxb_css() . $hcss . '<div class="mxb-wrap" id="mxb-wrap">'
+		. '<div class="mxkt mxal mxb-kopf mxb-hd"><div class="mxb-hl"><small>Mentor Portal</small><h2>✨ Wandel mit ' . esc_html( mxtf_name() ) . '</h2></div>' . $chip
+		. '<div class="mxb-ha"><a class="mxb-hs" data-voll="1" href="' . esc_url( mxtf_url() ) . '">🏡 Start</a><button type="button" class="mxb-wk"><b>Dein Weg</b></button><button type="button" class="mxb-ek"><b>🌾 Ernte</b></button></div></div>'
 		. '<div class="mxb" id="mxb">'
 		. '<aside class="mxb-w" aria-label="Dein Weg"><div class="mxb-wi">' . mxb_weg_html() . '</div></aside>'
 		. '<main class="mxkt mxal mxb-st" aria-live="polite"><div class="mxb-lade">Einen Moment …</div></main>'
