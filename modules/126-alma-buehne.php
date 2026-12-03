@@ -7,7 +7,7 @@
    Ernte = alles, was Alma aus dem Gespräch mitnimmt: Vorschläge zum Bestätigen, heute Festgehaltenes, tragender Satz, Stärken. */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-function mxb_erlaubt() { return array( 'v', 't', 'sz', 'art', 'wt', 'tm', 'z', 'w', 'raum', 'los', 'wp', 'sn', 'dd', 'dds', 'asp' ); }
+function mxb_erlaubt() { return array( 'v', 't', 'sz', 'art', 'wt', 'tm', 'z', 'w', 'raum', 'los', 'wp', 'sn', 'dd', 'dds', 'asp', 'kd' ); }
 
 // ---------------------------------------------------------------------------
 // Räume (Inhalt der Bühne und der Ernte)
@@ -267,6 +267,7 @@ function mxb_deepdive_html( $q ) {
 	// Ohne gewählten Schritt zeigt die Bühne nur die Einführung mit den drei Startkacheln
 	if ( empty( $q['dd'] ) && empty( $q['dds'] ) ) { return function_exists( 'mxp_intro_html' ) ? mxp_intro_html( 'deepdive' ) : ''; }
 	$dd = (int) ( $q['dd'] ?? 0 ); $_GET['tab'] = 'durchlauf'; if ( $dd ) { $_GET['dd'] = (string) $dd; } else { unset( $_GET['dd'] ); } if ( ! empty( $q['asp'] ) ) { $_GET['asp'] = (string) $q['asp']; } else { unset( $_GET['asp'] ); }
+	$GLOBALS['mxdk_portal'] = true; $GLOBALS['mxdk_komplett'] = ! empty( $q['kd'] ); // die Stationsreiter gibt es nur im kompletten Durchlauf
 	$sub = 'protokoll' === ( $q['dds'] ?? '' ) ? 'protokoll' : 'eintragen';
 	$css = '<style>.mxb-dd .mxbo-pane{display:block!important}.mxb-dd .mxbo-sp{display:none!important}.mxb-dd .mxbo-sp.on{display:block!important}.mxb-dd .mxbo-sub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}</style>';
 	$js = '<script>(function(){var p=document.querySelector(\'.mxbo-pane[data-t="durchlauf"]\');if(!p)return;function sub(s){p.querySelectorAll(".mxbo-sub button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-s")===s)});p.querySelectorAll(".mxbo-sp").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-s")===s)})}var sb=p.querySelector(".mxbo-sub");if(sb&&!sb._d){sb._d=1;sb.addEventListener("click",function(e){var b=e.target.closest("button[data-s]");if(b)sub(b.getAttribute("data-s"))})}sub(' . wp_json_encode( $sub ) . ')})();</script>';
@@ -331,6 +332,7 @@ function mxb_weg_dd_html() {
 		. $a( '⚡', '1 · Trigger verarbeiten', 'raum=deepdive&dd=1', 'Vom Auslöser bis zur Integration' )
 		. $a( '☯️', '2 · Die zwei Seiten eines Aspekts', 'raum=deepdive&dd=2', 'Angst dahinter und Stärke darin' )
 		. $a( '🔎', '3 · Alle Glaubenssätze', 'raum=deepdive&dd=3', 'Thema für Thema herausarbeiten' )
+		. ( function_exists( 'mxbn_vorschlaege' ) ? $a( '✍️', 'Selbst eintragen', 'raum=deepdive&dd=4', 'Die zwei Seiten eines Aspekts von Hand' ) : '' )
 		. ( function_exists( 'mxbn_html' ) ? $a( '🎭', 'Aspektarbeit', 'raum=ddasp', 'Rad, alle Aspekte, Gespräch mit einem Aspekt' ) . $a( '🛡️', 'Widerstände', 'raum=ddws', 'Festhalten und auflösen' ) : '' )
 		. $a( '📜', 'Meine Deep Dives', 'raum=deepdive&dds=protokoll', 'Protokoll nachlesen' )
 		. '</div>';
@@ -569,7 +571,7 @@ add_action( 'wp_ajax_mxdkk', function () {
 } );
 function mxb_ddkomplett_html() {
 	if ( ! mxb_dd_ok() ) { return '<div class="mxk-card"><p>Dieser Bereich ist für dich noch nicht freigeschaltet.</p></div>'; }
-	$uid = get_current_user_id(); $st = array(); foreach ( mxdkk_stationen() as $n => $x ) { $q = array(); parse_str( $x[3], $q ); $st[ $n ] = array( 'i' => $x[0], 't' => $x[1], 'd' => $x[2], 'p' => $x[3], 'u' => mxb_dd_url( $q ) ); }
+	$uid = get_current_user_id(); $st = array(); foreach ( mxdkk_stationen() as $n => $x ) { $q = array(); parse_str( $x[3], $q ); if ( 0 === strpos( $x[3], 'raum=deepdive' ) ) { $x[3] .= '&kd=1'; $q['kd'] = '1'; } $st[ $n ] = array( 'i' => $x[0], 't' => $x[1], 'd' => $x[2], 'p' => $x[3], 'u' => mxb_dd_url( $q ) ); }
 	$ei = array(); foreach ( mxdkk_einstiege() as $k => $x ) { $ei[ $k ] = array( 'n' => $x[0], 'd' => $x[1] ); }
 	$j = function ( $x ) { return wp_json_encode( $x, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); };
 	$css = '<style>

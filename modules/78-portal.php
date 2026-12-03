@@ -1221,6 +1221,15 @@ html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] details.mxd
 html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] #mxdl-err{color:#b3261e!important;-webkit-text-fill-color:#b3261e!important}
 html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-hint,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-m{color:#5d5290!important;-webkit-text-fill-color:#5d5290!important}
 html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-li,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-lg{background:#fff!important;border-color:#cdbcff!important}
+/* 1.692.1 Reiter lesbar: dunkle Schrift auf heller Karte, aktiver Reiter violett */
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button:is(:hover,:focus){background:#fff!important;border:1px solid #9a85f0!important;border-style:solid!important;border-radius:14px!important;color:#4b3a9a!important;-webkit-text-fill-color:#4b3a9a!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button b,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button small{color:#4b3a9a!important;-webkit-text-fill-color:#4b3a9a!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button b::before{color:#7459c0!important;-webkit-text-fill-color:#7459c0!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button.ta b::before{content:"4 "}html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button.tw b::before{content:"5 "}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button.on,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button.on:is(:hover,:focus){background:#7459c0!important;border-color:#7459c0!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button.on b,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button.on small,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button.on b::before{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button.ok b::after{color:#2f7d5b!important;-webkit-text-fill-color:#2f7d5b!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button.on.ok b::after{color:#fff!important;-webkit-text-fill-color:#fff!important}
 CSS;
 }
 
