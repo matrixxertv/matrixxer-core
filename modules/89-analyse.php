@@ -577,6 +577,7 @@ html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-gold,html body .mxan-f.mxan-
 html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-gold:hover,html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-gold:focus{background:#ebd38f!important}
 html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-hero,html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-qp{background:transparent;border:1px solid #6b5a30}
 html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-split{align-items:stretch}
+html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-ls{align-content:start!important;grid-auto-rows:max-content!important}html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-z{height:auto!important;min-height:0!important;align-self:start!important}
 html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-ls{position:static;align-self:stretch;height:0;min-height:100%;overflow:auto;background:transparent;border:1px solid #6b5a30;border-radius:16px;padding:10px;box-sizing:border-box}
 html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-z{background:transparent;border:1px solid #3a3050}
 html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-z.on{background:transparent;border-color:#ebd38f}
