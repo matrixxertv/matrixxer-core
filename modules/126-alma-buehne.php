@@ -218,7 +218,7 @@ function mxb_ueberblick_html() {
 	$k1 .= '<p class="mxk-small" style="margin:8px 0 0"><a href="' . esc_url( mxtf_url( array( 'v' => 'weg', 'wt' => 'verlauf' ) ) ) . '">Ganzen Verlauf ansehen ›</a></p>';
 	// Top 5
 	$k2 = '';
-	if ( function_exists( 'mxen_top5' ) ) { foreach ( mxen_top5( 5 ) as $s ) { $k2 .= '<span style="display:inline-block;margin:0 6px 6px 0;padding:5px 12px;border-radius:999px;background:rgba(37,99,235,.10);border:1px solid rgba(37,99,235,.3);font-weight:700;font-size:.95rem">' . esc_html( $s ) . '</span>'; } }
+	if ( function_exists( 'mxen_top5' ) ) { foreach ( mxen_top5( 5 ) as $s ) { $k2 .= '<span style="display:inline-block;margin:0 6px 6px 0;padding:5px 12px;border-radius:999px;background:rgba(184,134,46,.14);border:1px solid rgba(184,134,46,.5);font-weight:700;font-size:.95rem">' . esc_html( $s ) . '</span>'; } }
 	if ( '' === $k2 ) { $k2 = '<p class="mxk-small" style="margin:0">Sobald du Stärken hast, wählst du hier deine fünf wichtigsten.</p>'; }
 	$k2 .= '<p class="mxk-small" style="margin:8px 0 0"><a href="' . esc_url( mxtf_url( array( 'v' => 'weg', 'wt' => 'staerken' ) ) ) . '">Stärken & Wachstum ›</a></p>';
 	if ( function_exists( 'mxen_karte_html' ) ) { $h .= '<div class="mxen-duo">' . mxen_karte_html( '#0e7490', '🌾 Heute festgehalten', $k1 ) . mxen_karte_html( '#b8862e', '⭐ Meine Top 5', $k2 ) . '</div>'; }
@@ -255,6 +255,7 @@ function mxb_ernte_html() {
 // Ein Raum der Bühne: bisherige Ansicht ohne Rahmen, Reiter und Gesprächszeit
 function mxb_raum_html( $q ) {
 	$raum = $q['raum'] ?? '';
+	if ( 'menu' === $raum ) { return mxb_eigene_menu(); }
 	if ( 'ernte' === $raum ) { return mxb_ernte_html(); }
 	if ( 'heute' === $raum || ( empty( $q['v'] ) && empty( $q['t'] ) && empty( $q['sz'] ) ) ) { return mxb_heute_html(); }
 	// Seit 1.683.0: alte Adressen führen zu den neuen Punkten in Mein Raum
@@ -282,6 +283,13 @@ add_action( 'wp_ajax_mxb_raum', function () {
 // ---------------------------------------------------------------------------
 // Der Weg (linke Spalte)
 // ---------------------------------------------------------------------------
+// Die eigenen Themen im Menü (eigene Funktion, damit sie nach Anlegen, Umbenennen und Löschen ohne Neuladen aktualisiert werden)
+function mxb_eigene_menu() {
+	$h = '';
+	if ( function_exists( 'mxtf_eigene' ) ) { foreach ( mxtf_eigene() as $slug => $name ) { $h .= '<a class="mxb-i mxb-e" data-p="' . esc_attr( 't=' . $slug ) . '" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><i>·</i><span>' . esc_html( $name ) . '</span></a>'; } }
+	return $h;
+}
+
 function mxb_weg_html() {
 	$nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma';
 	$a = function ( $ic, $t, $p, $s = '' ) { $q = array(); parse_str( $p, $q ); return '<a class="mxb-i" data-p="' . esc_attr( $p ) . '" href="' . esc_url( mxtf_url( $q ) ) . '"><i>' . $ic . '</i><span>' . esc_html( $t ) . ( '' !== $s ? '<small>' . esc_html( $s ) . '</small>' : '' ) . '</span></a>'; };
@@ -292,7 +300,7 @@ function mxb_weg_html() {
 	$h .= $a( '📝', 'Über einen Eintrag sprechen', 'v=thema', 'Trigger, Glaubenssatz, Zukunft …' );
 	$h .= $a( '✍️', 'Eigenes Thema anlegen', 'v=eigene', 'Neues Thema, das noch nirgends steht' );
 	// Seit 1.671.0: die eigenen Themen stehen darunter in dünner Schrift
-	if ( function_exists( 'mxtf_eigene' ) ) { foreach ( mxtf_eigene() as $slug => $name ) { $h .= '<a class="mxb-i mxb-e" data-p="' . esc_attr( 't=' . $slug ) . '" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><i>·</i><span>' . esc_html( $name ) . '</span></a>'; } }
+	$h .= '<div class="mxb-eig">' . mxb_eigene_menu() . '</div>';
 	// Themen & Werkzeuge: vorerst nicht im Menü (Seite bleibt erhalten, nur der Menüpunkt ist weg)
 	// $h .= $a( '🧰', 'Themen & Werkzeuge', 'v=themen', 'Trigger, tragende Sätze und mehr' );
 	$h .= '</div><div class="mxb-grp" data-g="k" style="display:none">';
@@ -364,6 +372,11 @@ function mxb_css() {
 		. '.mxb-er .mxk-card{margin:0 0 10px}.mxb-er .mxen-vz textarea{width:100%;box-sizing:border-box}.mxb-er .mxen-vb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}'
 		. '.mxb-ex{display:none;margin:0 0 10px;padding:8px 12px;border-radius:12px;border:1px solid #b7a9e3;background:#fff;color:#241a4a;font:inherit;font-weight:700;cursor:pointer}'
 		. '.mxb-lade{padding:18px;text-align:center;color:#d9cffb}'
+		// Seit 1.685.0: alle Karten in Mein Raum haben dieselbe Themenfarbe Gold (Überschrift und Rand)
+		. 'html body .mxb-wrap .mxb-st .mxen-c{--c:#b8932f!important}'
+		. 'html body .mxb-wrap .mxb-st .mxen-c .mxen-ch{background:linear-gradient(135deg,#ecd58f,#d9b95f)!important;color:#241800!important;-webkit-text-fill-color:#241800!important}'
+		. 'html body .mxb-wrap .mxb-st .mxen-c .mxen-ch *{color:#241800!important;-webkit-text-fill-color:#241800!important}'
+		. 'html body .mxb-wrap .mxb-st .mxtf-gl h4{color:#7a5a12!important}'
 		. '.mxb-st .mxhub-g{display:none!important}.mxb-st .mxab-kw{display:block!important}.mxb-st .mxab-kl,.mxb-st .mxab-ksel{display:none!important}'
 		// mittel (unter 1000 px Breite): Weg und Bühne, die Ernte öffnet als Karte
 		. '.mxb-wrap.eng .mxb{grid-template-columns:minmax(220px,270px) minmax(0,1fr)}'
@@ -391,6 +404,7 @@ function mxb_js() {
 		. 'var TB=R.querySelectorAll(".mxb-ha button[data-t]"),tcur="g";function tab(t){tcur=t;TB.forEach(function(b){b.classList.toggle("on",b.getAttribute("data-t")===t)});W.querySelectorAll(".mxb-grp").forEach(function(g){g.style.display=g.getAttribute("data-g")===t?"":"none"})}'
 		. 'TB.forEach(function(b){b.addEventListener("click",function(){var t=b.getAttribute("data-t");tab(t);W.classList.remove("zu");var g=W.querySelector(".mxb-grp[data-g=\""+t+"\"] a.mxb-i");if(g)g.click()})});'
 		. 'function mark(){var key=cur,m=null;W.querySelectorAll("a.mxb-i").forEach(function(a){var on=a.getAttribute("data-p")===key;a.classList.toggle("on",on);if(on)m=a});if(!m){var tm=/(?:^|&)t=([^&]+)/.exec(key||"");if(tm){W.querySelectorAll("a.mxb-s").forEach(function(a){if(a.getAttribute("data-p")==="v=sitzung&sz="+tm[1]){a.classList.add("on");m=a}})}}if(m){var d=m.closest("details");if(d)d.open=true;var gr=m.closest(".mxb-grp");if(gr)tab(gr.getAttribute("data-g"))}}'
+		. 'function menu(){post("raum=menu").then(function(j){var m=W.querySelector(".mxb-eig");if(!j||!j.success||!m)return;m.innerHTML=j.data.html||"";mark()})}'
 		. 'function ernte(){post("raum=ernte").then(function(j){if(!j||!j.success)return;var n=j.data.n||0;if(EK){EK.classList.toggle("neu",n>0);EK.querySelector("b").textContent="🌾 Ernte"+(n>0?" · "+n+" wartet":"")}})}'
 		. 'function load(p,push){p=qs(p)||"raum=heute";var hp=p.replace(/&?los=1/,"")||"raum=heute";cur=hp;var my=++seq;mark();ER.classList.remove("offen");ST.innerHTML="<div class=\"mxb-lade\">Einen Moment …</div>";'
 		. 'if(push){try{history.pushState(null,"","#"+hp)}catch(e){}}'
@@ -398,8 +412,8 @@ function mxb_js() {
 		. 'window.mxbNav=function(u,x){var p=u==null?cur:(String(u).indexOf("?")>-1?fromUrl(u):String(u));if(p===null||p===undefined)p=cur;if(x)p+="&"+x;load(p,u!=null||!!x);ernte()};'
 		. 'function fromUrl(u){try{var x=new URL(u,location.href);return x.search.indexOf("ansicht=transformation")>-1?qs(x.search):null}catch(e){return null}}'
 		. 'R.addEventListener("click",function(e){var x=e.target.closest&&e.target.closest(".mxb-ex");if(x){ER.classList.remove("offen");return}var a=e.target.closest&&e.target.closest("a[href]");if(!a||!R.contains(a)||e.metaKey||e.ctrlKey||e.shiftKey||a.target==="_blank"||a.hasAttribute("data-voll"))return;var p=a.getAttribute("data-p")||fromUrl(a.href);if(p===null||p===undefined)return;e.preventDefault();load(p,true)});'
-		. 'R.addEventListener("submit",function(e){var f=e.target;if(!f||f.tagName!=="FORM"||!R.contains(f))return;var ac=f.getAttribute("action")||"";if(ac.indexOf("admin-post.php")<0)return;var act=f.querySelector("[name=action]");if(act&&/export|download/i.test(act.value))return;e.preventDefault();var fd=new FormData(f);if(e.submitter&&e.submitter.name){fd.append(e.submitter.name,e.submitter.value)}var inE=ER.contains(f),was=cur;'
-		. 'fetch(ac,{method:"POST",body:fd,credentials:"same-origin",redirect:"follow"}).then(function(r){var p=inE?null:fromUrl(r.url);ernte();if(inE){if(/^v=weg/.test(was))load(was,false);else mark()}else{load(p||was,true)}}).catch(function(){alert("Das hat leider nicht geklappt. Bitte noch einmal.")})});'
+		. 'R.addEventListener("submit",function(e){var f=e.target;if(!f||f.tagName!=="FORM"||!R.contains(f))return;var ac=f.getAttribute("action")||"";if(ac.indexOf("admin-post.php")<0)return;var act=f.querySelector("[name=action]");if(act&&/export|download/i.test(act.value))return;var eig=!!(act&&/^mxtf_eigen/.test(act.value));e.preventDefault();var fd=new FormData(f);if(e.submitter&&e.submitter.name){fd.append(e.submitter.name,e.submitter.value)}var inE=ER.contains(f),was=cur;'
+		. 'fetch(ac,{method:"POST",body:fd,credentials:"same-origin",redirect:"follow"}).then(function(r){var p=inE?null:fromUrl(r.url);ernte();if(eig)menu();if(inE){if(/^v=weg/.test(was))load(was,false);else mark()}else{load(p||was,true)}}).catch(function(){alert("Das hat leider nicht geklappt. Bitte noch einmal.")})});'
 		. 'var qi=R.querySelector(".mxb-q");if(qi){qi.addEventListener("input",function(){var t=qi.value.trim().toLowerCase();if(t){W.querySelectorAll(".mxb-grp").forEach(function(g){g.style.display=""})}else{tab(tcur)}W.querySelectorAll("a.mxb-i").forEach(function(a){a.style.display=!t||a.textContent.toLowerCase().indexOf(t)>-1?"":"none"});W.querySelectorAll("details.mxb-m").forEach(function(d){var any=false;d.querySelectorAll("a.mxb-i").forEach(function(a){if(a.style.display!=="none")any=true});d.style.display=any?"":"none";if(t&&any)d.open=true})})}'
 		. 'if(WK){WK.addEventListener("click",function(){W.classList.toggle("zu")})}'
 		. 'if(EK){EK.addEventListener("click",function(){ER.classList.toggle("offen")})}'

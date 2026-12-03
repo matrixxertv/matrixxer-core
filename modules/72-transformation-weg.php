@@ -214,7 +214,7 @@ function mxtf_kurs_start() {
 			return '<div class="mxk-card"><h3>' . $ic . ' ' . esc_html( $t ) . '</h3><p>' . ( '' !== $tx ? esc_html( $tx ) : '<span class="mxk-small">' . esc_html( $leer ) . '</span>' ) . '</p><a class="mxk-small" href="' . esc_url( mxtf_url( array( 'v' => 'weg' ) ) ) . '">' . ( '' !== $tx ? 'Ansehen und ändern' : 'Jetzt festhalten' ) . '</a></div>'; };
 		$r1 = function ( $c ) { return '<div class="mxks-r mxks-1">' . $c . '</div>'; }; $mr = esc_url( mxtf_url( array( 'v' => 'weg', 'wt' => 'saetze' ) ) );
 		$ss = $r1( '<div class="mxk-card"><h3>🌟 Mein tragender Satz</h3>' . ( function_exists( 'mxen_satz_uebersicht' ) ? mxen_satz_uebersicht( false ) : '' ) . '<a class="mxk-small" href="' . $mr . '">Ansehen und ändern</a></div>' )
-			. $r1( '<div class="mxk-card"><h3>⭐ Meine Stärken</h3>' . ( function_exists( 'mxen_staerken_uebersicht' ) ? mxen_staerken_uebersicht( false, 5 ) : '' ) . '<a class="mxk-small" href="' . $mr . '">Top 5 wählen, alle Stärken und Almas Blick in Mein Raum</a></div>' );
+			. $r1( '<div class="mxk-card"><h3>⭐ Meine Stärken</h3>' . ( function_exists( 'mxen_staerken_uebersicht' ) ? mxen_staerken_uebersicht( false, 5 ) : '' ) . '<a class="mxk-small" href="' . esc_url( mxtf_url( array( 'v' => 'weg', 'wt' => 'staerken' ) ) ) . '">Top 5 wählen, alle Stärken und Almas Blick in Mein Raum</a></div>' );
 	}
 	return $css . '<div class="mxks">' . $o . ( '' !== $k ? '<div class="mxks-r">' . $k . '</div>' : '' ) . $ss . ( '' !== $lzk ? '<div class="mxks-r">' . $lzk . '</div>' : '' ) . '</div>';
 }

@@ -393,7 +393,7 @@ function mxen_top5_html() {
 	$kand = mxen_top5_kandidaten(); if ( ! $kand ) { return '<p class="mxk-small" style="margin:0">Sobald du Stärken hast, kannst du hier deine fünf wichtigsten wählen.</p>'; }
 	$top = mxen_top5(); $tn = array_map( 'mxen_norm', $top ); $id = 'mxen-t5-' . wp_rand( 100, 999 );
 	$h = '<p class="mxk-small" style="margin:0 0 6px">Diese fünf stehen auf deiner Kurs-Start-Seite.</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px">';
-	foreach ( $top as $t ) { $h .= '<span style="padding:5px 12px;border-radius:999px;background:rgba(37,99,235,.10);border:1px solid rgba(37,99,235,.3);font-weight:700;font-size:.95rem">' . esc_html( $t ) . '</span>'; }
+	foreach ( $top as $t ) { $h .= '<span style="padding:5px 12px;border-radius:999px;background:rgba(184,134,46,.14);border:1px solid rgba(184,134,46,.5);font-weight:700;font-size:.95rem">' . esc_html( $t ) . '</span>'; }
 	$h .= '</div><details><summary class="mxk-small" style="cursor:pointer;font-weight:700">Meine Top 5 ändern</summary><form id="' . $id . '" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:8px 0 0"><input type="hidden" name="action" value="mxen_top">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false ) . '<div style="display:flex;flex-wrap:wrap;gap:6px">';
 	foreach ( $kand as $t ) { $h .= '<label style="display:inline-flex;gap:6px;align-items:center;padding:5px 12px;border-radius:999px;border:1px solid rgba(0,0,0,.2);cursor:pointer"><input type="checkbox" name="sel[]" value="' . esc_attr( $t ) . '"' . ( in_array( mxen_norm( $t ), $tn, true ) ? ' checked' : '' ) . '>' . esc_html( $t ) . '</label>'; }
 	$h .= '</div><p class="mxk-small" style="margin:8px 0 4px">Du kannst bis zu 5 wählen.</p><button class="mxk-btn">Top 5 speichern</button></form>'
@@ -412,16 +412,16 @@ function mxen_ziel_html() { return mxen_ziel_duo(); }
 function mxen_saetze_html() {
 	$P = mxen_punkte();
 	$h = mxen_vor_hinweis()
-		. mxen_karte_html( '#4b2fd0', $P['tragsatz'][0] . ' ' . $P['tragsatz'][1], mxen_satz_uebersicht( true ), ( 1 === count( mxen_zeilen( 'tragsatz' ) ) ? '1 Satz' : count( mxen_zeilen( 'tragsatz' ) ) . ' Sätze' ) )
-		. mxen_karte_html( '#2563eb', $P['staerken'][0] . ' ' . $P['staerken'][1], mxen_staerken_uebersicht( true ), ( 1 === count( mxen_zeilen( 'staerken' ) ) ? '1 Eintrag' : count( mxen_zeilen( 'staerken' ) ) . ' Einträge' ) );
+		. mxen_karte_html( '#4b2fd0', $P['tragsatz'][0] . ' ' . $P['tragsatz'][1], mxen_satz_uebersicht( true ), ( 1 === count( mxen_zeilen( 'tragsatz' ) ) ? '1 Satz' : count( mxen_zeilen( 'tragsatz' ) ) . ' Sätze' ) );
 	return $h . ( function_exists( 'mxen_paare_html' ) ? mxen_paare_html() : '' );
 }
 // Eigene Seite im Menü: Top 5, was Alma in dir sieht, Wachstumsfelder
 function mxen_staerken_seite_html() {
+	$P = mxen_punkte(); $n = count( mxen_zeilen( 'staerken' ) );
 	return mxen_karte_html( '#b8862e', '🏆 Meine Top 5', mxen_top5_html() )
-		. mxen_karte_html( '#0e7490', '🔭 Was ' . mxtf_name() . ' in dir sieht', mxen_sieht_html() )
-		. mxen_karte_html( '#8a5a2b', '🌱 Wo du wachsen kannst', mxen_sw_html() )
-		. '<p class="mxk-small" style="margin:8px 0 0"><a href="' . esc_url( mxen_u( array( 'v' => 'weg', 'wt' => 'saetze' ) ) ) . '">Meine eigenen Stärken und Sätze ›</a></p>';
+		. mxen_karte_html( '#b8862e', $P['staerken'][0] . ' ' . $P['staerken'][1], mxen_staerken_uebersicht( true ), ( 1 === $n ? '1 Eintrag' : $n . ' Einträge' ) )
+		. mxen_karte_html( '#b8862e', '🔭 Was ' . mxtf_name() . ' in dir sieht', mxen_sieht_html() )
+		. mxen_karte_html( '#b8862e', '🌱 Wo du wachsen kannst', mxen_sw_html() );
 }
 // Verlauf: pro Tag, was sich bei welchem Punkt geändert hat (Tag => Html)
 function mxen_zeitleiste_map( $nur = '' ) {
@@ -454,7 +454,7 @@ function mxen_verlauf_html( $f = '' ) {
 add_action( 'admin_post_mxen_save', function () {
 	mxtf_post_ok();
 	foreach ( mxen_punkte() as $k => $x ) { mxen_add( $k, sanitize_textarea_field( wp_unslash( $_POST[ 'p_' . $k ] ?? '' ) ), 'selbst', 'von dir eingetragen' ); }
-	$wp = sanitize_key( $_POST['wp'] ?? '' ); mxtf_back( array( 'v' => 'weg', 'wt' => in_array( $wp, array( 'tragsatz', 'staerken' ), true ) ? 'saetze' : 'version', 'tm' => 'ok' ) );
+	$wp = sanitize_key( $_POST['wp'] ?? '' ); mxtf_back( array( 'v' => 'weg', 'wt' => 'tragsatz' === $wp ? 'saetze' : ( 'staerken' === $wp ? 'staerken' : 'version' ), 'tm' => 'ok' ) );
 } );
 add_action( 'admin_post_mxen_start', function () {
 	mxtf_post_ok(); $uid = get_current_user_id(); $m = sanitize_key( $_POST['m'] ?? '' );
