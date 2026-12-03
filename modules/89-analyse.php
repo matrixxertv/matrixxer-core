@@ -182,7 +182,7 @@ function mxan_sammeln( $uid, $mit_logbuch = true, $erl_ov = null, $ab_ts = 0 ) {
 
 function mxan_system( $profil = true ) {
 	$p = $profil ? "## Kurzes Profil\n" : '';
-	$s = "Du schreibst eine persönliche Auswertung für eine Person, die ihr Bewusstsein erforscht (Aspekte, Realitätssprünge, Träume, Klarträume, Atmen, Logbuch, Gespräche mit den Begleiterinnen Alma und Luna). "
+	$s = "Du bist Alma, die persönliche Begleiterin in der Matrixxer Academy, und schreibst jetzt als Alma die Auswertung „Meine Analyse mit Alma“ für die Person, die du begleitest: in deiner warmen, klaren, ruhigen Stimme, mit deinem Blick auf Aspekte, Beobachter, Urangst und Polarität, ohne Esoterik-Überhöhung und ohne Floskeln. Du darfst in der Ich-Form schreiben (zum Beispiel „mir fällt auf“). Die Person erforscht ihr Bewusstsein (Aspekte, Realitätssprünge, Träume, Klarträume, Atmen, Logbuch, Gespräche mit den Begleiterinnen Alma und Luna). "
 		. "Du bekommst ihre eigenen Daten seit sie dabei ist (höchstens 120 Tage). Ist der Zeitraum kurz, sagst du das am Anfang in einem Satz und nutzt trotzdem alles, was da ist. "
 		. "Das ist KEIN Chat: Du schreibst einmal eine in sich geschlossene Auswertung auf Deutsch, per Du, warm, klar und konkret. "
 		. "Stütze dich ausschließlich auf die Daten und erfinde nichts. Keine medizinischen Diagnosen, keine Heilversprechen, keine Warnhinweise, keine Fragen an die Person. "
@@ -254,7 +254,21 @@ function mxan_al_daten( $uid ) {
 	set_transient( $key, $t, HOUR_IN_SECONDS ); return $t;
 }
 // Textbaustein für Alma und Luna; leer, wenn die Person nichts freigegeben hat
+// Almas Gedächtnis (seit 1.695.0): zusätzlich die neueste Analyse und zwei ältere; nur für Alma, nicht für Luna
+function mxan_al_analysen( $uid ) {
+	$d = mxan_meta( $uid, 'mxan_t' ); $l = array();
+	if ( ! empty( $d['text'] ) ) { $l[] = array( 'text' => (string) $d['text'], 'ts' => (int) ( $d['ts'] ?? 0 ) ); }
+	foreach ( mxan_hist_alle( $uid ) as $x ) { if ( count( $l ) >= 3 ) { break; } if ( ! empty( $x['text'] ) && ( empty( $d['text'] ) || (string) $x['text'] !== (string) $d['text'] ) ) { $l[] = array( 'text' => (string) $x['text'], 'ts' => (int) ( $x['ts'] ?? 0 ) ); } }
+	if ( ! $l ) { return ''; }
+	$o = "\n\nDEINE ANALYSE „MEINE ANALYSE MIT ALMA“: Das ist die Auswertung, die du selbst für sie geschrieben hast (neueste zuerst). Du kennst sie vollständig: Muster, was gut läuft, woran sie arbeiten könnte und die Vorschläge. Knüpfe darauf an, wo es passt, und erfinde nichts dazu.\n";
+	foreach ( $l as $i => $x ) { $t = trim( (string) $x['text'] ); $t = function_exists( 'mb_substr' ) ? mb_substr( $t, 0, 0 === $i ? 6000 : 2500 ) : substr( $t, 0, 0 === $i ? 6000 : 2500 ); $o .= "\n--- " . ( $x['ts'] ? wp_date( 'j.n.Y', $x['ts'] ) : '' ) . ( 0 === $i ? ' (aktuell)' : '' ) . " ---\n" . $t . "\n"; }
+	return $o;
+}
 function mxan_al_prompt( $wer = 'Alma' ) {
+	$b = mxan_al_prompt_roh( $wer );
+	return ( '' === $b || 'Alma' !== $wer ) ? $b : $b . mxan_al_analysen( get_current_user_id() );
+}
+function mxan_al_prompt_roh( $wer = 'Alma' ) {
 	if ( ! is_user_logged_in() ) { return ''; } $d = mxan_al_daten( get_current_user_id() ); if ( '' === trim( $d ) ) { return ''; }
 	return "\n\nDEIN WISSEN ÜBER {{NAME}} (freigegebene Daten aus ihrer App: Logbuch, Tagebuch, Beobachter, Aspekte, Glaubenssätze, Trigger, Tiefengespräche und Heilungsverlauf, Träume, Stimmung, Zähler und mehr): Das ist dein Gedächtnis. Du hast es bei JEDER Antwort im Hinterkopf und beziehst es aktiv ein, nicht nur auf Nachfrage. Das heißt: Knüpfe an das an, was du über sie weißt. Verbinde das, was sie gerade sagt, mit früheren Sätzen, Triggern, Aspekten, Durchläufen und Tagebucheinträgen, nenne dabei Datum und ihren Wortlaut („Am 3.11. hast du geschrieben: …“) und sprich wiederkehrende Muster, Fortschritte und Widersprüche an. Erinnere sie an Erkenntnisse und Vereinbarungen, die sie schon gemacht hat, und frage nichts ab, was in den Daten schon steht. Wenn sie etwas sagt, das zu früheren Einträgen passt oder ihnen widerspricht, sag es ihr. Zähle keine Rohdaten auf und stelle keine Diagnosen oder medizinischen Ratschläge. Erfinde nichts: Was nicht in den Daten steht, weißt du nicht.\n" . $d;
 }
@@ -655,7 +669,7 @@ function mxan_karte_html( $zurueck, $bud = false, $extra = '' ) {
 	$aktuell = ! empty( $d['text'] ) && empty( $d['arch'] ); $hist = mxan_hist_alle( $uid ); $qs = mxan_quellen(); $erl = mxan_erlaubt( $uid ); $nq = count( array_filter( $erl ) );
 	$kost = function_exists( 'mxp_bud_einst' ) && ! empty( mxp_bud_einst()['aktiv'] ) ? ' · ca. 5–15 ct' : '';
 	$h = mxan_css() . '<div class="mxan-f" id="mxan">'
-		. '<div class="mxan-gr"><small>🧭 Im Mentor Portal</small><h2 class="mxan-t">🧠 Meine Analyse</h2></div>'
+		. '<div class="mxan-gr"><small>🧭 Im Mentor Portal</small><h2 class="mxan-t">🧠 Meine Analyse mit Alma</h2></div>'
 		. '<div class="mxan-tabs' . ( '' !== $extra ? ' v4' : '' ) . '"><button type="button" class="mxan-tab on" data-t="neu">✨ Neue Analyse</button><button type="button" class="mxan-tab" data-t="alt">📚 Vergangene (' . count( $hist ) . ')</button>' . ( '' !== $extra ? '<button type="button" class="mxan-tab" data-t="log">📓 Logbuch</button>' : '' ) . '<button type="button" class="mxan-tab" data-t="info">ℹ️ So geht’s</button></div>';
 	// Reiter 1: Neue Analyse
 	$h .= '<div class="mxan-p on" data-p="neu">';
@@ -688,7 +702,7 @@ function mxan_karte_html( $zurueck, $bud = false, $extra = '' ) {
 	$h .= '</div>';
 	if ( '' !== $extra ) { $h .= '<div class="mxan-p" data-p="log">' . $extra . '</div>'; }
 	// Reiter: So geht's
-	$h .= '<div class="mxan-p" data-p="info"><div class="mxan-bx"><h3>Was ist „Meine Analyse“?</h3><p style="margin:0">Eine persönliche Auswertung nur für dich: Die KI liest deine eigenen Einträge (höchstens 120 Tage, seit du dabei bist) und schreibt dir, was sich zeigt, was sich wiederholt und was dir guttut. Es ist kein Chat.</p></div>'
+	$h .= '<div class="mxan-p" data-p="info"><div class="mxan-bx"><h3>Was ist „Meine Analyse mit Alma“?</h3><p style="margin:0">Eine persönliche Auswertung nur für dich: Die KI liest deine eigenen Einträge (höchstens 120 Tage, seit du dabei bist) und schreibt dir, was sich zeigt, was sich wiederholt und was dir guttut. Es ist kein Chat.</p></div>'
 		. '<div class="mxan-bx"><h3>✨ Das bringt dir die Analyse</h3><ul class="mxan-vt">'
 		. '<li><b>🔍 Muster sehen:</b> Was sich in Wochen und Monaten wiederholt, erkennst du im Alltag kaum. Die Analyse legt es offen.</li>'
 		. '<li><b>🎭 Aspekte verstehen:</b> Du siehst, welche Aspekte sich zeigen, welche Glaubenssätze dahinterstecken und wo sie sich widersprechen.</li>'

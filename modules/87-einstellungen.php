@@ -281,7 +281,7 @@ function mxse_ki( $uid, $s = '', $ana = false ) {
 		$t['al'] = array( '🦋 🌙', 'Alma und Luna', 'Was sie von dir wissen dürfen', $a );
 	}
 	if ( function_exists( 'mxlb_ok' ) && mxlb_ok() && function_exists( 'mxlb_einst_html' ) ) { $t['lb'] = array( '🧭', 'Deep Dive und Traumdeutung', 'Kurzer Auszug aus deinen anderen Bereichen', '<div class="mxk-card">' . mxlb_einst_html( $uid ) . '</div>' ); }
-	if ( $ana ) { $t['ana'] = array( '🧠', 'Meine Analyse', 'Welche Daten in die Auswertung einfließen', mxan_einst_html( $uid ) ); }
+	if ( $ana ) { $t['ana'] = array( '🧠', 'Meine Analyse mit Alma', 'Welche Daten in die Auswertung einfließen', mxan_einst_html( $uid ) ); }
 	if ( ! $t ) { return ''; }
 	if ( ! isset( $t[ $s ] ) ) { $s = 1 === count( $t ) ? (string) key( $t ) : ''; }
 	$h = '<p class="mxk-small" style="margin:0 0 10px">Hier legst du für jede KI fest, was sie von dir lesen darf. Ohne Freigabe liest sie nichts. Tippe einen Abschnitt an.</p>';

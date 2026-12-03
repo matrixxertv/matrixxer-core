@@ -40,6 +40,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-12-03' => array(
+			array( 'neu', '<b>Meine Analyse mit Alma</b>: Die Analyse schreibt jetzt Alma selbst, in ihrer Stimme. Alma kennt deine Analysen und knüpft in Wandel und Deep Dive daran an. Für Mitglieder des Mentor Portals.' ),
 			array( 'neu', '<b>Traumdeutung mit Luna</b>: Die Traumdeutung ist jetzt ein Teil von Klartraum mit Luna (Reiter „Träume deuten“). Luna kennt dein Traumjournal und deine gespeicherten Deutungen und hilft dir im Unterricht damit. Für Mitglieder des Mentor Portals.' ),
 		),
 		'2026-12-01' => array(

@@ -69,7 +69,7 @@ function mxum_sym( $titel ) {
 	elseif ( false !== strpos( $t, 'Deep Dive' ) ) { $b = '<path d="M2.5 8.2c2.4-2.4 4.4-2.4 6.8 0s4.4 2.4 6.8 0 3.6-2 5.4-.6"/><path d="M12 11.5v8.6m-3.7-3.8l3.7 3.8 3.7-3.8"/><circle cx="5.6" cy="15" r="1.1" fill="currentColor" stroke="none"/><circle cx="18.6" cy="15.8" r="1.5" fill="currentColor" stroke="none"/><circle cx="17.4" cy="11.8" r=".8" fill="currentColor" stroke="none"/>'; }
 	elseif ( false !== strpos( $t, 'Traumdeutung' ) ) { $b = '<circle cx="12" cy="10.4" r="7.4" fill="currentColor" fill-opacity=".22"/><path d="M6.4 19.6h11.2l-1.6-3.4H8z" fill="currentColor" fill-opacity=".4"/><path d="M12 7.4l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="currentColor" stroke="none"/><path d="M7.6 7.4a5.2 5.2 0 0 1 3-2.2" stroke-opacity=".7"/>'; }
 	elseif ( false !== strpos( $t, 'Ruhepol' ) ) { $b = '<circle cx="12" cy="5.2" r="2.4" fill="currentColor" fill-opacity=".4"/><path d="M8.6 15.4c.5-3.6 1.7-5.9 3.4-5.9s2.9 2.3 3.4 5.9" fill="currentColor" fill-opacity=".22"/><path d="M3.4 19.2c3-1.4 5.2-3.4 8.6-3.4s5.6 2 8.6 3.4"/><path d="M6.6 14.2c1.6.9 3.2 1.2 5.4 1.2s3.8-.3 5.4-1.2" stroke-opacity=".6"/>'; }
-	elseif ( false !== strpos( $t, 'Auswertung' ) ) { $b = '<path d="M3.6 20.4h16.8" stroke-opacity=".6"/><path d="M4.4 11.4v6M9.6 13v4.4M14.8 9.4v8M20 6.2v11.2" stroke-opacity=".35" stroke-width="2.4"/><path d="M3.8 15.6l5.2-5.2 3.6 3.2 6.6-7.6"/><circle cx="19.4" cy="5.4" r="1.7" fill="currentColor" stroke="none"/>'; }
+	elseif ( false !== strpos( $t, 'Auswertung' ) || false !== strpos( $t, 'Analyse' ) ) { $b = '<path d="M3.6 20.4h16.8" stroke-opacity=".6"/><path d="M4.4 11.4v6M9.6 13v4.4M14.8 9.4v8M20 6.2v11.2" stroke-opacity=".35" stroke-width="2.4"/><path d="M3.8 15.6l5.2-5.2 3.6 3.2 6.6-7.6"/><circle cx="19.4" cy="5.4" r="1.7" fill="currentColor" stroke="none"/>'; }
 	else { return ''; }
 	return $o . $b . '</svg>';
 }
@@ -236,15 +236,15 @@ function mxum_html( $uid ) {
 	foreach ( $mp as $m ) {
 		if ( 'Übersicht' === $m[1] ) { continue; } // steht schon als Stargates-Knopf im Menü
 		if ( 'AI-Mind' === $m[1] ) { $m[1] = 'Matrixxer AI Mind'; }
-		if ( 'Meine Analyse' === $m[1] ) { $m[1] = 'Auswertung'; $m[2] = 'Deine Auswertung mit KI'; }
+		if ( 'Meine Analyse mit Alma' === $m[1] ) { $m[1] = 'Analyse mit Alma'; $m[2] = 'Deine Auswertung mit Alma'; }
 		$sy = mxum_sym( $m[1] ); if ( '' !== $sy ) { $m[0] = $sy; }
-		if ( in_array( $m[1], array( 'Deep Dive', 'Matrixxer AI Mind', 'Traumdeutung mit Luna', 'Ruhepol', 'Auswertung' ), true ) ) { $mp_b[] = $m; } else { $mp_a[] = $m; }
+		if ( in_array( $m[1], array( 'Deep Dive', 'Matrixxer AI Mind', 'Traumdeutung mit Luna', 'Ruhepol', 'Analyse mit Alma' ), true ) ) { $mp_b[] = $m; } else { $mp_a[] = $m; }
 	}
 	// Seelenportal: feste Reihenfolge, Auswertung als ganze Zeile am Ende
-	$ord = array( 'Matrixxer AI Mind' => 1, 'Deep Dive' => 2, 'Traumdeutung mit Luna' => 3, 'Ruhepol' => 4, 'Auswertung' => 5 );
+	$ord = array( 'Matrixxer AI Mind' => 1, 'Deep Dive' => 2, 'Traumdeutung mit Luna' => 3, 'Ruhepol' => 4, 'Analyse mit Alma' => 5 );
 	usort( $mp_b, function ( $x, $y ) use ( $ord ) { return ( $ord[ $x[1] ] ?? 9 ) <=> ( $ord[ $y[1] ] ?? 9 ); } );
 	foreach ( $mp_b as $bi => $bx ) { if ( 'Deep Dive' === $bx[1] ) { $mp_b[ $bi ][1] = 'Deep Dive mit Alma'; } }
-	foreach ( $mp_b as $bi => $bx ) { if ( 'Auswertung' === $bx[1] ) { $mp_b[ $bi ]['voll'] = 1; $mp_b[ $bi ]['mehr'] = array( '🔍 Muster erkennen, die dir im Alltag entgehen', '🎭 Deine Aspekte und Glaubenssätze verstehen', '🌙 Träume, Schlaf, Stimmung und Energie verbinden', '📈 Deine Entwicklung sehen, auch was dir selbst nicht mehr auffällt', '🎯 Höchstens drei Punkte zum Dranbleiben, jede Auswertung bleibt gespeichert' ); } }
+	foreach ( $mp_b as $bi => $bx ) { if ( 'Analyse mit Alma' === $bx[1] ) { $mp_b[ $bi ]['voll'] = 1; $mp_b[ $bi ]['mehr'] = array( '🔍 Muster erkennen, die dir im Alltag entgehen', '🎭 Deine Aspekte und Glaubenssätze verstehen', '🌙 Träume, Schlaf, Stimmung und Energie verbinden', '📈 Deine Entwicklung sehen, auch was dir selbst nicht mehr auffällt', '🎯 Höchstens drei Punkte zum Dranbleiben, jede Auswertung bleibt gespeichert' ); } }
 	// Welt: Mentor Portal, wenn der Bereich dazugehört oder (auf neutralen Seiten wie Mein Tag, Tools, Start) die gewählte Welt das Portal ist
 	$mp_ok = $adm || ( function_exists( 'mxp_ok' ) && mxp_ok() );
 	$wc = isset( $_COOKIE['mxn_welt'] ) ? sanitize_key( wp_unslash( $_COOKIE['mxn_welt'] ) ) : '';

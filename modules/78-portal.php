@@ -42,13 +42,13 @@ function mxp_ist_frei( $key ) {
 // Die Bereiche für das Aufklapp-Menü am Knopf „Mentor Portal“ (nur für die Leitung)
 // Menü nach Zugang gefiltert: Käufer sehen nur, was für sie offen ist (Admin alles)
 function mxp_menue() {
-	$map = array( 'Wandel mit Alma' => 'wandel', 'Klartraum mit Luna' => 'klartraum', 'Matrixxer AI Mind' => 'wissen', 'Deep Dive' => 'durchlauf', 'Traumdeutung mit Luna' => 'traumdeutung', 'Meine Analyse' => 'analyse' );
+	$map = array( 'Wandel mit Alma' => 'wandel', 'Klartraum mit Luna' => 'klartraum', 'Matrixxer AI Mind' => 'wissen', 'Deep Dive' => 'durchlauf', 'Traumdeutung mit Luna' => 'traumdeutung', 'Meine Analyse mit Alma' => 'analyse' );
 	$adm = current_user_can( 'manage_options' ); $o = array();
 	foreach ( mxp_menue_roh() as $m ) {
 		if ( ! $adm ) {
 			if ( in_array( $m[1], array( 'Astralreisen mit Luna', 'Dissoziation' ), true ) ) { continue; }
 			if ( isset( $map[ $m[1] ] ) && ! mxp_hat_zugang( $map[ $m[1] ] ) ) { continue; }
-			if ( 'Meine Analyse' === $m[1] && ( ! function_exists( 'mxan_zugang' ) || ! mxan_zugang() ) ) { continue; }
+			if ( 'Meine Analyse mit Alma' === $m[1] && ( ! function_exists( 'mxan_zugang' ) || ! mxan_zugang() ) ) { continue; }
 		}
 		$o[] = $m;
 	}
@@ -65,7 +65,7 @@ function mxp_leiste_html() {
 		$tr = 0; foreach ( $qs as $k => $v ) { if ( isset( $q[ $k ] ) && (string) $q[ $k ] === (string) $v ) { $tr++; } else { $tr = -99; break; } }
 		if ( $tr > $best ) { $best = $tr; $on = $i; }
 	}
-	$kurz = array( 'Wandel mit Alma' => 'Alma', 'Klartraum mit Luna' => 'Luna', 'Meine Analyse' => 'Analyse' );
+	$kurz = array( 'Wandel mit Alma' => 'Alma', 'Klartraum mit Luna' => 'Luna', 'Meine Analyse mit Alma' => 'Analyse' );
 	$svg = array( 'Wandel mit Alma' => 'wandel', 'Klartraum mit Luna' => 'klartraum', 'Matrixxer AI Mind' => 'wissen', 'Deep Dive' => 'durchlauf', 'Astralreisen' => 'astral', 'Astralreisen mit Luna' => 'astral', 'Dissoziation' => 'dissoziation' );
 	// BaseCamp-Bereiche für das Aufklapp-Fenster (wie beim Knopf „Mentor Portal“ im BaseCamp)
 	$bc = array( array( '🏕️', 'BaseCamp-Startseite', 'Alle Bereiche auf einen Blick', mxco_url() ) );
@@ -91,7 +91,7 @@ function mxp_menue_roh() {
 	$o = array( array( '🧭', 'Übersicht', 'Alle Portale auf einen Blick', mxp_url( 'uebung' ) ), array( '🦋', 'Wandel mit Alma', 'Gespräche, tragende Sätze, Entwicklung', mxp_url( 'transformation' ) ), array( '🌌', 'Klartraum mit Luna', 'Klartraum-Begleitung', mxp_url( 'klartraum' ) ), array( '🧠', 'Matrixxer AI Mind', 'Fragen an das Matrixxer-Wissen', mxp_url( 'wissen' ) ) );
 	if ( function_exists( 'mxbo_url' ) ) { $o[] = array( '🤿', 'Deep Dive', 'Alma führt dich in 3 Schritten', mxp_teil_url( 'deepdive' ) ); }
 	if ( function_exists( 'mxkt_url' ) ) { $o[] = array( '🔮', 'Traumdeutung mit Luna', 'Träume deuten lassen', mxkt_url( array( 'v' => 'deutung' ) ) ); }
-	$o[] = array( '📈', 'Meine Analyse', 'Auswertung mit KI', mxp_url( 'analyse' ) );
+	$o[] = array( '📈', 'Meine Analyse mit Alma', 'Auswertung mit Alma', mxp_url( 'analyse' ) );
 	$o[] = array( '🚀', 'Astralreisen mit Luna', 'Übungsreihe', mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) );
 	$o[] = array( '🌀', 'Dissoziation', 'Die Übungsreihe', mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) );
 	if ( function_exists( 'mxst_url' ) ) { $o[] = array( '🧘', 'Ruhepol', 'Nervensystem beruhigen', mxst_url() ); }
@@ -795,7 +795,7 @@ function mxp_tore_html( $gross = false ) {
 	}
 	$h .= '</div>';
 	$neben = array(
-		array( 'Meine Analyse', $an ? mxp_url( 'analyse' ) : '', $an, '<path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3.5-4 3 2.5L19 8"/>' ),
+		array( 'Meine Analyse mit Alma', $an ? mxp_url( 'analyse' ) : '', $an, '<path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3.5-4 3 2.5L19 8"/>' ),
 		array( 'Traumdeutung mit Luna', $td ? mxkt_url( array( 'v' => 'deutung' ) ) : '', $td, '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>' ),
 		array( 'Ruhepol', function_exists( 'mxst_voll' ) && mxst_voll() && function_exists( 'mxst_url' ) ? mxst_url() : home_url( '/produkt/nervensystem-beruhigen-ruhepol/' ), function_exists( 'mxst_voll' ) && mxst_voll(), '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>' ),
 	);
@@ -835,7 +835,7 @@ function mxp_intro_daten() {
 		'aimind' => array( 'Matrixxer AI Mind', 'Hier stellst du Fragen an das gesammelte Wissen von Nicki und Jonathan aus Blog und Videos. Die Antworten kommen in der Sprache von Matrixxer.', 'Du bekommst schnell eine verständliche Antwort, ohne selbst alle Artikel und Videos durchsuchen zu müssen.',
 			array( array( 'Fragen', 'Schreib deine Frage in eigenen Worten.' ), array( 'Lesen', 'Du bekommst eine Antwort mit Hinweisen auf die Quellen.' ), array( 'Vertiefen', 'Stell Nachfragen oder öffne die Quelle.' ) ),
 			'' ),
-		'analyse' => array( 'Meine Analyse', 'Die Analyse wertet die Daten aus, die du freigegeben hast (zum Beispiel Logbuch, Träume, Aspekte), und zeigt dir, was darin steckt.', 'Du erkennst Muster, die dir im Alltag entgehen, und siehst deine Entwicklung. Du bekommst höchstens drei Punkte zum Dranbleiben.',
+		'analyse' => array( 'Meine Analyse mit Alma', 'Die Analyse wertet die Daten aus, die du freigegeben hast (zum Beispiel Logbuch, Träume, Aspekte), und zeigt dir, was darin steckt.', 'Du erkennst Muster, die dir im Alltag entgehen, und siehst deine Entwicklung. Du bekommst höchstens drei Punkte zum Dranbleiben.',
 			array( array( 'Freigeben', 'Du bestimmst, welche Daten die KI lesen darf.' ), array( 'Auswerten', 'Die Analyse wird geschrieben, alle 7 Tage ist eine neue möglich.' ), array( 'Nachlesen', 'Jede Analyse bleibt gespeichert unter „Vergangene Analysen“.' ) ),
 			'Aspekt = ein innerer Anteil von dir. Glaubenssatz = ein Satz, den du für wahr hältst.' ),
 	);
