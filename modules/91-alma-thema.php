@@ -132,6 +132,13 @@ function mxal_html() {
 		. 'function pick(){var d=null;for(var i=0;i<D.length;i++){if(D[i].k===e.value){d=D[i];break}}if(!d){v.style.display="none";if(kf)kf.value="";if(bt)bt.disabled=true;return}vk.textContent=A[d.a][0]+" "+A[d.a][1]+" · "+d.d;vt.textContent=d.v;v.style.display="";kf.value=d.k;bt.disabled=false}'
 		. 'function fill(){var t=q.value.trim().toLowerCase(),a=art.value,r=[];D.forEach(function(d){if(a&&d.a!==a)return;if(t&&(d.t+" "+d.v).toLowerCase().indexOf(t)<0)return;r.push(d)});e.innerHTML="";var o=document.createElement("option");o.value="";o.textContent=r.length?"Eintrag auswählen … ("+r.length+")":"Nichts gefunden";e.appendChild(o);r.slice(0,100).forEach(function(d){var p=document.createElement("option");p.value=d.k;p.textContent=d.d+" · "+(a?"":A[d.a][0]+" ")+d.t;e.appendChild(p)});if(r.length>100){var m=document.createElement("option");m.disabled=true;m.textContent="… weitere: bitte mit der Suche eingrenzen";e.appendChild(m)}e.value="";pick()}'
 		. 'art.addEventListener("change",fill);q.addEventListener("input",fill);e.addEventListener("change",pick);fill();})();</script>';
+	// Seit 1.669.0: eigenes Thema anlegen (früher eigener Menüpunkt "Eigene Themen")
+	if ( function_exists( 'mxtf_eigene' ) ) {
+		$e = mxtf_eigene();
+		$h .= '<details class="mxk-card mxtf-b" id="mxal-neu"><summary><b>✍️ Etwas anderes besprechen? Neues Thema anlegen</b></summary><p class="mxk-small">Gib deinem Thema einen Namen, zum Beispiel „Mein Umgang mit Ärger“ oder „Angst vor Ablehnung“. ' . $nm . ' arbeitet dann mit dir daran, und alles dazu sammelt sich unter diesem Namen.</p>';
+		foreach ( $e as $slug => $name ) { $z = function_exists( 'mxtf_zahl' ) ? mxtf_zahl( $slug ) : 0; $h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><span>' . esc_html( $name ) . '</span>' . ( $z ? '<em>' . (int) $z . '</em>' : '' ) . '</a>'; }
+		$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin-top:10px"><input type="hidden" name="action" value="mxtf_eigen">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false ) . '<input type="text" name="name" maxlength="80" placeholder="Neues Thema, zum Beispiel: Mein Umgang mit Ärger" style="' . $st . ';margin-bottom:8px"><button class="mxk-btn">Thema anlegen</button></form></details>';
+	}
 	return $h;
 }
 add_action( 'admin_post_mxal_start', function () {
