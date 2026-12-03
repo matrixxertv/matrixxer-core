@@ -230,9 +230,8 @@ add_action( 'admin_post_mxco_act', function () {
 	} elseif ( 'toggle' === $do && $e && (int) $e->user_id === $uid ) {
 		$wpdb->update( $te, array( 'geteilt' => $e->geteilt ? 0 : 1 ), array( 'id' => $id ) );
 	} elseif ( 'reply' === $do && $e && $e->geteilt ) {
-		$s = mxco_stand( $uid );
 		$text = trim( sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) ) ); $text = function_exists( 'mb_substr' ) ? mb_substr( $text, 0, 1500 ) : substr( $text, 0, 1500 );
-		if ( $s && (int) $e->woche <= count( $s ) && '' !== $text && mxco_limit( $uid ) ) {
+		if ( '' !== $text && mxco_limit( $uid ) ) {
 			$wpdb->insert( $ta, array( 'eintrag_id' => $id, 'user_id' => $uid, 'text' => $text, 'datum' => current_time( 'mysql' ) ), array( '%d', '%d', '%s', '%s' ) );
 			mxco_antwort_mail( (int) $e->user_id, $uid, 'w' . $id, $text, mxco_url( array( 'woche' => (int) $e->woche ) ) . '#e' . $id );
 		}
@@ -549,7 +548,7 @@ function mxco_lesen( $uid, $weeks, $cur ) {
 	$w = isset( $_GET['lw'] ) ? (int) $_GET['lw'] : 0;
 	if ( $w && isset( $weeks[ $w ] ) ) {
 		$h = mxco_zurueck( mxco_url( array( 'ansicht' => 'lesen' ) ) ) . '<h3 class="mxco-h">Beiträge zu Woche ' . (int) $w . ': ' . esc_html( $weeks[ $w ]['titel'] ) . '</h3>';
-		if ( $w > $cur ) { $h .= '<p class="mxk-small">Diese Woche ist für dich noch nicht geöffnet. Du kannst lesen, antworten geht erst, wenn du dort bist.</p>'; }
+		if ( $w > $cur ) { $h .= '<p class="mxk-small">Diese Woche ist für dich noch nicht geöffnet. Du kannst lesen und antworten; eigene Beiträge schreibst du, sobald du dort bist.</p>'; }
 		return $h . mxco_feed( $uid, $w, $cur, true );
 	}
 	if ( function_exists( 'mxfd_feed52' ) ) { return mxfd_feed52( $uid, $weeks, $cur ); }
@@ -631,7 +630,7 @@ function mxco_shortcode() {
 	// Hauptspalte
 	$main = ''; // Die Überschrift der Woche steht jetzt in der Kopfkarte oben
 	if ( $w > $cur ) {
-		$main .= '<div class="mxk-card mxco-weiter"><p>Diese Woche ist für dich noch nicht geöffnet. Du kannst schon lesen, was andere geteilt haben. Schreiben und antworten kannst du, sobald du in dieser Woche bist.</p><p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxco_url( array( 'ansicht' => 'woche' ) ) ) . '">Zurück zu deiner Woche ' . (int) $cur . '</a></p></div>';
+		$main .= '<div class="mxk-card mxco-weiter"><p>Diese Woche ist für dich noch nicht geöffnet. Du kannst schon lesen, was andere geteilt haben, und darauf antworten. Eigene Beiträge schreibst du, sobald du in dieser Woche bist.</p><p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxco_url( array( 'ansicht' => 'woche' ) ) ) . '">Zurück zu deiner Woche ' . (int) $cur . '</a></p></div>';
 		$main .= mxco_weekbox( 'Frage dieser Woche', $wk['frage'], 'mxco-frage' );
 		$main .= mxco_beitraege_kachel();
 		return mxco_panes( $h, $kopf, $aktiv, $uid, $weeks, $cur, '<div class="mxco-lay mxco-solo"><div class="mxco-main">' . $main . '</div>' . $aside . '</div>' . mxco_programm_spalten( $weeks, $cur, $w ) );

@@ -233,9 +233,7 @@ function mxtk_detail( $uid, $x ) {
 		if ( $del ) { $h .= '<div class="mxtk-fr" hidden><p>Diese Antwort wirklich löschen?</p><button type="button" class="mxtk-b1 rot" data-akt="aloeschen">Ja, löschen</button><button type="button" class="mxtk-b2" data-akt="ab">Abbrechen</button></div>'; }
 		$h .= '</div>';
 	}
-	$st = function_exists( 'mxco_stand' ) ? (array) mxco_stand( $uid ) : array(); $darf = $a || ( $st && $x['wo'] <= count( $st ) );
-	$h .= $darf ? '<div class="mxtk-af"><textarea class="mxtk-ax" rows="3" maxlength="' . ( $a ? 1000 : 1500 ) . '" placeholder="Deine Antwort ..."></textarea><button type="button" class="mxtk-b1" data-akt="antwort">Antwort senden</button></div>'
-		: '<p class="mxtk-hinw">Diese Woche ist für dich noch nicht geöffnet. Antworten kannst du, sobald du dort bist.</p>';
+	$h .= '<div class="mxtk-af"><textarea class="mxtk-ax" rows="3" maxlength="' . ( $a ? 1000 : 1500 ) . '" placeholder="Deine Antwort ..."></textarea><button type="button" class="mxtk-b1" data-akt="antwort">Antwort senden</button></div>';
 	return $h . '</div></div>';
 }
 function mxtk_papierkorb_zahl() {
@@ -447,7 +445,6 @@ add_action( 'wp_ajax_mxtk', function () {
 			$wpdb->insert( mxax_t( 'antw' ), array( 'post_id' => $pid, 'user_id' => $uid, 'text' => $t, 'datum' => $jetzt ) );
 			if ( function_exists( 'mxco_antwort_mail' ) ) { mxco_antwort_mail( (int) $e->user_id, $uid, 'a' . $pid, $t, mxax_url() . '#p' . $pid ); }
 		} else {
-			$s = (array) mxco_stand( $uid ); if ( ! $s || (int) $e->woche > count( $s ) ) { wp_send_json_error( 'Diese Woche ist für dich noch nicht geöffnet. Antworten kannst du, sobald du dort bist.' ); }
 			$wpdb->insert( $ta, array( 'eintrag_id' => $pid, 'user_id' => $uid, 'text' => $t, 'datum' => $jetzt ) );
 			if ( function_exists( 'mxco_antwort_mail' ) ) { mxco_antwort_mail( (int) $e->user_id, $uid, 'w' . $pid, $t, mxax_url() . '#e' . $pid ); }
 		}

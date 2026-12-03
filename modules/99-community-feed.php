@@ -63,9 +63,8 @@ add_action( 'wp_ajax_mxfd_antw', function () {
 	$jetzt = current_time( 'mysql' );
 	if ( $w ) {
 		$text = function_exists( 'mb_substr' ) ? mb_substr( $text, 0, 1500 ) : substr( $text, 0, 1500 ); $te = mxco_t( 'eintrag' ); $ta = mxco_t( 'antwort' );
-		$e = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $te WHERE id=%d", $id ) ); $s = mxco_stand( $uid );
+		$e = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $te WHERE id=%d", $id ) );
 		if ( ! $e || ! $e->geteilt ) { wp_send_json_error( 'Diesen Beitrag gibt es nicht mehr.' ); }
-		if ( ! $s || (int) $e->woche > count( $s ) ) { wp_send_json_error( 'Diese Woche ist für dich noch nicht geöffnet. Antworten kannst du, sobald du dort bist.' ); }
 		$wpdb->insert( $ta, array( 'eintrag_id' => $id, 'user_id' => $uid, 'text' => $text, 'datum' => $jetzt ), array( '%d', '%d', '%s', '%s' ) ); $nid = (int) $wpdb->insert_id;
 		if ( function_exists( 'mxco_antwort_mail' ) ) { mxco_antwort_mail( (int) $e->user_id, $uid, 'w' . $id, $text, mxco_url( array( 'woche' => (int) $e->woche ) ) . '#e' . $id ); }
 		$n = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $ta WHERE eintrag_id=%d", $id ) );
@@ -121,8 +120,7 @@ function mxfd_alles( $uid, $mit_btn = true ) {
 		$h .= '<div class="mxfd-i ' . $x['k'] . ( $x['neu'] ? ' n' : '' ) . '" data-k="' . esc_attr( $x['key'] ) . '"><div class="mxfd-m"><b>' . esc_html( $x['name'] ) . '</b> · ' . esc_html( date_i18n( 'j. F', $x['dt'] ) ) . '<span class="mxfd-c">' . esc_html( $x['label'] ) . '</span>' . ( $x['neu'] ? '<span class="mxfd-neu">+' . (int) $x['neu'] . ' neu</span>' : '' ) . '</div>'
 			. '<p class="mxfd-t mxfd-kurz">' . esc_html( mxfd_kurz( $x['text'], 220 ) ) . '</p><div class="mxfd-voll" hidden><p class="mxfd-t">' . mxco_fmt_text( $x['text'] ) . '</p>';
 		$h .= '<div class="mxfd-al">'; foreach ( $rep as $r ) { $h .= mxfd_antwort_html( $r, $w, $uid ); } $h .= '</div>';
-		$st = function_exists( 'mxco_stand' ) ? mxco_stand( $uid ) : array(); $ok_antw = ! $w || ( $st && (int) $x['wo'] <= count( $st ) );
-		$h .= $ok_antw ? '<div class="mxfd-f"><textarea rows="3" maxlength="1000" placeholder="Deine Antwort ..."></textarea><button type="button" class="mxfd-send">Antwort senden</button><span class="mxfd-msg"></span></div>' : '<p class="mxk-small">Diese Woche ist für dich noch nicht geöffnet. Antworten kannst du, sobald du dort bist.</p>';
+		$h .= '<div class="mxfd-f"><textarea rows="3" maxlength="1000" placeholder="Deine Antwort ..."></textarea><button type="button" class="mxfd-send">Antwort senden</button><span class="mxfd-msg"></span></div>';
 		$h .= '<p style="margin:10px 0 0"><a class="mxfd-eig" href="' . esc_url( $x['url'] ) . '">Zur Beitragsseite (Bearbeiten, Löschen) ›</a></p></div>'
 			. ( $lk ? mxlk_btn( $w ? 'e' : 'ap', $x['id'], $x['own'], $uid ) : '' )
 			. '<p class="mxfd-n"><button type="button" class="mxfd-tg">' . ( $x['n'] ? '<em style="font-style:normal">&#128172; ' . (int) $x['n'] . ( 1 === $x['n'] ? ' Antwort' : ' Antworten' ) . ' · </em>' : '' ) . '<span>Lesen und antworten &rsaquo;</span></button></p></div>';
@@ -152,9 +150,9 @@ function mxfd_feed52( $uid, $weeks, $cur ) {
 			if ( (int) $a->user_id === $uid || $mine || current_user_can( 'manage_options' ) ) { $h .= mxco_form( 'mxco_act', array( 'do' => 'replydel', 'id' => (int) $a->id, 'woche' => $w ) + $zu, 'Antwort löschen', 'mxk-btn mxk-btn2 mxco-sm' ); }
 			$h .= '</div>';
 		}
-		if ( $w <= $cur ) {
+		{
 			$h .= '<details class="mxco-antwort"><summary>Antworten</summary><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxco_act">' . wp_nonce_field( 'mxco_act', '_wpnonce', true, false ) . '<input type="hidden" name="do" value="reply"><input type="hidden" name="zurueck" value="feed"><input type="hidden" name="id" value="' . (int) $e->id . '"><textarea name="text" rows="3" maxlength="1500" required placeholder="Deine Antwort ..."></textarea><button class="mxk-btn mxco-sm">Antwort senden</button></form></details>';
-		} else { $h .= '<p class="mxk-small">Diese Woche ist für dich noch nicht geöffnet. Antworten kannst du, sobald du dort bist.</p>'; }
+		}
 		$h .= '</div>';
 	}
 	if ( $lk && $ws && true ) { mxlk_markiere( 'w', array_values( $ws ) ); }
