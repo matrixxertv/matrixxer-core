@@ -264,7 +264,8 @@ function mxb_weg_html() {
 	$h .= $a( '✍️', 'Eigenes Thema anlegen', 'v=eigene', 'Neues Thema, das noch nirgends steht' );
 	// Seit 1.671.0: die eigenen Themen stehen darunter in dünner Schrift
 	if ( function_exists( 'mxtf_eigene' ) ) { foreach ( mxtf_eigene() as $slug => $name ) { $h .= '<a class="mxb-i mxb-e" data-p="' . esc_attr( 't=' . $slug ) . '" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><i>·</i><span>' . esc_html( $name ) . '</span></a>'; } }
-	$h .= $a( '🧰', 'Themen & Werkzeuge', 'v=themen', 'Trigger, tragende Sätze und mehr' );
+	// Themen & Werkzeuge: vorerst nicht im Menü (Seite bleibt erhalten, nur der Menüpunkt ist weg)
+	// $h .= $a( '🧰', 'Themen & Werkzeuge', 'v=themen', 'Trigger, tragende Sätze und mehr' );
 	$h .= '</div><div class="mxb-grp" data-g="k" style="display:none">';
 	// Kurs
 	if ( function_exists( 'mxtf_programm' ) ) {
