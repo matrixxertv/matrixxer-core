@@ -36,7 +36,9 @@ function pruefe( $ok, $text ) { global $fehler, $zahl; $zahl++; if ( ! $ok ) { $
 $neu = function ( $teil ) { return array( 'id' => 'abc' . $teil . 'def00000', 'ts' => time(), 'upd' => time(), 'msgs' => array(), 'daten' => array(), 'vs' => array(), 'fertig' => 0, 'saved' => 0, 'ph' => 'ankommen', 'ref' => array(), 'teil' => $teil, 'gs' => array() ); };
 
 // 1) Drei Teile, jeder mit eigenen Phasen und Feldern
-pruefe( array( 1, 2, 3 ) === array_keys( mxdk_teile() ) && 1 === mxdk_teil( array() ) && 2 === mxdk_teil( array( 'teil' => 2 ) ) && 1 === mxdk_teil( 9 ) && 3 === mxdk_teil( 3 ), 'Drei Teile, ohne Angabe gilt Teil 1' );
+pruefe( array( 1, 2, 3, 5, 6 ) === array_keys( mxdk_teile() ) && 1 === mxdk_teil( array() ) && 2 === mxdk_teil( array( 'teil' => 2 ) ) && 1 === mxdk_teil( 9 ) && 1 === mxdk_teil( 4 ) && 3 === mxdk_teil( 3 ) && 5 === mxdk_teil( 5 ) && 6 === mxdk_teil( 6 ), 'Teile 1, 2, 3 und Alma-Gespräche 5 und 6, ohne Angabe gilt Teil 1' );
+pruefe( array( 'ankommen', 'gespraech', 'vereinbarung', 'abschluss' ) === array_keys( mxdk_sektionen( 5 ) ) && array( 'ankommen', 'ausweichen', 'aufloesen', 'abschluss' ) === array_keys( mxdk_sektionen( 6 ) ), 'Phasen von Aspektarbeit und Widerstände' );
+pruefe( isset( mxdk_felder_teil( 6 )['w_stand'] ) && isset( mxdk_felder_teil( 5 )['a2'] ) && false !== strpos( mxdk_regeln( 6 ), 'w_form' ), 'Felder und Regeln für Widerstände und Aspektarbeit' );
 pruefe( 9 === count( mxdk_sektionen() ) && mxdk_sektionen() === mxdk_sektionen( 1 ), 'Deep Dive 1 behält seine neun Phasen' );
 pruefe( array( 'ankommen', 'seite', 'angst', 'gegenpol', 'integration', 'urangst', 'freiheit', 'abschluss' ) === array_keys( mxdk_sektionen( 2 ) ), 'Deep Dive 2: Phasen' );
 pruefe( array( 'ankommen', 'sammeln', 'ordnen', 'abschluss' ) === array_keys( mxdk_sektionen( 3 ) ), 'Deep Dive 3: Phasen' );
@@ -174,5 +176,27 @@ $GLOBALS['KI'] = array( array( 'antwort' => 'Notiert, das legen wir als Unterthe
 $r = mxdk_runde( 1, $s, '' ); list( $gu3 ) = mxgk_gefunden( 1 );
 pruefe( true === $r[0] && in_array( 'Haustiere und Schutz', mxgk_karte( 1 )['Sicherheit'], true ) && 1 === ( $gu3['Sicherheit|Haustiere und Schutz'] ?? 0 ) && 1 === ( $gu3['Sicherheit|Zuhause und Ort'] ?? 0 ), 'Neues Unterthema: KI legt an, Satz kommt ins passende Unterthema' );
 pruefe( false !== strpos( $GLOBALS['KI_SYS'][ count( $GLOBALS['KI_SYS'] ) - 1 ][0], 'neue_unterthemen' ), 'Neues Unterthema: Anleitung steht im Prompt' );
+
+// Aspektarbeit (Teil 5) und Widerstände (Teil 6): Alma-Gespräch, festgehalten an den richtigen Stellen
+$GLOBALS['KI'] = array(
+	array( 'antwort' => 'Mit wem sprichst du?', 'daten' => array( 'aspekt' => 'Der Wütende', 'blockiert' => 'Gespräch mit der Chefin' ), 'phase' => 'ankommen' ),
+	array( 'antwort' => 'Lass ihn antworten.', 'daten' => array( 'a1' => 'Dich schützen', 'a2' => 'Verletzt zu werden', 'a3' => 'Dass du mich ernst nimmst' ), 'phase' => 'gespraech' ),
+	array( 'antwort' => 'Eure Vereinbarung?', 'daten' => array( 'vereinbarung' => 'Ich höre dich, ich führe', 'gefuehl' => 'ruhig' ), 'phase' => 'vereinbarung' ),
+);
+$s5 = $neu( 5 ); $GLOBALS['M']['mxbo_v'] = array();
+foreach ( array( '', 'Der Wütende', 'Ja' ) as $t ) { $r = mxdk_runde( 1, $s5, $t ); pruefe( true === $r[0], 'Aspektarbeit: Runde „' . $t . '“' ); $s5 = $r[1]; }
+$v5 = mxbo_liste( 'mxbo_v' );
+pruefe( 1 === count( $v5 ) && 'Der Wütende' === $v5[0]['w'] && 'Verletzt zu werden' === $v5[0]['a2'] && 'Ich höre dich, ich führe' === $v5[0]['ang'], 'Aspektarbeit: Gespräch landet in den Gesprächen mit Aspekten, genau ein Eintrag' );
+pruefe( 'Aspektarbeit' === explode( ' · ', mxdk_titel( $s5 ) )[0], 'Aspektarbeit: Titel im Protokoll' );
+$GLOBALS['KI'] = array(
+	array( 'antwort' => 'Wogegen wehrst du dich?', 'daten' => array( 'w_gegen' => 'gefuehl', 'w_gefuehl' => 'Wut', 'w_text' => 'Wenn Jonathan Entscheidungen übergeht' ), 'phase' => 'ankommen' ),
+	array( 'antwort' => 'Wie weichst du aus?', 'daten' => array( 'w_form' => 'verdraengen', 'w_aspekt' => 'Der Wütende', 'w_angst' => 'Nicht gehört zu werden' ), 'phase' => 'ausweichen' ),
+	array( 'antwort' => 'Wie fühlt es sich an?', 'daten' => array( 'w_klar' => 'Ich darf es spüren', 'w_stand' => 'leichter' ), 'phase' => 'aufloesen' ),
+);
+$s6 = $neu( 6 ); $GLOBALS['M']['mxbn_ws'] = array();
+foreach ( array( '', 'Wut', 'Ich schiebe es weg' ) as $t ) { $r = mxdk_runde( 1, $s6, $t ); pruefe( true === $r[0], 'Widerstände: Runde „' . $t . '“' ); $s6 = $r[1]; }
+$w6 = mxbn_ws_liste( 1 );
+pruefe( 1 === count( $w6 ) && 'gefuehl' === $w6[0]['g'] && 'Wut' === $w6[0]['gf'] && 'verdraengen' === $w6[0]['aw'] && 'Der Wütende' === $w6[0]['as'] && 'leichter' === $w6[0]['st'], 'Widerstände: ein Eintrag in der Widerstände-Liste mit Art, Ausweichen, Aspekt und Stand' );
+pruefe( false !== strpos( $GLOBALS['KI_SYS'][ count( $GLOBALS['KI_SYS'] ) - 1 ][0], 'Herzöffnung' ), 'Widerstände: fünf Auflöse-Schritte im Prompt' );
 
 echo $fehler ? count( $fehler ) . " FEHLER von $zahl:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Deep Dive 1 bis 3, $zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );

@@ -256,7 +256,10 @@ function mxb_ernte_html() {
 function mxb_dd_ok() { return function_exists( 'mxdk_ok' ) && function_exists( 'mxdk_pane' ) && mxdk_ok(); }
 function mxb_ddmodus_html( $modus ) {
 	if ( ! mxb_dd_ok() || ! function_exists( 'mxbn_html' ) ) { return '<div class="mxk-card"><p>Dieser Bereich ist für dich noch nicht freigeschaltet.</p></div>'; }
-	return '<style>html body .mxb-dd-mod .mxbn-pane{display:block!important;column-count:1!important;grid-template-columns:none!important}html body .mxb-dd-mod .mxbn-karte{display:block!important;width:100%!important;max-width:none!important;float:none!important;margin:0 0 14px!important}html body .mxb-dd-mod .mxbn-karte .mxbn-kt{display:block!important}html body .mxb-dd-mod .mxbn-karte .mxbn-kt span{display:block!important;white-space:normal!important}html body .mxb-dd-mod .mxbn-karte .mxbn-kt small{display:block!important;margin:3px 0 0!important;white-space:normal!important}html body .mxb-dd-mod .mxbn-sel{width:100%!important;max-width:none!important}</style>' . ( function_exists( 'mxp_dd_css' ) ? mxp_dd_css() : '' ) . '<div class="mxp-dd mxp-dd-mod mxb-dd mxb-dd-mod">' . mxbn_html( array( 'slim' => 1, 'zu' => 1, 'mp' => 1, 'modus' => $modus ) ) . '</div>';
+	$al = array( 'asp' => array( 'dd=5', 'Alma führt dich im Gespräch mit einem Aspekt: was er für dich will, wovor er Angst hat und was er braucht. Am Ende steht eure Vereinbarung. Alles wird gleich bei deinen Aspekten gespeichert.' ), 'ws' => array( 'dd=6', 'Alma führt dich durch einen Widerstand: wogegen du dich wehrst, wie du ausweichst, welche Angst dahintersteckt, und dann Schritt für Schritt das Auflösen. Alles wird gleich in deiner Liste gespeichert.' ) );
+	$ak = ''; if ( isset( $al[ $modus ] ) ) { $x = $al[ $modus ]; $q = array(); parse_str( 'raum=deepdive&' . $x[0], $q ); $ak = '<div class="mxb-alk"><div class="mxb-alh">🦋 Mit Alma sprechen</div><div class="mxb-alb"><p>' . esc_html( $x[1] ) . '</p><a href="' . esc_url( mxb_dd_url( $q ) ) . '" data-p="' . esc_attr( 'raum=deepdive&' . $x[0] ) . '">Gespräch mit Alma beginnen</a></div></div>'; }
+	$ak = '<style>.mxb-alk{margin:0 0 14px;border-radius:18px;background:#efe8ff;border:1px solid #9a85f0;overflow:hidden}.mxb-alh{padding:12px 16px;background:#7459c0;color:#fff;font-size:1.05rem;font-weight:800}.mxb-alb{padding:14px 16px}.mxb-alb p{margin:0 0 12px;line-height:1.5;color:#241a52}.mxb-alb a{display:inline-block;padding:11px 22px;border-radius:999px;background:#7459c0;color:#fff!important;-webkit-text-fill-color:#fff;font-weight:800;text-decoration:none}</style>' . $ak;
+	return '<style>html body .mxb-dd-mod .mxbn-pane{display:block!important;column-count:1!important;grid-template-columns:none!important}html body .mxb-dd-mod .mxbn-karte{display:block!important;width:100%!important;max-width:none!important;float:none!important;margin:0 0 14px!important}html body .mxb-dd-mod .mxbn-karte .mxbn-kt{display:block!important}html body .mxb-dd-mod .mxbn-karte .mxbn-kt span{display:block!important;white-space:normal!important}html body .mxb-dd-mod .mxbn-karte .mxbn-kt small{display:block!important;margin:3px 0 0!important;white-space:normal!important}html body .mxb-dd-mod .mxbn-sel{width:100%!important;max-width:none!important}</style>' . ( function_exists( 'mxp_dd_css' ) ? mxp_dd_css() : '' ) . $ak . '<div class="mxp-dd mxp-dd-mod mxb-dd mxb-dd-mod">' . mxbn_html( array( 'slim' => 1, 'zu' => 1, 'mp' => 1, 'modus' => $modus ) ) . '</div>';
 }
 function mxb_ddego_html() {
 	if ( ! mxb_dd_ok() || ! function_exists( 'mxbn_html' ) ) { return '<div class="mxk-card"><p>Dieser Bereich ist für dich noch nicht freigeschaltet.</p></div>'; }
@@ -522,8 +525,8 @@ function mxdkk_stationen() {
 		1 => array( '⚡', 'Trigger verarbeiten', 'Etwas hat dich getroffen: vom Auslöser bis zur Lösung.', 'raum=deepdive&dd=1' ),
 		2 => array( '☯️', 'Die zwei Seiten eines Aspekts', 'Welche Angst ein Aspekt tarnt und welche Stärke in ihm steckt.', 'raum=deepdive&dd=2' ),
 		3 => array( '🔎', 'Alle Glaubenssätze', 'Die Sätze dahinter, auch die kleinen und versteckten, werden gesammelt und zugeordnet.', 'raum=deepdive&dd=3' ),
-		4 => array( '🎭', 'Aspektarbeit', 'Dein Rad der Aspekte, alle Aspekte und das Gespräch mit einem Aspekt.', 'raum=ddasp' ),
-		5 => array( '🛡️', 'Widerstände', 'Wogegen du dich innerlich wehrst: festhalten und auflösen.', 'raum=ddws' ),
+		4 => array( '🎭', 'Aspektarbeit', 'Alma führt dich im Gespräch mit einem Aspekt: was er will, wovor er Angst hat, was er braucht, und eure Vereinbarung.', 'raum=deepdive&dd=5' ),
+		5 => array( '🛡️', 'Widerstände', 'Alma führt dich: wogegen du dich wehrst, wie du ausweichst, welche Angst dahintersteckt, und dann das Auflösen.', 'raum=deepdive&dd=6' ),
 	);
 }
 // Einstieg => [Name, Erklärung, Reihenfolge der Stationen]
@@ -547,7 +550,7 @@ function mxdkk_stand( $uid ) {
 		foreach ( mxdk_laden( $uid ) as $s ) {
 			if ( ! is_array( $s ) || ! empty( $s['kein'] ) || empty( $s['fertig'] ) ) { continue; }
 			if ( (int) ( $s['ts'] ?? 0 ) < $m['start'] ) { continue; }
-			$t = (int) ( $s['teil'] ?? 1 ); if ( $t >= 1 && $t <= 3 ) { $done[ $t ] = true; }
+			$t = (int) ( $s['teil'] ?? 1 ); if ( $t >= 1 && $t <= 3 ) { $done[ $t ] = true; } elseif ( 5 === $t ) { $done[4] = true; } elseif ( 6 === $t ) { $done[5] = true; }
 		}
 	}
 	foreach ( $m['hand'] as $n ) { if ( in_array( $n, array( 4, 5 ), true ) ) { $done[ $n ] = true; } }

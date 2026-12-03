@@ -36,6 +36,9 @@ function mxdk_teile() {
 		1 => array( 'Deep Dive 1', 'Trigger verarbeiten', 'Etwas hat dich getriggert? Vom Trigger über den Aspekt und den Glaubenssatz bis zur Integration. Jeder Glaubenssatz, der auftaucht, wird festgehalten.', 'Jetzt verarbeiten', 'Trigger' ),
 		2 => array( 'Deep Dive 2', 'Die zwei Seiten', 'Ein Aspekt in der Tiefe: welche Angst er tarnt, wofür er dient, sein Gegenpol. Dann beide Seiten zusammenbringen und hinter die Angst schauen, zur Freiheit.', 'Aspekt vertiefen', 'Zwei Seiten' ),
 		3 => array( 'Deep Dive 3', 'Alle Glaubenssätze', 'Thema für Thema: Auch versteckte und kleine Glaubenssätze werden herausgearbeitet und einem Oberthema, einem Obersatz und einem Aspekt zugeordnet.', 'Glaubenssätze finden', 'Glaubenssätze' ),
+		// Seit 1.693.0: Alma führt auch Aspektarbeit und Widerstände (Nummer 4 bleibt dem Formular „Selbst eintragen“)
+		5 => array( 'Aspektarbeit', 'Gespräch mit einem Aspekt', 'Du sprichst mit dem Aspekt, der gerade querschießt oder dich blockiert: was er für dich erreichen will, wovor er Angst hat und was er von dir braucht. Dann trefft ihr eine Vereinbarung.', 'Mit einem Aspekt sprechen', 'Aspektarbeit' ),
+		6 => array( 'Widerstände', 'Widerstände ansehen und auflösen', 'Wogegen du dich innerlich wehrst, wie du ausweichst und welche Angst dahintersteckt. Dann löst du den Widerstand Schritt für Schritt auf.', 'Widerstand ansehen', 'Widerstände' ),
 	);
 }
 function mxdk_teil( $s ) { $t = is_array( $s ) ? (int) ( $s['teil'] ?? 1 ) : (int) $s; return isset( mxdk_teile()[ $t ] ) ? $t : 1; }
@@ -64,6 +67,9 @@ function mxdk_felder() {
 		'blockiert' => array( '🚧 Was der Aspekt blockiert', 200 ), 'a1' => array( '🤝 Aspekt: Was willst du für mich erreichen?', 600 ), 'a2' => array( '🤝 Aspekt: Wovor hast du Angst?', 600 ), 'a3' => array( '🤝 Aspekt: Was brauchst du von mir?', 600 ),
 		'vereinbarung' => array( '📜 Meine Vereinbarung mit ihm', 600 ), 'gefuehl' => array( '😌 Wie ich mich danach fühle', 200 ),
 		'glaub_neu' => array( '✨ Neuer, hilfreicher Satz', 300 ), 'wahres_selbst' => array( '✨ Wie ich als wahres Selbst reagiere', 600 ), 'wenn_dann' => array( '🎯 Wenn-dann für das nächste Mal', 300 ), 'glaub_staerke_nach' => array( '💪 Wie stark ich den alten Satz jetzt glaube (1 bis 5)', 1 ),
+		// Aspektarbeit und Widerstände (Teil 5 und 6)
+		'w_gegen' => array( '🛡 Wogegen ich mich wehre (Gefühl, Gedanke, Situation, Mensch, Aufgabe, Körper)', 20 ), 'w_gefuehl' => array( '😶 Das Gefühl, gegen das ich mich wehre', 60 ), 'w_text' => array( '📝 Worum es geht', 300 ),
+		'w_form' => array( '🔀 Wie ich ausweiche', 30 ), 'w_aspekt' => array( '🎭 Aspekt, der sich wehrt', 200 ), 'w_angst' => array( '🌊 Die Angst dahinter', 300 ), 'w_stand' => array( '🌿 Wie es sich jetzt anfühlt (fest, leichter, geloest)', 12 ), 'w_klar' => array( '💡 Was mir beim Auflösen klar wurde', 500 ),
 		'staerke_nach' => array( '📉 Belastung am Ende (0 bis 10)', 2 ), 'mitnehmen' => array( '🎁 Das nehme ich mit', 600 ), 'loslassen' => array( '🕊 Das darf ich loslassen', 300 ),
 	);
 }
@@ -80,6 +86,22 @@ function mxdk_sektionen( $teil = 1 ) {
 			'urangst' => array( '🌑 Urangst', array( 'p_urangst', 'p_trennung', 'p_beobachter' ) ),
 			'freiheit' => array( '🕊 Freiheit', array( 'p_freiheit', 'p_wahl', 'p_stufe' ) ),
 			'abschluss' => array( '✅ Abschluss', array( 'p_nach', 'mitnehmen', 'loslassen' ) ),
+		);
+	}
+	if ( 5 === $teil ) {
+		return array(
+			'ankommen' => array( '🧘 Ankommen', array( 'aspekt', 'blockiert', 'wo' ) ),
+			'gespraech' => array( '🤝 Das Gespräch', array( 'a1', 'a2', 'a3' ) ),
+			'vereinbarung' => array( '📜 Vereinbarung', array( 'vereinbarung', 'gefuehl' ) ),
+			'abschluss' => array( '✅ Abschluss', array( 'mitnehmen', 'loslassen' ) ),
+		);
+	}
+	if ( 6 === $teil ) {
+		return array(
+			'ankommen' => array( '🧘 Ankommen', array( 'w_gegen', 'w_gefuehl', 'w_text' ) ),
+			'ausweichen' => array( '🔀 Wie ich ausweiche', array( 'w_form', 'w_aspekt', 'w_angst' ) ),
+			'aufloesen' => array( '🌿 Auflösen', array( 'w_klar', 'w_stand' ) ),
+			'abschluss' => array( '✅ Abschluss', array( 'mitnehmen', 'loslassen' ) ),
 		);
 	}
 	if ( 3 === $teil ) {
@@ -130,7 +152,8 @@ function mxdk_kurz( $t, $n ) { return mb_substr( trim( (string) $t ), 0, $n ); }
 function mxdk_titel( $s ) {
 	$d = (array) ( $s['daten'] ?? array() ); $a = trim( (string) ( $d['aspekt'] ?? '' ) ); if ( '' === $a ) { $a = mxdk_kurz( $d['was'] ?? '', 40 ); } $t = mxdk_teil( $s );
 	if ( 3 === $t ) { $a = trim( (string) ( $d['g_thema'] ?? '' ) ) ?: $a; if ( '' !== trim( (string) ( $d['g_unter'] ?? '' ) ) ) { $a .= ' · ' . trim( (string) $d['g_unter'] ); } }
-	return ( 1 === $t ? '' : 'Deep Dive ' . $t . ' · ' ) . ( '' !== $a ? $a : ( 1 === $t ? 'Neuer Deep Dive' : mxdk_teile()[ $t ][1] ) ) . ' · ' . wp_date( 'j.n. H:i', (int) ( $s['ts'] ?? time() ) );
+	if ( 6 === $t ) { $a = '' !== trim( (string) ( $d['w_text'] ?? '' ) ) ? mxdk_kurz( $d['w_text'], 40 ) : trim( (string) ( $d['w_gefuehl'] ?? '' ) ); }
+	return ( 1 === $t ? '' : ( $t >= 5 ? mxdk_teile()[ $t ][4] . ' · ' : 'Deep Dive ' . $t . ' · ' ) ) . ( '' !== $a ? $a : ( 1 === $t ? 'Neuer Deep Dive' : mxdk_teile()[ $t ][1] ) ) . ' · ' . wp_date( 'j.n. H:i', (int) ( $s['ts'] ?? time() ) );
 }
 // Ein Deep Dive besteht aus Schritten (Teil 1 bis 3) mit gemeinsamer Kennung 'lauf'. Was in früheren Schritten festgehalten wurde, kennt Alma in den späteren.
 function mxdk_vorwissen( $all, $lauf, $teil ) {
@@ -401,10 +424,51 @@ function mxdk_festhalten2( $uid, &$s ) {
 	}
 }
 
+// Aspektarbeit (Teil 5): Gespräch mit dem Aspekt wandert in „Gespräche mit Aspekten“, die Angst ins Profil
+function mxdk_festhalten5( $uid, &$s ) {
+	try {
+		$d = (array) ( $s['daten'] ?? array() ); $g = function ( $k ) use ( $d ) { return trim( (string) ( $d[ $k ] ?? '' ) ); };
+		$asp = mxdk_aspekt_ok( $g( 'aspekt' ) ); if ( '' === $asp ) { return false; }
+		$h = md5( wp_json_encode( $d ) ); if ( $h === ( $s['fh'] ?? '' ) ) { return false; }
+		$ref = is_array( $s['ref'] ?? null ) ? $s['ref'] : array(); $sid = (string) $s['id'];
+		if ( '' !== $g( 'a1' ) || '' !== $g( 'a2' ) || '' !== $g( 'a3' ) || '' !== $g( 'vereinbarung' ) ) {
+			$vl = mxbo_liste( 'mxbo_v' ); $vi = mxdk_idx( $vl, (string) ( $ref['vid'] ?? '' ) );
+			if ( $vi < 0 ) { $nid = substr( md5( $uid . microtime() . 'v' ), 0, 10 ); $vl[] = array( 'id' => $nid, 'ts' => time(), 'w' => $asp, 'was' => '', 'wann' => '', 'a1' => '', 'a2' => '', 'a3' => '', 'ang' => '', 'gef' => '', 'dl' => $sid ); $vi = count( $vl ) - 1; $ref['vid'] = $nid; }
+			$v = $vl[ $vi ]; $v['w'] = $asp;
+			foreach ( array( 'was' => array( 'blockiert', 200 ), 'wann' => array( 'wo', 300 ), 'a1' => array( 'a1', 600 ), 'a2' => array( 'a2', 600 ), 'a3' => array( 'a3', 600 ), 'ang' => array( 'vereinbarung', 600 ), 'gef' => array( 'gefuehl', 200 ) ) as $k => $f ) { if ( '' !== $g( $f[0] ) ) { $v[ $k ] = mxdk_kurz( $g( $f[0] ), $f[1] ); } }
+			$vl[ $vi ] = $v; update_user_meta( $uid, 'mxbo_v', array_slice( $vl, -100 ) );
+			if ( function_exists( 'mxbn_profil_merke' ) ) { mxbn_profil_merke( $uid, $asp, 'angst', $g( 'a2' ) ); }
+			$ref['pf'] = 1;
+		}
+		$s['ref'] = $ref; $s['fh'] = $h; $s['fd'] = $d; $s['saved'] = 1;
+		return ! empty( $ref['vid'] );
+	} catch ( \Throwable $ex ) { return false; }
+}
+// Widerstände (Teil 6): ein Eintrag in der Widerstände-Liste (mxbn_ws), wird laufend ergänzt
+function mxdk_festhalten6( $uid, &$s ) {
+	try {
+		$d = (array) ( $s['daten'] ?? array() ); $g = function ( $k ) use ( $d ) { return trim( (string) ( $d[ $k ] ?? '' ) ); };
+		if ( '' === $g( 'w_gegen' ) && '' === $g( 'w_text' ) && '' === $g( 'w_gefuehl' ) ) { return false; }
+		$h = md5( wp_json_encode( $d ) ); if ( $h === ( $s['fh'] ?? '' ) ) { return false; }
+		$ref = is_array( $s['ref'] ?? null ) ? $s['ref'] : array(); $sid = (string) $s['id'];
+		$gg = function_exists( 'mxbn_ws_gegen' ) ? mxbn_ws_gegen() : array(); $ff = function_exists( 'mxbn_ws_formen' ) ? mxbn_ws_formen() : array(); $ss = function_exists( 'mxbn_ws_stand' ) ? mxbn_ws_stand() : array();
+		$l = function_exists( 'mxbn_ws_liste' ) ? mxbn_ws_liste( $uid ) : array(); $ix = mxdk_idx( $l, (string) ( $ref['wid'] ?? '' ) );
+		if ( $ix < 0 ) { $nid = substr( md5( $uid . microtime() . 'w' ), 0, 10 ); $l[] = array( 'id' => $nid, 'ts' => time(), 'g' => '', 'gf' => '', 'tx' => '', 'aw' => '', 'as' => '', 'an' => '', 'st' => '', 'dl' => $sid ); $ix = count( $l ) - 1; $ref['wid'] = $nid; }
+		$x = $l[ $ix ]; $gk = $g( 'w_gegen' );
+		if ( isset( $gg[ $gk ] ) ) { $x['g'] = $gk; } if ( '' !== $g( 'w_gefuehl' ) ) { $x['gf'] = mxdk_kurz( $g( 'w_gefuehl' ), 60 ); } if ( '' !== $g( 'w_text' ) ) { $x['tx'] = mxdk_kurz( $g( 'w_text' ), 300 ); }
+		if ( isset( $ff[ $g( 'w_form' ) ] ) ) { $x['aw'] = $g( 'w_form' ); } $as = mxdk_aspekt_ok( $g( 'w_aspekt' ) ); if ( '' !== $as ) { $x['as'] = $as; } if ( '' !== $g( 'w_angst' ) ) { $x['an'] = mxdk_kurz( $g( 'w_angst' ), 300 ); }
+		$st = $g( 'w_stand' ); if ( isset( $ss[ $st ] ) ) { $x['st'] = $st; if ( 'geloest' === $st && empty( $x['lt'] ) ) { $x['lt'] = time(); } }
+		$l[ $ix ] = $x; update_user_meta( $uid, 'mxbn_ws', array_slice( $l, -300 ) );
+		$s['ref'] = $ref; $s['fh'] = $h; $s['fd'] = $d; $s['saved'] = 1;
+		return true;
+	} catch ( \Throwable $ex ) { return false; }
+}
+function mxdk_fest_teil( $uid, &$s, $tl ) { return 1 === $tl ? mxdk_festhalten( $uid, $s ) : ( 2 === $tl ? mxdk_festhalten2( $uid, $s ) : ( 5 === $tl ? mxdk_festhalten5( $uid, $s ) : ( 6 === $tl ? mxdk_festhalten6( $uid, $s ) : false ) ) ); }
+
 // ---- KI -------------------------------------------------------------------------------------------------------
 // Gemeinsame Regeln und Antwortformat für Deep Dive 2 und 3
 function mxdk_regeln( $teil ) {
-	$n = mxdk_teile()[ $teil ][0]; $ph = implode( '|', array_keys( mxdk_sektionen( $teil ) ) ); $fl = '';
+	$n = $teil >= 5 ? 'Schritt „' . mxdk_teile()[ $teil ][4] . '“' : mxdk_teile()[ $teil ][0]; $ph = implode( '|', array_keys( mxdk_sektionen( $teil ) ) ); $fl = '';
 	foreach ( mxdk_felder_teil( $teil ) as $k => $f ) { $fl .= $k . ' = ' . trim( preg_replace( '/^\S+\s/u', '', $f[0] ) ) . ' (höchstens ' . $f[1] . ' Zeichen)' . "\n"; }
 	return "Du bist ausschließlich für diesen " . $n . " da: kein allgemeines Gespräch, keine Beratung zu anderen Themen, keine langen Erklärungen. Wird etwas anderes gefragt, sage in einem Satz, dass du nur durch den " . $n . " führst, und kehre zur aktuellen Frage zurück. Überspringe nie eine Phase und wechsle immer nur in die nächste.\n\n"
 		. "Regeln: Deutsch, per Du, warm, klar und konkret. Jede Antwort höchstens etwa 70 Wörter. Immer nur EINE Frage auf einmal, nie ein Fragebogen. Gehe auf das ein, was sie schreibt, und frage nichts doppelt. Erfinde nichts über ihr Leben, Vermutungen formulierst du als Möglichkeiten. Keine Diagnosen, keine Warnhinweise. Zeigt sich eine akute Krise (zum Beispiel Gedanken, sich das Leben zu nehmen), beende den " . $n . " freundlich und ermutige sie dringend, sofort mit einem Menschen zu sprechen oder den Notruf zu wählen.\n\n"
@@ -449,6 +513,39 @@ function mxdk_system2( $s, $uid ) {
 		. "Tauchen im Gespräch Glaubenssätze auf (zum Beispiel „Ich darf nicht schwach sein“), halte sie in saetze fest: [{\"t\": \"Ich-Satz in ihren Worten\", \"th\": \"Thema aus der Themenliste oder ein eigenes\", \"ob\": \"\"}]. Nur Sätze, die sie gesagt oder bestätigt hat.\n";
 	return array( $fix, mxdk_var23( $s, $uid, 2 ) );
 }
+// Aspektarbeit (Teil 5): Gespräch mit einem Aspekt, von Alma geführt
+function mxdk_system5( $s, $uid ) {
+	$fix = "Du bist Alma, die einfühlsame, klare Begleitung in der „Aspektarbeit“ der Matrixxer Academy. Die Person nimmt sich EINEN Aspekt vor, der gerade querschießt oder sie blockiert, und führt ein Gespräch mit ihm. Das Ziel: Sie erkennt, was dieser Aspekt für sie erreichen will, wovor er Angst hat und was er von ihr braucht. Dann übernimmt sie als Beobachter die Führung und trifft mit ihm eine Vereinbarung. Alles wird laufend an die richtigen Stellen gespeichert (Gespräche mit Aspekten, Profil des Aspekts), sie muss nichts tun.\n\n"
+		. "Begriffe: Aspekte sind innere Anteile (zum Beispiel der Kontrollierende). Der Beobachter steht über allen Aspekten, nimmt wahr, ohne sich zu identifizieren, und wird nie einem Aspekt zugeordnet. Der Aspekt ist kein Feind: Er meint nicht es gut mit ihr, er ist ein altes Programm, das sie schützen soll und sie klein hält, bis sie es durchschaut und führt.\n\n"
+		. ( function_exists( 'mxam_aspekt_sicht' ) ? mxam_aspekt_sicht( 'deepdive' ) : '' ) . "\n"
+		. mxdk_regeln( 5 ) . "\n"
+		. "Ablauf in dieser festen Reihenfolge. Die Phasen heißen ankommen, gespraech, vereinbarung, abschluss. Innerhalb einer Phase klingt es wie ein Gespräch, nicht wie ein Formular:\n"
+		. "1. ankommen: Welchen Aspekt nimmt sie sich vor (aspekt, PFLICHT; schlage 2 bis 3 aus ihren Profilen oder dem Rad vor, sie kann auch einen eigenen nennen)? Wo und wann schießt er gerade quer (wo)? Was blockiert er (blockiert, kurz)? Bitte sie, einen Schritt zurückzutreten: Sie ist der Beobachter und schaut auf ihn.\n"
+		. "2. gespraech: Das Gespräch mit dem Aspekt, in drei Fragen, jede einzeln. Sie antwortet in der Ich-Form AUS DEM ASPEKT HERAUS, du bittest sie ausdrücklich darum („Lass ihn antworten, sprich als er“). Erst: „Was willst du für sie erreichen?“ (a1). Dann: „Wovor hast du Angst?“ (a2). Dann: „Was brauchst du von ihr?“ (a3). Frag je einmal nach, wenn die Antwort oberflächlich bleibt. Dann bringe in einem Satz zurück, was du gehört hast, und bleibe bei ihren Worten.\n"
+		. "3. vereinbarung: Sie wechselt in die Rolle des Beobachters. Welche Vereinbarung trifft sie mit dem Aspekt, konkret und machbar (vereinbarung, 2 bis 3 Vorschläge aus dem Gehörten)? Wie fühlt sie sich danach (gefuehl, ein Wort oder ein kurzer Satz)?\n"
+		. "4. abschluss: Was nimmt sie mit (mitnehmen), was darf sie loslassen (loslassen)? Fasse in zwei bis drei Sätzen zusammen: der Aspekt, was er will, wovor er Angst hat, was er braucht, die Vereinbarung. Sage ihr, dass alles bei den Gesprächen mit Aspekten und im Profil des Aspekts steht. Frage, ob es sich rund anfühlt und sie bereit ist, abzuschließen.\n"
+		. "Tauchen Glaubenssätze auf, halte sie in saetze fest: [{\"t\": \"Ich-Satz in ihren Worten\", \"th\": \"Thema aus der Themenliste oder ein eigenes\", \"ob\": \"\"}]. Nur Sätze, die sie gesagt oder bestätigt hat.\n";
+	return array( $fix, mxdk_var23( $s, $uid, 2 ) );
+}
+// Widerstände (Teil 6): festhalten und auflösen, von Alma geführt
+function mxdk_system6( $s, $uid ) {
+	$ge = ''; foreach ( function_exists( 'mxbn_ws_gegen' ) ? mxbn_ws_gegen() : array() as $k => $v ) { $ge .= $k . ' = ' . $v . '; '; }
+	$fo = ''; foreach ( function_exists( 'mxbn_ws_formen' ) ? mxbn_ws_formen() : array() as $k => $v ) { $fo .= $k . ' = ' . $v[0] . ' (' . $v[1] . '); '; }
+	$fix = "Du bist Alma, die einfühlsame, klare Begleitung bei den „Widerständen“ der Matrixxer Academy. Ein Widerstand ist etwas in der Person, wogegen sie sich innerlich wehrt: ein Gefühl, ein Gedanke, eine Situation, ein Mensch, eine Aufgabe oder der eigene Körper. Der Leitsatz: Nur wer seine inneren Widerstände kennt, hört auf, gegen sie anzukämpfen. Das Ziel: Sie erkennt den Widerstand, sieht, wie sie ausweicht und welche Angst dahintersteckt, und löst ihn Schritt für Schritt auf. Alles wird laufend in ihre Widerstände-Liste gespeichert, sie muss nichts tun.\n\n"
+		. "Begriffe: Aspekte sind innere Anteile. Der Beobachter steht über allen Aspekten und nimmt wahr, ohne sich zu identifizieren. Ein Widerstand wird von einem Aspekt getragen, der sich gegen etwas wehrt, weil er Angst hat.\n\n"
+		. ( function_exists( 'mxam_aspekt_sicht' ) ? mxam_aspekt_sicht( 'kurz' ) : '' ) . "\n"
+		. mxdk_regeln( 6 ) . "\n"
+		. "Wogegen (w_gegen, genau ein Schlüssel): " . $ge . "\nWie sie ausweicht (w_form, genau ein Schlüssel): " . $fo . "\nWie es sich jetzt anfühlt (w_stand, genau ein Schlüssel): fest = noch fest; leichter = leichter; geloest = aufgelöst.\n\n"
+		. "Ablauf in dieser festen Reihenfolge. Die Phasen heißen ankommen, ausweichen, aufloesen, abschluss. Innerhalb einer Phase klingt es wie ein Gespräch, nicht wie ein Formular:\n"
+		. "1. ankommen: Wogegen wehrt sie sich gerade? Frage offen, biete die Arten als vorschlaege an und halte die passende in w_gegen fest. Ist es ein Gefühl, halte das Wort in w_gefuehl fest (ein einzelnes Gefühlswort). Dann in ihren Worten, worum es geht (w_text, kurz).\n"
+		. "2. ausweichen: Wie weicht sie diesem Widerstand aus? Beschreibe ihr zwei, drei passende Formen aus der Liste in einfachen Worten als vorschlaege, sie wählt (w_form). Welcher Aspekt in ihr wehrt sich (w_aspekt, Standardaspekte als vorschlaege oder ein eigener)? Welche Angst steckt dahinter (w_angst): Frage, behaupte nicht („Wovor hat er Angst, wenn du es zulässt?“).\n"
+		. "3. aufloesen: Führe sie in fünf Schritten, jeder einzeln, nie mehrere auf einmal: (a) Bewusst machen: Sie benennt, was da ist, ohne es wegzuhaben. (b) Fühlen: Wo sitzt es im Körper, sie bleibt eine Weile damit. (c) Verantwortung: Was gehört zu ihr, was nicht? (d) Loslassen: Was darf sie loslassen, wenn sie es nicht mehr bekämpft? (e) Herzöffnung: Wie wäre es, dem Widerstand liebevoll zu begegnen? Halte in w_klar knapp fest, was ihr dabei klar wurde. Frage zuletzt: „Wie fühlt es sich jetzt an?“ und halte es in w_stand fest (fest, leichter oder geloest). Sie entscheidet das, nicht du.\n"
+		. "4. abschluss: Was nimmt sie mit (mitnehmen), was darf sie loslassen (loslassen)? Fasse in zwei bis drei Sätzen zusammen: wogegen sie sich gewehrt hat, wie sie ausgewichen ist, welche Angst darunter lag, wie es sich jetzt anfühlt. Sage ihr, dass der Widerstand in ihrer Liste steht. Beende mit einem kurzen körperlichen Ausklang (drei Mal langsam durch die Nase einatmen, beim Ausatmen Schultern, Kiefer und Bauch sinken lassen) und frage, ob es sich rund anfühlt und sie bereit ist, abzuschließen.\n"
+		. "Tauchen Glaubenssätze auf, halte sie in saetze fest: [{\"t\": \"Ich-Satz in ihren Worten\", \"th\": \"Thema aus der Themenliste oder ein eigenes\", \"ob\": \"\"}]. Nur Sätze, die sie gesagt oder bestätigt hat.\n";
+	$var = mxdk_var23( $s, $uid, 2 );
+	if ( function_exists( 'mxbn_ws_liste' ) ) { $z = array(); foreach ( array_slice( array_reverse( mxbn_ws_liste( $uid ) ), 0, 8 ) as $x ) { $z[] = wp_date( 'j.n.', (int) ( $x['ts'] ?? 0 ) ) . ' | ' . mxdk_kurz( function_exists( 'mxbn_ws_text' ) ? mxbn_ws_text( $x ) : '', 120 ) . ' | Stand: ' . ( $x['st'] ?? 'offen' ); } if ( $z ) { $var .= "\nBisherige Widerstände der Person:\n" . implode( "\n", $z ); } }
+	return array( $fix, $var );
+}
 // Deep Dive 3: alle Glaubenssätze herausarbeiten und zuordnen
 function mxdk_system3( $s, $uid ) {
 	$so = ''; foreach ( mxgk_sonden() as $k => $x ) { $so .= '- ' . $k . ' (' . $x[0] . '): ' . $x[1] . "\n"; }
@@ -470,7 +567,7 @@ function mxdk_system3( $s, $uid ) {
 	return array( $fix, mxdk_var23( $s, $uid, 3 ) );
 }
 function mxdk_system( $s, $uid ) {
-	if ( 2 === mxdk_teil( $s ) ) { return mxdk_system2( $s, $uid ); } if ( 3 === mxdk_teil( $s ) ) { return mxdk_system3( $s, $uid ); }
+	if ( 2 === mxdk_teil( $s ) ) { return mxdk_system2( $s, $uid ); } if ( 3 === mxdk_teil( $s ) ) { return mxdk_system3( $s, $uid ); } if ( 5 === mxdk_teil( $s ) ) { return mxdk_system5( $s, $uid ); } if ( 6 === mxdk_teil( $s ) ) { return mxdk_system6( $s, $uid ); }
 	$f = mxdk_felder_teil( 1 ); $fl = ''; foreach ( $f as $k => $d ) { $fl .= $k . ' = ' . trim( preg_replace( '/^\S+\s/u', '', $d[0] ) ) . ' (höchstens ' . $d[1] . ' Zeichen)' . "\n"; }
 	$fix = "Du bist die einfühlsame, klare Begleitung im „Tiefengespräch“ der Matrixxer Academy. Eine Person wurde gerade von etwas getriggert und will es SOFORT verarbeiten, damit sie es nicht mit sich herumschleppt. Das Ziel: Am Ende ist sie geheilter als am Anfang. Alles hängt dabei zusammen und bildet EINEN Prozess: Trigger, der Aspekt, der reagiert hat, der Glaubenssatz dahinter, sein Ursprung, das Muster, die Versöhnung mit dem Aspekt und ein neuer, verankerter Satz. Alles wird laufend automatisch in ihre Reiter gespeichert, sie muss nichts tun.\n"
 		. "Begriffe: Aspekte sind innere Anteile (zum Beispiel der Kontrollierende). Der Beobachter steht über allen Aspekten, nimmt wahr, ohne sich zu identifizieren, und wird nie einem Aspekt zugeordnet. Das wahre Selbst ist ruhig, klar und liebevoll.\n\n"
@@ -531,7 +628,7 @@ function mxdk_runde( $uid, $s, $text ) {
 	if ( '' !== $text && mxdk_nu( $s ) >= mxdk_max_u() ) { return array( false, 'Dieser Deep Dive hat seine Höchstlänge erreicht. Was bis hierher festgehalten wurde, ist schon in deinen Reitern. Starte bei Bedarf ein neues.' ); }
 	$lim = mxdk_tag_pruefen( $uid, '' === $text && empty( $s['msgs'] ) ); if ( '' !== $lim ) { return array( false, $lim ); }
 	$msgs = (array) $s['msgs']; if ( '' !== $text ) { $msgs[] = array( 'r' => 'u', 't' => $text ); }
-	$teil = mxdk_teil( $s ); $los = array( 1 => 'Ich möchte ein Tiefengespräch beginnen.', 2 => 'Ich möchte mir einen Aspekt in der Tiefe ansehen (Deep Dive 2: Die zwei Seiten).', 3 => 'Ich möchte meine Glaubenssätze herausarbeiten (Deep Dive 3: Alle Glaubenssätze).' );
+	$teil = mxdk_teil( $s ); $los = array( 1 => 'Ich möchte ein Tiefengespräch beginnen.', 2 => 'Ich möchte mir einen Aspekt in der Tiefe ansehen (Deep Dive 2: Die zwei Seiten).', 3 => 'Ich möchte meine Glaubenssätze herausarbeiten (Deep Dive 3: Alle Glaubenssätze).', 5 => 'Ich möchte ein Gespräch mit einem Aspekt führen (Aspektarbeit).', 6 => 'Ich möchte einen Widerstand ansehen und auflösen.' );
 	if ( 3 === $teil && '' !== trim( (string) ( $s['daten']['g_unter'] ?? '' ) ) ) { $los[3] = 'Ich möchte das Unterthema „' . $s['daten']['g_unter'] . '“ im Oberthema „' . ( $s['daten']['g_thema'] ?? '' ) . '“ herausarbeiten (Deep Dive 3: Alle Glaubenssätze).'; }
 	$api = array( array( 'role' => 'user', 'content' => $los[ $teil ] ) );
 	$mt = count( $msgs ); $ms = $mt > 16 ? (int) ( ceil( ( $mt - 16 ) / 8 ) * 8 ) : 0; // Fenster rutscht in 8er-Schritten (Zwischenspeicher)
@@ -565,6 +662,8 @@ function mxdk_runde( $uid, $s, $text ) {
 		$hint = '';
 		// Ohne benannten Aspekt kann nichts richtig in Aspekte, Trigger und Integration eingetragen werden: erst klären
 		if ( 2 === $teil && $ni > 0 && '' === mxdk_aspekt_ok( (string) ( $d['aspekt'] ?? '' ) ) ) { $ni = 0; $hint = 'Es ist noch kein Aspekt festgehalten. Frage jetzt, welchen Aspekt sie sich ansehen möchte (schlage 2 bis 3 als vorschlaege vor, sie kann auch einen eigenen nennen) und setze aspekt. Erst danach geht es weiter.'; }
+		if ( 5 === $teil && $ni > 0 && '' === mxdk_aspekt_ok( (string) ( $d['aspekt'] ?? '' ) ) ) { $ni = 0; $hint = 'Es ist noch kein Aspekt festgehalten. Frage jetzt, mit welchem Aspekt sie sprechen möchte (schlage 2 bis 3 als vorschlaege vor, sie kann auch einen eigenen nennen) und setze aspekt. Erst danach geht es weiter.'; }
+		if ( 6 === $teil && $ni > 0 && '' === trim( (string) ( $d['w_gegen'] ?? '' ) . ( $d['w_text'] ?? '' ) . ( $d['w_gefuehl'] ?? '' ) ) ) { $ni = 0; $hint = 'Es steht noch nicht fest, wogegen sie sich wehrt. Frage danach (w_gegen, w_gefuehl oder w_text) und halte es fest. Erst danach geht es weiter.'; }
 		if ( 3 === $teil && $ni > 0 && ( '' === trim( (string) ( $d['g_thema'] ?? '' ) ) || '' === trim( (string) ( $d['g_unter'] ?? '' ) ) ) ) { $ni = 0; $hint = 'Oberthema und Unterthema stehen noch nicht fest. Frage danach (Oberthema g_thema, dann Unterthema g_unter aus der Landkarte) und halte beides fest. Erst danach geht es weiter.'; }
 		if ( 1 === $teil && $ni > 1 && '' === mxdk_aspekt_ok( (string) ( $d['aspekt'] ?? '' ) ) ) { $ni = 1; $hint = 'Es ist noch kein Aspekt festgehalten. Frage jetzt, welcher Aspekt in ihr reagiert hat (schlage 2 bis 3 passende Standardaspekte als vorschlaege vor, sie kann auch einen eigenen nennen) und setze aspekt. Erst danach geht es weiter. Halte außerdem reaktion fest, falls noch nicht geschehen.'; }
 		$s['ph'] = $ord[ $ni ]; $s['hint'] = $hint;
@@ -579,7 +678,7 @@ function mxdk_runde( $uid, $s, $text ) {
 	$s['ref'] = $ref;
 	$s['msgs'] = $msgs; $s['daten'] = $d; $s['vs'] = array_slice( $vs, 0, 4 ); $s['upd'] = time();
 	if ( 1 === $teil && ! empty( $j['kein_trigger'] ) && ! array_filter( $d ) ) { $s['kein'] = 1; $s['fertig'] = 1; $s['vs'] = array(); }
-	$fest = 1 === $teil ? mxdk_festhalten( $uid, $s ) : ( 2 === $teil ? mxdk_festhalten2( $uid, $s ) : false );
+	$fest = mxdk_fest_teil( $uid, $s, $teil );
 	// Alle Glaubenssätze, die in dieser Runde aufgetaucht sind (nach dem Festhalten, damit der Hauptsatz von Deep Dive 1 nicht doppelt entsteht)
 	if ( 3 === $teil ) { try { foreach ( array_slice( (array) ( $j['neue_unterthemen'] ?? array() ), 0, 3 ) as $nu ) { if ( is_array( $nu ) ) { mxgk_anlegen( $uid, sanitize_text_field( (string) ( $nu['o'] ?? '' ) ), sanitize_text_field( (string) ( $nu['u'] ?? '' ) ) ); } } } catch ( \Throwable $ex ) { } } // neue Unterthemen zuerst, damit Sätze gleich dort landen können
 	$neu_gs = empty( $s['kein'] ) ? mxdk_saetze_speichern( $uid, $s, mxdk_saetze_lesen( $j['saetze'] ?? array() ) ) : 0;
@@ -605,7 +704,8 @@ add_action( 'wp_ajax_mxdl', function () {
 		$po = trim( sanitize_text_field( wp_unslash( $_POST['ober'] ?? '' ) ) ); $pu = trim( sanitize_text_field( wp_unslash( $_POST['unter'] ?? '' ) ) );
 		$pa = function_exists( 'mxdk_aspekt_ok' ) ? mxdk_aspekt_ok( mb_substr( trim( sanitize_text_field( wp_unslash( $_POST['asp'] ?? '' ) ) ), 0, 80 ) ) : '';
 		$s['vor'] = mxdk_vorwissen( $all, $lauf, $teil );
-		if ( 2 === $teil && '' === $pa ) { foreach ( $all as $x ) { if ( is_array( $x ) && ( $x['lauf'] ?? '' ) === $lauf && 1 === mxdk_teil( $x ) ) { $pa = mxdk_aspekt_ok( (string) ( $x['daten']['aspekt'] ?? '' ) ); } } }
+		if ( in_array( $teil, array( 2, 5 ), true ) && '' === $pa ) { foreach ( $all as $x ) { if ( is_array( $x ) && ( $x['lauf'] ?? '' ) === $lauf && in_array( mxdk_teil( $x ), array( 1, 2 ), true ) && '' !== mxdk_aspekt_ok( (string) ( $x['daten']['aspekt'] ?? '' ) ) ) { $pa = mxdk_aspekt_ok( (string) ( $x['daten']['aspekt'] ?? '' ) ); } } }
+		if ( 5 === $teil && '' !== $pa ) { $s['daten'] = array( 'aspekt' => $pa ); $s['hint'] = 'Der Aspekt steht schon fest: „' . $pa . '“. Frage nicht mehr danach, sondern beginne direkt mit ihm (wo er gerade querschießt, was er blockiert).'; }
 		if ( 2 === $teil && '' !== $pa ) { $s['daten'] = array( 'aspekt' => $pa ); $s['hint'] = 'Der Aspekt steht schon fest: „' . $pa . '“. Frage nicht mehr, welchen Aspekt sie sich ansehen möchte, sondern beginne direkt mit ihm (Beobachter-Blick, wie stark er gerade steuert, wo sie ihn im Körper spürt).'; }
 		if ( 3 === $teil && mxgk_unter_fest( $po, $pu, $uid ) ) { $s['daten'] = array( 'g_thema' => $po, 'g_unter' => $pu ); $s['ph'] = 'sammeln'; $s['hint'] = 'Oberthema „' . $po . '“ und Unterthema „' . $pu . '“ stehen schon fest. Beginne direkt mit der ersten noch offenen Suchfrage, ohne nach dem Thema zu fragen.'; }
 		$r = mxdk_runde( $uid, $s, '' ); if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
@@ -619,7 +719,7 @@ add_action( 'wp_ajax_mxdl', function () {
 		$s = $all[ $id ]; $up = null;
 		$dz = (array) ( $s['daten'] ?? array() ); $voll = '' !== trim( (string) ( $dz['staerke_nach'] ?? '' ) ) && '' !== trim( (string) ( $dz['mitnehmen'] ?? '' ) ) && '' !== trim( (string) ( $dz['loslassen'] ?? '' ) );
 		if ( ! mxdk_beendet( $s ) && ( ! empty( $s['bereit'] ) || $voll || 'abschluss' === ( $s['ph'] ?? '' ) || mxdk_nu( $s ) >= mxdk_max_u() ) ) {
-			$s['fertig'] = 1; $s['upd'] = time(); $tl = mxdk_teil( $s ); $up = ( 1 === $tl ? mxdk_festhalten( $uid, $s ) : ( 2 === $tl ? mxdk_festhalten2( $uid, $s ) : false ) ) ? mxdk_aktual( $uid ) : null; $all[ $id ] = $s; mxdk_sichern( $uid, $all );
+			$s['fertig'] = 1; $s['upd'] = time(); $tl = mxdk_teil( $s ); $up = mxdk_fest_teil( $uid, $s, $tl ) ? mxdk_aktual( $uid ) : null; $all[ $id ] = $s; mxdk_sichern( $uid, $all );
 		}
 		if ( ! empty( $s['fertig'] ) && empty( $s['alma'] ) && function_exists( 'mxdk_alma_merken' ) ) { $s['alma'] = 1; $all[ $id ] = $s; mxdk_sichern( $uid, $all ); $aus = mxdk_antwort( $all, $id, $up ); mxtf_senden_dann( $aus, function () use ( $s ) { mxdk_alma_merken( $s ); } ); }
 		wp_send_json_success( mxdk_antwort( $all, $id, $up ) );
@@ -813,10 +913,9 @@ function mxdk_pane( $uid ) {
 	$init['asp'] = isset( $_GET['asp'] ) ? mb_substr( trim( sanitize_text_field( wp_unslash( $_GET['asp'] ) ) ), 0, 80 ) : ''; // aus Ego & Aspekte: mit diesem Aspekt in Deep Dive 2
 	if ( '' !== $init['asp'] && 2 === $dd ) { $init['cur'] = null; } // dann nicht ein altes Gespräch fortsetzen, sondern die Startkarte zeigen
 	if ( $fo ) { $init['form'] = array( 'wegf' => mxbn_weg_felder(), 'vor' => mxbn_vorschlaege(), 'pf' => (object) mxbn_pf( $uid ) ); }
-	$tabs = '<div class="mxdl-tabs" role="tablist">'; foreach ( mxdk_teile() as $tn => $tx ) { $tabs .= '<button type="button" class="t' . (int) $tn . '" data-dl="teil" data-teil="' . (int) $tn . '"><small>Schritt ' . (int) $tn . '</small><b>' . esc_html( $tx[4] ) . '</b></button>'; }
+	$tabs = '<div class="mxdl-tabs" role="tablist">'; foreach ( mxdk_teile() as $tn => $tx ) { $tabs .= '<button type="button" class="t' . (int) $tn . '" data-dl="teil" data-teil="' . (int) $tn . '"><small>Schritt ' . ( $tn >= 5 ? (int) $tn - 1 : (int) $tn ) . '</small><b>' . esc_html( $tx[4] ) . '</b></button>'; }
 	$por = ! empty( $GLOBALS['mxdk_portal'] ); $solo = $por && empty( $GLOBALS['mxdk_komplett'] ); // im Portal Deep Dive: Selbst eintragen steht im Menü links, dafür Aspektarbeit und Widerstände als Reiter
-	if ( $por && ! $solo ) { $tabs .= '<button type="button" class="ta" data-dl="goto" data-p="raum=ddasp"><small>Station</small><b>Aspektarbeit</b></button><button type="button" class="tw" data-dl="goto" data-p="raum=ddws"><small>Station</small><b>Widerstände</b></button>'; }
-	elseif ( $fo ) { $tabs .= '<button type="button" class="t4" data-dl="teil" data-teil="4"><small>Von Hand</small><b>Selbst eintragen</b></button>'; } $tabs = str_replace( 'class="mxdl-tabs"', 'class="mxdl-tabs' . ( $fo && ! $por ? ' v4' : '' ) . '"' . ( $solo ? ' data-solo="1" style="display:none!important"' : '' ), $tabs ) . '</div>';
+	if ( $fo && ! $por ) { $tabs .= '<button type="button" class="t4" data-dl="teil" data-teil="4"><small>Von Hand</small><b>Selbst eintragen</b></button>'; } $tabs = str_replace( 'class="mxdl-tabs"', 'class="mxdl-tabs' . ( $fo && ! $por ? ' v4' : '' ) . '"' . ( $solo ? ' data-solo="1" style="display:none!important"' : '' ), $tabs ) . '</div>';
 	$sub = '<div class="mxbo-sub mxdl-sub"><button type="button" data-s="eintragen">💬 Gespräch</button><button type="button" data-s="protokoll">📜 Protokoll</button></div>';
 	$tls = ''; foreach ( mxdk_teile() as $tn => $tx ) { $tls .= '<div class="mxdl-tl t' . (int) $tn . '"><div class="h"><small>' . esc_html( $tx[0] ) . '</small><b>' . esc_html( $tx[1] ) . '</b></div><p>' . esc_html( $tx[2] ) . '</p><button type="button" class="mxdl-go" data-dl="start" data-teil="' . (int) $tn . '">' . esc_html( $tx[3] ) . '</button></div>'; }
 	if ( $fo ) {
@@ -840,7 +939,7 @@ function mxdk_pane( $uid ) {
 		. '<p class="mxdl-m" id="mxdl-sv"></p>'
 		. '<p class="mxdl-hint">Wird automatisch gespeichert und steht im Protokoll.</p>'
 		. '<div id="mxgk-box" style="display:none">' . mxgk_html( $uid ) . '</div></div>';
-	$prot = '<div class="mxbo-card"><div class="mxdl-kopf"><b>📜 Meine Deep Dives</b></div><div class="mxdl-lf" id="mxdl-lf"><input type="search" id="mxdl-lq" placeholder="Deep Dive suchen: Wort oder Thema" aria-label="Deep Dive suchen"><select id="mxdl-la" aria-label="Nach Art filtern"><option value="0">Alle Arten</option><option value="1">Deep Dive 1 · Trigger</option><option value="2">Deep Dive 2 · Zwei Seiten</option><option value="3">Deep Dive 3 · Glaubenssätze</option></select><select id="mxdl-ls" aria-label="Nach Stand filtern"><option value="">Jeder Stand</option><option value="b">Begonnen</option><option value="f">Abgeschlossen</option><option value="n">Nur mit Angaben (ohne leere)</option></select></div><div id="mxdl-liste"></div></div>';
+	$prot = '<div class="mxbo-card"><div class="mxdl-kopf"><b>📜 Meine Deep Dives</b></div><div class="mxdl-lf" id="mxdl-lf"><input type="search" id="mxdl-lq" placeholder="Deep Dive suchen: Wort oder Thema" aria-label="Deep Dive suchen"><select id="mxdl-la" aria-label="Nach Art filtern"><option value="0">Alle Arten</option><option value="1">Deep Dive 1 · Trigger</option><option value="2">Deep Dive 2 · Zwei Seiten</option><option value="3">Deep Dive 3 · Glaubenssätze</option><option value="5">Aspektarbeit</option><option value="6">Widerstände</option></select><select id="mxdl-ls" aria-label="Nach Stand filtern"><option value="">Jeder Stand</option><option value="b">Begonnen</option><option value="f">Abgeschlossen</option><option value="n">Nur mit Angaben (ohne leere)</option></select></div><div id="mxdl-liste"></div></div>';
 	return mxdk_css() . '<div class="mxbo-pane" data-t="durchlauf">' . $sub
 		. '<div class="mxbo-sp" data-s="eintragen">' . $chat . '</div><div class="mxbo-sp" data-s="protokoll">' . $prot . '</div></div>' . ( function_exists( 'mxp_bud_balken' ) ? '<div class="mxdl-budx">' . mxp_bud_balken() . '</div>' : '' ) . mxdk_js( $init );
 }
