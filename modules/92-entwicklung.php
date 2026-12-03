@@ -241,11 +241,13 @@ function mxen_st_aufraeumen() {
 	}
 	delete_user_meta( $uid, 'mxen_st_extra' );
 }
-function mxen_staerken_uebersicht( $mit_aendern = true ) {
+function mxen_staerken_uebersicht( $mit_aendern = true, $max = 0 ) {
 	$z = mxen_zeilen( 'staerken' );
 	if ( ! $z ) { return '<p class="mxk-small" style="margin:0">Noch keine Stärke festgehalten.</p>'; }
 	mxen_st_aufraeumen(); $liste = mxen_staerken_ueb();
+	$mehr = $max > 0 && count( $liste ) > $max ? count( $liste ) - $max : 0; if ( $max > 0 ) { $liste = array_slice( $liste, 0, $max ); }
 	$h = '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px">'; foreach ( $liste as $x ) { $h .= '<span style="padding:5px 12px;border-radius:999px;background:rgba(75,47,208,.10);border:1px solid rgba(75,47,208,.25);font-weight:600;font-size:.95rem">' . esc_html( $x ) . '</span>'; } $h .= '</div>';
+	if ( $max > 0 ) { return $h . ( $mehr ? '<p class="mxk-small" style="margin:0 0 4px">+ ' . (int) $mehr . ' weitere</p>' : '' ); }
 	$h .= '<details style="margin-top:6px"><summary class="mxk-small" style="cursor:pointer;font-weight:700">Meine Originaleinträge (' . count( $z ) . ')</summary><ul style="margin:8px 0 0;padding-left:0;list-style:none">';
 	foreach ( array_reverse( $z ) as $x ) { $ts = mxen_satz_datum( $x, 'staerken' ); $h .= '<li style="padding:7px 0;border-top:1px solid rgba(0,0,0,.08)">' . esc_html( $x ) . ( $ts ? '<br><span class="mxk-small">' . esc_html( wp_date( 'j. F Y', $ts ) ) . '</span>' : '' ) . '</li>'; }
 	$h .= '</ul>';
@@ -318,7 +320,11 @@ function mxen_sieht_html() {
 	if ( '' !== $an ) { $h .= '<p class="mxk-small" style="margin:0 0 2px"><b>Almas Gesamtbild</b></p><p style="margin:0 0 10px">' . esc_html( $an ) . '</p>'; }
 	if ( $l ) { $h .= '<p class="mxk-small" style="margin:0 0 2px"><b>⭐ Zur Auswahl</b></p>' . mxen_wahl_form( 'mxen_sieht', $l, 'Ausgewählte speichern', 'Ausgewählte verwerfen' ); }
 	$h .= '<div style="margin:10px 0 0">' . mxtf_form( 'mxen_sieht', array( 'do' => 'neu' ), ( $l || '' !== $an ) ? 'Nochmal schauen' : '🔭 ' . $n . ', was siehst du in mir?', 'mxk-btn' ) . '</div>';
-	if ( $okl ) { $h .= '<p class="mxk-small" style="margin:14px 0 0"><b>✅ Von dir gespeichert (' . count( $okl ) . ')</b></p>' . mxen_wahl_form( 'mxen_sieht', array_reverse( $okl ), 'Ausgewählte entfernen', '', 'del' ); }
+	if ( $okl ) {
+		$h .= '<p class="mxk-small" style="margin:14px 0 4px"><b>✅ Von dir gespeichert (' . count( $okl ) . ')</b></p><div style="display:flex;flex-wrap:wrap;gap:6px">';
+		foreach ( array_reverse( $okl ) as $x ) { $h .= '<span title="' . esc_attr( $x['b'] ) . '" style="padding:5px 12px;border-radius:999px;background:rgba(14,116,144,.10);border:1px solid rgba(14,116,144,.3);font-weight:600;font-size:.95rem">' . esc_html( $x['t'] ) . '</span>'; }
+		$h .= '</div><details style="margin-top:8px"><summary class="mxk-small" style="cursor:pointer;font-weight:700">Gespeichertes ansehen oder entfernen</summary>' . mxen_wahl_form( 'mxen_sieht', array_reverse( $okl ), 'Ausgewählte entfernen', '', 'del' ) . '</details>';
+	}
 	return $h;
 }
 // Wo du wachsen kannst: eigene Karte, eigene Abfrage, nur wenn du es willst
@@ -356,7 +362,11 @@ function mxen_sw_html() {
 	if ( ! empty( $m['fehl'] ) ) { $h .= '<p class="mxk-small" style="margin:0 0 8px"><b>' . esc_html( $m['fehl'] ) . '</b></p>'; }
 	if ( $l ) { $h .= mxen_wahl_form( 'mxen_sw', $l, 'Ausgewählte speichern', 'Ausgewählte verwerfen' ); }
 	$h .= '<div style="margin:10px 0 0">' . mxtf_form( 'mxen_sw', array( 'do' => 'neu' ), $l ? 'Nochmal schauen' : '🌱 ' . $n . ', wo kann ich wachsen?', 'mxk-btn' ) . '</div>';
-	if ( $okl ) { $h .= '<p class="mxk-small" style="margin:14px 0 0"><b>✅ Von dir gespeichert (' . count( $okl ) . ')</b></p>' . mxen_wahl_form( 'mxen_sw', array_reverse( $okl ), 'Ausgewählte entfernen', '', 'del' ); }
+	if ( $okl ) {
+		$h .= '<p class="mxk-small" style="margin:14px 0 4px"><b>✅ Von dir gespeichert (' . count( $okl ) . ')</b></p><div style="display:flex;flex-wrap:wrap;gap:6px">';
+		foreach ( array_reverse( $okl ) as $x ) { $h .= '<span title="' . esc_attr( $x['b'] ) . '" style="padding:5px 12px;border-radius:999px;background:rgba(138,90,43,.10);border:1px solid rgba(138,90,43,.3);font-weight:600;font-size:.95rem">' . esc_html( $x['t'] ) . '</span>'; }
+		$h .= '</div><details style="margin-top:8px"><summary class="mxk-small" style="cursor:pointer;font-weight:700">Gespeichertes ansehen oder entfernen</summary>' . mxen_wahl_form( 'mxen_sw', array_reverse( $okl ), 'Ausgewählte entfernen', '', 'del' ) . '</details>';
+	}
 	return $h;
 }
 // Die vier Punkte (Zukunft, andere Version, tragende Sätze, Stärken) in einem Rahmen, „Mit Alma durchgehen“ als gemeinsame Fußzeile
