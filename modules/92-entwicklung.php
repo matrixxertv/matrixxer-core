@@ -130,7 +130,7 @@ add_action( 'admin_post_mxen_vor', function () {
 // Hinweis für Alma: Vorschläge bereitlegen (in allen Gesprächen und Sitzungen)
 function mxen_vor_prompt() {
 	$s = ''; foreach ( mxen_vor_punkte() as $k ) { $a = mxen_aktuell( $k ); if ( $a ) { $s .= '- ' . mxen_punkte()[ $k ][1] . ' (schon eingetragen): ' . mb_substr( str_replace( "\n", ' / ', $a['t'] ), 0, 500 ) . "\n"; } }
-	return "\n\nMEINE ENTWICKLUNG, VORSCHLÄGE: Entsteht im Gespräch ein neuer tragender Satz, den {{NAME}} selbst gesagt hat und der für sie stimmig ist, oder zeigt sich eine echte, belegte Stärke (etwas, das sie kann, geschafft hat oder was andere in ihr sehen), dann lege das als Vorschlag für ihre Seite „Meine Entwicklung“ bereit. Hänge dazu am Ende deiner Antwort eine eigene Zeile an: [[VORSCHLAGSATZ: der Satz in Ich-Form, möglichst in ihren Worten]] (löst der neue Satz einen konkreten alten Glaubenssatz von ihr ab, hänge ihn an: [[VORSCHLAGSATZ: neuer Satz | ALT: der alte Glaubenssatz in ihren Worten]]) oder [[VORSCHLAGSTAERKE: die Stärke in Ich-Form, ein Satz mit Beleg aus ihrem Leben]]. Sie bestätigt den Vorschlag danach selbst mit einem Tipp, es wird also nichts ungefragt eingetragen. Regeln: höchstens ein Vorschlag pro Antwort, nur Dinge aus ihren eigenen Worten, nichts erfinden, nichts doppelt. Ist ihre Aussage noch vage, frage zuerst in EINEM Satz gezielt nach, damit sie den Satz oder die Stärke genau formulieren kann, und lege ihn erst dann bereit. Sag ihr im Text kurz, dass du etwas zum Bestätigen bereitgelegt hast." . ( '' !== $s ? "\nDas steht bei „Meine Entwicklung“ schon (nichts davon noch einmal vorschlagen):\n" . $s : '' ) . ( count( mxen_vor() ) ? "\nAktuell warten " . count( mxen_vor() ) . " Vorschläge auf ihr Okay.\n" : '' );
+	return "\n\nMEINE ENTWICKLUNG, VORSCHLÄGE: Entsteht im Gespräch ein neuer tragender Satz, den {{NAME}} selbst gesagt hat und der für sie stimmig ist, oder zeigt sich eine echte, belegte Stärke (etwas, das sie kann, geschafft hat oder was andere in ihr sehen), dann lege das als Vorschlag für ihre Seite „Meine Entwicklung“ bereit. Hänge dazu am Ende deiner Antwort eine eigene Zeile an: [[VORSCHLAGSATZ: der Satz in Ich-Form, möglichst in ihren Worten, EIN kurzer tragfähiger Satz von höchstens etwa 15 Wörtern, den sie sich leicht merken und täglich sagen kann; verdichte lange Aussagen auf ihren Kern]] (löst der neue Satz einen konkreten alten Glaubenssatz von ihr ab, hänge ihn an: [[VORSCHLAGSATZ: neuer Satz | ALT: der alte Glaubenssatz in ihren Worten]]) oder [[VORSCHLAGSTAERKE: die Stärke in Ich-Form, ein Satz mit Beleg aus ihrem Leben]]. Sie bestätigt den Vorschlag danach selbst mit einem Tipp, es wird also nichts ungefragt eingetragen. Regeln: höchstens ein Vorschlag pro Antwort, nur Dinge aus ihren eigenen Worten, nichts erfinden, nichts doppelt. Ist ihre Aussage noch vage, frage zuerst in EINEM Satz gezielt nach, damit sie den Satz oder die Stärke genau formulieren kann, und lege ihn erst dann bereit. Sag ihr im Text kurz, dass du etwas zum Bestätigen bereitgelegt hast." . ( '' !== $s ? "\nDas steht bei „Meine Entwicklung“ schon (nichts davon noch einmal vorschlagen):\n" . $s : '' ) . ( count( mxen_vor() ) ? "\nAktuell warten " . count( mxen_vor() ) . " Vorschläge auf ihr Okay.\n" : '' );
 }
 function mxen_abschluss_prompt() {
 	return "\n\nLETZTER SCHRITT, MEINE ENTWICKLUNG: Bevor du die Sitzung abschließt, frage {{NAME}} einmal in einem Satz, ob aus dieser Sitzung ein tragender Satz oder eine neu erkannte Stärke bei „Meine Entwicklung“ festgehalten werden soll. Gibt es einen Kandidaten, nenne ihn wörtlich in Anführungszeichen. Sagt sie ja oder nennt sie selbst etwas, lege es mit der Vorschlagszeile bereit ([[VORSCHLAGSATZ: ...]] oder [[VORSCHLAGSTAERKE: ...]]). Hat sie den Satz oder die Stärke schon vorher selbst formuliert, lege ihn gleich ohne Rückfrage bereit und sag, dass er zum Bestätigen bei „Meine Entwicklung“ liegt.";
@@ -197,6 +197,27 @@ function mxen_edit_form( $pk, $rows = 6 ) {
 	return $h . '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxen_save"><input type="hidden" name="wp" value="' . esc_attr( $pk ) . '">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false )
 		. '<textarea name="p_' . esc_attr( $pk ) . '" rows="' . (int) $rows . '" maxlength="3000">' . esc_textarea( $a['t'] ?? '' ) . '</textarea><p style="margin:8px 0 0"><button class="mxk-btn">Speichern</button></p></form>';
 }
+// Tragender Satz übersichtlich: oben EIN aktueller Satz (Mentor Portal), klein der BaseCamp-Satz, frühere Sätze einzeln mit Datum zum Nachlesen oder Ändern
+function mxen_satz_datum( $zeile ) {
+	foreach ( (array) ( mxen_daten()['tragsatz'] ?? array() ) as $e ) { if ( false !== mb_stripos( (string) ( $e['t'] ?? '' ), $zeile ) ) { return (int) ( $e['ts'] ?? 0 ); } }
+	return 0;
+}
+function mxen_satz_uebersicht( $mit_aendern = true ) {
+	$z = mxen_zeilen( 'tragsatz' ); $mp = mxen_wsatz( true, true ); $bc = mxen_wsatz( true, false );
+	$jetzt = $mp ? trim( (string) $mp['t'] ) : ( $z ? end( $z ) : '' );
+	$st = 'margin:0 0 6px;font-size:1.05rem;line-height:1.4;font-weight:700';
+	if ( '' === $jetzt ) { $h = '<p class="mxk-small" style="margin:0 0 8px">Noch kein Satz festgehalten.</p>'; }
+	else { $h = '<p class="mxk-small" style="margin:0 0 2px">Mein aktueller Satz</p><p style="' . $st . '">„' . esc_html( $jetzt ) . '“</p>'; }
+	if ( $bc && trim( (string) $bc['t'] ) !== $jetzt ) { $h .= '<p class="mxk-small" style="margin:0 0 8px">🏕 Im BaseCamp: „' . esc_html( trim( (string) $bc['t'] ) ) . '“</p>'; }
+	$fr = array_values( array_filter( array_reverse( $z ), function ( $x ) use ( $jetzt ) { return mb_strtolower( $x ) !== mb_strtolower( $jetzt ); } ) );
+	if ( $fr || $mit_aendern ) {
+		$h .= '<details style="margin-top:6px"><summary class="mxk-small" style="cursor:pointer;font-weight:700">Frühere Sätze zum Nachlesen oder Ändern' . ( $fr ? ' (' . count( $fr ) . ')' : '' ) . '</summary>';
+		if ( $fr ) { $h .= '<ul style="margin:8px 0 0;padding-left:0;list-style:none">'; foreach ( $fr as $x ) { $ts = mxen_satz_datum( $x ); $h .= '<li style="padding:7px 0;border-top:1px solid rgba(0,0,0,.08)">' . esc_html( $x ) . ( $ts ? '<br><span class="mxk-small">' . esc_html( wp_date( 'j. F Y', $ts ) ) . '</span>' : '' ) . '</li>'; } $h .= '</ul>'; }
+		if ( $mit_aendern ) { $h .= '<p class="mxk-small" style="margin:10px 0 4px"><b>Alle Sätze ändern</b> (ein Satz pro Zeile)</p>' . mxen_edit_form( 'tragsatz', 6 ); }
+		$h .= '</details>';
+	}
+	return $h;
+}
 // Die vier Punkte (Zukunft, andere Version, tragende Sätze, Stärken) in einem Rahmen, „Mit Alma durchgehen“ als gemeinsame Fußzeile
 function mxen_ziel_duo( $extra = '' ) {
 	$P = mxen_punkte(); $f = array( 'zukunft' => '#0e7490', 'version' => '#c2417d', 'tragsatz' => '#4b2fd0', 'staerken' => '#2563eb' ); $k = '';
@@ -209,7 +230,7 @@ function mxen_ziel_html() { return mxen_ziel_duo(); }
 function mxen_saetze_html() {
 	$P = mxen_punkte();
 	$h = mxen_vor_html( true ) . '<div class="mxen-duo">'
-		. mxen_karte_html( '#4b2fd0', $P['tragsatz'][0] . ' ' . $P['tragsatz'][1], mxen_edit_form( 'tragsatz', 8 ), ( 1 === count( mxen_zeilen( 'tragsatz' ) ) ? '1 Satz' : count( mxen_zeilen( 'tragsatz' ) ) . ' Sätze' ) )
+		. mxen_karte_html( '#4b2fd0', $P['tragsatz'][0] . ' ' . $P['tragsatz'][1], mxen_satz_uebersicht( true ), ( 1 === count( mxen_zeilen( 'tragsatz' ) ) ? '1 Satz' : count( mxen_zeilen( 'tragsatz' ) ) . ' Sätze' ) )
 		. mxen_karte_html( '#2563eb', $P['staerken'][0] . ' ' . $P['staerken'][1], mxen_edit_form( 'staerken', 8 ), ( 1 === count( mxen_zeilen( 'staerken' ) ) ? '1 Stärke' : count( mxen_zeilen( 'staerken' ) ) . ' Stärken' ) ) . '</div>';
 	return $h . ( function_exists( 'mxen_paare_html' ) ? mxen_paare_html() : '' );
 }
