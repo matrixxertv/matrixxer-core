@@ -172,7 +172,7 @@ function mxtf_url_sitzung( $id ) { return mxtf_url( array( 'v' => 'sitzung', 'sz
 // ---------------------------------------------------------------------------
 // Startseite "Mein Weg"
 // ---------------------------------------------------------------------------
-function mxtf_weg_start() {
+function mxtf_weg_start( $wdh_zeile = true ) {
 	$alle = mxtf_sitzungen(); $p = mxtf_prog(); $n = count( $alle ); $fertig = 0;
 	foreach ( $alle as $id => $s ) { if ( isset( $p['done'][ $id ] ) && ! isset( $p['wdh'][ $id ] ) ) { $fertig++; } }
 	$nx = mxtf_naechste(); $sess = mxtf_sess();
@@ -183,9 +183,36 @@ function mxtf_weg_start() {
 		$h .= '<p class="mxk-small">Eine Sitzung dauert etwa 30 bis 45 Minuten. Empfohlen: drei bis vier pro Woche, mit Pausen dazwischen.</p>';
 	} else { $h .= '<p>Du hast alle Sitzungen geschafft. Du kannst jede jederzeit wiederholen.</p>'; }
 	$wd = array(); foreach ( $p['wdh'] as $id => $due ) { if ( (int) $due > current_time( 'timestamp' ) && isset( $alle[ $id ] ) ) { $wd[] = $alle[ $id ]['titel'] . ' (ab ' . wp_date( 'j.n.', (int) $due ) . ')'; } }
-	if ( $wd ) { $h .= '<p class="mxk-small">🔁 Kommt zur Wiederholung: ' . esc_html( implode( ', ', $wd ) ) . '</p>'; }
+	if ( $wd && $wdh_zeile ) { $h .= '<p class="mxk-small">🔁 Kommt zur Wiederholung: ' . esc_html( implode( ', ', $wd ) ) . '</p>'; }
 	$h .= '</div>';
 	return $h . ( function_exists( 'mxfx_vorschlag_html' ) ? mxfx_vorschlag_html() : '' );
+}
+// Seit 1.673.0: Kurs-Start (frühere Seite "Alle Sitzungen der Reihe nach"): Mein Weg, Was passt heute, Wiederholung, zuletzt geschafft, tragender Satz und Stärken
+function mxtf_kurs_start() {
+	$alle = mxtf_sitzungen(); $p = mxtf_prog(); $jetzt = current_time( 'timestamp' );
+	$h = mxtf_weg_start( false );
+	// Zur Wiederholung
+	$zl = '';
+	foreach ( (array) $p['wdh'] as $id => $due ) {
+		if ( ! isset( $alle[ $id ] ) ) { continue; }
+		$f = (int) $due <= $jetzt;
+		$zl .= '<a class="mxtf-t" href="' . esc_url( mxtf_url_sitzung( $id ) ) . '"><span>🔁 ' . esc_html( $alle[ $id ]['titel'] ) . '</span><em>' . ( $f ? 'jetzt dran' : 'ab ' . esc_html( wp_date( 'j.n.', (int) $due ) ) ) . '</em></a>';
+	}
+	if ( '' !== $zl ) { $h .= '<div class="mxk-card"><h3>🔁 Zur Wiederholung</h3><p class="mxk-small">Diese Sitzungen legt ' . esc_html( mxtf_name() ) . ' dir nach ein, zwei Tagen noch einmal vor, so festigt es sich.</p>' . $zl . '</div>'; }
+	// Zuletzt geschafft
+	$lz = ''; $lt = 0;
+	foreach ( (array) $p['done'] as $id => $d ) { if ( isset( $alle[ $id ] ) && (int) ( $d['ts'] ?? 0 ) > $lt ) { $lt = (int) $d['ts']; $lz = $id; } }
+	if ( '' !== $lz ) {
+		$d = $p['done'][ $lz ]; $vn = ( ! empty( $d['vor'] ) && ! empty( $d['nach'] ) ) ? '<p style="margin:6px 0 0"><b>Wie es dir ging:</b> davor ' . (int) $d['vor'] . ' → danach ' . (int) $d['nach'] . '</p>' : '';
+		$h .= '<div class="mxk-card"><h3>✔ Zuletzt geschafft</h3><p class="mxk-small" style="margin:0">Sitzung ' . (int) $alle[ $lz ]['nr'] . ' · ' . esc_html( wp_date( 'j.n.Y', $lt ) ) . '</p><p style="margin:4px 0 0"><a href="' . esc_url( mxtf_url_sitzung( $lz ) ) . '"><b>' . esc_html( $alle[ $lz ]['titel'] ) . '</b></a></p>' . $vn . '</div>';
+	}
+	// Mein tragender Satz und Meine Stärken
+	if ( function_exists( 'mxen_aktuell' ) ) {
+		$kk = function ( $ic, $t, $k, $leer ) { $a = mxen_aktuell( $k ); $tx = $a ? trim( str_replace( "\n", ' · ', (string) $a['t'] ) ) : ''; $tx = '' !== $tx ? ( function_exists( 'mb_strimwidth' ) ? mb_strimwidth( $tx, 0, 220, ' …' ) : $tx ) : '';
+			return '<div class="mxk-card" style="margin:0"><h3 style="margin:0 0 6px">' . $ic . ' ' . esc_html( $t ) . '</h3><p style="margin:0 0 8px">' . ( '' !== $tx ? esc_html( $tx ) : '<span class="mxk-small">' . esc_html( $leer ) . '</span>' ) . '</p><a class="mxk-small" href="' . esc_url( mxtf_url( array( 'v' => 'weg' ) ) ) . '">' . ( '' !== $tx ? 'Ansehen und ändern' : 'Jetzt festhalten' ) . '</a></div>'; };
+		$h .= '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:0 0 14px">' . $kk( '🌟', 'Mein tragender Satz', 'tragsatz', 'Noch keiner festgehalten.' ) . $kk( '⭐', 'Meine Stärken', 'staerken', 'Noch keine festgehalten.' ) . '</div>';
+	}
+	return $h;
 }
 function mxtf_position( $id ) {
 	$p = mxtf_prog(); $gesamt = count( mxtf_sitzungen() ); $r = null; $fg = 0;
