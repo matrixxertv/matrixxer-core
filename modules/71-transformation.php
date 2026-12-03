@@ -403,15 +403,8 @@ function mxtf_gedaechtnis_html() {
 		. '<p style="margin:8px 0 0"><button class="mxk-btn">Speichern</button> <button class="mxk-btn mxk-btn2" name="loeschen" value="1" onclick="return confirm(\'Das ganze Gedächtnis löschen?\')">Alles löschen</button></p></form>'
 		. ( '' !== $g ? '<p style="margin:8px 0 0">' . mxtf_form( 'mxtf_ged_ordnen', array(), 'Als Stichpunkte neu ordnen', 'mxk-btn mxk-btn2' ) . '</p>' : '' ) . '</details>';
 	$h = $css . $k( '#4b2fd0', '🧠 Das weiß ' . $nm . ' über dich', $b );
-	// Seit 1.638.0: links Menü (Gedächtnis und alle Gespräche nach Monat), rechts der Inhalt
-	if ( function_exists( 'mxen_md' ) && function_exists( 'mxab_gespraeche_items' ) ) {
-		$mi = array( array( 't' => '🧠 Das weiß ' . $nm . ' über dich', 's' => 'Gemerktes, du kannst es ändern', 'g' => 'Gedächtnis', 'h' => $k( '#4b2fd0', '🧠 Das weiß ' . $nm . ' über dich', $b ) ) );
-		if ( function_exists( 'mxab_sitzungen_items' ) ) { foreach ( mxab_sitzungen_items() as $it ) { $mi[] = $it; } }
-		$gl = mxab_gespraeche_items( 80, true );
-		foreach ( $gl as $it ) { $mi[] = $it; }
-		if ( ! $gl ) { $mi[] = array( 't' => 'Noch keine freien Gespräche', 's' => '', 'g' => 'Freie Gespräche', 'h' => '<p>Wenn du frei mit ' . esc_html( $nm ) . ' sprichst, steht das Gespräch hier.</p>' ); }
-		return $css . mxen_md( $mi );
-	}
+	// Seit 1.683.0: nur noch das Gedächtnis; Sitzungen und freie Gespräche stehen unter Gespräche, Alle Gespräche
+	if ( function_exists( 'mxen_karte_html' ) ) { return $h; }
 	$a = get_user_meta( get_current_user_id(), 'mxtf_arch', true );
 	if ( is_array( $a ) && $a ) {
 		$zeile = function ( $x ) { $o = '<details class="mxtf-b"><summary>' . esc_html( $x['t'] . ' · ' . wp_date( 'j.n.Y', $x['ts'] ) ) . '</summary><div style="padding:0 14px 14px"><div class="mxtf-chat" style="max-height:none">'; foreach ( $x['msgs'] as $m ) { $o .= mxtf_bubble( $m['r'], $m['t'] ); } return $o . '</div></div></details>'; };

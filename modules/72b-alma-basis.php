@@ -285,7 +285,8 @@ function mxab_start_html( $mit_fundament = true ) {
 function mxab_beweis_html() {
 	if ( ! function_exists( 'mxtf_sitzungen' ) ) { return ''; }
 	$alle = mxtf_sitzungen(); $p = mxtf_prog(); $st = mxab_start(); $z = mxab_z(); $pr = (array) ( $z['pruef'] ?? array() );
-	$h = mxab_css() . '<p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxtf_url() ) . '">‹ Zurück zum Start</a></p>';
+	$h = mxab_css();
+	if ( function_exists( 'mxwt_stand_karte' ) && function_exists( 'mxen_karte_html' ) ) { $h .= ( function_exists( 'mxwt_css' ) ? mxwt_css() : '' ) . mxen_karte_html( '#8a5a2b', '📍 Wo ich stehe', mxwt_stand_karte() ); } // seit 1.683.0 hier statt in der Übersicht
 	// Bereiche
 	$h .= '<div class="mxab-c"><h3>Meine Bereiche: Start und jetzt</h3><p class="mxab-k">1 (sehr belastet) bis 10 (ganz in Ordnung). Höher ist besser.</p>';
 	if ( empty( $st['w'] ) ) { $h .= '<p>Noch kein Ausgangswert. Er entsteht in der Sitzung „Wo stehe ich?“.</p>'; }

@@ -1,13 +1,13 @@
 <?php
 /* Matrixxer Core – Modul: Wandel mit Alma als EINE Seite (seit 1.643.0)
-   Links der Weg (Suche, Heute, Gespräche, Kurs, Themen, Ich), in der Mitte die Bühne, rechts die Ernte.
+   Links der Weg (Gespräche, Kurs, Mein Raum), in der Mitte die Bühne. Seit 1.683.0 hat Mein Raum sieben Punkte (Überblick, Sätze, Stärken, Meine Version, Verlauf, Beweise & Stand, Gedächtnis), jeder Inhalt steht nur einmal.
    Nichts lädt mehr eine neue Seite: Jeder Punkt im Weg öffnet seinen Raum in der Bühne (Ajax), Links und Formulare
    in der Bühne bleiben auf der Seite. Die Inhalte der Räume sind die bisherigen Ansichten (Module 71, 72, 72a, 72b, 81, 91, 92),
    es geht also keine Funktion verloren. Mit ?alt=1 an der Adresse kommt die alte Ansicht (zum Vergleichen).
    Ernte = alles, was Alma aus dem Gespräch mitnimmt: Vorschläge zum Bestätigen, heute Festgehaltenes, tragender Satz, Stärken. */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-function mxb_erlaubt() { return array( 'v', 't', 'sz', 'art', 'wt', 'tm', 'z', 'w', 'raum', 'los' ); }
+function mxb_erlaubt() { return array( 'v', 't', 'sz', 'art', 'wt', 'tm', 'z', 'w', 'raum', 'los', 'wp', 'sn' ); }
 
 // ---------------------------------------------------------------------------
 // Räume (Inhalt der Bühne und der Ernte)
@@ -75,7 +75,7 @@ function mxb_heute_html() {
 	$wart = '<ul class="mxg-wl">'
 		. '<li><b>' . (int) $nv . '</b> ' . ( 1 === $nv ? 'Vorschlag wartet' : 'Vorschläge warten' ) . ' auf dein Okay <small>(Sätze, Stärken)</small></li>'
 		. '<li><b>' . (int) $ntr . '</b> ' . ( 1 === $ntr ? 'Trigger' : 'Trigger' ) . ' heute festgehalten</li></ul>'
-		. $ln( 'raum=ernte', 'mxg-btn', '🌾 Zur Ernte ›' );
+		. $ln( 'v=weg', 'mxg-btn', '🌾 Zu den Vorschlägen ›' );
 	// Selbstwert
 	$w = '';
 	if ( function_exists( 'mxab_start' ) ) {
@@ -96,7 +96,7 @@ function mxb_heute_html() {
 	if ( function_exists( 'mxwt_tage' ) || function_exists( 'mxen_aktuell' ) ) {
 		$ernte = '<section class="mxg-k mxg-ern"><h3>🌾 Meine Ernte</h3><div class="mxg-eg">'
 			. '<div class="mxg-ek"><h4>Heute festgehalten</h4>' . ( '' !== $ez ? '<ul class="mxg-el">' . $ez . '</ul>' : '<p class="mxg-s">Noch nichts. Was im Gespräch auffällt (Trigger, Rückfall, Erfolg), landet hier.</p>' ) . '</div>'
-			. '<div class="mxg-ek"><h4>🌟 Das trägt mich schon</h4>' . ( '' !== $tz ? '<ul class="mxg-el">' . $tz . '</ul>' : '<p class="mxg-s">Sobald du einen Satz oder eine Stärke bestätigt hast, steht sie hier.</p>' ) . $ln( 'v=weg', 'mxg-btn', 'Alles in Ich ansehen ›' ) . '</div>'
+			. '<div class="mxg-ek"><h4>🌟 Das trägt mich schon</h4>' . ( '' !== $tz ? '<ul class="mxg-el">' . $tz . '</ul>' : '<p class="mxg-s">Sobald du einen Satz oder eine Stärke bestätigt hast, steht sie hier.</p>' ) . $ln( 'v=weg', 'mxg-btn', 'Alles in Mein Raum ansehen ›' ) . '</div>'
 			. '</div></section>';
 	}
 	$bg = esc_url( mxb_bild( 'bg' ) );
@@ -186,18 +186,42 @@ function mxb_hub_teil() {
 		. $kachel( '🧭', 'Kurs', ( $nx ? 'Nächste: Sitzung ' . (int) $nx[0]['nr'] : 'Alle Sitzungen' ), 'v=pfad' )
 		. '<div class="mxg-med"><div class="mxg-ring" style="--w:' . $grad . 'deg"><span class="mxg-bild"><img src="' . esc_url( mxb_bild( $phn[ $ph ][1] ) ) . '" alt="" loading="lazy"><i>' . $phn[ $ph ][2] . '</i></span></div><b>' . esc_html( $phn[ $ph ][0] ) . '</b><small>' . (int) $fg . ' von ' . (int) $ges . ' Sitzungen</small></div>'
 		. $kachel( '📝', 'Über einen Eintrag sprechen', 'Trigger, Glaubenssatz, Thema …', 'v=thema' )
-		. $kachel( '🌱', 'Ich', 'Entwicklung, Verlauf, Gedächtnis', 'v=weg' )
+		. $kachel( '🌿', 'Mein Raum', 'Überblick, Sätze, Stärken, Verlauf', 'v=weg' )
 		. '</div>'
 		. '<div class="mxg-bt">' . ( $nx ? $ln( 'v=sitzung&sz=' . $nx[0]['id'], 'mxg-btn gold', '▶ Weitermachen: Sitzung ' . (int) $nx[0]['nr'] ) : $ln( 'v=begleiter', 'mxg-btn gold', '▶ Weitermachen mit ' . esc_html( $nm ) ) ) . '</div>'
 		. '<h3 class="mxg-uh">Weitere Bereiche</h3><div class="mxg-hm">'
 		. $kachel( '🗂', 'Alle Gespräche', 'Nachlesen nach Datum', 'v=gespraeche' )
-		. $kachel( '📆', 'Verlauf und Tage', 'Trigger, Rückfälle, Erfolge', 'v=tage' )
+		. $kachel( '🌟', 'Sätze & Glaubenssätze', 'Tragende Sätze, Alt → Neu', 'v=weg&wt=saetze' )
+		. $kachel( '🕰', 'Verlauf', 'Trigger, Rückfälle, Erfolge', 'v=weg&wt=verlauf' )
+		. $kachel( '📏', 'Beweise & Stand', 'Was sich belegbar verändert hat', 'v=beweis' )
 		. $kachel( '🧠', 'Gedächtnis', 'Das weiß ' . $nm . ' über dich', 'v=gedaechtnis' )
-		. $kachel( '💭', 'Glaubenssätze', 'Alt und neu', 'v=glauben' )
-		. $kachel( '📏', 'Beweise', 'Was sich belegbar verändert hat', 'v=beweis' )
-		. $kachel( '📝', 'Über einen Eintrag sprechen', 'Trigger, Glaubenssatz, Zukunft', 'v=thema' )
-			. $kachel( '🌾', 'Ernte', $nv ? (int) $nv . ' warten auf dein Okay' : 'Was heute festgehalten wurde', 'raum=ernte' )
+		. $kachel( '🌾', 'Vorschläge', $nv ? (int) $nv . ' warten auf dein Okay' : 'Was heute festgehalten wurde', 'v=weg' )
 		. '</div>';
+	return $h;
+}
+
+// Der Überblick von Mein Raum (seit 1.683.0): ersetzt die lange Übersicht und die Ernte, nur hier stehen die Vorschläge zum Bestätigen
+function mxb_ueberblick_html() {
+	$h = '';
+	if ( function_exists( 'mxen_vor_html' ) ) { $h .= mxen_vor_html( true ); }
+	$npa = function_exists( 'mxen_pa_vor' ) ? count( (array) mxen_pa_vor() ) : 0;
+	if ( $npa && function_exists( 'mxen_karte_html' ) ) { $h .= mxen_karte_html( '#b8862e', '⚖️ Gefundene Paare', '<p style="margin:0"><b>' . ( 1 === $npa ? '1 Paar wartet' : (int) $npa . ' Paare warten' ) . '</b> auf dein Okay. <a href="' . esc_url( mxtf_url( array( 'v' => 'weg', 'wt' => 'saetze' ) ) ) . '">Ansehen</a></p>' ); }
+	if ( function_exists( 'mxen_satz_karte' ) && function_exists( 'mxen_zahlen_karte' ) ) { $h .= '<div class="mxen-duo">' . mxen_satz_karte() . mxen_zahlen_karte() . '</div>'; }
+	// Heute festgehalten
+	$z = '';
+	if ( function_exists( 'mxwt_tage' ) && function_exists( 'mxwt_typen' ) ) {
+		$tg = mxwt_tage(); $heute = $tg[ current_time( 'Y-m-d' ) ] ?? array(); $ty = mxwt_typen();
+		foreach ( (array) $heute as $typ => $l ) { if ( ! isset( $ty[ $typ ] ) ) { continue; } foreach ( (array) $l as $e ) { $z .= '<li style="margin:0 0 8px"><span>' . esc_html( $ty[ $typ ][0] ) . '</span> <b>' . esc_html( $ty[ $typ ][1] ) . '</b><br>' . esc_html( mb_strimwidth( (string) ( $e['t'] ?? '' ), 0, 140, ' …' ) ) . '</li>'; } }
+	}
+	$k1 = '<ul style="margin:0;padding:0;list-style:none">' . $z . '</ul>';
+	if ( '' === $z ) { $k1 = '<p class="mxk-small" style="margin:0">Noch nichts. Was im Gespräch auffällt (Trigger, Rückfall, Erfolg), landet hier.</p>'; }
+	$k1 .= '<p class="mxk-small" style="margin:8px 0 0"><a href="' . esc_url( mxtf_url( array( 'v' => 'weg', 'wt' => 'verlauf' ) ) ) . '">Ganzen Verlauf ansehen ›</a></p>';
+	// Top 5
+	$k2 = '';
+	if ( function_exists( 'mxen_top5' ) ) { foreach ( mxen_top5( 5 ) as $s ) { $k2 .= '<span style="display:inline-block;margin:0 6px 6px 0;padding:5px 12px;border-radius:999px;background:rgba(37,99,235,.10);border:1px solid rgba(37,99,235,.3);font-weight:700;font-size:.95rem">' . esc_html( $s ) . '</span>'; } }
+	if ( '' === $k2 ) { $k2 = '<p class="mxk-small" style="margin:0">Sobald du Stärken hast, wählst du hier deine fünf wichtigsten.</p>'; }
+	$k2 .= '<p class="mxk-small" style="margin:8px 0 0"><a href="' . esc_url( mxtf_url( array( 'v' => 'weg', 'wt' => 'staerken' ) ) ) . '">Stärken & Wachstum ›</a></p>';
+	if ( function_exists( 'mxen_karte_html' ) ) { $h .= '<div class="mxen-duo">' . mxen_karte_html( '#0e7490', '🌾 Heute festgehalten', $k1 ) . mxen_karte_html( '#b8862e', '⭐ Meine Top 5', $k2 ) . '</div>'; }
 	return $h;
 }
 
@@ -223,7 +247,7 @@ function mxb_ernte_html() {
 			$z .= '<li><span>' . esc_html( $p[0] ) . '</span> <b>' . esc_html( $p[1] ) . '</b><br>' . esc_html( mb_strimwidth( str_replace( "\n", ' · ', (string) $a['t'] ), 0, 160, ' …' ) ) . '</li>';
 		}
 		$h .= '<div class="mxk-card mxb-ec">' . $kopf( '🌟 Das trägt mich schon' ) . ( '' !== $z ? '<ul class="mxb-el">' . $z . '</ul>' : '<p class="mxk-small">Sobald du einen Satz oder eine Stärke bestätigt hast, steht sie hier.</p>' )
-			. '<p class="mxk-small" style="margin:8px 0 0"><a data-p="v=weg" href="' . esc_url( mxtf_url( array( 'v' => 'weg' ) ) ) . '">Alles in Ich ansehen ›</a></p></div>';
+			. '<p class="mxk-small" style="margin:8px 0 0"><a data-p="v=weg" href="' . esc_url( mxtf_url( array( 'v' => 'weg' ) ) ) . '">Alles in Mein Raum ansehen ›</a></p></div>';
 	}
 	return $h;
 }
@@ -233,6 +257,11 @@ function mxb_raum_html( $q ) {
 	$raum = $q['raum'] ?? '';
 	if ( 'ernte' === $raum ) { return mxb_ernte_html(); }
 	if ( 'heute' === $raum || ( empty( $q['v'] ) && empty( $q['t'] ) && empty( $q['sz'] ) ) ) { return mxb_heute_html(); }
+	// Seit 1.683.0: alte Adressen führen zu den neuen Punkten in Mein Raum
+	$vv = $q['v'] ?? '';
+	if ( 'glauben' === $vv ) { $q['v'] = 'weg'; $q['wt'] = 'saetze'; }
+	elseif ( 'tage' === $vv ) { $q['v'] = 'weg'; $q['wt'] = 'verlauf'; $q['wp'] = 'tage'; }
+	elseif ( 'stand' === $vv ) { $q['v'] = 'beweis'; }
 	$_GET = array( 'ansicht' => 'transformation' ); foreach ( mxb_erlaubt() as $k ) { if ( isset( $q[ $k ] ) && '' !== $q[ $k ] ) { $_GET[ $k ] = $q[ $k ]; } }
 	$_REQUEST = array_merge( (array) $_REQUEST, $_GET );
 	$GLOBALS['mxb_frag'] = true;
@@ -285,13 +314,14 @@ function mxb_weg_html() {
 		$h .= '<div class="mxb-g">Kurs · ' . (int) $fg . ' von ' . (int) $ges . '</div>' . $mods;
 	}
 	$h .= '</div><div class="mxb-grp" data-g="r" style="display:none">';
-	$h .= $a( '🌱', 'Entwicklung', 'v=weg', 'Ziel, Sätze, Stärken, Verlauf' );
-	$h .= $a( '🔭', 'Stärken & Wachstum', 'v=weg&wt=staerken', 'Top 5, Almas Blick, Wachstum' );
-	$h .= $a( '📆', 'Verlauf und Tage', 'v=tage', 'Trigger, Rückfälle, Erfolge' );
+	// Seit 1.683.0: sieben Punkte, jeder Inhalt steht nur einmal
+	$h .= $a( '🌿', 'Überblick', 'v=weg', 'Vorschläge, Satz heute, Zahlen' );
+	$h .= $a( '🌟', 'Sätze & Glaubenssätze', 'v=weg&wt=saetze', 'Tragende Sätze, Alt → Neu' );
+	$h .= $a( '⭐', 'Stärken & Wachstum', 'v=weg&wt=staerken', 'Top 5, Almas Blick, Wachstum' );
+	$h .= $a( '🦋', 'Meine Version', 'v=weg&wt=version', 'Zukunft und andere Version' );
+	$h .= $a( '🕰', 'Verlauf', 'v=weg&wt=verlauf', 'Tage, Trigger, Rückfälle, Muster' );
+	$h .= $a( '📏', 'Beweise & Stand', 'v=beweis', 'Werte, vorher/nachher, Wo ich stehe' );
 	$h .= $a( '🧠', 'Gedächtnis', 'v=gedaechtnis', 'Das weiß ' . $nm . ' über dich' );
-	$h .= $a( '💭', 'Glaubenssätze', 'v=glauben', 'Alt und neu' );
-	$h .= $a( '📏', 'Beweise', 'v=beweis', 'Was sich belegbar verändert hat' );
-	$h .= $a( '🌾', 'Ernte', 'raum=ernte', 'Heute festgehalten, Vorschläge' );
 	return $h . '</div>';
 }
 
@@ -361,7 +391,7 @@ function mxb_js() {
 		. 'var TB=R.querySelectorAll(".mxb-ha button[data-t]"),tcur="g";function tab(t){tcur=t;TB.forEach(function(b){b.classList.toggle("on",b.getAttribute("data-t")===t)});W.querySelectorAll(".mxb-grp").forEach(function(g){g.style.display=g.getAttribute("data-g")===t?"":"none"})}'
 		. 'TB.forEach(function(b){b.addEventListener("click",function(){var t=b.getAttribute("data-t");tab(t);W.classList.remove("zu");var g=W.querySelector(".mxb-grp[data-g=\""+t+"\"] a.mxb-i");if(g)g.click()})});'
 		. 'function mark(){var key=cur,m=null;W.querySelectorAll("a.mxb-i").forEach(function(a){var on=a.getAttribute("data-p")===key;a.classList.toggle("on",on);if(on)m=a});if(!m){var tm=/(?:^|&)t=([^&]+)/.exec(key||"");if(tm){W.querySelectorAll("a.mxb-s").forEach(function(a){if(a.getAttribute("data-p")==="v=sitzung&sz="+tm[1]){a.classList.add("on");m=a}})}}if(m){var d=m.closest("details");if(d)d.open=true;var gr=m.closest(".mxb-grp");if(gr)tab(gr.getAttribute("data-g"))}}'
-		. 'function ernte(){post("raum=ernte").then(function(j){if(!j||!j.success)return;setHTML(ER,j.data.html||"");var n=j.data.n||0;if(EK){EK.classList.toggle("neu",n>0);EK.querySelector("b").textContent="🌾 Ernte"+(n>0?" · "+n+" wartet":"")}})}'
+		. 'function ernte(){post("raum=ernte").then(function(j){if(!j||!j.success)return;var n=j.data.n||0;if(EK){EK.classList.toggle("neu",n>0);EK.querySelector("b").textContent="🌾 Ernte"+(n>0?" · "+n+" wartet":"")}})}'
 		. 'function load(p,push){p=qs(p)||"raum=heute";var hp=p.replace(/&?los=1/,"")||"raum=heute";cur=hp;var my=++seq;mark();ER.classList.remove("offen");ST.innerHTML="<div class=\"mxb-lade\">Einen Moment …</div>";'
 		. 'if(push){try{history.pushState(null,"","#"+hp)}catch(e){}}'
 		. 'post(p).then(function(j){if(my!==seq)return;if(j&&j.success){setHTML(ST,j.data.html||"");}else{ST.innerHTML="<div class=\"mxk-card\"><p>"+(j&&j.data?j.data:"Das hat leider nicht geklappt.")+"</p></div>"}if(R.classList.contains("mob")){W.classList.add("zu");ST.scrollIntoView({behavior:"smooth",block:"start"})}}).catch(function(){ST.innerHTML="<div class=\"mxk-card\"><p>Keine Verbindung. Bitte noch einmal.</p></div>"})}'

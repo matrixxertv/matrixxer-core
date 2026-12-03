@@ -104,7 +104,7 @@ add_action( 'admin_post_mxwt_del', function () {
 	foreach ( $d as $tag => $arten ) { foreach ( $arten as $typ => $liste ) { foreach ( $liste as $i => $x ) { if ( $x['id'] === $id ) { unset( $d[ $tag ][ $typ ][ $i ] ); $d[ $tag ][ $typ ] = array_values( $d[ $tag ][ $typ ] ); if ( ! $d[ $tag ][ $typ ] ) { unset( $d[ $tag ][ $typ ] ); } if ( ! $d[ $tag ] ) { unset( $d[ $tag ] ); } } } } }
 	mxwt_save( $d ); mxtf_back( array( 'v' => 'weg', 'wt' => 'verlauf', 'wp' => 'tage' ) );
 } );
-add_action( 'admin_post_mxwt_stand_neu', function () { mxtf_post_ok(); mxwt_stand_update( true ); mxtf_back( array( 'v' => 'weg', 'wt' => 'uebersicht' ) ); } );
+add_action( 'admin_post_mxwt_stand_neu', function () { mxtf_post_ok(); mxwt_stand_update( true ); mxtf_back( array( 'v' => 'beweis' ) ); } );
 
 // ---------------------------------------------------------------------------
 // Wo stehe ich (von Alma geschrieben, immer wenn es Neues gibt)
@@ -173,24 +173,25 @@ function mxwt_tage_html() {
 	if ( ! $map ) { $h .= '<div class="mxk-card"><p>Noch nichts festgehalten. Sprich mit Alma, sie trägt es für dich ein.</p></div>'; }
 	return $h;
 }
-// Mein Weg: Wo ich stehe, meine Sätze, danach die Tage
+// Mein Raum (seit 1.683.0): keine zweite Reiterreihe mehr, das Menü links wählt den Punkt (wt)
 function mxwt_weg_html() {
 	if ( ! function_exists( 'mxen_uebersicht_html' ) ) { return mxwt_stand_html() . mxwt_tage_html(); }
-	$T = array( 'uebersicht' => array( '🌱', 'Übersicht' ), 'saetze' => array( '🌟', 'Sätze & Stärken' ), 'staerken' => array( '🔭', 'Stärken & Wachstum' ), 'verlauf' => array( '🕰', 'Verlauf' ) );
+	$T = array( 'uebersicht', 'saetze', 'staerken', 'version', 'verlauf' );
 	$t = isset( $_GET['wt'] ) ? sanitize_key( wp_unslash( $_GET['wt'] ) ) : 'uebersicht'; $wp = isset( $_GET['wp'] ) ? sanitize_key( wp_unslash( $_GET['wp'] ) ) : '';
 	if ( 'tage' === $t && '' === $wp ) { $_GET['wp'] = $wp = 'tage'; } // alte Links
 	if ( 'ziel' === $t && in_array( $wp, array( 'tragsatz', 'staerken' ), true ) ) { $t = 'saetze'; } // alte Links
-	$alt = array( 'stand' => 'uebersicht', 'ziel' => 'uebersicht', 'tage' => 'verlauf', 'paare' => 'saetze' ); if ( isset( $alt[ $t ] ) ) { $t = $alt[ $t ]; }
-	if ( ! isset( $T[ $t ] ) ) { $t = 'uebersicht'; }
+	$alt = array( 'stand' => 'uebersicht', 'ziel' => 'version', 'tage' => 'verlauf', 'paare' => 'saetze' ); if ( isset( $alt[ $t ] ) ) { $t = $alt[ $t ]; }
+	if ( ! in_array( $t, $T, true ) ) { $t = 'uebersicht'; }
 	try {
 		mxen_alt_sammeln();
-		$h = mxen_css() . mxwt_css() . mxen_nav( $T, $t );
-		if ( 'uebersicht' === $t ) { return $h . mxen_uebersicht_html(); }
+		$h = mxen_css() . mxwt_css();
+		if ( 'uebersicht' === $t ) { return $h . ( function_exists( 'mxb_ueberblick_html' ) ? mxb_ueberblick_html() : mxen_uebersicht_html() ); }
 		if ( 'saetze' === $t ) { return $h . mxen_saetze_html(); }
 		if ( 'staerken' === $t ) { return $h . mxen_staerken_seite_html(); }
+		if ( 'version' === $t ) { return $h . mxen_version_html(); }
 		return $h . mxen_verlauf_html( $wp );
 	} catch ( \Throwable $e ) { // Seit 1.638.0: kein weißer Fehlerbildschirm mehr; Admins sehen den genauen Fehler
-		return ( function_exists( 'mxen_css' ) ? mxen_css() : '' ) . ( function_exists( 'mxen_nav' ) ? mxen_nav( $T, $t ) : '' ) . '<div class="mxk-card"><p>Dieser Bereich konnte gerade nicht geladen werden.</p>' . ( current_user_can( 'manage_options' ) ? '<p class="mxk-small">Fehler: ' . esc_html( $e->getMessage() . ' (' . basename( $e->getFile() ) . ':' . $e->getLine() . ')' ) . '</p>' : '' ) . '</div>';
+		return ( function_exists( 'mxen_css' ) ? mxen_css() : '' ) . '<div class="mxk-card"><p>Dieser Bereich konnte gerade nicht geladen werden.</p>' . ( current_user_can( 'manage_options' ) ? '<p class="mxk-small">Fehler: ' . esc_html( $e->getMessage() . ' (' . basename( $e->getFile() ) . ':' . $e->getLine() . ')' ) . '</p>' : '' ) . '</div>';
 	}
 }
 // Kurzfassung von „Wo stehe ich“ für die Karte auf „Heute“
