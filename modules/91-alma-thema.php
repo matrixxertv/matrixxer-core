@@ -132,7 +132,6 @@ function mxal_html() {
 		. 'function pick(){var d=null;for(var i=0;i<D.length;i++){if(D[i].k===e.value){d=D[i];break}}if(!d){v.style.display="none";if(kf)kf.value="";if(bt)bt.disabled=true;return}vk.textContent=A[d.a][0]+" "+A[d.a][1]+" · "+d.d;vt.textContent=d.v;v.style.display="";kf.value=d.k;bt.disabled=false}'
 		. 'function fill(){var t=q.value.trim().toLowerCase(),a=art.value,r=[];D.forEach(function(d){if(a&&d.a!==a)return;if(t&&(d.t+" "+d.v).toLowerCase().indexOf(t)<0)return;r.push(d)});e.innerHTML="";var o=document.createElement("option");o.value="";o.textContent=r.length?"Eintrag auswählen … ("+r.length+")":"Nichts gefunden";e.appendChild(o);r.slice(0,100).forEach(function(d){var p=document.createElement("option");p.value=d.k;p.textContent=d.d+" · "+(a?"":A[d.a][0]+" ")+d.t;e.appendChild(p)});if(r.length>100){var m=document.createElement("option");m.disabled=true;m.textContent="… weitere: bitte mit der Suche eingrenzen";e.appendChild(m)}e.value="";pick()}'
 		. 'art.addEventListener("change",fill);q.addEventListener("input",fill);e.addEventListener("change",pick);fill();})();</script>';
-	$h .= '<p style="margin:14px 0 0"><a class="mxk-btn mxk-btn2" data-p="v=gespraeche" href="' . esc_url( mxtf_url( array( 'v' => 'gespraeche' ) ) ) . '">🗂 Frühere Gespräche ansehen</a></p>';
 	return $h;
 }
 add_action( 'admin_post_mxal_start', function () {
