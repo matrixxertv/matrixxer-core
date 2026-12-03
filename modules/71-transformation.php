@@ -630,11 +630,16 @@ function mxtf_themen_inhalt( $module = true ) {
 		foreach ( $b[1] as $slug => $x ) { $n = mxtf_zahl( $slug ); $h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><span>' . esc_html( $x[0] ) . '</span>' . ( $n ? '<em>' . $n . ( 1 === $n ? ' Eintrag' : ' Einträge' ) . '</em>' : '' ) . '</a>' . ( function_exists( 'mxtf_chatlink' ) ? mxtf_chatlink( $slug, $x[0] ) : '' ); }
 		$h .= '</details>';
 	}
+	$h .= '<p style="margin-top:14px"><a class="mxk-btn mxk-btn2" href="' . esc_url( mxtf_url( array( 'v' => 'glauben' ) ) ) . '">Meine Glaubenssätze</a></p>';
+	return $h;
+}
+function mxtf_eigene_html() {
+	$h = '';
 	$e = mxtf_eigene();
-	$h .= '<details class="mxtf-b"><summary>✍️ Eigene Themen</summary>';
+	$h .= '<div class="mxk-card"><h3>✍️ Eigene Themen</h3><p class="mxk-small">Eigene Themen, an denen du mit Alma arbeiten willst.</p></div><div class="mxtf-b">';
 	foreach ( $e as $slug => $name ) { $n = mxtf_zahl( $slug ); $h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><span>' . esc_html( $name ) . '</span>' . ( $n ? '<em>' . $n . '</em>' : '' ) . '</a>'; }
-	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="padding:12px 16px;border-top:1px solid #e6e0fa"><input type="hidden" name="action" value="mxtf_eigen">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false ) . '<input type="text" name="name" maxlength="80" placeholder="Neues Thema, zum Beispiel: Mein Umgang mit Ärger" style="width:100%;box-sizing:border-box;margin-bottom:8px"><button class="mxk-btn mxk-btn2">Thema anlegen</button></form></details>';
-	$h .= '<p style="margin-top:14px"><a class="mxk-btn mxk-btn2" href="' . esc_url( mxtf_url( array( 'v' => 'glauben' ) ) ) . '">Meine Glaubenssätze</a> ' . mxtf_form( 'mxtf_export', array(), 'Alles als Text laden' ) . '</p>';
+	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="padding:12px 16px;border-top:1px solid #e6e0fa"><input type="hidden" name="action" value="mxtf_eigen">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false ) . '<input type="text" name="name" maxlength="80" placeholder="Neues Thema, zum Beispiel: Mein Umgang mit Ärger" style="width:100%;box-sizing:border-box;margin-bottom:8px"><button class="mxk-btn mxk-btn2">Thema anlegen</button></form></div>';
+
 	return $h;
 }
 function mxtf_html( $uid ) {
@@ -661,6 +666,7 @@ function mxtf_html( $uid ) {
 	if ( 'weg' === $v && function_exists( 'mxwt_weg_html' ) ) { return $h . $zur . mxwt_weg_html(); }
 	if ( 'tage' === $v && function_exists( 'mxwt_tage_html' ) ) { return $h . $zur . mxwt_tage_html(); }
 	if ( 'stand' === $v && function_exists( 'mxwt_stand_html' ) ) { return $h . $zur . mxwt_stand_html(); }
+	if ( 'eigene' === $v ) { return $h . $zur . mxtf_eigene_html(); }
 	if ( 'gespraeche' === $v ) { return $h . $zur . mxtf_gespraeche_html(); }
 	if ( 'gedaechtnis' === $v ) { return $h . $zur . mxtf_gedaechtnis_html(); }
 	if ( 'begleiter' === $v ) { return $h . $zur . mxtf_begleiter( $t ); }
@@ -668,7 +674,7 @@ function mxtf_html( $uid ) {
 	if ( 'pfad' === $v && function_exists( 'mxtf_weg_liste' ) ) {
 		// Seit 1.666.0: oben "Mein Weg" und "Was passt heute?", dann alle Sitzungen, unten eingeklappt Themen und Werkzeuge (früher eigener Reiter "Themen")
 		return $h . $zur . ( function_exists( 'mxtf_weg_start' ) ? mxtf_weg_start() : '' ) . mxtf_weg_liste()
-			. '<details class="mxtf-b"><summary>📚 Themen &amp; Werkzeuge <small style="opacity:.7">· eigene Themen, Werkzeuge, Text-Export</small></summary><div style="padding:0 12px 12px">' . mxtf_themen_inhalt( false ) . '</div></details>';
+			. '<details class="mxtf-b"><summary>📚 Themen &amp; Werkzeuge <small style="opacity:.7">· Werkzeuge und Glaubenssätze</small></summary><div style="padding:0 12px 12px">' . mxtf_themen_inhalt( false ) . '</div></details>';
 	}
 	if ( 'pfad' === $v ) { return $h . $zur . mxtf_pfad(); }
 	if ( 'glauben' === $v ) {

@@ -276,6 +276,7 @@ function mxb_weg_html() {
 			}
 			$mods .= '<details class="mxb-m"' . ( $m['id'] === $am ? ' open' : '' ) . '><summary><b>' . esc_html( $mn . '. ' . preg_replace( '/^[^\p{L}\p{N}]+/u', '', (string) $m['titel'] ) ) . '</b><em>' . $fm . '/' . count( $m['sitzungen'] ) . '</em></summary>' . $zl . '</details>';
 		}
+		$h .= $a( '✍️', 'Eigene Themen', 'v=eigene', 'Eigene Themen anlegen' );
 		$h .= $a( '🧭', 'Alle Sitzungen der Reihe nach', 'v=pfad' );
 		$h .= '<div class="mxb-g">Kurs · ' . (int) $fg . ' von ' . (int) $ges . '</div>' . $mods;
 	}
