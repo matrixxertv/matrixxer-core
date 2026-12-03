@@ -285,6 +285,7 @@ function mxb_weg_html() {
 	}
 	$h .= '</div><div class="mxb-grp" data-g="r" style="display:none">';
 	$h .= $a( '🌱', 'Entwicklung', 'v=weg', 'Ziel, Sätze, Stärken, Verlauf' );
+	$h .= $a( '🔭', 'Stärken & Wachstum', 'v=weg&wt=staerken', 'Top 5, Almas Blick, Wachstum' );
 	$h .= $a( '📆', 'Verlauf und Tage', 'v=tage', 'Trigger, Rückfälle, Erfolge' );
 	$h .= $a( '🧠', 'Gedächtnis', 'v=gedaechtnis', 'Das weiß ' . $nm . ' über dich' );
 	$h .= $a( '💭', 'Glaubenssätze', 'v=glauben', 'Alt und neu' );

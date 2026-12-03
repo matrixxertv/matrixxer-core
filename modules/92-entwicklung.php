@@ -303,7 +303,7 @@ add_action( 'admin_post_mxen_sieht', function () {
 		}
 	}
 	$r = wp_get_referer(); if ( $r ) { wp_safe_redirect( $r ); exit; }
-	mxtf_back( array( 'v' => 'weg', 'wt' => 'saetze', 'tm' => 'ok' ) );
+	mxtf_back( array( 'v' => 'weg', 'wt' => 'staerken', 'tm' => 'ok' ) );
 } );
 // Auswahl mit Häkchen: ein Formular, am Ende speichern (eine Seitenladung statt eine pro Klick)
 function mxen_wahl_form( $aktion, $liste, $knopf_ok, $knopf_weg, $do_ok = 'ok', $do_weg = 'weg' ) {
@@ -354,7 +354,7 @@ add_action( 'admin_post_mxen_sw', function () {
 		}
 	}
 	$r = wp_get_referer(); if ( $r ) { wp_safe_redirect( $r ); exit; }
-	mxtf_back( array( 'v' => 'weg', 'wt' => 'saetze', 'tm' => 'ok' ) );
+	mxtf_back( array( 'v' => 'weg', 'wt' => 'staerken', 'tm' => 'ok' ) );
 } );
 function mxen_sw_html() {
 	$m = mxen_sw(); $l = (array) ( $m['l'] ?? array() ); $n = mxtf_name(); $okl = get_user_meta( get_current_user_id(), 'mxen_sw_ok', true ); $okl = is_array( $okl ) ? $okl : array();
@@ -387,7 +387,7 @@ add_action( 'admin_post_mxen_top', function () {
 	foreach ( (array) wp_unslash( $_POST['sel'] ?? array() ) as $t ) { $t = sanitize_text_field( $t ); foreach ( $kand as $k ) { if ( mxen_norm( $k ) === mxen_norm( $t ) ) { $w[] = $k; break; } } }
 	update_user_meta( get_current_user_id(), 'mxen_top5', array_slice( array_values( array_unique( $w ) ), 0, 5 ) );
 	$r = wp_get_referer(); if ( $r ) { wp_safe_redirect( $r ); exit; }
-	mxtf_back( array( 'v' => 'weg', 'wt' => 'saetze', 'tm' => 'ok' ) );
+	mxtf_back( array( 'v' => 'weg', 'wt' => 'staerken', 'tm' => 'ok' ) );
 } );
 function mxen_top5_html() {
 	$kand = mxen_top5_kandidaten(); if ( ! $kand ) { return '<p class="mxk-small" style="margin:0">Sobald du Stärken hast, kannst du hier deine fünf wichtigsten wählen.</p>'; }
@@ -413,11 +413,15 @@ function mxen_saetze_html() {
 	$P = mxen_punkte();
 	$h = mxen_vor_html( true )
 		. mxen_karte_html( '#4b2fd0', $P['tragsatz'][0] . ' ' . $P['tragsatz'][1], mxen_satz_uebersicht( true ), ( 1 === count( mxen_zeilen( 'tragsatz' ) ) ? '1 Satz' : count( mxen_zeilen( 'tragsatz' ) ) . ' Sätze' ) )
-		. mxen_karte_html( '#b8862e', '🏆 Meine Top 5', mxen_top5_html() )
-		. mxen_karte_html( '#2563eb', $P['staerken'][0] . ' ' . $P['staerken'][1], mxen_staerken_uebersicht( true ), ( 1 === count( mxen_zeilen( 'staerken' ) ) ? '1 Eintrag' : count( mxen_zeilen( 'staerken' ) ) . ' Einträge' ) )
-		. mxen_karte_html( '#0e7490', '🔭 Was ' . mxtf_name() . ' in dir sieht', mxen_sieht_html() )
-		. mxen_karte_html( '#8a5a2b', '🌱 Wo du wachsen kannst', mxen_sw_html() );
+		. mxen_karte_html( '#2563eb', $P['staerken'][0] . ' ' . $P['staerken'][1], mxen_staerken_uebersicht( true ), ( 1 === count( mxen_zeilen( 'staerken' ) ) ? '1 Eintrag' : count( mxen_zeilen( 'staerken' ) ) . ' Einträge' ) );
 	return $h . ( function_exists( 'mxen_paare_html' ) ? mxen_paare_html() : '' );
+}
+// Eigene Seite im Menü: Top 5, was Alma in dir sieht, Wachstumsfelder
+function mxen_staerken_seite_html() {
+	return mxen_karte_html( '#b8862e', '🏆 Meine Top 5', mxen_top5_html() )
+		. mxen_karte_html( '#0e7490', '🔭 Was ' . mxtf_name() . ' in dir sieht', mxen_sieht_html() )
+		. mxen_karte_html( '#8a5a2b', '🌱 Wo du wachsen kannst', mxen_sw_html() )
+		. '<p class="mxk-small" style="margin:8px 0 0"><a href="' . esc_url( mxen_u( array( 'v' => 'weg', 'wt' => 'saetze' ) ) ) . '">Meine eigenen Stärken und Sätze ›</a></p>';
 }
 // Verlauf: pro Tag, was sich bei welchem Punkt geändert hat (Tag => Html)
 function mxen_zeitleiste_map( $nur = '' ) {

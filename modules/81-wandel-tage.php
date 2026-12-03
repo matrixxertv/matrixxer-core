@@ -176,7 +176,7 @@ function mxwt_tage_html() {
 // Mein Weg: Wo ich stehe, meine Sätze, danach die Tage
 function mxwt_weg_html() {
 	if ( ! function_exists( 'mxen_uebersicht_html' ) ) { return mxwt_stand_html() . mxwt_tage_html(); }
-	$T = array( 'uebersicht' => array( '🌱', 'Übersicht' ), 'saetze' => array( '🌟', 'Sätze & Stärken' ), 'verlauf' => array( '🕰', 'Verlauf' ) );
+	$T = array( 'uebersicht' => array( '🌱', 'Übersicht' ), 'saetze' => array( '🌟', 'Sätze & Stärken' ), 'staerken' => array( '🔭', 'Stärken & Wachstum' ), 'verlauf' => array( '🕰', 'Verlauf' ) );
 	$t = isset( $_GET['wt'] ) ? sanitize_key( wp_unslash( $_GET['wt'] ) ) : 'uebersicht'; $wp = isset( $_GET['wp'] ) ? sanitize_key( wp_unslash( $_GET['wp'] ) ) : '';
 	if ( 'tage' === $t && '' === $wp ) { $_GET['wp'] = $wp = 'tage'; } // alte Links
 	if ( 'ziel' === $t && in_array( $wp, array( 'tragsatz', 'staerken' ), true ) ) { $t = 'saetze'; } // alte Links
@@ -187,6 +187,7 @@ function mxwt_weg_html() {
 		$h = mxen_css() . mxwt_css() . mxen_nav( $T, $t );
 		if ( 'uebersicht' === $t ) { return $h . mxen_uebersicht_html(); }
 		if ( 'saetze' === $t ) { return $h . mxen_saetze_html(); }
+		if ( 'staerken' === $t ) { return $h . mxen_staerken_seite_html(); }
 		return $h . mxen_verlauf_html( $wp );
 	} catch ( \Throwable $e ) { // Seit 1.638.0: kein weißer Fehlerbildschirm mehr; Admins sehen den genauen Fehler
 		return ( function_exists( 'mxen_css' ) ? mxen_css() : '' ) . ( function_exists( 'mxen_nav' ) ? mxen_nav( $T, $t ) : '' ) . '<div class="mxk-card"><p>Dieser Bereich konnte gerade nicht geladen werden.</p>' . ( current_user_can( 'manage_options' ) ? '<p class="mxk-small">Fehler: ' . esc_html( $e->getMessage() . ' (' . basename( $e->getFile() ) . ':' . $e->getLine() . ')' ) . '</p>' : '' ) . '</div>';
