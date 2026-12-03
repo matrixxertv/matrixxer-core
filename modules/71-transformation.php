@@ -523,14 +523,14 @@ function mxtf_gespraeche_html() {
 	$uid = get_current_user_id(); $nm = esc_html( mxtf_name() );
 	$kopf = '<h3>Meine Gespräche</h3><p class="mxk-small" style="margin:0 0 14px">Alle deine Gespräche mit ' . $nm . ', sortiert nach Bereich. Jedes Gespräch wird schon während du schreibst gespeichert.</p>'; $h = '';
 	$B = array( 'frei' => array( '💬', 'Freie Gespräche', 'Ohne Vorgabe mit ' . mxtf_name() . ' gesprochen' ), 'kurs' => array( '📖', 'Kurs', 'Gespräche aus deinen Kurs-Sitzungen' ) );
-	$T = function_exists( 'mxal_arten' ) ? mxal_arten() : array(); foreach ( $T as $k => $a ) { $B[ $k ] = array( $a[0], $a[1], '' ); } $B['zukunft'] = array( '🔭', 'Zukunft', '' );
+	$T = function_exists( 'mxal_arten' ) ? mxal_arten() : array(); foreach ( $T as $k => $a ) { $B[ $k ] = array( $a[0], $a[1], '' ); } $B['zukunft'] = array( '🔭', 'Zukunft', '' ); $B['deepdive'] = array( '🧭', 'Deep Dive', 'Deep Dives mit '. mxtf_name() );
 	$o = array();
 	$l = get_user_meta( $uid, 'mxtf_gespr', true );
 	foreach ( is_array( $l ) ? $l : array() as $x ) {
 		if ( empty( $x['msgs'] ) || ! is_array( $x['msgs'] ) ) { continue; } $b = mxtf_gespr_bereich( $x ); if ( ! isset( $B[ $b ] ) ) { $b = 'frei'; }
 		$ti = ''; $er = '';
 		foreach ( $x['msgs'] as $m ) { if ( 'u' === ( $m['r'] ?? '' ) ) { if ( '' === $er ) { $er = (string) $m['t']; } } elseif ( '' === $ti && preg_match( '/„(.*?)“/us', (string) ( $m['t'] ?? '' ), $q ) ) { $ti = $q[1]; } }
-		$o[] = array( 'b' => $b, 'ts' => (int) ( $x['ts'] ?? 0 ), 'ti' => '' !== $ti && 'frei' !== $b ? $ti : $er, 'msgs' => $x['msgs'] );
+		$o[] = array( 'b' => $b, 'ts' => (int) ( $x['ts'] ?? 0 ), 'ti' => 'deepdive' === $b && ! empty( $x['titel'] ) ? (string) $x['titel'] : ( '' !== $ti && 'frei' !== $b ? $ti : $er ), 'msgs' => $x['msgs'] );
 	}
 	if ( function_exists( 'mxtf_sitzungen' ) && function_exists( 'mxtf_chat_liste' ) ) {
 		foreach ( mxtf_sitzungen() as $id => $s ) {

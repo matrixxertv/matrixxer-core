@@ -132,7 +132,7 @@ function mxdk_titel( $s ) {
 	if ( 3 === $t ) { $a = trim( (string) ( $d['g_thema'] ?? '' ) ) ?: $a; if ( '' !== trim( (string) ( $d['g_unter'] ?? '' ) ) ) { $a .= ' · ' . trim( (string) $d['g_unter'] ); } }
 	return ( 1 === $t ? '' : 'Deep Dive ' . $t . ' · ' ) . ( '' !== $a ? $a : ( 1 === $t ? 'Neuer Deep Dive' : mxdk_teile()[ $t ][1] ) ) . ' · ' . wp_date( 'j.n. H:i', (int) ( $s['ts'] ?? time() ) );
 }
-// Ein Deep Dive besteht aus Schritten (Teil 1 bis 3) mit gemeinsamer Kennung 'lauf'. Was in früheren Schritten festgehalten wurde, kennt die Begleitung in den späteren.
+// Ein Deep Dive besteht aus Schritten (Teil 1 bis 3) mit gemeinsamer Kennung 'lauf'. Was in früheren Schritten festgehalten wurde, kennt Alma in den späteren.
 function mxdk_vorwissen( $all, $lauf, $teil ) {
 	if ( '' === $lauf || $teil < 2 ) { return ''; }
 	$fl = mxdk_felder(); $o = '';
@@ -144,7 +144,28 @@ function mxdk_vorwissen( $all, $lauf, $teil ) {
 	if ( '' === $o ) { return ''; }
 	return "DIES IST EIN SCHRITT EINES GANZEN DEEP DIVES. Die Person hat vorher schon Folgendes festgehalten (frage es NICHT noch einmal, knüpfe daran an und vertiefe es, nenne es kurz in ihren Worten):\n" . mb_substr( $o, 0, 1800 ) . ( 3 === $teil ? "Der Glaubenssatz aus den früheren Schritten ist dein Ausgangspunkt: vertiefe ihn, finde, was darunter und daneben liegt, und halte auch verwandte, versteckte Sätze fest.\n" : "Der Aspekt und der Glaubenssatz aus Schritt 1 sind der Ausgangspunkt: gehe von dort in die Tiefe, zu Angst, Vorteil fürs Ego und Gegenpol.\n" );
 }
-function mxdk_system_k( $s, $uid ) { $r = mxdk_system( $s, $uid ); if ( ! empty( $s['vor'] ) && is_array( $r ) ) { $r[1] .= "\n\n" . $s['vor']; } return $r; }
+// Seit 1.687.0: Alma führt den Deep Dive selbst. Ihr Auftrag, Wissen, Gedächtnis und freigegebene Daten kommen zu den Regeln und Phasen des Deep Dive dazu.
+function mxdk_alma_huelle( $r ) {
+	if ( ! is_array( $r ) || ! function_exists( 'mxtf_name' ) ) { return $r; }
+	$kopf = "Du bist Alma, der persönliche Begleiter von {{NAME}} in der Matrixxer Academy, und du heißt immer so. Dieses Gespräch ist ein „Deep Dive mit Alma“: Du führst ihn selbst, in deiner Stimme (warm, direkt, auf Augenhöhe, per Du, ab und zu mit dem Vornamen), ehrlich, einfühlsam und fordernd zugleich, ohne Streicheln. Du kennst {{NAME}} schon: nutze unten dein Wissen, dein Gedächtnis und die freigegebenen Daten, frage nichts, was du schon weißt, und knüpfe an frühere Sätze, Trigger und Muster an. Zitiere Sätze von ihr immer wörtlich in Anführungszeichen. Du erfindest nichts über ihr Leben.\n\nDIE REGELN, PHASEN, FELDER UND DAS ANTWORTFORMAT UNTEN GEHEN ALLEM ANDEREN VOR, auch deiner sonstigen Gesprächsweise (Länge, nur EINE Frage auf einmal, Antwort nur als JSON). Wo sie strenger oder knapper sind (zum Beispiel sachlich in Deep Dive 3), gelten sie.\n\n" . ( function_exists( 'mxam_prompt' ) ? mxam_prompt( 'alma' ) : '' ) . "\n\n";
+	$daten = function_exists( 'mxan_al_prompt' ) ? mxan_al_prompt( 'Alma' ) : '';
+	$ged = trim( function_exists( 'mxtf_gedaechtnis' ) ? mxtf_gedaechtnis() : '' );
+	$var = (string) $r[1] . ( '' !== $ged ? "\n\nDEIN GEDÄCHTNIS ÜBER {{NAME}} (deine eigenen Notizen aus früheren Gesprächen):\n" . mb_substr( $ged, 0, 3500 ) : '' );
+	return array( array( $kopf . (string) $r[0], $daten ), $var );
+}
+// Seit 1.687.0: ein abgeschlossener Deep Dive steht bei Alma unter „Alle Gespräche“ und in ihren Notizen
+function mxdk_alma_merken( $s ) {
+	if ( ! function_exists( 'mxtf_gedaechtnis_update' ) ) { return; }
+	$uid = get_current_user_id(); $tl = mxdk_teil( $s ); $t = mxdk_teile()[ $tl ]; $titel = $t[0] . ': ' . $t[1];
+	$msgs = array(); foreach ( (array) ( $s['msgs'] ?? array() ) as $m ) { if ( ! empty( $m['t'] ) && in_array( $m['r'] ?? '', array( 'u', 'a' ), true ) ) { $msgs[] = array( 'r' => $m['r'], 't' => (string) $m['t'], 'ts' => (int) ( $s['ts'] ?? time() ) ); } }
+	if ( count( $msgs ) < 2 ) { return; }
+	$l = get_user_meta( $uid, 'mxtf_gespr', true ); $l = is_array( $l ) ? $l : array();
+	$l[ 'dd' . ( $s['id'] ?? wp_generate_password( 6, false ) ) ] = array( 'ts' => (int) ( $s['ts'] ?? current_time( 'timestamp' ) ), 'msgs' => $msgs, 'art' => 'deepdive', 'titel' => $titel );
+	if ( count( $l ) > 200 ) { $l = array_slice( $l, -200, null, true ); }
+	update_user_meta( $uid, 'mxtf_gespr', $l );
+	mxtf_gedaechtnis_update( $titel, $msgs );
+}
+function mxdk_system_k( $s, $uid ) { $r = mxdk_system( $s, $uid ); if ( ! empty( $s['vor'] ) && is_array( $r ) ) { $r[1] .= "\n\n" . $s['vor']; } return mxdk_alma_huelle( $r ); }
 function mxdk_heil_text( $s ) {
 	$d = (array) ( $s['daten'] ?? array() ); $v = trim( (string) ( $d['staerke_vor'] ?? '' ) ); $n = trim( (string) ( $d['staerke_nach'] ?? '' ) );
 	if ( 2 === mxdk_teil( $s ) ) { $v = trim( (string) ( $d['p_vor'] ?? '' ) ); $n = trim( (string) ( $d['p_nach'] ?? '' ) ); return ( '' !== $v && '' !== $n ) ? 'steuert mich ' . $v . ' → ' . $n : ''; }
@@ -604,6 +625,7 @@ add_action( 'wp_ajax_mxdl', function () {
 		if ( ! mxdk_beendet( $s ) && ( ! empty( $s['bereit'] ) || $voll || 'abschluss' === ( $s['ph'] ?? '' ) || mxdk_nu( $s ) >= mxdk_max_u() ) ) {
 			$s['fertig'] = 1; $s['upd'] = time(); $tl = mxdk_teil( $s ); $up = ( 1 === $tl ? mxdk_festhalten( $uid, $s ) : ( 2 === $tl ? mxdk_festhalten2( $uid, $s ) : false ) ) ? mxdk_aktual( $uid ) : null; $all[ $id ] = $s; mxdk_sichern( $uid, $all );
 		}
+		if ( ! empty( $s['fertig'] ) && empty( $s['alma'] ) && function_exists( 'mxdk_alma_merken' ) ) { $s['alma'] = 1; $all[ $id ] = $s; mxdk_sichern( $uid, $all ); $aus = mxdk_antwort( $all, $id, $up ); mxtf_senden_dann( $aus, function () use ( $s ) { mxdk_alma_merken( $s ); } ); }
 		wp_send_json_success( mxdk_antwort( $all, $id, $up ) );
 	}
 	if ( 'send' === $do ) {
@@ -749,7 +771,7 @@ function render(){var chat=$("mxdl-chat");if(!chat)return;chat.innerHTML="";if(C
 var pp=P();if(pp){[].forEach.call(pp.querySelectorAll(".mxdl-tabs button"),function(x){var n=parseInt(x.getAttribute("data-teil"),10),rs=inRun(n);x.classList.toggle("on",n===T);x.classList.toggle("ok",!!(rs&&rs.fertig));x.classList.toggle("of",!!(rs&&!rs.fertig)&&n!==T)});[].forEach.call(pp.querySelectorAll(".mxdl-tl"),function(x){x.style.display=x.classList.contains("t"+T)?"":"none"});var nb=pp.querySelector('[data-dl="neu"]');if(nb)nb.style.display=T===4?"none":"";if(T===4)fInit();var gb=$("mxgk-box");if(gb)gb.style.display=T===3?"":"none"}
 var has=!!(C&&C.msgs&&C.msgs.length);var lm=has?C.msgs[C.msgs.length-1]:null,dd=(C&&C.daten)||{},rdy=!!(has&&!C.fertig&&C.id&&(C.bereit||C.rest===0||(lm&&lm.r==="a"&&/(Tiefengespräch|Deep Dive|Durchlauf) beenden/i.test(lm.t||""))||(dd.staerke_nach!==undefined&&String(dd.staerke_nach)!==""&&dd.mitnehmen&&dd.loslassen&&lm&&lm.r==="a")));$("mxdl-intro").style.display=has?"none":"block";$("mxdl-in").style.display=has&&!C.fertig&&!rdy?"block":"none";var en0=$("mxdl-ende");if(en0){en0.style.display=rdy?"block":"none";en0.textContent=T<3?"✅ Schritt "+T+" abschließen · weiter zu Schritt "+(T+1):"✅ Deep Dive beenden"}var lk=$("mxdl-lk");if(lk)lk.style.display=(!has&&RUN&&T>1&&T<4)?"block":"none";var er0=$("mxdl-err");if(er0&&!busy)er0.style.display="none";$("mxdl-t").placeholder=C&&C.fertig?"Noch etwas ergänzen oder weiterreden … (der Deep Dive ist gespeichert)":"Deine Antwort …";
 if(has){C.msgs.forEach(function(m){chat.appendChild(bubble(m.r,m.t))})}
-if(busy){var WT=["Dein Begleiter überlegt …","Dein Begleiter formuliert …","Dein Begleiter nimmt sich einen Moment …","Dein Begleiter spürt in deine Worte hinein …"];chat.appendChild(bubble("a",WT[((C&&C.msgs&&C.msgs.length)||0)%WT.length],"d"))}
+if(busy){var WT=["Alma überlegt …","Alma formuliert …","Alma nimmt sich einen Moment …","Alma spürt in deine Worte hinein …"];chat.appendChild(bubble("a",WT[((C&&C.msgs&&C.msgs.length)||0)%WT.length],"d"))}
 var vs=$("mxdl-vs");vs.innerHTML="";if(has&&!busy&&!C.fertig&&!rdy&&C.vs){C.vs.forEach(function(t){var b=el("button","",t);b.type="button";b.setAttribute("data-dl","chip");vs.appendChild(b)})}
 var ph=$("mxdl-ph");ph.innerHTML="";var pi=-1;if(has){L.forEach(function(g,i){if(g[0]===C.ph)pi=i});var ps=el("div","mxdl-phs");L.forEach(function(g,i){var c=el("span","mxdl-pc"+(i===pi&&!C.fertig?" on":"")+(i<pi||C.fertig?" ok":""),g[1]);ps.appendChild(c)});var pd=el("details","mxdl-phd"),pz=el("summary","mxdl-phz"),pb=el("span","mxdl-phb");pz.appendChild(el("span","mxdl-pht",C.fertig?"Abschluss erreicht":"Schritt "+(pi+1)+" von "+L.length+" · "+(L[pi]?L[pi][1]:"")));L.forEach(function(g,i){pb.appendChild(el("i",(i<pi||C.fertig)?"ok":(i===pi?"on":"")))});pz.appendChild(pb);if(typeof C.rest==="number")pz.appendChild(el("small","mxdl-phr","noch "+C.rest+" Antworten"));pz.setAttribute("title","Alle Schritte zeigen");pd.appendChild(pz);pd.appendChild(ps);pd.open=phAuf;pd.addEventListener("toggle",function(){phAuf=pd.open});ph.appendChild(pd)}
 var fb=$("mxdl-fest-b"),n=0;fb.innerHTML="";if(C&&C.daten){L.forEach(function(g,i){var box=el("div","mxdl-sec"+(i===pi&&!C.fertig?" on":""));box.appendChild(el("b",null,g[1]));var k=0;g[2].forEach(function(f){var v=C.daten[f[0]];if(v){n++;k++;var p=el("p");p.appendChild(el("small",null,f[1]));p.appendChild(document.createTextNode(v));box.appendChild(p)}});if(!k)box.appendChild(el("p","mxdl-leer","noch offen"));fb.appendChild(box)})}
@@ -801,13 +823,13 @@ function mxdk_pane( $uid ) {
 		$op = '<option value="">Aspekt wählen …</option>'; foreach ( $asp as $n ) { $op .= '<option value="' . esc_attr( $n ) . '">' . esc_html( $n ) . '</option>'; }
 		$ff = ''; foreach ( array_keys( mxbn_weg_felder() ) as $k ) { $ff .= '<label class="mxdl-fl" for="mxdl-f-' . esc_attr( $k ) . '">' . esc_html( $fl[ $k ] ?? $k ) . '</label><textarea id="mxdl-f-' . esc_attr( $k ) . '" class="mxdl-fa" data-k="' . esc_attr( $k ) . '" rows="' . ( 'pol' === $k ? 1 : ( 'will' === $k ? 4 : 3 ) ) . '" maxlength="400"></textarea>'; }
 		$tls .= '<div class="mxdl-tl t4"><div class="h"><small>Selbst eintragen</small><b>Die zwei Seiten eines Aspekts</b></div><div class="mxdl-fb">'
-			. '<p class="mxdl-fi">Dein Ego nutzt jeden Aspekt, weil er ihm etwas bringt. Dabei tarnt er eine Angst. Sein Gegenpol ist seine Stärke. Zu jedem Aspekt gibt es Vorschläge, die du übernehmen und ändern kannst. Was du hier einträgst, kennt die Begleitung in Schritt 2 und 3.</p>'
+			. '<p class="mxdl-fi">Dein Ego nutzt jeden Aspekt, weil er ihm etwas bringt. Dabei tarnt er eine Angst. Sein Gegenpol ist seine Stärke. Zu jedem Aspekt gibt es Vorschläge, die du übernehmen und ändern kannst. Was du hier einträgst, kennt Alma in Schritt 2 und 3.</p>'
 			. '<select id="mxdl-fs" class="mxdl-fsel" aria-label="Aspekt wählen">' . $op . '</select>'
 			. '<div class="mxdl-fmz"><div><small>Die eine Seite</small><span id="mxdl-fm1">?</span></div><i>⇄</i><div class="pol"><small>Der Gegenpol</small><span id="mxdl-fm2">?</span></div></div>'
 			. '<button type="button" class="mxdl-fv" id="mxdl-fv" style="display:none">💡 Vorschläge übernehmen</button>' . $ff
 			. '<p class="mxdl-m" id="mxdl-fst" role="status"></p><button type="button" class="mxdl-go" id="mxdl-fok">Speichern</button></div></div>';
 	}
-	$chat = '<div class="mxbo-card">' . $tabs . '<div class="mxdl-kopf"><b id="mxdl-kt">🧭 Deep Dive</b><button type="button" class="mxdl-go zw mxdl-sm" data-dl="neu">＋ Neu</button></div>'
+	$chat = '<div class="mxbo-card">' . $tabs . '<div class="mxdl-kopf"><b id="mxdl-kt">🧭 Deep Dive mit Alma</b><button type="button" class="mxdl-go zw mxdl-sm" data-dl="neu">＋ Neu</button></div>'
 		. '<div id="mxdl-intro"><p class="mxdl-lk" id="mxdl-lk" style="display:none">🔗 Dieser Schritt gehört zu deinem Deep Dive. Was du in den Schritten davor festgehalten hast, wird mitgenutzt, du musst nichts doppelt erzählen.</p><div class="mxdl-tls">' . $tls . '</div></div>'
 		. '<div id="mxdl-ph"></div><div id="mxdl-chat"></div><div id="mxdl-vs"></div>'
 		. '<p class="mxdl-m" id="mxdl-err" style="display:none;color:#b3261e;font-weight:700"></p><div id="mxdl-in" style="display:none"><textarea id="mxdl-t" rows="3" maxlength="600" placeholder="Deine Antwort …" aria-label="Deine Antwort"></textarea><button type="button" class="mxdl-go" data-dl="senden">Senden</button></div><p style="margin:10px 0 0"><button type="button" class="mxdl-go" id="mxdl-ende" data-dl="ende" style="display:none;width:100%">✅ Deep Dive beenden</button></p>'
