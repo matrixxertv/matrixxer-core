@@ -609,7 +609,7 @@ function mxtf_html( $uid ) {
 		elseif ( 'weg' === $v ) { $inh = function_exists( 'mxwt_weg_html' ) ? mxwt_weg_html() : ''; }
 		elseif ( 'gedaechtnis' === $v ) { $inh = mxtf_gedaechtnis_html(); }
 		else { $inh = function_exists( 'mxab_kurs_wrap' ) ? mxab_kurs_wrap( '', mxtf_themen_inhalt() ) : mxtf_themen_inhalt(); }
-		return $h . mxwt_hub( $v ) . $inh;
+		return $h . ( 'thema' === $v ? '' : mxwt_hub( $v ) ) . $inh;
 	}
 	if ( 'thema' === $v && function_exists( 'mxal_html' ) ) { return $h . $zur . ( ( function_exists( 'mxal_thema' ) && mxal_thema() ) ? mxtf_begleiter( $t, 'thema' ) : mxal_html() ); }
 	if ( 'weg' === $v && function_exists( 'mxwt_weg_html' ) ) { return $h . $zur . mxwt_weg_html(); }
