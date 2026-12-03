@@ -1230,6 +1230,24 @@ html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .
 html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button.on b,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button.on small,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button.on b::before{color:#fff!important;-webkit-text-fill-color:#fff!important}
 html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button.ok b::after{color:#2f7d5b!important;-webkit-text-fill-color:#2f7d5b!important}
 html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button.on.ok b::after{color:#fff!important;-webkit-text-fill-color:#fff!important}
+/* 1.692.2 Karten hübscher: Abstände, Kopfzeile, lesbare Felder; Landkarte behält ihr dunkles Feld mit heller Schrift */
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] :is(p,small,label,li,summary,b,h3,span,div):not(#mxgk-box *):not(.mxdl-go):not(.mxdl-go *):not(.mxdl-b):not(.mxdl-b *):not(.mxdl-tabs *):not(.mxdl-tl .h *):not(.mxdl-pc):not(button *){color:#241a52!important;-webkit-text-fill-color:#241a52!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] #mxgk-box,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] #mxgk-box :is(p,small,label,li,summary,b,h3,span,div,button){color:#f1ecff!important;-webkit-text-fill-color:#f1ecff!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] #mxgk-box{border-radius:16px;overflow:hidden;margin:12px 0 0}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tl{margin:0 0 14px!important;overflow:hidden}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tl .h{padding:12px 16px!important;display:block!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tl .h small{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;opacity:.9}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tl .h b{display:block;margin:2px 0 0;font-size:1.15rem!important;line-height:1.25}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tl>p,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tl .mxdl-fb p.mxdl-fi{padding:14px 16px 6px!important;margin:0!important;line-height:1.55}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tl>.mxdl-go,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tl .mxdl-go{display:block;width:auto!important;margin:8px 16px 16px!important;padding:11px 22px!important;border-radius:999px!important;background:#7459c0!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:0!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-fb{padding:6px 16px 16px!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-fmz{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;gap:10px;align-items:center;margin:12px 0}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-fmz>div{background:#efe8ff!important;border:1px solid #cdbcff!important;border-radius:14px!important;padding:10px 12px!important;text-align:center}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-fmz>div small,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-fmz>div span{display:block;color:#241a52!important;-webkit-text-fill-color:#241a52!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-fmz>div span{font-weight:800;font-size:1.05rem}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-fmz>i{color:#7459c0!important;-webkit-text-fill-color:#7459c0!important;font-style:normal;font-size:1.3rem}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-fl{margin:14px 0 6px!important;font-weight:800}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-fv{background:#efe8ff!important;border:1px solid #9a85f0!important;color:#4b3a9a!important;-webkit-text-fill-color:#4b3a9a!important;border-radius:14px!important}
 CSS;
 }
 
