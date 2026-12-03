@@ -843,7 +843,7 @@ function mxp_intro_daten() {
 function mxp_intro_html( $key ) {
 	$d = mxp_intro_daten(); if ( ! isset( $d[ $key ] ) ) { return ''; } $x = $d[ $key ];
 	$pal = array( '#d9b95f', '#7fb98a', '#7aa7e0', '#a493e6' ); $st = ''; foreach ( $x[3] as $i => $s ) { $fc = ' style="--c:' . $pal[ $i % 4 ] . '"';
-		if ( ! empty( $s[2] ) && function_exists( 'mxtf_url' ) ) { $pq = array(); parse_str( $s[2], $pq ); $st .= '<li class="mxin-go"' . $fc . '><a data-p="' . esc_attr( $s[2] ) . '" href="' . esc_url( mxtf_url( $pq ) ) . '"><b>' . esc_html( $s[0] ) . ' ›</b><span>' . esc_html( $s[1] ) . '</span></a></li>'; }
+		if ( ! empty( $s[2] ) && function_exists( 'mxtf_url' ) ) { $pq = array(); parse_str( $s[2], $pq ); $st .= '<li class="mxin-go"' . $fc . '><a data-p="' . esc_attr( $s[2] ) . '" href="' . esc_url( function_exists( 'mxb_dd_url' ) && 0 === strpos( $s[2], 'raum=' ) && 0 !== strpos( $s[2], 'raum=heute' ) ? mxb_dd_url( $pq ) : mxtf_url( $pq ) ) . '"><b>' . esc_html( $s[0] ) . ' ›</b><span>' . esc_html( $s[1] ) . '</span></a></li>'; }
 		else { $st .= '<li' . $fc . '><b>' . esc_html( $s[0] ) . '</b><span>' . esc_html( $s[1] ) . '</span></li>'; }
 	}
 	return '<style>.mxin{box-sizing:border-box;margin:0 0 14px;padding:16px 18px;border-radius:18px;background:linear-gradient(180deg,#171030,#0b0818);border:1px solid #8a7440;box-shadow:0 0 18px rgba(217,185,95,.12);color:#f1ecff;text-align:left}.mxin *{box-sizing:border-box}.mxin small{display:block;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#ebd38f}.mxin h3{margin:3px 0 8px;font-size:1.2rem;color:#fff;-webkit-text-fill-color:#fff}.mxin p{margin:0 0 7px;font-size:.95rem;line-height:1.5;color:#e6dfff;-webkit-text-fill-color:#e6dfff}.mxin p b{color:#ebd38f;-webkit-text-fill-color:#ebd38f}.mxin ol{list-style:none;margin:10px 0 8px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.mxin ol.mxin-4{grid-template-columns:repeat(2,minmax(0,1fr))}.mxin ol{margin:14px 0 12px;gap:12px}.mxin div.mxin-id{margin:0 0 12px}.mxin li{--c:#d9b95f;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--c);border-top:5px solid var(--c);box-shadow:0 0 12px rgba(0,0,0,.25)}.mxin li b{display:block;margin:0 0 4px;font-size:.95rem;color:var(--c);-webkit-text-fill-color:var(--c)}.mxin li span{display:block;font-size:.86rem;line-height:1.4;color:#e6dfff;-webkit-text-fill-color:#e6dfff}.mxin div.mxin-id>b{display:block;margin:0 0 6px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:#ebd38f;-webkit-text-fill-color:#ebd38f}.mxin div.mxin-id{padding:12px 14px;border-radius:12px;background:rgba(217,185,95,.1);border-left:3px solid #d9b95f;font-size:1rem}.mxin li.mxin-go a{display:block;padding:12px 14px;border-radius:12px;text-decoration:none;color:inherit}.mxin li.mxin-go{padding:0}.mxin li.mxin-go a:hover{background:rgba(255,255,255,.07)}.mxin .mxin-b{margin:6px 0 0;font-size:.85rem;color:#cfc6f3;-webkit-text-fill-color:#cfc6f3}@media(max-width:700px){.mxin ol{grid-template-columns:1fr}}</style>'
@@ -858,9 +858,8 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	return mxp_intro_html( $map[ $ans ] ) . $x;
 }, 60, 3 );
 // Deep Dive wohnt seit 1.689.0 in „Wandel mit Alma“ (Reiter Deep Dive)
-function mxp_dd_in_alma() { return function_exists( 'mxb_seite_html' ) && function_exists( 'mxtf_ok' ) && mxtf_ok(); }
+function mxp_dd_in_alma() { return false; } // Deep Dive ist ein eigenes Portal
 function mxp_teil_url( $p, $teil = '' ) {
-	if ( 'deepdive' === $p && mxp_dd_in_alma() ) { return mxco_url( array( 'ansicht' => 'transformation' ) ) . '#raum=' . ( 'ego' === $teil ? 'ddasp' : 'deepdive' ); }
 	$a = 'dissoziation' === $p ? array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) : array( 'ansicht' => 'uebung', 'mp' => 'deepdive' );
 	if ( '' !== $teil ) { $a['teil'] = $teil; } elseif ( 'deepdive' === $p ) { $a['tab'] = 'durchlauf'; } // die Gesprächs-Ansicht liest ?tab=durchlauf
 	return mxco_url( $a );
@@ -1204,11 +1203,7 @@ function mxp_teil_html( $x ) {
 	$adm = current_user_can( 'manage_options' );
 	if ( ! $adm && ! mxp_hat_zugang( 'durchlauf' ) ) { return null; } // seit 1.553.4: auch Käufer kommen in den Deep Dive (Dissoziation bleibt vorerst nur für die Leitung)
 	$mp = isset( $_GET['mp'] ) ? sanitize_key( wp_unslash( $_GET['mp'] ) ) : ''; $reihe = isset( $_GET['reihe'] ) ? sanitize_key( wp_unslash( $_GET['reihe'] ) ) : ''; $teil = isset( $_GET['teil'] ) ? sanitize_key( wp_unslash( $_GET['teil'] ) ) : '';
-	if ( 'deepdive' === $mp && mxp_dd_in_alma() ) {
-		$dds = isset( $_GET['dds'] ) ? sanitize_key( wp_unslash( $_GET['dds'] ) ) : ''; $ddn = isset( $_GET['dd'] ) ? (int) $_GET['dd'] : 0;
-		$to = mxco_url( array( 'ansicht' => 'transformation' ) ) . '#raum=' . ( 'ego' === $teil ? 'ddasp' : 'deepdive' ) . ( 'protokoll' === $dds ? '&dds=protokoll' : '' ) . ( $ddn > 0 && $ddn < 4 ? '&dd=' . $ddn : '' );
-		return '<div class="mxk-card"><p>🧭 Der Deep Dive ist jetzt Teil von „Wandel mit Alma“. <a href="' . esc_url( $to ) . '">Weiter zum Deep Dive mit Alma</a></p></div><script>location.replace(' . wp_json_encode( $to ) . ');</script>';
-	}
+	if ( 'deepdive' === $mp && function_exists( 'mxb_seite_html' ) && function_exists( 'mxb_dd_ok' ) && mxb_dd_ok() ) { return mxb_seite_html( true ); } // Portal Deep Dive (seit 1.691.0 eigenständig, geführt von Alma)
 	if ( 'deepdive' === $mp ) {
 		if ( 'ego' === $teil && function_exists( 'mxbn_html' ) ) { return mxp_dd_css() . '<div class="mxp-dd mxp-dd-ego">' . mxp_teil_kopf( 'deepdive', 'ego' ) . mxbn_html( array( 'slim' => 1, 'zu' => 1, 'mp' => 1 ) ) . '</div>'; }
 		if ( function_exists( 'mxbo_html' ) && function_exists( 'mxdk_ok' ) && mxdk_ok() ) { $_GET['tab'] = 'durchlauf'; return mxp_dd_css() . '<div class="mxp-dd mxp-dd-gs">' . mxp_teil_kopf( 'deepdive', '' ) . mxbo_html() . '</div>'; }

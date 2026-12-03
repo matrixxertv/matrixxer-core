@@ -188,7 +188,7 @@ function mxb_hub_teil() {
 		. $kachel( '📝', 'Über einen Eintrag sprechen', 'Trigger, Glaubenssatz, Thema …', 'v=thema' )
 		. $kachel( '🌿', 'Mein Raum', 'Überblick, Sätze, Stärken, Verlauf', 'v=weg' )
 		. '</div>'
-		. '<div class="mxg-bt">' . ( $nx ? $ln( 'v=sitzung&sz=' . $nx[0]['id'], 'mxg-btn gold', '▶ Weitermachen: Sitzung ' . (int) $nx[0]['nr'] ) : $ln( 'v=begleiter', 'mxg-btn gold', '▶ Weitermachen mit ' . esc_html( $nm ) ) ) . ( mxb_dd_ok() ? ' ' . $ln( 'raum=deepdive', 'mxg-btn', '🧭 Deep Dive mit ' . esc_html( $nm ) ) : '' ) . '</div>'
+		. '<div class="mxg-bt">' . ( $nx ? $ln( 'v=sitzung&sz=' . $nx[0]['id'], 'mxg-btn gold', '▶ Weitermachen: Sitzung ' . (int) $nx[0]['nr'] ) : $ln( 'v=begleiter', 'mxg-btn gold', '▶ Weitermachen mit ' . esc_html( $nm ) ) ) . '</div>'
 		. '<h3 class="mxg-uh">Weitere Bereiche</h3><div class="mxg-hm">'
 		. $kachel( '🗂', 'Alle Gespräche', 'Nachlesen nach Datum', 'v=gespraeche' )
 		. $kachel( '🌟', 'Sätze & Glaubenssätze', 'Tragende Sätze, Alt → Neu', 'v=weg&wt=saetze' )
@@ -300,8 +300,10 @@ function mxb_raum_html( $q ) {
 
 add_action( 'wp_ajax_mxb_raum', function () {
 	check_ajax_referer( 'mxb', 'n' );
-	if ( ! function_exists( 'mxtf_ok' ) || ! mxtf_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
-	$q = array(); parse_str( (string) wp_unslash( $_POST['p'] ?? '' ), $roh );
+	$roh = array(); parse_str( (string) wp_unslash( $_POST['p'] ?? '' ), $roh );
+	$ddr = in_array( $roh['raum'] ?? '', array( 'deepdive', 'ddego', 'ddasp', 'ddws' ), true ); // Portal Deep Dive hat eigenen Zugang
+	if ( ! ( $ddr && function_exists( 'mxb_dd_ok' ) && mxb_dd_ok() ) && ( ! function_exists( 'mxtf_ok' ) || ! mxtf_ok() ) ) { wp_send_json_error( 'Kein Zugriff.' ); }
+	$q = array();
 	foreach ( mxb_erlaubt() as $k ) { if ( isset( $roh[ $k ] ) && is_string( $roh[ $k ] ) ) { $q[ $k ] = sanitize_text_field( $roh[ $k ] ); } }
 	try { $n = ( 'ernte' === ( $q['raum'] ?? '' ) && function_exists( 'mxen_vor' ) ) ? count( (array) mxen_vor() ) : 0; wp_send_json_success( array( 'html' => mxb_raum_html( $q ), 'n' => $n ) ); }
 	catch ( \Throwable $e ) { wp_send_json_error( 'Dieser Bereich konnte gerade nicht geladen werden.' ); }
@@ -317,6 +319,20 @@ function mxb_eigene_menu() {
 	return $h;
 }
 
+// Portal Deep Dive: eigener Weg (Menü links) im selben Aufbau wie Wandel mit Alma
+function mxb_dd_url( $q = array() ) { return add_query_arg( $q, function_exists( 'mxp_teil_url' ) ? mxp_teil_url( 'deepdive' ) : home_url( '/' ) ); }
+function mxb_weg_dd_html() {
+	$nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma';
+	$a = function ( $ic, $t, $p, $s = '' ) { $q = array(); parse_str( $p, $q ); return '<a class="mxb-i" data-p="' . esc_attr( $p ) . '" href="' . esc_url( mxb_dd_url( $q ) ) . '"><i>' . $ic . '</i><span>' . esc_html( $t ) . ( '' !== $s ? '<small>' . esc_html( $s ) . '</small>' : '' ) . '</span></a>'; };
+	return '<div class="mxb-grp" data-g="d">'
+		. $a( '🧭', 'Worum geht es?', 'raum=deepdive', 'Einführung und Start' )
+		. $a( '⚡', '1 · Trigger verarbeiten', 'raum=deepdive&dd=1', 'Vom Auslöser bis zur Integration' )
+		. $a( '☯️', '2 · Mit einem Aspekt sprechen', 'raum=deepdive&dd=2', 'Die zwei Seiten, Angst und Stärke' )
+		. $a( '🔎', '3 · Alle Glaubenssätze', 'raum=deepdive&dd=3', 'Thema für Thema herausarbeiten' )
+		. ( function_exists( 'mxbn_html' ) ? $a( '🎭', 'Aspektarbeit', 'raum=ddasp', 'Rad, alle Aspekte, Gespräch mit einem Aspekt' ) . $a( '🛡️', 'Widerstände', 'raum=ddws', 'Festhalten und auflösen' ) : '' )
+		. $a( '📜', 'Meine Deep Dives', 'raum=deepdive&dds=protokoll', 'Protokoll nachlesen' )
+		. '</div>';
+}
 function mxb_weg_html() {
 	$nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma';
 	$a = function ( $ic, $t, $p, $s = '' ) { $q = array(); parse_str( $p, $q ); return '<a class="mxb-i" data-p="' . esc_attr( $p ) . '" href="' . esc_url( mxtf_url( $q ) ) . '"><i>' . $ic . '</i><span>' . esc_html( $t ) . ( '' !== $s ? '<small>' . esc_html( $s ) . '</small>' : '' ) . '</span></a>'; };
@@ -331,17 +347,6 @@ function mxb_weg_html() {
 	// Themen & Werkzeuge: vorerst nicht im Menü (Seite bleibt erhalten, nur der Menüpunkt ist weg)
 	// $h .= $a( '🧰', 'Themen & Werkzeuge', 'v=themen', 'Trigger, tragende Sätze und mehr' );
 	$h .= '</div>';
-	if ( mxb_dd_ok() ) {
-		$h .= '<div class="mxb-grp" data-g="d" style="display:none">'
-			. $a( '🧭', 'Worum geht es? · Deep Dive mit ' . $nm, 'raum=deepdive', 'Einführung und Start' )
-			. $a( '⚡', '1 · Trigger verarbeiten', 'raum=deepdive&dd=1', 'Vom Auslöser bis zur Integration' )
-			. $a( '☯️', '2 · Mit einem Aspekt sprechen', 'raum=deepdive&dd=2', 'Die zwei Seiten, Angst und Stärke' )
-			. $a( '🔎', '3 · Alle Glaubenssätze', 'raum=deepdive&dd=3', 'Thema für Thema herausarbeiten' )
-			. ( function_exists( 'mxbn_html' ) ? $a( '🎭', 'Aspektarbeit', 'raum=ddasp', 'Rad, alle Aspekte, Gespräch mit einem Aspekt' )
-			. $a( '🛡️', 'Widerstände', 'raum=ddws', 'Festhalten und auflösen' ) : '' )
-			. $a( '📜', 'Meine Deep Dives', 'raum=deepdive&dds=protokoll', 'Protokoll nachlesen' )
-			. '</div>';
-	}
 	$h .= '<div class="mxb-grp" data-g="k" style="display:none">';
 	// Kurs
 	if ( function_exists( 'mxtf_programm' ) ) {
@@ -418,7 +423,7 @@ function mxb_css() {
 		. 'html body .mxb-wrap .mxb-st .mxtf-gl h4{color:#7a5a12!important}'
 		. '.mxb-st .mxhub-g{display:none!important}.mxb-st .mxab-kw{display:block!important}.mxb-st .mxab-kl,.mxb-st .mxab-ksel{display:none!important}'
 		// mittel (unter 1000 px Breite): Weg und Bühne, die Ernte öffnet als Karte
-		. '.mxb-wrap.eng .mxb{grid-template-columns:minmax(220px,270px) minmax(0,1fr)}'
+		. '.mxb-wrap.ddp .mxb-er{display:none!important}.mxb-wrap.eng .mxb{grid-template-columns:minmax(220px,270px) minmax(0,1fr)}'
 		. '.mxb-wrap.eng .mxb-bar,.mxb-wrap.mob .mxb-bar{display:flex}.mxb-wrap.eng .mxb-bar{justify-content:flex-end}.mxb-wrap.eng .mxb-wk{display:none}.mxb-wrap.eng .mxb-ek{flex:none;min-width:200px}.mxb-st .mxb-ex{display:none!important}'
 		. '.mxb-wrap.eng .mxb-er,.mxb-wrap.mob .mxb-er{display:none;position:fixed;right:16px;bottom:16px;top:auto;width:min(440px,calc(100vw - 32px));max-height:82vh;overflow:auto;z-index:99999;padding:12px;border-radius:18px;background:#ece6f9;border:2px solid #d9b95f;box-shadow:0 12px 40px rgba(0,0,0,.5)}'
 		. '.mxb-wrap.eng .mxb-er.offen,.mxb-wrap.mob .mxb-er.offen{display:block}'
@@ -430,10 +435,10 @@ function mxb_css() {
 		. '</style>';
 }
 
-function mxb_js() {
+function mxb_js( $dd = false ) {
 	$ajax = admin_url( 'admin-ajax.php' ); $n = wp_create_nonce( 'mxb' );
 	return '<script>(function(){'
-		. 'var R=document.getElementById("mxb-wrap");if(!R)return;var ST=R.querySelector(".mxb-st"),ER=R.querySelector(".mxb-er"),W=R.querySelector(".mxb-w"),EK=R.querySelector(".mxb-ek"),WK=R.querySelector(".mxb-wk"),U=' . wp_json_encode( $ajax ) . ',N=' . wp_json_encode( $n ) . ',OK=' . wp_json_encode( mxb_erlaubt() ) . ',cur="raum=heute",tm=null,seq=0;'
+		. 'var R=document.getElementById("mxb-wrap");if(!R)return;var ST=R.querySelector(".mxb-st"),ER=R.querySelector(".mxb-er"),W=R.querySelector(".mxb-w"),EK=R.querySelector(".mxb-ek"),WK=R.querySelector(".mxb-wk"),U=' . wp_json_encode( $ajax ) . ',N=' . wp_json_encode( $n ) . ',OK=' . wp_json_encode( mxb_erlaubt() ) . ',cur="raum=heute",tm=null,seq=0,DDM=' . ( $dd ? '1' : '0' ) . ';'
 		. 'function lay(){var w=R.getBoundingClientRect().width;R.classList.toggle("eng",w>=700);R.classList.toggle("mob",w<700)}'
 		. '(function(){var q=R.parentElement;while(q&&q!==document.documentElement){var c=getComputedStyle(q);if(c.overflowX!=="visible"||c.overflowY!=="visible"||c.contain!=="none"||(c.clipPath&&c.clipPath!=="none")){q.style.setProperty("overflow","visible","important");q.style.setProperty("contain","none","important");q.style.setProperty("clip-path","none","important")}q=q.parentElement}})();'
 		. 'lay();if(window.ResizeObserver){new ResizeObserver(lay).observe(R)}else{window.addEventListener("resize",lay)}'
@@ -445,7 +450,7 @@ function mxb_js() {
 		. 'function mark(){var key=cur,m=null;W.querySelectorAll("a.mxb-i").forEach(function(a){var on=a.getAttribute("data-p")===key;a.classList.toggle("on",on);if(on)m=a});if(!m){var tm=/(?:^|&)t=([^&]+)/.exec(key||"");if(tm){W.querySelectorAll("a.mxb-s").forEach(function(a){if(a.getAttribute("data-p")==="v=sitzung&sz="+tm[1]){a.classList.add("on");m=a}})}}if(m){var d=m.closest("details");if(d)d.open=true;var gr=m.closest(".mxb-grp");if(gr)tab(gr.getAttribute("data-g"))}}'
 		. 'function menu(){post("raum=menu").then(function(j){var m=W.querySelector(".mxb-eig");if(!j||!j.success||!m)return;m.innerHTML=j.data.html||"";mark()})}'
 		. 'function ernte(){post("raum=ernte").then(function(j){if(!j||!j.success)return;var n=j.data.n||0;if(EK){EK.classList.toggle("neu",n>0);EK.querySelector("b").textContent="🌾 Ernte"+(n>0?" · "+n+" wartet":"")}})}'
-		. 'function load(p,push){p=qs(p)||"raum=heute";var hp=p.replace(/&?los=1/,"")||"raum=heute";cur=hp;var my=++seq;if(/(^|&)raum=(deepdive|ddego|ddasp|ddws)/.test(hp)&&tcur!=="d"){tab("d")}mark();ER.classList.remove("offen");ST.innerHTML="<div class=\"mxb-lade\">Einen Moment …</div>";'
+		. 'function load(p,push){p=qs(p)||"raum=heute";if(DDM&&!/(^|&)raum=/.test(p))p="raum=deepdive"+(p&&p!=="raum=heute"?"&"+p:"");var hp=p.replace(/&?los=1/,"")||"raum=heute";cur=hp;var my=++seq;if(/(^|&)raum=(deepdive|ddego|ddasp|ddws)/.test(hp)&&tcur!=="d"){tab("d")}mark();ER.classList.remove("offen");ST.innerHTML="<div class=\"mxb-lade\">Einen Moment …</div>";'
 		. 'if(push){try{history.pushState(null,"","#"+hp)}catch(e){}}'
 		. 'post(p).then(function(j){if(my!==seq)return;if(j&&j.success){setHTML(ST,j.data.html||"");}else{ST.innerHTML="<div class=\"mxk-card\"><p>"+(j&&j.data?j.data:"Das hat leider nicht geklappt.")+"</p></div>"}if(R.classList.contains("mob")){W.classList.add("zu");ST.scrollIntoView({behavior:"smooth",block:"start"})}}).catch(function(){ST.innerHTML="<div class=\"mxk-card\"><p>Keine Verbindung. Bitte noch einmal.</p></div>"})}'
 		. 'window.mxbNav=function(u,x){var p=u==null?cur:(String(u).indexOf("?")>-1?fromUrl(u):String(u));if(p===null||p===undefined)p=cur;if(x)p+="&"+x;load(p,u!=null||!!x);ernte()};'
@@ -456,14 +461,14 @@ function mxb_js() {
 		. 'var qi=R.querySelector(".mxb-q");if(qi){qi.addEventListener("input",function(){var t=qi.value.trim().toLowerCase();if(t){W.querySelectorAll(".mxb-grp").forEach(function(g){g.style.display=""})}else{tab(tcur)}W.querySelectorAll("a.mxb-i").forEach(function(a){a.style.display=!t||a.textContent.toLowerCase().indexOf(t)>-1?"":"none"});W.querySelectorAll("details.mxb-m").forEach(function(d){var any=false;d.querySelectorAll("a.mxb-i").forEach(function(a){if(a.style.display!=="none")any=true});d.style.display=any?"":"none";if(t&&any)d.open=true})})}'
 		. 'if(WK){WK.addEventListener("click",function(){W.classList.toggle("zu")})}'
 		. 'if(EK){EK.addEventListener("click",function(){ER.classList.toggle("offen")})}'
-		. 'tab("g");if(R.classList.contains("mob"))W.classList.add("zu");'
+		. 'tab(DDM?"d":"g");if(R.classList.contains("mob"))W.classList.add("zu");'
 		. 'window.addEventListener("popstate",function(){load(location.hash.replace(/^#/,""),false)});'
 		. 'var mo=new MutationObserver(function(ms){var neu=false;ms.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1&&(n.classList.contains("mxtf-row")||n.querySelector&&n.querySelector(".mxtf-m.a:not(.typ)")))neu=true})});if(neu){clearTimeout(tm);tm=setTimeout(ernte,2500)}});mo.observe(ST,{childList:true,subtree:true});'
-		. 'var start=location.hash.replace(/^#/,"")||qs(location.search)||"raum=heute";load(start,false);ernte();'
+		. 'var start=location.hash.replace(/^#/,"")||qs(location.search)||(DDM?(/[?&]teil=ego/.test(location.search)?"raum=ddasp":"raum=deepdive"):"raum=heute");load(start,false);if(!DDM)ernte();'
 		. '})();</script>';
 }
 
-function mxb_seite_html() {
+function mxb_seite_html( $dd = false ) {
 	$kopf = function_exists( 'mxal_kopf_html' ) ? mxal_kopf_html() : '';
 	$css = function_exists( 'mxkt_reiter_css_js' ) ? preg_replace( '~<script\b.*?</script>~s', '', mxkt_reiter_css_js() ) : '';
 	$alma = function_exists( 'mxal_css' ) ? mxal_css() : '';
@@ -477,14 +482,14 @@ function mxb_seite_html() {
 		. $p . '.mxb-ha a.mxb-hs{border:1px solid #d9b95f;background:#241a5a;color:#fff!important;-webkit-text-fill-color:#fff!important}' . $p . '.mxb-ha button.on{background:linear-gradient(135deg,#f6e2a0,#d9b95f);border-color:#f6e2a0;color:#241800!important;-webkit-text-fill-color:#241800!important}'
 		. $p . '.mxb-ha button{border:1px solid #d9b95f;background:#241a5a;color:#fff!important;-webkit-text-fill-color:#fff!important}' . $p . '.mxb-ha button.neu{background:linear-gradient(135deg,#e9cf86,#b88a2e);color:#241800!important;-webkit-text-fill-color:#241800!important}'
 		. '@media(max-width:699px){' . $p . '{padding:10px 12px!important}' . $p . '.mxb-ha{width:100%}' . $p . '.mxb-ha a,' . $p . '.mxb-ha button{flex:1;padding:9px 8px}}</style>';
-	return $css . $alma . mxb_css() . $hcss . '<div class="mxb-wrap" id="mxb-wrap">'
-		. '<div class="mxkt mxal mxb-kopf mxb-hd"><div class="mxb-hl"><small>Mentor Portal' . ( '' !== $chip ? ' · Kurs: ' . esc_html( $chip ) : '' ) . '</small><h2>✨ Wandel mit ' . esc_html( mxtf_name() ) . '</h2></div>'
-		. '<div class="mxb-ha"><a class="mxb-hs" data-voll="1" href="' . esc_url( mxtf_url() ) . '">🏡 Start</a><button type="button" data-t="k">📖 Kurs</button><button type="button" data-t="g">💬 Gespräche</button>' . ( mxb_dd_ok() ? '<button type="button" data-t="d">🧭 Deep Dive</button>' : '' ) . '<button type="button" data-t="r">🌿 Mein Raum</button><button type="button" class="mxb-wk" style="display:none"><b>Dein Weg</b></button><button type="button" class="mxb-ek" style="display:none"><b>🌾 Ernte</b></button></div></div>'
+	return $css . $alma . mxb_css() . $hcss . '<div class="mxb-wrap' . ( $dd ? ' ddp' : '' ) . '" id="mxb-wrap">'
+		. '<div class="mxkt mxal mxb-kopf mxb-hd"><div class="mxb-hl"><small>Mentor Portal' . ( ! $dd && '' !== $chip ? ' · Kurs: ' . esc_html( $chip ) : '' ) . '</small><h2>' . ( $dd ? '🧭 Deep Dive mit ' : '✨ Wandel mit ' ) . esc_html( mxtf_name() ) . '</h2></div>'
+		. '<div class="mxb-ha">' . ( $dd ? '<a class="mxb-hs" data-p="raum=deepdive" href="' . esc_url( mxb_dd_url() ) . '">🏡 Start</a><a class="mxb-hs" data-p="raum=ddasp" href="' . esc_url( mxb_dd_url( array( 'raum' => 'ddasp' ) ) ) . '">🎭 Aspektarbeit</a><a class="mxb-hs" data-p="raum=ddws" href="' . esc_url( mxb_dd_url( array( 'raum' => 'ddws' ) ) ) . '">🛡️ Widerstände</a><a class="mxb-hs" data-p="raum=deepdive&dds=protokoll" href="' . esc_url( mxb_dd_url( array( 'raum' => 'deepdive', 'dds' => 'protokoll' ) ) ) . '">📜 Meine Deep Dives</a>' : '<a class="mxb-hs" data-voll="1" href="' . esc_url( mxtf_url() ) . '">🏡 Start</a><button type="button" data-t="k">📖 Kurs</button><button type="button" data-t="g">💬 Gespräche</button><button type="button" data-t="r">🌿 Mein Raum</button>' ) . '<button type="button" class="mxb-wk" style="display:none"><b>Dein Weg</b></button><button type="button" class="mxb-ek" style="display:none"><b>🌾 Ernte</b></button></div></div>'
 		. '<div class="mxb" id="mxb">'
-		. '<aside class="mxb-w" aria-label="Dein Weg"><div class="mxb-wi">' . mxb_weg_html() . '</div></aside>'
+		. '<aside class="mxb-w" aria-label="Dein Weg"><div class="mxb-wi">' . ( $dd ? '<input type="search" class="mxb-q" placeholder="Im Weg suchen" aria-label="Im Weg suchen">' . mxb_weg_dd_html() : mxb_weg_html() ) . '</div></aside>'
 		. '<main class="mxkt mxal mxb-st" aria-live="polite"><div class="mxb-lade">Einen Moment …</div></main>'
 		. '<aside class="mxkt mxal mxb-er" aria-label="Ernte"></aside>'
-		. '</div></div>' . mxb_js();
+		. '</div></div>' . mxb_js( $dd );
 }
 
 
