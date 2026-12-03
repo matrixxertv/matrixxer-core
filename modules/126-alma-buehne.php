@@ -258,10 +258,12 @@ function mxb_weg_html() {
 	$a = function ( $ic, $t, $p, $s = '' ) { $q = array(); parse_str( $p, $q ); return '<a class="mxb-i" data-p="' . esc_attr( $p ) . '" href="' . esc_url( mxtf_url( $q ) ) . '"><i>' . $ic . '</i><span>' . esc_html( $t ) . ( '' !== $s ? '<small>' . esc_html( $s ) . '</small>' : '' ) . '</span></a>'; };
 	$h = '<input type="search" class="mxb-q" placeholder="Im Weg suchen" aria-label="Im Weg suchen">';
 	$h .= '<div class="mxb-grp" data-g="g">';
+	$h .= $a( '🗂', 'Alle Gespräche', 'v=gespraeche', 'Archiv, nachlesen nach Datum' );
 	$h .= $a( '💬', $nm . ' sprechen', 'v=begleiter', 'Frei reden, Fragen stellen' );
 	$h .= $a( '📝', 'Über einen Eintrag sprechen', 'v=thema', 'Trigger, Glaubenssatz, Zukunft …' );
 	$h .= $a( '✍️', 'Eigenes Thema anlegen', 'v=eigene', 'Neues Thema, das noch nirgends steht' );
-	$h .= $a( '🗂', 'Alle Gespräche', 'v=gespraeche', 'Archiv, nachlesen nach Datum' );
+	// Seit 1.671.0: die eigenen Themen stehen darunter in dünner Schrift
+	if ( function_exists( 'mxtf_eigene' ) ) { foreach ( mxtf_eigene() as $slug => $name ) { $h .= '<a class="mxb-i mxb-e" data-p="' . esc_attr( 't=' . $slug ) . '" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><i>·</i><span>' . esc_html( $name ) . '</span></a>'; } }
 	$h .= '</div><div class="mxb-grp" data-g="k" style="display:none">';
 	// Kurs
 	if ( function_exists( 'mxtf_programm' ) ) {
@@ -312,6 +314,7 @@ function mxb_css() {
 		. $f . 'a.mxb-i i{font-style:normal;flex:none;width:20px;text-align:center}'
 		. $f . 'a.mxb-i span{font-size:.94rem;line-height:1.3;font-weight:700;color:#fff!important;-webkit-text-fill-color:#fff!important}'
 		. $f . 'a.mxb-i small{display:block;font-weight:400;font-size:.76rem;color:#cfc3f5!important;-webkit-text-fill-color:#cfc3f5!important}'
+		. $f . 'a.mxb-i.mxb-e{margin:0 0 0 14px;padding:5px 10px}' . $f . 'a.mxb-i.mxb-e span{font-weight:400;font-size:.86rem}'
 		. $f . 'a.mxb-i:hover{background:#2a1f66}'
 		. $f . 'a.mxb-i.on,' . $f . 'a.mxb-i[data-voll]{background:linear-gradient(135deg,#e9cf86,#b88a2e)}' . $f . 'a.mxb-i[data-voll]{margin:0 0 10px;background:linear-gradient(135deg,#f6e2a0,#d9b95f);border:1px solid #fff1bd;box-shadow:0 0 18px rgba(246,226,160,.5)}'
 		. $f . 'a.mxb-i.on span,' . $f . 'a.mxb-i.on i,' . $f . 'a.mxb-i[data-voll] span,' . $f . 'a.mxb-i[data-voll] i{color:#241800!important;-webkit-text-fill-color:#241800!important}'
