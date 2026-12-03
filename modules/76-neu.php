@@ -39,6 +39,9 @@ function mxnw_funktionen() {
 // Reiter "Neu": Datum => Liste von array( Status, Text ). Status: neu | test | bald | leer
 function mxnw_liste() {
 	return array(
+		'2026-12-03' => array(
+			array( 'neu', '<b>Traumdeutung mit Luna</b>: Die Traumdeutung ist jetzt ein Teil von Klartraum mit Luna (Reiter „Träume deuten“). Luna kennt dein Traumjournal und deine gespeicherten Deutungen und hilft dir im Unterricht damit. Für Mitglieder des Mentor Portals.' ),
+		),
 		'2026-12-01' => array(
 			array( 'neu', '<b>Alma: Fundament, Prüfstein und Beweise</b>: Der Weg beginnt mit einem Fundament (Spüren, Modell, Beobachter, Stimmen, Anker). Alma kennt das ganze Wissen aus Selbsterkenntnis, und jede Sitzung fragt nach dem Aspekt hinter dem Satz. Neue Module für Beziehungen, Arbeit, Identität, Zukunftsangst und Männlichkeit sind dazugekommen. Zwei Prüfsteine mit Zahlen zeigen, was sich verändert hat, und gelöste Themen werden nach zwei und sechs Wochen noch einmal geprüft. Die Start-Übersicht heißt jetzt „Die zwei Ufer“.' ),
 			array( 'neu', '<b>Klartraum mit Luna: Nacht-Modus</b>: Eine dunkle Ansicht für die Nacht mit deinem Wecker-Plan, Mild, Ssild und Wild Schritt für Schritt und einem Feld, um den Traum am Morgen sofort festzuhalten, auch per Sprache. Dazu Einschlafreisen zum Anhören, eine gemeinsame Klartraum-Nacht jeden Freitag und eine Serie, die zeigt, wie du dranbleibst.' ),

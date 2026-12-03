@@ -517,11 +517,13 @@ function mxkt_reiter( $v ) {
 // Navigation (seit 1.629.0): fünf Felder. Am Desktop direkt unter dem Titel, am Handy fest unten am Bildschirm.
 function mxkt_dock( $v ) {
 	$ak = in_array( $v, array( 'heute', 'uebungen', 'nacht' ), true ) ? 'heute' : ( in_array( $v, array( 'pfad', 'plan', 'gespraech' ), true ) ? 'gespraech' : ( in_array( $v, array( 'labor', 'weg', 'notizen', 'lehrer' ), true ) ? 'notizen' : ( '' === $v ? 'start' : $v ) ) );
+	// seit 1.694.0: fünfter Reiter „Träume deuten“ (Traumdeutung mit Luna)
 	$t = array(
 		array( 'start', '🌙', 'Start', 'Start', array() ),
 		array( 'gespraech', '💬', 'Lehrplan & ' . mxkt_name(), 'Lehrplan', array( 'v' => 'gespraech' ) ),
 		array( 'heute', '☀️', 'Heute', 'Heute', array( 'v' => 'heute' ) ),
 		array( 'notizen', '📌', 'Erkenntnisse', 'Notizen', array( 'v' => 'notizen' ) ),
+		array( 'deutung', '🔮', 'Träume deuten', 'Deuten', array( 'v' => 'deutung' ) ),
 	);
 	$h = '<nav class="mxkt-rt" aria-label="Klartraum mit ' . esc_attr( mxkt_name() ) . '">';
 	foreach ( $t as $x ) { $h .= '<a class="' . ( $x[0] === $ak ? 'on' : '' ) . '" href="' . esc_url( mxkt_url( $x[4] ) ) . '"' . ( $x[0] === $ak ? ' aria-current="page"' : '' ) . '><i aria-hidden="true">' . $x[1] . '</i><span class="mxkt-rl">' . esc_html( $x[2] ) . '</span><span class="mxkt-rk">' . esc_html( $x[3] ) . '</span></a>'; }
@@ -812,6 +814,33 @@ function mxkt_html() {
 	return mxkt_reiter_css_js() . substr( $x, 0, $pos + strlen( $m ) ) . mxkt_reiter( $v ) . mxkt_dock( $v ) . substr( $x, $pos + strlen( $m ), $ende - $pos - strlen( $m ) ) . substr( $x, $ende );
 }
 
+// Traumdeutung mit Luna (seit 1.694.0): die bisherige Traumdeutung ("Meine Träume" mit Suche, Auswahl, Deuten, Meine Analysen) als Reiter im Luna-Bereich.
+// Nur mit Zugang zur Traumdeutung (Kauf des Mentor Portals), nichts davon ändert sich für Personen ohne diesen Zugang.
+function mxkt_deutung_html() {
+	if ( ! function_exists( 'mxtd_ok' ) || ! mxtd_ok() ) {
+		return '<div class="mxk-card"><h3 style="margin-top:0">🔮 Traumdeutung mit ' . esc_html( mxkt_name() ) . '</h3><p>Hier deutet ' . esc_html( mxkt_name() ) . ' deine Träume aus deinem Traumjournal. Dieser Teil ist für Mitglieder des Mentor Portals und öffnet bald.</p></div>';
+	}
+	$uid = get_current_user_id();
+	$k = '<div class="mxk-card" style="margin:0 0 12px"><h3 style="margin:0 0 4px">🔮 Traumdeutung mit ' . esc_html( mxkt_name() ) . '</h3><p class="mxk-small" style="margin:0">' . esc_html( mxkt_name() ) . ' kennt dein Traumjournal, deine bisherigen Deutungen und deinen Unterricht. Wähle deine Träume aus und lass sie deuten, oder stelle eine Frage dazu.</p></div>';
+	if ( function_exists( 'mxnn_aktiv' ) && mxnn_aktiv() && function_exists( 'mxnn_html' ) ) {
+		$_GET['nn'] = 'traeume';
+		return $k . mxnn_html();
+	}
+	return $k . ( function_exists( 'mxtd_panel' ) ? mxtd_panel( $uid ) : '' );
+}
+// Was Luna aus der Traumdeutung weiß: die zuletzt gespeicherten Analysen (Titel, Frage, Anfang der Deutung)
+function mxkt_deutung_wissen() {
+	if ( ! function_exists( 'mxtd_ok' ) || ! mxtd_ok() ) { return ''; }
+	$l = get_user_meta( get_current_user_id(), 'mxtd_analysen', true ); if ( ! is_array( $l ) || ! $l ) { return ''; }
+	$o = ''; $n = 0;
+	foreach ( $l as $a ) {
+		if ( $n >= 5 || strlen( $o ) > 3500 ) { break; } $n++;
+		$ts = strtotime( (string) ( $a['ts'] ?? '' ) );
+		$o .= '- ' . ( $ts ? wp_date( 'j.n.Y', $ts ) . ': ' : '' ) . (string) ( $a['titel'] ?? '' ) . ( ! empty( $a['frage'] ) ? ' (Frage: ' . mb_substr( (string) $a['frage'], 0, 160 ) . ')' : '' ) . "\n  Deutung: " . mb_substr( preg_replace( '/\s+/u', ' ', (string) ( $a['text'] ?? '' ) ), 0, 500 ) . "\n";
+	}
+	return "\nTRAUMDEUTUNG MIT LUNA: Du bist auch ihre Traumdeuterin. Sie kann ihre Träume im Reiter „Träume deuten“ von dir deuten lassen. Das sind ihre zuletzt gespeicherten Deutungen (du darfst dich darauf beziehen, erfinde aber nichts dazu):\n" . $o;
+}
+
 function mxkt_html_roh() {
 	$h = mxkt_css() . ( function_exists( 'mxtf_css' ) ? mxtf_css() : '' ) . '<div class="mxkt">';
 	$v = isset( $_GET['v'] ) ? sanitize_key( wp_unslash( $_GET['v'] ) ) : '';
@@ -829,6 +858,7 @@ function mxkt_html_roh() {
 		if ( isset( $items[ $k ] ) && in_array( $items[ $k ]['typ'], array( 'lektion', 'auswertung', 'pruefung', 'training' ), true ) && ! mxkt_chat( $k ) && ! isset( $_GET['los'] ) ) { return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( $k ), mxkt_stufe_html( $items[ $k ] ) . mxkt_start_karte( $items[ $k ], $k ) ) . '</div>'; }
 		return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( $k ), ( isset( $items[ $k ] ) ? mxkt_stufe_html( $items[ $k ] ) . mxkt_kacheln( $k ) : '' ) . mxkt_gespraech_html( $k ) ) . '</div>';
 	}
+	if ( 'deutung' === $v ) { return $h . $zur . mxkt_deutung_html() . '</div>'; }
 	if ( 'heute' === $v ) { return $h . $zur . mxkt_heute_html() . '</div>'; }
 	if ( 'plan' === $v ) { return $h . $zur . mxkt_plan_html() . '</div>'; }
 	if ( in_array( $v, array( 'notizen', 'lehrer', 'labor', 'weg' ), true ) ) { return $h . $zur . mxkt_notizen_html() . '</div>'; } // seit 1.614.0: Fortschritt ist ein Bereich in Erkenntnisse
@@ -1267,7 +1297,7 @@ function mxkt_system_roh( $k ) {
 		. ( '' !== $lg ? "\nIhre Check-ins zu diesem Training:\n" . $lg : '' )
 		. ( '' !== $erg ? "\nErgebnisse ihrer bisherigen Trainings:\n" . $erg : '' )
 		. ( '' !== $g ? "\nDein Gedächtnis über deine Schülerin (von dir fortgeschrieben, nutze es aktiv):\n" . $g . "\n" : '' )
-		. ( '' !== $o ? "\nIhre letzten Einträge im Traumprotokoll (neueste zuerst):\n" . $o : "\nIm Traumprotokoll steht aus den letzten 30 Tagen noch nichts.\n" )
+		. ( '' !== $o ? "\nIhre letzten Einträge im Traumprotokoll (neueste zuerst):\n" . $o : "\nIm Traumprotokoll steht aus den letzten 30 Tagen noch nichts.\n" ) . mxkt_deutung_wissen()
 		. ( $it && in_array( $it['id'], array( 'c0', 'k0' ), true ) ? "\n\nKERNPFAD: " . ( 'c0' === $it['id'] ? 'Es gibt 16 Reality Checks. Finde im Gespräch heraus, was zu ihr passt (Körpergespür, Alltag, Handy, Sehen), und wähle genau 2 bis 3 Checks, die du ihr empfiehlst.' : 'Es gibt viele Techniken. Wähle anhand ihres Blockaden-Profils, ihrer Erinnerung und ihrer Stärken genau 3 bis 4 Techniken, mit denen sie startet (zum Beispiel Wach-zurück-ins-Bett mit MILD, dazu eine, die zu ihr passt).' ) . ' Sag ihr kurz, warum, und dass die anderen freiwillig bleiben. Wenn sie einverstanden ist, schreibe am Ende genau eine Zeile: [[KERN: Titel | Titel | Titel]] mit den genauen Titeln aus dem Lehrplan. Sie sieht die Zeile nicht als Code.' : '' )
 		. ( $it && 'h0b' === $it['id'] ? "\n\nMISSIONSKARTE: Erarbeite mit ihr genau 3 einfache erste Aufgaben für den Klartraum. Wenn sie steht, schreibe am Ende eine Zeile: [[MISSION: Aufgabe 1 · Aufgabe 2 · Aufgabe 3]]." : '' )
 		. ( $it && in_array( $it['id'], array( 'k_f', 'h_n' ), true ) ? "\n\nNACHTPLAN: Gehe ihre Daten durch (Check-ins, Traumprotokoll, Logbuch) und finde die eine Stelle, die jetzt am meisten bringt. Gib ihr danach per [[UEBUNG: …]] einen konkreten Nachtplan für zwei Wochen (Art technik, 7 Tage), wenn sie einverstanden ist. Ändere nur eine Sache auf einmal." : '' )

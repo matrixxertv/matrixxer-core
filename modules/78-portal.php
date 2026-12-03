@@ -42,11 +42,11 @@ function mxp_ist_frei( $key ) {
 // Die Bereiche für das Aufklapp-Menü am Knopf „Mentor Portal“ (nur für die Leitung)
 // Menü nach Zugang gefiltert: Käufer sehen nur, was für sie offen ist (Admin alles)
 function mxp_menue() {
-	$map = array( 'Wandel mit Alma' => 'wandel', 'Klartraum mit Luna' => 'klartraum', 'Matrixxer AI Mind' => 'wissen', 'Deep Dive' => 'durchlauf', 'Traumdeutung' => 'traumdeutung', 'Meine Analyse' => 'analyse' );
+	$map = array( 'Wandel mit Alma' => 'wandel', 'Klartraum mit Luna' => 'klartraum', 'Matrixxer AI Mind' => 'wissen', 'Deep Dive' => 'durchlauf', 'Traumdeutung mit Luna' => 'traumdeutung', 'Meine Analyse' => 'analyse' );
 	$adm = current_user_can( 'manage_options' ); $o = array();
 	foreach ( mxp_menue_roh() as $m ) {
 		if ( ! $adm ) {
-			if ( in_array( $m[1], array( 'Astralreisen', 'Dissoziation' ), true ) ) { continue; }
+			if ( in_array( $m[1], array( 'Astralreisen mit Luna', 'Dissoziation' ), true ) ) { continue; }
 			if ( isset( $map[ $m[1] ] ) && ! mxp_hat_zugang( $map[ $m[1] ] ) ) { continue; }
 			if ( 'Meine Analyse' === $m[1] && ( ! function_exists( 'mxan_zugang' ) || ! mxan_zugang() ) ) { continue; }
 		}
@@ -66,7 +66,7 @@ function mxp_leiste_html() {
 		if ( $tr > $best ) { $best = $tr; $on = $i; }
 	}
 	$kurz = array( 'Wandel mit Alma' => 'Alma', 'Klartraum mit Luna' => 'Luna', 'Meine Analyse' => 'Analyse' );
-	$svg = array( 'Wandel mit Alma' => 'wandel', 'Klartraum mit Luna' => 'klartraum', 'Matrixxer AI Mind' => 'wissen', 'Deep Dive' => 'durchlauf', 'Astralreisen' => 'astral', 'Dissoziation' => 'dissoziation' );
+	$svg = array( 'Wandel mit Alma' => 'wandel', 'Klartraum mit Luna' => 'klartraum', 'Matrixxer AI Mind' => 'wissen', 'Deep Dive' => 'durchlauf', 'Astralreisen' => 'astral', 'Astralreisen mit Luna' => 'astral', 'Dissoziation' => 'dissoziation' );
 	// BaseCamp-Bereiche für das Aufklapp-Fenster (wie beim Knopf „Mentor Portal“ im BaseCamp)
 	$bc = array( array( '🏕️', 'BaseCamp-Startseite', 'Alle Bereiche auf einen Blick', mxco_url() ) );
 	if ( function_exists( 'mxdl_url' ) ) { $bc[] = array( '☑️', 'Mein Tag', 'Aufgaben und Einträge von heute', mxdl_url() ); }
@@ -90,9 +90,9 @@ function mxp_leiste_html() {
 function mxp_menue_roh() {
 	$o = array( array( '🧭', 'Übersicht', 'Alle Portale auf einen Blick', mxp_url( 'uebung' ) ), array( '🦋', 'Wandel mit Alma', 'Gespräche, tragende Sätze, Entwicklung', mxp_url( 'transformation' ) ), array( '🌌', 'Klartraum mit Luna', 'Klartraum-Begleitung', mxp_url( 'klartraum' ) ), array( '🧠', 'Matrixxer AI Mind', 'Fragen an das Matrixxer-Wissen', mxp_url( 'wissen' ) ) );
 	if ( function_exists( 'mxbo_url' ) ) { $o[] = array( '🤿', 'Deep Dive', 'Alma führt dich in 3 Schritten', mxp_teil_url( 'deepdive' ) ); }
-	if ( function_exists( 'mxnn_url' ) ) { $o[] = array( '🔮', 'Traumdeutung', 'Träume deuten lassen', mxnn_url( array( 'nn' => 'traeume' ) ) ); }
+	if ( function_exists( 'mxkt_url' ) ) { $o[] = array( '🔮', 'Traumdeutung mit Luna', 'Träume deuten lassen', mxkt_url( array( 'v' => 'deutung' ) ) ); }
 	$o[] = array( '📈', 'Meine Analyse', 'Auswertung mit KI', mxp_url( 'analyse' ) );
-	$o[] = array( '🚀', 'Astralreisen', 'Übungsreihe', mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) );
+	$o[] = array( '🚀', 'Astralreisen mit Luna', 'Übungsreihe', mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) );
 	$o[] = array( '🌀', 'Dissoziation', 'Die Übungsreihe', mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) );
 	if ( function_exists( 'mxst_url' ) ) { $o[] = array( '🧘', 'Ruhepol', 'Nervensystem beruhigen', mxst_url() ); }
 	return $o;
@@ -773,14 +773,14 @@ function mxp_tore_html( $gross = false ) {
 	// Solange das Mentor Portal noch nicht verkauft wird, tragen alle sechs Portale ein Schloss (Option mxp_tore_schloss = 0 schaltet das ab)
 	$alle_zu = '0' !== (string) get_option( 'mxp_tore_schloss', '1' ) && ! in_array( 'portal', mxp_freigaben(), true ); // seit 1.553.3: Schloss richtet sich nach Kauf und Freigabe, nicht mehr nach Admin
 	$dk = function_exists( 'mxdk_ok' ) && mxdk_ok() && function_exists( 'mxbo_url' );
-	$td = function_exists( 'mxtd_ok' ) && mxtd_ok() && function_exists( 'mxnn_url' );
+	$td = function_exists( 'mxtd_ok' ) && mxtd_ok() && function_exists( 'mxkt_url' );
 	$an = function_exists( 'mxan_zugang' ) && mxan_zugang() && function_exists( 'mxan_karte_html' );
 	$tore = array(
 		array( 'wandel', 'Wandel', 'mit Alma', mxp_hat_zugang( 'wandel' ) ? mxp_url( 'transformation' ) : '' ),
 		array( 'durchlauf', 'Deep Dive', 'mit Alma', $dk ? mxp_teil_url( 'deepdive' ) : '' ),
 		array( 'wissen', 'Matrixxer AI Mind', 'Gespräche mit Matrixxer', mxp_hat_zugang( 'wissen' ) ? mxp_url( 'wissen' ) : '' ),
 		array( 'klartraum', 'Klartraum', 'mit Luna', mxp_hat_zugang( 'klartraum' ) ? mxp_url( 'klartraum' ) : '' ),
-		array( 'astral', 'Astral&shy;reisen', '', isset( $akt['astral'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : '' ),
+		array( 'astral', 'Astral&shy;reisen', 'mit Luna', isset( $akt['astral'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : '' ),
 		array( 'dissoziation', 'Dissozia&shy;tion', '', isset( $akt['dissoziation'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) : '' ),
 	);
 	$adm = current_user_can( 'manage_options' );
@@ -796,7 +796,7 @@ function mxp_tore_html( $gross = false ) {
 	$h .= '</div>';
 	$neben = array(
 		array( 'Meine Analyse', $an ? mxp_url( 'analyse' ) : '', $an, '<path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3.5-4 3 2.5L19 8"/>' ),
-		array( 'Traumdeutung', $td ? mxnn_url( array( 'nn' => 'traeume' ) ) : '', $td, '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>' ),
+		array( 'Traumdeutung mit Luna', $td ? mxkt_url( array( 'v' => 'deutung' ) ) : '', $td, '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>' ),
 		array( 'Ruhepol', function_exists( 'mxst_voll' ) && mxst_voll() && function_exists( 'mxst_url' ) ? mxst_url() : home_url( '/produkt/nervensystem-beruhigen-ruhepol/' ), function_exists( 'mxst_voll' ) && mxst_voll(), '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>' ),
 	);
 	$h .= '<div class="mxpt-n">';

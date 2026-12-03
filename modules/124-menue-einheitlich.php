@@ -238,10 +238,10 @@ function mxum_html( $uid ) {
 		if ( 'AI-Mind' === $m[1] ) { $m[1] = 'Matrixxer AI Mind'; }
 		if ( 'Meine Analyse' === $m[1] ) { $m[1] = 'Auswertung'; $m[2] = 'Deine Auswertung mit KI'; }
 		$sy = mxum_sym( $m[1] ); if ( '' !== $sy ) { $m[0] = $sy; }
-		if ( in_array( $m[1], array( 'Deep Dive', 'Matrixxer AI Mind', 'Traumdeutung', 'Ruhepol', 'Auswertung' ), true ) ) { $mp_b[] = $m; } else { $mp_a[] = $m; }
+		if ( in_array( $m[1], array( 'Deep Dive', 'Matrixxer AI Mind', 'Traumdeutung mit Luna', 'Ruhepol', 'Auswertung' ), true ) ) { $mp_b[] = $m; } else { $mp_a[] = $m; }
 	}
 	// Seelenportal: feste Reihenfolge, Auswertung als ganze Zeile am Ende
-	$ord = array( 'Matrixxer AI Mind' => 1, 'Deep Dive' => 2, 'Traumdeutung' => 3, 'Ruhepol' => 4, 'Auswertung' => 5 );
+	$ord = array( 'Matrixxer AI Mind' => 1, 'Deep Dive' => 2, 'Traumdeutung mit Luna' => 3, 'Ruhepol' => 4, 'Auswertung' => 5 );
 	usort( $mp_b, function ( $x, $y ) use ( $ord ) { return ( $ord[ $x[1] ] ?? 9 ) <=> ( $ord[ $y[1] ] ?? 9 ); } );
 	foreach ( $mp_b as $bi => $bx ) { if ( 'Deep Dive' === $bx[1] ) { $mp_b[ $bi ][1] = 'Deep Dive mit Alma'; } }
 	foreach ( $mp_b as $bi => $bx ) { if ( 'Auswertung' === $bx[1] ) { $mp_b[ $bi ]['voll'] = 1; $mp_b[ $bi ]['mehr'] = array( '🔍 Muster erkennen, die dir im Alltag entgehen', '🎭 Deine Aspekte und Glaubenssätze verstehen', '🌙 Träume, Schlaf, Stimmung und Energie verbinden', '📈 Deine Entwicklung sehen, auch was dir selbst nicht mehr auffällt', '🎯 Höchstens drei Punkte zum Dranbleiben, jede Auswertung bleibt gespeichert' ); } }

@@ -115,6 +115,7 @@ function mxtd_arbeit( $uid, $q, $hraw, $kurz = false, $ids = array() ) {
 	$var = ( '' !== trim( $glossar ) ? "Eigene Kürzel und Begriffe von {{NAME}} (Glossar):\n" . $glossar . "\n\n" : '' ) . 'Auswahl: ' . $gesamt . ' passende Einträge im Journal gefunden, ' . $gezeigt . ' davon unten gezeigt' . ( $gezeigt < $gesamt ? ' (die neuesten; ältere waren aus Platzgründen nicht dabei)' : '' ) . '.';
 	$lb = function_exists( 'mxlb_kontext' ) ? mxlb_kontext( $uid, 'traumdeutung' ) : ''; if ( '' !== $lb ) { $var .= "\n\n" . $lb; }
 	$sys = mxtd_sys();
+	if ( function_exists( 'mxkt_aktuell' ) && function_exists( 'mxkt_ok' ) && mxkt_ok() ) { $ak = mxkt_aktuell(); if ( $ak ) { $var .= "\n\nKLARTRAUM-UNTERRICHT bei Luna: Sie steht gerade bei „" . (string) ( $ak['titel'] ?? '' ) . "“. Deute als Luna, ihre Klartraumlehrerin, und knüpfe an, wenn es passt (Traumzeichen, Klartraum-Übungen), ohne den Unterricht zu erklären."; } }
 	$m2 = $msgs; $m2[] = array( 'role' => 'user', 'content' => array( array( 'type' => 'text', 'text' => "TRÄUME AUS DEM JOURNAL:\n\n" . $block, 'cache_control' => array( 'type' => 'ephemeral' ) ), array( 'type' => 'text', 'text' => "=====\nFRAGE:\n" . $q ) ) );
 	list( $ok2, $o2 ) = mxtd_ki( array( $sys, $var ), $m2, 3200 ); if ( ! $ok2 ) { return array( 'ok' => false, 'd' => is_string( $o2 ) ? $o2 : 'Die KI ist gerade nicht erreichbar.' ); }
 	$info = '🔎 ' . $gesamt . ' passende Einträge' . ( $gezeigt < $gesamt ? ', ' . $gezeigt . ' gezeigt' : '' );
