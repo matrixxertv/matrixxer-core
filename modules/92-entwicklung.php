@@ -245,7 +245,7 @@ function mxen_staerken_uebersicht( $mit_aendern = true, $max = 0 ) {
 	$z = mxen_zeilen( 'staerken' );
 	if ( ! $z ) { return '<p class="mxk-small" style="margin:0">Noch keine Stärke festgehalten.</p>'; }
 	mxen_st_aufraeumen(); $liste = mxen_staerken_ueb();
-	$mehr = $max > 0 && count( $liste ) > $max ? count( $liste ) - $max : 0; if ( $max > 0 ) { $liste = array_slice( $liste, 0, $max ); }
+	$mehr = 0; if ( $max > 0 ) { $mehr = max( 0, count( mxen_top5_kandidaten() ) - $max ); $liste = mxen_top5( $max ); }
 	$h = '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px">'; foreach ( $liste as $x ) { $h .= '<span style="padding:5px 12px;border-radius:999px;background:rgba(75,47,208,.10);border:1px solid rgba(75,47,208,.25);font-weight:600;font-size:.95rem">' . esc_html( $x ) . '</span>'; } $h .= '</div>';
 	if ( $max > 0 ) { return $h . ( $mehr ? '<p class="mxk-small" style="margin:0 0 4px">+ ' . (int) $mehr . ' weitere</p>' : '' ); }
 	$h .= '<details style="margin-top:6px"><summary class="mxk-small" style="cursor:pointer;font-weight:700">Meine Originaleinträge (' . count( $z ) . ')</summary><ul style="margin:8px 0 0;padding-left:0;list-style:none">';
@@ -369,6 +369,37 @@ function mxen_sw_html() {
 	}
 	return $h;
 }
+// Meine Top 5: bis zu fünf Stärken, die auf der Kurs-Start-Seite stehen. Auswahl aus allen Stärken (eigene und von Alma gesehene) in Mein Raum.
+function mxen_top5_kandidaten() {
+	$o = array(); $sn = array();
+	$add = function ( $t ) use ( &$o, &$sn ) { $t = trim( (string) $t ); $k = mxen_norm( $t ); if ( '' !== $t && ! isset( $sn[ $k ] ) ) { $sn[ $k ] = 1; $o[] = $t; } };
+	foreach ( mxen_staerken_ueb() as $x ) { $add( $x ); }
+	$okl = get_user_meta( get_current_user_id(), 'mxen_st_ok', true ); foreach ( is_array( $okl ) ? $okl : array() as $x ) { $add( $x['t'] ?? '' ); }
+	return $o;
+}
+function mxen_top5( $max = 5 ) {
+	$kand = mxen_top5_kandidaten(); $w = get_user_meta( get_current_user_id(), 'mxen_top5', true ); $o = array();
+	if ( is_array( $w ) ) { foreach ( $w as $t ) { foreach ( $kand as $k ) { if ( mxen_norm( $k ) === mxen_norm( $t ) ) { $o[] = $k; break; } } } }
+	return array_slice( $o ? $o : $kand, 0, $max );
+}
+add_action( 'admin_post_mxen_top', function () {
+	mxtf_post_ok(); $kand = mxen_top5_kandidaten(); $w = array();
+	foreach ( (array) wp_unslash( $_POST['sel'] ?? array() ) as $t ) { $t = sanitize_text_field( $t ); foreach ( $kand as $k ) { if ( mxen_norm( $k ) === mxen_norm( $t ) ) { $w[] = $k; break; } } }
+	update_user_meta( get_current_user_id(), 'mxen_top5', array_slice( array_values( array_unique( $w ) ), 0, 5 ) );
+	$r = wp_get_referer(); if ( $r ) { wp_safe_redirect( $r ); exit; }
+	mxtf_back( array( 'v' => 'weg', 'wt' => 'saetze', 'tm' => 'ok' ) );
+} );
+function mxen_top5_html() {
+	$kand = mxen_top5_kandidaten(); if ( ! $kand ) { return '<p class="mxk-small" style="margin:0">Sobald du Stärken hast, kannst du hier deine fünf wichtigsten wählen.</p>'; }
+	$top = mxen_top5(); $tn = array_map( 'mxen_norm', $top ); $id = 'mxen-t5-' . wp_rand( 100, 999 );
+	$h = '<p class="mxk-small" style="margin:0 0 6px">Diese fünf stehen auf deiner Kurs-Start-Seite.</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px">';
+	foreach ( $top as $t ) { $h .= '<span style="padding:5px 12px;border-radius:999px;background:rgba(37,99,235,.10);border:1px solid rgba(37,99,235,.3);font-weight:700;font-size:.95rem">' . esc_html( $t ) . '</span>'; }
+	$h .= '</div><details><summary class="mxk-small" style="cursor:pointer;font-weight:700">Meine Top 5 ändern</summary><form id="' . $id . '" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:8px 0 0"><input type="hidden" name="action" value="mxen_top">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false ) . '<div style="display:flex;flex-wrap:wrap;gap:6px">';
+	foreach ( $kand as $t ) { $h .= '<label style="display:inline-flex;gap:6px;align-items:center;padding:5px 12px;border-radius:999px;border:1px solid rgba(0,0,0,.2);cursor:pointer"><input type="checkbox" name="sel[]" value="' . esc_attr( $t ) . '"' . ( in_array( mxen_norm( $t ), $tn, true ) ? ' checked' : '' ) . '>' . esc_html( $t ) . '</label>'; }
+	$h .= '</div><p class="mxk-small" style="margin:8px 0 4px">Du kannst bis zu 5 wählen.</p><button class="mxk-btn">Top 5 speichern</button></form>'
+		. '<script>(function(){var f=document.getElementById("' . $id . '");if(!f)return;function u(){var c=f.querySelectorAll("input[type=checkbox]"),n=0;[].forEach.call(c,function(x){if(x.checked)n++});[].forEach.call(c,function(x){x.disabled=!x.checked&&n>=5})}f.addEventListener("change",u);u()})();</script></details>';
+	return $h;
+}
 // Die vier Punkte (Zukunft, andere Version, tragende Sätze, Stärken) in einem Rahmen, „Mit Alma durchgehen“ als gemeinsame Fußzeile
 function mxen_ziel_duo( $extra = '' ) {
 	$P = mxen_punkte(); $f = array( 'zukunft' => '#0e7490', 'version' => '#c2417d', 'tragsatz' => '#4b2fd0', 'staerken' => '#2563eb' ); $k = '';
@@ -382,6 +413,7 @@ function mxen_saetze_html() {
 	$P = mxen_punkte();
 	$h = mxen_vor_html( true )
 		. mxen_karte_html( '#4b2fd0', $P['tragsatz'][0] . ' ' . $P['tragsatz'][1], mxen_satz_uebersicht( true ), ( 1 === count( mxen_zeilen( 'tragsatz' ) ) ? '1 Satz' : count( mxen_zeilen( 'tragsatz' ) ) . ' Sätze' ) )
+		. mxen_karte_html( '#b8862e', '🏆 Meine Top 5', mxen_top5_html() )
 		. mxen_karte_html( '#2563eb', $P['staerken'][0] . ' ' . $P['staerken'][1], mxen_staerken_uebersicht( true ), ( 1 === count( mxen_zeilen( 'staerken' ) ) ? '1 Eintrag' : count( mxen_zeilen( 'staerken' ) ) . ' Einträge' ) )
 		. mxen_karte_html( '#0e7490', '🔭 Was ' . mxtf_name() . ' in dir sieht', mxen_sieht_html() )
 		. mxen_karte_html( '#8a5a2b', '🌱 Wo du wachsen kannst', mxen_sw_html() );
