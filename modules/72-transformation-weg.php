@@ -542,8 +542,10 @@ add_action( 'wp_ajax_mxtf_s_ende', function () {
 } );
 add_action( 'wp_ajax_mxtf_s_skip', function () {
 	list( $id, $s, $all ) = mxtf_s_pruefen(); $p = mxtf_prog();
-	$p['done'][ $id ] = array( 'ts' => current_time( 'timestamp' ), 'n' => 1, 'geloest' => true, 'skip' => true ); unset( $p['wdh'][ $id ] ); mxtf_prog_save( $p ); unset( $all[ $id ] ); mxtf_sess_save( $all );
-	wp_send_json_success( mxtf_url( array( 'tm' => 'fertig' ) ) );
+	$schon = isset( $p['done'][ $id ] ); // war die Sitzung schon einmal abgeschlossen (Wiederholung)? Dann zurück zur Sitzung, nicht auf die Startseite
+	if ( ! $schon ) { $p['done'][ $id ] = array( 'ts' => current_time( 'timestamp' ), 'n' => 1, 'geloest' => true, 'skip' => true ); }
+	unset( $p['wdh'][ $id ] ); mxtf_prog_save( $p ); unset( $all[ $id ] ); mxtf_sess_save( $all );
+	wp_send_json_success( $schon ? mxtf_url_sitzung( $id ) : mxtf_url( array( 'tm' => 'fertig' ) ) );
 } );
 add_action( 'admin_post_mxtf_s_link', function () {
 	mxtf_post_ok(); $id = sanitize_key( $_POST['s'] ?? '' ); $alle = mxtf_sitzungen(); if ( isset( $alle[ $id ] ) ) { $p = mxtf_prog(); $p['done'][ $id ] = array( 'ts' => current_time( 'timestamp' ), 'n' => 1, 'geloest' => true ); mxtf_prog_save( $p ); }
