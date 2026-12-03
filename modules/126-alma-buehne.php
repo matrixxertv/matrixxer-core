@@ -260,6 +260,7 @@ function mxb_weg_html() {
 	$h .= '<div class="mxb-grp" data-g="g">';
 	$h .= $a( '💬', $nm . ' sprechen', 'v=begleiter', 'Frei reden, Fragen stellen' );
 	$h .= $a( '📝', 'Über einen Eintrag sprechen', 'v=thema', 'Trigger, Glaubenssatz, Zukunft …' );
+	$h .= $a( '✍️', 'Eigenes Thema anlegen', 'v=eigene', 'Neues Thema, das noch nirgends steht' );
 	$h .= $a( '🗂', 'Alle Gespräche', 'v=gespraeche', 'Archiv, nachlesen nach Datum' );
 	$h .= '</div><div class="mxb-grp" data-g="k" style="display:none">';
 	// Kurs

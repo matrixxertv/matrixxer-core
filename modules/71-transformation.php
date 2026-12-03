@@ -636,7 +636,11 @@ function mxtf_themen_inhalt( $module = true ) {
 function mxtf_eigene_html() {
 	$h = '';
 	$e = mxtf_eigene();
-	$h .= '<div class="mxk-card"><h3>✍️ Eigene Themen</h3><p class="mxk-small">Eigene Themen, an denen du mit Alma arbeiten willst.</p></div><div class="mxtf-b">';
+	$h .= '<div class="mxk-card"><h3>✍️ Eigenes Thema anlegen</h3>'
+		. '<p><b>Was ist das?</b> Ein eigenes Thema ist eine Mappe mit deinem Namen dafür, zum Beispiel „Mein Umgang mit Ärger“ oder „Angst vor Ablehnung“.</p>'
+		. '<p><b>Wozu?</b> Wenn dich etwas beschäftigt, das noch in keinem Eintrag steht, fängst du hier neu an. ' . esc_html( function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma' ) . ' arbeitet mit dir daran, und alles dazu sammelt sich an einer Stelle.</p>'
+		. '<p><b>So geht es:</b> 1. Namen eingeben. 2. „Thema anlegen“ tippen. 3. Schreib auf, was kommt, oder sprich mit ' . esc_html( function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma' ) . '. Du musst nichts vollständig ausfüllen.</p>'
+		. '<p class="mxk-small">Etwas, das du schon eingetragen hast (Trigger, Glaubenssatz, Traum …)? Dafür nimmst du „Über einen Eintrag sprechen“.</p></div><div class="mxtf-b">';
 	foreach ( $e as $slug => $name ) { $n = mxtf_zahl( $slug ); $h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><span>' . esc_html( $name ) . '</span>' . ( $n ? '<em>' . $n . '</em>' : '' ) . '</a>'; }
 	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="padding:12px 16px;border-top:1px solid #e6e0fa"><input type="hidden" name="action" value="mxtf_eigen">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false ) . '<input type="text" name="name" maxlength="80" placeholder="Neues Thema, zum Beispiel: Mein Umgang mit Ärger" style="width:100%;box-sizing:border-box;margin-bottom:8px"><button class="mxk-btn mxk-btn2">Thema anlegen</button></form></div>';
 
