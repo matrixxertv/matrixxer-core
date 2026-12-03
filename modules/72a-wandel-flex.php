@@ -125,7 +125,7 @@ function mxfx_vorschlag_karten( $items ) {
 function mxfx_vorschlag_html() {
 	if ( ! function_exists( 'mxtf_sitzungen' ) ) { return ''; }
 	$alle = mxtf_sitzungen(); $p = mxtf_prog(); $n = wp_create_nonce( 'mxtf_chat' ); $ajax = admin_url( 'admin-ajax.php' ); $auto = ! empty( $_GET['vorschlag'] );
-	$h = '<div class="mxk-card" id="mxfx-karte"><h3>🦋 Was passt heute?</h3><p class="mxk-small">Der Plan bleibt dein roter Faden. Nicht jedes Thema ist jederzeit greifbar: Alma schaut, was bei dir gerade lebendig ist.</p><div id="mxfx-v">' . mxfx_vorschlag_karten( mxfx_vorschlag_gespeichert() ) . '</div>'
+	$h = '<div class="mxk-card" id="mxfx-karte"><h3>🦋 Was passt heute?</h3><p class="mxk-small" style="line-height:1.5">Du musst nicht immer der Reihe nach vorgehen. Tippe auf den Knopf: ' . esc_html( function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma' ) . ' schaut, was bei dir heute gerade lebendig ist, und schlägt dir passende Sitzungen vor. Der Kurs bleibt dein roter Faden, du kannst jederzeit zur nächsten Sitzung zurück.</p><div id="mxfx-v">' . mxfx_vorschlag_karten( mxfx_vorschlag_gespeichert() ) . '</div>'
 		. '<p><button type="button" class="mxk-btn mxk-btn2" id="mxfx-b">' . ( mxfx_vorschlag_gespeichert() ? 'Neu vorschlagen' : 'Alma, was passt heute?' ) . '</button></p>';
 	$g = array(); foreach ( $alle as $id => $s ) { if ( mxfx_ist_geparkt( $p, $id ) ) { $g[] = '<a href="' . esc_url( mxtf_url_sitzung( $id ) ) . '">' . esc_html( $s['titel'] ) . '</a>'; } }
 	if ( $g ) { $h .= '<p class="mxk-small">⏸ Zurückgestellt (gerade nicht greifbar): ' . implode( ', ', $g ) . '</p>'; }
