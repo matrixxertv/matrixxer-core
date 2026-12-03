@@ -84,6 +84,21 @@ function mxb_heute_html() {
 		$w = '<div class="mxg-sw"><span class="mxg-sap">' . $sap . '</span><div>' . ( $a ? '<b>Start ' . esc_html( $fmt( $a ) ) . '</b>' . ( $j ? ' → <b>jetzt ' . esc_html( $fmt( $j ) ) . '</b>' : ' → Prüfstein in zwei Wochen' ) . '<small>Ø von 10, höher ist besser</small>' : '<b>Noch kein Ausgangswert</b><small>Mit „Wo stehe ich?“ legst du ihn fest.</small>' ) . '</div></div>'
 			. $ln( 'v=beweis', 'mxg-btn', 'Meine Werte ansehen ›' );
 	}
+	// Ernte direkt auf dem Start (seit 1.659.0): heute Festgehaltenes und was schon trägt. Die Vorschläge zum Bestätigen bleiben in „Wartet auf dich“.
+	$ernte = ''; $ez = ''; $tz = '';
+	if ( function_exists( 'mxwt_tage' ) && function_exists( 'mxwt_typen' ) ) {
+		$tg = mxwt_tage(); $heute = $tg[ current_time( 'Y-m-d' ) ] ?? array(); $ty = mxwt_typen();
+		foreach ( (array) $heute as $typ => $l ) { if ( ! isset( $ty[ $typ ] ) ) { continue; } foreach ( (array) $l as $e ) { $ez .= '<li><span>' . esc_html( $ty[ $typ ][0] ) . '</span> <b>' . esc_html( $ty[ $typ ][1] ) . '</b><br>' . esc_html( mb_strimwidth( (string) ( $e['t'] ?? '' ), 0, 140, ' …' ) ) . '</li>'; } }
+	}
+	if ( function_exists( 'mxen_aktuell' ) && function_exists( 'mxen_punkte' ) ) {
+		foreach ( array( 'tragsatz', 'staerken' ) as $k ) { $a = mxen_aktuell( $k ); $pk = mxen_punkte()[ $k ] ?? null; if ( ! $a || ! $pk ) { continue; } $tz .= '<li><span>' . esc_html( $pk[0] ) . '</span> <b>' . esc_html( $pk[1] ) . '</b><br>' . esc_html( mb_strimwidth( str_replace( "\n", ' · ', (string) $a['t'] ), 0, 200, ' …' ) ) . '</li>'; }
+	}
+	if ( function_exists( 'mxwt_tage' ) || function_exists( 'mxen_aktuell' ) ) {
+		$ernte = '<section class="mxg-k mxg-ern"><h3>🌾 Meine Ernte</h3><div class="mxg-eg">'
+			. '<div class="mxg-ek"><h4>Heute festgehalten</h4>' . ( '' !== $ez ? '<ul class="mxg-el">' . $ez . '</ul>' : '<p class="mxg-s">Noch nichts. Was im Gespräch auffällt (Trigger, Rückfall, Erfolg), landet hier.</p>' ) . '</div>'
+			. '<div class="mxg-ek"><h4>🌟 Das trägt mich schon</h4>' . ( '' !== $tz ? '<ul class="mxg-el">' . $tz . '</ul>' : '<p class="mxg-s">Sobald du einen Satz oder eine Stärke bestätigt hast, steht sie hier.</p>' ) . $ln( 'v=weg', 'mxg-btn', 'Alles in Ich ansehen ›' ) . '</div>'
+			. '</div></section>';
+	}
 	$bg = esc_url( mxb_bild( 'bg' ) );
 	$h = mxb_heute_css();
 	$h .= '<div class="mxg" data-v="foto" style="--bg:url(\'' . $bg . '\')">'
@@ -95,7 +110,7 @@ function mxb_heute_html() {
 		. '<section class="mxg-k mxg-fk"><h3>Mein Schmetterling</h3><div class="mxg-fw">' . $svg . '<p class="mxg-s">Jeder Flügel leuchtet, sobald er sich füllt.</p></div><div class="mxg-fg">' . $fk . '</div></section>'
 		. '<section class="mxg-k"><h3>Wartet auf dich</h3>' . $wart . '</section>'
 		. '<section class="mxg-k"><h3>Mein Selbstwert</h3>' . $w . '</section>'
-		. '</div></div>';
+		. '</div>' . $ernte . '</div>';
 	return $h;
 }
 
@@ -114,6 +129,7 @@ function mxb_heute_css( $mehr = array() ) {
 		'.mxg:not([data-v=foto]) .mxg-bild img{display:none}.mxg:not([data-v=foto]) .mxg-bild i{display:block;text-align:center}',
 		'.mxg-st b{display:block;color:var(--tx);font-size:.98rem}.mxg-st small{display:block;color:var(--m);font-size:.8rem}.mxg-st u{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:99px;background:var(--g);color:#2b1f00;font-size:.75rem;font-weight:800;text-decoration:none}',
 		'.mxg-bt{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}',
+		'.mxg-ern{margin-top:14px}.mxg-eg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mxg-ek{padding:12px 14px;border-radius:14px;background:rgba(127,127,127,.12);border:1px solid var(--kr);box-sizing:border-box}.mxg-ek h4{margin:0 0 8px;font-size:1rem;color:var(--g)!important;-webkit-text-fill-color:var(--g)!important}.mxg-el{margin:0 0 10px;padding:0;list-style:none}.mxg-el li{margin:0 0 9px;font-size:.93rem;line-height:1.4;color:var(--tx)}.mxg-ek .mxg-s{margin:0 0 10px}',
 		'.mxg-gitter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}',
 		'.mxg-k{padding:14px 16px;border-radius:18px;background:var(--k);border:1px solid var(--kr);box-sizing:border-box}',
 		'.mxg-s{margin:0 0 8px;font-size:.85rem;color:var(--m)}',
@@ -127,7 +143,7 @@ function mxb_heute_css( $mehr = array() ) {
 		'.mxg-sw{display:flex;gap:12px;align-items:center;margin:0 0 10px}.mxg-sap{font-size:2.6rem;line-height:1}.mxg-sw b{color:var(--tx)}.mxg-sw small{display:block;color:var(--m);font-size:.8rem}',
 		'a.mxg-btn,button.mxg-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 20px;border-radius:999px;border:1px solid var(--kr);background:rgba(127,127,127,.15);color:var(--tx)!important;-webkit-text-fill-color:var(--tx)!important;font:inherit;font-weight:800;font-size:.95rem;text-decoration:none!important;cursor:pointer;box-sizing:border-box;text-align:center}',
 		'a.mxg-btn.gold{background:linear-gradient(135deg,#f1d98f,#c9a13b);border-color:#c9a13b;color:#2b1f00!important;-webkit-text-fill-color:#2b1f00!important}a.mxg-btn.glas{background:rgba(255,255,255,.14)}',
-		'@media(max-width:899px){.mxg-gitter{grid-template-columns:1fr}.mxg-bt a.mxg-btn{width:100%}}',
+		'@media(max-width:899px){.mxg-gitter,.mxg-eg{grid-template-columns:1fr}.mxg-bt a.mxg-btn{width:100%}}',
 		'@media(max-width:560px){.mxg{padding:10px}.mxg-gr h2{font-size:1.55rem}.mxg-sts{grid-template-columns:1fr;gap:12px}.mxg-st{display:grid;grid-template-columns:76px 1fr;gap:0 12px;text-align:left;align-items:center}.mxg-bild{grid-row:1/4;width:76px;margin:0}.mxg-pfad{display:none}.mxg-bild i{font-size:1.8rem;line-height:2.1}}',
 	);
 	$hub = array(
@@ -270,6 +286,7 @@ function mxb_weg_html() {
 	$h .= $a( '🧠', 'Gedächtnis', 'v=gedaechtnis', 'Das weiß ' . $nm . ' über dich' );
 	$h .= $a( '💭', 'Glaubenssätze', 'v=glauben', 'Alt und neu' );
 	$h .= $a( '📏', 'Beweise', 'v=beweis', 'Was sich belegbar verändert hat' );
+	$h .= $a( '🌾', 'Ernte', 'raum=ernte', 'Heute festgehalten, Vorschläge' );
 	return $h;
 }
 
@@ -280,10 +297,10 @@ function mxb_css() {
 	$f = 'html body .mxb-wrap ';
 	return '<style>'
 		. 'html:has(.mxb-wrap),html:has(.mxb-wrap) body{overflow-x:clip!important}'
-		. '.mxb-wrap{--w:min(calc(100vw - 32px),1700px);position:relative;left:50%;width:var(--w);margin:0 0 14px calc(var(--w) / -2);box-sizing:border-box;padding:14px;border-radius:22px;background:#0b0818;border:1px solid #8a7440}'
-		. '.mxb{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr) minmax(260px,340px);gap:14px;align-items:start}'
+		. '.mxb-wrap{position:relative;width:auto;margin:0 0 14px;box-sizing:border-box;padding:14px;border-radius:22px;background:#0b0818;border:1px solid #8a7440}'
+		. '.mxb{display:grid;grid-template-columns:minmax(230px,290px) minmax(0,1fr);gap:14px;align-items:start}'
 		. '.mxb-w{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;border-radius:16px;padding:12px;background:#1b1340;border:1px solid #6e5a24}'
-		. '.mxb-er{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}'
+		. '.mxb-er{display:none}'
 		. '.mxb-st{min-width:0}'
 		. $f . '.mxkt.mxkt.mxkt.mxkt.mxkt.mxb-st,' . $f . '.mxkt.mxkt.mxkt.mxkt.mxkt.mxb-er,' . $f . '.mxkt.mxkt.mxkt.mxkt.mxkt.mxb-kopf{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}'
 		. '.mxb-kopf{margin:0 0 12px}'
@@ -296,9 +313,9 @@ function mxb_css() {
 		. $f . 'a.mxb-i span{font-size:.94rem;line-height:1.3;font-weight:700;color:#fff!important;-webkit-text-fill-color:#fff!important}'
 		. $f . 'a.mxb-i small{display:block;font-weight:400;font-size:.76rem;color:#cfc3f5!important;-webkit-text-fill-color:#cfc3f5!important}'
 		. $f . 'a.mxb-i:hover{background:#2a1f66}'
-		. $f . 'a.mxb-i.on{background:linear-gradient(135deg,#e9cf86,#b88a2e)}'
-		. $f . 'a.mxb-i.on span,' . $f . 'a.mxb-i.on i{color:#241800!important;-webkit-text-fill-color:#241800!important}'
-		. $f . 'a.mxb-i.on small{color:#4b3a10!important;-webkit-text-fill-color:#4b3a10!important}'
+		. $f . 'a.mxb-i.on,' . $f . 'a.mxb-i[data-voll]{background:linear-gradient(135deg,#e9cf86,#b88a2e)}' . $f . 'a.mxb-i[data-voll]{margin:0 0 10px;background:linear-gradient(135deg,#f6e2a0,#d9b95f);border:1px solid #fff1bd;box-shadow:0 0 18px rgba(246,226,160,.5)}'
+		. $f . 'a.mxb-i.on span,' . $f . 'a.mxb-i.on i,' . $f . 'a.mxb-i[data-voll] span,' . $f . 'a.mxb-i[data-voll] i{color:#241800!important;-webkit-text-fill-color:#241800!important}'
+		. $f . 'a.mxb-i.on small,' . $f . 'a.mxb-i[data-voll] small{color:#4b3a10!important;-webkit-text-fill-color:#4b3a10!important}'
 		. $f . 'a.mxb-s{margin-left:8px;padding:6px 8px}' . $f . 'a.mxb-s span{font-weight:500;font-size:.88rem}'
 		. $f . 'a.mxb-s span u{margin-left:4px;padding:1px 7px;border-radius:99px;background:#d9b95f;font-size:.68rem;text-decoration:none;color:#241800!important;-webkit-text-fill-color:#241800!important}'
 		. '.mxb-g{margin:14px 0 4px;padding:0 6px;font-size:.74rem;letter-spacing:.04em;text-transform:uppercase;color:#d9b95f}'
@@ -314,7 +331,7 @@ function mxb_css() {
 		. '.mxb-st .mxhub-g{display:none!important}.mxb-st .mxab-kw{display:block!important}.mxb-st .mxab-kl,.mxb-st .mxab-ksel{display:none!important}'
 		// mittel (unter 1000 px Breite): Weg und Bühne, die Ernte öffnet als Karte
 		. '.mxb-wrap.eng .mxb{grid-template-columns:minmax(220px,270px) minmax(0,1fr)}'
-		. '.mxb-wrap.eng .mxb-bar,.mxb-wrap.mob .mxb-bar{display:flex}'
+		. '.mxb-wrap.eng .mxb-bar,.mxb-wrap.mob .mxb-bar{display:flex}.mxb-wrap.eng .mxb-bar{justify-content:flex-end}.mxb-wrap.eng .mxb-wk{display:none}.mxb-wrap.eng .mxb-ek{flex:none;min-width:200px}.mxb-st .mxb-ex{display:none!important}'
 		. '.mxb-wrap.eng .mxb-er,.mxb-wrap.mob .mxb-er{display:none;position:fixed;right:16px;bottom:16px;top:auto;width:min(440px,calc(100vw - 32px));max-height:82vh;overflow:auto;z-index:99999;padding:12px;border-radius:18px;background:#ece6f9;border:2px solid #d9b95f;box-shadow:0 12px 40px rgba(0,0,0,.5)}'
 		. '.mxb-wrap.eng .mxb-er.offen,.mxb-wrap.mob .mxb-er.offen{display:block}'
 		. '.mxb-wrap.eng .mxb-ex,.mxb-wrap.mob .mxb-ex{display:block}'
@@ -329,7 +346,7 @@ function mxb_js() {
 	$ajax = admin_url( 'admin-ajax.php' ); $n = wp_create_nonce( 'mxb' );
 	return '<script>(function(){'
 		. 'var R=document.getElementById("mxb-wrap");if(!R)return;var ST=R.querySelector(".mxb-st"),ER=R.querySelector(".mxb-er"),W=R.querySelector(".mxb-w"),EK=R.querySelector(".mxb-ek"),WK=R.querySelector(".mxb-wk"),U=' . wp_json_encode( $ajax ) . ',N=' . wp_json_encode( $n ) . ',OK=' . wp_json_encode( mxb_erlaubt() ) . ',cur="raum=heute",tm=null,seq=0;'
-		. 'function lay(){var w=R.getBoundingClientRect().width;R.classList.toggle("eng",w<1000&&w>=700);R.classList.toggle("mob",w<700);if(w>=1000)ER.classList.remove("offen")}'
+		. 'function lay(){var w=R.getBoundingClientRect().width;R.classList.toggle("eng",w>=700);R.classList.toggle("mob",w<700)}'
 		. '(function(){var q=R.parentElement;while(q&&q!==document.documentElement){var c=getComputedStyle(q);if(c.overflowX!=="visible"||c.overflowY!=="visible"||c.contain!=="none"||(c.clipPath&&c.clipPath!=="none")){q.style.setProperty("overflow","visible","important");q.style.setProperty("contain","none","important");q.style.setProperty("clip-path","none","important")}q=q.parentElement}})();'
 		. 'lay();if(window.ResizeObserver){new ResizeObserver(lay).observe(R)}else{window.addEventListener("resize",lay)}'
 		. 'function qs(s){var u=new URLSearchParams(s),o=[];OK.forEach(function(k){if(u.get(k))o.push(k+"="+encodeURIComponent(u.get(k)))});return o.join("&")}'
