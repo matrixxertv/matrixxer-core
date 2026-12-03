@@ -7,7 +7,7 @@
    Ernte = alles, was Alma aus dem Gespräch mitnimmt: Vorschläge zum Bestätigen, heute Festgehaltenes, tragender Satz, Stärken. */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-function mxb_erlaubt() { return array( 'v', 't', 'sz', 'art', 'wt', 'tm', 'z', 'w', 'raum', 'los', 'wp', 'sn', 'dd', 'dds' ); }
+function mxb_erlaubt() { return array( 'v', 't', 'sz', 'art', 'wt', 'tm', 'z', 'w', 'raum', 'los', 'wp', 'sn', 'dd', 'dds', 'asp' ); }
 
 // ---------------------------------------------------------------------------
 // Räume (Inhalt der Bühne und der Ernte)
@@ -260,7 +260,9 @@ function mxb_ddego_html() {
 }
 function mxb_deepdive_html( $q ) {
 	if ( ! mxb_dd_ok() ) { return '<div class="mxk-card"><h3>🧭 Deep Dive mit Alma</h3><p>Dieser Bereich ist für dich noch nicht freigeschaltet.</p></div>'; }
-	$dd = (int) ( $q['dd'] ?? 0 ); $_GET['tab'] = 'durchlauf'; if ( $dd ) { $_GET['dd'] = (string) $dd; } else { unset( $_GET['dd'] ); }
+	// Ohne gewählten Schritt zeigt die Bühne nur die Einführung mit den drei Startkacheln
+	if ( empty( $q['dd'] ) && empty( $q['dds'] ) ) { return function_exists( 'mxp_intro_html' ) ? mxp_intro_html( 'deepdive' ) : ''; }
+	$dd = (int) ( $q['dd'] ?? 0 ); $_GET['tab'] = 'durchlauf'; if ( $dd ) { $_GET['dd'] = (string) $dd; } else { unset( $_GET['dd'] ); } if ( ! empty( $q['asp'] ) ) { $_GET['asp'] = (string) $q['asp']; } else { unset( $_GET['asp'] ); }
 	$sub = 'protokoll' === ( $q['dds'] ?? '' ) ? 'protokoll' : 'eintragen';
 	$css = '<style>.mxb-dd .mxbo-pane{display:block!important}.mxb-dd .mxbo-sp{display:none!important}.mxb-dd .mxbo-sp.on{display:block!important}.mxb-dd .mxbo-sub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}</style>';
 	$js = '<script>(function(){var p=document.querySelector(\'.mxbo-pane[data-t="durchlauf"]\');if(!p)return;function sub(s){p.querySelectorAll(".mxbo-sub button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-s")===s)});p.querySelectorAll(".mxbo-sp").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-s")===s)})}var sb=p.querySelector(".mxbo-sub");if(sb&&!sb._d){sb._d=1;sb.addEventListener("click",function(e){var b=e.target.closest("button[data-s]");if(b)sub(b.getAttribute("data-s"))})}sub(' . wp_json_encode( $sub ) . ')})();</script>';
@@ -324,11 +326,11 @@ function mxb_weg_html() {
 	$h .= '</div>';
 	if ( mxb_dd_ok() ) {
 		$h .= '<div class="mxb-grp" data-g="d" style="display:none">'
-			. $a( '🧭', 'Worum geht es? · Deep Dive mit ' . $nm, 'raum=deepdive', 'Einführung, Gespräch starten' )
+			. $a( '🧭', 'Worum geht es? · Deep Dive mit ' . $nm, 'raum=deepdive', 'Einführung und Start' )
 			. $a( '⚡', '1 · Trigger verarbeiten', 'raum=deepdive&dd=1', 'Vom Auslöser bis zur Integration' )
-			. $a( '☯️', '2 · Die zwei Seiten', 'raum=deepdive&dd=2', 'Ein Aspekt in der Tiefe' )
+			. $a( '☯️', '2 · Mit einem Aspekt sprechen', 'raum=deepdive&dd=2', 'Die zwei Seiten, Angst und Stärke' )
 			. $a( '🔎', '3 · Alle Glaubenssätze', 'raum=deepdive&dd=3', 'Thema für Thema herausarbeiten' )
-			. ( function_exists( 'mxbn_html' ) ? $a( '🎭', 'Ego & Aspekte', 'raum=ddego', 'Deine inneren Anteile' ) : '' )
+			. ( function_exists( 'mxbn_html' ) ? $a( '🎭', 'Aspektarbeit', 'raum=ddego', 'Deine Aspekte ansehen und bearbeiten' ) : '' )
 			. $a( '📜', 'Meine Deep Dives', 'raum=deepdive&dds=protokoll', 'Protokoll nachlesen' )
 			. '</div>';
 	}
@@ -435,11 +437,11 @@ function mxb_js() {
 		. 'function mark(){var key=cur,m=null;W.querySelectorAll("a.mxb-i").forEach(function(a){var on=a.getAttribute("data-p")===key;a.classList.toggle("on",on);if(on)m=a});if(!m){var tm=/(?:^|&)t=([^&]+)/.exec(key||"");if(tm){W.querySelectorAll("a.mxb-s").forEach(function(a){if(a.getAttribute("data-p")==="v=sitzung&sz="+tm[1]){a.classList.add("on");m=a}})}}if(m){var d=m.closest("details");if(d)d.open=true;var gr=m.closest(".mxb-grp");if(gr)tab(gr.getAttribute("data-g"))}}'
 		. 'function menu(){post("raum=menu").then(function(j){var m=W.querySelector(".mxb-eig");if(!j||!j.success||!m)return;m.innerHTML=j.data.html||"";mark()})}'
 		. 'function ernte(){post("raum=ernte").then(function(j){if(!j||!j.success)return;var n=j.data.n||0;if(EK){EK.classList.toggle("neu",n>0);EK.querySelector("b").textContent="🌾 Ernte"+(n>0?" · "+n+" wartet":"")}})}'
-		. 'function load(p,push){p=qs(p)||"raum=heute";var hp=p.replace(/&?los=1/,"")||"raum=heute";cur=hp;var my=++seq;mark();ER.classList.remove("offen");ST.innerHTML="<div class=\"mxb-lade\">Einen Moment …</div>";'
+		. 'function load(p,push){p=qs(p)||"raum=heute";var hp=p.replace(/&?los=1/,"")||"raum=heute";cur=hp;var my=++seq;if(/(^|&)raum=(deepdive|ddego)/.test(hp)&&tcur!=="d"){tab("d")}mark();ER.classList.remove("offen");ST.innerHTML="<div class=\"mxb-lade\">Einen Moment …</div>";'
 		. 'if(push){try{history.pushState(null,"","#"+hp)}catch(e){}}'
 		. 'post(p).then(function(j){if(my!==seq)return;if(j&&j.success){setHTML(ST,j.data.html||"");}else{ST.innerHTML="<div class=\"mxk-card\"><p>"+(j&&j.data?j.data:"Das hat leider nicht geklappt.")+"</p></div>"}if(R.classList.contains("mob")){W.classList.add("zu");ST.scrollIntoView({behavior:"smooth",block:"start"})}}).catch(function(){ST.innerHTML="<div class=\"mxk-card\"><p>Keine Verbindung. Bitte noch einmal.</p></div>"})}'
 		. 'window.mxbNav=function(u,x){var p=u==null?cur:(String(u).indexOf("?")>-1?fromUrl(u):String(u));if(p===null||p===undefined)p=cur;if(x)p+="&"+x;load(p,u!=null||!!x);ernte()};'
-		. 'function fromUrl(u){try{var x=new URL(u,location.href);return x.search.indexOf("ansicht=transformation")>-1?qs(x.search):null}catch(e){return null}}'
+		. 'function fromUrl(u){try{var x=new URL(u,location.href);if(x.search.indexOf("ansicht=transformation")<0)return null;var hh=x.hash.replace(/^#/,"");return /(^|&)raum=/.test(hh)?qs(hh):qs(x.search)}catch(e){return null}}'
 		. 'R.addEventListener("click",function(e){var x=e.target.closest&&e.target.closest(".mxb-ex");if(x){ER.classList.remove("offen");return}var a=e.target.closest&&e.target.closest("a[href]");if(!a||!R.contains(a)||e.metaKey||e.ctrlKey||e.shiftKey||a.target==="_blank"||a.hasAttribute("data-voll"))return;var p=a.getAttribute("data-p")||fromUrl(a.href);if(p===null||p===undefined)return;e.preventDefault();load(p,true)});'
 		. 'R.addEventListener("submit",function(e){var f=e.target;if(!f||f.tagName!=="FORM"||!R.contains(f))return;var ac=f.getAttribute("action")||"";if(ac.indexOf("admin-post.php")<0)return;var act=f.querySelector("[name=action]");if(act&&/export|download/i.test(act.value))return;var eig=!!(act&&/^mxtf_eigen/.test(act.value));e.preventDefault();var fd=new FormData(f);if(e.submitter&&e.submitter.name){fd.append(e.submitter.name,e.submitter.value)}var inE=ER.contains(f),was=cur;'
 		. 'fetch(ac,{method:"POST",body:fd,credentials:"same-origin",redirect:"follow"}).then(function(r){var p=inE?null:fromUrl(r.url);ernte();if(eig)menu();if(inE){if(/^v=weg/.test(was))load(was,false);else mark()}else{load(p||was,true)}}).catch(function(){alert("Das hat leider nicht geklappt. Bitte noch einmal.")})});'
