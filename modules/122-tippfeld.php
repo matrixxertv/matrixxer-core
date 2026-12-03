@@ -261,11 +261,19 @@ function mxtp_css() {
 .mxtp-e b{font-size:15px;font-weight:800;overflow-wrap:anywhere;color:#14112b}
 .mxtp-e small{font-size:12.5px;color:#3b3660;overflow-wrap:anywhere}
 .mxtp .mxtp-x{display:block!important;flex:0 0 40px!important;width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;min-height:0!important;padding:0!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#14112b!important;font-size:16px!important;font-weight:800!important}
+.mxtp-l{display:flex;flex-direction:column;gap:8px;margin:2px 0 0}
+.mxtp-lh{margin:0;font-size:13.5px;font-weight:700;color:#3b3660}
+.mxtp-kr,.mxtp-wr{display:flex;flex-wrap:wrap;gap:6px}
+.mxtp-wr:empty{display:none}
+.mxtp-wr{padding:10px;border-radius:14px;background:rgba(255,255,255,.6);border:1px solid #cdbfff}
+.mxtp .mxtp-ka,.mxtp .mxtp-wd{display:inline-block!important;width:auto!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:38px!important;padding:4px 12px!important;border:2px solid #cdbfff!important;border-radius:999px!important;background:#fff!important;color:#14112b!important;font-size:14px!important;font-weight:700!important;text-align:left}
+.mxtp .mxtp-ka.on{background:#14112b!important;border-color:#14112b!important;color:#fff!important}
+.mxtp .mxtp-wd.an{background:#e6c868!important;border-color:#b8962f!important;color:#14112b!important}
 @media(min-width:700px){.mxtp-aus{flex-direction:row;flex-wrap:wrap}.mxtp-e{flex:0 1 auto;max-width:100%}}
 </style>
 HTML;
 	// Themes färben und verbreitern Knöpfe beim Antippen: dieselben Regeln gelten auch für :hover, :focus und :active (modules/110-hover-schutz.php)
-	return function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, array( 'mxtp-add', 'mxtp-v', 'mxtp-x' ) ) : $css;
+	return function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, array( 'mxtp-add', 'mxtp-v', 'mxtp-x', 'mxtp-ka', 'mxtp-wd' ) ) : $css;
 }
 function mxtp_js() {
 	return <<<'HTML'
@@ -292,7 +300,7 @@ window.mxTipp=function(bd,o){
    if(i){if(i.g)t.push(i.g);if(art==="gf"&&i.a)t.push("Oberaspekt: "+i.a)}else if(i===null&&nach===2)t.push("Wird noch einsortiert");
    if(t.length)sp.appendChild(el("small","",t.join(" · ")));x.type="button";x.setAttribute("aria-label",q+" entfernen");
    x.onclick=function(){var k=sel.indexOf(q);if(k<0)return;sel.splice(k,1);zeige();sende()};r.appendChild(sp);r.appendChild(x);aus.appendChild(r)});
-  if(!nach){var un=sel.filter(function(q){return !info(q)});if(un.length){nach=1;hole(art,un.join(","),1,function(l){nach=2;(l||[]).forEach(function(r){if(r.g||r.a)INFO[art+"|"+r.r]={w:r.r,g:r.g,a:r.a}});zeige()})}else nach=2}};
+  if(!nach){var un=sel.filter(function(q){return !info(q)});if(un.length){nach=1;hole(art,un.join(","),1,function(l){nach=2;(l||[]).forEach(function(r){if(r.g||r.a)INFO[art+"|"+r.r]={w:r.r,g:r.g,a:r.a}});zeige()})}else nach=2}if(typeof ws==="function")ws()};
  var passend=function(q){var a=[],b=[];if(q.length<2)return [a,b];I.l.forEach(function(x){if(sel.indexOf(x[1])>-1)return;var p=x[0].indexOf(q);if(p===0)a.push(x[1]);else if(p>0)b.push(x[1])});return [a,b]};
  /* Angefangenes Wort beim Abschicken: Enter nimmt den ersten Vorschlag, der so beginnt. Beim Verlassen des Felds nur, wenn es genau einen gibt; ein sehr kurzer Rest bleibt sonst im Feld stehen. */
  var fertigTeil=function(t,enter){var q=norm(t);if(!q||I.m[q])return t;var a=passend(q)[0];if(a.length&&(enter||a.length===1))return a[0];if(!enter&&q.length<4)return null;return t};
@@ -313,7 +321,14 @@ window.mxTipp=function(bd,o){
  inp.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();los(1)}};
  inp.onblur=function(){if(inp.value.trim().length>1)los(0);else vs.innerHTML=""};
  add.onmousedown=function(e){e.preventDefault()};add.onclick=function(){los(1);inp.focus()};
- zl.appendChild(inp);zl.appendChild(add);w.appendChild(zl);w.appendChild(vs);w.appendChild(st);w.appendChild(aus);bd.appendChild(w);zeige();
+ /* Gefühle: zusätzlich die Liste mit allen Kategorien zum Anklicken (seit 1.696.0); die Wörter lassen sich an- und abwählen, selbst eintippen geht weiter */
+ var ws=null,ll=null;
+ if(art==="gf"&&(A.gf||[]).length){var lk=el("p","mxtp-lh","Oder aus der Liste wählen:"),kr=el("div","mxtp-kr"),wr=el("div","mxtp-wr"),op=-1,kb=[];ll=el("div","mxtp-l");
+  ws=function(){wr.innerHTML="";kb.forEach(function(b,i){b.classList.toggle("on",i===op)});if(op<0)return;(A.gf[op][1]||[]).forEach(function(q){var an=sel.indexOf(q)>-1,b=el("button","mxtp-wd"+(an?" an":""),q);b.type="button";b.setAttribute("aria-pressed",an?"true":"false");b.onmousedown=function(e){e.preventDefault()};
+    b.onclick=function(){var k=sel.indexOf(q);if(k>-1)sel.splice(k,1);else if(ein)sel=[q];else{if(sel.length>=max){sag("Mehr als "+max+" gehen hier nicht.",1);return}sel.push(q)}sag("");zeige();sende()};wr.appendChild(b)})};
+  A.gf.forEach(function(g,i){var b=el("button","mxtp-ka",g[0]);b.type="button";b.onmousedown=function(e){e.preventDefault()};b.onclick=function(){op=op===i?-1:i;ws()};kb.push(b);kr.appendChild(b)});
+  ll.appendChild(lk);ll.appendChild(kr);ll.appendChild(wr)}
+ zl.appendChild(inp);zl.appendChild(add);w.appendChild(zl);w.appendChild(vs);w.appendChild(st);w.appendChild(aus);if(ll)w.appendChild(ll);bd.appendChild(w);zeige();
  return {el:w,wert:wert,setze:function(v){sel=ein?(v?[String(v)]:[]):(v||[]).map(String);gut=sel.slice();zeige()},fertig:function(){if(inp.value.trim().length>1)los(0);return wert()}};
 };
 var auto=function(){[].forEach.call(document.querySelectorAll(".mxtp-auto:not([data-an])"),function(c){var nm=c.getAttribute("data-name")||"",jn=c.getAttribute("data-join");if(nm.indexOf("__")>-1||(c.closest&&c.closest("template")))return;c.setAttribute("data-an","1");
