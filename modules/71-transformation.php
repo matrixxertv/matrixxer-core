@@ -691,6 +691,10 @@ function mxtf_html( $uid ) {
 			foreach ( $l as $ts ) { if ( wp_date( 'Y-m-d', (int) $ts ) === $tag ) { $heute++; } }
 			$h .= '<div class="mxk-card"><h3>Der Switch in 3 Schritten</h3><div class="mxtf-sw"><div><b>1. Atem</b><br>Drei langsame Atemzüge, lang ausatmen. Der Körper wird weich.</div><div><b>2. Körper</b><br>Stell dich oder setz dich wie sie: Schultern, Blick, Kiefer, Stimme.</div><div><b>3. Satz und Bild</b><br>Ihren Satz innerlich sagen, ihr Bild sehen und fühlen. Dann wollen: Ich bin sie.</div></div><p>' . mxtf_form( 'mxtf_switch', array(), 'Switch gemacht', 'mxk-btn' ) . ' <span class="mxk-small">Heute: ' . (int) $heute . ' · insgesamt: ' . count( $l ) . '</span></p></div>';
 		}
+		if ( function_exists( 'mxtf_position' ) && function_exists( 'mxtf_sitzungen' ) ) { // Seit 1.667.0: zeigt, zu welcher Sitzung das Thema im Kurs gehört
+			$sa = mxtf_sitzungen(); $po = isset( $sa[ $t ] ) ? mxtf_position( $t ) : null;
+			if ( $po ) { $h .= '<div class="mxk-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px"><p style="margin:0">📍 <b>Gehört zu Sitzung ' . (int) $sa[ $t ]['nr'] . ' von ' . (int) $po['gesamt'] . '</b><br><small>' . esc_html( $po['modul'] ) . ' · Thema ' . (int) $po['idx'] . ' von ' . (int) $po['n'] . '</small></p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxtf_url_sitzung( $t ) ) . '">Zur Sitzung</a></div>'; }
+		}
 		if ( function_exists( 'mxab_thema_alma' ) ) { $h .= mxab_thema_alma( $t, $th ); }
 		$pre = $ein && $alle ? reset( $alle ) : null;
 		$h .= '<div class="mxk-card mxtf-f"><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtf_save"><input type="hidden" name="t" value="' . esc_attr( $t ) . '">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false );

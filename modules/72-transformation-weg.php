@@ -218,12 +218,11 @@ function mxtf_weg_liste() {
 		$h .= '<details class="mxtf-b"' . ( 0 === $i || 1 === $i ? ' open' : '' ) . '><summary>' . esc_html( $m['titel'] ) . ' <small style="opacity:.7">· ' . $fm . ' von ' . count( $m['sitzungen'] ) . '</small></summary>';
 		foreach ( $m['sitzungen'] as $s ) {
 			$st = isset( $sess[ $s['id'] ] ) ? '▶' : ( isset( $p['wdh'][ $s['id'] ] ) ? '🔁' : ( isset( $p['done'][ $s['id'] ] ) ? '✔' : '○' ) );
-			$h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url_sitzung( $s['id'] ) ) . '"><span>' . $st . ' ' . esc_html( $s['titel'] ) . '</span><em>' . (int) $s['nr'] . '</em></a>';
+			$vn = ( ! empty( $p['done'][ $s['id'] ]['vor'] ) && ! empty( $p['done'][ $s['id'] ]['nach'] ) ) ? ' <small style="opacity:.75;font-weight:600">· davor ' . (int) $p['done'][ $s['id'] ]['vor'] . ' → danach ' . (int) $p['done'][ $s['id'] ]['nach'] . '</small>' : '';
+			$h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url_sitzung( $s['id'] ) ) . '"><span>' . $st . ' ' . esc_html( $s['titel'] ) . $vn . '</span><em>' . (int) $s['nr'] . '</em></a>';
 		}
 		$h .= '</details>';
 	}
-	$v = array(); foreach ( $p['done'] as $id => $d ) { if ( isset( $d['vor'], $d['nach'] ) && $d['vor'] && $d['nach'] ) { $a = mxtf_sitzungen(); $v[] = esc_html( ( $a[ $id ]['titel'] ?? $id ) . ': ' . $d['vor'] . ' → ' . $d['nach'] ); } }
-	if ( $v ) { $h .= '<div class="mxk-card"><h3>Wie es mir vor und nach den Sitzungen ging</h3><p class="mxk-small">' . implode( '<br>', $v ) . '</p></div>'; }
 	return $h;
 }
 
@@ -372,7 +371,7 @@ function mxtf_sitzung_html( $id ) {
 		$dt = ! empty( $p['done'][ $id ]['ts'] ) ? ' am ' . wp_date( 'j.n.Y', (int) $p['done'][ $id ]['ts'] ) : '';
 		return mxtf_sitzung_css() . $zur . mxtf_nachlesen_html( $id, $s )
 			. '<div class="mxk-card mxtf-fertig"><div class="mxtf-fh" style="color:#fff!important;-webkit-text-fill-color:#fff!important">✔ Sitzung abgeschlossen</div>'
-			. '<div class="mxtf-fb"><h3>' . esc_html( $s['titel'] ) . '</h3><p>Diese Sitzung hast du' . esc_html( $dt ) . ' abgeschlossen. Dein Gespräch dazu ist gespeichert und steht oben zum Nachlesen. Möchtest du sie noch einmal machen, zum Beispiel um etwas zu vertiefen oder neu anzuschauen?</p></div>'
+			. '<div class="mxtf-fb"><h3>' . esc_html( $s['titel'] ) . '</h3><p>Diese Sitzung hast du' . esc_html( $dt ) . ' abgeschlossen.' . ( ! empty( $p['done'][ $id ]['vor'] ) && ! empty( $p['done'][ $id ]['nach'] ) ? ' Wie es dir ging: davor ' . (int) $p['done'][ $id ]['vor'] . ', danach ' . (int) $p['done'][ $id ]['nach'] . '.' : '' ) . ' Dein Gespräch dazu ist gespeichert und steht oben zum Nachlesen. Möchtest du sie noch einmal machen, zum Beispiel um etwas zu vertiefen oder neu anzuschauen?</p></div>'
 			. '<div class="mxtf-fk"><button type="button" class="mxk-btn" id="mxtf-los" style="display:block;width:100%;max-width:520px;margin:12px auto 8px;text-align:center">🔁 Noch einmal machen</button></div></div>'
 			. '<script>document.getElementById("mxtf-los").addEventListener("click",function(){this.textContent="Starte …";if(window.mxbNav){mxbNav(null,"los=1")}else{location.href=location.pathname+location.search+(location.search?"&":"?")+"los=1"}})</script>';
 	}
