@@ -221,21 +221,21 @@ function mxen_satz_uebersicht( $mit_aendern = true ) {
 // Stärken übersichtlich: Alma fasst alle Einträge zu 5 bis 8 klaren Stärken zusammen (ein KI-Aufruf nur, wenn sich der Text geändert hat), die Originale stehen einzeln darunter
 function mxen_staerken_ueb() {
 	$uid = get_current_user_id(); $z = mxen_zeilen( 'staerken' ); if ( ! $z ) { return array(); }
-	$q = implode( "\n", $z ); $h = md5( $q ); $m = get_user_meta( $uid, 'mxen_st_ueb', true ); $m = is_array( $m ) ? $m : array();
+	$q = implode( "\n", $z ); $h = md5( $q . '|v2' ); $m = get_user_meta( $uid, 'mxen_st_ueb', true ); $m = is_array( $m ) ? $m : array();
 	if ( ( $m['h'] ?? '' ) === $h && ! empty( $m['l'] ) ) { return (array) $m['l']; }
-	$fall = array(); foreach ( array_slice( array_reverse( $z ), 0, 8 ) as $x ) { $fall[] = mb_strimwidth( $x, 0, 90, ' …' ); }
+	$fall = array(); foreach ( array_slice( array_reverse( $z ), 0, 8 ) as $x ) { $fall[] = mb_strimwidth( $x, 0, 40, ' …' ); }
 	if ( ( $m['h'] ?? '' ) === $h && time() - (int) ( $m['v'] ?? 0 ) < 1800 ) { return $fall; } // Aufruf klappte nicht: erst in 30 Minuten wieder versuchen
 	if ( ! function_exists( 'mxw_claude' ) ) { return $fall; }
-	$sys = 'Du fasst die Stärken einer Person zu einer klaren Übersicht zusammen. Regeln: Deutsch, Ich-Form, 5 bis 8 Stärken, jede Stärke höchstens 10 Wörter, ein kurzer Satz oder eine Wortgruppe. Fasse Ähnliches zusammen, lass Erlebnisberichte, Details und Namen weg, erfinde nichts. Gib NUR die Liste aus, eine Stärke pro Zeile, ohne Nummern, ohne Aufzählungszeichen, ohne Einleitung.';
+	$sys = 'Du fasst die Stärken einer Person zu einer kurzen Stichwort-Übersicht zusammen. Regeln: Deutsch, keine ganzen Sätze und keine Ich-Form, nur kurze Stichworte oder Wortgruppen mit höchstens 3 Wörtern, zum Beispiel: gut organisieren, kreativ, spontan, zuhören können, klar formulieren. Fasse Ähnliches zusammen, lass Erlebnisberichte, Details und Namen weg, erfinde nichts, so viele Stichworte wie nötig (höchstens 15). Gib NUR die Stichworte aus, getrennt durch Zeilenumbruch, ohne Nummern, ohne Aufzählungszeichen, ohne Einleitung.';
 	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => mb_substr( $q, 0, 3000 ) ) ), 400, 'staerken' );
-	$l = array(); if ( $ok ) { foreach ( preg_split( '/\R+/u', (string) $out ) as $x ) { $x = trim( (string) preg_replace( '/^[\s•–\-\*\d\.\)]+/u', '', $x ) ); if ( mb_strlen( $x ) >= 3 ) { $l[] = mb_substr( $x, 0, 140 ); } } $l = array_slice( $l, 0, 8 ); }
+	$l = array(); if ( $ok ) { foreach ( preg_split( '/\R+/u', (string) $out ) as $x ) { $x = trim( (string) preg_replace( '/^[\s•–\-\*\d\.\)]+/u', '', $x ) ); if ( mb_strlen( $x ) >= 3 ) { $l[] = mb_substr( $x, 0, 50 ); } } $l = array_slice( $l, 0, 15 ); }
 	if ( count( $l ) < 2 ) { update_user_meta( $uid, 'mxen_st_ueb', array( 'h' => $h, 'v' => time(), 'l' => array() ) ); return $fall; }
 	update_user_meta( $uid, 'mxen_st_ueb', array( 'h' => $h, 'v' => time(), 'l' => $l ) ); return $l;
 }
 function mxen_staerken_uebersicht( $mit_aendern = true ) {
 	$z = mxen_zeilen( 'staerken' );
 	if ( ! $z ) { return '<p class="mxk-small" style="margin:0">Noch keine Stärke festgehalten.</p>'; }
-	$h = '<ul style="margin:0 0 6px;padding-left:18px;line-height:1.5">'; foreach ( mxen_staerken_ueb() as $x ) { $h .= '<li>' . esc_html( $x ) . '</li>'; } $h .= '</ul>';
+	$h = '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px">'; foreach ( mxen_staerken_ueb() as $x ) { $h .= '<span style="padding:5px 12px;border-radius:999px;background:rgba(75,47,208,.10);border:1px solid rgba(75,47,208,.25);font-weight:600;font-size:.95rem">' . esc_html( $x ) . '</span>'; } $h .= '</div>';
 	$h .= '<details style="margin-top:6px"><summary class="mxk-small" style="cursor:pointer;font-weight:700">Meine Originaleinträge (' . count( $z ) . ')</summary><ul style="margin:8px 0 0;padding-left:0;list-style:none">';
 	foreach ( array_reverse( $z ) as $x ) { $ts = mxen_satz_datum( $x, 'staerken' ); $h .= '<li style="padding:7px 0;border-top:1px solid rgba(0,0,0,.08)">' . esc_html( $x ) . ( $ts ? '<br><span class="mxk-small">' . esc_html( wp_date( 'j. F Y', $ts ) ) . '</span>' : '' ) . '</li>'; }
 	$h .= '</ul>';
