@@ -263,17 +263,15 @@ function mxtp_css() {
 .mxtp .mxtp-x{display:block!important;flex:0 0 40px!important;width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;min-height:0!important;padding:0!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#14112b!important;font-size:16px!important;font-weight:800!important}
 .mxtp-l{display:flex;flex-direction:column;gap:8px;margin:2px 0 0}
 .mxtp-lh{margin:0;font-size:13.5px;font-weight:700;color:#3b3660}
-.mxtp-kr,.mxtp-wr{display:flex;flex-wrap:wrap;gap:6px}
-.mxtp-wr:empty{display:none}
-.mxtp-wr{padding:10px;border-radius:14px;background:rgba(255,255,255,.6);border:1px solid #cdbfff}
-.mxtp .mxtp-ka,.mxtp .mxtp-wd{display:inline-block!important;width:auto!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:38px!important;padding:4px 12px!important;border:2px solid #cdbfff!important;border-radius:999px!important;background:#fff!important;color:#14112b!important;font-size:14px!important;font-weight:700!important;text-align:left}
-.mxtp .mxtp-ka.on{background:#14112b!important;border-color:#14112b!important;color:#fff!important}
-.mxtp .mxtp-wd.an{background:#e6c868!important;border-color:#b8962f!important;color:#14112b!important}
+.mxtp-lz{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.mxtp .mxtp-sl{display:block!important;width:100%!important;max-width:none!important;min-height:46px!important;height:auto!important;margin:0!important;padding:10px 12px!important;border:2px solid #cdbfff!important;border-radius:14px!important;background:#fff!important;color:#14112b!important;-webkit-text-fill-color:#14112b!important;font:inherit;font-size:16px!important;font-weight:600!important;box-shadow:none!important;box-sizing:border-box!important}
+.mxtp .mxtp-sl:disabled{opacity:.6}
+@media(min-width:700px){.mxtp-lz{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(min-width:700px){.mxtp-aus{flex-direction:row;flex-wrap:wrap}.mxtp-e{flex:0 1 auto;max-width:100%}}
 </style>
 HTML;
 	// Themes färben und verbreitern Knöpfe beim Antippen: dieselben Regeln gelten auch für :hover, :focus und :active (modules/110-hover-schutz.php)
-	return function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, array( 'mxtp-add', 'mxtp-v', 'mxtp-x', 'mxtp-ka', 'mxtp-wd' ) ) : $css;
+	return function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, array( 'mxtp-add', 'mxtp-v', 'mxtp-x' ) ) : $css;
 }
 function mxtp_js() {
 	return <<<'HTML'
@@ -321,13 +319,16 @@ window.mxTipp=function(bd,o){
  inp.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();los(1)}};
  inp.onblur=function(){if(inp.value.trim().length>1)los(0);else vs.innerHTML=""};
  add.onmousedown=function(e){e.preventDefault()};add.onclick=function(){los(1);inp.focus()};
- /* Gefühle: zusätzlich die Liste mit allen Kategorien zum Anklicken (seit 1.696.0); die Wörter lassen sich an- und abwählen, selbst eintippen geht weiter */
+ /* Gefühle: zusätzlich die Liste mit allen Kategorien als zwei Auswahlfelder (seit 1.696.0): erst die Kategorie, dann das Gefühl; selbst eintippen geht weiter */
  var ws=null,ll=null;
- if(art==="gf"&&(A.gf||[]).length){var lk=el("p","mxtp-lh","Oder aus der Liste wählen:"),kr=el("div","mxtp-kr"),wr=el("div","mxtp-wr"),op=-1,kb=[];ll=el("div","mxtp-l");
-  ws=function(){wr.innerHTML="";kb.forEach(function(b,i){b.classList.toggle("on",i===op)});if(op<0)return;(A.gf[op][1]||[]).forEach(function(q){var an=sel.indexOf(q)>-1,b=el("button","mxtp-wd"+(an?" an":""),q);b.type="button";b.setAttribute("aria-pressed",an?"true":"false");b.onmousedown=function(e){e.preventDefault()};
-    b.onclick=function(){var k=sel.indexOf(q);if(k>-1)sel.splice(k,1);else if(ein)sel=[q];else{if(sel.length>=max){sag("Mehr als "+max+" gehen hier nicht.",1);return}sel.push(q)}sag("");zeige();sende()};wr.appendChild(b)})};
-  A.gf.forEach(function(g,i){var b=el("button","mxtp-ka",g[0]);b.type="button";b.onmousedown=function(e){e.preventDefault()};b.onclick=function(){op=op===i?-1:i;ws()};kb.push(b);kr.appendChild(b)});
-  ll.appendChild(lk);ll.appendChild(kr);ll.appendChild(wr)}
+ if(art==="gf"&&(A.gf||[]).length){var lk=el("p","mxtp-lh","Oder aus der Liste wählen:"),rz=el("div","mxtp-lz"),sk=el("select","mxtp-sl"),sw=el("select","mxtp-sl");ll=el("div","mxtp-l");
+  sk.setAttribute("aria-label","Kategorie wählen");sw.setAttribute("aria-label","Gefühl wählen");
+  var opt=function(s,v,t){var o=document.createElement("option");o.value=v;o.textContent=t;s.appendChild(o)};
+  opt(sk,"","Kategorie wählen …");A.gf.forEach(function(g,i){opt(sk,String(i),g[0])});
+  ws=function(){var k=sk.value;sw.innerHTML="";sw.disabled=k==="";opt(sw,"",k===""?"Erst eine Kategorie wählen":"Gefühl wählen …");if(k==="")return;(A.gf[+k][1]||[]).forEach(function(q){if(sel.indexOf(q)>-1)return;opt(sw,q,q)})};
+  sk.onchange=function(){ws();try{sw.focus()}catch(e){}};
+  sw.onchange=function(){var q=sw.value;if(!q)return;if(ein)sel=[q];else{if(sel.length>=max){sag("Mehr als "+max+" gehen hier nicht.",1);sw.value="";return}sel.push(q)}sag("");zeige();sende()};
+  ws();rz.appendChild(sk);rz.appendChild(sw);ll.appendChild(lk);ll.appendChild(rz)}
  zl.appendChild(inp);zl.appendChild(add);w.appendChild(zl);w.appendChild(vs);w.appendChild(st);w.appendChild(aus);if(ll)w.appendChild(ll);bd.appendChild(w);zeige();
  return {el:w,wert:wert,setze:function(v){sel=ein?(v?[String(v)]:[]):(v||[]).map(String);gut=sel.slice();zeige()},fertig:function(){if(inp.value.trim().length>1)los(0);return wert()}};
 };
