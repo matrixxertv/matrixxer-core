@@ -541,9 +541,9 @@ function mxtf_gespraeche_html() {
 	// Seit 1.688.0: Deep Dives mit Alma als eigener Bereich, direkt aus dem Protokoll
 	if ( function_exists( 'mxdk_laden' ) && function_exists( 'mxdk_teile' ) ) {
 		foreach ( mxdk_laden( $uid ) as $sd ) {
-			if ( ! is_array( $sd ) ) { continue; } $ms = array();
+			if ( ! is_array( $sd ) || ! empty( $sd['kein'] ) ) { continue; } $ms = array();
 			foreach ( (array) ( $sd['msgs'] ?? array() ) as $m ) { if ( ! empty( $m['t'] ) && in_array( $m['r'] ?? '', array( 'u', 'a' ), true ) ) { $ms[] = array( 'r' => $m['r'], 't' => (string) $m['t'] ); } }
-			if ( count( $ms ) < 2 ) { continue; }
+			if ( count( $ms ) < 1 ) { continue; }
 			$tx = mxdk_teile()[ function_exists( 'mxdk_teil' ) ? mxdk_teil( $sd ) : 1 ];
 			$o[] = array( 'b' => 'deepdive', 'ts' => (int) ( $sd['ts'] ?? 0 ), 'ti' => $tx[0] . ': ' . $tx[1], 'msgs' => $ms );
 		}
