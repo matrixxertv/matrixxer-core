@@ -288,6 +288,7 @@ function mxb_raum_html( $q ) {
 	$GLOBALS['mxb_frag'] = true;
 	remove_all_filters( 'mxco_ansicht', 99 ); // die Gesprächszeit steht einmal unter der ganzen Seite
 	$x = apply_filters( 'mxco_ansicht', null, 'transformation', get_current_user_id() );
+	if ( is_string( $x ) && 'pfad' === ( $q['v'] ?? '' ) && function_exists( 'mxp_intro_html' ) ) { $x = mxp_intro_html( 'alma' ) . $x; } // Kurs-Start: auch hier die Einführung
 	return is_string( $x ) ? $x : '';
 }
 
