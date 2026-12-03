@@ -298,6 +298,19 @@ add_action( 'admin_post_mxtf_eigen', function () {
 	$e = mxtf_eigene(); $slug = 'eigen-' . substr( md5( $n . microtime() ), 0, 6 ); $e[ $slug ] = mb_substr( $n, 0, 80 ); update_user_meta( get_current_user_id(), 'mxtf_eigen', $e );
 	mxtf_back( array( 't' => $slug ) );
 } );
+add_action( 'admin_post_mxtf_eigen_name', function () {
+	mxtf_post_ok(); $t = sanitize_key( $_POST['t'] ?? '' ); $n = trim( sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ) ); $e = mxtf_eigene();
+	if ( isset( $e[ $t ] ) && '' !== $n ) { $e[ $t ] = mb_substr( $n, 0, 80 ); update_user_meta( get_current_user_id(), 'mxtf_eigen', $e ); }
+	mxtf_back( isset( $e[ $t ] ) ? array( 't' => $t, 'tm' => 'ok' ) : array( 'v' => 'eigene' ) );
+} );
+add_action( 'admin_post_mxtf_eigen_weg', function () {
+	mxtf_post_ok(); $t = sanitize_key( $_POST['t'] ?? '' ); $e = mxtf_eigene();
+	if ( isset( $e[ $t ] ) ) {
+		unset( $e[ $t ] ); update_user_meta( get_current_user_id(), 'mxtf_eigen', $e );
+		mxtf_save_daten( array_values( array_filter( mxtf_daten(), function ( $x ) use ( $t ) { return $x['t'] !== $t; } ) ) );
+	}
+	mxtf_back( array( 'v' => 'eigene' ) );
+} );
 add_action( 'admin_post_mxtf_switch', function () {
 	mxtf_post_ok(); $l = get_user_meta( get_current_user_id(), 'mxtf_switch', true ); $l = is_array( $l ) ? $l : array();
 	$l[] = current_time( 'timestamp' ); update_user_meta( get_current_user_id(), 'mxtf_switch', array_slice( $l, -500 ) );
@@ -696,6 +709,11 @@ function mxtf_html( $uid ) {
 	if ( $t && ( $th = mxtf_thema( $t ) ) ) {
 		$felder = mxtf_felder_fuer( $t ); $ein = mxtf_einzeln( $t ); $alle = array_reverse( array_filter( mxtf_daten(), function ( $x ) use ( $t ) { return $x['t'] === $t; } ) );
 		$h .= '<div class="mxk-card"><h3>' . esc_html( $th[0] ) . '</h3><p>' . esc_html( $th[1] ) . '</p><p class="mxk-small">Du musst nicht alle Felder ausfüllen. Schreibe, was kommt. Nur du siehst das.</p></div>';
+		if ( 0 === strpos( $t, 'eigen-' ) && isset( mxtf_eigene()[ $t ] ) ) { // Seit 1.672.0: eigenes Thema umbenennen oder löschen
+			$nz = mxtf_zahl( $t );
+			$h .= '<details class="mxk-card mxtf-b"><summary><b>⚙️ Thema umbenennen oder löschen</b></summary><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:10px 0"><input type="hidden" name="action" value="mxtf_eigen_name"><input type="hidden" name="t" value="' . esc_attr( $t ) . '">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false ) . '<input type="text" name="name" maxlength="80" value="' . esc_attr( $th[0] ) . '" style="width:100%;box-sizing:border-box;margin-bottom:8px"><button class="mxk-btn">Namen ändern</button></form>'
+				. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="return confirm(\'Thema wirklich löschen?' . ( $nz ? ' Die ' . (int) $nz . ' Einträge dazu werden auch gelöscht.' : '' ) . ' Das geht nicht rückgängig.\')"><input type="hidden" name="action" value="mxtf_eigen_weg"><input type="hidden" name="t" value="' . esc_attr( $t ) . '">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2">🗑 Thema löschen</button></form></details>';
+		}
 		if ( 'andere-version' === $t ) {
 			$l = get_user_meta( get_current_user_id(), 'mxtf_switch', true ); $l = is_array( $l ) ? $l : array(); $heute = 0; $tag = current_time( 'Y-m-d' );
 			foreach ( $l as $ts ) { if ( wp_date( 'Y-m-d', (int) $ts ) === $tag ) { $heute++; } }
