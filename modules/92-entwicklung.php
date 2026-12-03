@@ -242,6 +242,62 @@ function mxen_staerken_uebersicht( $mit_aendern = true ) {
 	if ( $mit_aendern ) { $h .= '<p class="mxk-small" style="margin:10px 0 4px"><b>Alle Einträge ändern</b> (eine Stärke pro Zeile)</p>' . mxen_edit_form( 'staerken', 6 ); }
 	return $h . '</details>';
 }
+// Was Alma in dir sieht: Stärken, die du nicht genannt hast, aber die in deinen Worten durchscheinen. Nur auf Knopfdruck, nur mit Beleg, du übernimmst oder verwirfst.
+function mxen_sieht() { $m = get_user_meta( get_current_user_id(), 'mxen_sieht', true ); return is_array( $m ) ? $m : array(); }
+function mxen_sieht_material() {
+	$o = '';
+	if ( function_exists( 'mxtf_daten' ) ) {
+		$sitz = function_exists( 'mxtf_sitzungen' ) ? mxtf_sitzungen() : array();
+		foreach ( array_slice( array_reverse( mxtf_daten() ), 0, 40 ) as $e ) {
+			$t = array(); foreach ( (array) ( $e['f'] ?? array() ) as $v ) { if ( is_string( $v ) && '' !== trim( $v ) ) { $t[] = trim( $v ); } }
+			if ( $t ) { $o .= '[' . wp_date( 'j.n.Y', (int) ( $e['ts'] ?? 0 ) ) . ', ' . ( $sitz[ (string) ( $e['t'] ?? '' ) ]['titel'] ?? 'Eintrag' ) . '] ' . mb_substr( implode( ' / ', $t ), 0, 400 ) . "\n"; }
+		}
+	}
+	$g = get_user_meta( get_current_user_id(), 'mxtf_gespr', true );
+	if ( is_array( $g ) ) {
+		foreach ( array_slice( array_reverse( $g, true ), 0, 15, true ) as $x ) {
+			$u = array(); foreach ( (array) ( $x['msgs'] ?? array() ) as $m ) { if ( 'u' === ( $m['r'] ?? '' ) && mb_strlen( trim( (string) ( $m['t'] ?? '' ) ) ) > 25 ) { $u[] = trim( (string) $m['t'] ); } }
+			if ( $u ) { $o .= '[Gespräch ' . wp_date( 'j.n.Y', (int) ( $x['ts'] ?? 0 ) ) . '] ' . mb_substr( implode( ' / ', array_slice( $u, 0, 6 ) ), 0, 500 ) . "\n"; }
+		}
+	}
+	if ( function_exists( 'mxwt_tage' ) ) {
+		foreach ( array_slice( mxwt_tage(), -30, null, true ) as $tag => $arten ) { foreach ( (array) ( $arten['erfolg'] ?? array() ) as $x ) { $o .= '[' . wp_date( 'j.n.Y', (int) strtotime( $tag . ' 12:00:00' ) ) . ', Erfolg] ' . mb_substr( (string) $x['t'], 0, 250 ) . "\n"; } }
+	}
+	return mb_substr( $o, 0, 7000 );
+}
+add_action( 'admin_post_mxen_sieht', function () {
+	mxtf_post_ok(); $uid = get_current_user_id(); $do = sanitize_key( $_POST['do'] ?? '' ); $id = sanitize_text_field( wp_unslash( $_POST['id'] ?? '' ) ); $m = mxen_sieht(); $l = (array) ( $m['l'] ?? array() );
+	if ( 'neu' === $do ) {
+		$mat = mxen_sieht_material(); $fehl = '';
+		if ( mb_strlen( $mat ) < 80 ) { $fehl = 'Dafür gibt es noch zu wenig von dir. Sprich mit ' . mxtf_name() . ' oder schreibe ein paar Einträge, dann kann sie mehr sehen.'; }
+		elseif ( ! function_exists( 'mxw_claude' ) ) { $fehl = 'Gerade nicht möglich.'; }
+		else {
+			$schon = implode( ', ', array_slice( array_reverse( mxen_zeilen( 'staerken' ) ), 0, 40 ) );
+			$sys = 'Du bist ' . mxtf_name() . ', eine einfühlsame, ehrliche Begleiterin. Du liest, was eine Person selbst geschrieben und gesagt hat, und benennst Stärken, die in ihren Worten durchscheinen, die sie selbst aber nicht als Stärke genannt hat. Regeln: Deutsch, per Du. 3 bis 6 Stärken, jede als kurzes Stichwort (höchstens 3 Wörter) und einem Beleg in einem kurzen Satz (höchstens 25 Wörter), der sich auf ihre eigenen Worte stützt, mit Datum, falls bekannt. Nichts erfinden, keine Schmeichelei, keine Diagnosen, nichts, was nicht belegt ist. Nenne keine Stärke, die in ihrer Liste schon steht. Gib NUR gültiges JSON aus: [{"staerke":"...","beleg":"..."}]';
+			list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => "Bereits genannte Stärken: " . ( '' !== $schon ? mb_substr( $schon, 0, 800 ) : '(keine)' ) . "\n\nIhre Einträge und Worte:\n" . $mat ) ), 900, 'staerken' );
+			$j = $ok && preg_match( '/\[.*\]/s', (string) $out, $q ) ? json_decode( $q[0], true ) : null; $neu = array();
+			if ( is_array( $j ) ) { foreach ( $j as $x ) { $a = trim( (string) ( $x['staerke'] ?? '' ) ); $b = trim( (string) ( $x['beleg'] ?? '' ) ); if ( '' !== $a && '' !== $b ) { $neu[] = array( 'id' => wp_generate_password( 6, false ), 't' => mb_substr( $a, 0, 50 ), 'b' => mb_substr( $b, 0, 220 ) ); } } }
+			if ( $neu ) { update_user_meta( $uid, 'mxen_sieht', array( 'ts' => time(), 'l' => array_slice( $neu, 0, 6 ), 'fehl' => '' ) ); } else { $fehl = $ok ? 'Diesmal ist nichts Neues aufgefallen.' : (string) $out; }
+		}
+		if ( '' !== $fehl ) { $m['fehl'] = $fehl; update_user_meta( $uid, 'mxen_sieht', $m ); }
+	} else {
+		$rest = array(); foreach ( $l as $x ) { if ( $x['id'] === $id ) { if ( 'ok' === $do ) { mxen_anfuegen( 'staerken', $x['t'], 'Alma hat es in dir gesehen', 'alma' ); } } else { $rest[] = $x; } }
+		$m['l'] = $rest; update_user_meta( $uid, 'mxen_sieht', $m );
+	}
+	$r = wp_get_referer(); if ( $r ) { wp_safe_redirect( $r ); exit; }
+	mxtf_back( array( 'v' => 'weg', 'wt' => 'saetze', 'tm' => 'ok' ) );
+} );
+function mxen_sieht_html() {
+	$m = mxen_sieht(); $l = (array) ( $m['l'] ?? array() ); $n = mxtf_name();
+	$h = '<p class="mxk-small" style="margin:0 0 8px">Stärken, die in deinen Worten durchscheinen, du aber nicht genannt hast. Mit einem Tipp übernimmst du sie.</p>';
+	if ( ! empty( $m['fehl'] ) ) { $h .= '<p class="mxk-small" style="margin:0 0 8px"><b>' . esc_html( $m['fehl'] ) . '</b></p>'; }
+	foreach ( $l as $x ) {
+		$h .= '<div style="padding:8px 0;border-top:1px solid rgba(0,0,0,.08);display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1 1 220px"><b>' . esc_html( $x['t'] ) . '</b><br><span class="mxk-small">' . esc_html( $x['b'] ) . '</span></div><div style="display:flex;gap:6px">'
+			. mxtf_form( 'mxen_sieht', array( 'do' => 'ok', 'id' => $x['id'] ), 'Übernehmen', 'mxk-btn' ) . mxtf_form( 'mxen_sieht', array( 'do' => 'weg', 'id' => $x['id'] ), 'Verwerfen', 'mxk-btn mxk-btn2' ) . '</div></div>';
+	}
+	$h .= '<div style="margin-top:8px">' . mxtf_form( 'mxen_sieht', array( 'do' => 'neu' ), $l ? 'Nochmal schauen' : '🔭 ' . $n . ', was siehst du in mir?', 'mxk-btn' ) . '</div>';
+	return $h;
+}
 // Die vier Punkte (Zukunft, andere Version, tragende Sätze, Stärken) in einem Rahmen, „Mit Alma durchgehen“ als gemeinsame Fußzeile
 function mxen_ziel_duo( $extra = '' ) {
 	$P = mxen_punkte(); $f = array( 'zukunft' => '#0e7490', 'version' => '#c2417d', 'tragsatz' => '#4b2fd0', 'staerken' => '#2563eb' ); $k = '';
@@ -253,9 +309,10 @@ function mxen_ziel_html() { return mxen_ziel_duo(); }
 // Reiter „Sätze & Stärken“: Vorschläge, tragende Sätze, Stärken, Alt → Neu
 function mxen_saetze_html() {
 	$P = mxen_punkte();
-	$h = mxen_vor_html( true ) . '<div class="mxen-duo">'
+	$h = mxen_vor_html( true )
 		. mxen_karte_html( '#4b2fd0', $P['tragsatz'][0] . ' ' . $P['tragsatz'][1], mxen_satz_uebersicht( true ), ( 1 === count( mxen_zeilen( 'tragsatz' ) ) ? '1 Satz' : count( mxen_zeilen( 'tragsatz' ) ) . ' Sätze' ) )
-		. mxen_karte_html( '#2563eb', $P['staerken'][0] . ' ' . $P['staerken'][1], mxen_staerken_uebersicht( true ), ( 1 === count( mxen_zeilen( 'staerken' ) ) ? '1 Stärke' : count( mxen_zeilen( 'staerken' ) ) . ' Stärken' ) ) . '</div>';
+		. mxen_karte_html( '#2563eb', $P['staerken'][0] . ' ' . $P['staerken'][1], mxen_staerken_uebersicht( true ), ( 1 === count( mxen_zeilen( 'staerken' ) ) ? '1 Eintrag' : count( mxen_zeilen( 'staerken' ) ) . ' Einträge' ) )
+		. mxen_karte_html( '#0e7490', '🔭 Was ' . mxtf_name() . ' in dir sieht', mxen_sieht_html() );
 	return $h . ( function_exists( 'mxen_paare_html' ) ? mxen_paare_html() : '' );
 }
 // Verlauf: pro Tag, was sich bei welchem Punkt geändert hat (Tag => Html)
