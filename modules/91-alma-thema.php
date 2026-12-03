@@ -74,7 +74,7 @@ add_action( 'admin_post_mxal_start', function () {
 	$c = mxtf_chat_lesen(); if ( $c ) { mxtf_gespr_speichern( $c ); }
 	delete_user_meta( $uid, 'mxtf_chat' ); delete_user_meta( $uid, 'mxtf_chat_id' ); delete_user_meta( $uid, 'mxtf_chat_mem' );
 	update_user_meta( $uid, 'mxal_thema', array( 'key' => $key, 'art' => $e['art'], 'tag' => $e['tag'], 'text' => mxal_kurz_zeilen( $e['text'], 2500 ), 'ts' => time() ) );
-	mxtf_back( array( 'v' => 'begleiter' ) );
+	mxtf_back( array( 'v' => 'thema' ) );
 } );
 function mxal_kurz_zeilen( $t, $n ) { $t = trim( (string) $t ); return function_exists( 'mb_substr' ) ? mb_substr( $t, 0, $n ) : substr( $t, 0, $n ); }
 function mxal_thema() { $t = get_user_meta( get_current_user_id(), 'mxal_thema', true ); return is_array( $t ) && ! empty( $t['text'] ) ? $t : null; }

@@ -520,16 +520,21 @@ function mxtf_feld_html( $k, $f, $wert = '' ) {
 	}
 	return '<label for="' . $id . '">' . esc_html( $f[0] ) . ( '' !== $f[1] ? '<small>' . esc_html( $f[1] ) . '</small>' : '' ) . '</label><textarea id="' . $id . '" name="f_' . esc_attr( $k ) . '" maxlength="4000">' . esc_textarea( $wert ) . '</textarea>';
 }
-function mxtf_begleiter( $t = '' ) {
-	$h = '<div class="mxk-card">' . mxtf_kopf() . '<p>Hier führt Alma dich an der Hand. Sie fragt nach, prüft mit dir, ob etwas stimmt, sagt dir klar, wenn es nicht stimmt, und zeigt dir deine Stärken. Sie erinnert sich an alles, was du ihr anvertraust. Dein Text geht für die Antwort an die KI.</p><p class="mxk-small"><a href="' . esc_url( mxtf_url( array( 'v' => 'gedaechtnis' ) ) ) . '">Was ' . esc_html( mxtf_name() ) . ' über mich weiß</a></p></div>';
+function mxtf_begleiter( $t = '', $modus = 'frei' ) {
+	$kompakt = ( 'frei' === $modus );
+	if ( $kompakt && function_exists( 'mxal_thema' ) && mxal_thema() ) {
+		return '<div class="mxk-card">' . mxtf_kopf() . '<p>Gerade läuft ein Gespräch über einen Eintrag. Das findest du im Bereich „Über einen Eintrag sprechen“. Wenn du es dort abschließt, kannst du hier wieder frei sprechen.</p><p><a class="mxk-btn" href="' . esc_url( mxtf_url( array( 'v' => 'thema' ) ) ) . '" data-p="v=thema">Zum Eintrags-Gespräch</a></p></div>';
+	}
+	$h = $kompakt ? '<style>.mxtf-k .mxtf-kopf{margin:0 0 6px}.mxtf-k .mxtf-chat{max-height:calc(100vh - 430px);min-height:120px}.mxtf-k .mxk-card{margin:0 0 8px;padding:12px 14px}.mxtf-k .mxtf-chips{margin:8px 0 0}.mxtf-k .mxtf-in{margin-top:8px}.mxtf-k .mxtf-in textarea{min-height:44px;height:44px}.mxtf-k p{margin:4px 0}@media(max-width:700px){.mxtf-k .mxtf-chat{max-height:calc(100vh - 400px)}}</style><div class="mxtf-k"><div class="mxk-card">' . mxtf_kopf() . '<p class="mxk-small">Frei reden, Fragen stellen. Dein Text geht für die Antwort an die KI. <a href="' . esc_url( mxtf_url( array( 'v' => 'gedaechtnis' ) ) ) . '">Was ' . esc_html( mxtf_name() ) . ' über mich weiß</a></p></div>' : '<div class="mxk-card">' . mxtf_kopf() . '<p>Hier führt Alma dich an der Hand. Sie fragt nach, prüft mit dir, ob etwas stimmt, sagt dir klar, wenn es nicht stimmt, und zeigt dir deine Stärken. Sie erinnert sich an alles, was du ihr anvertraust. Dein Text geht für die Antwort an die KI.</p><p class="mxk-small"><a href="' . esc_url( mxtf_url( array( 'v' => 'gedaechtnis' ) ) ) . '">Was ' . esc_html( mxtf_name() ) . ' über mich weiß</a></p></div>';
 	$h .= '<div class="mxk-card"><div class="mxtf-chat" id="mxtf-chat">';
 	$c = mxtf_chat_lesen();
 	if ( ! $c && function_exists( 'mxal_opener' ) && '' !== mxal_opener() ) { $h .= mxtf_bubble( 'a', mxal_opener() ); }
 	elseif ( ! $c ) { $op = function_exists( 'mxwt_opener_text' ) ? mxwt_opener_text() : ''; $h .= mxtf_bubble( 'a', ( function_exists( 'mxzt_name' ) && '' !== mxzt_name() ? 'Hallo ' . mxzt_name() . '.' : 'Hallo.' ) . ' Schön, dass du da bist.' . ( '' !== $op ? "\n\n" . $op . "\n\nWomit möchtest du anfangen?" : ' Womit möchtest du anfangen? Was beschäftigt dich gerade am meisten?' ) ); }
 	foreach ( $c as $x ) { $h .= mxtf_bubble( $x['r'], $x['t'] ) . ( ! empty( $x['sp'] ) && function_exists( 'mxfx_sprung_html' ) ? mxfx_sprung_html( $x['sp'] ) : '' ); }
 	$frei = ! $c && ! ( function_exists( 'mxal_thema' ) && mxal_thema() ) && function_exists( 'mxsr_js' );
-	$h .= '</div>' . ( $frei ? '<div class="mxtf-chips" id="mxtf-wahl"><button type="button" id="mxtf-frei">🗣 Frei sprechen</button><button type="button" id="mxtf-rb">✨ Was ist seit dem letzten Mal passiert?</button><a class="mxk-btn" style="background:transparent!important;border:1px solid currentColor;padding:6px 14px;text-decoration:none" href="' . esc_url( mxtf_url( array( 'v' => 'thema' ) ) ) . '" data-p="v=thema">📓 Über einen Eintrag sprechen</a></div>' : '' ) . '<div class="mxtf-chips"><button type="button" data-q="Es hat mich gerade getriggert.">Es hat mich getriggert</button><button type="button" data-q="Mir fällt nichts ein, was ich gut kann.">Ich weiß nicht, was ich gut kann</button><button type="button" data-q="Ich möchte einen Satz über mich mit dir prüfen.">Einen Satz prüfen</button><button type="button" data-q="Hilf mir, in meine andere Version zu wechseln.">In meine andere Version wechseln</button></div>'
+	$h .= '</div>' . ( $frei ? '<div class="mxtf-chips" id="mxtf-wahl"><button type="button" id="mxtf-frei">🗣 Frei sprechen</button><button type="button" id="mxtf-rb">✨ Was ist seit dem letzten Mal passiert?</button></div>' : '' ) . '<div class="mxtf-chips"><button type="button" data-q="Es hat mich gerade getriggert.">Es hat mich getriggert</button><button type="button" data-q="Mir fällt nichts ein, was ich gut kann.">Ich weiß nicht, was ich gut kann</button><button type="button" data-q="Ich möchte einen Satz über mich mit dir prüfen.">Einen Satz prüfen</button><button type="button" data-q="Hilf mir, in meine andere Version zu wechseln.">In meine andere Version wechseln</button></div>'
 		. '<div class="mxtf-in"><textarea id="mxtf-msg" placeholder="Schreib, was da ist …" maxlength="3000"></textarea><button type="button" class="mxk-btn" id="mxtf-send">Senden</button></div>' . ( ( function_exists( 'mxal_thema' ) && mxal_thema() ) ? '<p style="margin:10px 0 0"><button type="button" class="mxk-btn" id="mxtf-neu" style="width:100%;background:#fff!important;color:#5b34d1!important;border:2px solid #5b34d1">✅ Thema abgeschlossen: Gespräch beenden</button></p>' : '<p class="mxk-small"><a href="#" id="mxtf-neu">Gespräch abschließen und neu beginnen</a></p>' ) . '</div>';
+	$h .= $kompakt ? '</div>' : '';
 	$n = wp_create_nonce( 'mxtf_chat' ); $ajax = admin_url( 'admin-ajax.php' );
 	$h .= '<script>(function(){var B=document.getElementById("mxtf-chat"),I=document.getElementById("mxtf-msg"),S=document.getElementById("mxtf-send"),busy=false,T=' . wp_json_encode( $t ) . ',U=' . wp_json_encode( $ajax ) . ',N=' . wp_json_encode( $n ) . ';'
 		. 'function add(c,t){var r=document.createElement("div");r.className="mxtf-row "+c;if(c==="a"){var a=document.createElement("span");a.className="mxtf-av";a.textContent="\ud83e\udd8b";r.appendChild(a)}var d=document.createElement("div");d.className="mxtf-m "+c;d.textContent=t;r.appendChild(d);B.appendChild(r);B.scrollTop=B.scrollHeight;return d}'
@@ -600,13 +605,13 @@ function mxtf_html( $uid ) {
 		if ( isset( $al[ $sz ] ) ) { return $h . $zur . '<div class="mxk-card"><p class="mxk-small">' . esc_html( $al[ $sz ]['modul'] ) . '</p><h3>' . esc_html( $al[ $sz ]['titel'] ) . '</h3></div>' . mxtf_nachlesen_html( $sz, $al[ $sz ], true ) . '<p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxtf_url_sitzung( $sz ) ) . '">Zur Sitzung</a></p>'; }
 	}
 	if ( function_exists( 'mxwt_hub' ) && in_array( $v, array( 'thema', 'weg', 'gedaechtnis', 'themen' ), true ) ) {
-		if ( 'thema' === $v ) { $inh = function_exists( 'mxal_html' ) ? mxal_html() : ''; }
+		if ( 'thema' === $v ) { $inh = ( function_exists( 'mxal_thema' ) && mxal_thema() ) ? mxtf_begleiter( $t, 'thema' ) : ( function_exists( 'mxal_html' ) ? mxal_html() : '' ); }
 		elseif ( 'weg' === $v ) { $inh = function_exists( 'mxwt_weg_html' ) ? mxwt_weg_html() : ''; }
 		elseif ( 'gedaechtnis' === $v ) { $inh = mxtf_gedaechtnis_html(); }
 		else { $inh = function_exists( 'mxab_kurs_wrap' ) ? mxab_kurs_wrap( '', mxtf_themen_inhalt() ) : mxtf_themen_inhalt(); }
 		return $h . mxwt_hub( $v ) . $inh;
 	}
-	if ( 'thema' === $v && function_exists( 'mxal_html' ) ) { return $h . $zur . mxal_html(); }
+	if ( 'thema' === $v && function_exists( 'mxal_html' ) ) { return $h . $zur . ( ( function_exists( 'mxal_thema' ) && mxal_thema() ) ? mxtf_begleiter( $t, 'thema' ) : mxal_html() ); }
 	if ( 'weg' === $v && function_exists( 'mxwt_weg_html' ) ) { return $h . $zur . mxwt_weg_html(); }
 	if ( 'tage' === $v && function_exists( 'mxwt_tage_html' ) ) { return $h . $zur . mxwt_tage_html(); }
 	if ( 'stand' === $v && function_exists( 'mxwt_stand_html' ) ) { return $h . $zur . mxwt_stand_html(); }

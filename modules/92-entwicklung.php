@@ -252,7 +252,7 @@ add_action( 'admin_post_mxen_start', function () {
 	delete_user_meta( $uid, 'mxtf_chat' ); delete_user_meta( $uid, 'mxtf_chat_id' ); delete_user_meta( $uid, 'mxtf_chat_mem' );
 	$titel = $m ? mxen_modul_titel( $m ) : '';
 	update_user_meta( $uid, 'mxal_thema', array( 'key' => 'zukunft', 'art' => 'zukunft', 'tag' => current_time( 'Y-m-d' ), 'text' => 'Rückblick Meine Entwicklung', 'ts' => time(), 'mod' => $m, 'modtitel' => $titel ) );
-	mxtf_back( array( 'v' => 'begleiter' ) );
+	mxtf_back( array( 'v' => 'thema' ) );
 } );
 function mxen_stand_text() {
 	$o = ''; foreach ( mxen_punkte() as $k => $x ) { $a = mxen_aktuell( $k ); $o .= '- ' . $x[1] . ': ' . ( $a ? $a['t'] : '(noch nichts eingetragen)' ) . "\n"; }
