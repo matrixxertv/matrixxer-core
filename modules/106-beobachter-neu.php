@@ -1070,7 +1070,7 @@ var farbe=function(ob){if(beob(ob))return GRUEN;var i=(C.std||[]).indexOf(ob);if
    if(p.traum&&p.traum.length){bd.appendChild(el("p","mxbn-lb","Träume als dieser Aspekt"+(p.trmn>p.traum.length?" ("+p.trmn+")":"")));p.traum.forEach(function(t){var z=el("p","mxbn-pz");z.appendChild(el("small","",t.d));z.appendChild(document.createTextNode(t.was||"Traum"));bd.appendChild(z)});if(p.nl){var tl=el("a","mxbn-lk","Zu meinen Träumen");tl.href=p.nl;tl.style.margin="4px 0 0";bd.appendChild(tl)}}
    bd.appendChild(el("p","mxbn-lb","Weiter mit ihm"));var wg=el("div","mxbn-wege");
    [["💭 Glaubenssatz festhalten",["gs","wahr"]]].concat(C.slim&&!C.mp?[]:[["🤝 Gespräch mit ihm führen",["gespr"]]]).forEach(function(a){var l=btn("mxbn-gh",a[0]);l.onclick=function(){B.zu();faden({w:name,profil:1},a[1])};wg.appendChild(l)});
-   if(C.dd&&(!C.slim||C.mp)){var dl=el("a","mxbn-gh",C.mp?"🧭 Mit diesem Aspekt in den Deep Dive":"🧭 Deep Dive starten");dl.href=DDU+(C.mp&&!beob(name)?"&dd=2&asp="+encodeURIComponent(name):"");wg.appendChild(dl)}bd.appendChild(wg);
+   if(C.dd&&(!C.slim||C.mp)&&!(C.mp&&C.ddu&&C.ddu.indexOf("#raum=")>-1)){var dl=el("a","mxbn-gh",C.mp?"🧭 Mit diesem Aspekt in den Deep Dive":"🧭 Deep Dive starten");dl.href=DDU+(C.mp&&!beob(name)?"&dd=2&asp="+encodeURIComponent(name):"");wg.appendChild(dl)}bd.appendChild(wg);
    if(!C.slim){var al=el("a","mxbn-lk","Alle Glaubenssätze und Gespräche (bisherige Ansicht)");al.href=C.alt+"&tab=aspekte";bd.appendChild(al)}})};
 
  // Reiter „Jetzt“
