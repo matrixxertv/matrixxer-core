@@ -474,20 +474,66 @@ function mxtf_senden_dann( $daten, $fn ) {
 function mxtf_gespr_speichern( $h ) {
 	$uid = get_current_user_id(); $l = get_user_meta( $uid, 'mxtf_gespr', true ); $l = is_array( $l ) ? $l : array();
 	$cid = (string) get_user_meta( $uid, 'mxtf_chat_id', true ); if ( '' === $cid ) { $cid = wp_generate_password( 8, false ); update_user_meta( $uid, 'mxtf_chat_id', $cid ); }
-	$l[ $cid ] = array( 'ts' => isset( $l[ $cid ]['ts'] ) ? $l[ $cid ]['ts'] : current_time( 'timestamp' ), 'msgs' => $h );
+	$art = isset( $l[ $cid ]['art'] ) ? (string) $l[ $cid ]['art'] : ''; if ( '' === $art && function_exists( 'mxal_thema' ) ) { $th = mxal_thema(); if ( $th && ! empty( $th['art'] ) ) { $art = (string) $th['art']; } }
+	$l[ $cid ] = array( 'ts' => isset( $l[ $cid ]['ts'] ) ? $l[ $cid ]['ts'] : current_time( 'timestamp' ), 'msgs' => $h ) + ( '' !== $art ? array( 'art' => $art ) : array() );
 	if ( count( $l ) > 200 ) { $l = array_slice( $l, -200, null, true ); }
 	update_user_meta( $uid, 'mxtf_gespr', $l );
 }
-function mxtf_gespraeche_html() {
-	$l = get_user_meta( get_current_user_id(), 'mxtf_gespr', true ); $l = is_array( $l ) ? $l : array();
-	$h = '<div class="mxk-card"><h3>Meine Gespräche</h3><p class="mxk-small">Jedes freie Gespräch mit ' . esc_html( mxtf_name() ) . ' wird hier gespeichert, schon während du schreibst.</p></div>';
-	if ( ! $l ) { return $h . '<div class="mxk-card"><p>Noch kein Gespräch. Sobald du mit ' . esc_html( mxtf_name() ) . ' sprichst, erscheint es hier.</p></div>'; }
-	foreach ( array_reverse( $l, true ) as $x ) {
-		$erste = ''; foreach ( $x['msgs'] as $m ) { if ( 'u' === $m['r'] ) { $erste = mb_substr( $m['t'], 0, 60 ); break; } }
-		$h .= '<details class="mxtf-b"><summary>' . esc_html( wp_date( 'j.n.Y, H:i', (int) $x['ts'] ) . ( $erste ? ' · ' . $erste . ( mb_strlen( $erste ) >= 60 ? ' …' : '' ) : '' ) ) . '</summary><div style="padding:0 14px 14px"><div class="mxtf-chat" style="max-height:none">';
-		foreach ( $x['msgs'] as $m ) { $h .= mxtf_bubble( 'u' === $m['r'] ? 'u' : 'a', $m['t'] ); }
-		$h .= '</div></div></details>';
+// Seit 1.665.0: Bereich eines gespeicherten Gesprächs (frei, Art des Eintrags, zukunft). Alte Gespräche erkennt man am ersten Satz von Alma.
+function mxtf_gespr_bereich( $x ) {
+	if ( ! empty( $x['art'] ) ) { return (string) $x['art']; }
+	$A = function_exists( 'mxal_arten' ) ? mxal_arten() : array();
+	foreach ( (array) ( $x['msgs'] ?? array() ) as $m ) {
+		if ( 'u' === ( $m['r'] ?? '' ) ) { continue; } $t = (string) ( $m['t'] ?? '' );
+		if ( preg_match( '/mitgebracht \(([^,)]+)[,)]/u', $t, $q ) ) { $lab = trim( $q[1] ); foreach ( $A as $k => $a ) { if ( $lab === $a[1] || 0 === strpos( $a[1], $lab ) ) { return $k; } } }
+		if ( false !== strpos( $t, 'Zukunftsversion' ) ) { return 'zukunft'; }
+		break;
 	}
+	return 'frei';
+}
+function mxtf_gespr_kurz( $t, $n ) { $t = trim( preg_replace( '/\s+/u', ' ', (string) $t ) ); return mb_strlen( $t ) > $n ? mb_substr( $t, 0, $n ) . ' …' : $t; }
+function mxtf_gespraeche_html() {
+	$uid = get_current_user_id(); $nm = esc_html( mxtf_name() );
+	$h = '<div class="mxk-card"><h3>Meine Gespräche</h3><p class="mxk-small">Alle deine Gespräche mit ' . $nm . ', sortiert nach Bereich. Jedes Gespräch wird schon während du schreibst gespeichert.</p></div>';
+	$B = array( 'frei' => array( '💬', 'Freie Gespräche', 'Ohne Vorgabe mit ' . mxtf_name() . ' gesprochen' ), 'kurs' => array( '📖', 'Kurs', 'Gespräche aus deinen Kurs-Sitzungen' ) );
+	$T = function_exists( 'mxal_arten' ) ? mxal_arten() : array(); foreach ( $T as $k => $a ) { $B[ $k ] = array( $a[0], $a[1], '' ); } $B['zukunft'] = array( '🔭', 'Zukunft', '' );
+	$o = array();
+	$l = get_user_meta( $uid, 'mxtf_gespr', true );
+	foreach ( is_array( $l ) ? $l : array() as $x ) {
+		if ( empty( $x['msgs'] ) || ! is_array( $x['msgs'] ) ) { continue; } $b = mxtf_gespr_bereich( $x ); if ( ! isset( $B[ $b ] ) ) { $b = 'frei'; }
+		$ti = ''; $er = '';
+		foreach ( $x['msgs'] as $m ) { if ( 'u' === ( $m['r'] ?? '' ) ) { if ( '' === $er ) { $er = (string) $m['t']; } } elseif ( '' === $ti && preg_match( '/„(.*?)“/us', (string) ( $m['t'] ?? '' ), $q ) ) { $ti = $q[1]; } }
+		$o[] = array( 'b' => $b, 'ts' => (int) ( $x['ts'] ?? 0 ), 'ti' => '' !== $ti && 'frei' !== $b ? $ti : $er, 'msgs' => $x['msgs'] );
+	}
+	if ( function_exists( 'mxtf_sitzungen' ) && function_exists( 'mxtf_chat_liste' ) ) {
+		foreach ( mxtf_sitzungen() as $id => $s ) {
+			$li = mxtf_chat_liste( $id, $s['titel'] ); $n = count( $li );
+			foreach ( $li as $i => $x ) { $o[] = array( 'b' => 'kurs', 'ts' => (int) ( $x['ts'] ?? 0 ), 'ti' => $s['titel'] . ( $n > 1 ? ' · Runde ' . ( $i + 1 ) : '' ), 'msgs' => $x['msgs'] ); }
+		}
+	}
+	if ( ! $o ) { return $h . '<div class="mxk-card"><p>Noch kein Gespräch. Sobald du mit ' . $nm . ' sprichst, erscheint es hier.</p></div>'; }
+	usort( $o, function ( $a, $b ) { return $b['ts'] - $a['ts']; } );
+	$n = array(); foreach ( $o as $x ) { $n[ $x['b'] ] = ( $n[ $x['b'] ] ?? 0 ) + 1; }
+	$st = 'width:100%;box-sizing:border-box;padding:12px 14px;font-size:1rem;border-radius:12px;border:1px solid #cdbfff;background:#fff;color:#14112b';
+	$opt = function ( $k ) use ( $B, $n ) { $c = (int) ( $n[ $k ] ?? 0 ); return '<option value="' . esc_attr( $k ) . '"' . ( $c ? '' : ' disabled' ) . '>' . esc_html( $B[ $k ][0] . ' ' . $B[ $k ][1] . ' (' . $c . ')' . ( '' !== $B[ $k ][2] ? ' · ' . $B[ $k ][2] : '' ) ) . '</option>'; };
+	$sel = '<option value="">Alle Gespräche (' . count( $o ) . ')</option>' . $opt( 'frei' ) . $opt( 'kurs' ) . '<optgroup label="Über einen Eintrag">';
+	foreach ( $T as $k => $a ) { $sel .= $opt( $k ); } $sel .= $opt( 'zukunft' ) . '</optgroup>';
+	$css = '<style>#mxg .mxg-g{display:grid;grid-template-columns:minmax(250px,360px) 1fr;gap:14px;margin-top:14px;align-items:start}#mxg .mxg-l{display:flex;flex-direction:column;gap:6px;max-height:72vh;overflow:auto;padding:2px}#mxg .mxg-r{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid #e0d9fa;background:#faf8ff;color:#14112b;cursor:pointer;font:inherit}#mxg .mxg-r small{display:block;color:#5a567a;margin:0 0 2px}#mxg .mxg-r span{display:block;font-weight:600;line-height:1.35}#mxg .mxg-r.on{border-color:#c9a24b;background:#fff7dc}#mxg .mxg-p{border:1px solid #e0d9fa;border-radius:14px;padding:12px;background:#fff;min-height:120px}#mxg .mxg-p .mxtf-chat{max-height:none}#mxg .mxg-pk{font-weight:700;margin:0 0 10px}#mxg .mxg-zu{display:none;margin:0 0 10px;padding:8px 14px;border-radius:999px;border:1px solid #cdbfff;background:#fff;color:#14112b;font:inherit;cursor:pointer}#mxg .mxg-0{color:#5a567a;margin:0}@media(max-width:899px){#mxg .mxg-g{grid-template-columns:1fr}#mxg.sel .mxg-l{display:none}#mxg:not(.sel) .mxg-p{display:none}#mxg .mxg-zu{display:inline-block}}</style>';
+	$h .= '<div class="mxk-card" id="mxg">' . $css . '<p style="margin:0 0 6px"><b>Bereich</b></p><select id="mxg-b" style="' . $st . '">' . $sel . '</select><input type="search" id="mxg-q" placeholder="🔍 In allen Gesprächen suchen …" autocomplete="off" maxlength="80" style="' . $st . ';margin:8px 0 0"><div class="mxg-g"><div class="mxg-l" id="mxg-l">';
+	$d = array(); $c = '';
+	foreach ( $o as $i => $x ) {
+		$txt = ''; foreach ( $x['msgs'] as $m ) { $txt .= ' ' . ( $m['t'] ?? '' ); }
+		$d[] = array( 'b' => $x['b'], 's' => mb_strtolower( mb_substr( $x['ti'] . ' ' . trim( $txt ), 0, 4000 ) ) );
+		$h .= '<button type="button" class="mxg-r" data-i="' . $i . '"><small>' . esc_html( $B[ $x['b'] ][0] . ' ' . $B[ $x['b'] ][1] . ' · ' . wp_date( 'j.n.Y, H:i', $x['ts'] ) ) . '</small><span>' . esc_html( '' !== trim( $x['ti'] ) ? mxtf_gespr_kurz( $x['ti'], 80 ) : 'Gespräch' ) . '</span></button>';
+		$c .= '<div class="mxg-c" id="mxg-c' . $i . '" hidden><div class="mxtf-chat">';
+		foreach ( $x['msgs'] as $m ) { $c .= mxtf_bubble( 'q' === ( $m['r'] ?? '' ) ? 'a' : ( $m['r'] ?? 'a' ), (string) ( $m['t'] ?? '' ) ); }
+		$c .= '</div></div>';
+	}
+	$h .= '<p class="mxg-0" id="mxg-0" hidden>Nichts gefunden.</p></div><div class="mxg-p"><button type="button" class="mxg-zu" id="mxg-zu">‹ Zur Liste</button><p class="mxg-pk" id="mxg-pk"></p><p class="mxg-0" id="mxg-h">Wähle ein Gespräch aus der Liste.</p>' . $c . '</div></div></div>';
+	$h .= '<script>(function(){var D=' . wp_json_encode( $d, JSON_HEX_TAG | JSON_HEX_AMP ) . ',w=document.getElementById("mxg"),b=document.getElementById("mxg-b"),q=document.getElementById("mxg-q"),rs=w?w.querySelectorAll(".mxg-r"):[],nul=document.getElementById("mxg-0"),pk=document.getElementById("mxg-pk"),hh=document.getElementById("mxg-h"),zu=document.getElementById("mxg-zu"),cur=-1;if(!w)return;'
+		. 'function fil(){var t=q.value.trim().toLowerCase(),a=b.value,n=0;rs.forEach(function(r,i){var ok=(!a||D[i].b===a)&&(!t||D[i].s.indexOf(t)>=0);r.hidden=!ok;if(ok)n++});nul.hidden=n>0}'
+		. 'function pick(i){if(cur>=0){var o=document.getElementById("mxg-c"+cur);if(o)o.hidden=true;rs[cur].classList.remove("on")}cur=i;var c=document.getElementById("mxg-c"+i);c.hidden=false;rs[i].classList.add("on");pk.textContent=rs[i].querySelector("small").textContent;hh.hidden=true;w.classList.add("sel");if(window.innerWidth<900){w.scrollIntoView({block:"start"})}}'
+		. 'rs.forEach(function(r,i){r.addEventListener("click",function(){pick(i)})});b.addEventListener("change",fil);q.addEventListener("input",fil);zu.addEventListener("click",function(){w.classList.remove("sel")});})();</script>';
 	return $h;
 }
 add_action( 'wp_ajax_mxtf_chat_neu', function () {
