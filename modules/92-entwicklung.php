@@ -198,8 +198,8 @@ function mxen_edit_form( $pk, $rows = 6 ) {
 		. '<textarea name="p_' . esc_attr( $pk ) . '" rows="' . (int) $rows . '" maxlength="3000">' . esc_textarea( $a['t'] ?? '' ) . '</textarea><p style="margin:8px 0 0"><button class="mxk-btn">Speichern</button></p></form>';
 }
 // Tragender Satz übersichtlich: oben EIN aktueller Satz (Mentor Portal), klein der BaseCamp-Satz, frühere Sätze einzeln mit Datum zum Nachlesen oder Ändern
-function mxen_satz_datum( $zeile ) {
-	foreach ( (array) ( mxen_daten()['tragsatz'] ?? array() ) as $e ) { if ( false !== mb_stripos( (string) ( $e['t'] ?? '' ), $zeile ) ) { return (int) ( $e['ts'] ?? 0 ); } }
+function mxen_satz_datum( $zeile, $k = 'tragsatz' ) {
+	foreach ( (array) ( mxen_daten()[ $k ] ?? array() ) as $e ) { if ( false !== mb_stripos( (string) ( $e['t'] ?? '' ), $zeile ) ) { return (int) ( $e['ts'] ?? 0 ); } }
 	return 0;
 }
 function mxen_satz_uebersicht( $mit_aendern = true ) {
@@ -218,6 +218,30 @@ function mxen_satz_uebersicht( $mit_aendern = true ) {
 	}
 	return $h;
 }
+// Stärken übersichtlich: Alma fasst alle Einträge zu 5 bis 8 klaren Stärken zusammen (ein KI-Aufruf nur, wenn sich der Text geändert hat), die Originale stehen einzeln darunter
+function mxen_staerken_ueb() {
+	$uid = get_current_user_id(); $z = mxen_zeilen( 'staerken' ); if ( ! $z ) { return array(); }
+	$q = implode( "\n", $z ); $h = md5( $q ); $m = get_user_meta( $uid, 'mxen_st_ueb', true ); $m = is_array( $m ) ? $m : array();
+	if ( ( $m['h'] ?? '' ) === $h && ! empty( $m['l'] ) ) { return (array) $m['l']; }
+	$fall = array(); foreach ( array_slice( array_reverse( $z ), 0, 8 ) as $x ) { $fall[] = mb_strimwidth( $x, 0, 90, ' …' ); }
+	if ( ( $m['h'] ?? '' ) === $h && time() - (int) ( $m['v'] ?? 0 ) < 1800 ) { return $fall; } // Aufruf klappte nicht: erst in 30 Minuten wieder versuchen
+	if ( ! function_exists( 'mxw_claude' ) ) { return $fall; }
+	$sys = 'Du fasst die Stärken einer Person zu einer klaren Übersicht zusammen. Regeln: Deutsch, Ich-Form, 5 bis 8 Stärken, jede Stärke höchstens 10 Wörter, ein kurzer Satz oder eine Wortgruppe. Fasse Ähnliches zusammen, lass Erlebnisberichte, Details und Namen weg, erfinde nichts. Gib NUR die Liste aus, eine Stärke pro Zeile, ohne Nummern, ohne Aufzählungszeichen, ohne Einleitung.';
+	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => mb_substr( $q, 0, 3000 ) ) ), 400, 'staerken' );
+	$l = array(); if ( $ok ) { foreach ( preg_split( '/\R+/u', (string) $out ) as $x ) { $x = trim( (string) preg_replace( '/^[\s•–\-\*\d\.\)]+/u', '', $x ) ); if ( mb_strlen( $x ) >= 3 ) { $l[] = mb_substr( $x, 0, 140 ); } } $l = array_slice( $l, 0, 8 ); }
+	if ( count( $l ) < 2 ) { update_user_meta( $uid, 'mxen_st_ueb', array( 'h' => $h, 'v' => time(), 'l' => array() ) ); return $fall; }
+	update_user_meta( $uid, 'mxen_st_ueb', array( 'h' => $h, 'v' => time(), 'l' => $l ) ); return $l;
+}
+function mxen_staerken_uebersicht( $mit_aendern = true ) {
+	$z = mxen_zeilen( 'staerken' );
+	if ( ! $z ) { return '<p class="mxk-small" style="margin:0">Noch keine Stärke festgehalten.</p>'; }
+	$h = '<ul style="margin:0 0 6px;padding-left:18px;line-height:1.5">'; foreach ( mxen_staerken_ueb() as $x ) { $h .= '<li>' . esc_html( $x ) . '</li>'; } $h .= '</ul>';
+	$h .= '<details style="margin-top:6px"><summary class="mxk-small" style="cursor:pointer;font-weight:700">Meine Originaleinträge (' . count( $z ) . ')</summary><ul style="margin:8px 0 0;padding-left:0;list-style:none">';
+	foreach ( array_reverse( $z ) as $x ) { $ts = mxen_satz_datum( $x, 'staerken' ); $h .= '<li style="padding:7px 0;border-top:1px solid rgba(0,0,0,.08)">' . esc_html( $x ) . ( $ts ? '<br><span class="mxk-small">' . esc_html( wp_date( 'j. F Y', $ts ) ) . '</span>' : '' ) . '</li>'; }
+	$h .= '</ul>';
+	if ( $mit_aendern ) { $h .= '<p class="mxk-small" style="margin:10px 0 4px"><b>Alle Einträge ändern</b> (eine Stärke pro Zeile)</p>' . mxen_edit_form( 'staerken', 6 ); }
+	return $h . '</details>';
+}
 // Die vier Punkte (Zukunft, andere Version, tragende Sätze, Stärken) in einem Rahmen, „Mit Alma durchgehen“ als gemeinsame Fußzeile
 function mxen_ziel_duo( $extra = '' ) {
 	$P = mxen_punkte(); $f = array( 'zukunft' => '#0e7490', 'version' => '#c2417d', 'tragsatz' => '#4b2fd0', 'staerken' => '#2563eb' ); $k = '';
@@ -231,7 +255,7 @@ function mxen_saetze_html() {
 	$P = mxen_punkte();
 	$h = mxen_vor_html( true ) . '<div class="mxen-duo">'
 		. mxen_karte_html( '#4b2fd0', $P['tragsatz'][0] . ' ' . $P['tragsatz'][1], mxen_satz_uebersicht( true ), ( 1 === count( mxen_zeilen( 'tragsatz' ) ) ? '1 Satz' : count( mxen_zeilen( 'tragsatz' ) ) . ' Sätze' ) )
-		. mxen_karte_html( '#2563eb', $P['staerken'][0] . ' ' . $P['staerken'][1], mxen_edit_form( 'staerken', 8 ), ( 1 === count( mxen_zeilen( 'staerken' ) ) ? '1 Stärke' : count( mxen_zeilen( 'staerken' ) ) . ' Stärken' ) ) . '</div>';
+		. mxen_karte_html( '#2563eb', $P['staerken'][0] . ' ' . $P['staerken'][1], mxen_staerken_uebersicht( true ), ( 1 === count( mxen_zeilen( 'staerken' ) ) ? '1 Stärke' : count( mxen_zeilen( 'staerken' ) ) . ' Stärken' ) ) . '</div>';
 	return $h . ( function_exists( 'mxen_paare_html' ) ? mxen_paare_html() : '' );
 }
 // Verlauf: pro Tag, was sich bei welchem Punkt geändert hat (Tag => Html)

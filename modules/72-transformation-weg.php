@@ -212,7 +212,7 @@ function mxtf_kurs_start() {
 	if ( function_exists( 'mxen_aktuell' ) ) {
 		$kk = function ( $ic, $t, $key, $leer ) { $a = mxen_aktuell( $key ); $tx = $a ? trim( (string) $a['t'] ) : '';
 			return '<div class="mxk-card"><h3>' . $ic . ' ' . esc_html( $t ) . '</h3><p>' . ( '' !== $tx ? esc_html( $tx ) : '<span class="mxk-small">' . esc_html( $leer ) . '</span>' ) . '</p><a class="mxk-small" href="' . esc_url( mxtf_url( array( 'v' => 'weg' ) ) ) . '">' . ( '' !== $tx ? 'Ansehen und ändern' : 'Jetzt festhalten' ) . '</a></div>'; };
-		$ss = '<div class="mxk-card"><h3>🌟 Mein tragender Satz</h3>' . ( function_exists( 'mxen_satz_uebersicht' ) ? mxen_satz_uebersicht( false ) : '' ) . '<a class="mxk-small" href="' . esc_url( mxtf_url( array( 'v' => 'weg' ) ) ) . '">Ansehen und ändern</a></div>' . $kk( '⭐', 'Meine Stärken', 'staerken', 'Noch keine festgehalten.' );
+		$ss = '<div class="mxk-card"><h3>🌟 Mein tragender Satz</h3>' . ( function_exists( 'mxen_satz_uebersicht' ) ? mxen_satz_uebersicht( false ) : '' ) . '<a class="mxk-small" href="' . esc_url( mxtf_url( array( 'v' => 'weg' ) ) ) . '">Ansehen und ändern</a></div>' . '<div class="mxk-card"><h3>⭐ Meine Stärken</h3>' . ( function_exists( 'mxen_staerken_uebersicht' ) ? mxen_staerken_uebersicht( false ) : '' ) . '<a class="mxk-small" href="' . esc_url( mxtf_url( array( 'v' => 'weg' ) ) ) . '">Ansehen und ändern</a></div>';
 	}
 	return $css . '<div class="mxks">' . $o . ( '' !== $k ? '<div class="mxks-r">' . $k . '</div>' : '' ) . ( '' !== $ss ? '<div class="mxks-r mxks-3">' . $ss . '</div>' : '' ) . ( '' !== $lzk ? '<div class="mxks-r">' . $lzk . '</div>' : '' ) . '</div>';
 }
