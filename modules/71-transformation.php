@@ -351,8 +351,9 @@ function mxtf_gedaechtnis_update( $titel, $msgs ) {
 	if ( ! function_exists( 'mxw_claude' ) ) { return; }
 	$tr = mxtf_transkript( $msgs ); if ( strlen( $tr ) < 80 ) { return; }
 	$alt = mxtf_gedaechtnis();
-	$sys = "Du führst das Gedächtnis des persönlichen Begleiters von {{NAME}} für die innere Arbeit. Schreibe es auf Deutsch, sachlich, ausschließlich in kurzen Stichpunkten (jede Rubrik als eigene Zeile mit Doppelpunkt, darunter Zeilen, die mit „- “ beginnen, keine Fließtext-Absätze), damit der Begleiter beim nächsten Gespräch alles Wichtige parat hat. Gliedere in diese Rubriken (nur ausfüllen, was bekannt ist): Alte Sätze (mit Datum), Neue Sätze, Stärken (mit Belegen), Herkunft und Muster, Widersprüche und Ausweichen, Fortschritt (Zahlen 1 bis 10, was besser wurde), Aufgaben und Offenes, Wichtiges aus ihrem Leben und ihren Überzeugungen (auch tragende positive Sätze). Behalte Wichtiges aus dem bisherigen Gedächtnis, verdichte Altes, übernimm Neues. Höchstens 3500 Zeichen. Gib nur den neuen Gedächtnistext aus, ohne Einleitung.";
-	$r = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => "Bisheriges Gedächtnis:\n" . ( '' !== trim( $alt ) ? $alt : '(noch leer)' ) . "\n\nNeues Gespräch (" . $titel . ', ' . wp_date( 'j.n.Y' ) . "):\n" . $tr . "\n\nGib das aktualisierte Gedächtnis aus." ) ), 1800, 'wandel' );
+	$tg = function_exists( 'mxwt_tage_text' ) ? mb_substr( trim( (string) mxwt_tage_text() ), 0, 2500 ) : '';
+	$sys = "Du führst das Gedächtnis des persönlichen Begleiters von {{NAME}} für die innere Arbeit. Schreibe es auf Deutsch, sachlich, ausschließlich in kurzen Stichpunkten (jede Rubrik als eigene Zeile mit Doppelpunkt, darunter Zeilen, die mit „- “ beginnen, keine Fließtext-Absätze), damit der Begleiter beim nächsten Gespräch alles Wichtige parat hat. Gliedere in diese Rubriken (nur ausfüllen, was bekannt ist): Alte Sätze (mit Datum), Neue Sätze, Stärken (mit Belegen), Herkunft und Muster, Widersprüche und Ausweichen, Fortschritt (Zahlen 1 bis 10, was besser wurde), Aufgaben und Offenes, Wichtiges aus ihrem Leben und ihren Überzeugungen (auch tragende positive Sätze). Behalte Wichtiges aus dem bisherigen Gedächtnis, verdichte Altes, übernimm Neues. Übernimm auch Neue Sätze, Stärken und Fortschritt aus den festgehaltenen Tagen, wenn sie dort stehen, nicht nur aus dem Gespräch. Höchstens 3500 Zeichen. Gib nur den neuen Gedächtnistext aus, ohne Einleitung.";
+	$r = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => "Bisheriges Gedächtnis:\n" . ( '' !== trim( $alt ) ? $alt : '(noch leer)' ) . "\n\n" . ( '' !== $tg ? "Festgehaltene Tage und Verlauf:\n" . $tg . "\n\n" : '' ) . "Neues Gespräch (" . $titel . ', ' . wp_date( 'j.n.Y' ) . "):\n" . $tr . "\n\nGib das aktualisierte Gedächtnis aus." ) ), 1800, 'wandel' );
 	if ( $r[0] && strlen( trim( $r[1] ) ) > 50 ) { update_user_meta( get_current_user_id(), 'mxtf_gedaechtnis', mb_substr( trim( $r[1] ), 0, 7000 ) ); }
 	if ( function_exists( 'mxwt_stand_update' ) ) { mxwt_stand_update(); }
 }
@@ -392,6 +393,26 @@ add_action( 'admin_post_mxtf_ged_ordnen', function () {
 	if ( ! empty( $r[0] ) && strlen( trim( (string) $r[1] ) ) > 50 ) { update_user_meta( get_current_user_id(), 'mxtf_gedaechtnis', mb_substr( trim( (string) $r[1] ), 0, 7000 ) ); }
 	mxtf_back( array( 'v' => 'gedaechtnis', 'tm' => 'ok' ) );
 } );
+// Seit 1.686.0: zeigt, was Alma bei jeder Antwort liest (freigegebene Bereiche), nur Anzeige
+function mxtf_liest_mit_html( $k ) {
+	$nm = mxtf_name(); $uid = get_current_user_id();
+	if ( ! function_exists( 'mxan_al_quellen' ) || ! function_exists( 'mxan_al_einst' ) ) { return ''; }
+	$ok = mxan_al_einst( $uid ); $alle = mxan_al_quellen(); $zahl = array();
+	if ( function_exists( 'mxwt_tage' ) ) { $n = count( mxwt_tage() ); if ( $n ) { $zahl['tage'] = $n . ' Tage festgehalten'; } }
+	$ar = get_user_meta( $uid, 'mxtf_arch', true ); if ( is_array( $ar ) && $ar ) { $zahl['alma'] = count( $ar ) . ' gespeicherte Gespräche'; }
+	if ( function_exists( 'mxbo_t_alle' ) ) { $t = mxbo_t_alle(); if ( is_countable( $t ) && count( $t ) ) { $zahl['trig'] = count( $t ) . ' Einträge'; } }
+	if ( function_exists( 'mxdk_laden' ) ) { $t = mxdk_laden( $uid ); if ( is_countable( $t ) && count( $t ) ) { $zahl['dl'] = count( $t ) . ' Gespräche'; } }
+	$li = '';
+	foreach ( $alle as $key => $x ) {
+		if ( ! in_array( $key, $ok, true ) ) { continue; }
+		$li .= '<li style="break-inside:avoid;margin:0 0 7px"><b>' . esc_html( $x[0] ) . '</b>' . ( isset( $zahl[ $key ] ) ? ' · ' . esc_html( $zahl[ $key ] ) : '' ) . '<br><span class="mxk-small">' . esc_html( $x[1] ) . '</span></li>';
+	}
+	if ( isset( $zahl['tage'] ) ) { $li .= '<li style="break-inside:avoid;margin:0 0 7px"><b>🕰 Verlauf &amp; Tage</b> · ' . esc_html( $zahl['tage'] ) . '<br><span class="mxk-small">Festgehaltene Sätze, Muster und Rückfälle</span></li>'; }
+	if ( '' === $li ) { return ''; }
+	$link = function_exists( 'mxse_url' ) ? ' <a href="' . esc_url( mxse_url( array( 'k' => 'ki', 's' => 'al' ) ) ) . '">Freigaben ändern</a>' : '';
+	$b = '<p class="mxk-small" style="margin:0 0 8px">Das liest ' . esc_html( $nm ) . ' bei jeder Antwort frisch mit, zusätzlich zu ihren Notizen unten.' . $link . '</p><ul style="margin:0;padding-left:20px;columns:2;column-gap:28px">' . $li . '</ul>';
+	return $k( '#4b2fd0', '👁 ' . $nm . ' liest mit', $b );
+}
 function mxtf_gedaechtnis_html() {
 	$k = function ( $farbe, $titel, $body, $rechts = '' ) { return function_exists( 'mxen_karte_html' ) ? mxen_karte_html( $farbe, $titel, $body, $rechts ) : '<div class="mxk-card"><h3>' . esc_html( $titel ) . '</h3>' . $body . '</div>'; };
 	$nm = mxtf_name(); $g = trim( mxtf_gedaechtnis() ); $act = esc_url( admin_url( 'admin-post.php' ) );
@@ -402,7 +423,7 @@ function mxtf_gedaechtnis_html() {
 		. '<textarea id="mxtf-ged" name="gedaechtnis" style="min-height:260px;width:100%">' . esc_textarea( mxtf_gedaechtnis() ) . '</textarea>'
 		. '<p style="margin:8px 0 0"><button class="mxk-btn">Speichern</button> <button class="mxk-btn mxk-btn2" name="loeschen" value="1" onclick="return confirm(\'Das ganze Gedächtnis löschen?\')">Alles löschen</button></p></form>'
 		. ( '' !== $g ? '<p style="margin:8px 0 0">' . mxtf_form( 'mxtf_ged_ordnen', array(), 'Als Stichpunkte neu ordnen', 'mxk-btn mxk-btn2' ) . '</p>' : '' ) . '</details>';
-	$h = $css . $k( '#4b2fd0', '🧠 Das weiß ' . $nm . ' über dich', $b );
+	$h = $css . mxtf_liest_mit_html( $k ) . $k( '#4b2fd0', '📝 ' . $nm . 's Notizen', $b );
 	// Seit 1.683.0: nur noch das Gedächtnis; Sitzungen und freie Gespräche stehen unter Gespräche, Alle Gespräche
 	if ( function_exists( 'mxen_karte_html' ) ) { return $h; }
 	$a = get_user_meta( get_current_user_id(), 'mxtf_arch', true );
