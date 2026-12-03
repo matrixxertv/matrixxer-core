@@ -215,7 +215,8 @@ function mxtf_kurs_start() {
 		$r1 = function ( $c ) { return '<div class="mxks-r mxks-1">' . $c . '</div>'; };
 		$ss = $r1( '<div class="mxk-card"><h3>🌟 Mein tragender Satz</h3>' . ( function_exists( 'mxen_satz_uebersicht' ) ? mxen_satz_uebersicht( false ) : '' ) . '<a class="mxk-small" href="' . esc_url( mxtf_url( array( 'v' => 'weg' ) ) ) . '">Ansehen und ändern</a></div>' )
 			. $r1( '<div class="mxk-card"><h3>⭐ Meine Stärken</h3>' . ( function_exists( 'mxen_staerken_uebersicht' ) ? mxen_staerken_uebersicht( false ) : '' ) . '<a class="mxk-small" href="' . esc_url( mxtf_url( array( 'v' => 'weg' ) ) ) . '">Ansehen und ändern</a></div>' )
-			. $r1( '<div class="mxk-card"><h3>🔭 Was ' . esc_html( mxtf_name() ) . ' in dir sieht</h3>' . ( function_exists( 'mxen_sieht_html' ) ? mxen_sieht_html() : '' ) . '</div>' );
+			. $r1( '<div class="mxk-card"><h3>🔭 Was ' . esc_html( mxtf_name() ) . ' in dir sieht</h3>' . ( function_exists( 'mxen_sieht_html' ) ? mxen_sieht_html() : '' ) . '</div>' )
+			. $r1( '<div class="mxk-card"><h3>🌱 Wo du wachsen kannst</h3>' . ( function_exists( 'mxen_sw_html' ) ? mxen_sw_html() : '' ) . '</div>' );
 	}
 	return $css . '<div class="mxks">' . $o . ( '' !== $k ? '<div class="mxks-r">' . $k . '</div>' : '' ) . $ss . ( '' !== $lzk ? '<div class="mxks-r">' . $lzk . '</div>' : '' ) . '</div>';
 }
