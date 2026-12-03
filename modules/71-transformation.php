@@ -523,7 +523,7 @@ function mxtf_gespraeche_html() {
 	$uid = get_current_user_id(); $nm = esc_html( mxtf_name() );
 	$kopf = '<h3>Meine Gespräche</h3><p class="mxk-small" style="margin:0 0 14px">Alle deine Gespräche mit ' . $nm . ', sortiert nach Bereich. Jedes Gespräch wird schon während du schreibst gespeichert.</p>'; $h = '';
 	$B = array( 'frei' => array( '💬', 'Freie Gespräche', 'Ohne Vorgabe mit ' . mxtf_name() . ' gesprochen' ), 'kurs' => array( '📖', 'Kurs', 'Gespräche aus deinen Kurs-Sitzungen' ) );
-	$T = function_exists( 'mxal_arten' ) ? mxal_arten() : array(); foreach ( $T as $k => $a ) { $B[ $k ] = array( $a[0], $a[1], '' ); } $B['zukunft'] = array( '🔭', 'Zukunft', '' ); $B['deepdive'] = array( '🧭', 'Deep Dive', 'Deep Dives mit '. mxtf_name() );
+	$T = function_exists( 'mxal_arten' ) ? mxal_arten() : array(); foreach ( $T as $k => $a ) { $B[ $k ] = array( $a[0], $a[1], '' ); } $B['zukunft'] = array( '🔭', 'Zukunft', '' ); $B['deepdive'] = array( '🧭', 'Deep Dive mit ' . mxtf_name(), 'Geführte Gespräche in 3 Schritten' );
 	$o = array();
 	$l = get_user_meta( $uid, 'mxtf_gespr', true );
 	foreach ( is_array( $l ) ? $l : array() as $x ) {
@@ -538,12 +538,22 @@ function mxtf_gespraeche_html() {
 			foreach ( $li as $i => $x ) { $o[] = array( 'b' => 'kurs', 'ts' => (int) ( $x['ts'] ?? 0 ), 'ti' => $s['titel'] . ( $n > 1 ? ' · Runde ' . ( $i + 1 ) : '' ), 'msgs' => $x['msgs'] ); }
 		}
 	}
+	// Seit 1.688.0: Deep Dives mit Alma als eigener Bereich, direkt aus dem Protokoll
+	if ( function_exists( 'mxdk_laden' ) && function_exists( 'mxdk_teile' ) ) {
+		foreach ( mxdk_laden( $uid ) as $sd ) {
+			if ( ! is_array( $sd ) ) { continue; } $ms = array();
+			foreach ( (array) ( $sd['msgs'] ?? array() ) as $m ) { if ( ! empty( $m['t'] ) && in_array( $m['r'] ?? '', array( 'u', 'a' ), true ) ) { $ms[] = array( 'r' => $m['r'], 't' => (string) $m['t'] ); } }
+			if ( count( $ms ) < 2 ) { continue; }
+			$tx = mxdk_teile()[ function_exists( 'mxdk_teil' ) ? mxdk_teil( $sd ) : 1 ];
+			$o[] = array( 'b' => 'deepdive', 'ts' => (int) ( $sd['ts'] ?? 0 ), 'ti' => $tx[0] . ': ' . $tx[1], 'msgs' => $ms );
+		}
+	}
 	if ( ! $o ) { return '<div class="mxk-card">' . $kopf . '<p>Noch kein Gespräch. Sobald du mit ' . $nm . ' sprichst, erscheint es hier.</p></div>'; }
 	usort( $o, function ( $a, $b ) { return $b['ts'] - $a['ts']; } );
 	$n = array(); foreach ( $o as $x ) { $n[ $x['b'] ] = ( $n[ $x['b'] ] ?? 0 ) + 1; }
 	$st = 'width:100%;box-sizing:border-box;padding:12px 14px;font-size:1rem;border-radius:12px;border:1px solid #cdbfff;background:#fff;color:#14112b';
 	$opt = function ( $k ) use ( $B, $n ) { $c = (int) ( $n[ $k ] ?? 0 ); return '<option value="' . esc_attr( $k ) . '"' . ( $c ? '' : ' disabled' ) . '>' . esc_html( $B[ $k ][0] . ' ' . $B[ $k ][1] . ' (' . $c . ')' . ( '' !== $B[ $k ][2] ? ' · ' . $B[ $k ][2] : '' ) ) . '</option>'; };
-	$sel = '<option value="">Alle Gespräche (' . count( $o ) . ')</option>' . $opt( 'frei' ) . $opt( 'kurs' ) . '<optgroup label="Über einen Eintrag">';
+	$sel = '<option value="">Alle Gespräche (' . count( $o ) . ')</option>' . $opt( 'frei' ) . $opt( 'kurs' ) . $opt( 'deepdive' ) . '<optgroup label="Über einen Eintrag">';
 	foreach ( $T as $k => $a ) { $sel .= $opt( $k ); } $sel .= $opt( 'zukunft' ) . '</optgroup>';
 	$css = '<style>#mxg [hidden]{display:none!important}#mxg .mxg-g{display:grid;grid-template-columns:minmax(250px,360px) 1fr;gap:14px;margin-top:14px;align-items:start}#mxg .mxg-l{display:flex;flex-direction:column;gap:6px;max-height:72vh;overflow:auto;padding:2px}#mxg .mxg-r{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid #e0d9fa;background:#faf8ff;color:#14112b;cursor:pointer;font:inherit}#mxg .mxg-r small{display:block;color:#5a567a;margin:0 0 2px}#mxg .mxg-r span{display:block;font-weight:600;line-height:1.35}#mxg .mxg-r.on{border-color:#c9a24b;background:#fff7dc}#mxg .mxg-p{border:1px solid #e0d9fa;border-radius:14px;padding:12px;background:#fff;min-height:120px}#mxg .mxg-p .mxtf-chat{max-height:none}#mxg .mxg-pk{font-weight:700;margin:0 0 10px}#mxg .mxg-zu{display:none;margin:0 0 10px;padding:8px 14px;border-radius:999px;border:1px solid #cdbfff;background:#fff;color:#14112b;font:inherit;cursor:pointer}#mxg .mxg-0{color:#5a567a;margin:0}@media(max-width:899px){#mxg .mxg-g{grid-template-columns:1fr}#mxg.sel .mxg-l{display:none}#mxg:not(.sel) .mxg-p{display:none}#mxg .mxg-zu{display:inline-block}}</style>';
 	$h .= '<div class="mxk-card" id="mxg">' . $css . $kopf . '<p style="margin:0 0 6px"><b>Bereich</b></p><select id="mxg-b" style="' . $st . '">' . $sel . '</select><input type="search" id="mxg-q" placeholder="🔍 In allen Gesprächen suchen …" autocomplete="off" maxlength="80" style="' . $st . ';margin:8px 0 0"><div class="mxg-g"><div class="mxg-l" id="mxg-l">';

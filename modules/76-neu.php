@@ -29,8 +29,8 @@ function mxnw_funktionen() {
 		array( '🎁', 'Geschenke', 'Deine Willkommens-Geschenke für den Start, nach 3, 6 und 12 Monaten.', '' ),
 		array( '🧘', 'Ruhepol', 'Dein Nervensystem-Reset, im BaseCamp enthalten, aber kostenpflichtig: Stress-Check mit Ruhepol-Wert, persönlicher 4-Wochen-Plan mit Übungen aus allen Bereichen für jeden Tag, Werkzeugkasten als Übungs-Bibliothek, 15 gesprochene Meditationen (je kurz und lang), Atemtraining und Wochen-Check. Check und Notbremse sind für alle frei.', 'portal' ),
 		array( '💬', 'Tiefengespräch', 'Im BaseCamp enthalten, aber kostenpflichtig: Der Deep Dive im Beobachter hat drei geführte Gespräche. 1: Wenn dich etwas triggert, verarbeitest du es sofort, vom Aspekt über den Trigger bis zum Glaubenssatz. 2: Du gehst mit einem Aspekt in die Tiefe, von der Angst, die er tarnt, über seinen Gegenpol bis hinter die Angst. 3: Thema für Thema werden alle Glaubenssätze herausgearbeitet und geordnet. Alles wird an den richtigen Stellen festgehalten. Erstellt von Nicki und Jonathan aus ihrem Wissen, die KI führt das Gespräch.', 'portal' ),
-		array( '🧭', 'Mentor Portal', 'Der Bereich für Tiefgänger im Frühzugang, er gehört nicht zum kostenlosen BaseCamp: AI-Mind, Wandel, Klartraum mit Luna, Tiefengespräch und Ruhepol.', 'portal' ),
-		array( '🧠', 'AI-Mind', 'Fragen an das Wissen aus Blog und Videos von Nicki und Jonathan.', 'portal' ),
+		array( '🧭', 'Mentor Portal', 'Der Bereich für Tiefgänger im Frühzugang, er gehört nicht zum kostenlosen BaseCamp: Matrixxer AI Mind, Wandel, Klartraum mit Luna, Tiefengespräch und Ruhepol.', 'portal' ),
+		array( '🧠', 'Matrixxer AI Mind', 'Fragen an das Wissen aus Blog und Videos von Nicki und Jonathan.', 'portal' ),
 		array( '🦋', 'Wandel', 'Innere Arbeit mit Alma für Ego-Transformation: geführte Sitzungen und Gespräche zum Nachlesen. Themen: Selbstwert und Selbstbild, Kindheit und Familie, Ängste und Blockaden, Glaubenssätze, Ego, Anteile und Schatten, Gefühle und Körper, Weiblichkeit, Loslassen und Verlustangst, Beziehungen und Grenzen, Arbeit, Erfolg und Geld, spirituelle Entwicklung, Vertrauen und Versorgtsein, Identität und Sinn, Neu verankern.', 'portal' ),
 		array( '🌌', 'Klartraum mit Luna', 'Einzelunterricht mit Luna, deiner persönlichen Traumlehrerin, Schritt für Schritt bis zum Klartraum. Erst eine Bestandsaufnahme: Was bremst dich? Dann Lektionen und Trainings zu Traumerinnerung (10 Methoden), 16 Reality Checks, Auslösern und Einschlaf-Sätzen, 10 Klartraum-Techniken und Klarträume halten. Jede Übung trainierst du mehrere Tage mit täglichem Check-in, Ranglisten zeigen, was bei dir wirkt. Luna wählt für dich einen Kernpfad aus Checks und Techniken, die übrigen sind freiwillig. Dazu der Nacht-Modus (dunkel, mit Wecker-Plan, Technik Schritt für Schritt und Traum festhalten per Tippen oder Sprache), Einschlafreisen als Audio, die gemeinsame Klartraum-Nacht, Serie und Wochenkurve, Tagesplan „Mein Tag im Kloster“, Reality-Check-Zähler, Traumzeichen und Wochenrückblick mit Luna.', 'portal' ),
 	);
@@ -123,7 +123,7 @@ function mxnw_liste() {
 			array( 'neu', '<b>Deep Dive in drei Teilen</b>: 1 verarbeitet einen Trigger und hält jeden Glaubenssatz fest, der dabei auftaucht. 2 geht mit einem Aspekt in die Tiefe: Angst, Gegenpol, beide Seiten, Urangst und Freiheit. 3 arbeitet Thema für Thema alle Glaubenssätze heraus und ordnet sie Obersätzen und Aspekten zu. Dazu ein Formular mit Vorschlägen zu jedem Aspekt.' ),
 			array( 'neu', '<b>Dein Lebensbild</b>: Deep Dive und Traumdeutung verbinden jetzt Logbuch, Nachtjournal, Beobachter und Ruhepol zu einem Gesamtbild. Was sie sehen dürfen, bestimmst du in den Einstellungen unter „Lebensbild“. Die Traumdeutung gehört jetzt zum Mentor Portal.' ),
 			array( 'neu', '<b>Zähler als Karte</b>: Auf der Startseite tippst du auf die Zähler-Leiste, und alle Zähler öffnen sich als Karte mit großen Plus-Knöpfen.' ),
-			array( 'neu', '<b>Die fünf Portale</b>: Auf der Startseite und im Mentor Portal stehen jetzt fünf Tore: Wandel, Klartraum, AI Mind, Astralreisen und Dissoziation. Dazu Deep Dive, Ruhepol und Traumdeutung. Deine offenen Aufgaben findest du weiter über die Sonne „Aufgaben heute“.' ),
+			array( 'neu', '<b>Die fünf Portale</b>: Auf der Startseite und im Mentor Portal stehen jetzt fünf Tore: Wandel, Klartraum, Matrixxer AI Mind, Astralreisen und Dissoziation. Dazu Deep Dive, Ruhepol und Traumdeutung. Deine offenen Aufgaben findest du weiter über die Sonne „Aufgaben heute“.' ),
 		),
 		'2026-11-13' => array(
 			array( 'neu', '<b>Atemplan vorschlagen lassen</b>: Du tippst an, welche Atemübungen drin sein sollen und wie oft am Tag, und der Plan wird für dich über die Woche verteilt. Dazu wählst du Ziele (Entspannen, Aktivierung, CO2-Toleranz, Stressresilienz) und ob die BOLT-Messung täglich dabei sein soll. Jede Woche entscheidest du neu: eigener Plan, Ruhepol-Plan oder beides.' ),
@@ -227,7 +227,7 @@ function mxnw_liste() {
 		),
 		'2026-10-22' => array(
 			array( 'neu', '<b>Nachtlabor</b>: Klartraum üben mit Zählern, Entspannungs-Bildschirm, Traumjournal und Wecker-Plan.' ),
-			array( 'portal', '<b>Mentor Portal</b>: der Bereich für Tiefgänger mit AI-Mind, Wandel und Klartraum mit Luna.' ),
+			array( 'portal', '<b>Mentor Portal</b>: der Bereich für Tiefgänger mit Matrixxer AI Mind, Wandel und Klartraum mit Luna.' ),
 			array( 'neu', '<b>Logbuch</b>: dein privates Tagebuch für Körper, Zyklus, Ernährung und Muster.' ),
 			array( 'neu', '<b>Geschenke</b>: mit Zählern, Leveln und Abzeichen.' ),
 		),
@@ -241,7 +241,7 @@ function mxnw_liste() {
 			array( 'neu', '<b>Traumprotokoll</b> und <b>Einschlaf-Ritual</b>.' ),
 			array( 'neu', '<b>Atemübungen</b> in drei Stufen.' ),
 			array( 'neu', '<b>Dankbarkeit</b> als dritter Zähler.' ),
-			array( 'portal', '<b>AI-Mind</b>: Fragen an Blog und Videos.' ),
+			array( 'portal', '<b>Matrixxer AI Mind</b>: Fragen an Blog und Videos.' ),
 		),
 	);
 }
@@ -306,7 +306,7 @@ function mxnw_gate_html( $nur_bereiche = false ) {
 // Mentor-Portal-Hinweis: steht ganz unten auf der Besucher-Seite
 function mxnw_portal_html() {
 	$h = mxnw_gate_css() . '<div class="mxnw-pb"><div class="mxnw-pk"><div><h3>&#129517; Mentor Portal: für Tiefgänger</h3><p>Der vertiefende Bereich für alle, die noch tiefer gehen wollen. Er gehört nicht zum kostenlosen BaseCamp. Du kannst früh einsteigen und von Anfang an dabei sein.</p></div><span class="mxnw-pz">Frühzugang</span></div><div class="mxnw-vg mxnw-vg3">';
-	foreach ( array( array( '🧠', 'AI-Mind', 'Fragen an das Wissen von Nicki und Jonathan' ), array( '🦋', 'Wandel', 'Innere Arbeit mit Alma' ), array( '🌌', 'Klartraum mit Luna', 'Einzelunterricht mit Luna' ) ) as $x ) { $h .= '<div class="mxnw-vk mxnw-vp"><div><div class="i">' . $x[0] . '</div><b>' . esc_html( $x[1] ) . '</b><span>' . esc_html( $x[2] ) . '</span></div></div>'; }
+	foreach ( array( array( '🧠', 'Matrixxer AI Mind', 'Fragen an das Wissen von Nicki und Jonathan' ), array( '🦋', 'Wandel', 'Innere Arbeit mit Alma' ), array( '🌌', 'Klartraum mit Luna', 'Einzelunterricht mit Luna' ) ) as $x ) { $h .= '<div class="mxnw-vk mxnw-vp"><div><div class="i">' . $x[0] . '</div><b>' . esc_html( $x[1] ) . '</b><span>' . esc_html( $x[2] ) . '</span></div></div>'; }
 	return $h . '</div></div>';
 }
 // Inhalt mit zwei Reitern

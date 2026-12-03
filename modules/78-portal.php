@@ -17,7 +17,7 @@ function mxp_bereich_id() { return (int) get_option( 'mxp_bereich', 0 ); }
 // Die sechs Bereiche: Schlüssel => array( Name, Standard-Budget in US-Dollar pro Person und Monat bei Einzelkauf )
 function mxp_bereiche() {
 	return array(
-		'wissen'    => array( 'AI-Mind', 4.0 ),
+		'wissen'    => array( 'Matrixxer AI Mind', 4.0 ),
 		'wandel'    => array( 'Wandel mit Alma', 10.0 ),
 		'klartraum' => array( 'Klartraum mit Luna', 5.0 ),
 		'durchlauf' => array( 'Deep Dive', 10.0 ),
@@ -42,7 +42,7 @@ function mxp_ist_frei( $key ) {
 // Die Bereiche für das Aufklapp-Menü am Knopf „Mentor Portal“ (nur für die Leitung)
 // Menü nach Zugang gefiltert: Käufer sehen nur, was für sie offen ist (Admin alles)
 function mxp_menue() {
-	$map = array( 'Wandel mit Alma' => 'wandel', 'Klartraum mit Luna' => 'klartraum', 'AI-Mind' => 'wissen', 'Deep Dive' => 'durchlauf', 'Traumdeutung' => 'traumdeutung', 'Meine Analyse' => 'analyse' );
+	$map = array( 'Wandel mit Alma' => 'wandel', 'Klartraum mit Luna' => 'klartraum', 'Matrixxer AI Mind' => 'wissen', 'Deep Dive' => 'durchlauf', 'Traumdeutung' => 'traumdeutung', 'Meine Analyse' => 'analyse' );
 	$adm = current_user_can( 'manage_options' ); $o = array();
 	foreach ( mxp_menue_roh() as $m ) {
 		if ( ! $adm ) {
@@ -66,7 +66,7 @@ function mxp_leiste_html() {
 		if ( $tr > $best ) { $best = $tr; $on = $i; }
 	}
 	$kurz = array( 'Wandel mit Alma' => 'Alma', 'Klartraum mit Luna' => 'Luna', 'Meine Analyse' => 'Analyse' );
-	$svg = array( 'Wandel mit Alma' => 'wandel', 'Klartraum mit Luna' => 'klartraum', 'AI-Mind' => 'wissen', 'Deep Dive' => 'durchlauf', 'Astralreisen' => 'astral', 'Dissoziation' => 'dissoziation' );
+	$svg = array( 'Wandel mit Alma' => 'wandel', 'Klartraum mit Luna' => 'klartraum', 'Matrixxer AI Mind' => 'wissen', 'Deep Dive' => 'durchlauf', 'Astralreisen' => 'astral', 'Dissoziation' => 'dissoziation' );
 	// BaseCamp-Bereiche für das Aufklapp-Fenster (wie beim Knopf „Mentor Portal“ im BaseCamp)
 	$bc = array( array( '🏕️', 'BaseCamp-Startseite', 'Alle Bereiche auf einen Blick', mxco_url() ) );
 	if ( function_exists( 'mxdl_url' ) ) { $bc[] = array( '☑️', 'Mein Tag', 'Aufgaben und Einträge von heute', mxdl_url() ); }
@@ -88,8 +88,8 @@ function mxp_leiste_html() {
 	return $h . '</div></div></div><script>(function(){if(window.mxbcInit)return;window.mxbcInit=1;window.addEventListener("keydown",function(e){if(e.key==="Escape"){var o=document.getElementById("mxbc-ov");if(o)o.hidden=true}});window.addEventListener("click",function(e){var ov=document.getElementById("mxbc-ov");if(!ov||!e.target.closest)return;var a=e.target.closest("a[data-mbc]");if(a){e.preventDefault();e.stopPropagation();if(ov.parentNode!==document.body)document.body.appendChild(ov);ov.hidden=false;return}if(!ov.hidden&&(e.target===ov||e.target.closest(".mxbc-x")))ov.hidden=true},true)})();</script>';
 }
 function mxp_menue_roh() {
-	$o = array( array( '🧭', 'Übersicht', 'Alle Portale auf einen Blick', mxp_url( 'uebung' ) ), array( '🦋', 'Wandel mit Alma', 'Gespräche, tragende Sätze, Entwicklung', mxp_url( 'transformation' ) ), array( '🌌', 'Klartraum mit Luna', 'Klartraum-Begleitung', mxp_url( 'klartraum' ) ), array( '🧠', 'AI-Mind', 'Fragen an das Matrixxer-Wissen', mxp_url( 'wissen' ) ) );
-	if ( function_exists( 'mxbo_url' ) ) { $o[] = array( '🤿', 'Deep Dive', 'Geführtes Gespräch in 3 Schritten', mxp_teil_url( 'deepdive' ) ); }
+	$o = array( array( '🧭', 'Übersicht', 'Alle Portale auf einen Blick', mxp_url( 'uebung' ) ), array( '🦋', 'Wandel mit Alma', 'Gespräche, tragende Sätze, Entwicklung', mxp_url( 'transformation' ) ), array( '🌌', 'Klartraum mit Luna', 'Klartraum-Begleitung', mxp_url( 'klartraum' ) ), array( '🧠', 'Matrixxer AI Mind', 'Fragen an das Matrixxer-Wissen', mxp_url( 'wissen' ) ) );
+	if ( function_exists( 'mxbo_url' ) ) { $o[] = array( '🤿', 'Deep Dive', 'Alma führt dich in 3 Schritten', mxp_teil_url( 'deepdive' ) ); }
 	if ( function_exists( 'mxnn_url' ) ) { $o[] = array( '🔮', 'Traumdeutung', 'Träume deuten lassen', mxnn_url( array( 'nn' => 'traeume' ) ) ); }
 	$o[] = array( '📈', 'Meine Analyse', 'Auswertung mit KI', mxp_url( 'analyse' ) );
 	$o[] = array( '🚀', 'Astralreisen', 'Übungsreihe', mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) );
@@ -647,7 +647,7 @@ function mxp_mini( $aktiv ) {
 	$reihe = isset( $_GET['reihe'] ) ? sanitize_key( wp_unslash( $_GET['reihe'] ) ) : '';
 	if ( 'uebung' === $aktiv ) { $aktiv = in_array( $reihe, array( 'astral', 'dissoziation' ), true ) ? $reihe : ( 'luzid' === $reihe ? 'klartraum' : '' ); }
 	$t = array(
-		'wissen' => array( '🧠', 'AI-Mind', mxp_url( 'wissen' ) ),
+		'wissen' => array( '🧠', 'Matrixxer AI Mind', mxp_url( 'wissen' ) ),
 		'transformation' => array( '🦋', 'Wandel', mxp_url( 'transformation' ) ),
 		'klartraum' => array( '🌙', 'Klartraum', mxp_url( 'klartraum' ) ),
 		'astral' => array( '🌌', 'Astral', isset( $akt['astral'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : mxp_url( 'uebung' ) ),
@@ -777,8 +777,8 @@ function mxp_tore_html( $gross = false ) {
 	$an = function_exists( 'mxan_zugang' ) && mxan_zugang() && function_exists( 'mxan_karte_html' );
 	$tore = array(
 		array( 'wandel', 'Wandel', 'mit Alma', mxp_hat_zugang( 'wandel' ) ? mxp_url( 'transformation' ) : '' ),
-		array( 'durchlauf', 'Deep Dive', 'Geführt in 3 Schritten', $dk ? mxp_teil_url( 'deepdive' ) : '' ),
-		array( 'wissen', 'AI Mind', 'Matrixxer', mxp_hat_zugang( 'wissen' ) ? mxp_url( 'wissen' ) : '' ),
+		array( 'durchlauf', 'Deep Dive', 'mit Alma', $dk ? mxp_teil_url( 'deepdive' ) : '' ),
+		array( 'wissen', 'Matrixxer AI Mind', 'Gespräche mit Matrixxer', mxp_hat_zugang( 'wissen' ) ? mxp_url( 'wissen' ) : '' ),
 		array( 'klartraum', 'Klartraum', 'mit Luna', mxp_hat_zugang( 'klartraum' ) ? mxp_url( 'klartraum' ) : '' ),
 		array( 'astral', 'Astral&shy;reisen', '', isset( $akt['astral'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : '' ),
 		array( 'dissoziation', 'Dissozia&shy;tion', '', isset( $akt['dissoziation'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) : '' ),
@@ -847,7 +847,7 @@ function mxp_dd_seite() {
 add_filter( 'body_class', function ( $k ) { if ( mxp_dd_seite() ) { $k[] = 'mxp-dd-seite'; } return $k; } );
 function mxp_dd_kopf( $teil ) {
 	$ego = 'ego' === (string) $teil; $u = mxp_teil_url( 'deepdive' ); $up = mxco_url( array( 'ansicht' => 'uebung', 'mp' => 'deepdive', 'tab' => 'durchlauf', 'dds' => 'protokoll' ) );
-	$h = '<div class="mxp-ddk"><div class="mxp-ddk-t"><small>🧭 Im Mentor Portal</small><b>Deep Dive</b></div><nav class="mxp-ddt" aria-label="Deep Dive">';
+	$h = '<div class="mxp-ddk"><div class="mxp-ddk-t"><small>🧭 Im Mentor Portal</small><b>Deep Dive mit Alma</b></div><nav class="mxp-ddt" aria-label="Deep Dive">';
 	if ( $ego ) { $h .= '<a href="' . esc_url( $u ) . '">Gespräch</a><a href="' . esc_url( $up ) . '">Protokoll</a>'; }
 	else { $h .= '<button type="button" class="on" data-dds="eintragen">Gespräch</button><button type="button" data-dds="protokoll">Protokoll</button>'; }
 	$h .= '</nav></div>'; // seit 1.605.5 ohne Reiter Ego & Aspekte (Seite und Code bleiben, nur der Reiter ist weg)

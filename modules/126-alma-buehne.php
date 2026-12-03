@@ -7,7 +7,7 @@
    Ernte = alles, was Alma aus dem Gespräch mitnimmt: Vorschläge zum Bestätigen, heute Festgehaltenes, tragender Satz, Stärken. */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-function mxb_erlaubt() { return array( 'v', 't', 'sz', 'art', 'wt', 'tm', 'z', 'w', 'raum', 'los', 'wp', 'sn' ); }
+function mxb_erlaubt() { return array( 'v', 't', 'sz', 'art', 'wt', 'tm', 'z', 'w', 'raum', 'los', 'wp', 'sn', 'dd', 'dds' ); }
 
 // ---------------------------------------------------------------------------
 // Räume (Inhalt der Bühne und der Ernte)
@@ -188,7 +188,7 @@ function mxb_hub_teil() {
 		. $kachel( '📝', 'Über einen Eintrag sprechen', 'Trigger, Glaubenssatz, Thema …', 'v=thema' )
 		. $kachel( '🌿', 'Mein Raum', 'Überblick, Sätze, Stärken, Verlauf', 'v=weg' )
 		. '</div>'
-		. '<div class="mxg-bt">' . ( $nx ? $ln( 'v=sitzung&sz=' . $nx[0]['id'], 'mxg-btn gold', '▶ Weitermachen: Sitzung ' . (int) $nx[0]['nr'] ) : $ln( 'v=begleiter', 'mxg-btn gold', '▶ Weitermachen mit ' . esc_html( $nm ) ) ) . '</div>'
+		. '<div class="mxg-bt">' . ( $nx ? $ln( 'v=sitzung&sz=' . $nx[0]['id'], 'mxg-btn gold', '▶ Weitermachen: Sitzung ' . (int) $nx[0]['nr'] ) : $ln( 'v=begleiter', 'mxg-btn gold', '▶ Weitermachen mit ' . esc_html( $nm ) ) ) . ( mxb_dd_ok() ? ' ' . $ln( 'raum=deepdive', 'mxg-btn', '🧭 Deep Dive mit ' . esc_html( $nm ) ) : '' ) . '</div>'
 		. '<h3 class="mxg-uh">Weitere Bereiche</h3><div class="mxg-hm">'
 		. $kachel( '🗂', 'Alle Gespräche', 'Nachlesen nach Datum', 'v=gespraeche' )
 		. $kachel( '🌟', 'Sätze & Glaubenssätze', 'Tragende Sätze, Alt → Neu', 'v=weg&wt=saetze' )
@@ -252,11 +252,23 @@ function mxb_ernte_html() {
 	return $h;
 }
 
+// Seit 1.688.0: Deep Dive mit Alma direkt in der Bühne (ohne den Bereich zu verlassen)
+function mxb_dd_ok() { return function_exists( 'mxdk_ok' ) && function_exists( 'mxdk_pane' ) && mxdk_ok(); }
+function mxb_deepdive_html( $q ) {
+	if ( ! mxb_dd_ok() ) { return '<div class="mxk-card"><h3>🧭 Deep Dive mit Alma</h3><p>Dieser Bereich ist für dich noch nicht freigeschaltet.</p></div>'; }
+	$dd = (int) ( $q['dd'] ?? 0 ); $_GET['tab'] = 'durchlauf'; if ( $dd ) { $_GET['dd'] = (string) $dd; } else { unset( $_GET['dd'] ); }
+	$sub = 'protokoll' === ( $q['dds'] ?? '' ) ? 'protokoll' : 'eintragen';
+	$css = '<style>.mxb-dd .mxbo-pane{display:block!important}.mxb-dd .mxbo-sp{display:none!important}.mxb-dd .mxbo-sp.on{display:block!important}.mxb-dd .mxbo-sub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}</style>';
+	$js = '<script>(function(){var p=document.querySelector(\'.mxbo-pane[data-t="durchlauf"]\');if(!p)return;function sub(s){p.querySelectorAll(".mxbo-sub button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-s")===s)});p.querySelectorAll(".mxbo-sp").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-s")===s)})}var sb=p.querySelector(".mxbo-sub");if(sb&&!sb._d){sb._d=1;sb.addEventListener("click",function(e){var b=e.target.closest("button[data-s]");if(b)sub(b.getAttribute("data-s"))})}sub(' . wp_json_encode( $sub ) . ')})();</script>';
+	return ( function_exists( 'mxp_dd_css' ) ? mxp_dd_css() : '' ) . $css . '<div class="mxp-dd mxp-dd-gs mxb-dd">' . mxdk_pane( get_current_user_id() ) . '</div>' . $js;
+}
+
 // Ein Raum der Bühne: bisherige Ansicht ohne Rahmen, Reiter und Gesprächszeit
 function mxb_raum_html( $q ) {
 	$raum = $q['raum'] ?? '';
 	if ( 'menu' === $raum ) { return mxb_eigene_menu(); }
 	if ( 'ernte' === $raum ) { return mxb_ernte_html(); }
+	if ( 'deepdive' === $raum ) { return mxb_deepdive_html( $q ); }
 	if ( 'heute' === $raum || ( empty( $q['v'] ) && empty( $q['t'] ) && empty( $q['sz'] ) ) ) { return mxb_heute_html(); }
 	// Seit 1.683.0: alte Adressen führen zu den neuen Punkten in Mein Raum
 	$vv = $q['v'] ?? '';
@@ -303,7 +315,17 @@ function mxb_weg_html() {
 	$h .= '<div class="mxb-eig">' . mxb_eigene_menu() . '</div>';
 	// Themen & Werkzeuge: vorerst nicht im Menü (Seite bleibt erhalten, nur der Menüpunkt ist weg)
 	// $h .= $a( '🧰', 'Themen & Werkzeuge', 'v=themen', 'Trigger, tragende Sätze und mehr' );
-	$h .= '</div><div class="mxb-grp" data-g="k" style="display:none">';
+	$h .= '</div>';
+	if ( mxb_dd_ok() ) {
+		$h .= '<div class="mxb-grp" data-g="d" style="display:none">'
+			. $a( '🧭', 'Deep Dive mit ' . $nm, 'raum=deepdive', 'Gespräch starten oder weitermachen' )
+			. $a( '⚡', '1 · Trigger verarbeiten', 'raum=deepdive&dd=1', 'Vom Auslöser bis zur Integration' )
+			. $a( '☯️', '2 · Die zwei Seiten', 'raum=deepdive&dd=2', 'Ein Aspekt in der Tiefe' )
+			. $a( '🔎', '3 · Alle Glaubenssätze', 'raum=deepdive&dd=3', 'Thema für Thema herausarbeiten' )
+			. $a( '📜', 'Meine Deep Dives', 'raum=deepdive&dds=protokoll', 'Protokoll nachlesen' )
+			. '</div>';
+	}
+	$h .= '<div class="mxb-grp" data-g="k" style="display:none">';
 	// Kurs
 	if ( function_exists( 'mxtf_programm' ) ) {
 		$p = mxtf_prog(); $se = mxtf_sess(); $prog = mxtf_programm(); $ges = 0; $fg = 0; $nx = function_exists( 'mxtf_naechste' ) ? mxtf_naechste() : null; $nid = $nx ? $nx[0]['id'] : '';
@@ -440,7 +462,7 @@ function mxb_seite_html() {
 		. '@media(max-width:699px){' . $p . '{padding:10px 12px!important}' . $p . '.mxb-ha{width:100%}' . $p . '.mxb-ha a,' . $p . '.mxb-ha button{flex:1;padding:9px 8px}}</style>';
 	return $css . $alma . mxb_css() . $hcss . '<div class="mxb-wrap" id="mxb-wrap">'
 		. '<div class="mxkt mxal mxb-kopf mxb-hd"><div class="mxb-hl"><small>Mentor Portal' . ( '' !== $chip ? ' · Kurs: ' . esc_html( $chip ) : '' ) . '</small><h2>✨ Wandel mit ' . esc_html( mxtf_name() ) . '</h2></div>'
-		. '<div class="mxb-ha"><a class="mxb-hs" data-voll="1" href="' . esc_url( mxtf_url() ) . '">🏡 Start</a><button type="button" data-t="k">📖 Kurs</button><button type="button" data-t="g">💬 Gespräche</button><button type="button" data-t="r">🌿 Mein Raum</button><button type="button" class="mxb-wk" style="display:none"><b>Dein Weg</b></button><button type="button" class="mxb-ek" style="display:none"><b>🌾 Ernte</b></button></div></div>'
+		. '<div class="mxb-ha"><a class="mxb-hs" data-voll="1" href="' . esc_url( mxtf_url() ) . '">🏡 Start</a><button type="button" data-t="k">📖 Kurs</button><button type="button" data-t="g">💬 Gespräche</button>' . ( mxb_dd_ok() ? '<button type="button" data-t="d">🧭 Deep Dive</button>' : '' ) . '<button type="button" data-t="r">🌿 Mein Raum</button><button type="button" class="mxb-wk" style="display:none"><b>Dein Weg</b></button><button type="button" class="mxb-ek" style="display:none"><b>🌾 Ernte</b></button></div></div>'
 		. '<div class="mxb" id="mxb">'
 		. '<aside class="mxb-w" aria-label="Dein Weg"><div class="mxb-wi">' . mxb_weg_html() . '</div></aside>'
 		. '<main class="mxkt mxal mxb-st" aria-live="polite"><div class="mxb-lade">Einen Moment …</div></main>'

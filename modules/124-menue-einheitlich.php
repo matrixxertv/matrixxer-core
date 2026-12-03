@@ -243,6 +243,7 @@ function mxum_html( $uid ) {
 	// Seelenportal: feste Reihenfolge, Auswertung als ganze Zeile am Ende
 	$ord = array( 'Matrixxer AI Mind' => 1, 'Deep Dive' => 2, 'Traumdeutung' => 3, 'Ruhepol' => 4, 'Auswertung' => 5 );
 	usort( $mp_b, function ( $x, $y ) use ( $ord ) { return ( $ord[ $x[1] ] ?? 9 ) <=> ( $ord[ $y[1] ] ?? 9 ); } );
+	foreach ( $mp_b as $bi => $bx ) { if ( 'Deep Dive' === $bx[1] ) { $mp_b[ $bi ][1] = 'Deep Dive mit Alma'; } }
 	foreach ( $mp_b as $bi => $bx ) { if ( 'Auswertung' === $bx[1] ) { $mp_b[ $bi ]['voll'] = 1; $mp_b[ $bi ]['mehr'] = array( '🔍 Muster erkennen, die dir im Alltag entgehen', '🎭 Deine Aspekte und Glaubenssätze verstehen', '🌙 Träume, Schlaf, Stimmung und Energie verbinden', '📈 Deine Entwicklung sehen, auch was dir selbst nicht mehr auffällt', '🎯 Höchstens drei Punkte zum Dranbleiben, jede Auswertung bleibt gespeichert' ); } }
 	// Welt: Mentor Portal, wenn der Bereich dazugehört oder (auf neutralen Seiten wie Mein Tag, Tools, Start) die gewählte Welt das Portal ist
 	$mp_ok = $adm || ( function_exists( 'mxp_ok' ) && mxp_ok() );

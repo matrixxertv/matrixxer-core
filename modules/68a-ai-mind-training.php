@@ -84,7 +84,7 @@ add_action( 'admin_post_mxar_aktion', function () {
 } );
 
 add_action( 'admin_menu', function () {
-	add_submenu_page( 'edit.php?post_type=mx_woche', 'AI Mind trainieren', 'AI Mind trainieren', 'manage_options', 'mxar-admin', 'mxar_admin_page' );
+	add_submenu_page( 'edit.php?post_type=mx_woche', 'Matrixxer AI Mind trainieren', 'Matrixxer AI Mind trainieren', 'manage_options', 'mxar-admin', 'mxar_admin_page' );
 } );
 
 function mxar_karte( $farbe, $titel, $inhalt ) {
@@ -96,7 +96,7 @@ function mxar_admin_page() {
 	$act = esc_url( admin_url( 'admin-post.php' ) ); $nf = wp_nonce_field( 'mxar', '_wpnonce', true, false );
 	$l = mxar_items(); $offen = 0; foreach ( $l as $e ) { if ( '' === $e['a'] ) { $offen++; } }
 	global $wpdb; $bsp = ( ! empty( $wpdb ) && function_exists( 'mxw_log_t' ) ) ? (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . mxw_log_t() . ' WHERE status IN (1,2)' ) : 0;
-	echo '<div class="wrap"><h1>AI Mind trainieren</h1><p style="max-width:900px">Der AI Mind beantwortet erfundene, aber typische Besucherfragen. Du bewertest die Antworten, und jede gute oder korrigierte Antwort wird zum Beispiel für künftige Antworten. Testnutzer braucht es dafür nicht.</p>';
+	echo '<div class="wrap"><h1>Matrixxer AI Mind trainieren</h1><p style="max-width:900px">Der Matrixxer AI Mind beantwortet erfundene, aber typische Besucherfragen. Du bewertest die Antworten, und jede gute oder korrigierte Antwort wird zum Beispiel für künftige Antworten. Testnutzer braucht es dafür nicht.</p>';
 	$fe = get_option( 'mxar_fehler', '' ); if ( '' !== $fe ) { echo '<div class="notice notice-error"><p>' . esc_html( $fe ) . '</p></div>'; }
 
 	// Start
@@ -126,6 +126,6 @@ function mxar_admin_page() {
 			. $f( 'weg', 'Verwerfen' ) . '</div>';
 	}
 	echo mxar_karte( '#2e9e5b', '📝 Zu bewerten (' . count( $fertig ) . ')', $h ?: '<p style="margin:0">Nichts offen. Starte oben eine Runde.</p>' );
-	echo mxar_karte( '#2a7fb8', 'ℹ️ Wie es lernt', '<p style="margin:0">Die 8 neuesten guten oder korrigierten Antworten stehen immer im Prompt des AI Mind. Bei jeder Frage kommen bis zu 3 weitere dazu, die inhaltlich am besten passen. Je mehr du bewertest, desto näher klingt er an euch.</p>' );
+	echo mxar_karte( '#2a7fb8', 'ℹ️ Wie es lernt', '<p style="margin:0">Die 8 neuesten guten oder korrigierten Antworten stehen immer im Prompt des Matrixxer AI Mind. Bei jeder Frage kommen bis zu 3 weitere dazu, die inhaltlich am besten passen. Je mehr du bewertest, desto näher klingt er an euch.</p>' );
 	echo '</div>';
 }
