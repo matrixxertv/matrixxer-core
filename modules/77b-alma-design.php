@@ -93,10 +93,10 @@ function mxal_rahmen( $x ) {
 	try { return mxal_rahmen_roh( $x ); } catch ( \Throwable $e ) { return $x; } // geht im Rahmen etwas schief, kommt die Seite wie früher
 }
 function mxal_rahmen_roh( $x ) {
-	if ( false !== strpos( $x, 'noch geschlossen' ) || ! empty( $GLOBALS['mxb_frag'] ) ) { return $x; } // seit 1.643.0: die Bühne holt nur den Inhalt ohne Rahmen
 	$v = isset( $_GET['v'] ) ? sanitize_key( wp_unslash( $_GET['v'] ) ) : '';
-	$t = isset( $_GET['t'] ) ? sanitize_key( wp_unslash( $_GET['t'] ) ) : '';
 	if ( in_array( $v, array( 'thema', 'gedaechtnis', 'themen', 'weg' ), true ) && function_exists( 'mxtf_weg_start' ) ) { $pre = mxtf_weg_start(); if ( '' !== $pre && false !== strpos( $x, $pre ) ) { $x = str_replace( $pre, '', $x ); } } // Mein Weg und Was passt heute stehen nur auf Start (Kurs-Start), nicht in Mein Raum
+	if ( false !== strpos( $x, 'noch geschlossen' ) || ! empty( $GLOBALS['mxb_frag'] ) ) { return $x; } // seit 1.643.0: die Bühne holt nur den Inhalt ohne Rahmen
+	$t = isset( $_GET['t'] ) ? sanitize_key( wp_unslash( $_GET['t'] ) ) : '';
 	$css = function_exists( 'mxkt_reiter_css_js' ) ? preg_replace( '~<script\b.*?</script>~s', '', mxkt_reiter_css_js() ) : '';
 	$sf = function_exists( 'mxkt_l_css' ) ? '' : '';
 	return $css . mxal_css() . '<div class="mxkt mxal">' . mxal_kopf_html() . mxal_reiter_html( $v, $t ) . $x . '</div>';
