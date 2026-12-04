@@ -840,6 +840,18 @@ function mxp_intro_daten() {
 			'Aspekt = ein innerer Anteil von dir. Glaubenssatz = ein Satz, den du für wahr hältst.' ),
 	);
 }
+// 1.702.1 Alma und Luna zeigen ihr Gesicht mit Hintergrund oben auf ihrer Seite
+function mxp_intro_gesicht_css() {
+	static $done = false; if ( $done ) { return ''; } $done = true;
+	$u = function ( $p ) { return esc_url( plugins_url( 'img/' . $p, MXC_FILE ) ); };
+	return '<style>.mxin-alma,.mxin-luna{position:relative;overflow:hidden;min-height:150px;padding-right:150px!important;background-size:cover!important;background-position:center!important}'
+		. '.mxin-alma{background:linear-gradient(90deg,rgba(11,8,24,.93) 45%,rgba(11,8,24,.55)),url(' . $u( 'wandel/bg.webp' ) . ') center/cover!important}'
+		. '.mxin-luna{background:linear-gradient(90deg,rgba(11,8,24,.93) 45%,rgba(11,8,24,.55)),url(' . $u( 'luna/bg.webp' ) . ') center/cover!important}'
+		. '.mxin-face{position:absolute;top:14px;right:16px;width:120px;height:120px;border-radius:50%;border:3px solid #d9b95f;background-size:cover;background-position:center 30%}'
+		. '.mxin-alma .mxin-face{background-image:url(' . $u( 'alma.jpg' ) . ');box-shadow:0 0 30px rgba(255,214,120,.7)}'
+		. '.mxin-luna .mxin-face{background-image:url(' . $u( 'luna-gesicht.jpg' ) . ');box-shadow:0 0 30px rgba(140,160,255,.7)}'
+		. '@media(max-width:700px){.mxin-alma,.mxin-luna{padding-right:18px!important;padding-top:104px!important}.mxin-face{width:80px;height:80px;top:12px;right:50%;margin-right:-40px}}</style>';
+}
 function mxp_intro_html( $key ) {
 	$d = mxp_intro_daten(); if ( ! isset( $d[ $key ] ) ) { return ''; } $x = $d[ $key ];
 	$pal = array( '#d9b95f', '#7fb98a', '#7aa7e0', '#a493e6' ); $st = ''; foreach ( $x[3] as $i => $s ) { $fc = ' style="--c:' . $pal[ $i % 4 ] . '"';
@@ -847,7 +859,7 @@ function mxp_intro_html( $key ) {
 		else { $st .= '<li' . $fc . '><b>' . esc_html( $s[0] ) . '</b><span>' . esc_html( $s[1] ) . '</span></li>'; }
 	}
 	return '<style>.mxin{box-sizing:border-box;margin:0 0 14px;padding:16px 18px;border-radius:18px;background:linear-gradient(180deg,#171030,#0b0818);border:1px solid #8a7440;box-shadow:0 0 18px rgba(217,185,95,.12);color:#f1ecff;text-align:left}.mxin *{box-sizing:border-box}.mxin small{display:block;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#ebd38f}.mxin h3{margin:3px 0 8px;font-size:1.2rem;color:#fff;-webkit-text-fill-color:#fff}.mxin p{margin:0 0 7px;font-size:.95rem;line-height:1.5;color:#e6dfff;-webkit-text-fill-color:#e6dfff}.mxin p b{color:#ebd38f;-webkit-text-fill-color:#ebd38f}.mxin ol{list-style:none;margin:10px 0 8px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.mxin ol.mxin-4{grid-template-columns:repeat(2,minmax(0,1fr))}.mxin ol{margin:14px 0 12px;gap:12px}.mxin div.mxin-id{margin:0 0 12px}.mxin li{--c:#d9b95f;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--c);border-top:5px solid var(--c);box-shadow:0 0 12px rgba(0,0,0,.25)}.mxin li b{display:block;margin:0 0 4px;font-size:.95rem;color:var(--c);-webkit-text-fill-color:var(--c)}.mxin li span{display:block;font-size:.86rem;line-height:1.4;color:#e6dfff;-webkit-text-fill-color:#e6dfff}.mxin div.mxin-id>b{display:block;margin:0 0 6px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:#ebd38f;-webkit-text-fill-color:#ebd38f}.mxin div.mxin-id{padding:12px 14px;border-radius:12px;background:rgba(217,185,95,.1);border-left:3px solid #d9b95f;font-size:1rem}.mxin li.mxin-go a{display:block;padding:12px 14px;border-radius:12px;text-decoration:none;color:inherit}.mxin li.mxin-go{padding:0}.mxin li.mxin-go a:hover{background:rgba(255,255,255,.07)}.mxin .mxin-b{margin:6px 0 0;font-size:.85rem;color:#cfc6f3;-webkit-text-fill-color:#cfc6f3}@media(max-width:700px){.mxin ol{grid-template-columns:1fr}}</style>'
-		. '<div class="mxin" role="note"><small>🧭 Worum geht es hier?</small><h3>' . esc_html( $x[0] ) . '</h3>'
+		. mxp_intro_gesicht_css() . '<div class="mxin' . ( in_array( $key, array( 'alma', 'luna' ), true ) ? ' mxin-' . $key : '' ) . '" role="note">' . ( in_array( $key, array( 'alma', 'luna' ), true ) ? '<div class="mxin-face" aria-hidden="true"></div>' : '' ) . '<small>🧭 Worum geht es hier?</small><h3>' . esc_html( $x[0] ) . '</h3>'
 		. ( ! empty( $x[5] ) ? '<div class="mxin-id"><b>Die Idee dahinter</b><p>' . implode( '</p><p>', array_map( 'esc_html', explode( '\n\n', $x[5] ) ) ) . '</p></div>' : '' ) . '<p><b>Was ist das?</b> ' . esc_html( $x[1] ) . '</p>' . ( empty( $x[5] ) ? '<p><b>Wofür ist es gut?</b> ' . esc_html( $x[2] ) . '</p>' : '' ) . '<ol' . ( count( $x[3] ) === 4 ? ' class="mxin-4"' : '' ) . '>' . $st . '</ol>'
 		. ( '' !== $x[4] ? '<p class="mxin-b"><b>Kurz erklärt:</b> ' . esc_html( $x[4] ) . '</p>' : '' ) . '</div>';
 }
