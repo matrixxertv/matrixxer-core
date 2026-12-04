@@ -394,3 +394,27 @@ function mxas_html() {
 	$h .= '<div class="mxas-p" data-p="prot"><div class="mxas-2"><div class="mxas-l pr" id="mxas-rl"></div><div class="mxas-c" id="mxas-rv"></div></div></div></div>';
 	return $h . '<script>' . str_replace( '__D__', wp_json_encode( $js ), mxas_js() ) . '</script>';
 }
+
+// Seit 1.716.0: Wissen zu Astralreisen aus Matrixxer AI Mind als Textdatei herunterladen (nur Admin), Grundlage für Lunas Wissen
+function mxas_export_knopf() {
+	if ( ! mxas_ok() ) { return ''; }
+	$u = wp_nonce_url( admin_url( 'admin-post.php?action=mxas_export' ), 'mxas_export' );
+	return '<p style="margin:16px 0 0;text-align:center"><a href="' . esc_url( $u ) . '" style="display:inline-block;padding:12px 20px;border:1px solid #c9a24b;border-radius:12px;background:#0b0b12;color:#f3e3b3;font-weight:700;text-decoration:none">Astralreisen-Wissen als Textdatei herunterladen</a></p>';
+}
+add_action( 'admin_post_mxas_export', function () {
+	if ( ! mxas_ok() ) { wp_die( 'Keine Berechtigung.' ); }
+	check_admin_referer( 'mxas_export' ); global $wpdb;
+	$stamme = array( 'astral', 'austritt', 'außerkörper', 'ausserkörper', 'schlafstarre', 'schlaflähmung', 'vibration', 'hypnagog', 'seelenreise', 'körperverlassen', 'feinstoff', 'silberschnur', 'roll-out', 'lift-out', 'phasing', 'seiltechnik', 'out of body', 'obe' );
+	$teile = array(); $args = array();
+	foreach ( $stamme as $x ) { $teile[] = '(text LIKE %s OR titel LIKE %s)'; $l = '%' . $wpdb->esc_like( $x ) . '%'; $args[] = $l; $args[] = $l; }
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT typ,qid,titel,url,teil,text FROM ' . mxw_t() . ' WHERE ' . implode( ' OR ', $teile ) . ' ORDER BY typ,qid,teil LIMIT 3000', $args ) );
+	$g = array(); foreach ( $rows as $r ) { $g[ $r->typ . ':' . $r->qid ][] = $r; }
+	$out = "WISSEN ZU ASTRALREISEN AUS MATRIXXER AI MIND\nQuellen: " . count( $g ) . ', Textstellen: ' . count( $rows ) . "\n\n";
+	foreach ( $g as $liste ) {
+		$out .= str_repeat( '=', 60 ) . "\n" . $liste[0]->titel . ' (' . $liste[0]->typ . ")\n" . $liste[0]->url . "\n\n";
+		foreach ( $liste as $r ) { $out .= trim( wp_strip_all_tags( (string) $r->text ) ) . "\n\n"; }
+		if ( strlen( $out ) > 3000000 ) { $out .= "\n[Weitere Quellen wegen der Größe abgeschnitten]\n"; break; }
+	}
+	nocache_headers(); header( 'Content-Type: text/plain; charset=utf-8' ); header( 'Content-Disposition: attachment; filename="AI-Mind-Astralreisen.txt"' );
+	echo $out; exit;
+} );
