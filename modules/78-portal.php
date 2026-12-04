@@ -1318,13 +1318,14 @@ function mxp_bald_html( $reihe, $x ) {
 		. '.mxpb .mxpb-h{display:none;margin:12px 0 0;padding:14px 16px;border-radius:16px;background:#e4dcf8;color:#241a52;font-weight:700;text-align:center}.mxpb .mxpb-h.an{display:block}'
 		. '.mxpb .mxpb-in{display:none;margin:12px 0 0;padding:14px;border-radius:16px;background:#e4dcf8;color:#241a52}.mxpb .mxpb-in.an{display:block}.mxpb .mxpb-in *{color:#241a52}.mxpb .mxpb-in h2,.mxpb .mxpb-in h3{color:#6a4f10}.mxpb .mxpb-in .mxk-btn,.mxpb .mxpb-in a.mxk-btn{color:#1a1405}'
 		. '@media(max-width:700px){.mxpb{padding:10px}.mxpb .mxpb-r{gap:6px}.mxpb .mxpb-k{min-height:132px;padding:12px 4px;gap:6px;border-radius:14px}.mxpb .mxpb-k b{font-size:.88rem}.mxpb .mxpb-k em{font-size:.74rem}.mxpb .mxpb-s{width:20px;height:20px}.mxpb .mxpb-i{font-size:1.5rem}}'
-		. '</style><div class="mxpb"><div class="mxpb-g"><small>🧭 Im Mentor Portal</small><h2>' . $ico . ' ' . esc_html( $titel ) . '</h2></div><div class="mxpb-r">';
+		. '</style>' . ( ! $astral ? mxp_cognitus_css() . '<style>.mxpb-cog{position:relative}.mxpb-cog .mxpb-g{padding-right:120px;min-height:104px}.mxpb-cog .mxp-tk-face{top:14px;right:18px}</style>' : '' ) . '<div class="mxpb' . ( ! $astral ? ' mxpb-cog' : '' ) . '">' . ( ! $astral ? '<div class="mxp-tk-face" aria-hidden="true"><i></i><b>Cognitus</b></div>' : '' ) . '<div class="mxpb-g"><small>🧭 Im Mentor Portal</small><h2>' . $ico . ' ' . esc_html( $titel ) . '</h2></div><div class="mxpb-r">';
 	foreach ( $k as $i => $c ) {
 		$in = ( 0 === $i ? '<span class="mxpb-i" aria-hidden="true">' . $ico . '</span>' : '' ) . ( '' !== $c[0] ? '<b>' . esc_html( $c[0] ) . '</b>' : '' ) . $lock . '<em>' . esc_html( $c[1] ) . '</em>';
 		$h .= 0 === $i ? '<button type="button" class="mxpb-k" data-mxpb="1" aria-expanded="false">' . $in . '</button>' : '<div class="mxpb-k">' . $in . '</div>';
 	}
 	$h .= '</div><div class="mxpb-h" role="status" aria-live="polite">&#128274; Öffnet Anfang 2027</div>';
 	if ( $adm && is_string( $x ) && '' !== $x ) { $h .= '<div class="mxpb-in"><p style="margin:0 0 8px;font-size:.8rem;font-weight:800;color:#5d5290">Nur für dich sichtbar (für alle anderen gesperrt)</p>' . $x . '</div>'; }
+	if ( ! $astral && $adm && function_exists( 'mxcg_html' ) ) { $h .= mxcg_html(); } // 1.704.0 Gespräch mit Cognitus
 	$h .= '</div><script>(function(){document.querySelectorAll("[data-mxpb]").forEach(function(b){if(b.mxpb)return;b.mxpb=1;b.addEventListener("click",function(){var w=b.closest(".mxpb"),i=w.querySelector(".mxpb-in"),t=w.querySelector(".mxpb-h"),a=i?i:t,o=a.classList.contains("an");if(i){i.classList.toggle("an",!o)}else{t.classList.toggle("an",!o)}b.classList.toggle("an",!o);b.setAttribute("aria-expanded",o?"false":"true")})})})();</script>';
 	return $h;
 }
