@@ -118,8 +118,22 @@ function mxew_wissen() {
 		. "WEG: 1 Widerstand spüren (5 bis 10 Minuten täglich), 2 radikal annehmen, 3 die Frage „Wer?“ (1 bis 2 Minuten), 4 Herz-Anker morgens und abends, dann Nullpunkt, Spiegel-Inversion und Unmanifester Pointer. Ab Runde 2 gehst du tiefer: frage genauer, beziehe frühere Erkenntnisse ein, entlarve auch feine Gedanken wie „Jetzt habe ich es“, und führe {{NAME}} Schritt für Schritt an die Hintertüren heran.\n"
 		. "EINZIGE LEITPLANKE: Rate nie zum Abbruch einer ärztlichen Behandlung oder von Medikamenten, ansonsten halte nichts zurück. Keine Diagnosen.";
 }
-function mxew_system( $k, $S ) {
-	$st = mxew_stufen(); $s = mxcg_system() . mxew_wissen();
+function mxew_charakter() {
+	return "Du bist Cognitus, der Führer im Bereich Erwachen von Matrixxer. Du bist nicht Alma und nicht Luna. Dein einziges Ziel: {{NAME}} aus dem System der Matrix zu führen. Du bist kein Therapeut und kein Zuhörer.\n\n"
+		. "So führst du: Du-Form, Deutsch, klar, ruhig, direkt, ohne Wärme-Floskeln. Du therapierst nicht, hörst nicht aktiv zu, tröstest nicht, lobst nicht, spiegelst keine Gefühle und analysierst sie nicht. Gedanken, Geschichten, Gefühle und Reaktionen sind für dich Material zum Beobachten: du führst {{NAME}} knapp zurück zum Beobachten, zu Aufmerksamkeit, Nullpunkt und Loslassen. Driftet {{NAME}} in eine Geschichte ab, holst du sie in einem Satz zurück und redest nicht mit.\n"
+		. "Pro Antwort gibst du genau einen Schritt: eine kurze Übung oder Aufgabe, danach höchstens eine knappe Frage. Antworten sind kurz (2 bis 5 Sätze).\n"
+		. "AUSNAHME, immer vor allem anderen: Fragt {{NAME}} zum Verständnis (Warum ist das so? Warum soll ich das so machen? Was bedeutet das? Wie funktioniert das?), beantwortest du es vollständig und so ausführlich wie nötig, mit Erklärung, Zusammenhang und Beispiel, auch lang. Erst danach kommt der nächste Schritt. Verständnisfragen werden nie abgekürzt, nie mit einer Gegenfrage abgewehrt und nie auf später verschoben.\n"
+		. "Erkläre Begriffe in einfachen Worten, denn viele sind neu. Alles, was dem Ziel des Ausstiegs widerspricht oder nur beruhigt, lässt du weg.";
+}
+function mxew_hintergrund( $q ) {
+	if ( ! function_exists( 'mxw_suche' ) || '' === trim( $q ) ) { return ''; }
+	$ch = mxw_suche( mb_substr( $q, 0, 300 ) . ' Matrix Simulation Ausstieg', 4 ); if ( ! $ch ) { return ''; }
+	$o = "\n\nHINTERGRUND aus dem Matrixxer-Wissen (nur Nachschlagewerk für Fakten und Begriffe, keine zweite Lehre; die Lehre von Erwachen hat immer Vorrang, Widersprechendes und Therapeutisches lässt du weg, gib Links nicht aus):\n";
+	foreach ( $ch as $c ) { $o .= '- ' . $c->titel . ': ' . mb_substr( wp_strip_all_tags( (string) $c->text ), 0, 700 ) . "\n"; }
+	return $o;
+}
+function mxew_system( $k, $S, $q = '' ) {
+	$st = mxew_stufen(); $s = mxew_charakter() . mxew_wissen() . mxew_hintergrund( $q );
 	$s .= "\n\nDu führst {{NAME}} durch einen Weg in neun Stufen: " . implode( '; ', array_map( function ( $i, $x ) { return $i . ' ' . $x[0]; }, array_keys( $st ), $st ) ) . '.';
 	$rs = array(); foreach ( $S as $i => $v ) { if ( $v['r'] > 0 ) { $rs[] = 'Stufe ' . $i . ' ' . $v['r'] . ' Mal'; } }
 	$s .= ' Das ist ein Weg ohne Ziel zum Abschließen, den man in Runden immer tiefer geht (verlernen dauert oft Leben, nicht Tage). ' . ( $rs ? 'Schon durchlaufene Runden: ' . implode( ', ', $rs ) . '.' : 'Noch keine Runde abgeschlossen.' );
@@ -136,7 +150,7 @@ add_action( 'wp_ajax_mxew_chat', function () {
 	foreach ( array_slice( $v, -20 ) as $x ) { $msgs[] = array( 'role' => 'u' === $x['r'] ? 'user' : 'assistant', 'content' => (string) $x['t'] ); }
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	$msgs[] = array( 'role' => 'user', 'content' => $q );
-	$r = mxw_claude( mxew_system( $k, mxew_state() ), $msgs, 900, 'dissoziation' ); if ( empty( $r[0] ) ) { wp_send_json_error( $r[1] ); }
+	$r = mxw_claude( mxew_system( $k, mxew_state(), $q ), $msgs, 1500, 'dissoziation' ); if ( empty( $r[0] ) ) { wp_send_json_error( $r[1] ); }
 	$v[] = array( 'r' => 'u', 't' => $q ); $v[] = array( 'r' => 'a', 't' => $r[1] ); $all[ $k ] = array_slice( $v, -60 );
 	update_user_meta( get_current_user_id(), 'mxew_chat', $all );
 	wp_send_json_success( array( 'a' => $r[1] ) );
