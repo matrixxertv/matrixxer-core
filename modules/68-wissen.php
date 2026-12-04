@@ -952,7 +952,7 @@ function mxw_chat_html( $inline = false ) {
 /* 1.701.0 Foto von Nicki & Jonathan im Kopf der Seite (Desktop rechts, Handy darunter) */
 html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-k{position:relative}
 html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-k::after{content:"";display:block;height:96px;margin:10px 0 0;background:url(__FOTO__) center/contain no-repeat}
-@media(min-width:801px){html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-k{padding-right:280px}html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-k::after{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:250px;height:130px;margin:0;background-position:right center}}
+@media(min-width:801px){html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-k{padding-right:280px!important;min-height:130px;box-sizing:border-box}html body .mxw-b.mxw-in.mxw-in.mxw-in .mxw-k::after{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:250px;height:130px;margin:0;background-position:right center}}
 /* 1.700.0 Foto von Nicki & Jonathan über jeder Antwort */
 .mxw-a::before{content:"Nicki & Jonathan\A(Matrixxer)";white-space:pre;display:block;min-height:46px;padding:2px 0 2px 84px;margin:0 0 8px;background:url(__FOTO__) left center/auto 46px no-repeat;font-weight:800;font-size:.9rem;line-height:1.25;display:flex;align-items:center}
 .mxw-q{margin:10px 0 0;font-size:.85rem;border-top:1px solid #eee;padding-top:8px}.mxw-q a{color:#5b34d1;text-decoration:underline;display:block;margin:3px 0}
