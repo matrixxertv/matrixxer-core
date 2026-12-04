@@ -1305,7 +1305,7 @@ function mxp_bald_html( $reihe, $x ) {
 	$adm = current_user_can( 'manage_options' );
 	$astral = 'astral' === $reihe;
 	$sv = ! $astral && ! empty( $_GET['sv'] ); // 1.705.0 „Sich selbst verlernen“ mit Cognitus (Gespräch) ist ein eigener Bereich neben dem Kurs Dissoziation
-	if ( $sv && $adm && function_exists( 'mxer_html' ) ) { return mxer_html(); } // 1.706.0 Erwachen mit Cognitus (Untertitel Sich selbst verlernen): eigener Bereich mit Reitern
+	if ( $sv && $adm && function_exists( 'mxew_html' ) ) { return mxew_html(); } // 1.706.0 Erwachen mit Cognitus (Untertitel Sich selbst verlernen): eigener Bereich mit Reitern
 	$titel = $astral ? 'Astralreisen' : ( $sv ? 'Erwachen mit Cognitus' : 'Dissoziation' );
 	$ico = $astral ? '🚀' : ( $sv ? '🪞' : '🌀' );
 	$k = array(
@@ -1313,11 +1313,13 @@ function mxp_bald_html( $reihe, $x ) {
 		$astral ? array( 'Astrale Nächte', 'Öffnet Mitte 2027', 0 ) : array( '', 'Öffnet Mitte 2027', 0 ),
 		array( '', 'Öffnet Mitte 2027', 0 ),
 	);
+	if ( $sv ) { $k = array( $k[0] ); } // Erwachen mit Cognitus: nur eine Karte, kein Platz für weitere
 	$lock = '<svg class="mxpb-s" viewBox="0 0 24 24" fill="none" stroke="#ebd38f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 	$h = ( $sv && $adm ? mxp_intro_html( 'dissoziation' ) : '' ) . '<style>'
 		. '.mxpb{box-sizing:border-box;margin:0 0 16px;padding:14px;border-radius:22px;background:#0b0818;border:1.5px solid #8a7440;color:#fff}.mxpb *{box-sizing:border-box}'
 		. '.mxpb .mxpb-g{margin:0 0 12px;text-align:left}.mxpb .mxpb-g small{display:block;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#ebd38f}.mxpb .mxpb-g h2{margin:3px 0 0;font-size:1.35rem;line-height:1.2;color:#fff}'
 		. '.mxpb .mxpb-r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}'
+		. '.mxpb .mxpb-r.e1{grid-template-columns:1fr}'
 		. '.mxpb .mxpb-k{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:170px;padding:16px 10px;border-radius:18px;background:linear-gradient(180deg,#171030,#0b0818);border:1px solid #8a7440;box-shadow:0 0 18px rgba(217,185,95,.12);color:#fff;text-align:center;font:inherit;cursor:default;width:100%}'
 		. '.mxpb button.mxpb-k{cursor:pointer}.mxpb .mxpb-k b{display:block;font-size:1.15rem;line-height:1.2;color:#fff;-webkit-text-fill-color:#fff}.mxpb .mxpb-k em{display:block;font-style:normal;font-size:.9rem;font-weight:700;color:#ebd38f;-webkit-text-fill-color:#ebd38f}.mxpb .mxpb-s{width:26px;height:26px}'
 		. '.mxpb .mxpb-k.an{border-color:#d9b95f;box-shadow:0 0 22px rgba(217,185,95,.35)}'
@@ -1325,7 +1327,7 @@ function mxp_bald_html( $reihe, $x ) {
 		. '.mxpb .mxpb-h{display:none;margin:12px 0 0;padding:14px 16px;border-radius:16px;background:#e4dcf8;color:#241a52;font-weight:700;text-align:center}.mxpb .mxpb-h.an{display:block}'
 		. '.mxpb .mxpb-in{display:none;margin:12px 0 0;padding:14px;border-radius:16px;background:#e4dcf8;color:#241a52}.mxpb .mxpb-in.an{display:block}.mxpb .mxpb-in *{color:#241a52}.mxpb .mxpb-in h2,.mxpb .mxpb-in h3{color:#6a4f10}.mxpb .mxpb-in .mxk-btn,.mxpb .mxpb-in a.mxk-btn{color:#1a1405}'
 		. '@media(max-width:700px){.mxpb{padding:10px}.mxpb .mxpb-r{gap:6px}.mxpb .mxpb-k{min-height:132px;padding:12px 4px;gap:6px;border-radius:14px}.mxpb .mxpb-k b{font-size:.88rem}.mxpb .mxpb-k em{font-size:.74rem}.mxpb .mxpb-s{width:20px;height:20px}.mxpb .mxpb-i{font-size:1.5rem}}'
-		. '</style><div class="mxpb"><div class="mxpb-g"><small>🧭 Im Mentor Portal</small><h2>' . $ico . ' ' . esc_html( $titel ) . '</h2></div><div class="mxpb-r">';
+		. '</style><div class="mxpb"><div class="mxpb-g"><small>🧭 Im Mentor Portal</small><h2>' . $ico . ' ' . esc_html( $titel ) . '</h2></div><div class="mxpb-r' . ( $sv ? ' e1' : '' ) . '">';
 	foreach ( $k as $i => $c ) {
 		$in = ( 0 === $i ? '<span class="mxpb-i" aria-hidden="true">' . $ico . '</span>' : '' ) . ( '' !== $c[0] ? '<b>' . esc_html( $c[0] ) . '</b>' : '' ) . $lock . '<em>' . esc_html( $c[1] ) . '</em>';
 		$h .= 0 === $i ? '<button type="button" class="mxpb-k" data-mxpb="1" aria-expanded="false">' . $in . '</button>' : '<div class="mxpb-k">' . $in . '</div>';
