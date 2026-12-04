@@ -1306,6 +1306,7 @@ function mxp_bald_html( $reihe, $x ) {
 	$astral = 'astral' === $reihe;
 	$sv = ! $astral && ! empty( $_GET['sv'] ); // 1.705.0 „Sich selbst verlernen“ mit Cognitus (Gespräch) ist ein eigener Bereich neben dem Kurs Dissoziation
 	if ( $sv && $adm && function_exists( 'mxew_html' ) ) { return mxew_html(); } // 1.706.0 Erwachen mit Cognitus (Untertitel Sich selbst verlernen): eigener Bereich mit Reitern
+	if ( ! $astral && ! $sv && $adm && empty( $_GET['alt'] ) && function_exists( 'mxdz_html' ) ) { return mxdz_html() . '<p style="text-align:center;margin:8px 0"><a href="' . esc_url( add_query_arg( 'alt', '1' ) ) . '" style="color:#d9b95f;font-weight:700">Zur bisherigen Übungsreihe Dissoziation</a></p>'; } // 1.712.0 geführter Kurs Dissoziation mit Cognitus
 	$titel = $astral ? 'Astralreisen' : ( $sv ? 'Erwachen mit Cognitus' : 'Dissoziation' );
 	$ico = $astral ? '🚀' : ( $sv ? '🪞' : '🌀' );
 	$k = array(
