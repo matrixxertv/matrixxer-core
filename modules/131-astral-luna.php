@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  * Vorerst nur für die Leitung sichtbar. Wissen: Academy Astralreisen, klassische Methoden (Monroe, Bruce, Muldoon, Fox, Dalí) und eigene Wege (Dissoziation).
  */
 function mxas_ok() { return is_user_logged_in() && current_user_can( 'manage_options' ); }
-function mxas_klassen() {
+function mxas_klassen_basis() {
 	$L = function ( $t, $x ) { return array( 'lektion', $t, $x, 0 ); };
 	$T = function ( $t, $x, $d ) { return array( 'training', $t, $x, $d ); };
 	$R = function ( $t, $x, $ziel, $tech ) { return array( 'reise', $t, $x, 0, $ziel, $tech ); };
@@ -86,6 +86,15 @@ function mxas_klassen() {
 		) ),
 	);
 }
+function mxas_klassen() {
+	$k = mxas_klassen_basis(); $P = function ( $t, $x, $art ) { return array( 'pruefung', $t, $x, 0, $art ); };
+	$k['k1'][2]['g_p'] = $P( 'Meilenstein Klasse 1: Grundlagen', 'Sechs kurze Fragen zu den Lehrtexten. Bestanden ab 5 richtigen Antworten.', 'quiz' );
+	$k['k4'][2]['v_p'] = $P( 'Meilenstein Klasse 4: Vibration', 'Sechs kurze Fragen zu Vibration und Wachheit. Bestanden ab 5 richtigen Antworten.', 'quiz' );
+	$k['k5'][2]['a_p'] = $P( 'Meilenstein Klasse 5: Deine Techniken', 'Bestanden, wenn du in deinen Check-ins mindestens 5 Mal Stufe 3 (Vibrationen) oder höher erreicht hast.', 'praxis_checks' );
+	$k['k6'][2]['p_p'] = $P( 'Meilenstein Klasse 6: Der Austritt', 'Bestanden, wenn du eine Reise oder Übung mit Stufe 6 (voller Austritt) oder höher protokolliert hast.', 'praxis_austritt' );
+	$eg = mxas_p()['eigen']; if ( $eg ) { $it = array(); foreach ( $eg as $id => $e ) { $it[ $id ] = array( 'training', $e['titel'], $e['text'] . ( '' !== (string) $e['grund'] ? ' (Warum: ' . $e['grund'] . ')' : '' ), (int) $e['tage'], '', '' ); } $k['ke'] = array( 'Meine eigenen Übungen', 'Übungen, die Luna dir nach euren Gesprächen persönlich gegeben hat.', $it ); }
+	return $k;
+}
 function mxas_items() { $o = array(); foreach ( mxas_klassen() as $kid => $k ) { foreach ( $k[2] as $id => $x ) { $o[ $id ] = array( 'id' => $id, 'klasse' => $kid, 'typ' => $x[0], 'titel' => $x[1], 'text' => $x[2], 'tage' => (int) $x[3], 'ziel' => $x[4] ?? '', 'tech' => $x[5] ?? '' ); } } return $o; }
 function mxas_stufen() { return array( 0 => 'Nichts bemerkt', 1 => 'Körper schwer, tief entspannt', 2 => 'Wärme, Kribbeln oder Druck', 3 => 'Vibrationen', 4 => 'Körper weit weg oder Schweben', 5 => 'Teilaustritt (Hand, Arm oder Bein löst sich)', 6 => 'Voller Austritt (neben dem Körper)', 7 => 'Reise (Raum oder Ort wahrgenommen)' ); }
 function mxas_techniken() { return array(
@@ -109,12 +118,52 @@ function mxas_ziele() { return array(
 	'frei' => array( 'Freie Erkundung', 'Du bestimmst Ziel und Richtung.' ),
 ); }
 define( 'MXAS_TAGE', 7 );
-function mxas_p() { $p = get_user_meta( get_current_user_id(), 'mxas_p', true ); $p = is_array( $p ) ? $p : array(); return $p + array( 'done' => array(), 'log' => array(), 'rep' => array(), 'note' => array() ); }
+function mxas_p() { $p = get_user_meta( get_current_user_id(), 'mxas_p', true ); $p = is_array( $p ) ? $p : array(); return $p + array( 'done' => array(), 'log' => array(), 'rep' => array(), 'note' => array(), 'eigen' => array() ); }
 function mxas_psave( $p ) { update_user_meta( get_current_user_id(), 'mxas_p', $p ); }
 function mxas_chats() { $c = get_user_meta( get_current_user_id(), 'mxas_chat', true ); return is_array( $c ) ? $c : array(); }
 function mxas_aktuell() { $p = mxas_p(); foreach ( mxas_items() as $id => $it ) { if ( ! isset( $p['done'][ $id ] ) ) { return $id; } } return ''; }
 function mxas_name() { $n = function_exists( 'mxkt_anrede' ) ? mxkt_anrede() : ''; return '' !== $n ? $n : 'du'; }
 
+function mxas_lehrtexte() { return array(
+	'd0' => "Deine Schule besteht aus acht Klassen. Jede hat Lektionen (Wissen und Gespräch mit Luna), Trainings (Übungen über mehrere Tage mit täglichem Check-in) und am Ende Meilensteine. Ab Klasse 6 erlebst du Reisen live, Schritt für Schritt von Luna geführt.\n\nDu musst nichts auswendig lernen. Entscheidend ist, dass du übst und jedes Mal notierst, welche Stufe du erreicht hast: Körper schwer, Wärme, Vibrationen, Schweben, Teilaustritt, Austritt, Reise. Jede Stufe ist ein Ergebnis.",
+	'd1' => "Bevor du übst, braucht Luna deinen Ausgangspunkt: Hattest du schon einmal Vibrationen, Schweben, Schlafstarre oder einen Austritt? Wie lange ist das her, und was war damals anders? Oder fängst du ganz neu an?\n\nAus deiner Antwort entsteht dein Weg. Wer schon Erfahrung hat, überspringt Grundlagen. Wer neu beginnt, geht den Lehrplan der Reihe nach.",
+	'd2' => "Der Körper entscheidet mit, ob das Lösen gelingt. Gute Voraussetzungen sind Ausgeschlafenheit, ein leichter Magen, wenig Koffein am Abend, gedämpftes Licht und Ruhe. Am besten gelingt der Zustand meist morgens direkt nach dem Aufwachen oder im Mittagsschlaf, wenn der Körper noch schläft und der Geist schon wach wird.\n\nFinde heraus, zu welcher Tageszeit du am leichtesten loslässt, und übe dann dort.",
+	'd3' => "Die häufigste Bremse ist nicht die Technik, sondern Spannung: Angst vor dem Loslassen, Angst vor Kontrollverlust, Erwartungsdruck, Ungeduld. Das ist natürlich. Mit deinem Rückkehr-Anker weißt du, dass du jederzeit zurückkommst, und das nimmt der Angst den Boden.\n\nWer drängt, verspannt sich, und Verspannung verhindert das Lösen. Das Lösen geschieht, wenn du aufhörst, es zu wollen.",
+	'g1' => "Bei einer Astralreise erlebst du, wie sich dein Bewusstsein vom Körper löst und von außen wahrnimmt, schwebt oder reist. Solche Erfahrungen werden seit Jahrhunderten in vielen Kulturen beschrieben. Die Forschung sieht darin besondere Bewusstseinszustände zwischen Wachen und Schlaf. Beweisen kann man weder das eine noch das andere.\n\nFür das Üben ist das nicht entscheidend. Wichtig ist, dass du ruhig, offen und neugierig bleibst und das Erlebte nüchtern aufschreibst.",
+	'g2' => "Die Schwelle zwischen Wachen und Schlaf heißt hypnagoger Zustand. Dort entstehen Bilder, Geräusche, Kribbeln und Vibrationen. Fällt der Körper in den Schlaf-Modus, während du wach bleibst, kann sich das wie Lähmung anfühlen. Diese Schlafstarre ist ein bekannter, ungefährlicher Zustand: Der Körper ist im Traum-Modus, der Geist schon wach.\n\nBeste Haltung: ruhig atmen, Finger und Zehen ganz leicht bewegen, oder dich entspannt hineinfallen lassen. Sie ist der Eingang, nicht das Hindernis.",
+	'g3' => "In der Praxis unterscheidet man zwei Erfahrungsräume. Der Nahbereich, oft vierte Dimension genannt, ist dein Zimmer, dein Haus, bekannte Orte. Er fühlt sich fast wie die Wirklichkeit an, nur frei beweglich. Die freieren Welten, oft fünfte Dimension genannt, sind Landschaften, Lichträume und Begegnungen, in denen Gedanken und Gefühle direkt wirken.\n\nDas ist eine Landkarte, keine Wahrheit. Wenn dein Erleben anders aussieht, ist das genauso richtig.",
+	'g4' => "Das Lösen geschieht in Stufen: 1 Körper wird schwer und tief entspannt, 2 Wärme, Kribbeln oder Druck, 3 Vibrationen, 4 Körper fühlt sich weit weg an oder du schwebst, 5 Teilaustritt (eine Hand, ein Arm oder Bein löst sich), 6 voller Austritt, 7 Reise.\n\nNach jedem Üben benennst du deine Stufe. Wer nur Stufe 1 erreicht, hat nichts falsch gemacht, sondern einen Schritt getan.",
+	'g5' => "Erinnerung an solche Zustände verblasst wie bei Träumen in Sekunden. Schreib deshalb direkt nach dem Üben auf, was du gesehen, gespürt und gedacht hast, mit Datum, Technik und Stufe. Ein Notizbuch am Bett genügt, oder hier das Protokoll.\n\nNach einigen Wochen siehst du Muster: Welche Technik, welche Tageszeit, welche Vorbereitung trägt bei dir.",
+	'w1' => "Das Kernstück aller Techniken ist das Gleichgewicht: Der Körper schläft ein, der Geist bleibt wach. Zu viel Aufmerksamkeit hält dich ganz wach, zu wenig lässt dich einschlafen.\n\nHilfreich ist eine leichte, gleichmäßige Beschäftigung des Geistes, zum Beispiel Atemzüge zählen oder Bilder hinter den Lidern beobachten. Sie hält dich in der Mitte. Rutschst du ab, ist das kein Fehler: Beim nächsten Mal beginnst du die Konzentration etwas früher.",
+	'v1' => "Vor dem Austritt spüren viele ein Summen, Wellen oder Pulsieren durch den ganzen Körper. Das ist die Vibration. Sie ist ungefährlich und ein Zeichen, dass das Lösen beginnt.\n\nSie trägt dich nur, wenn du nicht verspannst. Atme ruhig weiter, beobachte, lass sie durch dich hindurchgehen. Wer erschrickt oder sich freut, bricht sie meist ab.",
+	'a1' => "Eine Technik ist nur der Träger: Sie beschäftigt den Geist, während der Körper loslässt. Das Lösen selbst geschieht von allein.\n\nTeste jede Technik einige Tage am Stück nach demselben Ablauf: entspannen, wach bleiben, Technik, Stufe notieren. Wechsle nicht ständig und erzwinge nichts. Am Ende wählst du die zwei Techniken, die bei dir am weitesten tragen.",
+	'p1' => "Vor jeder Reise: ruhiger Ort, bequeme Rückenlage, Handy still, Licht aus, ausgeruht und leicht gegessen. Rufe deinen Rückkehr-Anker ab (Wort, Geste, Körpergefühl) und setze eine einfache Absicht für die Reise.\n\nJede Reise endet mit der Rückkehr: an den Körper denken, Finger und Zehen bewegen, tief atmen, Augen öffnen, Namen und Ort denken. Danach etwas trinken, bewegen, aufschreiben.",
+	'x1' => "Wenn das Bild verblasst oder unscharf wird: Reibe die Hände aneinander, spüre den Boden, zähle Details, dreh dich langsam und denke klar „Klarheit jetzt“. Ruhig bleiben, nicht zu aufgeregt werden. Aufregung beendet den Zustand schneller als alles andere.",
+	'x2' => "Im Zustand führen Absicht und Blick: Denke an das Ziel und schau dorthin, fliege oder gleite hin. Auch das Gehen durch Wände gelingt mit der Erwartung, dass es geht. Fang mit kleinen Bewegungen im Zimmer an und werde mutiger.",
+	'x3' => "Die Rückkehr ist so wichtig wie der Austritt. Danach ordnest du ein: Was war Erfahrung, was Deutung? Schreib beides getrennt auf. Erdung (trinken, bewegen, etwas essen) hält dich im Alltag stabil und macht das Üben nachhaltig.",
+	'x5' => "Plateaus gehören dazu. Lies dein Protokoll: Wann hat es gut geklappt, welche Technik, welche Tageszeit? Wechsle gezielt eine Sache, mach eine Pause von einigen Tagen oder geh einen Schritt zurück zu Entspannung und Gedankenstille. Meist kommt die Leichtigkeit zurück, sobald der Druck weg ist.",
+); }
+function mxas_quiz( $id ) {
+	$q = array(
+		'g_p' => array(
+			array( 'Wo beginnen Astralreisen meist?', array( 'Im Tiefschlaf', 'An der Schwelle: Körper im Schlaf-Modus, Geist wach', 'Hellwach mit offenen Augen', 'Nur durch Alkohol' ), 1, 'An der Schwelle zwischen Wachen und Schlaf.' ),
+			array( 'Was ist Schlafstarre?', array( 'Ein Zeichen von Gefahr', 'Ein Fehler der Technik', 'Ein ungefährlicher Zustand: Körper im Traum-Modus, Geist wach', 'Eine Lähmung, die bleibt' ), 2, 'Körper im Traum-Modus, Geist schon wach.' ),
+			array( 'Was tust du bei Vibrationen?', array( 'Ruhig weiteratmen und durchlassen', 'Sofort abbrechen', 'Fest verspannen', 'Wild bewegen' ), 0, 'Verspannen bricht sie ab, Durchlassen trägt.' ),
+			array( 'Was ist der Nahbereich?', array( 'Eine ferne Lichtwelt', 'Dein Zimmer und bekannte Orte, fast wie Wirklichkeit', 'Ein Traum von früher', 'Ein Atemzustand' ), 1, 'Der Nahbereich ist dein Zimmer und bekannte Orte.' ),
+			array( 'Wie kommst du immer zurück?', array( 'Gar nicht, man wartet', 'Mit lautem Rufen', 'An den Körper denken, Finger und Zehen bewegen, tief atmen, Augen öffnen', 'Mit festem Anspannen aller Muskeln' ), 2, 'An den Körper denken, bewegen, atmen, Augen öffnen.' ),
+			array( 'Warum sofort aufschreiben?', array( 'Erinnerung verblasst wie bei Träumen in Sekunden', 'Es ist eine Vorschrift', 'Weil man es sonst nie wieder erlebt', 'Damit man besser einschläft' ), 0, 'Die Erinnerung verblasst in Sekunden.' ),
+		),
+		'v_p' => array(
+			array( 'Was ist die Vibration?', array( 'Ein Fehler beim Einschlafen', 'Ein Summen oder Wellen vor dem Lösen, ungefährlich', 'Ein Zeichen von Krankheit', 'Ein Geräusch im Zimmer' ), 1, 'Ein Summen oder Wellen vor dem Lösen.' ),
+			array( 'Was bricht die Vibration meist ab?', array( 'Ruhiges Atmen', 'Beobachten', 'Verspannen oder Erschrecken', 'Entspannung' ), 2, 'Verspannen oder Erschrecken.' ),
+			array( 'Wie funktionieren die Atem-Wellen?', array( 'Mit dem Einatmen steigt eine Welle von den Füßen zum Kopf, mit dem Ausatmen fließt sie zurück', 'Man hält 5 Minuten den Atem an', 'Man atmet nur durch den Mund', 'Man zählt rückwärts' ), 0, 'Welle mit dem Einatmen hoch, mit dem Ausatmen zurück.' ),
+			array( 'Was macht das innere Summen?', array( 'Es beruhigt nur den Geist', 'Ein Ton bringt den ganzen Körper zum Mitschwingen', 'Es erzeugt Geräusche im Raum', 'Es ersetzt die Entspannung' ), 1, 'Der Ton lässt den Körper mitschwingen (Resonanz).' ),
+			array( 'Wann übst du am besten?', array( 'Übermüdet spät am Abend', 'Ausgeruht, zum Beispiel nach dem Aufwachen oder im Mittagsschlaf', 'Direkt nach einem schweren Essen', 'Nur nachts um drei' ), 1, 'Ausgeruht, nach dem Aufwachen oder im Mittagsschlaf.' ),
+			array( 'Wie bleibst du zwischen Wachen und Schlaf?', array( 'Gar nichts denken und wegdriften', 'Mit leichter, gleichmäßiger Beschäftigung des Geistes, zum Beispiel Atemzüge zählen', 'Mit schnellem Denken', 'Mit lautem Selbstgespräch' ), 1, 'Eine leichte, gleichmäßige Beschäftigung hält dich in der Mitte.' ),
+		),
+	);
+	return $q[ $id ] ?? array();
+}
 function mxas_wissen() {
 	return "\n\nDEIN WISSEN (du lehrst es in eigenen Worten, nie als Vortrag, und bringst bewusst auch die ungewöhnlicheren Wege ein):\n"
 		. "GRUNDLAGE: Astralreisen heißt, das Bewusstsein löst sich vom Körper und nimmt von außen wahr, schwebt oder reist. Voraussetzung ist die Schwelle: Körper im Schlaf-Modus, Geist wach (Grenzzustand zwischen Wachen und Schlaf, hypnagog). Stufen des Lösens: Körper schwer, Wärme/Kribbeln/Druck, Vibrationen, Körper weit weg oder Schweben, Teilaustritt (Hand, Arm, Bein), voller Austritt, Reise. Jede Stufe ist ein Ergebnis. Nahbereich (4. Dimension: Zimmer, bekannte Orte, fast wie Wirklichkeit) und freiere Welten (5. Dimension: Licht, Symbole, Begegnungen, Gedanken wirken sofort). Das ist eine Landkarte, kein Beweis.\n"
@@ -150,10 +199,12 @@ function mxas_system( $k, $q = '', $tech = '', $ziel = '', $schritt = 0 ) {
 	if ( isset( $items[ $k ] ) ) {
 		$it = $items[ $k ]; $lg = ''; foreach ( (array) ( $p['log'][ $k ] ?? array() ) as $d => $x ) { $lg .= '- ' . $d . ': Stufe ' . (int) $x['s'] . ( '' !== (string) $x['n'] ? ', ' . $x['n'] : '' ) . "\n"; }
 		$s .= "\nDieses Gespräch gehört zu: " . $kl[ $it['klasse'] ][0] . ' → ' . ( 'lektion' === $it['typ'] ? 'Lektion' : ( 'training' === $it['typ'] ? 'Training (' . $it['tage'] . ' Tage)' : ( 'reise' === $it['typ'] ? 'Reisevorbereitung' : 'Auswertung' ) ) ) . ': ' . $it['titel'] . "\nInhalt und Ziel: " . $it['text'] . "\n"
+			. ( ! empty( mxas_lehrtexte()[ $k ] ) ? "Diesen Lehrtext hat sie vor sich und liest ihn selbst. Wiederhole ihn nicht, sondern vertiefe ihn, beantworte ihre Fragen und prüfe mit höchstens zwei kurzen Verständnisfragen:\n" . mxas_lehrtexte()[ $k ] . "\n" : '' )
 			. ( 'training' === $it['typ'] ? "THEORIE ZUERST: Erkläre kurz (höchstens 4 Sätze) warum die Übung wirkt, wie sie geht und den häufigsten Fehler, dann eine Verständnisfrage. Danach Fragen zum Üben.\n" : '' )
 			. ( '' !== $lg ? "Ihre Check-ins zu diesem Training:\n" . $lg : '' )
 			. ( 'lektion' === $it['typ'] ? "Wenn das Ziel der Lektion erreicht ist, sag ihr, dass sie sie abschließen kann.\n" : '' );
 	} else { $s .= "\nDies ist ein freies Gespräch: Beantworte Fragen zu Astralreisen und schlage den nächsten Schritt vor.\n"; }
+	$s .= "\nEIGENE ÜBUNG: Gibst du ihr eine neue, konkrete Übung zum Trainieren über mehrere Tage und sie ist einverstanden, schreibe am Ende deiner Antwort genau eine Zeile (sie wird automatisch in ihren Lehrplan gesetzt und nicht als Code angezeigt):\n[[UEBUNG: Titel | Anleitung in 2 bis 4 Sätzen mit worauf achten | Anzahl Tage 2 bis 7 | Grund in einem kurzen Satz]]\nHöchstens eine Übung pro Antwort, nur wenn sie wirklich etwas Neues bringt, das zu ihr passt.\n";
 	return $s;
 }
 function mxas_pause_trennen( $t ) { $pa = 0; if ( preg_match( '/\[\[PAUSE:\s*(\d+)\s*\]\]/u', $t, $m ) ) { $pa = max( 10, min( 240, (int) $m[1] ) ); } return array( trim( preg_replace( '/\[\[PAUSE:[^\]]*\]\]/u', '', $t ) ), $pa ); }
@@ -169,11 +220,15 @@ add_action( 'wp_ajax_mxas_chat', function () {
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	$msgs[] = array( 'role' => 'user', 'content' => $q );
 	$r = mxw_claude( mxas_system( $k, $q, $tech, $ziel, (int) ( count( $v ) / 2 ) ), $msgs, 1200, 'klartraum' ); if ( empty( $r[0] ) ) { wp_send_json_error( $r[1] ); }
-	list( $txt, $pa ) = mxas_pause_trennen( (string) $r[1] );
+	list( $txt, $pa ) = mxas_pause_trennen( (string) $r[1] ); $neu = null;
+	if ( 'r' !== $k && preg_match( '/\[\[UEBUNG:\s*(.+?)\]\]/su', $txt, $mm ) ) {
+		$tt = array_map( 'trim', explode( '|', $mm[1] ) ); $txt = trim( preg_replace( '/\[\[UEBUNG:.*?\]\]/su', '', $txt ) );
+		if ( count( $tt ) >= 3 && '' !== $tt[0] ) { $pp = mxas_p(); $eid = 'e' . substr( md5( $tt[0] . time() ), 0, 6 ); $pp['eigen'][ $eid ] = array( 'titel' => mb_substr( $tt[0], 0, 80 ), 'text' => mb_substr( $tt[1], 0, 500 ), 'tage' => max( 2, min( 7, (int) $tt[2] ) ), 'grund' => mb_substr( (string) ( $tt[3] ?? '' ), 0, 200 ), 't' => time() ); mxas_psave( $pp ); $neu = $pp['eigen'][ $eid ]['titel']; }
+	}
 	$v[] = array( 'r' => 'u', 't' => $q ); $v[] = array( 'r' => 'a', 't' => $txt ); $all[ $k ] = array_slice( $v, -80 );
 	if ( 'r' === $k && '' !== $tech ) { $all['rs'] = array( 'tech' => $tech, 'ziel' => $ziel, 'item' => sanitize_key( wp_unslash( $_POST['item'] ?? '' ) ) ); }
 	update_user_meta( get_current_user_id(), 'mxas_chat', $all );
-	wp_send_json_success( array( 'a' => $txt, 'p' => $pa ) );
+	wp_send_json_success( array( 'a' => $txt, 'p' => $pa, 'neu' => $neu ) );
 } );
 add_action( 'wp_ajax_mxas_neu', function () {
 	check_ajax_referer( 'mxas' ); if ( ! mxas_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
@@ -205,6 +260,19 @@ add_action( 'wp_ajax_mxas_save', function () {
 		$p['rep'] = array_slice( $p['rep'], -200 );
 		if ( $it && 'reise' === $it['typ'] ) { $p['done'][ $id ] = time(); }
 		mxas_psave( $p ); wp_send_json_success( array( 'p' => $p, 'ev' => $ev ) );
+	}
+	if ( 'quiz' === $act && isset( $items[ $id ] ) && 'pruefung' === $items[ $id ]['typ'] ) {
+		$qs = mxas_quiz( $id ); $ant = json_decode( wp_unslash( (string) ( $_POST['ant'] ?? '[]' ) ), true ); $ant = is_array( $ant ) ? $ant : array(); $ok = 0; $fb = array();
+		foreach ( $qs as $i => $q ) { $r = isset( $ant[ $i ] ) && (int) $ant[ $i ] === (int) $q[2]; if ( $r ) { $ok++; } $fb[] = array( 'ok' => $r, 'e' => $q[3] ); }
+		$best = $ok >= 5; if ( $best ) { $p['done'][ $id ] = time(); mxas_psave( $p ); }
+		wp_send_json_success( array( 'p' => $p, 'ok' => $ok, 'n' => count( $qs ), 'best' => $best, 'fb' => $fb ) );
+	}
+	if ( 'praxis' === $act && isset( $items[ $id ] ) && 'pruefung' === $items[ $id ]['typ'] ) {
+		$art = $items[ $id ]['ziel']; $best = false; $msg = '';
+		if ( 'praxis_checks' === $art ) { $n = 0; foreach ( $p['log'] as $lg ) { foreach ( (array) $lg as $x ) { if ( (int) $x['s'] >= 3 ) { $n++; } } } $best = $n >= 5; $msg = $best ? 'Bestanden: ' . $n . ' Check-ins mit Stufe 3 oder höher.' : 'Noch nicht: ' . $n . ' von 5 Check-ins mit Stufe 3 oder höher.'; }
+		if ( 'praxis_austritt' === $art ) { $m = 0; foreach ( $p['rep'] as $r ) { $m = max( $m, (int) $r['stufe'] ); } foreach ( $p['log'] as $lg ) { foreach ( (array) $lg as $x ) { $m = max( $m, (int) $x['s'] ); } } $best = $m >= 6; $msg = $best ? 'Bestanden: Stufe ' . $m . ' erreicht.' : 'Noch nicht: deine höchste Stufe bisher ist ' . $m . ' von 6.'; }
+		if ( $best ) { $p['done'][ $id ] = time(); mxas_psave( $p ); }
+		wp_send_json_success( array( 'p' => $p, 'best' => $best, 'msg' => $msg ) );
 	}
 	if ( 'note' === $act ) { $p['note'][ $id ] = mb_substr( sanitize_textarea_field( wp_unslash( $_POST['note'] ?? '' ) ), 0, 1500 ); mxas_psave( $p ); wp_send_json_success(); }
 	wp_send_json_error( 'Unbekannte Aktion.' );
@@ -243,7 +311,7 @@ function rend(){var n=0,tot=0,ci=0,id;for(id in D.items){tot++;var ok=!!D.p.done
 q("[data-stat=erl]").textContent=n+"/"+tot;q("[data-stat=rei]").textContent=D.p.rep.length;q("[data-stat=chk]").textContent=ci;
 var l=q("#mxas-rl");l.innerHTML="";D.p.rep.slice().reverse().forEach(function(r,ix){var b=document.createElement("button");b.type="button";b.innerHTML="<em>"+r.stufe+"</em>"+new Date(r.t*1000).toLocaleDateString("de-DE")+" · "+r.titel;b.addEventListener("click",function(){$$("#mxas-rl button").forEach(function(x){x.classList.remove("an")});b.classList.add("an");var v=q("#mxas-rv");v.innerHTML="";var h=document.createElement("h3");h.textContent=r.titel;v.appendChild(h);var p1=document.createElement("p");p1.textContent="Stufe "+r.stufe+": "+D.stufen[r.stufe];v.appendChild(p1);var p2=document.createElement("p");p2.style.whiteSpace="pre-wrap";p2.textContent=r.text||"(kein Text)";v.appendChild(p2);if(r.ev){var e=document.createElement("div");e.className="mxas-ev";e.textContent="Luna: "+r.ev;v.appendChild(e)}});if(ix===0&&!q("#mxas-rl .an"))b.click();l.appendChild(b)});if(!D.p.rep.length){q("#mxas-rv").innerHTML="<p>Noch keine Reise protokolliert. Nach jeder Reise trägst du hier ein, was du erlebt hast.</p>"}}
 function row(M,c,t){var r=document.createElement("div");r.className="mxas-r "+c;var m=document.createElement("div");m.className="mxas-x "+c;if(c==="a"){var i=document.createElement("i");i.className="mxas-av";i.style.backgroundImage="url("+D.img+")";r.appendChild(i);var b=document.createElement("b");b.textContent="Luna";m.appendChild(b)}m.appendChild(document.createTextNode(t));r.appendChild(m);M.appendChild(r);M.scrollTop=M.scrollHeight;return m}
-function ask(M,k,txt,extra,cb){var w=row(M,"a","…");var o={msg:txt,k:k};for(var x in extra)o[x]=extra[x];post("mxas_chat",o).then(function(j){var a=j&&j.success?j.data.a:"Das hat leider nicht geklappt: "+(j&&j.data?j.data:"");w.lastChild.textContent=a;if(j&&j.success){D.chat[k]=D.chat[k]||[];D.chat[k].push({r:"u",t:txt},{r:"a",t:a})}M.scrollTop=M.scrollHeight;cb&&cb(j&&j.success?j.data.p:0,!!(j&&j.success))}).catch(function(){w.lastChild.textContent="Keine Verbindung. Bitte noch einmal.";cb&&cb(0,false)})}
+function ask(M,k,txt,extra,cb){var w=row(M,"a","…");var o={msg:txt,k:k};for(var x in extra)o[x]=extra[x];post("mxas_chat",o).then(function(j){var a=j&&j.success?j.data.a:"Das hat leider nicht geklappt: "+(j&&j.data?j.data:"");w.lastChild.textContent=a;if(j&&j.success){D.chat[k]=D.chat[k]||[];D.chat[k].push({r:"u",t:txt},{r:"a",t:a})}M.scrollTop=M.scrollHeight;if(j&&j.success&&j.data.neu){row(M,"a","Ich habe dir eine neue Übung in deinen Lehrplan gesetzt: "+j.data.neu+". Du findest sie nach dem nächsten Neuladen unter Meine eigenen Übungen.")}cb&&cb(j&&j.success?j.data.p:0,!!(j&&j.success))}).catch(function(){w.lastChild.textContent="Keine Verbindung. Bitte noch einmal.";cb&&cb(0,false)})}
 /* Gespräch */
 var LM=q("#mxas-lm"),LT=q("#mxas-lt"),LS=q("#mxas-ls"),LK="f",lb=false;
 function showL(k){LK=k;q("#mxas-lk").value=k;LM.innerHTML="";var h=D.chat[k]||[];if(!h.length){row(LM,"a",k==="f"?D.begr:D.items[k].titel+": "+(D.items[k].typ==="training"?"Soll ich dir zuerst kurz erklären, warum die Übung wirkt und wie sie geht?":"Womit möchtest du anfangen?"))}h.forEach(function(x){row(LM,x.r,x.t)})}
@@ -270,6 +338,9 @@ $$("[data-go]").forEach(function(b){b.addEventListener("click",function(){var g=
 $$("[data-ac]").forEach(function(b){b.addEventListener("click",function(){var g=b.dataset.ac.split(":");post("mxas_save",{act:D.p.done[g[1]]?"undone":"done",id:g[1]}).then(function(j){if(j&&j.success){D.p=j.data.p;rend()}})})});
 $$("[data-ci]").forEach(function(b){b.addEventListener("click",function(){var i=b.dataset.ci,d=q("[data-d=\""+i+"\"]");post("mxas_save",{act:"tag",id:i,date:ymd(),stufe:q(".ci-s",d).value,note:q(".ci-n",d).value}).then(function(j){if(j&&j.success){D.p=j.data.p;q(".ci-n",d).value="";rend()}else alert("Das hat nicht geklappt.")})})});
 $$("[data-nt]").forEach(function(a){a.addEventListener("blur",function(){var s=a.parentNode.querySelector("small");post("mxas_save",{act:"note",id:a.dataset.nt,note:a.value}).then(function(j){s.textContent=j&&j.success?"Gespeichert":"Das hat nicht geklappt."})})});
+function buildQ(){for(var id in D.quiz){var c=q("[data-qz=\""+id+"\"]");if(!c)continue;D.quiz[id].forEach(function(it,i){var d=document.createElement("div");d.className="mxas-f";var b=document.createElement("b");b.textContent=(i+1)+". "+it.q;d.appendChild(b);var s=document.createElement("select");s.setAttribute("data-q",i);var o0=document.createElement("option");o0.value="-1";o0.textContent="Antwort wählen";s.appendChild(o0);it.o.forEach(function(t,k){var o=document.createElement("option");o.value=k;o.textContent=t;s.appendChild(o)});d.appendChild(s);c.appendChild(d)})}}
+buildQ();
+$$("[data-pr]").forEach(function(b){b.addEventListener("click",function(){var id=b.dataset.pr,m=q("[data-pm=\""+id+"\"]"),o={id:id};if(D.quiz[id]){var a=[];$$("[data-qz=\""+id+"\"] select").forEach(function(s){a.push(parseInt(s.value,10))});if(a.indexOf(-1)>=0){m.textContent="Bitte beantworte alle Fragen.";return}o.act="quiz";o.ant=JSON.stringify(a)}else o.act="praxis";b.disabled=true;post("mxas_save",o).then(function(j){b.disabled=false;if(j&&j.success){D.p=j.data.p;rend();m.textContent=j.data.msg?j.data.msg:(j.data.best?"Bestanden: "+j.data.ok+" von "+j.data.n+" richtig.":"Noch nicht bestanden: "+j.data.ok+" von "+j.data.n+" richtig. Lies die Lehrtexte noch einmal und versuch es erneut.")}else m.textContent="Das hat nicht geklappt."})})});
 sel(cur);rend();showL("f");
 if(rs&&(D.chat.r||[]).length){RM.innerHTML="";D.chat.r.forEach(function(x){row(RM,x.r,x.t)});rview(true)}else rview(false);
 })();
@@ -282,7 +353,8 @@ function mxas_html() {
 	$rs = isset( $chat['rs'] ) && is_array( $chat['rs'] ) ? $chat['rs'] : null; unset( $chat['rs'] );
 	$im = array(); foreach ( $items as $id => $it ) { $im[ $id ] = array( 'typ' => $it['typ'], 'titel' => $it['titel'], 'tage' => $it['tage'], 'ziel' => $it['ziel'], 'tech' => $it['tech'] ); }
 	$begr = 'Willkommen. Ich bin Luna. Hier lernst du Schritt für Schritt, deinen Körper zu verlassen und eine Astralreise wirklich zu erleben. Wo stehst du gerade: Hast du schon etwas erlebt (Schweben, Vibrationen, Schlafstarre), oder fangen wir ganz vorn an?';
-	$js = array( 'aj' => admin_url( 'admin-ajax.php' ), 'n' => wp_create_nonce( 'mxas' ), 'items' => $im, 'p' => $p, 'chat' => (object) $chat, 'akt' => $akt, 'stufen' => $S, 'img' => $img, 'begr' => $begr, 'rs' => $rs );
+	$quiz = array(); foreach ( array( 'g_p', 'v_p' ) as $qid ) { foreach ( mxas_quiz( $qid ) as $q ) { $quiz[ $qid ][] = array( 'q' => $q[0], 'o' => $q[1] ); } }
+	$js = array( 'aj' => admin_url( 'admin-ajax.php' ), 'n' => wp_create_nonce( 'mxas' ), 'items' => $im, 'p' => $p, 'chat' => (object) $chat, 'akt' => $akt, 'stufen' => $S, 'img' => $img, 'begr' => $begr, 'rs' => $rs, 'quiz' => $quiz );
 	$h = mxas_css() . '<div class="mxas" id="mxas"><div class="mxas-k"><i class="mxas-av" style="background-image:url(' . $img . ')"></i><div><small>Mentor Portal</small><h2>Astralreisen mit Luna</h2><p>Deine Reise aus dem Körper</p></div></div>';
 	$h .= '<div class="mxas-t"><button type="button" class="an" data-t="start">Start</button><button type="button" data-t="plan">Lehrplan</button><button type="button" data-t="reise">Reise</button><button type="button" data-t="luna">Mit Luna sprechen</button><button type="button" data-t="prot">Protokoll</button></div>';
 	$nx = '' !== $akt ? $items[ $akt ]['titel'] : '';
@@ -294,11 +366,13 @@ function mxas_html() {
 	$h .= '<div class="mxas-p" data-p="plan"><select class="mxas-sel" id="mxas-sel" aria-label="Lehrplan">';
 	foreach ( $kl as $kid => $k ) { $h .= '<optgroup label="' . esc_attr( $k[0] ) . '">'; foreach ( $k[2] as $id => $x ) { $h .= '<option value="' . esc_attr( $id ) . '">' . esc_html( $x[1] ) . '</option>'; } $h .= '</optgroup>'; }
 	$h .= '</select><div class="mxas-2"><div class="mxas-l">';
-	foreach ( $kl as $kid => $k ) { $h .= '<h4>' . esc_html( $k[0] ) . '</h4>'; foreach ( $k[2] as $id => $x ) { $h .= '<button type="button" data-w="' . esc_attr( $id ) . '"><em>' . ( 'lektion' === $x[0] ? '✎' : ( 'training' === $x[0] ? '↻' : ( 'reise' === $x[0] ? '✦' : '★' ) ) ) . '</em>' . esc_html( $x[1] ) . '</button>'; } }
+	foreach ( $kl as $kid => $k ) { $h .= '<h4>' . esc_html( $k[0] ) . '</h4>'; foreach ( $k[2] as $id => $x ) { $h .= '<button type="button" data-w="' . esc_attr( $id ) . '"><em>' . ( 'lektion' === $x[0] ? '✎' : ( 'training' === $x[0] ? '↻' : ( 'reise' === $x[0] ? '✦' : ( 'pruefung' === $x[0] ? '⚑' : '★' ) ) ) ) . '</em>' . esc_html( $x[1] ) . '</button>'; } }
 	$h .= '</div><div>';
 	foreach ( $kl as $kid => $k ) { foreach ( $k[2] as $id => $x ) {
-		$typ = array( 'lektion' => 'Lektion', 'training' => 'Training (' . (int) $x[3] . ' Check-ins)', 'reise' => 'Reise live', 'auswertung' => 'Auswertung' );
+		$typ = array( 'lektion' => 'Lektion', 'training' => 'Training (' . (int) $x[3] . ' Check-ins)', 'reise' => 'Reise live', 'auswertung' => 'Auswertung', 'pruefung' => 'Meilenstein' );
 		$h .= '<div class="mxas-d" data-d="' . esc_attr( $id ) . '"><div class="mxas-c"><small style="color:#3b4fa0;font-weight:800;letter-spacing:.06em;text-transform:uppercase">' . esc_html( $k[0] . ' · ' . $typ[ $x[0] ] ) . '</small><h3>' . esc_html( $x[1] ) . '</h3><p>' . esc_html( $x[2] ) . '</p>';
+		$lt = mxas_lehrtexte()[ $id ] ?? ''; if ( '' !== $lt ) { $h .= '<div class="ub"><b>Lehrtext</b>' . nl2br( esc_html( $lt ) ) . '</div>'; }
+		if ( 'pruefung' === $x[0] ) { $h .= '<div class="mxas-qz" data-qz="' . esc_attr( $id ) . '"></div><button type="button" class="mxas-b" data-pr="' . esc_attr( $id ) . '">' . ( 'quiz' === $x[4] ? 'Prüfung abgeben' : 'Meilenstein prüfen' ) . '</button><p class="mxas-pm" data-pm="' . esc_attr( $id ) . '" style="margin-top:8px;font-weight:700;color:#2b3a86"></p>'; }
 		if ( 'training' === $x[0] ) {
 			$h .= '<div class="mxas-dots" data-dt="' . esc_attr( $id ) . '"></div><div class="mxas-f"><label>Welche Stufe hast du heute erreicht?</label><select class="ci-s">' . mxas_opts( $S ) . '</select><label>Notiz (was hast du gespürt oder gesehen?)</label><textarea class="ci-n" rows="2" maxlength="600"></textarea></div><button type="button" class="mxas-b" data-ci="' . esc_attr( $id ) . '">Heute eintragen</button><p class="hn" data-hn="' . esc_attr( $id ) . '" style="margin-top:8px;font-size:.85rem;color:#3b4fa0"></p>';
 		}
