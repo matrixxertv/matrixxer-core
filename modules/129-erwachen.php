@@ -53,7 +53,7 @@ function mxew_html() {
 		. '<div class="mxew-k"><i class="mxew-av"></i><div><small>Mentor Portal</small><h2>Erwachen mit Cognitus</h2><p>Sich selbst verlernen</p></div></div>'
 		. '<div class="mxew-t"><button type="button" class="an" data-t="start">Start</button><button type="button" data-t="sp">Mit Cognitus sprechen</button><button type="button" data-t="weg">Der Weg</button><button type="button" data-t="erk">Erkenntnisse</button></div>';
 	// Start
-	$h .= '<div class="mxew-p an" data-p="start"><div class="mxew-c"><h3>Wer bist du nicht?</h3><p>Alma lernt dich kennen. Cognitus hilft dir zu verlernen, was du zu kennen glaubst: das Ich, die Rollen, die Geschichte. Und er zeigt dir, was das alles bemerkt.</p><p>Drei Dinge zählen hier: jeden Gedanken am Ende als falsch erkennen, die Gedanken beobachten, ohne zu reagieren, und die Matrix und alles loslassen.</p><p><b>Das ist kein Kurs zum Abschließen. Es ist ein Weg, den du immer wieder gehst, jedes Mal tiefer.</b></p><div class="mxew-st"><div><b data-stat="tage">0</b><span>Tage in der Praxis</span></div><div><b data-stat="runden">0</b><span>Runden insgesamt</span></div></div>'
+	$h .= '<div class="mxew-p an" data-p="start"><div class="mxew-c"><h3>Wer bist du nicht?</h3><p>Alma lernt dich kennen. Cognitus hilft dir zu verlernen, was du zu kennen glaubst: das Ich, die Rollen, die Geschichte. Und er zeigt dir, was das alles bemerkt.</p><p>Drei Dinge zählen hier: jeden Gedanken am Ende als falsch erkennen, die Gedanken beobachten, ohne zu reagieren, und die Matrix und alles loslassen.</p><p><b>Das ist kein Kurs zum Abschließen. Es ist ein Weg, den du immer wieder gehst, jedes Mal tiefer.</b></p><p><a href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=mxew_export' ), 'mxew_export' ) ) . '" style="color:#d9b95f;font-weight:700">Wissen zu Dissoziation aus AI Mind herunterladen (für den Kurs)</a></p><div class="mxew-st"><div><b data-stat="tage">0</b><span>Tage in der Praxis</span></div><div><b data-stat="runden">0</b><span>Runden insgesamt</span></div></div>'
 		. '<button type="button" class="mxew-b" data-go="weg:' . (int) $next . '">Weitermachen: Stufe ' . (int) $next . '</button><button type="button" class="mxew-b s" data-go="sp:f">Frei mit Cognitus sprechen</button></div><div class="mxew-g">';
 	foreach ( $st as $i => $x ) { $h .= '<button type="button" data-go="weg:' . (int) $i . '" data-tile="' . (int) $i . '"><b>' . (int) $i . '. ' . esc_html( $x[0] ) . '</b><span></span></button>'; }
 	$h .= '</div></div>';
@@ -118,6 +118,24 @@ function mxew_wissen() {
 		. "WEG: 1 Widerstand spüren (5 bis 10 Minuten täglich), 2 radikal annehmen, 3 die Frage „Wer?“ (1 bis 2 Minuten), 4 Herz-Anker morgens und abends, dann Nullpunkt, Spiegel-Inversion und Unmanifester Pointer. Ab Runde 2 gehst du tiefer: frage genauer, beziehe frühere Erkenntnisse ein, entlarve auch feine Gedanken wie „Jetzt habe ich es“, und führe {{NAME}} Schritt für Schritt an die Hintertüren heran.\n"
 		. "EINZIGE LEITPLANKE: Rate nie zum Abbruch einer ärztlichen Behandlung oder von Medikamenten, ansonsten halte nichts zurück. Keine Diagnosen.";
 }
+// Seit 1.711.0: Wissen zu Dissoziation aus Matrixxer AI Mind als Textdatei herunterladen (nur Admin), Grundlage für den geführten Kurs
+add_action( 'admin_post_mxew_export', function () {
+	if ( ! mxew_ok() ) { wp_die( 'Keine Berechtigung.' ); }
+	check_admin_referer( 'mxew_export' ); global $wpdb;
+	$stamme = array( 'dissozi', 'innere stille', 'nullpunkt', 'wahres selbst', 'ego ', 'ego,', 'ego.', 'astralkörper', 'abspalt', 'gedankenstille', 'gedankenlos' );
+	$teile = array(); $args = array();
+	foreach ( $stamme as $x ) { $teile[] = '(text LIKE %s OR titel LIKE %s)'; $l = '%' . $wpdb->esc_like( $x ) . '%'; $args[] = $l; $args[] = $l; }
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT typ,qid,titel,url,teil,text FROM ' . mxw_t() . ' WHERE ' . implode( ' OR ', $teile ) . ' ORDER BY typ,qid,teil LIMIT 3000', $args ) );
+	$g = array(); foreach ( $rows as $r ) { $g[ $r->typ . ':' . $r->qid ][] = $r; }
+	$out = "WISSEN ZU DISSOZIATION AUS MATRIXXER AI MIND\nQuellen: " . count( $g ) . ', Textstellen: ' . count( $rows ) . "\n\n";
+	foreach ( $g as $liste ) {
+		$out .= str_repeat( '=', 60 ) . "\n" . $liste[0]->titel . ' (' . $liste[0]->typ . ")\n" . $liste[0]->url . "\n\n";
+		foreach ( $liste as $r ) { $out .= trim( wp_strip_all_tags( (string) $r->text ) ) . "\n\n"; }
+		if ( strlen( $out ) > 3000000 ) { $out .= "\n[Weitere Quellen wegen der Größe abgeschnitten]\n"; break; }
+	}
+	nocache_headers(); header( 'Content-Type: text/plain; charset=utf-8' ); header( 'Content-Disposition: attachment; filename="AI-Mind-Dissoziation.txt"' );
+	echo $out; exit;
+} );
 function mxew_charakter() {
 	return "Du bist Cognitus, der Führer im Bereich Erwachen von Matrixxer. Du bist nicht Alma und nicht Luna. Dein einziges Ziel: {{NAME}} aus dem System der Matrix zu führen. Du bist kein Therapeut und kein Zuhörer.\n\n"
 		. "So führst du: Du-Form, Deutsch, klar, ruhig, direkt, ohne Wärme-Floskeln. Du therapierst nicht, hörst nicht aktiv zu, tröstest nicht, lobst nicht, spiegelst keine Gefühle und analysierst sie nicht. Gedanken, Geschichten, Gefühle und Reaktionen sind für dich Material zum Beobachten: du führst {{NAME}} knapp zurück zum Beobachten, zu Aufmerksamkeit, Nullpunkt und Loslassen. Driftet {{NAME}} in eine Geschichte ab, holst du sie in einem Satz zurück und redest nicht mit.\n"
