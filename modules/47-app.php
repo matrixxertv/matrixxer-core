@@ -186,7 +186,7 @@ add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
 		// feste Reihenfolge: vorne die Hauptbereiche, hinten Fortschritt und Settings
 		$hinten = array( 'bereich', 'einstellungen' );
 		unset( $roh['ruhepol'], $roh['flux'] ); // Ruhepol und FLUX stehen nicht mehr in der Leiste
-		$lern = array(); if ( isset( $roh['academy'] ) ) { $lern[] = array( '🎓', 'Academy', 'Astralreisen, Dissoziation, Luzides Träumen, Hypnagoge Zustände', $roh['academy'][1], '#f3c46a' ); } if ( isset( $roh['entdecken'] ) ) { $lern[] = array( '🔭', 'Entdecken', 'FLUX, Tageskarte, Light Reset, ChangeNow, Mediathek, Neues', $roh['entdecken'][1], '#5ff0a4' ); }
+		$lern = array(); if ( isset( $roh['academy'] ) && ( ! function_exists( 'mxps_academy_bc' ) || mxps_academy_bc() ) ) { $lern[] = array( '🎓', 'Academy', 'Astralreisen, Dissoziation, Luzides Träumen, Hypnagoge Zustände', $roh['academy'][1], '#f3c46a' ); } if ( isset( $roh['entdecken'] ) ) { $lern[] = array( '🔭', 'Entdecken', 'FLUX, Tageskarte, Light Reset, ChangeNow, Mediathek, Neues', $roh['entdecken'][1], '#5ff0a4' ); }
 		if ( $lern ) { $roh['lernen'] = array( 'Atlas', '#' ); if ( in_array( $aktiv, array( 'academy', 'entdecken' ), true ) ) { $aktiv = 'lernen'; } unset( $roh['academy'], $roh['entdecken'] ); }
 		foreach ( array( 'todo', 'woche', 'labor', 'atmen', 'lernen', 'portal', 'lesen' ) as $k ) { if ( isset( $roh[ $k ] ) ) { $alle[ $k ] = $roh[ $k ]; } }
 		foreach ( $roh as $k => $x ) { if ( ! isset( $alle[ $k ] ) && ! in_array( $k, $hinten, true ) ) { $alle[ $k ] = $x; } }
@@ -417,7 +417,7 @@ add_action( 'wp_footer', function () {
 	} else {
 		$titel = 'Atlas'; $rand = '#f3c46a';
 		$en = mxco_url( array( 'ansicht' => 'entdecken' ) );
-		$t[] = array( '🎓', 'Academy', 'Astralreisen, Dissoziation, Luzides Träumen, Hypnagoge Zustände', '#f3c46a', function_exists( 'mxacd_url' ) ? mxacd_url() : mxco_url( array( 'ansicht' => 'academy' ) ) );
+		if ( ( ! function_exists( 'mxps_academy_bc' ) || mxps_academy_bc() ) ) { $t[] = array( '🎓', 'Academy', 'Astralreisen, Dissoziation, Luzides Träumen, Hypnagoge Zustände', '#f3c46a', function_exists( 'mxacd_url' ) ? mxacd_url() : mxco_url( array( 'ansicht' => 'academy' ) ) ); }
 		if ( function_exists( 'mxfrei_alle' ) ) { foreach ( mxfrei_alle( $uid ) as $a ) { $t[] = array( $a[0], $a[1], $a[2], $a[3], '#' === $a[4] ? $en : $a[4] ); } }
 	}
 	$h = '<style>#mxlq{position:fixed;inset:0;z-index:2147483000;background:rgba(5,3,15,.78);display:flex;align-items:center;justify-content:center;padding:16px}#mxlq[hidden]{display:none!important}#mxlq .c{position:relative;width:100%;max-width:520px;max-height:92vh;overflow:auto;box-sizing:border-box;padding:18px 16px 16px;border-radius:22px;border:1.5px solid ' . $rand . ';background:#120d33;color:#fff;font-family:inherit}#mxlq h3{margin:0 0 12px;font-size:1.3rem;color:#fff}#mxlq .x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font-size:16px;cursor:pointer}#mxlq .g{display:grid;gap:8px}#mxlq a{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px;box-sizing:border-box;border-radius:16px;border:1.5px solid var(--dc);background:rgba(255,255,255,.06);color:#fff!important;text-decoration:none!important}#mxlq a i{font-style:normal;font-size:24px}#mxlq a span{display:flex;flex-direction:column;gap:1px}#mxlq a b{font-size:.98rem}#mxlq a small{font-size:.76rem;color:#e3defa}' . ( $mehr ? '' : '@media(min-width:700px){#mxlq .g{grid-template-columns:1fr 1fr}}' ) . '</style>'
@@ -639,6 +639,7 @@ function mxa_start_neu( $uid ) {
 	$h .= $orb . mxa_labor_sheet();
 	$farb = array( 'Academy' => '#4338ca,#1e1b6e', 'FLUX' => '#7c3aed,#2b1065', 'Mein Fortschritt' => '#e6e0fa,#a99bf0', 'Ruhepol' => '#d19a2e,#8a5a12', 'Austausch & Beiträge' => '#1e3a8a,#0b1033' ); $dk = ''; $nd = 0;
 	$pref = array( 'Ruhepol' => 1, 'FLUX' => 2, 'Austausch & Beiträge' => 4, 'Mein Fortschritt' => 5, 'Entdecken' => 6, 'Academy' => 7 );
+	if ( function_exists( 'mxps_academy_bc' ) && ! mxps_academy_bc() ) { $rest = array_values( array_filter( $rest, function ( $x ) { return 'Academy' !== ( $x['l'] ?? '' ); } ) ); } // 1.705.1 Academy wohnt jetzt bei Matrixxer im Mentor Portal
 	usort( $rest, function ( $a, $b ) use ( $pref ) { return ( $pref[ $a['l'] ] ?? 9 ) <=> ( $pref[ $b['l'] ] ?? 9 ); } );
 	$eov = '';
 	if ( $test ) { // fünf Kacheln: Academy, Entdecken, Fortschritt, Austausch, Konto & Settings; Entdecken öffnet FLUX, Tageskarte, Funktionen & Neues
