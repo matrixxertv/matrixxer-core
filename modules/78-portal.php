@@ -877,6 +877,15 @@ function mxp_teil_url( $p, $teil = '' ) {
 	if ( '' !== $teil ) { $a['teil'] = $teil; } elseif ( 'deepdive' === $p ) { $a['tab'] = 'durchlauf'; } // die Gesprächs-Ansicht liest ?tab=durchlauf
 	return mxco_url( $a );
 }
+// 1.703.0 Cognitus, der Führer der Dissoziation: sein Gesicht oben auf der Seite (und als Chat-Avatar, sobald der Chat da ist)
+function mxp_cognitus_css() {
+	static $d = false; if ( $d ) { return ''; } $d = true; $u = esc_url( plugins_url( 'img/cognitus.jpg', MXC_FILE ) );
+	return '<style>.mxp-tk-cog{position:relative;padding-right:130px!important;min-height:110px}.mxp-tk-face{position:absolute;top:10px;right:14px;width:92px;text-align:center}'
+		. '.mxp-tk-face i{display:block;width:84px;height:84px;margin:0 auto 4px;border-radius:50%;border:3px solid #cfd9ff;background:url(' . $u . ') center 25%/cover;box-shadow:0 0 26px rgba(170,190,255,.8)}'
+		. '.mxp-tk-face b{font-size:.78rem;letter-spacing:.05em;color:#dfe6ff}'
+		. '.mxtf-av.mxtf-cognitus{background-image:url(' . $u . ')!important}'
+		. '@media(max-width:560px){.mxp-tk-cog{padding-right:96px!important}.mxp-tk-face{width:72px;right:8px}.mxp-tk-face i{width:64px;height:64px}}</style>';
+}
 function mxp_teil_kopf( $p, $teil ) {
 	if ( 'deepdive' === $p ) { return mxp_dd_kopf( $teil ); } // seit 1.586.0: eine Reiterzeile in Lila
 	$t = mxp_teile(); if ( ! isset( $t[ $p ] ) ) { return ''; } $x = $t[ $p ]; $c = $x[1];
@@ -885,7 +894,7 @@ function mxp_teil_kopf( $p, $teil ) {
 		. '.mxp-tk-w{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mxp-tk .mxp-tk-w a{display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:6px 12px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);color:#fff!important;text-decoration:none!important;line-height:1.2;min-width:0}'
 		. '.mxp-tk-w a b{font-size:.98rem;color:#fff}.mxp-tk-w a small{font-size:.76rem;color:rgba(255,255,255,.8)}.mxp-tk .mxp-tk-w a.on{background:' . $c . ';border-color:' . $c . '}.mxp-tk-w a.on b,.mxp-tk-w a.on small{color:#0b0820}'
 		. '@media(max-width:560px){.mxp-tk{padding:8px 8px 10px}.mxp-tk-o b{font-size:1rem}.mxp-tk-w a{padding:6px 8px}.mxp-tk-w a b{font-size:.86rem}.mxp-tk-w a small{font-size:.68rem}}</style>';
-	$h .= '<div class="mxp-tk"><div class="mxp-tk-o"><a href="' . esc_url( mxp_url( 'uebung' ) ) . '">‹ Mentor Portal</a><b>' . esc_html( $x[0] ) . '</b></div><nav class="mxp-tk-w" aria-label="' . esc_attr( $x[0] ) . '">';
+	$h .= mxp_cognitus_css() . '<div class="mxp-tk' . ( 'dissoziation' === $p ? ' mxp-tk-cog' : '' ) . '">' . ( 'dissoziation' === $p ? '<div class="mxp-tk-face" aria-hidden="true"><i></i><b>Cognitus</b></div>' : '' ) . '<div class="mxp-tk-o"><a href="' . esc_url( mxp_url( 'uebung' ) ) . '">‹ Mentor Portal</a><b>' . esc_html( $x[0] ) . '</b></div><nav class="mxp-tk-w" aria-label="' . esc_attr( $x[0] ) . '">';
 	foreach ( $x[2] as $k => $n ) { $on = (string) $k === (string) $teil; $h .= '<a class="' . ( $on ? 'on' : '' ) . '" href="' . esc_url( mxp_teil_url( $p, (string) $k ) ) . '"' . ( $on ? ' aria-current="page"' : '' ) . '><b>' . esc_html( $n[0] ) . '</b><small>' . esc_html( $n[1] ) . '</small></a>'; }
 	return $h . '</nav></div>';
 }
