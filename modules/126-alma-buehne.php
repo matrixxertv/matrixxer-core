@@ -561,6 +561,28 @@ function mxdkk_belastung( $uid ) {
 	}
 	return array( 'vor' => '', 'nach' => '' );
 }
+// Nur für Admins (seit 1.699.0): erfundene Testdaten für alle Stationen und Zurücksetzen (nur die als test markierten Gespräche)
+function mxdkk_testdaten( $uid ) {
+	if ( ! function_exists( 'mxdk_laden' ) || ! function_exists( 'mxdk_sichern' ) ) { return; }
+	$m = mxdkk_meta( $uid ); $e = '' !== $m['einstieg'] ? $m['einstieg'] : 'trigger'; $t0 = time();
+	update_user_meta( $uid, 'mxdk_komplett', array( 'einstieg' => $e, 'start' => $t0 - 60, 'hand' => array( 4, 5 ), 'abschluss' => array() ) );
+	$all = mxdk_laden( $uid ); $lauf = 'test' . $t0;
+	$d = array(
+		1 => array( 'staerke_vor' => '8', 'was' => 'Eine Kollegin hat mich in der Besprechung übergangen (Testdaten)', 'aspekt' => 'Die Unsichtbare', 'ausloeser' => 'Mein Vorschlag wurde nicht beachtet', 'reaktion' => 'Ich habe mich zurückgezogen und geschwiegen', 'darunter' => 'Die Angst, nicht wichtig zu sein', 'glaubenssatz' => 'Ich zähle nicht', 'staerke_nach' => '3', 'mitnehmen' => 'Ich darf mich zeigen, auch wenn jemand nicht reagiert', 'loslassen' => 'Den Satz „Ich zähle nicht“' ),
+		2 => array( 'p_zeigt' => 'Sie macht sich klein und bleibt still', 'p_angst' => 'Nicht gesehen zu werden', 'p_urangst' => 'Allein zu sein', 'p_pol' => 'Sichtbar und selbstbewusst', 'p_freiheit' => 'Ich darf da sein, ohne etwas zu leisten' ),
+		3 => array( 'g_thema' => 'Wert und Sichtbarkeit', 'g_obersaetze' => 'Ich bin nur wertvoll, wenn ich gesehen werde', 'g_offen' => 'Wenn ich etwas sage, stört es' ),
+		5 => array( 'a1' => 'Sie will geschützt bleiben', 'a2' => 'Sie fürchtet Ablehnung', 'a3' => 'Sie braucht Sicherheit, bevor sie spricht', 'vereinbarung' => 'Ich sage einen Satz pro Besprechung, sie darf dabei zittern' ),
+		6 => array( 'w_gegen' => 'Dagegen, mich zu zeigen', 'w_angst' => 'Dass man mich abwertet', 'w_klar' => 'Ich zeige mich in kleinen Schritten' ),
+	);
+	$i = 0;
+	foreach ( $d as $teil => $daten ) { $i++; $id = 'test' . $t0 . $i; $all[ $id ] = array( 'id' => $id, 'teil' => $teil, 'lauf' => $lauf, 'daten' => $daten, 'msgs' => array(), 'fertig' => true, 'test' => true, 'ts' => $t0 + $i, 'upd' => $t0 + $i ); }
+	mxdk_sichern( $uid, $all );
+}
+function mxdkk_testweg( $uid ) {
+	$m = mxdkk_meta( $uid );
+	if ( function_exists( 'mxdk_laden' ) && function_exists( 'mxdk_sichern' ) ) { $all = mxdk_laden( $uid ); foreach ( $all as $k => $x ) { if ( is_array( $x ) && ! empty( $x['test'] ) ) { unset( $all[ $k ] ); } } mxdk_sichern( $uid, $all ); }
+	update_user_meta( $uid, 'mxdk_komplett', array( 'einstieg' => $m['einstieg'], 'start' => time(), 'hand' => array(), 'abschluss' => array() ) );
+}
 function mxdkk_digest( $uid ) {
 	$f = function_exists( 'mxdk_felder' ) ? mxdk_felder() : array(); $t = function_exists( 'mxdk_teile' ) ? mxdk_teile() : array(); $o = '';
 	foreach ( mxdkk_sitzungen( $uid ) as $s ) {
@@ -592,7 +614,7 @@ function mxdkk_stand( $uid ) {
 	foreach ( $m['hand'] as $n ) { if ( in_array( $n, array( 4, 5 ), true ) ) { $done[ $n ] = true; } }
 	$ei = mxdkk_einstiege(); $ord = '' !== $m['einstieg'] ? $ei[ $m['einstieg'] ][2] : array();
 	$ab = $m['abschluss']; $bl = mxdkk_belastung( $uid );
-	return array( 'einstieg' => $m['einstieg'], 'order' => $ord, 'done' => (object) $done, 'n' => count( mxdkk_sitzungen( $uid ) ), 'bel' => $bl, 'abs' => ! empty( $ab['text'] ) ? array( 'text' => (string) $ab['text'], 'ts' => (int) ( $ab['ts'] ?? 0 ) ) : null );
+	return array( 'einstieg' => $m['einstieg'], 'order' => $ord, 'done' => (object) $done, 'n' => count( mxdkk_sitzungen( $uid ) ), 'adm' => current_user_can( 'manage_options' ), 'bel' => $bl, 'abs' => ! empty( $ab['text'] ) ? array( 'text' => (string) $ab['text'], 'ts' => (int) ( $ab['ts'] ?? 0 ) ) : null );
 }
 add_action( 'wp_ajax_mxdkk', function () {
 	check_ajax_referer( 'mxb', 'n' );
@@ -604,6 +626,10 @@ add_action( 'wp_ajax_mxdkk', function () {
 	} elseif ( 'hand' === $do ) {
 		$st = (int) ( $_POST['st'] ?? 0 ); $an = ! empty( $_POST['an'] ); $h = $m['hand'];
 		if ( in_array( $st, array( 4, 5 ), true ) ) { $h = array_values( array_diff( $h, array( $st ) ) ); if ( $an ) { $h[] = $st; } update_user_meta( $uid, 'mxdk_komplett', array( 'einstieg' => $m['einstieg'], 'start' => $m['start'], 'hand' => $h, 'abschluss' => $m['abschluss'] ) ); }
+	} elseif ( 'testdaten' === $do && current_user_can( 'manage_options' ) ) {
+		mxdkk_testdaten( $uid );
+	} elseif ( 'testweg' === $do && current_user_can( 'manage_options' ) ) {
+		mxdkk_testweg( $uid );
 	} elseif ( 'abschluss' === $do ) {
 		if ( function_exists( 'set_time_limit' ) ) { @set_time_limit( 120 ); }
 		list( $ok, $txt ) = mxdkk_abschluss_schreiben( $uid );
@@ -655,7 +681,8 @@ function abschluss(){var c=document.getElementById("ddk-ab"),b=document.getEleme
  else b.appendChild(el("p","","Die Belastung vorher und nachher erscheint hier, sobald du die Station „Trigger verarbeiten“ beendet hast."));
  if(S.abs&&S.abs.text){var cur=null;S.abs.text.split(/\n/).forEach(function(z){if(/^##\s*/.test(z)){cur=z.replace(/^##\s*/,"").trim();b.appendChild(el("h4","",cur));return}z=z.trim();if(!z)return;b.appendChild(el("p",/Beobachter/i.test(cur||"")?"ddk-bs":"",z))})}
  else b.appendChild(el("p","","Alma schreibt dir einen Rückblick auf deinen ganzen Durchlauf und einen Beobachter-Satz zum Mitnehmen."+(S.n?"":" Das geht, sobald du die erste Station beendet hast.")));
- var k=el("button","ddk-abbtn",S.abs&&S.abs.text?"Neu schreiben lassen":"Abschluss mit Alma schreiben");k.type="button";k.disabled=!S.n;k.onclick=function(){k.disabled=true;k.textContent="Alma schreibt …";ax({do:"abschluss"})};b.appendChild(k)}
+ var k=el("button","ddk-abbtn",S.abs&&S.abs.text?"Neu schreiben lassen":"Abschluss mit Alma schreiben");k.type="button";k.disabled=!S.n;k.onclick=function(){k.disabled=true;k.textContent="Alma schreibt …";ax({do:"abschluss"})};b.appendChild(k);
+ if(S.adm){var t=el("p","");t.style.marginTop="14px";t.style.fontSize=".85rem";var t1=el("button","ddk-nw","Nur Admin: Testdaten einfügen"),t2=el("button","ddk-nw","Test zurücksetzen");t1.type=t2.type="button";t2.style.marginLeft="14px";t1.onclick=function(){if(!S.einstieg){alert("Wähle oben zuerst einen Einstieg.");return}ax({do:"testdaten"})};t2.onclick=function(){if(confirm("Alle Testgespräche, den Abschluss und die Häkchen entfernen? Echte Gespräche bleiben."))ax({do:"testweg"})};t.appendChild(t1);t.appendChild(t2);b.appendChild(t)}}
 var o=el("option","","Bitte wählen …");o.value="";s.appendChild(o);for(var k in EI){var p=el("option","",EI[k].n);p.value=k;s.appendChild(p)}
 function draw(){abschluss();s.value=S.einstieg||"";var ex=document.getElementById("ddk-ex");ex.textContent=S.einstieg?EI[S.einstieg].d:"Wähle aus, womit du heute beginnen möchtest. Danach siehst du deine Stationen in der passenden Reihenfolge.";var w=document.getElementById("ddk-w");if(!S.einstieg){w.style.display="none";return}w.style.display="";var l=document.getElementById("ddk-l");l.innerHTML="";var n=0,nx=0,ord=S.order||[];ord.forEach(function(i){if(S.done&&S.done[i])n++;else if(!nx)nx=i});
 document.getElementById("ddk-fz").textContent=n+" von "+ord.length+" Stationen erledigt";document.getElementById("ddk-bi").style.width=Math.round(n*100/ord.length)+"%";

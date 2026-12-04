@@ -1221,6 +1221,10 @@ html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] details.mxd
 html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] #mxdl-err{color:#b3261e!important;-webkit-text-fill-color:#b3261e!important}
 html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-hint,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-m{color:#5d5290!important;-webkit-text-fill-color:#5d5290!important}
 html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-li,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-lg{background:#fff!important;border-color:#cdbcff!important}
+/* 1.699.0 Protokoll lesbar: dunkle Schrift auf heller Zeile */
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-li .mxdl-lo>span{color:#241a52!important;-webkit-text-fill-color:#241a52!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-li .mxdl-lo small,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-li.fe .mxdl-lo small{color:#5d5290!important;-webkit-text-fill-color:#5d5290!important}
+html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-li .mxdl-lp{color:#7459c0!important;-webkit-text-fill-color:#7459c0!important}
 /* 1.692.1 Reiter lesbar: dunkle Schrift auf heller Karte, aktiver Reiter violett */
 html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button:is(:hover,:focus){background:#fff!important;border:1px solid #9a85f0!important;border-style:solid!important;border-radius:14px!important;color:#4b3a9a!important;-webkit-text-fill-color:#4b3a9a!important}
 html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button b,html body .mxp-dd .mxbo-pane.mxbo-pane.mxbo-pane.mxbo-pane[data-t="durchlauf"] .mxdl-tabs button small{color:#4b3a9a!important;-webkit-text-fill-color:#4b3a9a!important}
