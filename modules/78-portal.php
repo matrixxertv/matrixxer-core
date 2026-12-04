@@ -832,7 +832,7 @@ function mxp_intro_daten() {
 		'luna' => array( 'Klartraum mit Luna', 'Luna begleitet dich Schritt für Schritt zum Klartraum, also zu einem Traum, in dem du merkst, dass du träumst.', 'Du erinnerst dich besser an deine Träume, lernst Techniken und übst, im Traum bewusst zu bleiben.',
 			array( array( 'Lernen', 'Du gehst den Lehrplan in deinem Tempo durch.' ), array( 'Üben', 'Luna gibt dir Übungen und Techniken für den Alltag und die Nacht.' ), array( 'Sprechen', 'Du kannst Luna jederzeit Fragen zu deinem Weg stellen.' ) ),
 			'Klartraum = ein Traum, in dem du weißt, dass du träumst.', 'Fast jede Nacht verbringen wir in einer Welt, die wir kaum kennen. Wir träumen, erinnern uns nicht und halten das, was dort geschieht, für Zufall. Dabei sind Träume ein Raum, in dem dein Bewusstsein ganz frei sein kann.\n\nEin Klartraum ist der Moment, in dem du mitten im Traum erkennst: Ich träume. Ab da bist du nicht mehr Zuschauer, sondern wach in einer Welt, die du selbst erschaffst. Du kannst fliegen, Orte besuchen, dir Fragen stellen und dich im Traum selbst besser kennenlernen.\n\nLuna begleitet dich auf diesem Weg. Sie führt dich Schritt für Schritt von der Traumerinnerung über die Techniken bis zu deinem ersten bewussten Traum, in deinem Tempo, auch wenn du noch nie einen Klartraum hattest. Jede Nacht wird so zu einer Einladung.' ),
-		'dissoziation' => array( 'Dissoziation mit Cognitus', 'Cognitus führt dich dahin, dein Ich als etwas zu erkennen, das du nicht bist, und die Welt um dich als Simulation zu sehen, die nicht von selbst existiert.', 'Du trittst einen Schritt zurück, siehst das Spiel von außen und erkennst, wer das alles bemerkt. Das gibt dir Abstand zu Gedanken, Rollen und Geschichten.',
+		'dissoziation' => array( 'Sich selbst verlernen mit Cognitus', 'Cognitus führt dich dahin, dein Ich als etwas zu erkennen, das du nicht bist, und die Welt um dich als Simulation zu sehen, die nicht von selbst existiert.', 'Du trittst einen Schritt zurück, siehst das Spiel von außen und erkennst, wer das alles bemerkt. Das gibt dir Abstand zu Gedanken, Rollen und Geschichten.',
 			array( array( 'Erkennen', 'Du lernst, dein Ich, deine Rollen und deine Geschichte als etwas zu sehen, das du hast, aber nicht bist.' ), array( 'Beobachten', 'Du übst, dich selbst und die Welt aus der Beobachter-Position zu sehen.' ), array( 'Sprechen', 'Du kannst Cognitus jederzeit Fragen stellen und dir Schritt für Schritt zeigen lassen, wo du anfangen kannst.' ) ),
 			'Dissoziation = einen Schritt zurücktreten und das eigene Erleben von außen sehen. Simulation = die Welt als Bild im Bewusstsein, nicht als etwas, das für sich allein existiert. Beobachter = der Teil von dir, der alles bemerkt.', 'Die meiste Zeit leben wir mitten im Spiel: Wir halten unsere Gedanken für uns, unsere Rolle für unser Wesen und die Welt für das, was sie von außen zu sein scheint. Dabei ist da immer jemand, der das alles bemerkt.\n\nDissoziation heißt hier nicht, wegzulaufen oder abzuschalten. Sie heißt, einen Schritt zurückzutreten und zu erkennen: Das Ich, mit dem ich mich verwechsle, bin nicht ich. Und die Welt, die ich erlebe, ist ein Bild, das im Bewusstsein entsteht, eine Simulation, die nicht wirklich existiert.\n\nCognitus begleitet dich auf diesem Weg. Er ist ein ruhiger, weiser Lehrer, der dir keine Antworten aufdrängt, sondern dich einlädt hinzuschauen. Er erklärt dir alle Begriffe, gibt dir kleine Übungen zum Beobachten und bleibt in deinem Tempo, auch wenn dir das Thema ganz neu ist.' ),
 		'aimind' => array( 'Matrixxer AI Mind', 'Hier stellst du Fragen an das gesammelte Wissen von Nicki und Jonathan aus Blog und Videos. Die Antworten kommen in der Sprache von Matrixxer.', 'Du bekommst schnell eine verständliche Antwort, ohne selbst alle Artikel und Videos durchsuchen zu müssen.',
@@ -1304,15 +1304,16 @@ function mxp_teil_html( $x ) {
 function mxp_bald_html( $reihe, $x ) {
 	$adm = current_user_can( 'manage_options' );
 	$astral = 'astral' === $reihe;
-	$titel = $astral ? 'Astralreisen' : 'Dissoziation';
-	$ico = $astral ? '🚀' : '🌀';
+	$sv = ! $astral && ! empty( $_GET['sv'] ); // 1.705.0 „Sich selbst verlernen“ mit Cognitus (Gespräch) ist ein eigener Bereich neben dem Kurs Dissoziation
+	$titel = $astral ? 'Astralreisen' : ( $sv ? 'Sich selbst verlernen' : 'Dissoziation' );
+	$ico = $astral ? '🚀' : ( $sv ? '🪞' : '🌀' );
 	$k = array(
 		array( $titel, 'Öffnet Anfang 2027', 1 ),
 		$astral ? array( 'Astrale Nächte', 'Öffnet Mitte 2027', 0 ) : array( '', 'Öffnet Mitte 2027', 0 ),
 		array( '', 'Öffnet Mitte 2027', 0 ),
 	);
 	$lock = '<svg class="mxpb-s" viewBox="0 0 24 24" fill="none" stroke="#ebd38f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-	$h = ( ! $astral && $adm ? mxp_intro_html( 'dissoziation' ) : '' ) . '<style>'
+	$h = ( $sv && $adm ? mxp_intro_html( 'dissoziation' ) : '' ) . '<style>'
 		. '.mxpb{box-sizing:border-box;margin:0 0 16px;padding:14px;border-radius:22px;background:#0b0818;border:1.5px solid #8a7440;color:#fff}.mxpb *{box-sizing:border-box}'
 		. '.mxpb .mxpb-g{margin:0 0 12px;text-align:left}.mxpb .mxpb-g small{display:block;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#ebd38f}.mxpb .mxpb-g h2{margin:3px 0 0;font-size:1.35rem;line-height:1.2;color:#fff}'
 		. '.mxpb .mxpb-r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}'
@@ -1329,14 +1330,15 @@ function mxp_bald_html( $reihe, $x ) {
 		$h .= 0 === $i ? '<button type="button" class="mxpb-k" data-mxpb="1" aria-expanded="false">' . $in . '</button>' : '<div class="mxpb-k">' . $in . '</div>';
 	}
 	$h .= '</div><div class="mxpb-h" role="status" aria-live="polite">&#128274; Öffnet Anfang 2027</div>';
-	if ( $adm && is_string( $x ) && '' !== $x ) { $h .= '<div class="mxpb-in"><p style="margin:0 0 8px;font-size:.8rem;font-weight:800;color:#5d5290">Nur für dich sichtbar (für alle anderen gesperrt)</p>' . $x . '</div>'; }
-	if ( ! $astral && $adm && function_exists( 'mxcg_html' ) ) { $h .= mxcg_html(); } // 1.704.0 Gespräch mit Cognitus
+	if ( $adm && ! $sv && is_string( $x ) && '' !== $x ) { $h .= '<div class="mxpb-in"><p style="margin:0 0 8px;font-size:.8rem;font-weight:800;color:#5d5290">Nur für dich sichtbar (für alle anderen gesperrt)</p>' . $x . '</div>'; }
+	if ( $sv && $adm && function_exists( 'mxcg_html' ) ) { $h .= mxcg_html(); } // 1.704.0 Gespräch mit Cognitus
 	$h .= '</div><script>(function(){document.querySelectorAll("[data-mxpb]").forEach(function(b){if(b.mxpb)return;b.mxpb=1;b.addEventListener("click",function(){var w=b.closest(".mxpb"),i=w.querySelector(".mxpb-in"),t=w.querySelector(".mxpb-h"),a=i?i:t,o=a.classList.contains("an");if(i){i.classList.toggle("an",!o)}else{t.classList.toggle("an",!o)}b.classList.toggle("an",!o);b.setAttribute("aria-expanded",o?"false":"true")})})})();</script>';
 	return $h;
 }
 
 // Startseite des Mentor Portals: Gesprächszeit, Begrüßung und die Portale
 function mxp_start_html() {
+	if ( function_exists( 'mxps_html' ) && '0' !== (string) get_option( 'mxp_start_neu', '1' ) ) { return mxps_html(); } // 1.705.0 neue Startseite (Option mxp_start_neu = 0 schaltet die alte wieder an)
 	$u = wp_get_current_user(); $vn = trim( (string) strtok( (string) $u->display_name, ' ' ) );
 	$std = (int) wp_date( 'G' ); $gr = $std < 5 ? 'Gute Nacht' : ( $std < 11 ? 'Guten Morgen' : ( $std < 18 ? 'Hallo' : 'Guten Abend' ) );
 	$h = mxp_css() . '<style>'
