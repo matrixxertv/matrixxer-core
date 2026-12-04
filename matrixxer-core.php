@@ -2,12 +2,12 @@
 /**
  * Plugin Name: Matrixxer Core
  * Description: Alle eigenen Matrixxer-Funktionen an einem Ort: Module mit Uebersicht, Schalter, eigene Module (PHP/CSS) und Zugangsdaten.
- * Version: 1.701.0
+ * Version: 1.702.0
  * Author: Matrixxer
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'MXC_VERSION', '1.701.0' ); // gleich wie 'Version:' oben
+define( 'MXC_VERSION', '1.702.0' ); // gleich wie 'Version:' oben
 define( 'MXC_FILE', __FILE__ );
 define( 'MXC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MXC_CUSTOM_DIR', WP_CONTENT_DIR . '/mxc-custom/' );
@@ -503,3 +503,22 @@ function mxc_tab_keys() {
 	echo '</tbody></table><p><button class="button button-primary">Speichern</button></p></form>';
 	echo '<p style="color:#646970;max-width:900px">Hinweis: Die Werte liegen in der Datenbank deiner Website (wie bei anderen Plugins auch). Neue Schlüssel gelten ab dem nächsten Seitenaufruf. Wenn alles läuft, kannst du die Datei config.php im Plugin-Ordner leeren.</p>';
 }
+
+/* 1.702.0 Gesichter von Alma und Luna in allen Chats */
+add_action( 'wp_head', function () {
+	$a = esc_url( plugins_url( 'img/alma.jpg', MXC_FILE ) ); $l = esc_url( plugins_url( 'img/luna-gesicht.jpg', MXC_FILE ) );
+	echo '<style id="mxc-gesichter">'
+		. 'html body .mxtf-av.mxtf-alma,html body .mxtf-av.mxtf-luna{font-size:0!important;line-height:0;color:transparent!important;background-color:#1a1233;background-size:cover;background-position:center 30%;background-repeat:no-repeat;border:2px solid #d9b95f;overflow:hidden}'
+		. 'html body .mxtf-av.mxtf-alma{background-image:url(' . $a . ')!important;box-shadow:0 0 18px rgba(255,214,120,.6)}'
+		. 'html body .mxtf-av.mxtf-luna{background-image:url(' . $l . ')!important;box-shadow:0 0 18px rgba(140,160,255,.6)}'
+		. 'html body .mxtf-row.a .mxtf-av.mxtf-alma,html body .mxtf-row.a .mxtf-av.mxtf-luna{width:48px;height:48px;align-self:flex-start}'
+		. 'html body .mxtf-kopf .mxtf-av.mxtf-alma,html body .mxtf-kopf .mxtf-av.mxtf-luna{width:56px;height:56px}'
+		. 'html body .mxtf-ok .mxtf-av.mxtf-alma{width:30px;height:30px}'
+		. 'html body .mxtf-row:has(.mxtf-alma) .mxtf-m.a:not(.typ)::before,html body .mxtf-row:has(.mxtf-luna) .mxtf-m.a:not(.typ)::before{display:block;margin:0 0 4px;font-size:.82rem;font-weight:800;letter-spacing:.04em;color:#9a7414}'
+		. 'html body .mxtf-row:has(.mxtf-alma) .mxtf-m.a:not(.typ)::before{content:"Alma"}'
+		. 'html body .mxtf-row:has(.mxtf-luna) .mxtf-m.a:not(.typ)::before{content:"Luna"}'
+		. 'html body .mxdl-an{display:flex!important;align-items:center;gap:8px;font-size:0!important;min-height:36px;margin:0 0 6px!important}'
+		. 'html body .mxdl-an::before{content:"";flex:none;width:36px;height:36px;border-radius:50%;border:2px solid #d9b95f;background:url(' . $a . ') center 30%/cover;box-shadow:0 0 12px rgba(255,214,120,.5)}'
+		. 'html body .mxdl-an::after{content:"Alma";font-size:.82rem;font-weight:800;letter-spacing:.04em;color:#9a7414}'
+		. '</style>';
+}, 20 );

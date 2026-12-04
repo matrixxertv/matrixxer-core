@@ -337,10 +337,10 @@ function mxtf_gedaechtnis() { return (string) get_user_meta( get_current_user_id
 function mxtf_bubble( $r, $t ) {
 	if ( 's' === $r ) { return '<div class="mxtf-step">' . esc_html( $t ) . '</div>'; }
 	if ( 'u' === $r ) { return '<div class="mxtf-row u"><div class="mxtf-m u">' . esc_html( $t ) . '</div></div>'; }
-	return '<div class="mxtf-row a"><span class="mxtf-av" aria-hidden="true">🦋</span><div class="mxtf-m a">' . esc_html( $t ) . '</div></div>';
+	return '<div class="mxtf-row a"><span class="mxtf-av mxtf-alma" aria-hidden="true">🦋</span><div class="mxtf-m a">' . esc_html( $t ) . '</div></div>';
 }
 function mxtf_kopf( $extra = '' ) {
-	return '<div class="mxtf-kopf"><span class="mxtf-av" aria-hidden="true">🦋</span><div><b>' . esc_html( mxtf_name() ) . '</b><small>begleitet dich' . $extra . '</small></div></div>';
+	return '<div class="mxtf-kopf"><span class="mxtf-av mxtf-alma" aria-hidden="true">🦋</span><div><b>' . esc_html( mxtf_name() ) . '</b><small>begleitet dich' . $extra . '</small></div></div>';
 }
 function mxtf_transkript( $msgs ) {
 	$o = ''; $nm = mxtf_name();
@@ -620,7 +620,7 @@ function mxtf_begleiter( $t = '', $modus = 'frei' ) {
 	$h .= $kompakt ? '</div>' : '';
 	$n = wp_create_nonce( 'mxtf_chat' ); $ajax = admin_url( 'admin-ajax.php' );
 	$h .= '<script>(function(){var B=document.getElementById("mxtf-chat"),I=document.getElementById("mxtf-msg"),S=document.getElementById("mxtf-send"),busy=false,T=' . wp_json_encode( $t ) . ',U=' . wp_json_encode( $ajax ) . ',N=' . wp_json_encode( $n ) . ';'
-		. 'function add(c,t){var r=document.createElement("div");r.className="mxtf-row "+c;if(c==="a"){var a=document.createElement("span");a.className="mxtf-av";a.textContent="\ud83e\udd8b";r.appendChild(a)}var d=document.createElement("div");d.className="mxtf-m "+c;d.textContent=t;r.appendChild(d);B.appendChild(r);B.scrollTop=B.scrollHeight;return d}'
+		. 'function add(c,t){var r=document.createElement("div");r.className="mxtf-row "+c;if(c==="a"){var a=document.createElement("span");a.className="mxtf-av mxtf-alma";a.textContent="\ud83e\udd8b";r.appendChild(a)}var d=document.createElement("div");d.className="mxtf-m "+c;d.textContent=t;r.appendChild(d);B.appendChild(r);B.scrollTop=B.scrollHeight;return d}'
 		. 'function typ(){var d=add("a","");d.classList.add("typ");d.innerHTML="<i></i><i></i><i></i>";return d}'
 		. 'function send(q){if(busy||!q.trim())return;busy=true;var WW=document.getElementById("mxtf-wahl");if(WW)WW.remove();S.disabled=true;add("u",q);I.value="";var w=typ();var f=new FormData();f.append("action","mxtf_chat");f.append("_ajax_nonce",N);f.append("msg",q);f.append("t",T);'
 		. 'fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){w.classList.remove("typ");w.textContent=j&&j.success?(typeof j.data==="string"?j.data:j.data.t):("Das hat leider nicht geklappt: "+(j&&j.data?j.data:""));if(j&&j.success&&j.data&&j.data.sprung){var sr=w.parentNode,sa=document.createElement("a");sa.className="mxk-btn";sa.href=j.data.sprung.url;sa.textContent="➜ "+j.data.sprung.titel+" jetzt öffnen";sa.style.margin="6px 0 10px 38px";sa.style.display="inline-block";sr.parentNode.insertBefore(sa,sr.nextSibling)}busy=false;S.disabled=false;B.scrollTop=B.scrollHeight}).catch(function(){w.classList.remove("typ");w.textContent="Keine Verbindung. Bitte noch einmal.";busy=false;S.disabled=false})}'
@@ -631,7 +631,7 @@ function mxtf_begleiter( $t = '', $modus = 'frei' ) {
 		// Seit 1.643.2: der Rückblick startet nicht mehr von allein, man wählt selbst: frei sprechen oder Rückblick
 		$rb = preg_replace( '~^<script>|</script>$~', '', mxsr_js( 'alma', '', 'mxtf-chat', "\u{1F98B}" ) );
 		$h .= '<script>(function(){var W=document.getElementById("mxtf-wahl"),I=document.getElementById("mxtf-msg"),B=document.getElementById("mxtf-chat");if(!W)return;'
-			. 'document.getElementById("mxtf-frei").addEventListener("click",function(){W.remove();var r=document.createElement("div");r.className="mxtf-row a";var a=document.createElement("span");a.className="mxtf-av";a.textContent="\ud83e\udd8b";r.appendChild(a);var d=document.createElement("div");d.className="mxtf-m a";d.textContent="Gern. Ich höre dir zu. Schreib, was da ist.";r.appendChild(d);B.appendChild(r);B.scrollTop=B.scrollHeight;I.focus()});'
+			. 'document.getElementById("mxtf-frei").addEventListener("click",function(){W.remove();var r=document.createElement("div");r.className="mxtf-row a";var a=document.createElement("span");a.className="mxtf-av mxtf-alma";a.textContent="\ud83e\udd8b";r.appendChild(a);var d=document.createElement("div");d.className="mxtf-m a";d.textContent="Gern. Ich höre dir zu. Schreib, was da ist.";r.appendChild(d);B.appendChild(r);B.scrollTop=B.scrollHeight;I.focus()});'
 			. 'document.getElementById("mxtf-rb").addEventListener("click",function(){W.remove();' . $rb . '});})();</script>';
 	}
 	return $h;

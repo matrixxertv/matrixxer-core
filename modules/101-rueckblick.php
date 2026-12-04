@@ -82,7 +82,7 @@ add_action( 'wp_ajax_mxsr_start', function () {
 // Kleines Skript für die Chat-Seite: holt den Rückblick und hängt ihn als Sprechblase an
 function mxsr_js( $wer, $k, $chat_id, $av ) {
 	return '<script>(function(){var B=document.getElementById(' . wp_json_encode( $chat_id ) . ');if(!B)return;var f=new FormData();f.append("action","mxsr_start");f.append("_ajax_nonce",' . wp_json_encode( wp_create_nonce( 'mxsr' ) ) . ');f.append("wer",' . wp_json_encode( $wer ) . ');f.append("k",' . wp_json_encode( $k ) . ');'
-		. 'var r=document.createElement("div");r.className="mxtf-row a";var a=document.createElement("span");a.className="mxtf-av";a.textContent=' . wp_json_encode( $av ) . ';r.appendChild(a);var d=document.createElement("div");d.className="mxtf-m a typ";d.innerHTML="<i></i><i></i><i></i>";r.appendChild(d);B.appendChild(r);B.scrollTop=B.scrollHeight;'
+		. 'var r=document.createElement("div");r.className="mxtf-row a";var a=document.createElement("span");a.className="mxtf-av ' . ( "\u{1F319}" === $av ? 'mxtf-luna' : 'mxtf-alma' ) . '";a.textContent=' . wp_json_encode( $av ) . ';r.appendChild(a);var d=document.createElement("div");d.className="mxtf-m a typ";d.innerHTML="<i></i><i></i><i></i>";r.appendChild(d);B.appendChild(r);B.scrollTop=B.scrollHeight;'
 		. 'fetch(' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',{method:"POST",body:f,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){if(j&&j.success&&j.data){d.classList.remove("typ");d.textContent=j.data;B.scrollTop=B.scrollHeight}else{r.remove()}}).catch(function(){r.remove()})})();</script>';
 }
 
