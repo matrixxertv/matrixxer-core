@@ -541,7 +541,43 @@ function mxdkk_einstiege() {
 function mxdkk_meta( $uid ) {
 	$m = get_user_meta( $uid, 'mxdk_komplett', true ); if ( ! is_array( $m ) ) { $m = array(); }
 	$e = (string) ( $m['einstieg'] ?? '' ); if ( ! isset( mxdkk_einstiege()[ $e ] ) ) { $e = ''; }
-	return array( 'einstieg' => $e, 'start' => (int) ( $m['start'] ?? 0 ), 'hand' => array_values( array_filter( array_map( 'intval', (array) ( $m['hand'] ?? array() ) ) ) ) );
+	$ab = is_array( $m['abschluss'] ?? null ) ? $m['abschluss'] : array();
+	return array( 'einstieg' => $e, 'start' => (int) ( $m['start'] ?? 0 ), 'hand' => array_values( array_filter( array_map( 'intval', (array) ( $m['hand'] ?? array() ) ) ) ), 'abschluss' => $ab );
+}
+// Abschluss (seit 1.697.0, Etappe 3): beendete Gespräche dieses Durchlaufs, Belastung vorher/nachher, Rückblick und Beobachter-Satz von Alma
+function mxdkk_sitzungen( $uid ) {
+	$m = mxdkk_meta( $uid ); $o = array();
+	if ( ! function_exists( 'mxdk_laden' ) || ! $m['start'] ) { return $o; }
+	foreach ( mxdk_laden( $uid ) as $s ) { if ( is_array( $s ) && empty( $s['kein'] ) && ! empty( $s['fertig'] ) && (int) ( $s['ts'] ?? 0 ) >= $m['start'] ) { $o[] = $s; } }
+	usort( $o, function ( $a, $b ) { return (int) ( $a['ts'] ?? 0 ) - (int) ( $b['ts'] ?? 0 ); } );
+	return $o;
+}
+// Belastung am Anfang und am Ende (0 bis 10): aus dem Trigger-Gespräch dieses Durchlaufs; '' wenn es keins gibt
+function mxdkk_belastung( $uid ) {
+	foreach ( mxdkk_sitzungen( $uid ) as $s ) {
+		if ( 1 !== (int) ( $s['teil'] ?? 1 ) ) { continue; }
+		$d = (array) ( $s['daten'] ?? array() ); $v = trim( (string) ( $d['staerke_vor'] ?? '' ) ); $n = trim( (string) ( $d['staerke_nach'] ?? '' ) );
+		if ( '' !== $v ) { return array( 'vor' => $v, 'nach' => $n ); }
+	}
+	return array( 'vor' => '', 'nach' => '' );
+}
+function mxdkk_digest( $uid ) {
+	$f = function_exists( 'mxdk_felder' ) ? mxdk_felder() : array(); $t = function_exists( 'mxdk_teile' ) ? mxdk_teile() : array(); $o = '';
+	foreach ( mxdkk_sitzungen( $uid ) as $s ) {
+		$tl = (int) ( $s['teil'] ?? 1 ); $o .= "\n### " . ( $t[ $tl ][0] ?? 'Gespräch' ) . "\n";
+		foreach ( (array) ( $s['daten'] ?? array() ) as $k => $v ) { $v = trim( (string) $v ); if ( '' === $v || ! isset( $f[ $k ] ) ) { continue; } $o .= '- ' . preg_replace( '/^\S+\s/u', '', (string) $f[ $k ][0] ) . ': ' . $v . "\n"; }
+	}
+	return function_exists( 'mb_substr' ) ? mb_substr( $o, 0, 7000 ) : substr( $o, 0, 7000 );
+}
+function mxdkk_abschluss_schreiben( $uid ) {
+	$dg = mxdkk_digest( $uid ); if ( '' === trim( $dg ) ) { return array( false, 'Beende zuerst mindestens eine Station, dann kann Alma den Abschluss schreiben.' ); }
+	$b = mxdkk_belastung( $uid );
+	$sys = "Du bist Alma, die persönliche Begleiterin in der Matrixxer Academy. {{NAME}} hat gerade einen „Kompletten Deep Dive“ gemacht (Stationen: Trigger, Zwei Seiten eines Aspekts, Glaubenssätze, Aspektarbeit, Widerstände). Du schreibst jetzt den Abschluss auf Deutsch, per Du, warm, klar und konkret, in deiner ruhigen Stimme, ohne Floskeln und ohne Heilversprechen. Stütze dich nur auf die Daten unten und erfinde nichts. Keine Fragen. Gliedere genau so, jeweils eine Zeile mit '## ' davor:\n"
+		. "## Rückblick\nVier bis sechs Sätze: Was hat sich in diesem Durchlauf gezeigt (Aspekt, Angst dahinter, Glaubenssätze, Vereinbarung, Widerstand), was verbindet die Stationen, was hat sich bewegt. Nenne konkrete Wörter und Sätze aus den Daten." . ( '' !== $b['vor'] && '' !== $b['nach'] ? " Erwähne die Belastung: am Anfang {$b['vor']} von 10, am Ende {$b['nach']} von 10." : '' ) . "\n"
+		. "## Beobachter-Satz\nGenau ein Satz in der Ich-Form aus der Sicht des Beobachters, der die Stimmen in ihr sieht, ohne zu bewerten und ohne sich mit ihnen gleichzusetzen (zum Beispiel „Ich beobachte, dass …“). Höchstens 25 Wörter, so dass sie ihn mitnehmen und wiederholen kann.";
+	list( $ok, $txt ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => "Das hat sie in diesem Durchlauf festgehalten:\n" . $dg ) ), 1500, 'durchlauf' );
+	if ( ! $ok ) { return array( false, (string) $txt ); }
+	return array( true, trim( (string) $txt ) );
 }
 // Stand: Stationen 1 bis 3 sind erledigt, wenn seit dem Start ein beendetes Gespräch dazu existiert; 4 und 5 per Haken
 function mxdkk_stand( $uid ) {
@@ -555,7 +591,8 @@ function mxdkk_stand( $uid ) {
 	}
 	foreach ( $m['hand'] as $n ) { if ( in_array( $n, array( 4, 5 ), true ) ) { $done[ $n ] = true; } }
 	$ei = mxdkk_einstiege(); $ord = '' !== $m['einstieg'] ? $ei[ $m['einstieg'] ][2] : array();
-	return array( 'einstieg' => $m['einstieg'], 'order' => $ord, 'done' => (object) $done );
+	$ab = $m['abschluss']; $bl = mxdkk_belastung( $uid );
+	return array( 'einstieg' => $m['einstieg'], 'order' => $ord, 'done' => (object) $done, 'n' => count( mxdkk_sitzungen( $uid ) ), 'bel' => $bl, 'abs' => ! empty( $ab['text'] ) ? array( 'text' => (string) $ab['text'], 'ts' => (int) ( $ab['ts'] ?? 0 ) ) : null );
 }
 add_action( 'wp_ajax_mxdkk', function () {
 	check_ajax_referer( 'mxb', 'n' );
@@ -566,7 +603,12 @@ add_action( 'wp_ajax_mxdkk', function () {
 		if ( isset( mxdkk_einstiege()[ $e ] ) ) { update_user_meta( $uid, 'mxdk_komplett', array( 'einstieg' => $e, 'start' => time(), 'hand' => array() ) ); }
 	} elseif ( 'hand' === $do ) {
 		$st = (int) ( $_POST['st'] ?? 0 ); $an = ! empty( $_POST['an'] ); $h = $m['hand'];
-		if ( in_array( $st, array( 4, 5 ), true ) ) { $h = array_values( array_diff( $h, array( $st ) ) ); if ( $an ) { $h[] = $st; } update_user_meta( $uid, 'mxdk_komplett', array( 'einstieg' => $m['einstieg'], 'start' => $m['start'], 'hand' => $h ) ); }
+		if ( in_array( $st, array( 4, 5 ), true ) ) { $h = array_values( array_diff( $h, array( $st ) ) ); if ( $an ) { $h[] = $st; } update_user_meta( $uid, 'mxdk_komplett', array( 'einstieg' => $m['einstieg'], 'start' => $m['start'], 'hand' => $h, 'abschluss' => $m['abschluss'] ) ); }
+	} elseif ( 'abschluss' === $do ) {
+		if ( function_exists( 'set_time_limit' ) ) { @set_time_limit( 120 ); }
+		list( $ok, $txt ) = mxdkk_abschluss_schreiben( $uid );
+		if ( ! $ok ) { wp_send_json_error( $txt ); }
+		update_user_meta( $uid, 'mxdk_komplett', array( 'einstieg' => $m['einstieg'], 'start' => $m['start'], 'hand' => $m['hand'], 'abschluss' => array( 'text' => $txt, 'ts' => time() ) ) );
 	} elseif ( 'neu' === $do ) {
 		update_user_meta( $uid, 'mxdk_komplett', array( 'einstieg' => $m['einstieg'], 'start' => time(), 'hand' => array() ) );
 	}
@@ -594,18 +636,28 @@ function mxb_ddkomplett_html() {
 .ddk-r.ok .ddk-a a{background:#fff;color:#4b3a9a!important;-webkit-text-fill-color:#4b3a9a;border:1px solid #9a85f0}
 .ddk-fz{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;font-weight:800;color:#241a52}
 .ddk-bar{height:8px;border-radius:99px;background:#d9cff6;overflow:hidden;margin:0 0 14px}.ddk-bar i{display:block;height:100%;background:#7459c0}
+.ddk-bel{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 12px;padding:12px;border-radius:14px;background:#fff;border:1px solid #cdbcff;font-weight:800;color:#241a52}.ddk-bel b{font-size:1.9rem}.ddk-bel small{display:block;font-size:.78rem;font-weight:700;color:#5d5290}.ddk-bel i{font-style:normal;font-size:1.4rem;color:#7459c0}
+.ddk-ab h4{margin:12px 0 6px;font-size:1rem;color:#241a52}.ddk-bs{margin:6px 0 12px;padding:14px 16px;border-radius:14px;background:#fff;border:2px solid #7459c0;font-size:1.05rem;font-weight:800;line-height:1.45;color:#241a52}
+.ddk-abbtn{display:inline-block;padding:10px 18px;border-radius:999px;border:0;background:#7459c0;color:#fff;-webkit-text-fill-color:#fff;font-size:.95rem;font-weight:800;cursor:pointer}.ddk-abbtn:disabled{opacity:.55;cursor:default}
 .ddk-nw{background:transparent;border:0;color:#5d5290;text-decoration:underline;cursor:pointer;font-size:.85rem;padding:0}
 @media(max-width:620px){.ddk-r{grid-template-columns:40px minmax(0,1fr)}.ddk-a{grid-column:1 / -1;flex-direction:row}.ddk-a a,.ddk-a button{flex:1}}
 </style>';
 	$html = '<div class="ddk" id="ddk"><div class="ddk-c"><div class="ddk-h">🦋 Kompletter Deep Dive</div><div class="ddk-b">'
 		. '<p>Alma führt dich durch fünf Stationen, die logisch aufeinander aufbauen. Was du in einer Station festhältst, kennt die nächste und fragt nichts doppelt. Jede Station kannst du auch einzeln machen, du findest sie im Menü links.</p>'
 		. '<label for="ddk-s" style="display:block;margin:0 0 6px;font-weight:800">Wie kommst du heute hierher?</label><select id="ddk-s" aria-label="Wie kommst du heute hierher?"></select><div class="ddk-ex" id="ddk-ex"></div></div></div>'
-		. '<div class="ddk-c" id="ddk-w" style="display:none"><div class="ddk-h">Deine Stationen</div><div class="ddk-b"><div class="ddk-fz"><span id="ddk-fz"></span><button type="button" class="ddk-nw" id="ddk-nw">Neuen Durchlauf beginnen</button></div><div class="ddk-bar"><i id="ddk-bi" style="width:0"></i></div><div id="ddk-l"></div></div></div></div>';
+		. '<div class="ddk-c" id="ddk-w" style="display:none"><div class="ddk-h">Deine Stationen</div><div class="ddk-b"><div class="ddk-fz"><span id="ddk-fz"></span><button type="button" class="ddk-nw" id="ddk-nw">Neuen Durchlauf beginnen</button></div><div class="ddk-bar"><i id="ddk-bi" style="width:0"></i></div><div id="ddk-l"></div></div></div><div class="ddk-c" id="ddk-ab" style="display:none"><div class="ddk-h">🌅 Dein Abschluss</div><div class="ddk-b" id="ddk-abb"></div></div></div>';
 	$js = '<script>(function(){var U=' . $j( admin_url( 'admin-ajax.php' ) ) . ',N=' . $j( wp_create_nonce( 'mxb' ) ) . ',ST=' . $j( $st ) . ',EI=' . $j( $ei ) . ',S=' . $j( mxdkk_stand( $uid ) ) . ';var s=document.getElementById("ddk-s");if(!s)return;
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
-function ax(f,cb){var x=new FormData();x.append("action","mxdkk");x.append("n",N);for(var k in f)x.append(k,f[k]);fetch(U,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){S=j.data;draw();if(cb)cb()}})}
+function ax(f,cb){var x=new FormData();x.append("action","mxdkk");x.append("n",N);for(var k in f)x.append(k,f[k]);fetch(U,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){S=j.data;draw();if(cb)cb()}else{draw();if(j&&j.data)alert(j.data)}}).catch(function(){draw();alert("Keine Verbindung. Bitte versuche es gleich noch einmal.")})}
+function abschluss(){var c=document.getElementById("ddk-ab"),b=document.getElementById("ddk-abb");if(!S.einstieg){c.style.display="none";return}c.style.display="";b.innerHTML="";b.className="ddk-b ddk-ab";var bl=S.bel||{};
+ if(bl.vor!==""&&bl.vor!==undefined){var w=el("div","ddk-bel"),a=el("div"),z=el("div");a.appendChild(el("b","",bl.vor));a.appendChild(el("small","","Belastung am Anfang"));w.appendChild(a);w.appendChild(el("i","","→"));if(bl.nach!==""){z.appendChild(el("b","",bl.nach));z.appendChild(el("small","","Belastung am Ende"))}else{z.appendChild(el("b","","?"));z.appendChild(el("small","","am Ende noch offen"))}w.appendChild(z);b.appendChild(w);
+  var dv=parseFloat(bl.vor),dn=parseFloat(bl.nach);if(!isNaN(dv)&&!isNaN(dn)&&dn<dv)b.appendChild(el("p","","Das sind "+(dv-dn)+" Punkte leichter als am Anfang."))}
+ else b.appendChild(el("p","","Die Belastung vorher und nachher erscheint hier, sobald du die Station „Trigger verarbeiten“ beendet hast."));
+ if(S.abs&&S.abs.text){var cur=null;S.abs.text.split(/\n/).forEach(function(z){if(/^##\s*/.test(z)){cur=z.replace(/^##\s*/,"").trim();b.appendChild(el("h4","",cur));return}z=z.trim();if(!z)return;b.appendChild(el("p",/Beobachter/i.test(cur||"")?"ddk-bs":"",z))})}
+ else b.appendChild(el("p","","Alma schreibt dir einen Rückblick auf deinen ganzen Durchlauf und einen Beobachter-Satz zum Mitnehmen."+(S.n?"":" Das geht, sobald du die erste Station beendet hast.")));
+ var k=el("button","ddk-abbtn",S.abs&&S.abs.text?"Neu schreiben lassen":"Abschluss mit Alma schreiben");k.type="button";k.disabled=!S.n;k.onclick=function(){k.disabled=true;k.textContent="Alma schreibt …";ax({do:"abschluss"})};b.appendChild(k)}
 var o=el("option","","Bitte wählen …");o.value="";s.appendChild(o);for(var k in EI){var p=el("option","",EI[k].n);p.value=k;s.appendChild(p)}
-function draw(){s.value=S.einstieg||"";var ex=document.getElementById("ddk-ex");ex.textContent=S.einstieg?EI[S.einstieg].d:"Wähle aus, womit du heute beginnen möchtest. Danach siehst du deine Stationen in der passenden Reihenfolge.";var w=document.getElementById("ddk-w");if(!S.einstieg){w.style.display="none";return}w.style.display="";var l=document.getElementById("ddk-l");l.innerHTML="";var n=0,nx=0,ord=S.order||[];ord.forEach(function(i){if(S.done&&S.done[i])n++;else if(!nx)nx=i});
+function draw(){abschluss();s.value=S.einstieg||"";var ex=document.getElementById("ddk-ex");ex.textContent=S.einstieg?EI[S.einstieg].d:"Wähle aus, womit du heute beginnen möchtest. Danach siehst du deine Stationen in der passenden Reihenfolge.";var w=document.getElementById("ddk-w");if(!S.einstieg){w.style.display="none";return}w.style.display="";var l=document.getElementById("ddk-l");l.innerHTML="";var n=0,nx=0,ord=S.order||[];ord.forEach(function(i){if(S.done&&S.done[i])n++;else if(!nx)nx=i});
 document.getElementById("ddk-fz").textContent=n+" von "+ord.length+" Stationen erledigt";document.getElementById("ddk-bi").style.width=Math.round(n*100/ord.length)+"%";
 ord.forEach(function(i,ix){var d=ST[i],ok=!!(S.done&&S.done[i]),r=el("div","ddk-r"+(ok?" ok":"")+(i===nx?" nx":"")),a=el("div","ddk-n",ok?"✓":d.i),m=el("div"),b=el("b","",(ix+1)+" · "+d.t);m.appendChild(b);m.appendChild(el("small","",d.d+(i===1&&S.einstieg!=="trigger"?" Optional: nur, wenn dir ein Anlass einfällt.":"")));var ac=el("div","ddk-a"),g=el("a","",ok?"Noch einmal öffnen":(i===nx?"Jetzt starten":"Öffnen"));g.href=d.u;g.setAttribute("data-p",d.p);ac.appendChild(g);if(i>=4){var h=el("button","hk",ok?"Haken entfernen":"Als erledigt markieren");h.type="button";h.onclick=function(){ax({do:"hand",st:i,an:ok?"":"1"})};ac.appendChild(h)}r.appendChild(a);r.appendChild(m);r.appendChild(ac);l.appendChild(r)})}
 s.onchange=function(){if(s.value)ax({do:"einstieg",e:s.value})};

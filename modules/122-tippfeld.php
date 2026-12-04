@@ -319,13 +319,13 @@ window.mxTipp=function(bd,o){
  inp.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();los(1)}};
  inp.onblur=function(){if(inp.value.trim().length>1)los(0);else vs.innerHTML=""};
  add.onmousedown=function(e){e.preventDefault()};add.onclick=function(){los(1);inp.focus()};
- /* Gefühle: zusätzlich die Liste mit allen Kategorien als zwei Auswahlfelder (seit 1.696.0): erst die Kategorie, dann das Gefühl; selbst eintippen geht weiter */
+ /* alle Arten (Gefühle, Körper, Zyklus, Essen, Trigger, Beziehung): zusätzlich die Liste mit allen Kategorien als zwei Auswahlfelder (seit 1.696.0, für alle Arten seit 1.697.0): erst die Kategorie, dann das Gefühl; selbst eintippen geht weiter */
  var ws=null,ll=null;
- if(art==="gf"&&(A.gf||[]).length){var lk=el("p","mxtp-lh","Oder aus der Liste wählen:"),rz=el("div","mxtp-lz"),sk=el("select","mxtp-sl"),sw=el("select","mxtp-sl");ll=el("div","mxtp-l");
-  sk.setAttribute("aria-label","Kategorie wählen");sw.setAttribute("aria-label","Gefühl wählen");
+ if((A[art]||[]).length){var lk=el("p","mxtp-lh","Oder aus der Liste wählen:"),rz=el("div","mxtp-lz"),sk=el("select","mxtp-sl"),sw=el("select","mxtp-sl");ll=el("div","mxtp-l");
+  sk.setAttribute("aria-label","Kategorie wählen");sw.setAttribute("aria-label",(art==="gf"?"Gefühl wählen":"Eintrag wählen"));
   var opt=function(s,v,t){var o=document.createElement("option");o.value=v;o.textContent=t;s.appendChild(o)};
-  opt(sk,"","Kategorie wählen …");A.gf.forEach(function(g,i){opt(sk,String(i),g[0])});
-  ws=function(){var k=sk.value;sw.innerHTML="";sw.disabled=k==="";opt(sw,"",k===""?"Erst eine Kategorie wählen":"Gefühl wählen …");if(k==="")return;(A.gf[+k][1]||[]).forEach(function(q){if(sel.indexOf(q)>-1)return;opt(sw,q,q)})};
+  opt(sk,"","Kategorie wählen …");A[art].forEach(function(g,i){opt(sk,String(i),g[0])});
+  ws=function(){var k=sk.value;sw.innerHTML="";sw.disabled=k==="";opt(sw,"",k===""?"Erst eine Kategorie wählen":(art==="gf"?"Gefühl wählen …":"Eintrag wählen …"));if(k==="")return;(A[art][+k][1]||[]).forEach(function(q){if(sel.indexOf(q)>-1)return;opt(sw,q,q)})};
   sk.onchange=function(){ws();try{sw.focus()}catch(e){}};
   sw.onchange=function(){var q=sw.value;if(!q)return;if(ein)sel=[q];else{if(sel.length>=max){sag("Mehr als "+max+" gehen hier nicht.",1);sw.value="";return}sel.push(q)}sag("");zeige();sende()};
   ws();rz.appendChild(sk);rz.appendChild(sw);ll.appendChild(lk);ll.appendChild(rz)}
