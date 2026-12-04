@@ -2,12 +2,12 @@
 /**
  * Plugin Name: Matrixxer Core
  * Description: Alle eigenen Matrixxer-Funktionen an einem Ort: Module mit Uebersicht, Schalter, eigene Module (PHP/CSS) und Zugangsdaten.
- * Version: 1.702.2
+ * Version: 1.702.3
  * Author: Matrixxer
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'MXC_VERSION', '1.702.2' ); // gleich wie 'Version:' oben
+define( 'MXC_VERSION', '1.702.3' ); // gleich wie 'Version:' oben
 define( 'MXC_FILE', __FILE__ );
 define( 'MXC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MXC_CUSTOM_DIR', WP_CONTENT_DIR . '/mxc-custom/' );
@@ -506,7 +506,7 @@ function mxc_tab_keys() {
 
 /* 1.702.0 Gesichter von Alma und Luna in allen Chats */
 add_action( 'wp_head', function () {
-	$a = esc_url( plugins_url( 'img/alma.jpg', MXC_FILE ) ); $l = esc_url( plugins_url( 'img/luna-gesicht.jpg', MXC_FILE ) );
+	$a = esc_url( plugins_url( 'img/alma-bild2.jpg', MXC_FILE ) ); $l = esc_url( plugins_url( 'img/luna-gesicht.jpg', MXC_FILE ) );
 	echo '<style id="mxc-gesichter">'
 		. 'html body .mxtf-av.mxtf-alma,html body .mxtf-av.mxtf-luna{font-size:0!important;line-height:0;color:transparent!important;background-color:#1a1233;background-size:cover;background-position:center 30%;background-repeat:no-repeat;border:2px solid #d9b95f;overflow:hidden}'
 		. 'html body .mxtf-av.mxtf-alma{background-image:url(' . $a . ')!important;box-shadow:0 0 18px rgba(255,214,120,.6)}'

@@ -848,9 +848,9 @@ function mxp_intro_gesicht_css() {
 		. '.mxin-alma{background:linear-gradient(90deg,rgba(11,8,24,.93) 45%,rgba(11,8,24,.55)),url(' . $u( 'wandel/bg.webp' ) . ') center/cover!important}'
 		. '.mxin-luna{background:linear-gradient(90deg,rgba(11,8,24,.93) 45%,rgba(11,8,24,.55)),url(' . $u( 'luna/bg.webp' ) . ') center/cover!important}'
 		. '.mxin-face{position:absolute;top:14px;right:16px;width:120px;height:120px;border-radius:50%;border:3px solid #d9b95f;background-size:cover;background-position:center 30%}'
-		. '.mxin-alma .mxin-face{background-image:url(' . $u( 'alma.jpg' ) . ');box-shadow:0 0 30px rgba(255,214,120,.7)}'
+		. '.mxin-alma .mxin-face{background-image:url(' . $u( 'alma-bild2.jpg' ) . ');box-shadow:0 0 30px rgba(255,214,120,.7)}'
 		. '.mxin-luna .mxin-face{background-image:url(' . $u( 'luna-gesicht.jpg' ) . ');box-shadow:0 0 30px rgba(140,160,255,.7)}'
-		. 'html body .mxp-ddk{position:relative}html body .mxp-ddk-face{position:absolute;top:10px;right:14px;width:72px;height:72px;border-radius:50%;border:3px solid #d9b95f;background:url(' . $u( 'alma.jpg' ) . ') center 30%/cover;box-shadow:0 0 24px rgba(255,214,120,.7)}html body .mxp-ddk{padding-right:100px!important;min-height:86px}'
+		. 'html body .mxp-ddk{position:relative}html body .mxp-ddk-face{position:absolute;top:10px;right:14px;width:72px;height:72px;border-radius:50%;border:3px solid #d9b95f;background:url(' . $u( 'alma-bild2.jpg' ) . ') center 30%/cover;box-shadow:0 0 24px rgba(255,214,120,.7)}html body .mxp-ddk{padding-right:100px!important;min-height:86px}'
 		. '@media(max-width:700px){.mxin-alma,.mxin-luna{padding-right:18px!important;padding-top:104px!important}.mxin-face{width:80px;height:80px;top:12px;right:50%;margin-right:-40px}}</style>';
 }
 function mxp_intro_html( $key ) {
