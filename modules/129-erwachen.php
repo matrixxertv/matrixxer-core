@@ -16,15 +16,20 @@ function mxew_stufen() {
 		6 => array( 'Verlernen im Alltag', 'Verlernen heißt nicht wegwerfen. Du spielst das Spiel weiter, aber du weißt, dass es ein Spiel ist.', 'Tritt heute einmal mitten im Alltag einen Schritt zurück und sag dir: „Ich bin nicht diese Rolle, ich sehe sie.“', 'Wo im Alltag hast du heute schon bemerkt, dass du mitten im Spiel warst, und wie wäre es gewesen, einen Schritt zurückzutreten?' ),
 	);
 }
+define( 'MXEW_TAGE', 7 ); // so viele Praxis-Tage braucht eine Runde, bevor die nächste öffnet
+function mxew_state() {
+	$r = mxew_get( 'mxew_s' ); $o = array();
+	foreach ( mxew_stufen() as $i => $x ) { $v = isset( $r[ $i ] ) && is_array( $r[ $i ] ) ? $r[ $i ] : array(); $o[ $i ] = array( 'r' => (int) ( $v['r'] ?? 0 ), 'd' => array_values( array_filter( (array) ( $v['d'] ?? array() ), 'is_string' ) ) ); }
+	return $o;
+}
 function mxew_get( $k, $d = array() ) { $v = get_user_meta( get_current_user_id(), $k, true ); return is_array( $v ) ? $v : $d; }
 function mxew_html() {
 	if ( ! mxew_ok() ) { return ''; }
-	$st = mxew_stufen(); $done = mxew_get( 'mxew_done' ); $note = mxew_get( 'mxew_note' ); $chat = mxew_get( 'mxew_chat' );
-	$next = 1; foreach ( $st as $i => $x ) { if ( empty( $done[ $i ] ) ) { $next = $i; break; } $next = $i; }
-	$anz = 0; foreach ( $st as $i => $x ) { if ( ! empty( $done[ $i ] ) ) { ++$anz; } }
+	$st = mxew_stufen(); $S = mxew_state(); $note = mxew_get( 'mxew_note' ); $chat = mxew_get( 'mxew_chat' );
+	$next = 1; $mr = 9999; foreach ( $st as $i => $x ) { if ( $S[ $i ]['r'] < $mr ) { $mr = $S[ $i ]['r']; $next = $i; } }
 	$u = esc_url( plugins_url( 'img/cognitus.jpg', MXC_FILE ) ); $n = wp_create_nonce( 'mxew' ); $aj = admin_url( 'admin-ajax.php' );
 	$begr = 'Willkommen. Ich bin Cognitus. Hier schauen wir gemeinsam darauf, wer du nicht bist: nicht deine Gedanken, nicht deine Rolle, nicht die Geschichte, die du dir erzählst. Und wir schauen auf das, was das alles bemerkt. Was beschäftigt dich gerade, oder soll ich dir zeigen, wo wir anfangen können?';
-	$js = array( 'aj' => $aj, 'n' => $n, 'chat' => (object) $chat, 'begr' => $begr, 'op' => array(), 'titel' => array() );
+	$js = array( 'aj' => $aj, 'n' => $n, 'chat' => (object) $chat, 'S' => (object) $S, 'T' => MXEW_TAGE, 'begr' => $begr, 'op' => array(), 'titel' => array() );
 	foreach ( $st as $i => $x ) { $js['op'][ $i ] = $x[3]; $js['titel'][ $i ] = $x[0]; }
 	$h = '<style>'
 		. '.mxew{box-sizing:border-box;margin:0 0 16px;padding:14px;border-radius:22px;background:#0b0818;border:1.5px solid #8aa0d8;box-shadow:0 0 24px rgba(138,160,216,.22);color:#fff;text-align:left}.mxew *{box-sizing:border-box}'
@@ -33,7 +38,7 @@ function mxew_html() {
 		. '.mxew-p{display:none}.mxew-p.an{display:block}'
 		. '.mxew-c{padding:14px 16px;border-radius:16px;background:#e8edff;color:#1a1740;margin:0 0 12px}.mxew-c h3{margin:0 0 6px;font-size:1.12rem;color:#2b3a86}.mxew-c p{margin:0 0 8px;line-height:1.5}.mxew-c p:last-child{margin-bottom:0}.mxew-c .ub{padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #bcc9f5}.mxew-c .ub b{display:block;margin:0 0 2px;color:#3b4fa0;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}'
 		. '.mxew-b{display:inline-block;margin:6px 8px 0 0;padding:10px 16px;border-radius:12px;border:0;background:#d9b95f;color:#1a1405;font:inherit;font-weight:800;cursor:pointer}.mxew-b.s{background:#120c2e;border:1px solid #8aa0d8;color:#e8edff}.mxew-b.ok{background:#7fb98a;color:#0b2a16}'
-		. '.mxew-pr{height:10px;border-radius:99px;background:#120c2e;border:1px solid #3a4778;overflow:hidden;margin:8px 0 4px}.mxew-pr i{display:block;height:100%;background:linear-gradient(90deg,#8aa0d8,#d9b95f)}'
+		. '.mxew-st{display:flex;gap:10px;margin:10px 0}.mxew-st div{flex:1;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #bcc9f5;text-align:center}.mxew-st b{display:block;font-size:1.5rem;color:#2b3a86}.mxew-st span{font-size:.8rem;color:#3b4fa0}.mxew-rd{margin:10px 0 4px}.mxew-rd b{display:inline-block;margin:0 8px 4px 0;padding:3px 10px;border-radius:99px;background:#2b3a86;color:#fff;font-size:.85rem}.mxew-rd span{font-size:.85rem;color:#3b4fa0}.mxew-dots{display:flex;gap:6px;margin:6px 0 4px}.mxew-dots i{flex:1;height:10px;border-radius:99px;background:#fff;border:1px solid #8aa0d8}.mxew-dots i.on{background:#d9b95f;border-color:#d9b95f}.mxew-hn{margin:8px 0 0!important;font-size:.85rem;color:#3b4fa0}.mxew-b[disabled]{opacity:.45;cursor:default}.mxew-pr{height:10px;border-radius:99px;background:#120c2e;border:1px solid #3a4778;overflow:hidden;margin:8px 0 4px}.mxew-pr i{display:block;height:100%;background:linear-gradient(90deg,#8aa0d8,#d9b95f)}'
 		. '.mxew-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mxew-g button{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:14px;border:1px solid #3a4778;background:linear-gradient(180deg,#171030,#0b0818);color:#fff;font:inherit;text-align:left;cursor:pointer}.mxew-g button b{font-size:.98rem;color:#fff}.mxew-g button span{font-size:.8rem;color:#bcc9f5}.mxew-g button.ok{border-color:#7fb98a}.mxew-g button.ok span{color:#9fe0ad}'
 		. '.mxew-2{display:grid;grid-template-columns:260px minmax(0,1fr);gap:12px;align-items:start}.mxew-l{display:flex;flex-direction:column;gap:6px}.mxew-l button{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid #3a4778;background:linear-gradient(180deg,#171030,#0b0818);color:#fff;font:inherit;font-weight:700;text-align:left;cursor:pointer}.mxew-l button.an{border-color:#d9b95f;box-shadow:0 0 14px rgba(217,185,95,.3)}.mxew-l button em{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.78rem;background:#120c2e;border:1px solid #8aa0d8;color:#e8edff}.mxew-l button.ok em{background:#7fb98a;border-color:#7fb98a;color:#0b2a16}'
 		. '.mxew-d{display:none}.mxew-d.an{display:block}'
@@ -45,21 +50,22 @@ function mxew_html() {
 		. '<div class="mxew-k"><i class="mxew-av"></i><div><small>Mentor Portal</small><h2>Erwachen mit Cognitus</h2><p>Sich selbst verlernen</p></div></div>'
 		. '<div class="mxew-t"><button type="button" class="an" data-t="start">Start</button><button type="button" data-t="sp">Mit Cognitus sprechen</button><button type="button" data-t="weg">Der Weg</button><button type="button" data-t="erk">Erkenntnisse</button></div>';
 	// Start
-	$h .= '<div class="mxew-p an" data-p="start"><div class="mxew-c"><h3>Wer bist du nicht?</h3><p>Alma lernt dich kennen. Cognitus hilft dir zu verlernen, was du zu kennen glaubst: das Ich, die Rollen, die Geschichte. Und er zeigt dir, was das alles bemerkt.</p><p><b>' . (int) $anz . ' von ' . count( $st ) . ' Stufen geschafft</b></p><div class="mxew-pr"><i style="width:' . (int) round( 100 * $anz / count( $st ) ) . '%"></i></div>'
+	$h .= '<div class="mxew-p an" data-p="start"><div class="mxew-c"><h3>Wer bist du nicht?</h3><p>Alma lernt dich kennen. Cognitus hilft dir zu verlernen, was du zu kennen glaubst: das Ich, die Rollen, die Geschichte. Und er zeigt dir, was das alles bemerkt.</p><p><b>Das ist kein Kurs zum Abschließen. Es ist ein Weg, den du immer wieder gehst, jedes Mal tiefer.</b></p><div class="mxew-st"><div><b data-stat="tage">0</b><span>Tage in der Praxis</span></div><div><b data-stat="runden">0</b><span>Runden insgesamt</span></div></div>'
 		. '<button type="button" class="mxew-b" data-go="weg:' . (int) $next . '">Weitermachen: Stufe ' . (int) $next . '</button><button type="button" class="mxew-b s" data-go="sp:f">Frei mit Cognitus sprechen</button></div><div class="mxew-g">';
-	foreach ( $st as $i => $x ) { $h .= '<button type="button" data-go="weg:' . (int) $i . '"' . ( ! empty( $done[ $i ] ) ? ' class="ok"' : '' ) . '><b>' . (int) $i . '. ' . esc_html( $x[0] ) . '</b><span>' . ( ! empty( $done[ $i ] ) ? 'Geschafft' : 'Offen' ) . '</span></button>'; }
+	foreach ( $st as $i => $x ) { $h .= '<button type="button" data-go="weg:' . (int) $i . '" data-tile="' . (int) $i . '"><b>' . (int) $i . '. ' . esc_html( $x[0] ) . '</b><span></span></button>'; }
 	$h .= '</div></div>';
 	// Sprechen
 	$h .= '<div class="mxew-p" data-p="sp"><div class="mxew-2"><div class="mxew-l"><button type="button" class="an" data-k="f"><em>✦</em>Frei sprechen</button>';
-	foreach ( $st as $i => $x ) { $h .= '<button type="button" data-k="' . (int) $i . '"' . ( ! empty( $done[ $i ] ) ? ' class="ok"' : '' ) . '><em>' . (int) $i . '</em>' . esc_html( $x[0] ) . '</button>'; }
+	foreach ( $st as $i => $x ) { $h .= '<button type="button" data-k="' . (int) $i . '"><em>' . (int) $i . '</em>' . esc_html( $x[0] ) . '</button>'; }
 	$h .= '</div><div><div class="mxew-m" id="mxew-m"></div><div class="mxew-in"><textarea id="mxew-t" maxlength="2000" placeholder="Schreib Cognitus …"></textarea><button type="button" id="mxew-s">Senden</button></div><button type="button" class="mxew-neu" id="mxew-n">Neues Gespräch beginnen</button></div></div></div>';
 	// Weg
 	$h .= '<div class="mxew-p" data-p="weg"><div class="mxew-2"><div class="mxew-l">';
-	foreach ( $st as $i => $x ) { $h .= '<button type="button" data-w="' . (int) $i . '" class="' . ( $i === $next ? 'an' : '' ) . ( ! empty( $done[ $i ] ) ? ' ok' : '' ) . '"><em>' . (int) $i . '</em>' . esc_html( $x[0] ) . '</button>'; }
+	foreach ( $st as $i => $x ) { $h .= '<button type="button" data-w="' . (int) $i . '" class="' . ( $i === $next ? 'an' : '' ) . '"><em>' . (int) $i . '</em>' . esc_html( $x[0] ) . '</button>'; }
 	$h .= '</div><div>';
 	foreach ( $st as $i => $x ) {
 		$h .= '<div class="mxew-d' . ( $i === $next ? ' an' : '' ) . '" data-d="' . (int) $i . '"><div class="mxew-c"><h3>Stufe ' . (int) $i . ': ' . esc_html( $x[0] ) . '</h3><p>' . esc_html( $x[1] ) . '</p><div class="ub"><b>Deine Übung</b>' . esc_html( $x[2] ) . '</div>'
-			. '<button type="button" class="mxew-b" data-go="sp:' . (int) $i . '">Mit Cognitus darüber sprechen</button><button type="button" class="mxew-b s mxew-dn' . ( ! empty( $done[ $i ] ) ? ' ok' : '' ) . '" data-dn="' . (int) $i . '">' . ( ! empty( $done[ $i ] ) ? '✓ Stufe geschafft' : 'Stufe als geschafft markieren' ) . '</button></div></div>';
+			. '<div class="mxew-rd"><b data-rt="' . (int) $i . '"></b><span>Praxis-Tage dieser Runde</span><div class="mxew-dots" data-dt="' . (int) $i . '"></div></div>'
+			. '<button type="button" class="mxew-b" data-go="sp:' . (int) $i . '">Mit Cognitus darüber sprechen</button><button type="button" class="mxew-b s" data-tg="' . (int) $i . '">Heute geübt</button><button type="button" class="mxew-b s" data-rd="' . (int) $i . '">Runde abschließen</button><p class="mxew-hn" data-hn="' . (int) $i . '"></p></div></div>';
 	}
 	$h .= '</div></div></div>';
 	// Erkenntnisse
@@ -72,22 +78,27 @@ function mxew_html() {
 		. 'function weg(i){$$("[data-w]").forEach(function(b){b.classList.toggle("an",b.dataset.w==i)});$$("[data-d]").forEach(function(d){d.classList.toggle("an",d.dataset.d==i)})}'
 		. 'function post(a,o){var f=new FormData();f.append("action",a);f.append("_ajax_nonce",D.n);for(var k in o)f.append(k,o[k]);return fetch(D.aj,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()})}'
 		. 'function row(c,t){var r=document.createElement("div");r.className="mxew-r "+c;var m=document.createElement("div");m.className="mxew-x "+c;if(c==="a"){var i=document.createElement("i");i.className="mxew-av";r.appendChild(i);var b=document.createElement("b");b.textContent="Cognitus";m.appendChild(b)}m.appendChild(document.createTextNode(t));r.appendChild(m);M.appendChild(r);M.scrollTop=M.scrollHeight;return m}'
-		. 'function show(k){K=k;$$("[data-k]").forEach(function(b){b.classList.toggle("an",b.dataset.k==k)});M.innerHTML="";var h=D.chat[k]||[];if(!h.length){row("a",k==="f"?D.begr:D.op[k])}h.forEach(function(x){row(x.r,x.t)})}'
+		. 'function show(k){K=k;$$("[data-k]").forEach(function(b){b.classList.toggle("an",b.dataset.k==k)});M.innerHTML="";var h=D.chat[k]||[];if(!h.length){var rr=k!=="f"?D.S[k].r:0;row("a",k==="f"?D.begr:(rr>0?"Du bist jetzt in Runde "+(rr+1)+" dieser Stufe. Was hat sich seit der letzten Runde in dir verändert, und was siehst du jetzt, das du vorher nicht gesehen hast?":D.op[k]))}h.forEach(function(x){row(x.r,x.t)})}'
 		. '$$("[data-t]").forEach(function(b){b.addEventListener("click",function(){tab(b.dataset.t)})});'
 		. '$$("[data-go]").forEach(function(b){b.addEventListener("click",function(){var g=b.dataset.go.split(":");if(g[0]==="weg"){weg(g[1]);tab("weg")}else{show(g[1]);tab("sp")}R.scrollIntoView({behavior:"smooth",block:"start"})})});'
 		. '$$("[data-w]").forEach(function(b){b.addEventListener("click",function(){weg(b.dataset.w)})});$$("[data-k]").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.k)})});'
-		. '$$("[data-dn]").forEach(function(b){b.addEventListener("click",function(){var i=b.dataset.dn,on=!b.classList.contains("ok");post("mxew_save",{i:i,done:on?1:0}).then(function(j){if(j&&j.success){b.classList.toggle("ok",on);b.textContent=on?"✓ Stufe geschafft":"Stufe als geschafft markieren";$$("[data-w=\""+i+"\"],[data-k=\""+i+"\"]").forEach(function(x){x.classList.toggle("ok",on)})}})})});'
+		. 'function ymd(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}'
+		. 'function rend(i){var s=D.S[i],n=s.d.length,ok=n>=D.T,t=s.d.indexOf(ymd())>=0;var q=function(x){return R.querySelector(x)};q("[data-rt=\""+i+"\"]").textContent="Runde "+(s.r+1);var dt=q("[data-dt=\""+i+"\"]");dt.innerHTML="";for(var k=0;k<D.T;k++){var e=document.createElement("i");if(k<n)e.className="on";dt.appendChild(e)}var tg=q("[data-tg=\""+i+"\"]");tg.disabled=t;tg.textContent=t?"✓ Heute geübt":"Heute geübt";var rd=q("[data-rd=\""+i+"\"]");rd.disabled=!ok;q("[data-hn=\""+i+"\"]").textContent=ok?"Du hast genug Tage geübt. Wenn es sich rund anfühlt, schließ die Runde ab und geh tiefer.":"Noch "+(D.T-n)+" Tage Praxis, bis die nächste Runde öffnet.";var tl=q("[data-tile=\""+i+"\"] span");tl.textContent="Runde "+(s.r+1)+" · "+n+"/"+D.T+" Tage";q("[data-w=\""+i+"\"]").classList.toggle("ok",ok);var dd={},ru=0;for(var j in D.S){D.S[j].d.forEach(function(x){dd[x]=1});ru+=D.S[j].r}q("[data-stat=tage]").textContent=Object.keys(dd).length;q("[data-stat=runden]").textContent=ru}'
+		. 'for(var z in D.S)rend(z);'
+		. '$$("[data-tg]").forEach(function(b){b.addEventListener("click",function(){var i=b.dataset.tg;post("mxew_save",{i:i,act:"tag",date:ymd()}).then(function(j){if(j&&j.success){D.S[i]=j.data;rend(i)}})})});'
+		. '$$("[data-rd]").forEach(function(b){b.addEventListener("click",function(){var i=b.dataset.rd;if(!confirm("Runde abschließen? Du gehst danach in die nächste, tiefere Runde dieser Stufe."))return;post("mxew_save",{i:i,act:"runde"}).then(function(j){if(j&&j.success){D.S[i]=j.data;rend(i);delete D.chat[i];if(K==i)show(i)}})})});'
 		. '$$("[data-nt]").forEach(function(a){a.addEventListener("blur",function(){var s=a.parentNode.querySelector("small");post("mxew_save",{i:a.dataset.nt,note:a.value}).then(function(j){s.textContent=j&&j.success?"Gespeichert":"Das hat nicht geklappt."})})});'
 		. 'function send(){var q=T.value.trim();if(busy||!q)return;busy=true;S.disabled=true;row("u",q);T.value="";var w=row("a","…");post("mxew_chat",{msg:q,k:K}).then(function(j){var a=j&&j.success?j.data.a:"Das hat leider nicht geklappt: "+(j&&j.data?j.data:"");w.lastChild.textContent=a;if(j&&j.success){D.chat[K]=D.chat[K]||[];D.chat[K].push({r:"u",t:q},{r:"a",t:a})}busy=false;S.disabled=false;M.scrollTop=M.scrollHeight}).catch(function(){w.lastChild.textContent="Keine Verbindung. Bitte noch einmal.";busy=false;S.disabled=false})}'
 		. 'S.addEventListener("click",send);T.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&window.matchMedia("(hover:hover)").matches){e.preventDefault();send()}});'
 		. 'document.getElementById("mxew-n").addEventListener("click",function(){if(!confirm("Neues Gespräch beginnen? Das bisherige wird gelöscht."))return;post("mxew_neu",{k:K}).then(function(){D.chat[K]=[];show(K)})});show("f")})();</script>';
 	return $h;
 }
-function mxew_system( $k, $done ) {
+function mxew_system( $k, $S ) {
 	$st = mxew_stufen(); $s = mxcg_system();
 	$s .= "\n\nDu führst {{NAME}} durch einen Weg in sechs Stufen: " . implode( '; ', array_map( function ( $i, $x ) { return $i . ' ' . $x[0]; }, array_keys( $st ), $st ) ) . '.';
-	if ( $done ) { $s .= ' Schon geschafft: Stufe ' . implode( ', ', array_keys( array_filter( $done ) ) ) . '.'; }
-	if ( isset( $st[ (int) $k ] ) && 'f' !== $k ) { $x = $st[ (int) $k ]; $s .= "\n\nAktuell ist Stufe " . (int) $k . ': ' . $x[0] . '. Worum es geht: ' . $x[1] . ' Die Übung dazu: ' . $x[2] . ' Führe {{NAME}} in diesem Gespräch durch genau diese Stufe, beginne bei dem, was {{NAME}} schreibt, und kehre sanft zum Thema der Stufe zurück.'; }
+	$rs = array(); foreach ( $S as $i => $v ) { if ( $v['r'] > 0 ) { $rs[] = 'Stufe ' . $i . ' ' . $v['r'] . ' Mal'; } }
+	$s .= ' Das ist ein Weg ohne Ziel zum Abschließen, den man in Runden immer tiefer geht (verlernen dauert oft Leben, nicht Tage). ' . ( $rs ? 'Schon durchlaufene Runden: ' . implode( ', ', $rs ) . '.' : 'Noch keine Runde abgeschlossen.' );
+	if ( isset( $st[ (int) $k ] ) && 'f' !== $k ) { $x = $st[ (int) $k ]; $rd = $S[ (int) $k ]['r'] + 1; $s .= "\n\nAktuell ist Stufe " . (int) $k . ', Runde ' . $rd . ': ' . $x[0] . ( $rd > 1 ? ' (ab Runde 2 gehst du tiefer: stelle genauere Fragen, greife frühere Erkenntnisse auf, nimm nichts als gelernt an)' : ' (Runde 1: einfach und behutsam)' ) . '. Worum es geht: ' . $x[1] . ' Die Übung dazu: ' . $x[2] . ' Führe {{NAME}} in diesem Gespräch durch genau diese Stufe, beginne bei dem, was {{NAME}} schreibt, und kehre sanft zum Thema der Stufe zurück.'; }
 	else { $s .= "\n\nDies ist ein freies Gespräch ohne feste Stufe."; }
 	return $s;
 }
@@ -100,7 +111,7 @@ add_action( 'wp_ajax_mxew_chat', function () {
 	foreach ( array_slice( $v, -20 ) as $x ) { $msgs[] = array( 'role' => 'u' === $x['r'] ? 'user' : 'assistant', 'content' => (string) $x['t'] ); }
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	$msgs[] = array( 'role' => 'user', 'content' => $q );
-	$r = mxw_claude( mxew_system( $k, mxew_get( 'mxew_done' ) ), $msgs, 900, 'dissoziation' ); if ( empty( $r[0] ) ) { wp_send_json_error( $r[1] ); }
+	$r = mxw_claude( mxew_system( $k, mxew_state() ), $msgs, 900, 'dissoziation' ); if ( empty( $r[0] ) ) { wp_send_json_error( $r[1] ); }
 	$v[] = array( 'r' => 'u', 't' => $q ); $v[] = array( 'r' => 'a', 't' => $r[1] ); $all[ $k ] = array_slice( $v, -60 );
 	update_user_meta( get_current_user_id(), 'mxew_chat', $all );
 	wp_send_json_success( array( 'a' => $r[1] ) );
@@ -112,7 +123,16 @@ add_action( 'wp_ajax_mxew_neu', function () {
 add_action( 'wp_ajax_mxew_save', function () {
 	check_ajax_referer( 'mxew' ); if ( ! mxew_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
 	$i = (int) ( $_POST['i'] ?? 0 ); if ( ! isset( mxew_stufen()[ $i ] ) ) { wp_send_json_error( 'Unbekannte Stufe.' ); }
-	if ( isset( $_POST['done'] ) ) { $d = mxew_get( 'mxew_done' ); if ( (int) $_POST['done'] ) { $d[ $i ] = 1; } else { unset( $d[ $i ] ); } update_user_meta( get_current_user_id(), 'mxew_done', $d ); }
+	$S = mxew_state(); $act = sanitize_key( wp_unslash( $_POST['act'] ?? '' ) );
+	if ( 'tag' === $act ) {
+		$dt = sanitize_text_field( wp_unslash( $_POST['date'] ?? '' ) ); $ts = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $dt ) ? strtotime( $dt . ' 12:00:00 UTC' ) : 0;
+		if ( ! $ts || abs( $ts - time() ) > 2 * DAY_IN_SECONDS ) { wp_send_json_error( 'Ungültiges Datum.' ); }
+		if ( ! in_array( $dt, $S[ $i ]['d'], true ) ) { $S[ $i ]['d'][] = $dt; }
+	} elseif ( 'runde' === $act ) {
+		if ( count( $S[ $i ]['d'] ) < MXEW_TAGE ) { wp_send_json_error( 'Noch nicht genug Praxis-Tage.' ); }
+		++$S[ $i ]['r']; $S[ $i ]['d'] = array();
+	}
+	if ( in_array( $act, array( 'tag', 'runde' ), true ) ) { update_user_meta( get_current_user_id(), 'mxew_s', $S ); wp_send_json_success( $S[ $i ] ); }
 	if ( isset( $_POST['note'] ) ) { $n = mxew_get( 'mxew_note' ); $n[ $i ] = mb_substr( sanitize_textarea_field( wp_unslash( $_POST['note'] ) ), 0, 1500 ); update_user_meta( get_current_user_id(), 'mxew_note', $n ); }
 	wp_send_json_success();
 } );
