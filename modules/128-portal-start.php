@@ -84,7 +84,7 @@ function mxps_html() {
 		. $tor( 'Astralreisen', mxp_tor_svg( 'astral' ), isset( $akt['astral'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : '', $lu, '#eef0ff' );
 	$dis = isset( $akt['dissoziation'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) : '';
 	$cog = $tor( 'Dissoziation', mxp_tor_svg( 'dissoziation' ), $dis, $co, '#141a4a' )
-		. $tor( 'Sich selbst verlernen', mxps_tor_leer( $co, $sym['verlernen'] ), '' !== $dis ? add_query_arg( 'sv', '1', $dis ) : '', $co, '#141a4a' );
+		. $tor( 'Erwachen', mxps_tor_leer( $co, $sym['verlernen'] ), '' !== $dis ? add_query_arg( 'sv', '1', $dis ) : '', $co, '#141a4a' );
 	$mat = $tor( 'Academy', mxps_tor_leer( $go, $sym['academy'] ), $a_id, $go, '#f6efe0', true )
 		. $tor( 'AI Mind', mxp_tor_svg( 'wissen' ), mxp_hat_zugang( 'wissen' ) ? mxp_url( 'wissen' ) : '', $go, '#f6efe0' )
 		. $tor( 'Ruhepol', mxps_tor_leer( $go, $sym['ruhe'] ), $rp_voll ? mxst_url() : home_url( '/produkt/nervensystem-beruhigen-ruhepol/' ), $go, '#f6efe0', true );
