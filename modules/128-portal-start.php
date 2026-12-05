@@ -46,12 +46,11 @@ function mxps_css() {
 	. '@keyframes mxpsfl{0%,100%{opacity:.35}50%{opacity:1}}@keyframes mxpsmist{0%,100%{transform:translateX(-4%);opacity:.7}50%{transform:translateX(4%);opacity:1}}'
 	. '.mxps-h{position:absolute;left:50%;top:50%;z-index:20;transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;padding:12px 22px;border-radius:14px;background:#f3d27a;color:#2a1c00;font-weight:800;white-space:nowrap;box-shadow:0 8px 28px rgba(0,0,0,.5);transition:.25s}.mxps-h.an{opacity:1;transform:translate(-50%,-50%) scale(1)}'
 	. '.mxps-bd{padding:0 16px 10px}.mxps-bd .mxp-bud{margin:0!important}'
-	. '@media(max-width:899px){.mxps-w{grid-template-columns:1fr;background:#020d07}.mxps-rift{display:none}.mxps-l{padding:62px 8px 6px;gap:6px}.mxps-r{padding:6px 8px 52px}.mxps-lb.b{display:none}.mxps-gr{padding-top:10px}.mxps-gr h2{font-size:1.2rem}'
+	. '@media(max-width:899px){.mxps-w{grid-template-columns:1fr;background:#020d07}.mxps-rift{display:none}.mxps-l{padding:6px 8px 6px;gap:6px}.mxps-r{padding:6px 8px 52px}.mxps-lb.a,.mxps-lb.b{display:none}.mxps-gr{position:relative;z-index:6;padding:14px 12px 8px;background:#020d07}.mxps-gr h2{font-size:1.2rem}'
 	. '.mxps .mxps-c{padding:8px 10px;gap:10px}.mxps-f{width:60px;height:84px}.mxps .mxps-nm{font-size:1.2rem}.mxps .mxps-sb{font-size:.7rem;margin:1px 0 2px}.mxps .mxps-g{font-size:.64rem;padding:3px 1px}.mxps .mxps-g svg{width:36px}'
 	. '.mxps .mxps-cog{flex-direction:row;text-align:left;gap:10px;padding:8px 10px}.mxps-cog .mxps-f{width:60px;height:84px}.mxps-cog .mxps-gs{grid-template-columns:repeat(3,minmax(0,1fr));justify-content:stretch;gap:4px}.mxps-cog .mxps-g svg{width:40px}.mxps .mxps-cog .mxps-nm{font-size:1.2rem;margin-top:0}.mxps .mxps-cog .mxps-sb{margin:1px 0 2px}'
 	. '.mxps-m{margin-top:-46px;padding:0 6px 8px}.mxps-kap{width:118px;height:100px;border-radius:60px 60px 12px 12px}.mxps-kb{height:12px}.mxps-kb u{width:4px;height:4px}.mxps-bd{padding:0 10px 8px}}'
 	. '@media(min-width:900px) and (max-height:820px){.mxps-l,.mxps-r{padding-top:92px;gap:8px}.mxps-f{width:78px;height:106px}.mxps-cog .mxps-f{width:120px;height:160px}.mxps .mxps-g svg{width:40px}.mxps-kap{width:170px;height:122px}}'
-	. '@media(prefers-reduced-motion:reduce){.mxps *{animation:none!important}}'
 	. '</style>';
 }
 function mxps_html() {
