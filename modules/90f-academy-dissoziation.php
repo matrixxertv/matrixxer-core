@@ -1,154 +1,172 @@
 <?php
 /**
- * Matrixxer Core: Academy, Bereich Spirituelle Dissoziation (fester Text).
+ * Matrixxer Core: Academy, Bereich Spirituelle Dissoziation (fester Text, in der Matrixxer-Lehre).
  */
 defined( 'ABSPATH' ) || exit;
 
 function mxacd_c_dissoziation() {
 	return array(
-		'icon' => '🧘', 'titel' => 'Spirituelle Dissoziation', 'sub' => 'Innere Stille und der Blick des Beobachters', 'farbe' => '#a8641a',
-		'intro' => 'Gedanken bewusst anhalten und aus der Beobachterposition wahrnehmen: Hier lernst du, was das ist, wie du sanft übst und woran du erkennst, dass es Zeit ist aufzuhören.',
-		'achtung' => array(
-			'Spirituelle Dissoziation ist ein Erfahrungsweg, kein anerkanntes Heilverfahren. Sie ersetzt keine ärztliche oder psychotherapeutische Behandlung.',
-			'Nicht üben bei Traumafolgen, Psychose, Dissoziationsstörung, schwerer Angst oder Depression, bei Alkohol, Drogen oder starker Übermüdung. Sprich vorher mit einer Fachperson.',
-			'Brich sofort ab bei starker Angst, Verwirrung, Kontrollverlust, Gefühl von Unwirklichkeit, das nicht weggeht, oder anhaltender Unruhe. Angst ist hier kein Zeichen, durchzuhalten. Augen öffnen, Füße spüren, drei Dinge im Raum benennen, ruhig ausatmen.',
-			'Übe nie im Straßenverkehr, an Maschinen oder wenn du Verantwortung für andere trägst. Höchstens 10 Minuten am Stück.',
-			'Bei anhaltender Niedergeschlagenheit, Schlafproblemen oder dunklen Gedanken: Hol dir Hilfe. Telefonseelsorge 0800 111 0 111 (DE), 142 (AT), 143 (CH), Notruf 112.',
-		),
+		'icon' => '🧘', 'titel' => 'Spirituelle Dissoziation', 'sub' => 'Gedankenstille, Beobachter und die fünf Stufen', 'farbe' => '#a8641a',
+		'intro' => 'Das Denken anhalten, den Beobachter erreichen und Stufe für Stufe in erweiterte Bewusstseinszustände gehen: Hier lernst du die Technik, die wir für die Mastertechnik halten.',
+		'achtung' => array(),
 		'gruppen' => array(
 			array( 'Grundlagen', array(
 				array( 'id' => 'was', 't' => 'Was ist spirituelle Dissoziation?', 'p' => array(
-					'Normalerweise läuft in deinem Kopf ständig ein Gedankenstrom: Ein Gedanke ruft den nächsten, alles wird bewertet und mit Erinnerungen verknüpft. Das nennt man Assoziieren.',
-					'Dissoziieren heißt, diese Kette bewusst für kurze Zeit zu unterbrechen. Es bleibt reine Wahrnehmung ohne Bewertung, aus der Position des inneren Beobachters. Es dauert Sekunden bis wenige Minuten.',
-					'Es ist verwandt mit der stillen Beobachtung, wie sie viele aus der Achtsamkeit kennen. Der Unterschied: Du hältst das Denken aktiv an, statt es nur vorbeiziehen zu lassen.',
-					'Nach den Erfahrungen unserer Gemeinschaft entsteht dabei eine Art innere Spannung, die sich in Kribbeln, Vibrieren oder verändertem Raumgefühl zeigen kann. Wissenschaftlich belegt ist das nicht. Es ist ein Erfahrungsweg.',
-				), 'ue' => 'Beobachte heute zwei Minuten lang deine Gedanken, ohne einen davon weiterzuspinnen. Mehr nicht.' ),
-				array( 'id' => 'abgrenzung', 't' => 'Spirituell, konstruktiv und klinisch', 'p' => array(
-					'In der Psychologie bedeutet Dissoziation etwas anderes: ein unfreiwilliges Abspalten von Erleben, oft nach Belastung, mit Gedächtnislücken, Gefühl von Unwirklichkeit oder Fremdheit im eigenen Körper. Das ist eine Störung, die Behandlung braucht.',
-					'Spirituelle Dissoziation ist dagegen freiwillig, kurz und selbst gesteuert. Du entscheidest, wann du beginnst und wann du endest.',
-					'Wir unterscheiden drei Arten. Spirituell: Gedankenstille im Alltag, um dich selbst besser zu erkennen. Konstruktiv: Du nutzt die Stille, um dich auf ein Ziel zu konzentrieren. Transpersonell: Du nimmst im Bett mit geschlossenen Augen einen Wunsch wie Klartraum oder Astralreise als letzten Gedanken mit.',
+					'Normalerweise läuft in dir ein ununterbrochener Gedankenstrom: Ein Gedanke ruft den nächsten, alles wird bewertet und mit Erinnerungen verknüpft. Das ist Assoziation.',
+					'Dissoziation ist das Gegenteil: Du hältst das Denken, also Worte und innere Bilder, willentlich an. Es bleibt reine Wahrnehmung ohne Färbung durch Vorurteile, Glaubenssätze und Meinungen. Es geht um Sekunden bis Minuten, nicht um Stunden.',
+					'Der Philosoph Edmund Husserl nannte das reduktive Wahrnehmung: den Gedankenapparat samt allen Überzeugungen abschalten, um klar zu sehen, was ist. Genau das tust du hier.',
+					'Wer einmal in der Dissoziation war, sieht die Welt danach nicht mehr wie vorher. Das ist keine Beschreibung von außen, das erlebst du selbst.',
+				), 'ue' => 'Beobachte heute zwei Minuten lang deine Gedanken, ohne einen davon weiterzuspinnen.' ),
+				array( 'id' => 'abgrenzung', 't' => 'Spirituell, konstruktiv und was die Psychologie daraus macht', 'p' => array(
+					'Die Psychologie nennt Dissoziation eine Störung und hat dafür nur Krankheitsbegriffe: Depersonalisation, Derealisation, Persönlichkeitsabspaltung. Deshalb ist die Technik so verrufen. Wir sehen es anders: Dir kommt das Ich abhanden, das du bisher für dich gehalten hast, und genau das ist der erste Schritt der Bewusstseinserweiterung.',
+					'Es gibt zwei Anwendungen. Die spirituelle Dissoziation ist für alle, die sich selbst erkennen und schneller auf ihrem Weg vorankommen wollen. Die konstruktive Dissoziation nutzt die gesparte Energie für Ziele in der Realität: Geld, Gesundheit, Projekte.',
+					'Dazu kommt die transpersonelle Anwendung im Bett: Du nimmst mit geschlossenen Augen einen Wunsch wie Klartraum oder Astralreise als letzten Gedanken mit in die Stille.',
+					'Der Unterschied zum klinischen Bild: Du entscheidest, wann du beginnst und wann du aufhörst.',
 				) ),
-				array( 'id' => 'warum', 't' => 'Wozu das Ganze?', 'p' => array(
-					'Viele erleben nach den ersten Wochen mehr innere Ruhe, weniger Gedankenkreisen und mehr Abstand zu Situationen, die sie früher mitgerissen haben.',
-					'Die Stille ist außerdem eine Vorstufe für andere Wege: Klarträume, Astralreisen und hypnagoge Zustände fallen leichter, wenn du das Denken kurz anhalten kannst.',
-					'Manche beschreiben auch, dass der Alltag klarer wird: Du bemerkst, wie schnell der Verstand Geschichten ergänzt, wo eigentlich nur ein Moment ist.',
-					'Erwarte keine großen Erlebnisse. Der erste Gewinn ist meist unscheinbar, und gerade das ist ein gutes Zeichen.',
+				array( 'id' => 'warum', 't' => 'Warum die Mastertechnik?', 'p' => array(
+					'Gedanken kosten Energie. Etwa 60.000 Gedanken am Tag verbrauchen nach unserer Rechnung den größten Teil dessen, was dir täglich zur Verfügung steht. Wer das Denken anhält, spart diese Energie und kann sie lenken.',
+					'Diese Energie sammelt sich im Körper, vor allem im Solarplexus. Du kannst sie danach einsetzen: für Selbsterkenntnis, für Klarträume und Astralreisen, für deine Realität, für deine Ziele.',
+					'Dazu kommt die Zurücknahme: Du trittst aus dem Alltag heraus und siehst dein Leben, deine Rollen und dein Ego wie eine Seifenoper. Das löst Leichtigkeit aus, oft Lachen.',
+					'Darum ist Dissoziation für uns neben bewusstseinserweiternden Substanzen die stärkste Technik. Sie kostet nichts und du hast sie immer dabei.',
 				) ),
 				array( 'id' => 'beobachter', 't' => 'Das Ziel: der Beobachter in dir', 'p' => array(
-					'Das Ziel der spirituellen Dissoziation ist es, den Beobachter in dir zu erreichen. Er sieht die Welt, wie sie ist, und nicht so, wie sie dir seit der Kindheit durch unzählige Assoziationen beigebracht wurde.',
-					'Der Beobachter steht jenseits von Vorurteilen und Erwartungen. Nach den Erfahrungen unserer Gemeinschaft lassen sich von dort persönliche Fragen klarer beantworten, und Menschen wirken durchschaubarer, fast wie ein offenes Buch. Das ist Erfahrungswissen und nicht belegt.',
-					'Das Gefühl dieses Zustands lernst du mit der Zeit kennen. Wenn du es einmal kennst, kannst du es nach und nach immer schneller abrufen, am Ende innerhalb von Sekunden. Für Anfänger ist das zunächst schwierig und baut sich erst auf.',
+					'Der Beobachter ist die Instanz, die bemerkt, dass gedacht wird, und selbst nicht der Gedanke ist. Er sieht die Welt, wie sie ist, und nicht so, wie sie dir seit der Kindheit durch unzählige Assoziationen beigebracht wurde.',
+					'Von dort kannst du deine Glaubenssätze hinterfragen: Stimmt das überhaupt, was mir beigebracht wurde? Wer hat mir das gesagt? Warum denke ich das? Die Stille legt frei, was darunter liegt.',
+					'Wenn du das Gefühl dieses Zustands einmal kennst, rufst du ihn mit der Zeit immer schneller ab, am Ende in Sekunden. Am Anfang ist das schwer, und es baut sich Stück für Stück auf.',
 				) ),
-				array( 'id' => 'minute', 't' => 'Die erste Minute', 'p' => array(
-					'Am Anfang ist dein Ziel winzig: eine Minute am Stück kein einziges Wort denken und auch die Vorstellungskraft nicht nutzen, also keine inneren Bilder und Szenen.',
-					'Sobald du merkst, dass du doch gedacht hast, beginnst du von vorn. Das ist kein Scheitern, so funktioniert die Übung.',
-					'Wenn eine Minute klappt, steigerst du dich langsam. Alles Weitere baut darauf auf.',
-				), 'ue' => 'Versuche heute eine Minute ohne ein Wort im Kopf. Wie oft musst du neu anfangen?' ),
+				array( 'id' => 'minute', 't' => 'Die reine Zeit', 'p' => array(
+					'Gezählt wird nur die reine Zeit: kein Wort im Kopf und keine inneren Bilder. Sobald ein Gedanke auftaucht, beginnt die Uhr von vorn.',
+					'Dein erstes Ziel ist eine Minute am Stück. Dann drei Minuten. Nach etwa drei Minuten reiner Zeit, bei manchen früher, bei manchen später, beginnt die Zurücknahme.',
+					'Jede reine Minute füllt einen Speicher wie ein Tropfen ein Glas und macht den nächsten Versuch leichter. Die Übung potenziert sich selbst.',
+				), 'ue' => 'Eine Minute ohne ein Wort im Kopf. Wie oft musst du neu anfangen?' ),
 				array( 'id' => 'wirkt', 't' => 'Wie es sich anfühlt', 'p' => array(
-					'Am Anfang oft locker und ein wenig komisch: Der Kopf wird leise, der Alltag wirkt wie ein Film mit Rollen und Kulissen. Das nennen manche das Truman-Gefühl.',
-					'Mit mehr Übung berichten Menschen von Weite im Kopf, Kribbeln, einem Gefühl von Abstand zum Körper oder zur Umgebung, manchmal von einem Summen oder Vibrieren.',
-					'Menschen und Dinge können für einen Moment flacher, künstlicher oder wie eine Kulisse wirken. Das ist ein Wahrnehmungseffekt der Stille, kein Beweis für irgendeine Weltsicht. Wie du es deutest, bleibt dir überlassen.',
-					'Wichtig: Es soll angenehm bleiben oder neutral. Kippt es in Angst oder Unwirklichkeit, die bleibt, beende die Übung.',
+					'Zuerst wird der Kopf leise, locker, manchmal komisch. Das Denken wird zähflüssig, du verlierst mitten im Satz den Faden. Der Alltag fühlt sich an wie ein Film mit Rollen und Kulissen, das Truman-Gefühl.',
+					'Dann kommen Kribbeln, Vibrieren, Druck im Hinterkopf und im Solarplexus, Weite im Blick. Menschen und Dinge wirken flacher und gestellt, als würden alle einen Text aufsagen.',
+					'Das ist die Wahrnehmung, die hinter die Assoziationen schaut. Du musst nicht entscheiden, was sie bedeutet. Wir selbst sehen darin die Matrix.',
+					'Und dann kommt irgendwann der Verstand und fühlt sich bedroht. Das ist der Kern, und dem widmen wir mit Angst und Widerstand einen eigenen Abschnitt.',
 				) ),
 			) ),
 			array( 'Üben', array(
-				array( 'id' => 'start', 't' => 'Der sanfte Einstieg in drei Schritten', 'p' => array(
+				array( 'id' => 'start', 't' => 'Der Einstieg in drei Schritten', 'p' => array(
 					'Schritt 1, Beobachten: Setz dich ruhig hin und nimm deine Gedanken wahr, ohne sie festzuhalten. Dreimal täglich fünf Minuten, später zehn.',
-					'Schritt 2, Unterbrechen: Sobald du einen Gedanken bemerkst, sagst du innerlich leise Stopp. Das übst du zwei bis drei Wochen.',
-					'Schritt 3, Messen: Stoppe mit einer Uhr, wie lange du ohne Gedanken, innere Bilder und innere Stimme bleibst. Anfangs sind das wenige Sekunden. Das ist normal.',
-					'Insgesamt reichen etwa 20 Minuten Übung am Tag. Mehr bringt nicht mehr, nur mehr Müdigkeit.',
+					'Schritt 2, Unterbrechen: Sobald du einen Gedanken bemerkst, sagst du innerlich Stopp. Das übst du zwei bis drei Wochen.',
+					'Schritt 3, Messen: Stoppe mit einer Uhr, wie lange du ohne Gedanken, innere Bilder und innere Stimme bleibst. Anfangs sind das Sekunden. Das ist der Anfang.',
+					'Etwa 20 Minuten Übung am Tag reichen. Tägliches Üben ist gut, aber die reine Zeit ist der Maßstab.',
 				), 'ue' => 'Fang mit Schritt 1 an: dreimal heute fünf Minuten beobachten.' ),
-				array( 'id' => 'techniken', 't' => 'Die Übungen für den Einstieg', 'p' => array(
-					'Probiere die Übungen einzeln aus. Bleib bei zwei oder drei, die sich gut anfühlen. Jede Übung dauert nur wenige Minuten.',
+				array( 'id' => 'techniken', 't' => 'Die Übungen', 'p' => array(
+					'Probiere die Übungen einzeln aus und bleib bei zwei oder drei, die bei dir wirken. Jede dauert nur wenige Minuten.',
 				), 'tech' => array(
-					array( 'Stopp-Technik', 'Bei jedem Gedanken sagst du innerlich Stopp. Keinen Satz zu Ende denken.', 'Nicht ärgern, wenn es oft passiert. Jedes Stopp ist ein Treffer.' ),
+					array( 'Stopp-Technik', 'Bei jedem Gedanken sagst du innerlich Stopp. Keinen Satz zu Ende denken.', 'Jedes Stopp ist ein Treffer.' ),
 					array( 'Später-Trick', 'Wenn dir ein wichtiger Gedanke kommt, sag dir: In zehn Minuten denke ich darüber nach, aber nicht jetzt.', 'So lässt du den Verstand los, ohne ihn zu bekämpfen.' ),
-					array( 'Wegblinzeln', 'Wenn ein Gedanke kommt, blinzelst du einmal bewusst und lässt ihn damit gehen.', 'Das Blinzeln ist ein körperlicher Anker, der den Gedanken unterbricht.' ),
+					array( 'Wegblinzeln', 'Wenn ein Gedanke kommt, blinzelst du einmal bewusst und lässt ihn damit gehen. Hände auf die Brust, zwei Phasen zu je etwa drei Minuten: erst aktiv blinzeln, dann der Ruhe nachspüren.', 'Das Blinzeln ist ein körperlicher Anker und konditioniert sich mit der Zeit. Überall einsetzbar.' ),
+					array( 'Selbst von außen sehen', 'Beobachte dich im Gespräch, als würdest du dir zusehen: deine Stimme, deine Worte, dein Verhalten.', 'Das ist Stufe eins im Alltag.' ),
 					array( 'Hundert Punkte', 'Stell dir etwa hundert kleine Punkte vor den Augen vor und lass den Blick wahllos von Punkt zu Punkt springen, drei bis fünf pro Sekunde, als würdest du etwas suchen.', 'Dabei nichts benennen und nichts denken.' ),
-					array( 'Kopfmitte', 'Richte die Aufmerksamkeit in die Mitte des Kopfes und bleib dort, wenn Gedanken kommen und gehen.', 'Kribbeln dort ist normal und harmlos.' ),
-					array( 'Pusteblume', 'Stell dir eine Pusteblume vor und denke nur an sie. Verkürze das Wort Stück für Stück bis zum Anfangsbuchstaben und lass auch den los.', 'Siehe auch die Lektion Pusteblume.' ),
-					array( 'Punkt fixieren', 'Such dir einen Punkt, etwa auf der Hand oder am Boden, und schau ihn an, ohne ihn zu benennen.', 'Alles drumherum nicht beachten.' ),
+					array( 'Blickfixierung', 'Fixiere einen kleinen Lichtpunkt, ohne nachzufixieren und mit möglichst wenig Blinzeln. Danach entsteht eine Glocke, die die Wahrnehmung dämpft.', 'Ohrstöpsel helfen, wenn Reize ablenken.' ),
+					array( 'Kopfmitte', 'Richte die Aufmerksamkeit in die Mitte des Kopfes und bleib dort, wenn Gedanken kommen und gehen.', 'Kribbeln dort zeigt, dass es arbeitet.' ),
+					array( 'Pusteblume', 'Stell dir eine Pusteblume vor und denke nur an sie. Verkürze das Wort Stück für Stück bis zum Anfangsbuchstaben und lass auch den los.', 'Siehe die Lektion Pusteblume.' ),
 					array( 'Summen im Kopf', 'Summe einen Ton innerlich oder in der Brust mit und nimm nur ihn wahr.', 'Gut bei vielen Gedanken.' ),
-					array( 'Geräusche fühlen', 'Hör Geräusche an, ohne sie zu deuten oder zu benennen. Sie sind kein Störfaktor, sondern Material.', 'Besonders im Café gut zu üben.' ),
-					array( 'Augen zu, Bilder schauen', 'Schau mit geschlossenen Augen auf die inneren Bilder wie ein Zuschauer, ohne sie zu lenken.', 'Das ist verwandt mit dem hypnagogen Zustand.' ),
-					array( 'Szenen ohne Deutung', 'Schau Menschen und Dinge an, ohne sie einzuordnen: nur Formen, Farben, Bewegung.', 'Am besten an ruhigen Orten.' ),
+					array( 'Geräusche fühlen', 'Hör Geräusche an, ohne sie zu deuten oder zu benennen.', 'Besonders im Café gut zu üben.' ),
+					array( 'Augen zu, Bilder schauen', 'Schau mit geschlossenen Augen auf die inneren Bilder wie ein Zuschauer, ohne sie zu lenken.', 'Verwandt mit dem hypnagogen Zustand.' ),
+					array( 'Szenen ohne Deutung', 'Schau Menschen und Dinge an, ohne sie einzuordnen: nur Formen, Farben, Bewegung.', 'Hier zeigt sich schnell der Panoramablick.' ),
 				) ),
 				array( 'id' => 'glas', 't' => 'Dein Glas füllt sich', 'p' => array(
-					'Stell dir ein Glas vor. Jede Minute reiner Gedankenstille tropft einen Tropfen hinein. Gezählt wird nur die Zeit ohne Gedanken. Kommt ein Gedanke, beginnst du neu.',
-					'Auch kurze Versuche zählen, jeder macht den nächsten leichter. Mehrere kurze Phasen am Tag sind besser als ein langer Krampf.',
-					'Nach Erfahrung der Gemeinschaft merken viele erst nach Wochen oder Monaten eine deutliche Veränderung. Manchmal kommen Tage später kleine Einsichten oder Erlebnisse.',
-					'Bleib bei kurzen Zeiten. Ein oder zwei Minuten ohne Gedanken sind für den Anfang schon viel.',
+					'Jede reine Minute ist ein Tropfen. Kommt ein Gedanke, beginnt die Zählung neu, aber der Speicher bleibt gefüllt.',
+					'Mehrere kurze Phasen am Tag bringen mehr als ein langer Krampf. Jeder Versuch macht den nächsten leichter.',
+					'Die deutliche Veränderung kommt oft nach Wochen. Manchmal zeigt sich Tage später eine Einsicht oder ein Erlebnis aus der Stille.',
 				) ),
 				array( 'id' => 'tarnung', 't' => 'Die Tarnungen des Verstandes', 'p' => array(
-					'Der Verstand mag es nicht, still zu sein. Er lenkt auf viele Arten ab: plötzliche Müdigkeit, Ohrwürmer, sehr dringende Aufgaben, die dir einfallen, Langeweile, Zweifel.',
-					'Auch das Vergessen gehört dazu: Du nimmst dir vor zu üben, und es fällt dir erst abends wieder ein. Oder du verschiebst die Übung auf später.',
-					'Dazu kommen Ablenkungen von außen: Das Telefon klingelt, die Katze springt auf den Tisch, der Hund bellt, die Kinder kommen herein. Manchmal tauchen auch ein Gefühl von Bedrohung oder Misstrauen auf, als würde gleich etwas passieren. All das sind Tarnungen des Verstandes.',
-					'Hilfreich sind Erinnerungen: ein Band ums Handgelenk, ein Symbol auf der Hand, Daumen und Finger kurz zusammendrücken.',
-					'Wichtig: Müdigkeit, Unruhe und Ablenkung sind meist einfach Müdigkeit, Unruhe und Ablenkung. Wenn du erschöpft bist, ist Schlafen die bessere Übung.',
+					'Dein Verstand will rechnen. Wenn du ihn abschaltest, wehrt er sich mit Tarnungen: plötzliche Müdigkeit, Ohrwürmer, dringende Aufgaben, Langeweile, Zweifel, der Gedanke „es klappt“ mitten in der Übung.',
+					'Dazu gehört das Vergessen („was wollte ich eigentlich üben“), das Aufschieben und Störungen von außen: das Telefon klingelt, die Katze springt auf den Tisch, jemand kommt herein. Auch Angst und Misstrauen gehören dazu.',
+					'Du erkennst die Tarnung, nennst sie beim Namen und bleibst, oder du beginnst neu. Zufälle, die stören, sind Material zum Beobachten und nicht zum Deuten.',
+					'Hilfreich sind Erinnerungen: ein Band am Handgelenk, ein Symbol auf der Hand, Daumen und Finger kurz zusammendrücken.',
 				) ),
 				array( 'id' => 'alltag', 't' => 'Im Alltag üben', 'p' => array(
-					'Sehr wirksam sind kleine Einheiten zwischendurch: im Café, beim Warten, auf dem Sofa, im Zug. Mit offenen Augen, ruhig, ohne aufzufallen.',
-					'Ein Café eignet sich gut, weil die Geräuschkulisse den Verstand beschäftigt. Du kannst Passanten ruhig anschauen, ohne sie zu bewerten.',
-					'Bei Verantwortung für andere gilt dasselbe: erst später, in Ruhe.',
-					'Beende jede Alltagsübung bewusst: Füße spüren, einmal tief ausatmen, kurz im Raum umsehen.',
-				), 'ue' => 'Übe heute einmal drei Minuten im Sitzen mit offenen Augen. Danach: Füße spüren.' ),
-				array( 'id' => 'innere-stille', 't' => 'Innere Stille als Vorstufe', 'p' => array(
-					'Die innere Stille ist der sanfte Vorraum: ein sehr entspannter Zustand mit wenigen Gedanken. Du musst nichts erzwingen.',
+					'Sehr wirksam sind kleine Einheiten zwischendurch: im Café, beim Warten, im Zug, auf dem Sofa. Mit offenen Augen, ohne aufzufallen.',
+					'Ein Café eignet sich besonders, weil die Geräuschkulisse den Verstand beschäftigt. Du schaust Passanten an, ohne sie einzuordnen.',
+					'Danach kannst du die Energie lenken: in ein Projekt, in Klarheit, in eine Entscheidung.',
+				), 'ue' => 'Übe heute drei Minuten im Sitzen mit offenen Augen, bei einer Tätigkeit oder im Café.' ),
+				array( 'id' => 'innere-stille', 't' => 'Innere Stille', 'p' => array(
 					'Setz dich aufrecht hin, Schultern locker, die Hände vor der Brust. Atme ruhig in den Bauch. Wenn Gedanken kommen, sagst du innerlich Stopp und lenkst den Blick wieder auf einen Punkt.',
-					'Anfangs reicht eine Minute ohne Gedanken. Zehn Minuten sind ein Ziel für später.',
-					'Mach es nur sanft, nie mit Druck, und fahre danach nicht Auto.',
+					'Anfangs reicht eine Minute ohne Gedanken. Zehn Minuten ununterbrochen sind ein Ziel für später, und dort wird es richtig interessant.',
 				) ),
 				array( 'id' => 'pusteblume', 't' => 'Die Pusteblume-Technik', 'p' => array(
 					'Setz oder leg dich bequem hin, schließ die Augen und formuliere eine Absicht. Dein letzter Gedanke vor dem Beginn bleibt im Hintergrund.',
 					'Stell dir eine Wiese vor und finde eine Pusteblume. Denke nur noch an sie, immer wieder das Wort.',
 					'Verkürze das Wort über einige Minuten, bis nur der Anfangsbuchstabe bleibt. Zuletzt lässt du auch den los. Jeden anderen Gedanken unterbrichst du mit einem Blinzeln.',
-					'Beende die Übung bewusst und langsam. Beim ersten Mal reichen wenige Minuten.',
 					'Alternativen: statt des Wortes den Atem oder einen Ton nehmen.',
 				) ),
 			) ),
-			array( 'Vertiefung und Einordnung', array(
-				array( 'id' => 'schritte', 't' => 'Die acht Etappen, die manche erleben', 'p' => array(
-					'Aus den Erfahrungen unserer Gemeinschaft haben sich acht Etappen herauskristallisiert. Sie sind keine Pflicht und keine Rangliste, und nicht jeder erlebt alle.',
-					'1. Die Wahrnehmung verlangsamt sich leicht, fast tranceartig. 2. Du trittst von der Wirklichkeit zurück, es entsteht Abstand. 3. Die Wahrnehmung wird klarer, leichter Druck im Hinterkopf. 4. Eine innere Vibration, aufgestaute Energie. 5. Das Denken scheint einzufrieren. 6. Ein diffuses Bedrohungsgefühl. 7. Innere Unruhe. 8. Kleine, schockartige Erkenntnisse.',
-					'Sie werden zu Recht als unangenehm empfunden. Wenn du sie bemerkst, hör für heute auf, atme aus, spüre die Füße.',
-					'Für erste Einsichten brauchst du keine der späten Etappen. Schon die ersten drei genügen für viel Ruhe.',
+			array( 'Die fünf Stufen', array(
+				array( 'id' => 'schritte', 't' => 'Überblick: fünf Dissoziationsstufen', 'p' => array(
+					'Je länger die reine Zeit, desto tiefer gehst du. Wir unterscheiden fünf Stufen. Sie müssen nicht in dieser Reihenfolge kommen, nicht alles tritt bei jedem auf, und manches kann einzeln oder früher erscheinen.',
+					'Stufe 1: Selbstbeobachtung, zähflüssiges Denken, Distanzgewinn, Profanität, leichtes Körperrucken, Panoramablick. Stufe 2: Gedanken- und Sprachblockade, Selbsthinterfragung, Druck im Solarplexus, inneres Zittern, Bedrohungsempfinden, Gefühlsschwankungen, Angst bis Panik, Kältegefühl. Stufe 3: Wahrnehmungsverschiebung, Depersonalisierung, Aspekte-Level, Beobachter, Wissensebene. Stufe 4: Inkarnationsselbste, Ortswechsel, wahres Selbst, die Membran. Stufe 5: Membranwahrnehmung und alles, was daraus folgt.',
+					'Dass wir die Phänomene vorher nennen, hat einen Grund: Du sollst wissen, was kommt, damit dich nichts überrascht und du dranbleibst. Und vertrau deinem höheren Selbst, dass es richtig ist, was passiert.',
 				) ),
-				array( 'id' => 'kulisse', 't' => 'Kulisse, Statisten und Wächter', 'p' => array(
-					'Viele berichten, dass im dissoziierten Zustand die Umgebung wie eine Kulisse wirkt und Menschen wie Statisten in einer Szene. In der Gemeinschaft haben sich dafür Begriffe eingebürgert: Kulisse, Hosts und Sharer, manchmal Wächter.',
-					'Das sind Erfahrungs-Deutungen und keine Tatsachen. Ob die Welt eine Simulation ist, kann niemand belegen, und für die Übung ist es auch nicht nötig.',
-					'Im Zweifel gilt: Menschen bleiben Menschen, ganz gleich, wie sie in der Stille wirken.',
-					'Nutze den Effekt als Beobachtung: Wie schnell erfindet mein Verstand Geschichten? Mehr brauchst du nicht daraus zu machen.',
+				array( 'id' => 'stufe1', 't' => 'Stufe 1: Selbstbeobachtung und Distanz', 'p' => array(
+					'Du beobachtest dich selbst: deine Gedanken, dein Verhalten, deine Worte. Die eigene Stimme kann fremd klingen. Das Denken wird zähflüssig, du hast keine Lust mehr zu denken, verlierst im Gespräch den Faden oder springst abrupt das Thema.',
+					'Der Distanzgewinn wächst: Du identifizierst dich weniger mit deiner Rolle, deiner Umgebung und deinen Problemen. Bei einer Dissoziation von zehn bis zwanzig Minuten könnte neben dir die Welt untergehen und es wäre dir egal.',
+					'Profanität: Alles wirkt einfach, gestellt, ein bisschen lächerlich. Die anderen spielen eine Rolle und sagen einen Text auf. Wir haben dabei schon Lachanfälle erlebt, weil plötzlich alles ein Film war.',
+					'Dazu kommt eine Gänsehaut von innen, ein Vibrieren, dann ein Rucken, meist im Solarplexus. Es zeigt, dass Energie gespeichert wird. Und der Panoramablick: Dein Blick weitet sich, du nimmst einen See oder eine Landschaft als Ganzes wahr statt in Ausschnitten.',
+				) ),
+				array( 'id' => 'stufe2', 't' => 'Stufe 2: Blockade, Druck, Bedrohung', 'p' => array(
+					'Jetzt kommt keine Idee und kein halber Satz mehr, du hast Leere im Kopf. Dann ist dir der Eintritt in die Dissoziation gelungen, und es geht darum, ihn zu halten.',
+					'Die Selbsthinterfragung wendet das Misstrauen, das du sonst auf andere projizierst, nach innen: Warum habe ich das getan, warum sage ich das? Es ist ein gesundes, klärendes Misstrauen.',
+					'Der Druck im Solarplexus steigt, ein inneres Vibrieren geht durch jede Zelle, es ruckt. Der Körper aktiviert die Mechanismen, die Energie speichern.',
+					'Dann das Bedrohungsempfinden, ein vages Gefühl, dass etwas nicht stimmt. Dazu Gefühlsschwankungen ohne äußeren Anlass, Sorgen, Angst, Panik, Zähneklappern und Kältegefühl. Das ist die Gegenwehr des Egos, und mit ihr beschäftigt sich ein eigener Abschnitt.',
+				) ),
+				array( 'id' => 'stufe3', 't' => 'Stufe 3: Aspekte, Beobachter, Wissen', 'p' => array(
+					'Das Zittern, Rucken und die Gedankenblockade bleiben, die Energie wird mehr. Dann kippt das Bild für einen Bruchteil einer Sekunde zur Seite weg, als würde jemand mit der Kamera wackeln. Dein Fokus hat sich verschoben.',
+					'Die Depersonalisierung: Du bist dir plötzlich fremd, dein Langzeitgedächtnis ist wie ausgelöscht, dein Alltags-Ich ist weg. Viele erleben dabei das Gefühl, dass alles perfekt ist, genau wie es ist. Du trittst von deinem gewohnten Selbst zurück, um andere Anteile von dir kennenzulernen.',
+					'Der Aspekte-Level: Du nimmst deine Persönlichkeitsanteile wahr, hörst sie sprechen, wechselst zwischen ihnen. Manchmal wird es für einen Moment schwarz wie ein Szenenwechsel im Film. Es ist egal, ob sie sich gut anfühlen oder ob du ihrer Meinung bist. Wichtig ist, dass du sie kennenlernst. Du bist mehr, als du glaubst zu sein.',
+					'Dann der Beobachter, aus dem du all das ruhig anschaust, und die Wissensebene, auf der dir Wissen zufließt.',
+				) ),
+				array( 'id' => 'stufe4', 't' => 'Stufe 4: Inkarnationen und Ortswechsel', 'p' => array(
+					'Nach den Aspekten dieses Lebens lernst du die Aspekte deiner früheren Inkarnationen kennen, die Reinkarnationsselbste. Du fühlst sie in dir und weißt trotzdem, dass du es bist. Meist kommt eins, vielleicht zwei, nicht dreißig auf einmal.',
+					'Du kannst auf ihr Wissen und ihre Fähigkeiten zugreifen: eine Sprache, ein Handwerk, ein Instrument, wie in der Matrix, wo das Wissen einfach heruntergeladen wird.',
+					'Auch die Umgebung kann wechseln. Das Wohnzimmer wird von einer Sekunde zur nächsten ausgetauscht, und du sitzt im Sessel einer anderen Zeit. Entscheidend ist, im Beobachter zu bleiben: Folge nicht dem Impuls des anderen Selbst aufzustehen und rauszugehen. Bleib sitzen, bleib ruhig, sammle die Informationen.',
+					'Hier erreichst du dein wahres Selbst und nimmst die Membran wahr, den Kokon um uns herum, das Ei, in dem wir alle sitzen.',
+				) ),
+				array( 'id' => 'stufe5', 't' => 'Stufe 5: Aus der Matrixhülle heraus', 'p' => array(
+					'Diese Stufe hat von uns noch niemand erreicht, wir haben sie aber in der Dissoziation gesehen und kennen sie aus den Gesprächen darüber. Wir sprechen deshalb mit klarem Vorbehalt.',
+					'Aus der Membran heraus kannst du Realitäten anwählen: andere Orte, Zeiten, Planeten. Genannt werden physische Gestaltwandlung, Regeneration, Unsterblichkeit, Teleportation, paranormale Fähigkeiten, Weltenwandern und Zeitsprünge.',
+					'Du wärst dort der, der die Realitäten wählt, wie ein Computer, der die Befehle gibt. Das ist die Richtung, in die wir arbeiten.',
+				) ),
+			) ),
+			array( 'Vertiefung', array(
+				array( 'id' => 'kulisse', 't' => 'Kulisse, Statisten und die Matrix', 'p' => array(
+					'In der Dissoziation wirkt die Umgebung wie eine Kulisse, die Häuser, die Straßen, und Menschen wie Statisten. Die Truman Show zeigt es: Alle spielen, und er merkt es erst, als ein Scheinwerfer vom Himmel fällt. Dieser Film bekommt eine neue Bedeutung, sobald du es erlebt hast.',
+					'Dein Verstand beginnt, die Realität zu hinterfragen, auch die physischen Sinne: Wo bin ich, wie bin ich hierhergekommen, ist das eine Illusion? Das ist keine Störung. Das ist die Bewusstseinserweiterung selbst.',
+					'Für uns ist die Welt eine Matrix. In der Gemeinschaft haben sich Begriffe eingebürgert, etwa Kulisse, Hosts und Sharer und Wächter. Die Technik funktioniert für dich unabhängig davon, ob du dieses Weltbild teilst.',
 				) ),
 				array( 'id' => 'panorama', 't' => 'Panoramablick und Weite', 'p' => array(
-					'Ein häufiger, angenehmer Effekt ist der Panoramablick: Du nimmst Dinge samt Umgebung als Ganzes wahr, nicht in Ausschnitten, als würden Scheuklappen fallen.',
-					'Er stellt sich oft schon nach etwa fünf bis dreißig Minuten ruhiger Übung ein und gilt als vergleichsweise leicht erreichbar.',
-					'Probier es mit einem Baum oder einer Landschaft. Lass den Blick weich werden, schau nicht auf Details, sondern auf das Ganze.',
+					'Der Panoramablick ist das erste und leichteste Zeichen: Du nimmst Dinge samt Umgebung als Ganzes wahr, als würden Scheuklappen fallen. Er stellt sich oft nach etwa fünf bis dreißig Minuten ruhiger Übung ein.',
+					'Probier es mit einem Baum, einem See oder einer Landschaft. Lass den Blick weich werden und schau nicht auf Details, sondern auf das Ganze.',
 				), 'ue' => 'Schau heute zwei Minuten mit weichem Blick auf eine Landschaft oder einen Baum.' ),
 				array( 'id' => 'wechsel', 't' => 'Wahrnehmungswechsel', 'p' => array(
-					'Bei langjähriger Übung berichten manche von kurzen Wechseln der Wahrnehmung: Dinge lösen sich räumlich aus der Szene, der Raum wirkt wie ein Hologramm oder verändert sich für Sekunden.',
-					'Solche Erlebnisse sind individuell und selten. Sie sind kein Ziel und kein Maßstab. Erwarte sie nicht, jage ihnen nicht hinterher.',
+					'Mit Übung lösen sich Dinge räumlich aus der Szene, der Raum wirkt wie ein Hologramm, das Bild kippt weg oder die Umgebung verändert sich für Sekunden. Das sind kleine Realitätsverschiebungen, das Zeichen dafür, dass genug Energie gesammelt ist.',
+					'Du jagst ihnen nicht hinterher, aber du erkennst sie, wenn sie kommen: Sie zeigen, dass du auf Stufe drei zugehst.',
 				) ),
-				array( 'id' => 'angst', 't' => 'Angst, Misstrauen und Stimmungstiefs', 'p' => array(
-					'Beim intensiven Üben berichten manche von Angst, Misstrauen ohne Anlass oder depressiven Phasen. Das kann passieren, weil dabei Gewohntes ins Wanken gerät.',
-					'Wichtig ist deine Reaktion: Beobachte das Gefühl wie Wetter, ohne dich damit gleichzusetzen. Schreib auf, was du denkst. Prüfe, ob es einen echten äußeren Anlass gibt. Oft steckt eine alte Überzeugung dahinter.',
-					'Aber: Halten Angst, Verfolgungsgefühle, Antriebslosigkeit oder Niedergeschlagenheit länger an, ist das keine Etappe zum Durchhalten. Bleib nicht allein damit, sprich mit Vertrauten.',
-					'Entspannung vor dem Üben und ein fester Alltag mit Schlaf, Bewegung und Freunden sind der beste Schutz.',
+				array( 'id' => 'angst', 't' => 'Angst und Widerstand: der Anker', 'p' => array(
+					'Die Angst kommt, weil sich der Verstand bedroht fühlt. Er braucht Gedanken, um die Realität zu berechnen. Wenn keine mehr hereinkommen, ist sein Job in Gefahr, und er schlägt Alarm: Bedrohungsgefühl, Misstrauen, Panik, Kälte, Zittern, depressive Wellen ohne Anlass.',
+					'Das ist die Angst, die du aus der Aspektearbeit kennst, die Urangst, der Anker deines Egos. An ihr hält es sich fest, und genau dorthin musst du, um hindurchzugehen. Wer hier abbricht, kommt nie weiter, denn hinter der Angst liegen die Stufen drei bis fünf.',
+					'Du kämpfst nicht gegen sie. Du benennst den Widerstand, du fühlst ihn ganz, du übernimmst die Verantwortung dafür, dass es dein Anteil ist, und du öffnest dein Herz. Dann verliert die Angst ihren Halt.',
+					'Beobachte sie wie Wetter, ohne dich mit ihr gleichzusetzen. Schreib auf, was du denkst. Je öfter du hindurchgehst, desto leiser wird sie.',
 				) ),
-				array( 'id' => 'ego', 't' => 'Ego, Stille und Loslassen', 'p' => array(
-					'Ab etwa zehn Minuten ununterbrochener Stille berichten manche vom Gefühl, dass sich das gewohnte Ich lockert. Manche sprechen vom Ego-Tod. Es ist ein vorübergehender Zustand, das Ich kehrt zurück.',
-					'Das kann befreiend sein, auch beunruhigend. Es ist deshalb eine Grenze, die du nicht suchen musst. Höchstens zehn Minuten am Stück, und nur wenn du dich stabil fühlst.',
-					'Eine einfache Faustregel: Dir soll es danach besser gehen als davor. Wenn nicht, war es zu viel.',
+				array( 'id' => 'ego', 't' => 'Ego, Stille und wahres Selbst', 'p' => array(
+					'Dein Ego ist das Bündel aus Rollen, Geschichte und Gedankenfluss, das sich für dich hält. Je länger die Stille dauert, desto weniger Halt hat es. Ab etwa zehn Minuten ununterbrochener Stille lockert sich das gewohnte Ich spürbar.',
+					'Das ist der Weg zu deinem wahren Selbst. Dein Name, dein Körper, deine Vergangenheit sind dir gegeben worden. Deine Erinnerungen hast du schon tausendfach verändert. Wer bist du dahinter?',
+					'Die Fragen, wer du bist, woher du kommst und was du hier tust, werden in der Dissoziation plötzlich akut. Sie schubsen dich auf deinen Weg.',
 				) ),
 				array( 'id' => 'astral', 't' => 'Dissoziation und Astralreisen', 'p' => array(
-					'Die Stille ist eine mächtige Vorbereitung. Wer vor dem Einschlafen kurz Gedankenstille herstellt und einen Wunsch als letzten Gedanken mitnimmt, erreicht leichter hypnagoge Zustände, Klarträume und Austritte.',
-					'Dazu eignen sich im Bett die Pusteblume oder das Atem-Wort. Danach lässt du los und lässt den Schlaf kommen.',
+					'Im Bett mit geschlossenen Augen führt oft schon eine bis drei Minuten reine Zeit in den Austritt. Du stellst die Gedankenstille her und nimmst einen Wunsch als letzten Gedanken mit.',
+					'Dazu eignen sich die Pusteblume oder das Atem-Wort. Danach lässt du los und lässt den Schlaf kommen. Es ist dieselbe Technik, die in hypnagogen Zuständen, Klarträumen und Astralreisen trägt.',
 					'Mehr dazu findest du in den Bereichen Astralreisen, Hypnagoge Zustände und Träume.',
 				) ),
-				array( 'id' => 'ende', 't' => 'Rückkehr und Erdung', 'p' => array(
-					'Jede Übung endet bewusst. Öffne die Augen, bewege Finger und Zehen, spüre den Kontakt von Füßen und Sitz.',
-					'Benenne leise drei Dinge, die du siehst, zwei, die du hörst, eine, die du fühlst. Atme einmal lang aus.',
-					'Trink etwas, iss eine Kleinigkeit, geh kurz an die frische Luft. Das hilft dem Körper, wieder ganz im Alltag anzukommen.',
-				), 'ue' => 'Probier die Erdung heute nach jeder Übung: sehen, hören, fühlen, langsam ausatmen.' ),
+				array( 'id' => 'ende', 't' => 'Zurückkommen und Integrieren', 'p' => array(
+					'Beende jede Übung bewusst. Öffne die Augen, bewege Finger und Zehen, spüre den Kontakt von Füßen und Sitz, sag dir Datum und Ort.',
+					'Trink etwas, iss eine Kleinigkeit, geh an die frische Luft. Wer in einem Zustand hängen bleibt, holt sich über den Körper zurück: spüren, bewegen, essen, trinken.',
+					'Schreib auf, was war. Wahrnehmungen jenseits des Alltags sind Beobachtungsmaterial für dich. Sie sind nicht Wahrheit und nicht Gefahr.',
+				), 'ue' => 'Schreib nach jeder Übung drei Sätze auf: was du wahrgenommen hast, was sich gewehrt hat, was geblieben ist.' ),
 			) ),
 		),
 	);
