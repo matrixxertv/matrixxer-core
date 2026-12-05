@@ -34,7 +34,7 @@ function mxps_css() {
 	. '.mxps-lk{position:absolute;top:1px;right:6px;width:18px;height:18px;border-radius:50%;background:#120c2e;border:1px solid rgba(243,210,122,.85);display:grid;place-items:center}.mxps-lk svg{width:10px!important;height:10px!important}'
 	. '.mxps .mxps-g.ok:after{content:"";position:absolute;top:5px;right:10px;width:8px;height:8px;border-radius:50%;background:#5ff0a4;box-shadow:0 0 8px #5ff0a4}'
 	. '.mxps .mxps-cog{flex-direction:column;text-align:center;gap:4px;padding:14px 16px}.mxps-cog .mxps-f{width:140px;height:186px}.mxps-cog .mxps-gs{grid-template-columns:repeat(2,minmax(0,110px));justify-content:center;gap:8px}.mxps-cog .mxps-g svg{width:52px}.mxps-cog .mxps-cb{min-width:0;flex:1}.mxps-cog .mxps-nm{font-size:2.3rem;margin-top:6px}.mxps-cog .mxps-sb{margin:0 0 6px}'
-	. '.mxps-m{position:relative;z-index:8;display:flex;justify-content:center;margin-top:-52px;padding:0 16px 12px;background:none}.mxps-m .mxps-c{max-width:640px;width:100%}.mxps-m img.mxps-ph{width:150px;flex:none;filter:drop-shadow(0 0 22px rgba(217,185,95,.7))}'
+	. '.mxps-m{grid-column:1/-1;position:relative;z-index:8;display:flex;justify-content:center;margin-top:-52px;padding:0 16px 12px;background:none}.mxps-m .mxps-c{max-width:640px;width:100%}.mxps-m img.mxps-ph{width:150px;flex:none;filter:drop-shadow(0 0 22px rgba(217,185,95,.7))}'
 	. '.mxps-m .mxps-c{overflow:hidden;background:radial-gradient(circle at 88% 18%,rgba(150,200,255,.22),transparent 38%),radial-gradient(1px 1px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 34% 78%,#cfe3ff,transparent),radial-gradient(1.5px 1.5px at 52% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 70%,#fff,transparent),radial-gradient(1px 1px at 93% 62%,#cfe3ff,transparent),linear-gradient(135deg,#04040f,#0a0a22 60%,#060616)}'
 	. '.mxps-m .mxps-c:before{content:"";position:absolute;top:12px;right:26px;width:5px;height:5px;margin:-2px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px #fff,0 0 18px 6px #9cc8ff,0 0 40px 12px rgba(120,170,255,.5);animation:mxpsfl 4s ease-in-out infinite;z-index:0}'
 	. '.mxps-m .mxps-c:after{content:"";position:absolute;top:12px;right:6px;width:44px;height:1px;background:linear-gradient(90deg,transparent,#cfe3ff,transparent);box-shadow:0 0 6px #9cc8ff;z-index:0;pointer-events:none}.mxps-m .mxps-c>*{position:relative;z-index:1}'
@@ -110,7 +110,7 @@ function mxps_html() {
 	$ft = $sw . '<div class="mxps-h" role="status" aria-live="polite">Ab 2027 verfügbar</div>' . ( '' !== $bb ? '<div class="mxps-bd" style="background:#05030f;padding-top:10px">' . $bb . '</div>' : '' ) . '</section>';
 	$h .= $ft;
 	if ( $zw ) {
-		$zc = function ( $c, $bg, $t, $m, $img, $alt, $name, $sub, $g ) use ( $u ) { return '<div class="mxps-c" style="--c:' . $c . ';--bg:' . $bg . ';--t:' . $t . ';--m:' . $m . '"><div class="mxps-f" style="--c:' . $c . '"><img src="' . $u( $img ) . '" alt="' . $alt . '" loading="lazy"></div><div><h3 class="mxps-nm">' . $name . '</h3><p class="mxps-sb">' . $sub . '</p><div class="mxps-gs">' . $g . '</div></div></div>'; };
+		$zc = function ( $c, $bg, $t, $m, $img, $alt, $name, $sub, $g ) use ( $u ) { return '<div class="mxps-c" style="--c:' . $c . ';--bg:' . $bg . ';--t:' . $t . ';--m:' . $m . '">' . ( '' === $img ? '' : '<div class="mxps-f" style="--c:' . $c . '"><img src="' . $u( $img ) . '" alt="' . $alt . '" loading="lazy"></div>' ) . '<div><h3 class="mxps-nm">' . $name . '</h3><p class="mxps-sb">' . $sub . '</p><div class="mxps-gs">' . $g . '</div></div></div>'; };
 		$hb = '<section class="mxps mxps-b zw zb' . ( '2' === $zmod ? ' zb2' : '' ) . '" aria-label="Mentor Portal"><div class="mxps-gr"><small>&#129517; ' . esc_html( $gr . ( '' !== $vn ? ', ' . $vn : '' ) ) . '</small><h2>Durch welches Portal gehst du heute?</h2></div>';
 		$hb .= '<div class="mxps-w"><div class="mxps-hl" aria-hidden="true"><div class="mxps-rain">' . $rain . '</div></div><div class="mxps-hr" aria-hidden="true"><div class="mxps-ray"></div>' . $sp . '</div><div class="mxps-rift" aria-hidden="true"></div>';
 		$hb .= '<div class="mxps-lb a">Die Matrix: verstehen, um sie zu verlassen</div><div class="mxps-lb b">Nicht Matrix: die Portale nach draußen</div>';
@@ -124,7 +124,7 @@ function mxps_html() {
 			$hb .= $zc( $co, 'rgba(255,255,255,.88)', '#141a4a', '#2f3a78', 'cognitus.jpg', 'Cognitus', 'Cognitus', 'Dich verlernen', $cog1 );
 			$hb .= $mxm;
 			$hb .= $zc( $lu, 'rgba(11,16,48,.93)', '#eef0ff', '#b9c2f0', 'luna-gesicht.jpg', 'Luna', 'Luna', 'Die Nacht erforschen', $luna );
-			$hb .= $zc( $co, 'rgba(255,255,255,.88)', '#141a4a', '#2f3a78', 'cognitus.jpg', 'Cognitus', 'Cognitus', 'Das Ich verlernen', $cog2 );
+			$hb .= $zc( $co, 'rgba(255,255,255,.88)', '#141a4a', '#2f3a78', '', '', 'Das Ich verlernen', 'Cognitus', $cog2 );
 		}
 		$hb .= '</div>';
 		$hb .= $ft;
