@@ -313,7 +313,7 @@ function mxa_test_rechts( $chd, $uid, $zk = false, $dock = '' ) {
 	$h .= '</div>';
 	$h .= $dock; // die Leiste (FLUX, Austausch, Fortschritt, Entdecken) steht dort, wo früher der Matrixblogger war
 	// Anstelle von „Heute noch offen“ stehen hier die Portale des Mentor Portals (die Liste öffnet weiterhin die Sonne „Aufgaben heute“)
-	if ( function_exists( 'mxps_html' ) && '0' !== (string) get_option( 'mxp_start_neu', '1' ) ) { $h .= mxps_html(); } elseif ( function_exists( 'mxp_tore_html' ) ) { $h .= mxp_tore_html(); } // 1.713.1 gleiche neue Startseite wie im Mentor Portal
+	if ( function_exists( 'mxps_html' ) && '0' !== (string) get_option( 'mxp_start_neu', '1' ) ) { $h .= '<div class="mxpt" style="display:block!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important">' . mxps_html() . '</div>'; } elseif ( function_exists( 'mxp_tore_html' ) ) { $h .= mxp_tore_html(); } // 1.713.1 gleiche neue Startseite wie im Mentor Portal
 	return $h . '</div>';
 }
 function mxa_css_test() {
