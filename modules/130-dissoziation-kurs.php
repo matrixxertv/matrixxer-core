@@ -26,14 +26,15 @@ function mxdz_state() {
 	return $o;
 }
 function mxdz_get( $k, $d = array() ) { $v = get_user_meta( get_current_user_id(), $k, true ); return is_array( $v ) ? $v : $d; }
+function mxdz_offen( $i, $S ) { return (int) $i <= 1 || current_user_can( 'manage_options' ) || ( isset( $S[ (int) $i - 1 ] ) && $S[ (int) $i - 1 ]['r'] >= 1 ); }
 function mxdz_html() {
 	if ( ! mxdz_ok() ) { return ''; }
 	$st = mxdz_stufen(); $S = mxdz_state(); $note = mxdz_get( 'mxdz_note' ); $chat = mxdz_get( 'mxdz_chat' );
-	$next = 1; $mr = 9999; foreach ( $st as $i => $x ) { if ( $S[ $i ]['r'] < $mr ) { $mr = $S[ $i ]['r']; $next = $i; } }
+	$next = 1; $mr = 9999; foreach ( $st as $i => $x ) { if ( $S[ $i ]['r'] < $mr && mxdz_offen( $i, $S ) ) { $mr = $S[ $i ]['r']; $next = $i; } }
 	$u = esc_url( plugins_url( 'img/cognitus.jpg', MXC_FILE ) ); $n = wp_create_nonce( 'mxdz' ); $aj = admin_url( 'admin-ajax.php' );
 	$begr = 'Willkommen. Ich bin Cognitus. Wir üben gemeinsam Gedankenstille und den Beobachter in dir, Schritt für Schritt. Wo stehst du gerade: Hast du schon geübt, wie lange hältst du ohne Wort durch, oder fangen wir bei Stufe 1 an?';
-	$js = array( 'aj' => $aj, 'n' => $n, 'chat' => (object) $chat, 'S' => (object) $S, 'T' => MXDZ_TAGE, 'begr' => $begr, 'op' => array(), 'titel' => array() );
-	foreach ( $st as $i => $x ) { $js['op'][ $i ] = $x[3]; $js['titel'][ $i ] = $x[0]; }
+	$js = array( 'aj' => $aj, 'n' => $n, 'chat' => (object) $chat, 'S' => (object) $S, 'T' => MXDZ_TAGE, 'begr' => $begr, 'op' => array(), 'titel' => array(), 'off' => array() );
+	foreach ( $st as $i => $x ) { $js['op'][ $i ] = $x[3]; $js['titel'][ $i ] = $x[0]; $js['off'][ $i ] = mxdz_offen( $i, $S ) ? 1 : 0; }
 	$h = '<style>'
 		. '.mxdz{box-sizing:border-box;margin:0 0 16px;padding:14px;border-radius:22px;background:#0b0818;border:1.5px solid #8aa0d8;box-shadow:0 0 24px rgba(138,160,216,.22);color:#fff;text-align:left}.mxdz *{box-sizing:border-box}'
 		. '.mxdz-k{display:flex;align-items:center;gap:12px;margin:0 0 12px}.mxdz-av{flex:none;display:block;width:64px;height:64px;border-radius:50%;border:2px solid #cfd9ff;background:url(' . $u . ') center 25%/cover;box-shadow:0 0 18px rgba(170,190,255,.7)}.mxdz-k small{display:block;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#bcc9f5}.mxdz-k h2{margin:2px 0 0;font-size:1.4rem;line-height:1.15;color:#fff}.mxdz-k p{margin:2px 0 0;font-size:.92rem;color:#d9b95f}'
@@ -55,17 +56,18 @@ function mxdz_html() {
 	// Start
 	$h .= '<div class="mxdz-p an" data-p="start"><div class="mxdz-c"><h3>Dissoziation lernen</h3><p>Cognitus führt dich in neun Stufen vom sicheren Zurückkommen bis zur Gedankenstille und zum Beobachter. Jede Stufe hat eine Übung, ein Gespräch mit Cognitus und eine Runde mit Praxis-Tagen.</p><p><b>Es zählt nur die reine Zeit: kein Wort, kein Bild. Jede Minute füllt deinen Vorrat, auch wenn es anfangs nur Sekunden sind.</b></p><div class="mxdz-st"><div><b data-stat="tage">0</b><span>Tage in der Praxis</span></div><div><b data-stat="runden">0</b><span>Runden insgesamt</span></div></div>'
 		. '<button type="button" class="mxdz-b" data-go="weg:' . (int) $next . '">Weitermachen: Stufe ' . (int) $next . '</button><button type="button" class="mxdz-b s" data-go="sp:f">Frei mit Cognitus sprechen</button></div><div class="mxdz-g">';
-	foreach ( $st as $i => $x ) { $h .= '<button type="button" data-go="weg:' . (int) $i . '" data-tile="' . (int) $i . '"><b>' . (int) $i . '. ' . esc_html( $x[0] ) . '</b><span></span></button>'; }
+	foreach ( $st as $i => $x ) { $h .= '<button type="button" data-go="weg:' . (int) $i . '" data-tile="' . (int) $i . '"><b>' . ( mxdz_offen( $i, $S ) ? '' : '🔒 ' ) . (int) $i . '. ' . esc_html( $x[0] ) . '</b><span>' . ( mxdz_offen( $i, $S ) ? '' : 'Öffnet nach Stufe ' . ( (int) $i - 1 ) ) . '</span></button>'; }
 	$h .= '</div></div>';
 	// Sprechen
 	$h .= '<div class="mxdz-p" data-p="sp"><div class="mxdz-2"><div class="mxdz-l"><button type="button" class="an" data-k="f"><em>✦</em>Frei sprechen</button>';
-	foreach ( $st as $i => $x ) { $h .= '<button type="button" data-k="' . (int) $i . '"><em>' . (int) $i . '</em>' . esc_html( $x[0] ) . '</button>'; }
+	foreach ( $st as $i => $x ) { $o = mxdz_offen( $i, $S ); $h .= '<button type="button" data-k="' . (int) $i . '"' . ( $o ? '' : ' disabled style="opacity:.45;cursor:not-allowed"' ) . '><em>' . ( $o ? (int) $i : '🔒' ) . '</em>' . esc_html( $x[0] ) . '</button>'; }
 	$h .= '</div><div><div class="mxdz-m" id="mxdz-m"></div><div class="mxdz-in"><textarea id="mxdz-t" maxlength="2000" placeholder="Schreib Cognitus …"></textarea><button type="button" id="mxdz-s">Senden</button></div><button type="button" class="mxdz-neu" id="mxdz-n">Neues Gespräch beginnen</button></div></div></div>';
 	// Weg
 	$h .= '<div class="mxdz-p" data-p="weg"><div class="mxdz-2"><div class="mxdz-l">';
-	foreach ( $st as $i => $x ) { $h .= '<button type="button" data-w="' . (int) $i . '" class="' . ( $i === $next ? 'an' : '' ) . '"><em>' . (int) $i . '</em>' . esc_html( $x[0] ) . '</button>'; }
+	foreach ( $st as $i => $x ) { $h .= '<button type="button" data-w="' . (int) $i . '" class="' . ( $i === $next ? 'an' : '' ) . '"><em>' . ( mxdz_offen( $i, $S ) ? (int) $i : '🔒' ) . '</em>' . esc_html( $x[0] ) . '</button>'; }
 	$h .= '</div><div>';
 	foreach ( $st as $i => $x ) {
+		if ( ! mxdz_offen( $i, $S ) ) { $h .= '<div class="mxdz-d' . ( $i === $next ? ' an' : '' ) . '" data-d="' . (int) $i . '"><div class="mxdz-c"><h3>🔒 Stufe ' . (int) $i . ': ' . esc_html( $x[0] ) . '</h3><p>' . esc_html( $x[1] ) . '</p><div class="ub"><b>Gesperrt</b>Diese Stufe öffnet sich, sobald du Stufe ' . ( (int) $i - 1 ) . ' abgeschlossen hast. Übung und Gespräch mit Cognitus kommen danach.</div></div></div>'; continue; }
 		$h .= '<div class="mxdz-d' . ( $i === $next ? ' an' : '' ) . '" data-d="' . (int) $i . '"><div class="mxdz-c"><h3>Stufe ' . (int) $i . ': ' . esc_html( $x[0] ) . '</h3><p>' . esc_html( $x[1] ) . '</p><div class="ub"><b>Deine Übung</b>' . esc_html( $x[2] ) . '</div>'
 			. '<div class="mxdz-rd"><b data-rt="' . (int) $i . '"></b><span>Praxis-Tage dieser Runde</span><div class="mxdz-dots" data-dt="' . (int) $i . '"></div></div>'
 			. '<button type="button" class="mxdz-b" data-go="sp:' . (int) $i . '">Mit Cognitus darüber sprechen</button><button type="button" class="mxdz-b s" data-tg="' . (int) $i . '">Heute geübt</button><button type="button" class="mxdz-b s" data-rd="' . (int) $i . '">Runde abschließen</button><p class="mxdz-hn" data-hn="' . (int) $i . '"></p></div></div>';
@@ -87,9 +89,9 @@ function mxdz_html() {
 		. '$$("[data-w]").forEach(function(b){b.addEventListener("click",function(){weg(b.dataset.w)})});$$("[data-k]").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.k)})});'
 		. 'function ymd(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}'
 		. 'function rend(i){var s=D.S[i],n=s.d.length,ok=n>=D.T,t=s.d.indexOf(ymd())>=0;var q=function(x){return R.querySelector(x)};q("[data-rt=\""+i+"\"]").textContent="Runde "+(s.r+1);var dt=q("[data-dt=\""+i+"\"]");dt.innerHTML="";for(var k=0;k<D.T;k++){var e=document.createElement("i");if(k<n)e.className="on";dt.appendChild(e)}var tg=q("[data-tg=\""+i+"\"]");tg.disabled=t;tg.textContent=t?"✓ Heute geübt":"Heute geübt";var rd=q("[data-rd=\""+i+"\"]");rd.disabled=!ok;q("[data-hn=\""+i+"\"]").textContent=ok?"Du hast genug Tage geübt. Wenn es sich rund anfühlt, schließ die Runde ab und geh tiefer.":"Noch "+(D.T-n)+" Tage Praxis, bis die nächste Runde öffnet.";var tl=q("[data-tile=\""+i+"\"] span");tl.textContent="Runde "+(s.r+1)+" · "+n+"/"+D.T+" Tage";q("[data-w=\""+i+"\"]").classList.toggle("ok",ok);var dd={},ru=0;for(var j in D.S){D.S[j].d.forEach(function(x){dd[x]=1});ru+=D.S[j].r}q("[data-stat=tage]").textContent=Object.keys(dd).length;q("[data-stat=runden]").textContent=ru}'
-		. 'for(var z in D.S)rend(z);'
+		. 'for(var z in D.S){if(D.off[z])rend(z)}'
 		. '$$("[data-tg]").forEach(function(b){b.addEventListener("click",function(){var i=b.dataset.tg;post("mxdz_save",{i:i,act:"tag",date:ymd()}).then(function(j){if(j&&j.success){D.S[i]=j.data;rend(i)}})})});'
-		. '$$("[data-rd]").forEach(function(b){b.addEventListener("click",function(){var i=b.dataset.rd;if(!confirm("Runde abschließen? Du gehst danach in die nächste, tiefere Runde dieser Stufe."))return;post("mxdz_save",{i:i,act:"runde"}).then(function(j){if(j&&j.success){D.S[i]=j.data;rend(i);delete D.chat[i];if(K==i)show(i)}})})});'
+		. '$$("[data-rd]").forEach(function(b){b.addEventListener("click",function(){var i=b.dataset.rd;if(!confirm("Runde abschließen? Du gehst danach in die nächste, tiefere Runde dieser Stufe."))return;post("mxdz_save",{i:i,act:"runde"}).then(function(j){if(j&&j.success){D.S[i]=j.data;if(j.data.r===1){location.reload();return}rend(i);delete D.chat[i];if(K==i)show(i)}})})});'
 		. '$$("[data-nt]").forEach(function(a){a.addEventListener("blur",function(){var s=a.parentNode.querySelector("small");post("mxdz_save",{i:a.dataset.nt,note:a.value}).then(function(j){s.textContent=j&&j.success?"Gespeichert":"Das hat nicht geklappt."})})});'
 		. 'function send(){var q=T.value.trim();if(busy||!q)return;busy=true;S.disabled=true;row("u",q);T.value="";var w=row("a","…");post("mxdz_chat",{msg:q,k:K}).then(function(j){var a=j&&j.success?j.data.a:"Das hat leider nicht geklappt: "+(j&&j.data?j.data:"");w.lastChild.textContent=a;if(j&&j.success){D.chat[K]=D.chat[K]||[];D.chat[K].push({r:"u",t:q},{r:"a",t:a})}busy=false;S.disabled=false;M.scrollTop=M.scrollHeight}).catch(function(){w.lastChild.textContent="Keine Verbindung. Bitte noch einmal.";busy=false;S.disabled=false})}'
 		. 'S.addEventListener("click",send);T.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&window.matchMedia("(hover:hover)").matches){e.preventDefault();send()}});'
@@ -141,12 +143,16 @@ function mxdz_system( $k, $S, $q = '' ) {
 	$s .= ' Das ist ein Weg, den man in Runden immer tiefer geht; Können wächst über Wochen. ' . ( $rs ? 'Schon durchlaufene Runden: ' . implode( ', ', $rs ) . '.' : 'Noch keine Runde abgeschlossen.' );
 	if ( isset( $st[ (int) $k ] ) && 'f' !== $k ) { $x = $st[ (int) $k ]; $rd = $S[ (int) $k ]['r'] + 1; $s .= "\n\nAktuell ist Stufe " . (int) $k . ', Runde ' . $rd . ': ' . $x[0] . ( $rd > 1 ? ' (ab Runde 2 gehst du tiefer: stelle genauere Fragen, greife frühere Erkenntnisse auf, nimm nichts als gelernt an)' : ' (Runde 1: einfach und behutsam)' ) . '. Worum es geht: ' . $x[1] . ' Die Übung dazu: ' . $x[2] . ' Führe {{NAME}} in diesem Gespräch durch genau diese Stufe, beginne bei dem, was {{NAME}} schreibt, und kehre sanft zum Thema der Stufe zurück.'; }
 	else { $s .= "\n\nDies ist ein freies Gespräch ohne feste Stufe."; }
+	$fr = 0; foreach ( $st as $i => $x ) { if ( mxdz_offen( $i, $S ) ) { $fr = $i; } }
+	if ( $fr < count( $st ) ) { $sp = array(); foreach ( $st as $i => $x ) { if ( $i > $fr ) { $sp[] = $i . ' ' . $x[0]; } }
+		$s .= "\n\nFESTE REIHENFOLGE: {{NAME}} hat die Stufen bis " . $fr . ' freigeschaltet. Über die Lektionen und Übungen der noch gesperrten Stufen (' . implode( '; ', $sp ) . ') sprichst du nicht und führst nicht dorthin. Fragt {{NAME}} danach, sagst du kurz, dass diese Stufe nach Abschluss der vorherigen kommt, und führst zurück zur aktuellen Stufe. Ihre Wahrnehmungen und Fragen zu Erlebtem erklärst du weiterhin immer vollständig.'; }
 	return $s;
 }
 add_action( 'wp_ajax_mxdz_chat', function () {
 	check_ajax_referer( 'mxdz' ); if ( ! mxdz_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
 	if ( ! function_exists( 'mxw_claude' ) ) { wp_send_json_error( 'Die KI-Verbindung ist nicht aktiv (Modul Wissens-Assistent).' ); }
 	$k = sanitize_key( wp_unslash( $_POST['k'] ?? 'f' ) ); if ( 'f' !== $k && ! isset( mxdz_stufen()[ (int) $k ] ) ) { $k = 'f'; }
+	if ( 'f' !== $k && ! mxdz_offen( (int) $k, mxdz_state() ) ) { wp_send_json_error( 'Diese Stufe öffnet sich, sobald die vorherige abgeschlossen ist.' ); }
 	$q = mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['msg'] ?? '' ) ) ), 0, 2000 ); if ( '' === $q ) { wp_send_json_error( 'Schreib bitte etwas.' ); }
 	$all = mxdz_get( 'mxdz_chat' ); $v = isset( $all[ $k ] ) && is_array( $all[ $k ] ) ? $all[ $k ] : array(); $msgs = array();
 	foreach ( array_slice( $v, -20 ) as $x ) { $msgs[] = array( 'role' => 'u' === $x['r'] ? 'user' : 'assistant', 'content' => (string) $x['t'] ); }
@@ -164,7 +170,7 @@ add_action( 'wp_ajax_mxdz_neu', function () {
 add_action( 'wp_ajax_mxdz_save', function () {
 	check_ajax_referer( 'mxdz' ); if ( ! mxdz_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
 	$i = (int) ( $_POST['i'] ?? 0 ); if ( ! isset( mxdz_stufen()[ $i ] ) ) { wp_send_json_error( 'Unbekannte Stufe.' ); }
-	$S = mxdz_state(); $act = sanitize_key( wp_unslash( $_POST['act'] ?? '' ) );
+	$S = mxdz_state(); if ( ! mxdz_offen( $i, $S ) ) { wp_send_json_error( 'Diese Stufe ist noch gesperrt.' ); } $act = sanitize_key( wp_unslash( $_POST['act'] ?? '' ) );
 	if ( 'tag' === $act ) {
 		$dt = sanitize_text_field( wp_unslash( $_POST['date'] ?? '' ) ); $ts = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $dt ) ? strtotime( $dt . ' 12:00:00 UTC' ) : 0;
 		if ( ! $ts || abs( $ts - time() ) > 2 * DAY_IN_SECONDS ) { wp_send_json_error( 'Ungültiges Datum.' ); }
