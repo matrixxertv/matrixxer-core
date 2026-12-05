@@ -14,7 +14,7 @@ function mxacd_zusatz( $slug ) {
 				'Stufe 2 ist der präluzide Traum. Du ahnst, dass etwas nicht stimmt, bist dir aber nicht sicher. Solche Träume können sehr klar sein, nur fehlt der Satz „Ich träume“.',
 				'Stufe 3 ist der luzide Traum. Du weißt, dass du träumst und dass dein Körper schläft. Alles wirkt klar, und du kannst Orte, Figuren und Abläufe gestalten. Wichtig: Gedanken und Ängste zeigen sich im Traum sofort als Bilder. Wer das weiß, bleibt gelassen.',
 				'Stufe 4 ist der High-Level-Klartraum. Er wirkt schärfer und intensiver als der Alltag und kann mit der Wirklichkeit verwechselt werden. Wer so etwas erlebt hat, fragt sich danach oft, wie sicher die Wachwelt wirklich ist.',
-				'Stufe 5 wird in überlieferten Lehren als „toltekisches Träumen“ beschrieben: Man nimmt den ganzen Körper mit in den Traum und erscheint an anderer Stelle. Das ist eine Überlieferung und ein Erfahrungsbericht, keine belegte Tatsache.',
+				'Stufe 5 wird in überlieferten Lehren als „toltekisches Träumen“ beschrieben: Man nimmt den ganzen Körper mit in den Traum und erscheint an anderer Stelle. Diese Lehre kommt von Castaneda und Don Juan.',
 			), 'ue' => 'Ordne deine letzten fünf Träume einer Stufe zu. Du wirst sehen, dass du mehrere Stufen schon kennst.' ),
 			array( 'id' => 'bodyfreeze', 't' => 'Body-Freeze: Träume nachts nicht verlieren', 'p' => array(
 				'Oft wachst du mitten in der Nacht aus einem klaren Traum auf, schläfst wieder ein und am Morgen ist alles weg. Die Body-Freeze-Technik hilft dagegen.',
@@ -50,7 +50,7 @@ function mxacd_zusatz( $slug ) {
 				'Nicht jeder Klartraum muss aktiv gestaltet werden. Bei der passiven Luzidität weißt du, dass du träumst, und fügst dich ruhig in die Szene ein, ohne die Welt zu verändern.',
 				'Das hat Vorteile: Du bleibst lange im Traum, schaust, wie sich alles verhält, und lernst viel über die Regeln des Traums. Dazu gehört, nicht zu viele Fragen zu stellen, die dich verraten, und nicht an Details zu kleben.',
 				'Wenn die Wahrnehmung stabil ist, hilft Erdung: Spüre die Fußsohlen auf dem Boden und atme ruhig. So verfestigt sich der Traum. Wird es zu dunkel, geh in Richtung Licht, sonst droht ein abruptes Erwachen.',
-				'Die Gedanken zum Realitätswechsel verstehen manche so: Wer im Traum nach und nach Wirklichkeit empfindet, übt, wie beweglich Wahrnehmung ist. Das ist eine Sichtweise und kein Beweis.',
+				'Die Gedanken zum Realitätswechsel verstehen wir so: Wer im Traum nach und nach Wirklichkeit empfindet, übt, wie beweglich Wahrnehmung ist, auch die des Alltags.',
 			), 'ue' => 'Probiere im nächsten Klartraum zehn Minuten nur zu beobachten, ohne etwas zu verändern, und spüre den Bodenkontakt.' ),
 		) ),
 		'astral' => array( 'Körper, Welten und Begegnungen', array(
@@ -69,13 +69,13 @@ function mxacd_zusatz( $slug ) {
 			array( 'id' => 'planeten', 't' => 'Planeten und andere Welten besuchen', 'p' => array(
 				'Viele Astralreisende berichten von Reisen zu Planeten, Sternen oder fremden Welten, manchmal in Raumschiffen, manchmal einfach durch Wollen.',
 				'Der Weg ist meist: lösen, ein klares Ziel setzen (zum Beispiel „Mond“ oder „ein bewohnter Planet“) und die Aufmerksamkeit darauf lenken. Aus Sicht mancher Lehren kann der Astralkörper die Erdnähe nicht verlassen, dafür sei der Mentalkörper zuständig.',
-				'Erwarte keine Reiseführer-Genauigkeit. Die Welten wirken oft symbolisch, und ob es sich um reale Orte handelt, kann niemand sagen. Wertvoll ist, was du dort erlebst, siehst, fühlst und lernst.',
+				'Die Welten wirken oft symbolisch. Wertvoll ist, was du dort erlebst, siehst, fühlst und lernst.',
 				'Halte ein Reisetagebuch mit Datum, Ziel, Farben, Wesen und Gefühlen. Nach Wochen erkennst du Muster.',
 			), 'ue' => 'Entscheide dich für ein Ziel und notiere nach der nächsten Übung, was du wahrgenommen hast, auch wenn es nur Farben waren.' ),
 			array( 'id' => 'fuehrer', 't' => 'Geistführer treffen', 'p' => array(
 				'Nach vielen Lehren hat jeder Mensch einen Geistführer, eine lenkende Instanz, die ihn begleitet. Manche beschreiben sie als weise Gestalt, andere als Licht oder Stimme.',
 				'Zum Treffen brauchst du Ruhe und eine klare Absicht: „Ich möchte meinem Geistführer begegnen.“ Dann beobachte, was kommt. Oft erscheint zuerst ein Gefühl von Geborgenheit.',
-				'Prüfe, was dir begegnet. Ein guter Führer gibt dir Ruhe und Klarheit, drängt nicht und fordert nichts. Wirkt etwas bedrohlich, fordernd oder schmeichelnd, verabschiede dich und beende die Übung.',
+				'Prüfe, was dir begegnet. Ein guter Führer gibt dir Ruhe und Klarheit, drängt nicht und fordert nichts. Wirkt etwas bedrohlich, fordernd oder schmeichelnd, verabschiede dich klar und geh weiter oder stell dich dem, was dir begegnet.',
 				'Frage nach dem Namen und der Aufgabe, aber nimm Antworten nicht als Befehle. Du triffst deine Entscheidungen selbst.',
 			), 'ue' => 'Bitte vor dem Einschlafen innerlich um eine Begegnung mit deinem Geistführer. Notiere am Morgen, was du gespürt oder gesehen hast.' ),
 			array( 'id' => 'retrieving', 't' => 'Verstorbenen helfen (Retrieving)', 'p' => array(
@@ -94,7 +94,7 @@ function mxacd_zusatz( $slug ) {
 				'Der Astralkörper soll nach vielen Berichten auch in der Zeit reisen können: in die Vergangenheit, in frühere Leben (Inkarnationen) oder in mögliche Zukünfte.',
 				'Der einfachste Weg ist eine Absicht: „Ich möchte ein früheres Leben sehen, das für mich jetzt wichtig ist.“ Oft kommt ein Bild, ein Gefühl oder eine Szene, zum Beispiel ein Ort, eine Kleidung, ein Name.',
 				'Sei vorsichtig mit Deutungen. Vieles ist symbolisch, und Erinnerungen können sich mit Phantasie mischen. Hilfreicher als die Frage „War das wirklich so?“ ist die Frage „Was sagt mir das über mein Leben jetzt?“.',
-				'Schreibe alles auf und bleibe nüchtern. Wenn eine Szene belastend ist, kehre zurück, atme und beende die Übung.',
+				'Schreibe alles auf. Wenn eine Szene belastend ist, bleib beobachtend, atme, fühl es durch und schau, was sich dahinter zeigt.',
 			), 'ue' => 'Stelle dir vor dem Einschlafen die Frage, welches Muster aus deiner Vergangenheit dich jetzt beschäftigt, und notiere, was auftaucht.' ),
 			array( 'id' => 'teleport', 't' => 'Teleportation', 'p' => array(
 				'Teleportation bedeutet, ohne den Weg dazwischen an einem anderen Ort zu erscheinen.',

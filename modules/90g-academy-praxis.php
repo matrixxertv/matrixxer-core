@@ -33,7 +33,7 @@ function mxacd_zusatz3( $slug ) {
 					'Probiere es nicht an Tagen mit Fahrten oder wichtigen Terminen, nicht mehrere Nächte hintereinander, und lass es bei Schlafproblemen.',
 				) ),
 				array( 'id' => 'silberschnur', 't' => 'Silberschnur und plötzliches Aufwecken', 'p' => array(
-					'Die Silberschnur ist eine in vielen Überlieferungen beschriebene Verbindung zwischen Astral- und Körper. Ob es sie gibt, ist nicht belegt. Manche spüren stattdessen einen Zug am Hinterkopf, der sie zurückholt.',
+					'Die Silberschnur ist eine in vielen Überlieferungen beschriebene Verbindung zwischen Astral- und Körper. Viele spüren stattdessen einen Zug am Hinterkopf, der sie zurückholt.',
 					'Die Sorge, die Schnur könnte reißen oder man fände nicht zurück, ist durch nichts belegt. Wer aus der Erfahrung gerissen wird, erlebt meist einfach einen Schreck.',
 					'Sorge vorher dafür, dass du nicht gestört wirst: Telefon aus, Tür zu, Mitbewohner informieren. Vermeide es, selbst experimentell etwas zu durchtrennen.',
 					'Die eigentliche Hürde ist oft das Erinnern, nicht das Erleben. Trainiere deshalb deine Traumerinnerung.',
@@ -65,7 +65,7 @@ function mxacd_zusatz3( $slug ) {
 					'Nach den Erfahrungen unserer Gemeinschaft hilft ungebrochene Konzentration, Energie anzusammeln, die sich schubweise entlädt und Ziele wie eine Austrittserfahrung erleichtert.',
 					'Lege ein Ziel fest. Bleib dann länger still und konzentriert sitzen oder liegen, die Haltung ist zweitrangig. Wille, Geduld und Entschlossenheit zählen mehr als die Technik.',
 					'Hilfreich ist auch der Lebensstil: ausreichend Schlaf, wenig Alkohol, weniger belastende Kontakte.',
-					'Dissoziation ist dabei nichts für instabile Persönlichkeiten. Mehr dazu im Bereich Spirituelle Dissoziation. Wissenschaftlich belegt ist das Konzept nicht.',
+					'Die Dissoziation ist die Mastertechnik dafür. Mehr dazu im Bereich Spirituelle Dissoziation.',
 				) ),
 				array( 'id' => 'beweise', 't' => 'Sind Astralreisen bewiesen?', 'p' => array(
 					'Ehrlich gesagt: Nein. Die Wissenschaft sieht außerkörperliche Erfahrungen nicht als bewiesen. Bekannte Versuche wie das Zahlenexperiment von Charles Tart gelten in der Fachliteratur als nicht erfolgreich wiederholbar.',
@@ -85,13 +85,13 @@ function mxacd_zusatz3( $slug ) {
 					'Koppel die Übung an eine Gewohnheit: Jedes Mal, wenn du ins Bad gehst, stellst du dich vor denselben Spiegel, schaust dich an und sagst laut oder leise: Ich träume.',
 					'Im Traum wird der Spiegel dann zum Auslöser. Du erkennst ihn, stellst dich davor und bemerkst, dass du träumst. Neblige Bilder deuten manche als Zweifel, klare Absicht soll klarere Bilder bringen.',
 					'Einmal üben reicht nicht, Wiederholung programmiert. Ein Fenster kann den Spiegel ersetzen.',
-					'Behauptungen über Zukunftsblick oder Lottozahlen sind nicht belegt. Triff keine Entscheidungen daraufhin.',
+					'Zukunftsblick zeigt sich zuerst in Ahnungen. Prüfe sie und halte sie fest, bevor du darauf baust.',
 				) ),
 				array( 'id' => 'kritik', 't' => 'Kritikfähigkeit im Traum trainieren', 'p' => array(
 					'Im Traum fehlt die kritische Prüfung, deshalb wirken absurde Szenen normal. Du trainierst sie im Wachen, damit sie im Traum anspringt.',
 					'Frag dich im Alltag immer wieder: Wo bin ich? Wie bin ich gekleidet? Wie sehen meine Hände aus? Von wo beobachte ich? Achte auf kleinste Abweichungen.',
 					'Ein Leser-Tipp: Bei Traumverdacht die Arme ausbreiten und laut sagen: Ich träume.',
-					'Manche berichten von vertrauten Personen, die im Traum plötzlich misstrauisch wirken und dich aus der Klarheit holen wollen. Bleib ruhig und verrate nichts, dann verändern sich die Figuren weniger.',
+					'Du kannst vertrauten Personen begegnen, die im Traum plötzlich misstrauisch wirken und dich aus der Klarheit holen wollen. Bleib ruhig und verrate nichts, dann verändern sich die Figuren weniger.',
 				) ),
 				array( 'id' => 'aktivpassiv', 't' => 'Aktive und passive Luzidität', 'p' => array(
 					'Aktive Luzidität heißt: Du greifst ein und gestaltest. Sie endet oft schneller. Passive Luzidität: Du bist voll klar, greifst aber nicht ein. Sie verlängert den Traum meist.',

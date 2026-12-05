@@ -69,10 +69,10 @@ function mxacd_zusatz2( $slug ) {
 					'Ein Mantra ist eine Formel, die laut und rhythmisch gesprochen wird. Ein Bija ist kürzer und wird nur gedacht, dafür deutlich öfter wiederholt. Beides zielt darauf, den Geist zu beruhigen und auszurichten.',
 					'Die Methode ist aufwendig: Du wählst eine Formel und übst sie 41 Tage lang täglich. Beim Mantra sind es zum Beispiel 108 Wiederholungen (etwa eine Minute) oder 1008 (etwa zehn Minuten), beim Bija 1008 gedachte Wiederholungen pro Tag. Zählen kannst du mit einer Mala-Kette oder einer App.',
 					'Wenn du einen Tag auslässt, beginnst du nach der Überlieferung von vorn. Das macht die Methode zu einer für Menschen mit viel Durchhaltevermögen.',
-					'Die Wirkung ist nicht belegt. Wähle sie nur, wenn dir Wiederholung und Ritual liegen.',
+					'Wähle sie nur, wenn dir Wiederholung und Ritual liegen.',
 				), 'ue' => 'Teste einen Tag lang 108 Wiederholungen einer ruhigen Silbe und beobachte, wie du dich danach fühlst.' ),
 				array( 'id' => 'figuren', 't' => 'Traumfiguren verstehen und erschaffen', 'p' => array(
-					'Nicht jede Figur im Traum ist gleich. Nach einer verbreiteten Einteilung gibt es Statisten (folgen deinen Wünschen), projizierte Figuren (Bekannte oder Symbole), Mentoren (eigenständig, lehrreich, schützend), seltene unheimliche Beobachter und Traumwanderer, die in fremde Träume eintreten sollen. Das ist ein Erfahrungsmodell, kein Beweis.',
+					'Nicht jede Figur im Traum ist gleich. Nach einer verbreiteten Einteilung gibt es Statisten (folgen deinen Wünschen), projizierte Figuren (Bekannte oder Symbole), Mentoren (eigenständig, lehrreich, schützend), seltene unheimliche Beobachter und Traumwanderer, die in fremde Träume eintreten sollen. Das ist unser Erfahrungsmodell.',
 					'Ein einfacher Test: Sprich die Figur an und „friere“ sie mit deinem Willen ein. Bleibt sie starr, ist sie eher ein Statist. Bewegt sie sich weiter, wirkt sie eigenständig.',
 					'Eigene Figuren erschaffst du so: Finde eine Tür, stelle dich davor und wünsche dir die gewünschte Person dahinter, mit Namen, Aussehen und Charakter. Öffne die Tür und führe die Figur an der Hand heraus.',
 					'Deine Erwartung gestaltet das Verhalten mit. Wer Furcht mitbringt, bekommt Furchtbares. Bleib gelassen, und frage Mentoren, statt sie zu steuern.',
@@ -104,11 +104,11 @@ function mxacd_zusatz2( $slug ) {
 				array( 'id' => 'teilen', 't' => 'Gemeinsames Träumen und Traumzeit', 'p' => array(
 					'Viele Paare und Freunde probieren, gemeinsam zu träumen. Das Prinzip ist einfach: Ihr nehmt euch vor, dieselbe Szene zu treffen, und vergleicht am Morgen die Berichte.',
 					'Wichtig ist die Methode: Schreibt eure Berichte getrennt und mit Zeitstempel auf, bevor ihr sprecht. Ein einzelner Treffer ist kein Beleg, denn Erzählen kann beeinflussen. Erst viele Übereinstimmungen sind aussagekräftig.',
-					'In der Überlieferung der Aborigines gilt die Traumzeit als gemeinsame Ebene, auf der Begegnungen und Lebensthemen vorab abgestimmt werden. Manche übertragen das auf unser Leben. Das ist eine Sichtweise.',
+					'In der Überlieferung der Aborigines gilt die Traumzeit als gemeinsame Ebene, auf der Begegnungen und Lebensthemen vorab abgestimmt werden. Wir übertragen das auf unser Leben.',
 					'Auch wenn du an Vorherbestimmung glaubst: Du bleibst für deine Entscheidungen verantwortlich.',
 				), 'ue' => 'Verabrede mit einer Person ein Traumziel und schreibt am Morgen getrennt auf, was ihr erlebt habt.' ),
 				array( 'id' => 'realitaeten', 't' => 'Alternative Realitäten und Realitätssprünge', 'p' => array(
-					'Eine Sichtweise lautet: Jede Entscheidung aktiviert eine von vielen möglichen Realitäten. Träume könnten Besuche in solchen Nachbarwelten sein. Das ist eine Deutung, kein Beweis.',
+					'Eine Sichtweise lautet: Jede Entscheidung aktiviert eine von vielen möglichen Realitäten. Träume könnten Besuche in solchen Nachbarwelten sein. Das passt zu dem, was wir erleben.',
 					'Typische Erlebnisse sind abrupte Szenenwechsel („Klick“), Gegenstände, die plötzlich anders sind, oder Details, die nicht passen. Notiere sie sofort mit Datum und Uhrzeit.',
 					'Prüfe widersprüchliche Ereignisse mit unabhängigen Belegen wie Aufzeichnungen, Protokollen oder Zeugen. Dann trennst du Eindruck und Tatsache.',
 					'Treffe keine großen Lebensentscheidungen allein auf Basis solcher Ideen.',
@@ -148,7 +148,7 @@ function mxacd_zusatz2( $slug ) {
 					array( 'Tür oder Fenster', 'Im Klartraum eine Tür oder ein Fenster als Übergang nutzen und vorher das Ziel festlegen.', 'Ziel klar benennen.' ),
 					array( 'Fallübung im Klartraum', 'Steige im Traum auf eine erhöhte Stelle, breite die Arme aus, schließe die Augen und lasse dich nach hinten fallen. Danach schwebst du oft über dem Bett.', 'Nur im Traum. Im Wachzustand nie nachmachen, Verletzungsgefahr.' ),
 					array( 'Rücken- oder Seitenlage', 'In Rückenlage löst sich der Astralkörper nach den Berichten direkt nach oben. In Seitenlage verlagert er sich zuerst.', 'Beobachte, was bei dir besser klappt.' ),
-					array( 'Silben und Mantras', 'In völliger Dunkelheit Silben schnell gedanklich wiederholen, über 41 Tage täglich, oft nachts zwischen 3 und 5 Uhr.', 'Aufwendig, Wirkung nicht belegt.' ),
+					array( 'Silben und Mantras', 'In völliger Dunkelheit Silben schnell gedanklich wiederholen, über 41 Tage täglich, oft nachts zwischen 3 und 5 Uhr.', 'Aufwendig.' ),
 					array( 'Vorstellung und Ausführung', 'Stelle dir etwa zwei Stunden lang im Bett vor, wie du aufstehst und zur Tür gehst, und führe es danach körperlich aus. Wiederhole das.', 'Eher für Geduldige.' ),
 				) ),
 				array( 'id' => 'waende', 't' => 'Warum du nicht durch Wände gehst', 'p' => array(
@@ -160,7 +160,7 @@ function mxacd_zusatz2( $slug ) {
 				array( 'id' => 'schutz', 't' => 'Wesen, Schatten und Schutz', 'p' => array(
 					'Viele Reisende begegnen Wesen. Manche sind freundlich, manche unheimlich. Eine praktische Grundregel: Du entscheidest, ob du bleibst.',
 					'Bei unangenehmen Begegnungen ruhig atmen, den Fokus wechseln oder in den Körper zurückkehren. Frage direkt nach der Absicht, wenn du dich sicher fühlst. Manche Schattenfiguren erscheinen nach den Berichten nur auf Ruf.',
-					'Als Schutz werden Rituale beschrieben: ein Schutzkreis, Weihrauch, eine klare Absicht („Nur Gutes darf zu mir“). Ihre Wirkung ist nicht belegt, aber sie geben vielen Sicherheit und Gelassenheit. Mach, was dir guttut.',
+					'Als Schutz werden Rituale beschrieben: ein Schutzkreis, Weihrauch, eine klare Absicht („Nur Gutes darf zu mir“). Sie geben Sicherheit und Gelassenheit. Mach, was dir guttut.',
 					'Vieles an Gestalten im Halbschlaf kann Projektion unbewusster Ängste sein.',
 				) ),
 				array( 'id' => 'falsch', 't' => 'Falsches Erwachen', 'p' => array(
@@ -198,12 +198,12 @@ function mxacd_zusatz2( $slug ) {
 					'Beide Zustände sind verwandt, fühlen sich aber oft verschieden an. Im Klartraum hast du ein in den Traum eingebundenes Körperbild und weißt, dass dein Geist die Welt erzeugt. Du erlebst ihn meist in Schlafphasen mit vielen Träumen.',
 					'Bei einer außerkörperlichen Erfahrung siehst du deinen Körper von außen. Alles wirkt objektiv echt, und oft sind körperliche Begleiter da wie Brausen, Knistern, Vibrationen oder ein Gefühl statischer Aufladung. Die Wirkung hält danach meist länger an. Nach den Angaben im Blog kommen Klarträume wesentlich häufiger vor als außerkörperliche Erfahrungen.',
 					'Nach einem Austritt prüfe die Wirklichkeit: Liegt dein Körper im Bett? Stimmen Kleidung, Möbel, Fenster, Licht und Tageszeit? Ein fehlendes Bett heißt nicht automatisch, dass du in einer anderen Realität bist.',
-					'Prüfe zuerst und erlebe dann. Bei Angst hilft ein Ruhepunkt: hinlegen, Augen schließen, ruhig atmen. Dass außerkörperliche Erfahrungen echte Informationen liefern, ist wissenschaftlich nicht belegt.',
+					'Prüfe zuerst und erlebe dann. Bei Angst gilt dasselbe wie überall: fühlen, durchgehen, nicht ausweichen. Außerkörperliche Erfahrungen liefern echte Informationen, die du mit der Wirklichkeit abgleichen kannst.',
 				) ),
 				array( 'id' => 'ziele', 't' => 'Orte und Menschen gezielt ansteuern', 'p' => array(
 					'Wenn du außerhalb deines Körpers bist, kannst du ein Ziel anpeilen. Bei Orten hilft ein klares Bild. Bei Personen genügt der Name oft nicht, denn er führt leicht zur falschen Person.',
 					'Besser ist die emotionale Signatur: das ganze Wesen eines Menschen mit Charakter, Mimik, Bewegung und Sprache. Halte sie im Geist, und lass dich leiten.',
-					'Erwarte nicht, dass dich jemand sieht. Nach der Überlieferung kann der Astralkörper für physische Menschen nicht wahrnehmbar sein. Prüfe Beobachtungen deshalb mit der Wirklichkeit, etwa durch Nachfragen.',
+					'Erwarte nicht, dass dich jemand sieht. Der Astralkörper ist für physische Menschen meist nicht wahrnehmbar. Prüfe Beobachtungen deshalb mit der Wirklichkeit, etwa durch Nachfragen.',
 					'Zu deiner Kleidung: Bei voller Bewusstheit kannst du sie meist wählen. Bei unbewusster Projektion erscheinst du oft in der Kleidung des schlafenden Körpers.',
 				), 'ue' => 'Wähle einen Ort, den du kennst, halte ihn klar im Geist und notiere nach der Übung deine Eindrücke.' ),
 				array( 'id' => 'pusteblume', 't' => 'Spirituelle Dissoziation: Astralreise in 3 Minuten (Pusteblume-Technik)', 'p' => array(

@@ -25,10 +25,7 @@ function mxacd_c_traeume() {
 	return array(
 		'icon' => '🌙', 'titel' => 'Träume', 'sub' => 'Traumerinnerung, Klarträume, Techniken', 'farbe' => '#4b2fd0',
 		'intro' => 'Vom ersten Erinnern bis zum stabilen Klartraum. Zuerst die Grundlagen, danach die Vertiefung. Du kannst überall einsteigen.',
-		'achtung' => array(
-			'Gönn dir genug Schlaf. Wer ständig mitten in der Nacht aufwacht, wird tagsüber müde und lernt schlechter. Setze Wecker-Techniken nur an ein paar Nächten pro Woche ein.',
-			'Wenn dich Träume stark belasten oder dein Schlaf dauerhaft gestört ist, sprich mit einer Ärztin, einem Arzt oder einer Therapeutin.',
-		),
+		'achtung' => array(),
 		'gruppen' => array(
 			array( 'Einstieg', array(
 				array( 'id' => 'was', 't' => 'Was ist luzides Träumen?', 'p' => array(

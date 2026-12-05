@@ -8,10 +8,7 @@ function mxacd_c_hypnagog() {
 	return array(
 		'icon' => '🌗', 'titel' => 'Hypnagoge Zustände', 'sub' => 'Das Erleben zwischen Wachen und Schlaf', 'farbe' => '#0f7b8a',
 		'intro' => 'Der Übergang zwischen Wachen und Schlafen ist eine eigene Welt. Hier lernst du, ihn zu erkennen, bewusst zu begleiten und zu nutzen.',
-		'achtung' => array(
-			'Die Übungen sind sanft, aber sie ersetzen keinen guten Schlaf. Übe nicht, wenn du übermüdet bist oder am nächsten Morgen früh fit sein musst.',
-			'Zucken, Fallen, Geräusche und Bilder im Halbschlaf sind normal. Wenn dich solche Zustände oft stark ängstigen oder du Stimmen hörst, die dich bedrohen, lass das ärztlich abklären.',
-		),
+		'achtung' => array(),
 		'gruppen' => array(
 			array( 'Grundlagen', array(
 				array( 'id' => 'was', 't' => 'Was sind hypnagoge Zustände?', 'p' => array(
@@ -23,7 +20,7 @@ function mxacd_c_hypnagog() {
 				array( 'id' => 'erleben', 't' => 'Was du erleben kannst', 'p' => array(
 					'Die Bandbreite ist groß. Häufig sind Farbmuster, Lichtblitze, Gesichter und Landschaften wie kleine Filme. Dazu kommen Klänge, Stimmen, Musik oder ein Rauschen.',
 					'Auch der Körper meldet sich: Schwere, Leichtigkeit, Kribbeln, Wärme, ein Gefühl von Schweben oder Fallen. Manche hören ihren Namen oder ein Klopfen.',
-					'Diese Erscheinungen sind kein Zeichen von Gefahr. Sie entstehen, wenn das Gehirn vom Wachen in den Schlaf wechselt. Sie sind flüchtig und verändern sich ständig.',
+					'Hier öffnet sich deine Wahrnehmung, und deshalb sind die Erscheinungen flüchtig und verändern sich ständig.',
 					'Du musst nichts festhalten. Beobachte, lass sie kommen und gehen und schau, was sich zeigt.',
 				) ),
 				array( 'id' => 'techniken', 't' => 'Die 10 Techniken, um beim Einschlafen bewusst zu bleiben', 'p' => array(
@@ -48,7 +45,7 @@ function mxacd_c_hypnagog() {
 				) ),
 				array( 'id' => 'zucken', 't' => 'Zucken, Fallen, Geräusche', 'p' => array(
 					'Viele erschrecken, wenn der Körper kurz zuckt oder man das Gefühl hat zu fallen. Das ist ein bekanntes Phänomen: Die Muskeln entspannen, und das Gehirn deutet das als Sturz.',
-					'Auch laute Knalle im Kopf, Klingeln oder das Gefühl, jemand rufe deinen Namen, gehören dazu. Sie sind harmlos und verschwinden meist von selbst.',
+					'Auch laute Knalle im Kopf, Klingeln oder das Gefühl, jemand rufe deinen Namen, gehören dazu. Sie gehören zum Übergang und vergehen von selbst.',
 					'Wenn du dich erschreckst, atme tief ein und aus und sag dir: Das ist nur der Übergang. Danach gehst du ruhig wieder hinein.',
 					'Hilfreich ist ein dunkler, ruhiger Raum und keine Aufregung kurz vor dem Schlafen.',
 				) ),
@@ -65,9 +62,9 @@ function mxacd_c_hypnagog() {
 					'Das funktioniert vor allem am Wochenende, wenn du nach dem Üben weiterschlafen kannst.',
 				), 'ue' => 'Stelle am Wochenende den Wecker 90 Minuten früher als sonst, bleibe still und versuche, in den Halbschlaf zurückzukehren.' ),
 				array( 'id' => 'achtung', 't' => 'Worauf du achten solltest', 'p' => array(
-					'Der Halbschlaf ist ungefährlich, aber nicht für jeden und nicht in jeder Lage.',
+					'Der Halbschlaf braucht Ausdauer und Geduld.',
 					'Schlafmangel ist der größte Gegner. Wer ständig an Übungen sitzt und zu wenig schläft, schadet sich. Plane Übungsnächte und freie Nächte.',
-					'Bleibe nüchtern in der Bewertung: Was du erlebst, ist ein Zustand deines Geistes. Es kann bedeutungsvoll sein, aber du musst es nicht überhöhen.',
+					'Schreib auf, was du erlebst, und halte es als Beobachtungsmaterial fest. Die Bedeutung zeigt sich mit der Zeit.',
 				) ),
 				array( 'id' => 'tagebuch', 't' => 'Dein Hypnagog-Tagebuch', 'p' => array(
 					'Wer aufschreibt, erkennt Muster. Im Traumjournal gibt es dafür den Reiter Hypnagog. Dort kannst du festhalten, was du im Halbschlaf erlebt hast.',
