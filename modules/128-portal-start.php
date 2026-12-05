@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  * Jeder Bereich ist ein eigenes Tor (mxp_tor_svg). Zugang und Schloss wie bisher in mxp_tore_html().
  */
 // Academy im BaseCamp zeigen? Standard nein (seit 1.705.1 gehört sie zu Matrixxer im Mentor Portal). Option mxp_academy_im_basecamp = 1 holt sie zurück.
-function mxps_academy_bc() { return '1' === (string) get_option( 'mxp_academy_im_basecamp', '0' ); }
+function mxps_academy_bc() { return false; } // Academy nur noch ueber das Mentor Portal (1.721.0)
 function mxps_tor_leer( $farbe, $sym ) {
 	return '<svg viewBox="0 0 100 130" aria-hidden="true" focusable="false"><ellipse cx="50" cy="123" rx="30" ry="4.5" fill="' . $farbe . '" opacity=".45"/><path d="M20 116V58C20 34 36 20 50 8C64 20 80 34 80 58V116z" fill="rgba(255,255,255,.1)" stroke="' . $farbe . '" stroke-width="2.4" stroke-linejoin="round"/><path d="M28 116V59C28 41 39 29 50 19C61 29 72 41 72 59V116" fill="none" stroke="' . $farbe . '" stroke-opacity=".5"/><g transform="translate(50 66) scale(1.9)" fill="none" stroke="' . $farbe . '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' . $sym . '</g></svg>';
 }
@@ -55,7 +55,6 @@ function mxps_css() {
 	. '</style>';
 }
 function mxps_html() {
-	if ( is_user_logged_in() && isset( $_GET['mxzw'] ) ) { update_user_meta( get_current_user_id(), 'mxps_zw', in_array( $_GET['mxzw'], array( '0', '1', '2' ), true ) ? $_GET['mxzw'] : '1' ); }
 	$akt = function_exists( 'mxu_aktive_reihen' ) ? mxu_aktive_reihen() : array();
 	$alle_zu = '0' !== (string) get_option( 'mxp_tore_schloss', '1' ) && ! in_array( 'portal', mxp_freigaben(), true );
 	$dk = function_exists( 'mxdk_ok' ) && mxdk_ok() && function_exists( 'mxbo_url' );
@@ -95,7 +94,7 @@ function mxps_html() {
 	$sp = ''; for ( $i = 0; $i < 18; $i++ ) { $sp .= '<b class="mxps-sp" style="left:' . ( 6 + ( $i * 37 ) % 90 ) . '%;top:' . ( 8 + ( $i * 53 ) % 84 ) . '%;width:' . ( 2 + $i % 3 ) . 'px;height:' . ( 2 + $i % 3 ) . 'px;animation-delay:-' . ( ( $i * 3 ) % 6 ) . 's"></b>'; }
 	$us = wp_get_current_user(); $vn = trim( (string) strtok( (string) $us->display_name, ' ' ) );
 	$std = (int) wp_date( 'G' ); $gr = $std < 5 ? 'Gute Nacht' : ( $std < 11 ? 'Guten Morgen' : ( $std < 18 ? 'Hallo' : 'Guten Abend' ) );
-	$zmod = (string) get_user_meta( get_current_user_id(), 'mxps_zw', true ); $zmod = in_array( $zmod, array( '0', '2' ), true ) ? $zmod : '1'; $zw = '0' !== $zmod;
+	$zmod = '1'; $zw = true;
 	$mxm = '<div class="mxps-m"><div class="mxps-c" style="--c:' . $go . ';--bg:rgba(8,6,22,.96);--t:#f6efe0;--m:#cdbfa3"><small class="mxps-sir">Sirius B</small><div class="mxps-kap"><img src="' . $u( 'nicki-jonathan-kapsel.png' ) . '" alt="Nicki und Jonathan" loading="lazy"><i class="mxps-ms"></i><b class="mxps-kb"><u></u><u></u><u></u></b></div><div><h3 class="mxps-nm" style="color:' . $go . '!important">Matrixxer</h3><p class="mxps-sb">Die Matrix verstehen, um sie zu verlassen</p><div class="mxps-gs">' . $mat . '</div></div></div></div>';
 	$h = mxps_css() . '<section class="mxps mxps-a' . ( $zw ? ' has-b' : '' ) . '" aria-label="Mentor Portal"><div class="mxps-gr"><small>&#129517; ' . esc_html( $gr . ( '' !== $vn ? ', ' . $vn : '' ) ) . '</small><h2>Durch welches Portal gehst du heute?</h2></div>';
 	$h .= '<div class="mxps-w"><div class="mxps-rift" aria-hidden="true"></div>';
@@ -106,7 +105,7 @@ function mxps_html() {
 	$h .= '<div class="mxps-c mxps-cog" style="--c:' . $co . ';--bg:rgba(255,255,255,.88);--t:#141a4a;--m:#2f3a78"><div class="mxps-f" style="--c:#7f8fe0"><img src="' . $u( 'cognitus.jpg' ) . '" alt="Cognitus" loading="lazy"></div><div class="mxps-cb"><h3 class="mxps-nm">Cognitus</h3><p class="mxps-sb">Dich verlernen</p><div class="mxps-gs">' . $cog . '</div></div></div></div>';
 	$h .= '<div class="mxps-m"><div class="mxps-c" style="--c:' . $go . ';--bg:rgba(8,6,22,.96);--t:#f6efe0;--m:#cdbfa3"><small class="mxps-sir">Sirius B</small><div class="mxps-kap"><img src="' . $u( 'nicki-jonathan-kapsel.png' ) . '" alt="Nicki und Jonathan" loading="lazy"><i class="mxps-ms"></i><b class="mxps-kb"><u></u><u></u><u></u></b></div><div><h3 class="mxps-nm" style="color:' . $go . '!important">Matrixxer</h3><p class="mxps-sb">Die Matrix verstehen, um sie zu verlassen</p><div class="mxps-gs">' . $mat . '</div></div></div></div>';
 	$bb = function_exists( 'mxp_bud_balken' ) ? mxp_bud_balken() : '';
-	$sw = '<p class="mxps-sw" style="margin:0;padding:6px 10px 10px;text-align:center;font:600 .68rem Inter,system-ui,sans-serif;background:#05030f">Handy-Ansicht: ' . implode( ' &middot; ', array_map( function ( $k, $n ) use ( $zmod ) { return '<a style="color:#d9b95f;' . ( $k === $zmod ? 'font-weight:900;text-decoration:underline' : 'opacity:.8' ) . '" href="' . esc_url( add_query_arg( 'mxzw', $k ) ) . '">' . $n . '</a>'; }, array( '1', '2', '0' ), array( '2x2', 'Fundament', 'untereinander' ) ) ) . '</p>';
+	$sw = '';
 	$bt = function ( $cl ) use ( $bb ) { return '' === $bb ? '' : '<div class="mxps-bt ' . $cl . '">' . $bb . '</div>'; };
 	$ft = $sw . '<div class="mxps-h" role="status" aria-live="polite">Ab 2027 verfügbar</div></section>';
 	$h .= $ft . $bt( 'a' . ( $zw ? ' has-b' : '' ) );
