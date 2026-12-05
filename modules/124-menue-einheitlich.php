@@ -241,7 +241,7 @@ function mxum_html( $uid ) {
 		if ( in_array( $m[1], array( 'Deep Dive', 'Matrixxer AI Mind', 'Traumdeutung mit Luna', 'Ruhepol', 'Analyse mit Alma' ), true ) ) { $mp_b[] = $m; } else { $mp_a[] = $m; }
 	}
 	// 1.705.1 Academy gehört zu Matrixxer im Mentor Portal (wenn sie nicht mehr im BaseCamp steht)
-	if ( ! empty( $mp ) && function_exists( 'mxps_academy_bc' ) && ! mxps_academy_bc() ) { $mp_b[] = array( '&#127891;', 'Academy', 'Die Wissensbibliothek', function_exists( 'mxacd_url' ) ? mxacd_url() : mxco_url( array( 'ansicht' => 'academy' ) ) ); }
+	if ( ! empty( $mp ) && function_exists( 'mxps_academy_bc' ) && ! mxps_academy_bc() && ( ! function_exists( 'mxacd_sichtbar' ) || mxacd_sichtbar() ) ) { $mp_b[] = array( '&#127891;', 'Academy', 'Die Wissensbibliothek', function_exists( 'mxacd_url' ) ? mxacd_url() : mxco_url( array( 'ansicht' => 'academy' ) ) ); }
 	// Seelenportal: feste Reihenfolge, Auswertung als ganze Zeile am Ende
 	$ord = array( 'Matrixxer AI Mind' => 1, 'Academy' => 1.5, 'Deep Dive' => 2, 'Traumdeutung mit Luna' => 3, 'Ruhepol' => 4, 'Analyse mit Alma' => 5 );
 	usort( $mp_b, function ( $x, $y ) use ( $ord ) { return ( $ord[ $x[1] ] ?? 9 ) <=> ( $ord[ $y[1] ] ?? 9 ); } );

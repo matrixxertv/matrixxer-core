@@ -85,7 +85,7 @@ function mxps_html() {
 	$dis = isset( $akt['dissoziation'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) : '';
 	$cog1 = $tor( 'Dissoziation', mxp_tor_svg( 'dissoziation' ), $dis, $co, '#141a4a' );
 	$cog2 = $tor( 'Erwachen', mxps_tor_leer( $co, $sym['verlernen'] ), '' !== $dis ? add_query_arg( 'sv', '1', $dis ) : '', $co, '#141a4a' ); $cog = $cog1 . $cog2;
-	$mat = $tor( 'Academy', mxps_tor_leer( $go, $sym['academy'] ), $a_id, $go, '#f6efe0', true )
+	$mat = $tor( 'Academy', mxps_tor_leer( $go, $sym['academy'] ), ( ! function_exists( 'mxacd_sichtbar' ) || mxacd_sichtbar() ) ? $a_id : '', $go, '#f6efe0' )
 		. $tor( 'AI Mind', mxp_tor_svg( 'wissen' ), mxp_hat_zugang( 'wissen' ) ? mxp_url( 'wissen' ) : '', $go, '#f6efe0' )
 		. $tor( 'Ruhepol', mxps_tor_leer( $go, $sym['ruhe'] ), $rp_voll ? mxst_url() : home_url( '/produkt/nervensystem-beruhigen-ruhepol/' ), $go, '#f6efe0', true );
 	// Matrix-Code-Regen (feste Zeichenfolge, keine Zufallswerte, damit die Seite gleich bleibt)

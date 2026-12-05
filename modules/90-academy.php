@@ -8,7 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 foreach ( array( '90a-academy-traeume', '90b-academy-astral', '90c-academy-hypnagog', '90d-academy-erweitert', '90e-academy-erweitert2', '90f-academy-dissoziation', '90g-academy-praxis' ) as $mxacd_f ) { require_once __DIR__ . '/' . $mxacd_f . '.php'; }
 
-function mxacd_sichtbar() { return is_user_logged_in(); } // seit 1.281.0 für alle angemeldeten Mitglieder (vorher Mentor Portal)
+function mxacd_sichtbar() { return is_user_logged_in() && ( ! function_exists( 'mxp_hat_zugang' ) || mxp_hat_zugang() ); } // seit 1.722.0 nur noch fuer Kaeufer des Mentor Portals (und Admin)
 // Lightversion: Wer keinen Mentor-Portal-Zugang hat, sieht nur eine Lektion pro Bereich
 function mxacd_licht() { return false; } // keine abgespeckte Ansicht mehr: alle sehen die ganze Academy
 
