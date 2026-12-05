@@ -656,7 +656,7 @@ function mxa_start_neu( $uid ) {
 		}
 		// Seit 1.493.0: schmale Zeile für Tageskarte und Frage an FLUX direkt im Atlas (dieselben Ziele wie im Fenster „Entdecken“)
 		$dkm = '';
-		if ( function_exists( 'mxfrei_alle' ) ) { foreach ( mxfrei_alle( $uid ) as $ea ) { if ( 'Tageskarte' === $ea[1] ) { $dkm .= '<a class="dkmi" href="' . esc_url( $ea[4] ) . '"' . $ea[5] . '><i>&#127183;</i>Tageskarte</a>'; } elseif ( 'FLUX' === $ea[1] ) { $dkm .= '<a class="dkmi" href="' . esc_url( $ea[4] ) . '"' . $ea[5] . '><i>' . $ea[0] . '</i>Frage an FLUX</a>'; } } }
+		if ( function_exists( 'mxfrei_alle' ) ) { foreach ( mxfrei_alle( $uid ) as $ea ) { if ( 'Tageskarte' === $ea[1] ) { $dkm .= '<a class="dkmi" href="' . esc_url( $ea[4] ) . '"' . $ea[5] . '><i>&#127183;</i>Tageskarte</a>'; } elseif ( 'FLUX' === $ea[1] ) { $dk .= $kt( 'Frage an FLUX', $ea[4], $ea[0], 'Deine Frage der Woche', '#b383bd', $ea[5] ); } } }
 		if ( '' !== $dkm ) { $dk .= '<div class="dkm">' . $dkm . '</div>'; }
 		$dk .= '</div><div class="dkg dkg2"><p class="dkh">Werkzeuge &amp; Einstellungen</p>';
 		if ( function_exists( 'mxfn_ek_zeile' ) ) { $mwz = mxfn_ek_zeile( $uid, 'tag' ); if ( '' !== $mwz[1] ) { $nd++; $dk .= $kt( 'Meine Woche', function_exists( 'mxfn_ziel' ) ? mxfn_ziel( 'tag' ) : '#', '&#128293;', trim( str_replace( '🔥', '', $mwz[0] ) ) . ' ' . $mwz[1], '#f0a04b', ' data-mxfn="tag"' ); } }
