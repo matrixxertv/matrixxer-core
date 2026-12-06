@@ -445,6 +445,6 @@ function mxht_einst_html( $uid ) {
 			}
 		}
 	}
-	$pr = ''; if ( current_user_can( 'manage_options' ) ) { $nl = 0; foreach ( $gr['Logbuch'] ?? array() as $q => $x ) { if ( 0 === strpos( $q, 'lb_' ) ) { $nl++; } } $pr = '<p class="mxk-small" style="opacity:.7;margin-top:10px">Prüfung (nur Admin): Nutzer ' . (int) $uid . ', angemeldet als ' . get_current_user_id() . ', mxtb_ok ' . ( function_exists( 'mxtb_ok' ) && mxtb_ok() ? 'ja' : 'nein' ) . ', Logbuch-Punkte ' . $nl . '</p>'; }
+	$pr = ''; if ( current_user_can( 'manage_options' ) ) { $nl = 0; foreach ( $gr['Logbuch'] ?? array() as $q => $x ) { if ( 0 === strpos( $q, 'lb_' ) ) { $nl++; } } $pr = '<p class="mxk-small" style="opacity:.7;margin-top:10px">Prüfung (nur Admin): Nutzer ' . (int) $uid . ', angemeldet als ' . get_current_user_id() . ', mxtb_ok ' . ( function_exists( 'mxtb_ok' ) && mxtb_ok() ? 'ja' : 'nein' ) . ', Logbuch-Punkte ' . $nl . ', Modul-Fehler: ' . esc_html( (string) ( get_option( 'mxc_errors', array() )['tagebuch-privat'] ?? 'keiner' ) ) . ', Doppelt: ' . esc_html( (string) ( $GLOBALS['mxc_dups']['tagebuch-privat'] ?? 'nein' ) ) . ', Status: ' . esc_html( (string) ( get_option( 'mxc_state', array() )['tagebuch-privat'] ?? 'ohne' ) ) . ', Ersatzdatei: ' . ( is_readable( ( defined( 'MXC_CUSTOM_DIR' ) ? MXC_CUSTOM_DIR : '' ) . 'override/75-tagebuch-privat.php' ) ? 'ja' : 'nein' ) . '</p>'; }
 	return $h . '<button class="mxk-btn" style="margin-top:12px">Speichern</button></form>' . $pr;
 }
