@@ -19,7 +19,7 @@ function mxw_darf() {
 // Tabelle
 // ---------------------------------------------------------------------------
 add_action( 'init', function () {
-	if ( get_option( 'mxw_db_version' ) === '4' ) { return; }
+	if ( get_option( 'mxw_db_version' ) === '5' ) { return; }
 	global $wpdb; require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 	dbDelta( 'CREATE TABLE ' . mxw_t() . " (
 		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -32,10 +32,11 @@ add_action( 'init', function () {
 		von int(11) NOT NULL DEFAULT 0,
 		text mediumtext NOT NULL,
 		vec mediumtext NULL,
+		kv mediumtext NULL,
 		PRIMARY KEY  (id),
 		KEY quelle (typ,qid)
 	) " . $wpdb->get_charset_collate() . ';' );
-	update_option( 'mxw_db_version', '4' );
+	update_option( 'mxw_db_version', '5' );
 	if ( ! wp_next_scheduled( 'mxw_embed_batch' ) ) { wp_schedule_single_event( time() + 20, 'mxw_embed_batch' ); }
 } );
 
@@ -278,7 +279,7 @@ function mxw_vec_status() {
 	if ( ! mxw_embed_key() ) { return 'Ähnlichkeitssuche: OpenAI-Key fehlt (Matrixxer Core → Zugangsdaten). Bis dahin Wortsuche.'; }
 	$err = (string) get_option( 'mxw_embed_err', '' );
 	$st = get_option( 'mxw_embed_st', array() ); $st = is_array( $st ) ? $st : array();
-	$txt = 'Ähnlichkeitssuche: ' . $ok . ' von ' . $all . ' Abschnitten mit Vektor.';
+	$txt = 'Ähnlichkeitssuche: ' . $ok . ' von ' . $all . ' Abschnitten mit Vektor. Kompakter Suchindex: noch ' . mxw_kv_offen() . ' offen.';
 	if ( $ok < $all ) { $txt .= ' Läuft, solange diese Seite offen ist (nicht nur im Hintergrund).'; }
 	if ( ! empty( $st['zeit'] ) ) { $txt .= ' Zuletzt: ' . human_time_diff( (int) $st['zeit'] ) . ' her, ' . (int) ( $st['did'] ?? 0 ) . ' in dem Schritt.'; }
 	if ( '' !== $err ) { $txt .= ' Fehler: ' . $err; }
@@ -349,6 +350,72 @@ function mxw_embed_texte( $texte ) {
 	foreach ( (array) ( $b['data'] ?? array() ) as $d ) { if ( isset( $d['embedding'] ) ) { $out[ (int) ( $d['index'] ?? count( $out ) ) ] = $d['embedding']; } }
 	ksort( $out ); return array_values( $out );
 }
+// Kompakter Suchindex (seit 1.726.2): jeder Abschnitt bekommt zusätzlich einen kurzen, normierten Vektor (die ersten 256 Werte), so lässt sich JEDER Abschnitt vergleichen und nicht nur der Anfang eines Artikels
+function mxw_kv_pack( $v ) {
+	$v = array_slice( array_map( 'floatval', (array) $v ), 0, 256 ); if ( count( $v ) < 8 ) { return ''; }
+	$n = 0.0; foreach ( $v as $x ) { $n += $x * $x; } $n = $n > 0 ? sqrt( $n ) : 1.0;
+	foreach ( $v as $i => $x ) { $v[ $i ] = $x / $n; }
+	return base64_encode( pack( 'f*', ...$v ) );
+}
+function mxw_kv_offen() {
+	global $wpdb;
+	return (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . mxw_t() . " WHERE vec IS NOT NULL AND vec<>'' AND (kv IS NULL OR kv='')" );
+}
+function mxw_kv_lauf( $max = 300 ) {
+	global $wpdb; $n = 0; $t0 = time();
+	$rows = (array) $wpdb->get_results( 'SELECT id,vec FROM ' . mxw_t() . " WHERE vec IS NOT NULL AND vec<>'' AND (kv IS NULL OR kv='') LIMIT " . (int) $max );
+	foreach ( $rows as $r ) {
+		$k = mxw_kv_pack( json_decode( (string) $r->vec, true ) );
+		$wpdb->update( mxw_t(), array( 'kv' => '' !== $k ? $k : '-' ), array( 'id' => (int) $r->id ) ); $n++;
+		if ( time() - $t0 > 20 ) { break; }
+	}
+	return $n;
+}
+add_action( 'mxw_kv_batch', function () { mxw_kv_lauf( 300 ); if ( mxw_kv_offen() > 0 && ! wp_next_scheduled( 'mxw_kv_batch' ) ) { wp_schedule_single_event( time() + 5, 'mxw_kv_batch' ); } } );
+add_action( 'init', function () {
+	if ( ! is_user_logged_in() || ! current_user_can( 'manage_options' ) || wp_doing_ajax() || wp_next_scheduled( 'mxw_kv_batch' ) ) { return; }
+	if ( get_option( 'mxw_db_version' ) !== '5' || get_transient( 'mxw_kv_pruef' ) ) { return; }
+	set_transient( 'mxw_kv_pruef', 1, 10 * MINUTE_IN_SECONDS );
+	if ( mxw_kv_offen() > 0 ) { wp_schedule_single_event( time() + 5, 'mxw_kv_batch' ); if ( function_exists( 'spawn_cron' ) ) { spawn_cron(); } }
+}, 30 );
+// Suche über alle Abschnitte; null, wenn der Index noch nicht fast vollständig ist (dann läuft die bisherige Suche)
+function mxw_kv_suche( $qvec, $max = 8 ) {
+	global $wpdb;
+	$deckung = get_transient( 'mxw_kv_deckung' );
+	if ( false === $deckung ) {
+		$all = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . mxw_t() . " WHERE vec IS NOT NULL AND vec<>''" );
+		$ok = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . mxw_t() . " WHERE kv IS NOT NULL AND LENGTH(kv)>20" );
+		$deckung = $all > 0 && $ok >= $all * 0.95 ? 1 : 0; set_transient( 'mxw_kv_deckung', $deckung, 5 * MINUTE_IN_SECONDS );
+	}
+	if ( ! $deckung ) { return null; }
+	$q = array_slice( array_map( 'floatval', (array) $qvec ), 0, 256 ); $nq = 0.0; foreach ( $q as $x ) { $nq += $x * $x; } if ( $nq <= 0 || count( $q ) < 8 ) { return null; }
+	$nq = sqrt( $nq ); foreach ( $q as $i => $x ) { $q[ $i ] = $x / $nq; }
+	$top = array(); $off = 0; $seite = 1500; $dim = count( $q );
+	while ( true ) {
+		$rows = $wpdb->get_results( 'SELECT id,kv FROM ' . mxw_t() . " WHERE kv IS NOT NULL AND LENGTH(kv)>20 ORDER BY id ASC LIMIT $seite OFFSET $off" );
+		if ( ! $rows ) { break; }
+		foreach ( $rows as $r ) {
+			$b = base64_decode( (string) $r->kv ); if ( strlen( $b ) < $dim * 4 ) { continue; }
+			$u = array_values( unpack( 'f' . $dim, $b ) ); $d = 0.0;
+			for ( $i = 0; $i < $dim; $i++ ) { $d += $q[ $i ] * $u[ $i ]; }
+			if ( $d < 0.12 ) { continue; }
+			$top[ (int) $r->id ] = $d;
+		}
+		if ( count( $top ) > 400 ) { arsort( $top ); $top = array_slice( $top, 0, 150, true ); }
+		$off += $seite; if ( count( $rows ) < $seite ) { break; }
+	}
+	if ( ! $top ) { return array(); }
+	arsort( $top ); $ids = array_slice( array_keys( $top ), 0, 60 );
+	$rows = (array) $wpdb->get_results( 'SELECT id,typ,qid,titel,url,teil,von,text FROM ' . mxw_t() . ' WHERE id IN (' . implode( ',', array_map( 'intval', $ids ) ) . ')' );
+	$by = array(); foreach ( $rows as $r ) { $by[ (int) $r->id ] = $r; }
+	$out = array(); $je = array();
+	foreach ( $ids as $id ) {
+		if ( ! isset( $by[ $id ] ) ) { continue; } $r = $by[ $id ]; $key = $r->typ . ':' . $r->qid;
+		if ( ( $je[ $key ] ?? 0 ) >= 3 ) { continue; } $je[ $key ] = ( $je[ $key ] ?? 0 ) + 1; $out[] = $r;
+		if ( count( $out ) >= $max ) { break; }
+	}
+	return $out;
+}
 function mxw_cos( $a, $b ) {
 	$n = min( count( $a ), count( $b ) ); if ( $n < 8 ) { return 0.0; }
 	$dot = 0.0; $na = 0.0; $nb = 0.0;
@@ -368,7 +435,7 @@ function mxw_embed_paket() {
 	$n = 0;
 	foreach ( $rows as $i => $r ) {
 		if ( empty( $vecs[ $i ] ) ) { continue; }
-		$ok = $wpdb->update( mxw_t(), array( 'vec' => wp_json_encode( $vecs[ $i ] ) ), array( 'id' => (int) $r->id ) );
+		$ok = $wpdb->update( mxw_t(), array( 'vec' => wp_json_encode( $vecs[ $i ] ), 'kv' => mxw_kv_pack( $vecs[ $i ] ) ), array( 'id' => (int) $r->id ) );
 		if ( false !== $ok ) { $n++; }
 	}
 	if ( $rows && ! $n && ! get_option( 'mxw_embed_err' ) ) { update_option( 'mxw_embed_err', 'OpenAI hat keine Vektoren geliefert. Key und Guthaben prüfen.', false ); }
@@ -399,7 +466,7 @@ add_action( 'admin_post_mxw_embed', function () {
 add_action( 'wp_ajax_mxw_embed_tick', function () {
 	check_ajax_referer( 'mxw_embed_tick' );
 	if ( ! current_user_can( 'manage_options' ) ) { wp_send_json_error(); }
-	$did = mxw_embed_lauf( 12 );
+	$did = mxw_embed_lauf( 12 ); if ( $did < 1 ) { mxw_kv_lauf( 150 ); }
 	global $wpdb;
 	$all = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . mxw_t() );
 	$ok = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . mxw_t() . " WHERE vec IS NOT NULL AND vec<>''" );
@@ -443,6 +510,17 @@ function mxw_suche( $q, $max = 8 ) {
 	$q = trim( $q . ' ' . mxw_glossar_erweitern( $q ) );
 	$qv = mxw_embed_texte( array( $q ) );
 	if ( empty( $qv[0] ) ) { return mxw_suche_worte( $q, $max ); }
+	$kvr = mxw_kv_suche( $qv[0], $max ); // seit 1.726.2: alle Abschnitte vergleichen, Wort- und Bedeutungstreffer abwechselnd
+	if ( is_array( $kvr ) ) {
+		$worte = mxw_suche_worte( $q, $max ); $mix = array(); $seen = array();
+		for ( $i = 0, $n = max( count( $kvr ), count( $worte ) ); $i < $n; $i++ ) {
+			foreach ( array( $kvr[ $i ] ?? null, $worte[ $i ] ?? null ) as $r ) {
+				if ( ! $r ) { continue; } $key = $r->typ . ':' . $r->qid . ':' . (int) $r->teil;
+				if ( isset( $seen[ $key ] ) ) { continue; } $seen[ $key ] = 1; $mix[] = $r;
+			}
+		}
+		if ( $mix ) { return array_slice( $mix, 0, $max ); }
+	}
 	global $wpdb;
 	$heads = $wpdb->get_results( 'SELECT id,typ,qid,titel,url,teil,von,vec FROM ' . mxw_t() . " WHERE teil=1 AND vec IS NOT NULL AND vec<>''" );
 	if ( ! $heads ) { return mxw_suche_worte( $q, $max ); }
