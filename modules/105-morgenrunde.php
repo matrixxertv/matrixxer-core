@@ -338,6 +338,7 @@ html.mxmr-lock,html.mxmr-lock body{overflow:hidden!important}
 .mxmr-sh button{font-family:inherit;text-transform:none;letter-spacing:0;line-height:1.2;margin:0;box-shadow:none;-webkit-tap-highlight-color:transparent}
 .mxmr-c{--bg:#f5f3fb;--fg:#14112b;--mu:#6a6585;--ka:#fff;--li:#cdbfff;--ak:#4b2fd0;position:relative;display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;background:var(--bg);color:var(--fg);font-size:16px;line-height:1.4;transition:background .5s,color .5s}
 .mxmr-c[data-th=nacht]{--bg:#120c33;--fg:#f1eefc;--mu:#b3a9de;--ka:#1f1650;--li:#4a3c8f;--ak:#f3d27a}
+.mxmr-sh .mxmr-c{background:var(--bg)!important;opacity:1!important;backdrop-filter:none!important}html.mxapp .mxmr-sh .mxmr-c,body.mxapp .mxmr-sh .mxmr-c{padding-top:92px}
 @media(min-width:700px){.mxmr-sh{align-items:center}.mxmr-c{height:min(90vh,820px);border-radius:22px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.45)}}
 .mxmr-h{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 6px}
 .mxmr-sh .mxmr-zr,.mxmr-sh .mxmr-x{width:44px;height:44px;padding:0;border-radius:50%;border:1.5px solid var(--li);background:transparent;color:var(--fg);font-size:20px;font-weight:700;cursor:pointer}
