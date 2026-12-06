@@ -139,9 +139,9 @@ function mxdz_charakter() {
 function mxdz_hintergrund( $q ) {
 	if ( ! function_exists( 'mxw_suche' ) || '' === trim( $q ) ) { return ''; }
 	$wahr = (bool) preg_match( '/wahrnehm|gefühl|allein|einzig|angst|panik|kulisse|statist|fremd|hülle|kokon|membran|matrix|komisch|seltsam|unwirklich|leer|zeit|ort|traum|stimme|spiegel/iu', $q );
-	$ch = mxw_suche( mb_substr( $q, 0, 300 ) . ( $wahr ? ' Dissoziation Matrixhülle Wahrnehmung Statisten' : ' Dissoziation Gedankenstille Technik' ), $wahr ? 7 : 4 ); if ( ! $ch ) { return ''; }
+	$ch = mxw_suche( mb_substr( $q, 0, 300 ) . ( $wahr ? ' Dissoziation Matrixhülle Wahrnehmung Statisten' : ' Dissoziation' ), $wahr ? 7 : 6 ); if ( ! $ch ) { return ''; }
 	$o = "\n\nHINTERGRUND aus dem Matrixxer-Wissen (Nachschlagewerk für Fakten, Begriffe und Erklärungen; nutze es, um {{NAME}} ihre Wahrnehmungen zu erklären, formuliere in eigenen Worten; die Lehre dieses Kurses hat Vorrang, gib Links nicht aus):\n";
-	foreach ( $ch as $c ) { $o .= '- ' . $c->titel . ': ' . mb_substr( wp_strip_all_tags( (string) $c->text ), 0, $wahr ? 1100 : 700 ) . "\n"; }
+	foreach ( $ch as $c ) { $o .= '- ' . $c->titel . ': ' . mb_substr( wp_strip_all_tags( (string) $c->text ), 0, $wahr ? 1100 : 900 ) . "\n"; }
 	return $o;
 }
 function mxdz_system( $k, $S, $q = '' ) {

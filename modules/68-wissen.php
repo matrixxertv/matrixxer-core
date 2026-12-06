@@ -411,10 +411,11 @@ function mxw_suche_worte( $q, $max = 8 ) {
 	foreach ( mxw_woerter( $q ) as $w ) { $s = mxw_stamm( $w ); $stamme[ $s ] = true; $f = mxw_falten( $s ); if ( $f !== $s ) { $stamme[ $f ] = true; } }
 	$stamme = array_keys( $stamme );
 	if ( ! $stamme ) { return array(); }
-	$teile = array(); $args = array();
-	foreach ( $stamme as $s ) { $teile[] = '(text LIKE %s OR titel LIKE %s)'; $l = '%' . $wpdb->esc_like( $s ) . '%'; $args[] = $l; $args[] = $l; }
-	$sql = 'SELECT id,typ,qid,titel,url,teil,von,text FROM ' . mxw_t() . ' WHERE ' . implode( ' OR ', $teile ) . ' LIMIT 800';
-	$rows = (array) $wpdb->get_results( $wpdb->prepare( $sql, $args ) );
+	$teile = array(); $args = array(); $rang = array(); $rargs = array();
+	foreach ( $stamme as $s ) { $teile[] = '(text LIKE %s OR titel LIKE %s)'; $l = '%' . $wpdb->esc_like( $s ) . '%'; $args[] = $l; $args[] = $l; $rang[] = '(text LIKE %s OR titel LIKE %s)'; $rargs[] = $l; $rargs[] = $l; }
+	// seit 1.726.1: zuerst die Stellen, in denen die meisten Suchwörter vorkommen (vorher schnitt LIMIT 800 bei häufigen Wörtern wie „Dissoziation“ die passende Stelle willkürlich ab)
+	$sql = 'SELECT id,typ,qid,titel,url,teil,von,text, ( ' . implode( ' + ', $rang ) . ' ) AS trf FROM ' . mxw_t() . ' WHERE ' . implode( ' OR ', $teile ) . ' ORDER BY trf DESC, id ASC LIMIT 800';
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( $sql, array_merge( $rargs, $args ) ) );
 	$scored = array();
 	foreach ( $rows as $r ) {
 		$low = mb_strtolower( $r->text ); $tl = mb_strtolower( $r->titel ); $lowf = mxw_falten( $low ); $tlf = mxw_falten( $tl );
