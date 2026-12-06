@@ -256,9 +256,9 @@ function mxdd_stationen_js() {
   T.forEach(function(t){var s=t.getAttribute("data-s"),d=o[s];if(d.da){da.push(t);if(!erst&&!(d.v>0&&d.n>=d.v))erst=s}});
   if(cur&&!(o[cur]&&o[cur].da))cur="";if(!cur&&breit()&&da.length)cur=erst||da[0].getAttribute("data-s");
   T.forEach(function(t){var s=t.getAttribute("data-s"),d=o[s],voll=d.v>0&&d.n>=d.v;t.hidden=!d.da;t.classList.toggle("ok",voll);t.classList.toggle("on",s===cur);t.classList.remove("breit");
-   t.querySelector("small").textContent=d.v?(voll?"erledigt":d.n+" von "+d.v):"";t.querySelector("i").textContent=voll?"✓":t.getAttribute("data-ic");
+   t.querySelector("small").textContent=d.v?(voll?"erledigt":d.n+" von "+d.v):(d.da?"freiwillig":"");t.querySelector("i").textContent=voll?"✓":t.getAttribute("data-ic");
    if(s===cur){P.style.setProperty("--sc",t.style.getPropertyValue("--sc"));P.style.setProperty("--sp",t.style.getPropertyValue("--sp"));
-    P.querySelector(".mxsn-pk i").textContent=t.getAttribute("data-ic");P.querySelector(".mxsn-pk b").textContent=t.getAttribute("data-nm");P.querySelector(".mxsn-pk small").textContent=d.v?(voll?"✓ erledigt":d.n+" von "+d.v):""}});
+    P.querySelector(".mxsn-pk i").textContent=t.getAttribute("data-ic");P.querySelector(".mxsn-pk b").textContent=t.getAttribute("data-nm");P.querySelector(".mxsn-pk small").textContent=d.v?(voll?"✓ erledigt":d.n+" von "+d.v):(d.da?"freiwillig":"")}});
   if(da.length%2)da[da.length-1].classList.add("breit");
   [].forEach.call(P.querySelectorAll("[data-sn]"),function(e){e.classList.toggle("mxsn-aus",e.getAttribute("data-sn")!==cur)});
   W.classList.toggle("auf",!!cur);W.classList.toggle("leer",!da.length)}
