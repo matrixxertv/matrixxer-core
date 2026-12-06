@@ -64,7 +64,7 @@ function mxht_gz_url( $g ) {
 }
 // Eintraege: array( 'g' => Gruppe, 't' => Titel, 'ok' => bool, 'u' => Link, 'k' => Kurzname )
 function mxht_items_roh( $uid ) {
-	static $c = array(); if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
+	static $c = array(); $ck = (int) $uid . '-' . get_current_user_id(); if ( isset( $c[ $ck ] ) ) { return $c[ $ck ]; }
 	$o = array(); $heute = current_time( 'Y-m-d' ); $rxda = array();
 	if ( function_exists( 'mxtg_schritte' ) ) {
 		foreach ( mxtg_schritte( $uid ) as $x ) { $o[] = array( 'g' => 'Tagesritual', 't' => $x[0], 'ok' => (bool) $x[1], 'u' => $x[2], 'k' => $x[3], 'sid' => 'tr_' . substr( md5( $x[0] ), 0, 6 ), 'sl' => $x[0] ); }
@@ -154,7 +154,7 @@ function mxht_items_roh( $uid ) {
 		if ( function_exists( 'mxp_url' ) && function_exists( 'mxp_hat_zugang' ) && mxp_hat_zugang( 'wissen', (int) $uid ) ) { $o[] = array( 'g' => 'Weitere Bereiche', 'sid' => 'wb_wissen', 'sl' => 'Matrixxer AI Mind (Wissens-KI) fragen', 't' => 'Matrixxer AI Mind gefragt', 'ok' => false, 'u' => mxp_url( 'wissen' ), 'k' => '', 'aus' => 1 ); }
 	}
 	// Neue Punkte und Anzeige-Gruppen (Kacheln der Startseite)
-	global $wpdb; $ich = ( get_current_user_id() === (int) $uid );
+	global $wpdb; $ich = ( get_current_user_id() === (int) $uid ) || ( is_user_logged_in() && ! $uid );
 	if ( $ich && function_exists( 'mxtb_url' ) && function_exists( 'mxtb_ok' ) && mxtb_ok() && function_exists( 'mxtb_set' ) ) {
 		$st2 = mxtb_set(); $lb2 = function_exists( 'mxtb_eintraege' ) ? mxtb_eintraege() : array();
 		$o[] = array( 'g' => 'Logbuch', 'gz' => 'Logbuch', 'sid' => 'lb_tagebuch', 'sl' => 'Tagebuch geschrieben', 't' => 'Tagebuch geschrieben', 'ok' => ! empty( $lb2[ $heute ]['tx'] ), 'u' => mxtb_url(), 'k' => '', 'aus' => 1 );
@@ -191,7 +191,7 @@ function mxht_items_roh( $uid ) {
 		$n2[] = $x;
 	}
 	$o = $n2;
-	return $c[ $uid ] = $o;
+	return $c[ $ck ] = $o;
 }
 // Was die Person in den Einstellungen für ihre Liste gewählt hat (sid => 1/0). Nicht gewählt: Standard (neue Punkte aus, alle anderen an).
 function mxht_wahl( $uid ) { $m = get_user_meta( $uid, 'mxht_sel', true ); return is_array( $m ) && is_array( $m['s'] ?? null ) ? $m['s'] : array(); }
@@ -445,5 +445,6 @@ function mxht_einst_html( $uid ) {
 			}
 		}
 	}
-	return $h . '<button class="mxk-btn" style="margin-top:12px">Speichern</button></form>';
+	$pr = ''; if ( current_user_can( 'manage_options' ) ) { $nl = 0; foreach ( $gr['Logbuch'] ?? array() as $q => $x ) { if ( 0 === strpos( $q, 'lb_' ) ) { $nl++; } } $pr = '<p class="mxk-small" style="opacity:.7;margin-top:10px">Prüfung (nur Admin): Nutzer ' . (int) $uid . ', angemeldet als ' . get_current_user_id() . ', mxtb_ok ' . ( function_exists( 'mxtb_ok' ) && mxtb_ok() ? 'ja' : 'nein' ) . ', Logbuch-Punkte ' . $nl . '</p>'; }
+	return $h . '<button class="mxk-btn" style="margin-top:12px">Speichern</button></form>' . $pr;
 }
