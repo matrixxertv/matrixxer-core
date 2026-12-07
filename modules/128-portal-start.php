@@ -31,6 +31,7 @@ function mxps_css() {
 	. '.mxps .mxps-nm{margin:0;padding:0;border:0;font:700 clamp(1.4rem,2vw,1.9rem)/1.05 Georgia,"Times New Roman",serif;color:var(--t)!important;text-align:inherit}.mxps .mxps-sb{margin:2px 0 4px;font-size:.78rem;line-height:1.2;color:var(--m)!important;text-align:inherit}'
 	. '.mxps-gs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%}'
 	. '.mxps .mxps-g{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:5px 2px 4px;border-radius:12px;border:1px solid transparent;background:none;color:var(--t)!important;text-decoration:none!important;font:600 .74rem/1.15 Inter,system-ui,sans-serif;text-align:center;cursor:pointer;transition:.25s;-webkit-tap-highlight-color:transparent}.mxps .mxps-g:hover,.mxps .mxps-g:focus-visible{border-color:var(--c);background:rgba(255,255,255,.08);transform:translateY(-3px)}.mxps .mxps-g svg{display:block;width:46px;height:auto;overflow:visible;transition:filter .25s}.mxps .mxps-g:hover svg{filter:drop-shadow(0 0 12px var(--c))}.mxps .mxps-g span{min-height:2.3em;display:flex;align-items:center;color:var(--t)!important}'
+	. '.mxps .mxps-fs{grid-column:1/-1;justify-self:center;display:inline-flex;align-items:center;gap:6px;margin:4px 0 0;padding:6px 14px;min-height:30px;border-radius:999px;border:1px solid var(--c);background:rgba(255,255,255,.07);color:var(--t)!important;font:700 .74rem/1 Inter,system-ui,sans-serif;text-decoration:none!important;cursor:pointer;transition:.25s;-webkit-tap-highlight-color:transparent}.mxps .mxps-fs:hover,.mxps .mxps-fs:focus-visible{background:rgba(127,127,127,.2);box-shadow:0 0 14px -2px var(--c)}.mxps-cog .mxps-fs{background:rgba(20,26,74,.07)}@media(max-width:899px){.mxps .mxps-fs{font-size:.64rem;padding:5px 8px;min-height:26px}}'
 	. '.mxps-lk{position:absolute;top:1px;right:6px;width:18px;height:18px;border-radius:50%;background:#120c2e;border:1px solid rgba(243,210,122,.85);display:grid;place-items:center}.mxps-lk svg{width:10px!important;height:10px!important}'
 	. '.mxps .mxps-g.ok:after{content:"";position:absolute;top:5px;right:10px;width:8px;height:8px;border-radius:50%;background:#5ff0a4;box-shadow:0 0 8px #5ff0a4}'
 	. '.mxps .mxps-cog{flex-direction:column;text-align:center;gap:4px;padding:14px 16px}.mxps-cog .mxps-f{width:140px;height:186px}.mxps-cog .mxps-gs{grid-template-columns:repeat(2,minmax(0,110px));justify-content:center;gap:8px}.mxps-cog .mxps-g svg{width:52px}.mxps-cog .mxps-cb{min-width:0;flex:1}.mxps-cog .mxps-nm{font-size:2.3rem;margin-top:6px}.mxps-cog .mxps-sb{margin:0 0 6px}'
@@ -74,17 +75,24 @@ function mxps_html() {
 		$st = '--c:' . $farbe . ';--t:' . $text;
 		return ( '' !== $url && ! $zu ) || ( $offen && '' !== $url ) ? '<a class="mxps-g' . ( $offen ? ' ok' : '' ) . '" style="' . $st . '" href="' . esc_url( $url ) . '">' . $in . '</a>' : '<button type="button" class="mxps-g" style="' . $st . '" data-mxps-zu="1">' . $in . '</button>';
 	};
+	// seit 1.729.0: kleiner Knopf „Frei sprechen“ je Führung (Alma, Luna, Cognitus); ohne Zugang gesperrt wie die Tore
+	$fs = function ( $url, $farbe, $text, $offen ) use ( $alle_zu ) {
+		$st = '--c:' . $farbe . ';--t:' . $text; $zu = ! $offen && ( $alle_zu || '' === $url );
+		return ! $zu && '' !== $url ? '<a class="mxps-fs" style="' . $st . '" href="' . esc_url( $url ) . '">&#128172; Frei sprechen</a>' : '<button type="button" class="mxps-fs" style="' . $st . '" data-mxps-zu="1">&#128172; Frei sprechen</button>';
+	};
 	$u = function ( $f ) { return esc_url( plugins_url( 'img/' . $f, MXC_FILE ) ); };
 	$al = '#f0c987'; $lu = '#8fa0ff'; $co = '#3b4fa0'; $go = '#d9b95f';
 	$alma = $tor( 'Wandel', mxp_tor_svg( 'wandel' ), mxp_hat_zugang( 'wandel' ) ? mxp_url( 'transformation' ) : '', $al, '#fff4de' )
 		. $tor( 'Deep Dive', mxp_tor_svg( 'durchlauf' ), $dk ? mxp_teil_url( 'deepdive' ) : '', $al, '#fff4de' )
-		. $tor( 'Meine Analyse', mxps_tor_leer( $al, $sym['analyse'] ), $an ? mxp_url( 'analyse' ) : '', $al, '#fff4de' );
+		. $tor( 'Meine Analyse', mxps_tor_leer( $al, $sym['analyse'] ), $an ? mxp_url( 'analyse' ) : '', $al, '#fff4de' )
+		. $fs( mxp_hat_zugang( 'wandel' ) ? mxtf_url( array( 'v' => 'begleiter', 'fs' => 1 ) ) : '', $al, '#fff4de', false );
 	$luna = $tor( 'Klartraum', mxp_tor_svg( 'klartraum' ), mxp_hat_zugang( 'klartraum' ) ? mxp_url( 'klartraum' ) : '', $lu, '#eef0ff' )
 		. $tor( 'Traumdeutung', mxps_tor_leer( $lu, $sym['traum'] ), $td ? mxkt_url( array( 'v' => 'deutung' ) ) : '', $lu, '#eef0ff' )
-		. $tor( 'Astralreisen', mxp_tor_svg( 'astral' ), isset( $akt['astral'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : '', $lu, '#eef0ff' );
+		. $tor( 'Astralreisen', mxp_tor_svg( 'astral' ), isset( $akt['astral'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : '', $lu, '#eef0ff' )
+		. $fs( mxp_hat_zugang( 'klartraum' ) && function_exists( 'mxkt_url' ) ? mxkt_url( array( 'v' => 'gespraech', 'k' => 'frei' ) ) : '', $lu, '#eef0ff', false );
 	$dis = isset( $akt['dissoziation'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) : '';
 	$cog1 = $tor( 'Dissoziation', mxp_tor_svg( 'dissoziation' ), $dis, $co, '#141a4a' );
-	$cog2 = $tor( 'Erwachen', mxps_tor_leer( $co, $sym['verlernen'] ), '' !== $dis ? add_query_arg( 'sv', '1', $dis ) : '', $co, '#141a4a' ); $cog = $cog1 . $cog2;
+	$cog2 = $tor( 'Erwachen', mxps_tor_leer( $co, $sym['verlernen'] ), '' !== $dis ? add_query_arg( 'sv', '1', $dis ) : '', $co, '#141a4a' ); $cog = $cog1 . $cog2 . ( function_exists( 'mxcg_ok' ) && mxcg_ok() && '' !== $dis ? $fs( add_query_arg( 'sv', '1', $dis ), $co, '#141a4a', true ) : '' ); // Cognitus-Gespräch gibt es bisher nur für die Leitung
 	$mat = $tor( 'Academy', mxps_tor_leer( $go, $sym['academy'] ), ( ! function_exists( 'mxacd_sichtbar' ) || mxacd_sichtbar() ) ? $a_id : '', $go, '#f6efe0' )
 		. $tor( 'AI Mind', mxp_tor_svg( 'wissen' ), mxp_hat_zugang( 'wissen' ) ? mxp_url( 'wissen' ) : '', $go, '#f6efe0' )
 		. $tor( 'Ruhepol', mxps_tor_leer( $go, $sym['ruhe'] ), $rp_voll ? mxst_url() : home_url( '/produkt/nervensystem-beruhigen-ruhepol/' ), $go, '#f6efe0', true );

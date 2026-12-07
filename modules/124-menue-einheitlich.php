@@ -242,11 +242,11 @@ function mxum_html( $uid ) {
 	}
 	// 1.705.1 Academy gehört zu Matrixxer im Mentor Portal (wenn sie nicht mehr im BaseCamp steht)
 	if ( ! empty( $mp ) && function_exists( 'mxps_academy_bc' ) && ! mxps_academy_bc() && ( ! function_exists( 'mxacd_sichtbar' ) || mxacd_sichtbar() ) ) { $mp_b[] = array( '&#127891;', 'Academy', 'Die Wissensbibliothek', function_exists( 'mxacd_url' ) ? mxacd_url() : mxco_url( array( 'ansicht' => 'academy' ) ) ); }
-	// Seelenportal: feste Reihenfolge, Auswertung als ganze Zeile am Ende
+	// Seelenportal: feste Reihenfolge, Auswertung zuletzt
 	$ord = array( 'Matrixxer AI Mind' => 1, 'Academy' => 1.5, 'Deep Dive' => 2, 'Traumdeutung mit Luna' => 3, 'Ruhepol' => 4, 'Analyse mit Alma' => 5 );
 	usort( $mp_b, function ( $x, $y ) use ( $ord ) { return ( $ord[ $x[1] ] ?? 9 ) <=> ( $ord[ $y[1] ] ?? 9 ); } );
 	foreach ( $mp_b as $bi => $bx ) { if ( 'Deep Dive' === $bx[1] ) { $mp_b[ $bi ][1] = 'Deep Dive mit Alma'; } }
-	foreach ( $mp_b as $bi => $bx ) { if ( 'Analyse mit Alma' === $bx[1] ) { $mp_b[ $bi ]['voll'] = 1; $mp_b[ $bi ]['mehr'] = array( '🔍 Muster erkennen, die dir im Alltag entgehen', '🎭 Deine Aspekte und Glaubenssätze verstehen', '🌙 Träume, Schlaf, Stimmung und Energie verbinden', '📈 Deine Entwicklung sehen, auch was dir selbst nicht mehr auffällt', '🎯 Höchstens drei Punkte zum Dranbleiben, jede Auswertung bleibt gespeichert' ); } }
+	// seit 1.729.0: Analyse mit Alma ist eine ganz normale Kachel (6 gleich große Kacheln in 2 Spalten, 3 Reihen)
 	// Welt: Mentor Portal, wenn der Bereich dazugehört oder (auf neutralen Seiten wie Mein Tag, Tools, Start) die gewählte Welt das Portal ist
 	$mp_ok = $adm || ( function_exists( 'mxp_ok' ) && mxp_ok() );
 	$wc = isset( $_COOKIE['mxn_welt'] ) ? sanitize_key( wp_unslash( $_COOKIE['mxn_welt'] ) ) : '';

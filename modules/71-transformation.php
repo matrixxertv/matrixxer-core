@@ -632,7 +632,7 @@ function mxtf_begleiter( $t = '', $modus = 'frei' ) {
 		$rb = preg_replace( '~^<script>|</script>$~', '', mxsr_js( 'alma', '', 'mxtf-chat', "\u{1F98B}" ) );
 		$h .= '<script>(function(){var W=document.getElementById("mxtf-wahl"),I=document.getElementById("mxtf-msg"),B=document.getElementById("mxtf-chat");if(!W)return;'
 			. 'document.getElementById("mxtf-frei").addEventListener("click",function(){W.remove();var r=document.createElement("div");r.className="mxtf-row a";var a=document.createElement("span");a.className="mxtf-av mxtf-alma";a.textContent="\ud83e\udd8b";r.appendChild(a);var d=document.createElement("div");d.className="mxtf-m a";d.textContent="Gern. Ich höre dir zu. Schreib, was da ist.";r.appendChild(d);B.appendChild(r);B.scrollTop=B.scrollHeight;I.focus()});'
-			. 'document.getElementById("mxtf-rb").addEventListener("click",function(){W.remove();' . $rb . '});})();</script>';
+			. 'document.getElementById("mxtf-rb").addEventListener("click",function(){W.remove();' . $rb . '});if(/[?&]fs=1(&|$)/.test(location.search)){document.getElementById("mxtf-frei").click()}})();</script>';
 	}
 	return $h;
 }
