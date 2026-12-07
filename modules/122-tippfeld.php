@@ -130,12 +130,16 @@ function mxtp_ki_frei( $uid ) {
 	if ( function_exists( 'user_can' ) && user_can( $uid, 'manage_options' ) ) { return true; }
 	$z = (array) get_user_meta( $uid, 'mxtp_kn', true ); return (int) ( $z[ gmdate( 'Y-m-d' ) ] ?? 0 ) < 25;
 }
+// Was das Wort beschreibt (Text für die KI), je Feld
+function mxtp_was() {
+	return array( 'gf' => 'ein Gefühl oder eine Stimmung', 'ko_besch' => 'eine körperliche Beschwerde oder ein Körpergefühl', 'zy_besch' => 'eine Beschwerde rund um den Zyklus', 'ern_reakt' => 'eine Reaktion des Körpers auf das Essen',
+		'tr_ausl' => 'einen Auslöser für einen Trigger (wodurch sich jemand getriggert fühlt)', 'be_gedanken' => 'etwas, das in einer Beziehung gerade da ist (Gefühl, Gedanke, Körper)', 'be_koerper' => 'eine Reaktion des Körpers in der Beziehung', 'be_rolle' => 'wie jemand gerade in der Beziehung ist' );
+}
 function mxtp_ki( $art, $wort ) {
 	$gr = mxtp_gruppen( $art ); if ( ! $gr || ! function_exists( 'mxw_claude' ) ) { return null; }
 	$uid = get_current_user_id(); $heute = gmdate( 'Y-m-d' ); $z = (array) get_user_meta( $uid, 'mxtp_kn', true ); update_user_meta( $uid, 'mxtp_kn', array( $heute => (int) ( $z[ $heute ] ?? 0 ) + 1 ) );
 	$kat = array(); foreach ( $gr as $g ) { $kat[] = '- ' . $g[1] . ': ' . implode( ', ', $g[2] ); }
-	$was = array( 'gf' => 'ein Gefühl oder eine Stimmung', 'ko_besch' => 'eine körperliche Beschwerde oder ein Körpergefühl', 'zy_besch' => 'eine Beschwerde rund um den Zyklus', 'ern_reakt' => 'eine Reaktion des Körpers auf das Essen',
-		'tr_ausl' => 'einen Auslöser für einen Trigger (wodurch sich jemand getriggert fühlt)', 'be_gedanken' => 'etwas, das in einer Beziehung gerade da ist (Gefühl, Gedanke, Körper)', 'be_koerper' => 'eine Reaktion des Körpers in der Beziehung', 'be_rolle' => 'wie jemand gerade in der Beziehung ist' );
+	$was = mxtp_was();
 	$sys = 'Du sortierst ein einzelnes Wort ein, das jemand in ein Tagebuch getippt hat. Es beschreibt ' . ( $was[ $art ] ?? 'einen Eintrag' ) . ".\n"
 		. "Antworte NUR mit einem JSON-Objekt, ohne Text davor oder danach:\n" . ( 'gf' === $art ? '{"gleich":"","kategorie":"","aspekt":""}' : '{"gleich":"","kategorie":""}' ) . "\n\n"
 		. "Die Kategorien und ihre Wörter:\n" . implode( "\n", $kat ) . "\n\n"
@@ -174,6 +178,69 @@ add_action( 'wp_ajax_mxtp', function () {
 } );
 
 // ---------------------------------------------------------------------------
+// Recherche für die Admin-Prüfliste: die KI schlägt das Wort im Internet nach, erklärt es kurz und schlägt Kategorie (und Oberaspekt) vor.
+// Rückgabe: array( true, array( bed, g, a, grund, q ) ) oder array( false, Fehlertext ).
+// ---------------------------------------------------------------------------
+function mxtp_recherche( $art, $wort ) {
+	$gr = mxtp_gruppen( $art ); if ( ! $gr ) { return array( false, 'Dieses Feld kenne ich nicht.' ); }
+	if ( function_exists( 'mxp_bud_pruefen' ) ) { $bm = mxp_bud_pruefen( 'tippfeld' ); if ( '' !== $bm ) { return array( false, $bm ); } }
+	$s = get_option( 'ytab_settings', array() ); $key = is_array( $s ) && ! empty( $s['claude_api_key'] ) ? $s['claude_api_key'] : '';
+	if ( '' === $key && defined( 'MX_CLAUDE_API_KEY' ) ) { $key = trim( (string) MX_CLAUDE_API_KEY ); }
+	if ( '' === $key ) { return array( false, 'Es fehlt der Claude-API-Key (Matrixxer Core → Zugangsdaten).' ); }
+	$kat = array(); foreach ( $gr as $g ) { $kat[] = '- ' . $g[1] . ': ' . implode( ', ', array_slice( (array) $g[2], 0, 25 ) ); }
+	$was = mxtp_was(); $ober = 'gf' === $art && function_exists( 'mxgf_ober' ) ? mxgf_ober() : array();
+	$sys = 'Du hilfst der Betreiberin einer Selbsterkenntnis-App, ein Wort einzusortieren, das ein Mitglied in sein Tagebuch getippt hat. Es beschreibt ' . ( $was[ $art ] ?? 'einen Eintrag' ) . ". Die Betreiberin kennt das Wort oft selbst nicht.\n"
+		. "Schlage das Wort bei Bedarf im Internet nach (Fachwort, Abkürzung wie „Li.“ für links, Redewendung, Beschwerde, Gefühl). Suche nur so viel wie nötig.\n"
+		. "Antworte am Ende NUR mit einem JSON-Objekt, ohne Text davor oder danach:\n" . '{"bedeutung":"","kategorie":"","aspekt":"","grund":""}' . "\n\n"
+		. "bedeutung: ein bis zwei einfache Sätze auf Deutsch (Du-Form nicht nötig): Was bedeutet das Wort?\n"
+		. "kategorie: genau der Name der Kategorie, in die das Wort am besten passt (unten). Passt keine, leer lassen.\n"
+		. ( $ober ? 'aspekt: der innere Anteil (Oberaspekt), zu dem das Gefühl am ehesten gehört. Erlaubt ist genau einer von: ' . implode( '; ', $ober ) . ". Passt keiner, leer lassen.\n" : '' )
+		. "grund: ein Satz: Warum passt das Wort in diese Kategorie" . ( $ober ? ' und zu diesem Oberaspekt' : '' ) . "?\n"
+		. "Schreibe keine Hinweise wie „ärztlich abklären“ oder „sprich mit einem Arzt“.\n\n"
+		. "Die Kategorien und ihre Wörter:\n" . implode( "\n", $kat ) . "\n";
+	if ( $ober && function_exists( 'mxgf_zuordnung' ) ) { $bsp = array(); foreach ( array_slice( mxgf_zuordnung(), 0, 400, true ) as $w => $a ) { if ( '' !== $a ) { $bsp[ $a ][] = $w; } } $t = array(); foreach ( $bsp as $a => $l ) { $t[] = '- ' . $a . ': ' . implode( ', ', array_slice( $l, 0, 14 ) ); } $sys .= "\nBeispiele, wie Gefühle den Oberaspekten zugeordnet sind:\n" . implode( "\n", $t ) . "\n"; }
+	$body = array( 'model' => 'claude-sonnet-5', 'max_tokens' => 1500, 'system' => $sys, 'messages' => array( array( 'role' => 'user', 'content' => $wort ) ),
+		'tools' => array( array( 'type' => 'web_search_20250305', 'name' => 'web_search', 'max_uses' => 3 ) ), 'thinking' => array( 'type' => 'disabled' ) );
+	$post = function ( $b ) use ( $key ) { return wp_remote_post( 'https://api.anthropic.com/v1/messages', array( 'timeout' => 100, 'headers' => array( 'x-api-key' => $key, 'anthropic-version' => '2023-06-01', 'content-type' => 'application/json' ), 'body' => wp_json_encode( $b ) ) ); };
+	if ( function_exists( 'set_time_limit' ) ) { @set_time_limit( 150 ); } // phpcs:ignore
+	$res = $post( $body );
+	if ( ! is_wp_error( $res ) && 400 === (int) wp_remote_retrieve_response_code( $res ) && false !== stripos( (string) wp_remote_retrieve_body( $res ), 'thinking' ) ) { unset( $body['thinking'] ); $body['max_tokens'] = 6000; $res = $post( $body ); }
+	if ( is_wp_error( $res ) ) { return array( false, 'Keine Verbindung zu Claude: ' . $res->get_error_message() ); }
+	$code = (int) wp_remote_retrieve_response_code( $res ); $b = json_decode( wp_remote_retrieve_body( $res ), true ); $msg = is_array( $b ) ? (string) ( $b['error']['message'] ?? '' ) : '';
+	if ( 200 !== $code ) { return array( false, ( false !== stripos( $msg, 'web_search' ) || false !== stripos( $msg, 'web search' ) ? 'Die Websuche ist im Anthropic-Konto wohl noch nicht freigeschaltet (in der Anthropic Console die Websuche aktivieren). ' : '' ) . 'Claude antwortete mit HTTP ' . $code . ( '' !== $msg ? ': ' . $msg : '' ) ); }
+	if ( function_exists( 'mxp_kosten_log' ) && ! empty( $b['usage'] ) ) { mxp_kosten_log( 'tippfeld', (array) $b['usage'] ); }
+	$txt = ''; $q = array();
+	foreach ( (array) ( $b['content'] ?? array() ) as $blk ) {
+		if ( 'text' === ( $blk['type'] ?? '' ) ) { $txt .= (string) ( $blk['text'] ?? '' ); }
+		elseif ( 'web_search_tool_result' === ( $blk['type'] ?? '' ) && is_array( $blk['content'] ?? null ) ) { foreach ( $blk['content'] as $r ) { if ( ! empty( $r['url'] ) && count( $q ) < 3 ) { $q[] = array( mb_substr( (string) ( $r['title'] ?? $r['url'] ), 0, 80 ), esc_url_raw( (string) $r['url'] ) ); } } }
+	}
+	$j = null; if ( preg_match_all( '/\{[^{}]*\}/s', $txt, $mm ) ) { foreach ( array_reverse( $mm[0] ) as $c ) { $d = json_decode( $c, true ); if ( is_array( $d ) && isset( $d['kategorie'] ) ) { $j = $d; break; } } }
+	if ( ! is_array( $j ) ) { return array( false, 'Die KI hat keine verwertbare Antwort geliefert. Bitte noch einmal versuchen.' ); }
+	$k = isset( $j['kategorie'] ) && is_scalar( $j['kategorie'] ) ? trim( (string) $j['kategorie'] ) : ''; $g = ''; foreach ( $gr as $x ) { if ( 0 === strcasecmp( $x[1], $k ) ) { $g = $x[1]; } }
+	$a0 = isset( $j['aspekt'] ) && is_scalar( $j['aspekt'] ) ? trim( (string) $j['aspekt'] ) : ''; $a = ''; foreach ( $ober as $x ) { if ( 0 === strcasecmp( $x, $a0 ) ) { $a = $x; } }
+	return array( true, array( 'bed' => mb_substr( trim( (string) ( $j['bedeutung'] ?? '' ) ), 0, 500 ), 'g' => $g, 'a' => $a, 'grund' => mb_substr( trim( (string) ( $j['grund'] ?? '' ) ), 0, 400 ), 'q' => $q ) );
+}
+// Recherche ausführen und in der Prüfliste ablegen. $key = 'art|wort' oder 'alle' (dann bis zu 3 Wörter ohne Recherche). Rückgabe: Meldung.
+function mxtp_recherche_lauf( $key ) {
+	$key = (string) $key; $liste = array();
+	if ( 'alle' === $key ) { foreach ( mxtp_offen() as $x ) { if ( empty( $x['rg'] ) ) { $liste[] = array( $x['art'], $x['n'] ); } } $rest = max( 0, count( $liste ) - 3 ); $liste = array_slice( $liste, 0, 3 ); }
+	else { list( $art, $n ) = array_pad( explode( '|', $key, 2 ), 2, '' ); $liste[] = array( $art, $n ); $rest = 0; }
+	$a = mxtp_auto(); $fertig = 0; $fehler = '';
+	foreach ( $liste as $l ) {
+		list( $art, $n ) = $l; if ( ! isset( $a[ $art ][ $n ] ) || ! isset( mxtp_arten()[ $art ] ) ) { continue; }
+		list( $ok, $r ) = mxtp_recherche( $art, (string) $a[ $art ][ $n ]['w'] );
+		if ( ! $ok ) { $fehler = (string) $r; break; }
+		$x = $a[ $art ][ $n ]; $x['rg'] = $r['bed']; $x['rgr'] = $r['grund']; $x['rq'] = $r['q']; $x['ki'] = 1;
+		if ( '' !== $r['g'] ) { $x['g'] = $r['g']; } if ( 'gf' === $art && '' !== $r['a'] ) { $x['a'] = $r['a']; }
+		$a[ $art ][ $n ] = $x; $fertig++;
+	}
+	if ( $fertig ) { mxtp_auto_save( $a ); }
+	if ( $fehler ) { return ( $fertig ? $fertig . ' recherchiert. ' : '' ) . $fehler; }
+	if ( ! $fertig ) { return 'Das Wort wurde nicht gefunden.'; }
+	return $fertig . ( 1 === $fertig ? ' Wort' : ' Wörter' ) . ' recherchiert. Prüfe die Einordnung unter dem Wort.' . ( $rest ? ' Noch ' . $rest . ' ohne Recherche, tippe noch einmal auf „Alle recherchieren“.' : '' );
+}
+
+// ---------------------------------------------------------------------------
 // Admin (Posteingang, Reiter „Neue Wörter“): „Neu, bitte prüfen“
 // ---------------------------------------------------------------------------
 function mxtp_offen() { $o = array(); foreach ( mxtp_auto() as $art => $l ) { if ( ! isset( mxtp_arten()[ $art ] ) ) { continue; } foreach ( (array) $l as $n => $x ) { if ( 0 === (int) ( $x['ok'] ?? 0 ) && '' === (string) ( $x['gl'] ?? '' ) ) { $o[] = array( 'art' => (string) $art, 'n' => (string) $n ) + (array) $x; } } } usort( $o, function ( $a, $b ) { return (int) ( $b['ts'] ?? 0 ) <=> (int) ( $a['ts'] ?? 0 ); } ); return $o; }
@@ -181,12 +248,17 @@ function mxtp_admin_html( $n ) {
 	$off = mxtp_offen(); if ( ! function_exists( 'mxap_form_kopf' ) ) { return ''; }
 	$h = '<details class="mxk-card" style="border:2px solid #b8860b;padding:0 14px" open><summary style="cursor:pointer;font-weight:800;font-size:16px;min-height:44px;display:flex;align-items:center;gap:8px;color:#8a6500">Neu, bitte prüfen <span class="mxap-b' . ( $off ? '' : ' n' ) . '">' . count( $off ) . '</span></summary>';
 	if ( ! $off ) { return $h . '<p class="mxk-small">Gerade ist nichts zu prüfen. Tippt jemand ein Wort, das es noch nicht gibt, sortiert die KI es ein und es erscheint hier.</p></details>'; }
-	$h .= '<p class="mxk-small" style="margin:0 0 6px">Diese Wörter haben Mitglieder neu eingetippt. Die KI hat sie einsortiert. Prüfe Kategorie und Oberaspekt und wähle „Übernehmen“: Dann sehen alle das Wort als Vorschlag. „Ablehnen“: Das Wort bleibt nur im Eintrag der Person.</p>' . mxap_form_kopf( 'tppr', 0, $n ) . '<div style="padding:4px 0 10px">';
+	$ohne = 0; foreach ( $off as $x0 ) { if ( empty( $x0['rg'] ) ) { $ohne++; } }
+	$alle = $ohne ? '<p style="margin:0 0 10px"><button type="submit" class="mxap-btn zw" data-w="alle" onclick="this.form.elements.tpki.value=this.getAttribute(\'data-w\')">🔎 Alle recherchieren (' . $ohne . ')</button> <span class="mxk-small">Die KI schlägt die Wörter im Internet nach, je 3 auf einmal.</span></p>' : '';
+	$h .= '<p class="mxk-small" style="margin:0 0 6px">Diese Wörter haben Mitglieder neu eingetippt. Die KI hat sie einsortiert. Weißt du nicht, was ein Wort bedeutet, tippe auf „KI recherchieren“. Prüfe Kategorie und Oberaspekt und wähle „Übernehmen“: Dann sehen alle das Wort als Vorschlag. „Ablehnen“: Das Wort bleibt nur im Eintrag der Person.</p>' . mxap_form_kopf( 'tppr', 0, $n ) . '<input type="hidden" name="tpki" value="">' . $alle . '<div style="padding:4px 0 10px">';
 	$ober = function_exists( 'mxgf_ober' ) ? mxgf_ober() : array(); $arten = mxtp_arten(); $st = 'flex:1 1 150px;min-width:0;padding:10px;border-radius:10px;border:1px solid #c9c2e6;font-size:16px';
 	foreach ( array_slice( $off, 0, 60 ) as $x ) {
 		$art = $x['art']; $kat = '<option value="">Ohne Kategorie</option>'; foreach ( mxtp_gruppen( $art ) as $g ) { $kat .= '<option value="' . esc_attr( $g[1] ) . '"' . selected( (string) ( $x['g'] ?? '' ), $g[1], false ) . '>' . esc_html( trim( $g[0] . ' ' . $g[1] ) ) . '</option>'; }
 		$asp = ''; if ( 'gf' === $art ) { $asp = '<select name="a[]" aria-label="Oberaspekt" style="' . $st . '"><option value="">Keinem Oberaspekt</option>'; foreach ( $ober as $a ) { $asp .= '<option value="' . esc_attr( $a ) . '"' . selected( (string) ( $x['a'] ?? '' ), $a, false ) . '>' . esc_html( $a ) . '</option>'; } $asp .= '</select>'; } else { $asp = '<input type="hidden" name="a[]" value="">'; }
+		$rech = '<span style="flex:1 1 100%;display:flex;flex-direction:column;gap:6px">'; if ( ! empty( $x['rg'] ) ) { $qs = ''; foreach ( (array) ( $x['rq'] ?? array() ) as $q ) { $qs .= ' <a href="' . esc_url( (string) $q[1] ) . '" target="_blank" rel="noopener">' . esc_html( (string) $q[0] ) . '</a>'; } $rech .= '<span style="display:block;padding:8px 10px;border-radius:10px;background:#f5efe0;border:1px solid rgba(175,142,63,.35);font-size:14px;line-height:1.4"><b>🔎 Bedeutung:</b> ' . esc_html( (string) $x['rg'] ) . ( '' !== (string) ( $x['rgr'] ?? '' ) ? '<br><b>Warum diese Einordnung:</b> ' . esc_html( (string) $x['rgr'] ) : '' ) . ( $qs ? '<br><span class="mxk-small">Quellen:' . $qs . '</span>' : '' ) . '</span>'; }
+		$rech .= '<span><button type="submit" class="mxap-btn zw" data-w="' . esc_attr( $art . '|' . $x['n'] ) . '" onclick="this.form.elements.tpki.value=this.getAttribute(\'data-w\')">' . ( empty( $x['rg'] ) ? '🔎 KI recherchieren' : '🔎 Noch einmal recherchieren' ) . '</button></span></span>';
 		$h .= '<div class="mxap-f" style="padding:8px 0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center"><span style="flex:1 1 100%;min-width:0"><b>' . esc_html( (string) $x['w'] ) . '</b> <span class="mxk-small">· ' . esc_html( $arten[ $art ][0] ) . ( empty( $x['ki'] ) ? ' · noch nicht einsortiert' : '' ) . '</span></span>'
+			. $rech
 			. '<input type="hidden" name="k[]" value="' . esc_attr( $art . '|' . $x['n'] ) . '"><select name="g[]" aria-label="Kategorie" style="' . $st . '">' . $kat . '</select>' . $asp
 			. '<select name="t[]" aria-label="Was soll passieren?" style="' . $st . '"><option value="">Noch offen lassen</option><option value="ja">Übernehmen</option><option value="nein">Ablehnen</option><option value="weg">Löschen (ganz entfernen)</option></select></div>';
 	}

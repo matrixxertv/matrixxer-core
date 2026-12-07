@@ -305,3 +305,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.625.0: Luna Nachts wach als nummerierter Ablauf (Aufschreiben, 15 Min Timer, Technik mit allen Schritten, Einschlafen); Formularfelder in der Nacht-Seite dunkel statt hell auf hell
 - 1.726.10: Admin (Handy/App): Text direkt auf dem schwarzen Körper (Überschriften, Beschriftungen, Beitragszeilen) hell statt dunkelblau, Text in hellen Kacheln bleibt dunkel.
 - 1.726.11: Admin: Regel für helle Schrift auf Schwarz griff nicht (Ausnahmen waren zu weit gefasst), jetzt nur innerhalb des Admin-Bereichs.
+- 1.727.0: Admin → Neue Wörter: Knopf „🔎 KI recherchieren“ je Wort und „Alle recherchieren“ (je 3 auf einmal). Die KI sucht im Internet, erklärt die Bedeutung, begründet die Einordnung und füllt Kategorie und Oberaspekt vor; Quellen werden verlinkt. Kosten laufen über das KI-Budget.
