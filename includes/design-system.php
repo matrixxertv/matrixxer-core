@@ -338,9 +338,9 @@ html body .mxse-sh.mxse-sh .mxse-md.ok{background:#e8f6ee!important;color:#17663
 html body .mxse-sh.mxse-sh .mxse-md :is(b,span,p,div,a){color:inherit!important}
 /* freie Texte direkt auf dem schwarzen Karten-Koerper */
 html body .mxse-sh.mxse-sh .mxse-shb>:is(h3,h4,h5,p,label,small,span){color:#f1ede4!important}
-/* 1.726.10: Admin (Handy): Text direkt auf dem schwarzen Körper (Überschriften, Beschriftungen, Listenzeilen) hell statt dunkelblau; Text in hellen Kacheln bleibt dunkel */
-html body .mxse-sh.mxse-sh .mxse-shb .mxap :is(h1,h2,h3,h4,h5,p,label,b,strong,small,li,em,code,div:not([class]),span:not([class])):not(:is(.mxk-card,.mxap-k,.mxap-gk,.mxap-upd,.mxap-meld,.mxap-opt,.mxap-tabs,.mxap-btn,.mxap-b,.mxap-ul,.mxse-c,.mxse-d,.mxan-c,details,[style*=background]) *){color:#f1ede4!important}
-html body .mxse-sh.mxse-sh .mxse-shb .mxap .mxk-small:not(:is(.mxk-card,.mxap-k,.mxap-gk,.mxap-upd,.mxap-meld,.mxap-opt,.mxap-ul,.mxse-c,.mxse-d,.mxan-c,details,[style*=background]) *){color:#d9d0b8!important}
+/* 1.726.11 (Ausnahmen nur innerhalb von .mxap, vorher schloss ein Eltern-Element mit Inline-Hintergrund alles aus); 1.726.10: Admin (Handy): Text direkt auf dem schwarzen Körper (Überschriften, Beschriftungen, Listenzeilen) hell statt dunkelblau; Text in hellen Kacheln bleibt dunkel */
+html body .mxse-sh.mxse-sh .mxse-shb .mxap :is(h1,h2,h3,h4,h5,p,label,b,strong,small,li,em,code,div:not([class]),span:not([class])):not(.mxap :is(.mxk-card,.mxap-k,.mxap-gk,.mxap-upd,.mxap-meld,.mxap-opt,.mxap-tabs,.mxap-btn,.mxap-b,.mxap-ul,.mxse-c,.mxse-d,.mxan-c,details,[style*=background]) *){color:#f1ede4!important}
+html body .mxse-sh.mxse-sh .mxse-shb .mxap .mxk-small:not(.mxap :is(.mxk-card,.mxap-k,.mxap-gk,.mxap-upd,.mxap-meld,.mxap-opt,.mxap-ul,.mxse-c,.mxse-d,.mxan-c,details,[style*=background]) *){color:#d9d0b8!important}
 html body .mxse-sh.mxse-sh .mxse-shb>:is(h3,h4,h5){color:#ebd38f!important}
 /* 1.573.7 Mein Fortschritt / Level & Abzeichen (alle Fortschritt-Fenster) */
 html body .mxfn-ov.mxfn-ov{background:rgba(2,4,12,.78)}

@@ -304,3 +304,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.624.0: Luna Nacht-Seite neu: Kacheln (Heute Nacht, Wecker, Einschlafreise, Nachts wach, Morgen, Gemeinsame Nacht, FLUX, Nur für dich), Inhalt öffnet darunter
 - 1.625.0: Luna Nachts wach als nummerierter Ablauf (Aufschreiben, 15 Min Timer, Technik mit allen Schritten, Einschlafen); Formularfelder in der Nacht-Seite dunkel statt hell auf hell
 - 1.726.10: Admin (Handy/App): Text direkt auf dem schwarzen Körper (Überschriften, Beschriftungen, Beitragszeilen) hell statt dunkelblau, Text in hellen Kacheln bleibt dunkel.
+- 1.726.11: Admin: Regel für helle Schrift auf Schwarz griff nicht (Ausnahmen waren zu weit gefasst), jetzt nur innerhalb des Admin-Bereichs.
