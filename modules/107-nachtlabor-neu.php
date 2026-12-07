@@ -487,8 +487,7 @@ function mxnn_heute( $uid ) {
 	$bett = (string) get_user_meta( $uid, 'mxnn_bett', true ); if ( ! preg_match( '/^\d{2}:\d{2}$/', $bett ) ) { $bett = '23:00'; }
 	$za = mxnn_zahlen( $uid ); $lt = mxnn_leiter_aus( $za ); $dran = $lt['dran'] >= 0 ? $lt['s'][ $lt['dran'] ] + array( 'i' => $lt['dran'] + 1 ) : null;
 	$x = mxnn_heute2_ok() ? mxnn_exp_aus( mxnn_exp( $uid ), mxnn_abend(), $tag, mxnn_techniken(), mxnn_fokus_std( $uid, (int) ( $za['er'] ?? 0 ) ) ) : null;
-	$ltz = array(); $lids = (array) $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'seq' ) . " WHERE user_id=%d AND art<>'nichts' AND tag>=%s ORDER BY tag DESC, id DESC LIMIT 3", $uid, gmdate( 'Y-m-d', strtotime( $tag . ' 12:00:00 UTC' ) - 2 * DAY_IN_SECONDS ) ) );
-	if ( ! $lids ) { $lids = (array) $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'seq' ) . " WHERE user_id=%d AND art<>'nichts' ORDER BY tag DESC, id DESC LIMIT 1", $uid ) ); }
+	$ltz = array(); $lids = (array) $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'seq' ) . " WHERE user_id=%d AND art<>'nichts' AND tag=%s ORDER BY id DESC LIMIT 3", $uid, $tag ) ); // nur der aktuelle Tag, keine älteren Einträge
 	foreach ( $lids as $lid ) { $o = mxnn_voll( $uid, (int) $lid ); if ( $o ) { $ltz[] = $o; } }
 	return array( 'tag' => $tag, 'ph' => $ph, 'tr' => $tr, 'ltz' => $ltz, 'vi' => $vi && '' !== trim( (string) $vi->text ) ? array( 'art' => (string) ( mxtr_vtypen()[ $vi->art ] ?? '' ), 'text' => (string) $vi->text ) : null,
 		'wirk' => isset( $w[ $tag ] ) ? (int) $w[ $tag ] : null, 'int' => $iv && '' !== trim( (string) $iv->text ) ? array( 'art' => (string) $iv->art, 'text' => (string) $iv->text ) : null,
