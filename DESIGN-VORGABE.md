@@ -306,3 +306,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.726.10: Admin (Handy/App): Text direkt auf dem schwarzen Körper (Überschriften, Beschriftungen, Beitragszeilen) hell statt dunkelblau, Text in hellen Kacheln bleibt dunkel.
 - 1.726.11: Admin: Regel für helle Schrift auf Schwarz griff nicht (Ausnahmen waren zu weit gefasst), jetzt nur innerhalb des Admin-Bereichs.
 - 1.727.0: Admin → Neue Wörter: Knopf „🔎 KI recherchieren“ je Wort und „Alle recherchieren“ (je 3 auf einmal). Die KI sucht im Internet, erklärt die Bedeutung, begründet die Einordnung und füllt Kategorie und Oberaspekt vor; Quellen werden verlinkt. Kosten laufen über das KI-Budget.
+- 1.727.1: Neue Wörter: Passt keine Kategorie, schlägt die KI eine neue vor („➕ Neue Kategorie“ mit änderbarem Namen); bei „Übernehmen“ wird sie angelegt. Nicht bei Gefühlen (feste Kategorien).

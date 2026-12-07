@@ -61,7 +61,7 @@ function mxtp_gruppen( $art ) {
 		foreach ( (array) ( mxtp_auto()[ $art ] ?? array() ) as $n => $x ) {
 			if ( 1 !== (int) ( $x['ok'] ?? 0 ) || '' !== (string) ( $x['gl'] ?? '' ) || isset( $da[ $n ] ) ) { continue; } $drin = false;
 			foreach ( $o as $i => $g ) { if ( $g[1] === (string) ( $x['g'] ?? '' ) ) { $o[ $i ][2][] = (string) $x['w']; $drin = true; break; } }
-			if ( ! $drin ) { $o[] = array( '✏️', 'Weitere', array( (string) $x['w'] ) ); }
+			if ( ! $drin ) { $o[] = array( '✏️', '' !== (string) ( $x['g'] ?? '' ) ? (string) $x['g'] : 'Weitere', array( (string) $x['w'] ) ); } // seit 1.727.1 auch eigene neue Kategorien
 		}
 	}
 	return $GLOBALS['mxtp_cache'][ 'g' . $art ] = $o;
@@ -191,9 +191,10 @@ function mxtp_recherche( $art, $wort ) {
 	$was = mxtp_was(); $ober = 'gf' === $art && function_exists( 'mxgf_ober' ) ? mxgf_ober() : array();
 	$sys = 'Du hilfst der Betreiberin einer Selbsterkenntnis-App, ein Wort einzusortieren, das ein Mitglied in sein Tagebuch getippt hat. Es beschreibt ' . ( $was[ $art ] ?? 'einen Eintrag' ) . ". Die Betreiberin kennt das Wort oft selbst nicht.\n"
 		. "Schlage das Wort bei Bedarf im Internet nach (Fachwort, Abkürzung wie „Li.“ für links, Redewendung, Beschwerde, Gefühl). Suche nur so viel wie nötig.\n"
-		. "Antworte am Ende NUR mit einem JSON-Objekt, ohne Text davor oder danach:\n" . '{"bedeutung":"","kategorie":"","aspekt":"","grund":""}' . "\n\n"
+		. "Antworte am Ende NUR mit einem JSON-Objekt, ohne Text davor oder danach:\n" . '{"bedeutung":"","kategorie":"","neue_kategorie":"","aspekt":"","grund":""}' . "\n\n"
 		. "bedeutung: ein bis zwei einfache Sätze auf Deutsch (Du-Form nicht nötig): Was bedeutet das Wort?\n"
 		. "kategorie: genau der Name der Kategorie, in die das Wort am besten passt (unten). Passt keine, leer lassen.\n"
+		. ( 'gf' === $art ? '' : "neue_kategorie: nur wenn wirklich keine bestehende Kategorie passt: ein kurzer neuer Kategoriename (höchstens 3 Wörter, wie die vorhandenen). Sonst leer lassen.\n" )
 		. ( $ober ? 'aspekt: der innere Anteil (Oberaspekt), zu dem das Gefühl am ehesten gehört. Erlaubt ist genau einer von: ' . implode( '; ', $ober ) . ". Passt keiner, leer lassen.\n" : '' )
 		. "grund: ein Satz: Warum passt das Wort in diese Kategorie" . ( $ober ? ' und zu diesem Oberaspekt' : '' ) . "?\n"
 		. "Schreibe keine Hinweise wie „ärztlich abklären“ oder „sprich mit einem Arzt“.\n\n"
@@ -217,8 +218,9 @@ function mxtp_recherche( $art, $wort ) {
 	$j = null; if ( preg_match_all( '/\{[^{}]*\}/s', $txt, $mm ) ) { foreach ( array_reverse( $mm[0] ) as $c ) { $d = json_decode( $c, true ); if ( is_array( $d ) && isset( $d['kategorie'] ) ) { $j = $d; break; } } }
 	if ( ! is_array( $j ) ) { return array( false, 'Die KI hat keine verwertbare Antwort geliefert. Bitte noch einmal versuchen.' ); }
 	$k = isset( $j['kategorie'] ) && is_scalar( $j['kategorie'] ) ? trim( (string) $j['kategorie'] ) : ''; $g = ''; foreach ( $gr as $x ) { if ( 0 === strcasecmp( $x[1], $k ) ) { $g = $x[1]; } }
+	$ng = ''; if ( '' === $g && 'gf' !== $art && isset( $j['neue_kategorie'] ) && is_scalar( $j['neue_kategorie'] ) ) { $ng = mxtp_wort( (string) $j['neue_kategorie'] ); foreach ( $gr as $x ) { if ( 0 === strcasecmp( $x[1], $ng ) ) { $g = $x[1]; $ng = ''; } } }
 	$a0 = isset( $j['aspekt'] ) && is_scalar( $j['aspekt'] ) ? trim( (string) $j['aspekt'] ) : ''; $a = ''; foreach ( $ober as $x ) { if ( 0 === strcasecmp( $x, $a0 ) ) { $a = $x; } }
-	return array( true, array( 'bed' => mb_substr( trim( (string) ( $j['bedeutung'] ?? '' ) ), 0, 500 ), 'g' => $g, 'a' => $a, 'grund' => mb_substr( trim( (string) ( $j['grund'] ?? '' ) ), 0, 400 ), 'q' => $q ) );
+	return array( true, array( 'bed' => mb_substr( trim( (string) ( $j['bedeutung'] ?? '' ) ), 0, 500 ), 'g' => $g, 'ng' => $ng, 'a' => $a, 'grund' => mb_substr( trim( (string) ( $j['grund'] ?? '' ) ), 0, 400 ), 'q' => $q ) );
 }
 // Recherche ausführen und in der Prüfliste ablegen. $key = 'art|wort' oder 'alle' (dann bis zu 3 Wörter ohne Recherche). Rückgabe: Meldung.
 function mxtp_recherche_lauf( $key ) {
@@ -230,7 +232,7 @@ function mxtp_recherche_lauf( $key ) {
 		list( $art, $n ) = $l; if ( ! isset( $a[ $art ][ $n ] ) || ! isset( mxtp_arten()[ $art ] ) ) { continue; }
 		list( $ok, $r ) = mxtp_recherche( $art, (string) $a[ $art ][ $n ]['w'] );
 		if ( ! $ok ) { $fehler = (string) $r; break; }
-		$x = $a[ $art ][ $n ]; $x['rg'] = $r['bed']; $x['rgr'] = $r['grund']; $x['rq'] = $r['q']; $x['ki'] = 1;
+		$x = $a[ $art ][ $n ]; $x['rg'] = $r['bed']; $x['rgr'] = $r['grund']; $x['rq'] = $r['q']; $x['ki'] = 1; $x['ng'] = $r['ng'];
 		if ( '' !== $r['g'] ) { $x['g'] = $r['g']; } if ( 'gf' === $art && '' !== $r['a'] ) { $x['a'] = $r['a']; }
 		$a[ $art ][ $n ] = $x; $fertig++;
 	}
@@ -253,25 +255,25 @@ function mxtp_admin_html( $n ) {
 	$h .= '<p class="mxk-small" style="margin:0 0 6px">Diese Wörter haben Mitglieder neu eingetippt. Die KI hat sie einsortiert. Weißt du nicht, was ein Wort bedeutet, tippe auf „KI recherchieren“. Prüfe Kategorie und Oberaspekt und wähle „Übernehmen“: Dann sehen alle das Wort als Vorschlag. „Ablehnen“: Das Wort bleibt nur im Eintrag der Person.</p>' . mxap_form_kopf( 'tppr', 0, $n ) . '<input type="hidden" name="tpki" value="">' . $alle . '<div style="padding:4px 0 10px">';
 	$ober = function_exists( 'mxgf_ober' ) ? mxgf_ober() : array(); $arten = mxtp_arten(); $st = 'flex:1 1 150px;min-width:0;padding:10px;border-radius:10px;border:1px solid #c9c2e6;font-size:16px';
 	foreach ( array_slice( $off, 0, 60 ) as $x ) {
-		$art = $x['art']; $kat = '<option value="">Ohne Kategorie</option>'; foreach ( mxtp_gruppen( $art ) as $g ) { $kat .= '<option value="' . esc_attr( $g[1] ) . '"' . selected( (string) ( $x['g'] ?? '' ), $g[1], false ) . '>' . esc_html( trim( $g[0] . ' ' . $g[1] ) ) . '</option>'; }
+		$art = $x['art']; $kat = '<option value="">Ohne Kategorie</option>'; $ng = (string) ( $x['ng'] ?? '' ); if ( '' !== $ng && '' === (string) ( $x['g'] ?? '' ) ) { $kat .= '<option value="__neu__" selected>➕ Neue Kategorie</option>'; } foreach ( mxtp_gruppen( $art ) as $g ) { $kat .= '<option value="' . esc_attr( $g[1] ) . '"' . selected( (string) ( $x['g'] ?? '' ), $g[1], false ) . '>' . esc_html( trim( $g[0] . ' ' . $g[1] ) ) . '</option>'; }
 		$asp = ''; if ( 'gf' === $art ) { $asp = '<select name="a[]" aria-label="Oberaspekt" style="' . $st . '"><option value="">Keinem Oberaspekt</option>'; foreach ( $ober as $a ) { $asp .= '<option value="' . esc_attr( $a ) . '"' . selected( (string) ( $x['a'] ?? '' ), $a, false ) . '>' . esc_html( $a ) . '</option>'; } $asp .= '</select>'; } else { $asp = '<input type="hidden" name="a[]" value="">'; }
 		$rech = '<span style="flex:1 1 100%;display:flex;flex-direction:column;gap:6px">'; if ( ! empty( $x['rg'] ) ) { $qs = ''; foreach ( (array) ( $x['rq'] ?? array() ) as $q ) { $qs .= ' <a href="' . esc_url( (string) $q[1] ) . '" target="_blank" rel="noopener">' . esc_html( (string) $q[0] ) . '</a>'; } $rech .= '<span style="display:block;padding:8px 10px;border-radius:10px;background:#f5efe0;border:1px solid rgba(175,142,63,.35);font-size:14px;line-height:1.4"><b>🔎 Bedeutung:</b> ' . esc_html( (string) $x['rg'] ) . ( '' !== (string) ( $x['rgr'] ?? '' ) ? '<br><b>Warum diese Einordnung:</b> ' . esc_html( (string) $x['rgr'] ) : '' ) . ( $qs ? '<br><span class="mxk-small">Quellen:' . $qs . '</span>' : '' ) . '</span>'; }
 		$rech .= '<span><button type="submit" class="mxap-btn zw" data-w="' . esc_attr( $art . '|' . $x['n'] ) . '" onclick="this.form.elements.tpki.value=this.getAttribute(\'data-w\')">' . ( empty( $x['rg'] ) ? '🔎 KI recherchieren' : '🔎 Noch einmal recherchieren' ) . '</button></span></span>';
 		$h .= '<div class="mxap-f" style="padding:8px 0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center"><span style="flex:1 1 100%;min-width:0"><b>' . esc_html( (string) $x['w'] ) . '</b> <span class="mxk-small">· ' . esc_html( $arten[ $art ][0] ) . ( empty( $x['ki'] ) ? ' · noch nicht einsortiert' : '' ) . '</span></span>'
 			. $rech
-			. '<input type="hidden" name="k[]" value="' . esc_attr( $art . '|' . $x['n'] ) . '"><select name="g[]" aria-label="Kategorie" style="' . $st . '">' . $kat . '</select>' . $asp
+			. '<input type="hidden" name="k[]" value="' . esc_attr( $art . '|' . $x['n'] ) . '">' . ( '' !== $ng ? '<input type="text" name="nk[]" value="' . esc_attr( $ng ) . '" maxlength="40" aria-label="Name der neuen Kategorie" style="' . $st . ';background:#fff;color:#14112b">' : '<input type="hidden" name="nk[]" value="">' ) . '<select name="g[]" aria-label="Kategorie" style="' . $st . '">' . $kat . '</select>' . $asp
 			. '<select name="t[]" aria-label="Was soll passieren?" style="' . $st . '"><option value="">Noch offen lassen</option><option value="ja">Übernehmen</option><option value="nein">Ablehnen</option><option value="weg">Löschen (ganz entfernen)</option></select></div>';
 	}
 	return $h . '</div><button type="submit" class="mxap-btn" style="margin:0 0 14px">Speichern</button></form></details>';
 }
 function mxtp_admin_speichern( $P ) {
 	$a = mxtp_auto(); $ja = 0; $nein = 0; $weg = 0; $ober = function_exists( 'mxgf_ober' ) ? mxgf_ober() : array();
-	$ks = array_values( (array) ( $P['k'] ?? array() ) ); $gs = array_values( (array) ( $P['g'] ?? array() ) ); $as = array_values( (array) ( $P['a'] ?? array() ) ); $ts = array_values( (array) ( $P['t'] ?? array() ) );
+	$ks = array_values( (array) ( $P['k'] ?? array() ) ); $gs = array_values( (array) ( $P['g'] ?? array() ) ); $as = array_values( (array) ( $P['a'] ?? array() ) ); $ts = array_values( (array) ( $P['t'] ?? array() ) ); $nks = array_values( (array) ( $P['nk'] ?? array() ) );
 	foreach ( $ks as $i => $k ) {
 		list( $art, $n ) = array_pad( explode( '|', (string) $k, 2 ), 2, '' ); if ( ! isset( $a[ $art ][ $n ] ) || ! isset( mxtp_arten()[ $art ] ) ) { continue; }
-		$x = $a[ $art ][ $n ]; $g = ''; foreach ( mxtp_gruppen( $art ) as $gr ) { if ( $gr[1] === (string) ( $gs[ $i ] ?? '' ) ) { $g = $gr[1]; } } $as0 = in_array( (string) ( $as[ $i ] ?? '' ), $ober, true ) ? (string) $as[ $i ] : ''; $t = (string) ( $ts[ $i ] ?? '' );
+		$x = $a[ $art ][ $n ]; $g = ''; foreach ( mxtp_gruppen( $art ) as $gr ) { if ( $gr[1] === (string) ( $gs[ $i ] ?? '' ) ) { $g = $gr[1]; } } if ( '__neu__' === (string) ( $gs[ $i ] ?? '' ) && 'gf' !== $art ) { $nn = mxtp_wort( (string) ( $nks[ $i ] ?? '' ) ); if ( '' !== $nn ) { $g = $nn; foreach ( mxtp_gruppen( $art ) as $gr ) { if ( 0 === strcasecmp( $gr[1], $nn ) ) { $g = $gr[1]; } } } } $as0 = in_array( (string) ( $as[ $i ] ?? '' ), $ober, true ) ? (string) $as[ $i ] : ''; $t = (string) ( $ts[ $i ] ?? '' );
 		if ( 'weg' === $t ) { unset( $a[ $art ][ $n ] ); $weg++; continue; } // seit 1.575.4: Wort ganz aus der Prüfliste entfernen
-		$x['g'] = $g; $x['a'] = 'gf' === $art ? $as0 : ''; $x['ki'] = 1;
+		$x['g'] = $g; $x['a'] = 'gf' === $art ? $as0 : ''; $x['ki'] = 1; if ( '' !== $g ) { unset( $x['ng'] ); }
 		if ( 'nein' === $t ) { $x['ok'] = -1; $x['g'] = ''; $x['a'] = ''; $nein++; }
 		elseif ( 'ja' === $t ) {
 			if ( '' === $g ) { continue; } $ja++;
