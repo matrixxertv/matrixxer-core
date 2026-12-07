@@ -1467,6 +1467,15 @@ html body.mxum-s .mxdd .mxdd-k.ok span:not(.mxdd-sz){background:linear-gradient(
 /* 1.576.15 Eigene Symbole in Stargates/Seelenportal-Karten: weiss mit Farbschein */
 html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t i svg{display:block;width:40px!important;height:40px!important;color:color-mix(in srgb,var(--c) 30%,#fff);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--c) 80%,transparent))}
 @media(max-width:430px){html body .mxum-ov.gross .mxum-sh.mxum-sh .mxum-t i svg{width:34px!important;height:34px!important}}
+/* 1.730.1 Seelenportal mit Erklärpunkten: Karte am Computer breit, Kacheln kompakt, damit nichts gescrollt werden muss; am Handy nur Titel und Zeile */
+@media(min-width:700px){html body .mxum-ov.gross .mxum-sh.mxum-sh:has(.mxum-vl){max-width:1000px!important;width:calc(100vw - 40px)!important}
+html body .mxum-ov.gross .mxum-sh.mxum-sh:has(.mxum-vl) .mxum-g{gap:12px!important}
+html body .mxum-ov.gross .mxum-sh.mxum-sh:has(.mxum-vl) .mxum-t.mxum-t{min-height:0!important;padding:12px 16px 12px!important;gap:3px!important}
+html body .mxum-ov.gross .mxum-sh.mxum-sh:has(.mxum-vl) .mxum-t i{width:52px!important;height:52px;margin:0 0 2px}
+html body .mxum-ov.gross .mxum-sh.mxum-sh:has(.mxum-vl) .mxum-t i svg{width:32px!important;height:32px!important}
+html body .mxum-ov.gross .mxum-sh.mxum-sh:has(.mxum-vl) .mxum-t .mxum-vl{margin:8px 0 0;gap:4px}
+html body .mxum-ov.gross .mxum-sh.mxum-sh:has(.mxum-vl) .mxum-t .mxum-vl li{font-size:.84rem;line-height:1.3}}
+@media(max-width:699px){html body .mxum-ov .mxum-sh .mxum-g .mxum-t .mxum-vl{display:none!important}}
 /* 1.576.17 Atmen: Bereiche (Wochenplan, BOLT) lassen sich mit sichtbarem Pfeil zuklappen */
 html body .mxat .mxat-pc{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:0 0 10px;padding:0 14px;border-radius:14px;border:1px solid rgba(222,200,146,.6);background:linear-gradient(180deg,#15161c,#08090c);color:#ebd38f;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
 html body .mxat .mxat-pan .mxat-pc:last-child{margin:10px 0 0}

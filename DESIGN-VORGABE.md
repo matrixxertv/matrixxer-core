@@ -311,3 +311,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.729.0: Mentor-Portal-Startseite: kleiner Knopf „💬 Frei sprechen“ in der Kachel von Alma, Luna und Cognitus (Cognitus vorerst nur für die Leitung); Seelenportal-Menü: 6 gleich große Kacheln in 2 Spalten und 3 Reihen (Analyse mit Alma ohne Listenkachel).
 - 1.729.1: Portal-Startseite: Knopf heißt jetzt „Freies Gespräch mit Alma/Luna/Cognitus“.
 - 1.730.0: Seelenportal-Menü: jede der 6 Kacheln erklärt sich mit 3 kurzen Punkten.
+- 1.730.1: Seelenportal-Karte am Computer breit (bis 1000 px) mit kompakten Kacheln, damit nicht gescrollt werden muss; am Handy ohne Erklärpunkte.
