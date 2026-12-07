@@ -1084,7 +1084,7 @@ function mxnn_js() {
  var gfTipp=function(gf,ewI){var nm={},by={},w=el("div",""),sel;(C.gf||[]).forEach(function(x){nm[x[0]]=x[1];by[String(x[1]).toLowerCase()]=x[0]});sel=gf.map(function(k){return nm[k]||k});
   String(ewI.value||"").split(",").forEach(function(t){t=t.trim();if(t&&sel.indexOf(t)<0)sel.push(t)});
   window.mxTipp(w,{art:"gf",max:12,sel:sel,chg:function(v,cb){var fr=[];gf.length=0;v.forEach(function(q){var k=by[String(q).toLowerCase()];if(k){if(gf.indexOf(k)<0)gf.push(k)}else fr.push(q)});ewI.value=fr.join(", ").slice(0,300);cb(0)}});return w};
- var traumForm2=function(d,w0,a0){var neu=!d,B=blatt(neu?"Traum eintragen":"Traum bearbeiten",neu?"Ein Wort genügt. Alles Weitere ist freiwillig.":d.voll),bd=B.bd;B.m.classList.add("mxnn-breit");
+ var traumForm2=function(d,w0,a0){var neu=!d,B=blatt(neu?"Traum eintragen":(d.nichts?"Doch etwas erinnert?":"Traum bearbeiten"),neu?"Ein Wort genügt. Alles Weitere ist freiwillig.":d.voll+(d.nichts?" · bisher: Nichts erinnert":"")),bd=B.bd;B.m.classList.add("mxnn-breit");
   var fTitel=function(){var a=art[0]||"traum",w=wn[0]||"nacht",k=a.indexOf("astral")===0?1:(a==="klar"?2:(a==="praeluzid"?3:(a==="hypno"||w.indexOf("hyp")===0?4:0))),t=["Traum","Astralreise","Klartraum","Präluziden Traum","Hypnagoges Erlebnis"][k],dein=["Dein Traum","Deine Astralreise","Dein Klartraum","Dein präluzider Traum","Dein hypnagoges Erlebnis"][k];
    if(neu){var b=B.m.querySelector(".mxnn-sk b");if(b)b.textContent=t+" eintragen"}
    var gt=B.m.querySelector(".mxnn-t2 .mxnn-bt");if(gt)gt.textContent="📓 "+dein;
@@ -1121,7 +1121,7 @@ function mxnn_js() {
     di.onchange=function(){if(!di.value)di.value=neu?heute0:d.tag};fe("Datum",di);
     fe("Art des Erlebnisses",dd([["nacht","🌙 Nacht"],["mittag","☀️ Mittagsschlaf"],["hyp_abend","🌀 Hypnagog abends"],["hyp_mittag","🌀 Hypnagog mittags"]],wn,function(){if(!wn.length)wn.push("nacht");var hy=wn[0].indexOf("hyp")===0;if(hy&&art[0]==="traum")art[0]="hypno";else if(!hy&&art[0]==="hypno")art[0]="traum";zeig("traum")},false));
     ag=dd((C.arten||[]).map(function(a){return [a[0],a[1]+" "+a[2]]}),art,function(){if(!art.length)art.push("traum");fTitel();protoBau()},false);fe("Was war es?",ag);g1.appendChild(r3);g1.appendChild(pw);protoBau();
-    var g2=grp(c,neu?"📓 Dein Traum":"📓 Dein Traum","mxnn-t2"),sb=btn("mxnn-gh","+ Weitere Traumsequenz");lab(g2,"Überschrift (freiwillig)");g2.appendChild(ti);lab(g2,"Traumtext");g2.appendChild(sqw);sb.style.width="100%";sb.onclick=function(){var t=sqAdd("");try{t.focus()}catch(e){}};g2.appendChild(sb)},
+    var g2=grp(c,neu?"📓 Dein Traum":"📓 Dein Traum","mxnn-t2"),sb=btn("mxnn-gh","+ Weitere Traumsequenz");if(!neu&&d.nichts){var nh=el("p","","💤 Für diese Nacht stand bisher „Nichts erinnert“. Schreib hier auf, was dir doch eingefallen ist, dann wird daraus dein Traum.");nh.style.cssText="margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#f4ecd8;color:#4b4668;font-size:14px;font-weight:600;line-height:1.4";g2.appendChild(nh)}lab(g2,"Überschrift (freiwillig)");g2.appendChild(ti);lab(g2,"Traumtext");g2.appendChild(sqw);sb.style.width="100%";sb.onclick=function(){var t=sqAdd("");try{t.focus()}catch(e){}};g2.appendChild(sb)},
    gef:function(c){var g=grp(c,"🔆 Wie klar ist die Erinnerung?");g.appendChild(f5(kl,function(v){kl=v}));g.appendChild(f5l("verschwommen","ganz klar"));
     g=grp(c,"💜 Gefühle im Traum");if(window.mxTipp)g.appendChild(gfTipp(gf,EW[3][2]));else{g.appendChild(dm(C.gf||[],gf,"Gefühl auswählen …"));g.appendChild(EW[3][2]);EW[3][2].placeholder="Oder selbst eintragen"}lab(g,"Wie stark war das Gefühl?");g.appendChild(f5(inz,function(v){inz=v}));g.appendChild(f5l("kaum","sehr stark"));
     g=grp(c,"🖼️ Bilder");g.appendChild(dm(C.bi||[],bi,"Bild auswählen …"));g.appendChild(EW[0][2]);EW[0][2].placeholder="Oder selbst eintragen";
@@ -1151,7 +1151,7 @@ function mxnn_js() {
   if(neu)setTimeout(function(){try{sq[0].focus()}catch(e){}},60)};
 
  // Traum eintragen oder bearbeiten (bisherige Ansicht)
- var traumForm=function(d,w0,a0){if(C.v2){traumForm2(d,w0,a0);return}var neu=!d,B=blatt(neu?"Traum eintragen":"Traum bearbeiten",neu?"Ein Wort genügt.":d.voll),bd=B.bd,tg=["heute"],wn=[neu?(w0||"nacht"):(d.wann||"nacht")],art=[neu?"traum":d.art],kl=neu?0:d.kl,gf=neu?[]:d.gf.slice(),bi=neu?[]:d.bi.slice(),tz=neu?[]:d.tz.slice(),
+ var traumForm=function(d,w0,a0){if(C.v2){traumForm2(d,w0,a0);return}var neu=!d,B=blatt(neu?"Traum eintragen":(d.nichts?"Doch etwas erinnert?":"Traum bearbeiten"),neu?"Ein Wort genügt.":d.voll+(d.nichts?" · bisher: Nichts erinnert":"")),bd=B.bd,tg=["heute"],wn=[neu?(w0||"nacht"):(d.wann||"nacht")],art=[neu?"traum":d.art],kl=neu?0:d.kl,gf=neu?[]:d.gf.slice(),bi=neu?[]:d.bi.slice(),tz=neu?[]:d.tz.slice(),
    or=neu?[]:d.orte.slice(),pe=neu?[]:d.personen.slice(),fig=neu||!d.fig?[]:[d.fig],er=el("p","mxnn-je",""),mehrAuf=!neu&&!d.nichts,beruehrt=!neu,ag=null;er.hidden=true;
   // Alle Angaben (neue Ansicht): Gefühlsstärke, Sinne, eigene Worte, Schlaf, Essenz, Teilen, dazu das Protokoll für Astral und Hypnagog
   var V2=!!C.v2,edW=!neu&&V2&&!d.nichts,inz=neu?0:(d.int||0),si=neu?[]:(d.si||[]).slice(),pr=neu?[]:(d.pr||[]).slice(),tk=neu||!d.tk?[]:[d.tk],slv={},tei=(neu?(C.tei||[-1,-1]):(d.tei||[-1,-1])).slice(),pw=el("div",""),protoBau=function(){};
