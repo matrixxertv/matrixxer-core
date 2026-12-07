@@ -310,3 +310,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.728.0: Neue Wörter: Die KI prüft, ob ein Wort im richtigen Feld getippt wurde (z. B. Körperempfindung unter Gefühl), und verschiebt es mit Hinweis ins passende Feld samt Kategorie. Neues Dropdown „Feld“ je Wort zum Selbst-Verschieben; der Eintrag der Person bleibt unverändert.
 - 1.729.0: Mentor-Portal-Startseite: kleiner Knopf „💬 Frei sprechen“ in der Kachel von Alma, Luna und Cognitus (Cognitus vorerst nur für die Leitung); Seelenportal-Menü: 6 gleich große Kacheln in 2 Spalten und 3 Reihen (Analyse mit Alma ohne Listenkachel).
 - 1.729.1: Portal-Startseite: Knopf heißt jetzt „Freies Gespräch mit Alma/Luna/Cognitus“.
+- 1.730.0: Seelenportal-Menü: jede der 6 Kacheln erklärt sich mit 3 kurzen Punkten.

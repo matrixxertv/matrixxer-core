@@ -247,6 +247,16 @@ function mxum_html( $uid ) {
 	usort( $mp_b, function ( $x, $y ) use ( $ord ) { return ( $ord[ $x[1] ] ?? 9 ) <=> ( $ord[ $y[1] ] ?? 9 ); } );
 	foreach ( $mp_b as $bi => $bx ) { if ( 'Deep Dive' === $bx[1] ) { $mp_b[ $bi ][1] = 'Deep Dive mit Alma'; } }
 	// seit 1.729.0: Analyse mit Alma ist eine ganz normale Kachel (6 gleich große Kacheln in 2 Spalten, 3 Reihen)
+	// seit 1.730.0: jede Kachel erklärt sich mit 3 kurzen Punkten
+	$mehr = array(
+		'Matrixxer AI Mind' => array( '💬 Stelle Fragen zu Matrix, Bewusstsein und Selbsterkenntnis', '📚 Antworten aus dem Matrixxer-Wissen', '🗂 Frühere Gespräche bleiben gespeichert' ),
+		'Academy' => array( '🎓 Die Wissensbibliothek mit festem Lehrplan', '🧭 Schritt für Schritt vom Einstieg zum Tiefgang', '📖 Jederzeit nachlesen, in deinem Tempo' ),
+		'Deep Dive mit Alma' => array( '🎭 Deine Aspekte und dein Ego erkennen', '🪜 Alma führt dich in 3 Schritten', '📝 Dein Protokoll bleibt gespeichert' ),
+		'Traumdeutung mit Luna' => array( '🌙 Erzähl einen Traum, Luna deutet ihn mit dir', '🔎 Symbole und Muster über mehrere Träume', '🔗 Verbunden mit deinem Nachtjournal' ),
+		'Ruhepol' => array( '🌿 Das Nervensystem beruhigen', '🫁 Kurze Übungen für Stress und Anspannung', '😴 Hilft beim Runterkommen und Einschlafen' ),
+		'Analyse mit Alma' => array( '🔍 Muster erkennen, die dir im Alltag entgehen', '📈 Deine Entwicklung sehen', '🎯 Höchstens drei Punkte zum Dranbleiben, jede Auswertung bleibt gespeichert' ),
+	);
+	foreach ( $mp_b as $bi => $bx ) { if ( isset( $mehr[ $bx[1] ] ) ) { $mp_b[ $bi ]['mehr'] = $mehr[ $bx[1] ]; } }
 	// Welt: Mentor Portal, wenn der Bereich dazugehört oder (auf neutralen Seiten wie Mein Tag, Tools, Start) die gewählte Welt das Portal ist
 	$mp_ok = $adm || ( function_exists( 'mxp_ok' ) && mxp_ok() );
 	$wc = isset( $_COOKIE['mxn_welt'] ) ? sanitize_key( wp_unslash( $_COOKIE['mxn_welt'] ) ) : '';
