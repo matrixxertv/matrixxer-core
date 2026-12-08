@@ -19,6 +19,39 @@ function mxdz_stufen() {
 		9 => array( 'Der Sprung und die Integration', 'Wenn die reine Zeit sitzt, lenkst du die gesammelte Energie: in den Astralkörper (im Bett mit geschlossenen Augen genügen etwa drei Minuten), in einen Klartraum, in Klarheit und Kreativität, in deine Ziele. Mit tieferer Dissoziation kommen die Stufen 3 und 4: die Aspekte, der Beobachter, frühere Inkarnationen. Dort bleibst du im Beobachter. Wichtiger als der Sprung ist die Rückkehr und das Einordnen danach.', 'Im Bett, Augen zu: eine Minute die klare Absicht „ich wechsle über die Dissoziation in den Astralkörper“, dann drei Minuten kein Wort. Oder tagsüber: Energie sammeln und die Erkenntnisse erst ein bis zwei Stunden später zulassen. Danach immer zurückholen (Erdung) und aufschreiben, was geschah.', 'Wohin willst du die Energie lenken, und wie holst du dich nach dem Sprung zurück?' ),
 	);
 }
+// Seit 1.744.0: jede Stufen-Lektion hat Ziel, vier Schritte (Leiste oben) und ein echtes Ende mit Abschlussfrage zum Jetzt
+function mxdz_ziele() {
+	return array(
+		1 => 'Du kommst sicher in den Alltag zurück und hast eine Erdung, auf die du dich verlassen kannst.',
+		2 => 'Du lernst, dich selbst von außen zu beobachten und den Beobachter in dir zu finden.',
+		3 => 'Du lernst, Gedanken zu stoppen, bevor sie sich fortsetzen.',
+		4 => 'Du übst die reine Zeit: Sekunden ohne ein Wort und ohne ein Bild im Kopf.',
+		5 => 'Du lernst das dissoziative Blinzeln: Beim Blinzeln ist der Gedanke weg.',
+		6 => 'Du erkennst die ersten Zeichen der Dissoziation und die Tarnungen deines Verstandes.',
+		7 => 'Du übst die Zurücknahme: einen Schritt zurücktreten und den Alltag wie eine Bühne sehen.',
+		8 => 'Du vertiefst mit Blickfixierung und lernst, auch die inneren Bilder anzuhalten.',
+		9 => 'Du lenkst die gesammelte Energie und lernst, sicher zurückzukehren und das Erlebte einzuordnen.',
+	);
+}
+function mxdz_schritte() { return array( 1 => 'Ankommen', 2 => 'Verstehen', 3 => 'Üben', 4 => 'Abschluss' ); }
+function mxdz_ph0() { return array( 'p' => 1, 't' => 0, 'fq' => 0, 'end' => 0 ); }
+function mxdz_ph( $k ) {
+	$all = mxdz_get( 'mxdz_ph' ); $c = mxdz_get( 'mxdz_chat' ); $n = isset( $c[ $k ] ) && is_array( $c[ $k ] ) ? count( $c[ $k ] ) : 0;
+	if ( isset( $all[ $k ] ) && is_array( $all[ $k ] ) ) { $v = $all[ $k ]; return array( 'p' => max( 1, min( 4, (int) ( $v['p'] ?? 1 ) ) ), 't' => (int) ( $v['t'] ?? 0 ), 'fq' => empty( $v['fq'] ) ? 0 : 1, 'end' => empty( $v['end'] ) ? 0 : 1 ); }
+	$o = mxdz_ph0(); if ( $n >= 2 ) { $o['p'] = $n >= 8 ? 3 : 2; } // Gespräche von vor 1.744.0: Schritt grob aus der Länge schätzen
+	return $o;
+}
+function mxdz_ph_set( $k, $v ) { $all = mxdz_get( 'mxdz_ph' ); if ( null === $v ) { unset( $all[ $k ] ); } else { $all[ $k ] = $v; } update_user_meta( get_current_user_id(), 'mxdz_ph', $all ); }
+function mxdz_ablauf( $ph ) {
+	$s = "\n\nABLAUF DIESER LEKTION: Vier Schritte, die {{NAME}} oben als Leiste sieht: 1 Ankommen (kurz: Wo steht sie, Erdung bei Bedarf), 2 Verstehen (erkläre das Thema der Stufe in einfachen Worten, Fachbegriffe erklärt), 3 Üben (führe die Übung, frage nach Zeichen und Hindernissen, passe an), 4 Abschluss. Jeder Schritt hat nur wenige Antworten, die Lektion ist kein endloses Gespräch. Ist ein Schritt getan, beginnst du mit DIESER Antwort den nächsten und setzt GANZ AM ENDE die Marke [[SCHRITT:n]] mit der Nummer des neuen Schrittes. Die Marke wird entfernt, erwähne sie nie. Gehe nur vorwärts, in der Reihenfolge.\n"
+		. "SO ENDET DIE LEKTION (Schritt 4, alles in einer einzigen Antwort): Erstens gibst du die Übung für den Alltag als klare Anweisung in ein bis zwei Sätzen, ohne Frage dazu. Du fragst nie, was morgen oder später passiert oder auffällt, denn darauf kann {{NAME}} jetzt nicht antworten. Zweitens stellst du genau eine Frage zum JETZT, zum Beispiel wie sich das gerade für sie anfühlt oder was sie in dieser Lektion bemerkt hat. Darunter die Marke [[SCHRITT:4]]. Danach folgt keine weitere Übung.";
+	if ( ! empty( $ph['fq'] ) ) {
+		return $s . "\n\nJETZT: {{NAME}} antwortet auf deine Abschlussfrage. Das Ende einer Lektion kann aufwühlen: Geh auf das ein, was sie schreibt, ruhig und ernsthaft wie in einem guten Abschlussgespräch, ohne Floskeln. Kommt Aufwühlendes, Angst oder Unruhe, ordne es kurz ein (es gehört zur Dissoziation und ist vorübergehend) und führe sie in die Erdung: Füße spüren, Hände bewegen, tief ausatmen, Datum und Ort nennen. Gib keine neue Aufgabe und stelle keine neue Frage. Antworte in 3 bis 6 Sätzen und schließe die Sitzung mit einem ruhigen Schlusssatz. Danach ist die Sitzung beendet.";
+	}
+	$s .= "\n\nAKTUELL: Schritt " . (int) $ph['p'] . ' ' . mxdz_schritte()[ (int) $ph['p'] ] . ', bisher ' . (int) $ph['t'] . ' Antworten darin.';
+	if ( (int) $ph['t'] >= 3 && (int) $ph['p'] < 4 ) { $s .= ' Der Schritt ist lang genug gelaufen: beginne mit dieser Antwort den nächsten Schritt (' . ( (int) $ph['p'] + 1 ) . ') und setze die Marke' . ( 3 === (int) $ph['p'] ? ', das ist dann der Abschluss mit Alltagsübung und Frage zum Jetzt' : '' ) . '.'; }
+	return $s;
+}
 define( 'MXDZ_TAGE', 7 ); // so viele Praxis-Tage braucht eine Runde, bevor die nächste öffnet
 function mxdz_state() {
 	$r = mxdz_get( 'mxdz_s' ); $o = array();
@@ -33,8 +66,10 @@ function mxdz_html() {
 	$next = 1; $mr = 9999; foreach ( $st as $i => $x ) { if ( $S[ $i ]['r'] < $mr && mxdz_offen( $i, $S ) ) { $mr = $S[ $i ]['r']; $next = $i; } }
 	$u = esc_url( plugins_url( 'img/cognitus.jpg', MXC_FILE ) ); $n = wp_create_nonce( 'mxdz' ); $aj = admin_url( 'admin-ajax.php' );
 	$begr = 'Willkommen. Ich bin Cognitus. Wir üben gemeinsam Gedankenstille und den Beobachter in dir, Schritt für Schritt. Wo stehst du gerade: Hast du schon geübt, wie lange hältst du ohne Wort durch, oder fangen wir bei Stufe 1 an?';
-	$js = array( 'aj' => $aj, 'n' => $n, 'chat' => (object) $chat, 'S' => (object) $S, 'T' => MXDZ_TAGE, 'begr' => $begr, 'op' => array(), 'titel' => array(), 'off' => array() );
-	foreach ( $st as $i => $x ) { $js['op'][ $i ] = $x[3]; $js['titel'][ $i ] = $x[0]; $js['off'][ $i ] = mxdz_offen( $i, $S ) ? 1 : 0; }
+	$js = array( 'aj' => $aj, 'n' => $n, 'chat' => (object) $chat, 'S' => (object) $S, 'T' => MXDZ_TAGE, 'begr' => $begr, 'op' => array(), 'titel' => array(), 'off' => array(), 'ph' => array(), 'ziel' => mxdz_ziele(), 'n9' => count( $st ) );
+	foreach ( $st as $i => $x ) { $js['op'][ $i ] = $x[3]; $js['titel'][ $i ] = $x[0]; $js['off'][ $i ] = mxdz_offen( $i, $S ) ? 1 : 0; $js['ph'][ $i ] = mxdz_ph( $i ); }
+	$js['ph'] = (object) $js['ph']; $js['ziel'] = (object) $js['ziel'];
+	$sp = ''; foreach ( mxdz_schritte() as $i => $t ) { $sp .= '<span>' . (int) $i . ' ' . esc_html( $t ) . '</span>'; }
 	$h = '<style>'
 		. '.mxdz{box-sizing:border-box;margin:0 0 16px;padding:14px;border-radius:22px;background:#0b0818;border:1.5px solid #8aa0d8;box-shadow:0 0 24px rgba(138,160,216,.22);color:#fff;text-align:left}.mxdz *{box-sizing:border-box}'
 		. '.mxdz-k{display:flex;align-items:center;gap:12px;margin:0 0 12px}.mxdz-av{flex:none;display:block;width:64px;height:64px;border-radius:50%;border:2px solid #cfd9ff;background:url(' . $u . ') center 25%/cover;box-shadow:0 0 18px rgba(170,190,255,.7)}.mxdz-k small{display:block;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#bcc9f5}.mxdz-k h2{margin:2px 0 0;font-size:1.4rem;line-height:1.15;color:#fff}.mxdz-k p{margin:2px 0 0;font-size:.92rem;color:#d9b95f}'
@@ -49,7 +84,8 @@ function mxdz_html() {
 		. '.mxdz-m{display:flex;flex-direction:column;gap:10px;max-height:58vh;min-height:180px;overflow:auto;padding:4px 2px 8px}.mxdz-r{display:flex;gap:10px;align-items:flex-start}.mxdz-r.u{justify-content:flex-end}.mxdz-r .mxdz-av{width:40px;height:40px}.mxdz-x{max-width:min(86%,660px);padding:10px 13px;border-radius:16px;font-size:1.02rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.mxdz-x.a{background:#e8edff;color:#1a1740;border-bottom-left-radius:4px}.mxdz-x.a b{display:block;margin:0 0 3px;font-size:.82rem;color:#3b4fa0}.mxdz-x.u{background:#5b34d1;color:#fff;border-bottom-right-radius:4px}'
 		. '.mxdz-in{display:flex!important;flex-direction:row!important;align-items:stretch!important;gap:8px;margin:10px 0 0;width:100%}.mxdz-in textarea{background:#120c2e!important;color:#fff!important;-webkit-text-fill-color:#fff!important;caret-color:#fff!important;text-indent:0!important;padding:10px 12px!important;opacity:1!important;flex:1 1 0!important;min-width:0!important;width:auto!important;min-height:64px!important;height:64px;font-size:16px!important;line-height:1.35;resize:none}.mxdz-in button{flex:0 0 auto!important;width:auto!important;min-width:84px!important;height:64px!important;padding:0 14px!important;font-size:15px!important;line-height:1!important;margin:0!important}.mxdz-in textarea,.mxdz-nt{flex:1;min-height:52px;padding:10px 12px;border-radius:14px;border:1px solid #8aa0d8;background:#120c2e;color:#fff;font:inherit;width:100%}.mxdz-in button{flex:none;padding:0 18px;border-radius:14px;border:0;background:#d9b95f;color:#1a1405;font-weight:800;cursor:pointer}.mxdz-neu{margin:8px 0 0;background:none;border:0;color:#bcc9f5;text-decoration:underline;cursor:pointer;font:inherit;font-size:.85rem}'
 		. '.mxdz-e{padding:12px;border-radius:14px;border:1px solid #3a4778;background:linear-gradient(180deg,#171030,#0b0818);margin:0 0 10px}.mxdz-e b{display:block;margin:0 0 6px;color:#fff}.mxdz-e small{display:block;margin:4px 0 0;color:#9fb0e8;font-size:.78rem}'
-		. '@media(max-width:760px){.mxdz{padding:10px}.mxdz-2{grid-template-columns:1fr}.mxdz-l{flex-direction:row;overflow-x:auto;padding-bottom:4px}.mxdz-l button{flex:none}.mxdz-g{grid-template-columns:repeat(2,minmax(0,1fr))}.mxdz-k h2{font-size:1.2rem}.mxdz-av{width:52px;height:52px}.mxdz-t button{padding:8px 6px;font-size:.82rem}}'
+		. '@media(max-width:760px){.mxdz{padding:10px}.mxdz-2{grid-template-columns:1fr}.mxdz-l{flex-direction:row;overflow-x:auto;padding-bottom:4px}.mxdz-l button{flex:none}.mxdz-g{grid-template-columns:repeat(2,minmax(0,1fr))}.mxdz-k h2{font-size:1.2rem}.mxdz-av{width:52px;height:52px}.mxdz-t button{padding:8px 6px;font-size:.82rem}.mxdz-sp span{font-size:.72rem;padding:6px 2px}}'
+			. '.mxdz-i{margin:0 0 10px}.mxdz-i .ti{display:block;color:#2b3a86;font-size:1.05rem;margin:0 0 4px}.mxdz-i .zi{margin:0 0 6px;font-size:.95rem}.mxdz-i .dz{margin:0;font-size:.8rem;color:#3b4fa0}.mxdz-sp{display:flex;gap:6px;margin:8px 0 6px}.mxdz-sp span{flex:1 1 0;min-width:0;padding:6px 4px;border-radius:99px;text-align:center;font-size:.8rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fff;border:1px solid #bcc9f5;color:#3b4fa0}.mxdz-sp span.on{background:#d9b95f;border-color:#d9b95f;color:#1a1405}.mxdz-sp span.done{background:#7fb98a;border-color:#7fb98a;color:#0b2a16}.mxdz-fin{padding:10px 12px;border-radius:12px;background:#120c2e;border:1px solid #7fb98a;color:#cfe9d4;font-size:.92rem;line-height:1.45}.mxdz-in textarea:disabled,.mxdz-in button:disabled{opacity:.5}'
 		. '</style><div class="mxdz" id="mxdz">'
 		. '<div class="mxdz-k"><i class="mxdz-av"></i><div><small>Mentor Portal</small><h2>Dissoziation mit Cognitus</h2><p>Der geführte Kurs</p></div></div>'
 		. '<div class="mxdz-t"><button type="button" class="an" data-t="start">Start</button><button type="button" data-t="sp">Mit Cognitus sprechen</button><button type="button" data-t="weg">Der Weg</button><button type="button" data-t="erk">Erkenntnisse</button></div>';
@@ -61,7 +97,7 @@ function mxdz_html() {
 	// Sprechen
 	$h .= '<div class="mxdz-p" data-p="sp"><div class="mxdz-2"><div class="mxdz-l"><button type="button" class="an" data-k="f"><em>✦</em>Frei sprechen</button>';
 	foreach ( $st as $i => $x ) { $o = mxdz_offen( $i, $S ); $h .= '<button type="button" data-k="' . (int) $i . '"' . ( $o ? '' : ' disabled style="opacity:.45;cursor:not-allowed"' ) . '><em>' . ( $o ? (int) $i : '🔒' ) . '</em>' . esc_html( $x[0] ) . '</button>'; }
-	$h .= '</div><div><div class="mxdz-m" id="mxdz-m"></div><div class="mxdz-in"><textarea id="mxdz-t" maxlength="2000" placeholder="Schreib Cognitus …"></textarea><button type="button" id="mxdz-s">Senden</button></div><button type="button" class="mxdz-neu" id="mxdz-n">Neues Gespräch beginnen</button></div></div></div>';
+	$h .= '</div><div><div class="mxdz-c mxdz-i" id="mxdz-i" hidden><b class="ti"></b><p class="zi"></p><div class="mxdz-sp">' . $sp . '</div><p class="dz">Etwa 10 bis 20 Minuten, in vier Schritten.</p></div><div class="mxdz-m" id="mxdz-m"></div><div class="mxdz-in"><textarea id="mxdz-t" maxlength="2000" placeholder="Schreib Cognitus …"></textarea><button type="button" id="mxdz-s">Senden</button></div><button type="button" class="mxdz-neu" id="mxdz-n">Neues Gespräch beginnen</button></div></div></div>';
 	// Weg
 	$h .= '<div class="mxdz-p" data-p="weg"><div class="mxdz-2"><div class="mxdz-l">';
 	foreach ( $st as $i => $x ) { $h .= '<button type="button" data-w="' . (int) $i . '" class="' . ( $i === $next ? 'an' : '' ) . '"><em>' . ( mxdz_offen( $i, $S ) ? (int) $i : '🔒' ) . '</em>' . esc_html( $x[0] ) . '</button>'; }
@@ -83,7 +119,9 @@ function mxdz_html() {
 		. 'function weg(i){$$("[data-w]").forEach(function(b){b.classList.toggle("an",b.dataset.w==i)});$$("[data-d]").forEach(function(d){d.classList.toggle("an",d.dataset.d==i)})}'
 		. 'function post(a,o){var f=new FormData();f.append("action",a);f.append("_ajax_nonce",D.n);for(var k in o)f.append(k,o[k]);return fetch(D.aj,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()})}'
 		. 'function row(c,t){var r=document.createElement("div");r.className="mxdz-r "+c;var m=document.createElement("div");m.className="mxdz-x "+c;if(c==="a"){var i=document.createElement("i");i.className="mxdz-av";r.appendChild(i);var b=document.createElement("b");b.textContent="Cognitus";m.appendChild(b)}m.appendChild(document.createTextNode(t));r.appendChild(m);M.appendChild(r);M.scrollTop=M.scrollHeight;return m}'
-		. 'function show(k){K=k;$$("[data-k]").forEach(function(b){b.classList.toggle("an",b.dataset.k==k)});M.innerHTML="";var h=D.chat[k]||[];if(!h.length){var rr=k!=="f"?D.S[k].r:0;row("a",k==="f"?D.begr:(rr>0?"Du bist jetzt in Runde "+(rr+1)+" dieser Stufe. Was hat sich seit der letzten Runde in dir verändert, und was siehst du jetzt, das du vorher nicht gesehen hast?":D.op[k]))}h.forEach(function(x){row(x.r,x.t)})}'
+		. 'function show(k){K=k;$$("[data-k]").forEach(function(b){b.classList.toggle("an",b.dataset.k==k)});M.innerHTML="";var h=D.chat[k]||[];if(!h.length){var rr=k!=="f"?D.S[k].r:0;row("a",k==="f"?D.begr:(rr>0?"Du bist jetzt in Runde "+(rr+1)+" dieser Stufe. Was hat sich seit der letzten Runde in dir verändert, und was siehst du jetzt, das du vorher nicht gesehen hast?":D.op[k]))}h.forEach(function(x){row(x.r,x.t)});rendPh(k);lock(k)}'
+			. 'function rendPh(k){var I=document.getElementById("mxdz-i");if(k==="f"||!D.ph[k]){I.hidden=true;return}I.hidden=false;var p=D.ph[k];I.querySelector(".ti").textContent="Stufe "+k+" von "+D.n9+": "+D.titel[k];I.querySelector(".zi").textContent="Ziel: "+D.ziel[k];var c=I.querySelectorAll(".mxdz-sp span");for(var j=0;j<c.length;j++){var n=j+1;c[j].className=(p.end||n<p.p)?"done":(n===p.p?"on":"")}}'
+			. 'function lock(k){var e=k!=="f"&&D.ph[k]&&D.ph[k].end;T.disabled=!!e;S.disabled=!!e;T.placeholder=e?"Diese Sitzung ist beendet":"Schreib Cognitus …";var o=M.querySelector(".mxdz-fin");if(e&&!o){var f=document.createElement("div");f.className="mxdz-fin";f.textContent="✓ Sitzung beendet. Die Übung für den Alltag steht oben im Abschluss. Mit „Neues Gespräch beginnen“ startest du diese Lektion noch einmal neu.";M.appendChild(f);M.scrollTop=M.scrollHeight}}'
 		. '$$("[data-t]").forEach(function(b){b.addEventListener("click",function(){tab(b.dataset.t)})});'
 		. '$$("[data-go]").forEach(function(b){b.addEventListener("click",function(){var g=b.dataset.go.split(":");if(g[0]==="weg"){weg(g[1]);tab("weg")}else{show(g[1]);tab("sp")}R.scrollIntoView({behavior:"smooth",block:"start"})})});'
 		. '$$("[data-w]").forEach(function(b){b.addEventListener("click",function(){weg(b.dataset.w)})});$$("[data-k]").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.k)})});'
@@ -91,11 +129,11 @@ function mxdz_html() {
 		. 'function rend(i){var s=D.S[i],n=s.d.length,ok=n>=D.T,t=s.d.indexOf(ymd())>=0;var q=function(x){return R.querySelector(x)};q("[data-rt=\""+i+"\"]").textContent="Runde "+(s.r+1);var dt=q("[data-dt=\""+i+"\"]");dt.innerHTML="";for(var k=0;k<D.T;k++){var e=document.createElement("i");if(k<n)e.className="on";dt.appendChild(e)}var tg=q("[data-tg=\""+i+"\"]");tg.disabled=t;tg.textContent=t?"✓ Heute geübt":"Heute geübt";var rd=q("[data-rd=\""+i+"\"]");rd.disabled=!ok;q("[data-hn=\""+i+"\"]").textContent=ok?"Du hast genug Tage geübt. Wenn es sich rund anfühlt, schließ die Runde ab und geh tiefer.":"Noch "+(D.T-n)+" Tage Praxis, bis die nächste Runde öffnet.";var tl=q("[data-tile=\""+i+"\"] span");tl.textContent="Runde "+(s.r+1)+" · "+n+"/"+D.T+" Tage";q("[data-w=\""+i+"\"]").classList.toggle("ok",ok);var dd={},ru=0;for(var j in D.S){D.S[j].d.forEach(function(x){dd[x]=1});ru+=D.S[j].r}q("[data-stat=tage]").textContent=Object.keys(dd).length;q("[data-stat=runden]").textContent=ru}'
 		. 'for(var z in D.S){if(D.off[z])rend(z)}'
 		. '$$("[data-tg]").forEach(function(b){b.addEventListener("click",function(){var i=b.dataset.tg;post("mxdz_save",{i:i,act:"tag",date:ymd()}).then(function(j){if(j&&j.success){D.S[i]=j.data;rend(i)}})})});'
-		. '$$("[data-rd]").forEach(function(b){b.addEventListener("click",function(){var i=b.dataset.rd;if(!confirm("Runde abschließen? Du gehst danach in die nächste, tiefere Runde dieser Stufe."))return;post("mxdz_save",{i:i,act:"runde"}).then(function(j){if(j&&j.success){D.S[i]=j.data;if(j.data.r===1){location.reload();return}rend(i);delete D.chat[i];if(K==i)show(i)}})})});'
+		. '$$("[data-rd]").forEach(function(b){b.addEventListener("click",function(){var i=b.dataset.rd;if(!confirm("Runde abschließen? Du gehst danach in die nächste, tiefere Runde dieser Stufe."))return;post("mxdz_save",{i:i,act:"runde"}).then(function(j){if(j&&j.success){D.S[i]=j.data;if(j.data.r===1){location.reload();return}rend(i);delete D.chat[i];D.ph[i]={p:1,t:0,fq:0,end:0};if(K==i)show(i)}})})});'
 		. '$$("[data-nt]").forEach(function(a){a.addEventListener("blur",function(){var s=a.parentNode.querySelector("small");post("mxdz_save",{i:a.dataset.nt,note:a.value}).then(function(j){s.textContent=j&&j.success?"Gespeichert":"Das hat nicht geklappt."})})});'
-		. 'function send(){var q=T.value.trim();if(busy||!q)return;busy=true;S.disabled=true;row("u",q);T.value="";var w=row("a","…");post("mxdz_chat",{msg:q,k:K}).then(function(j){var a=j&&j.success?j.data.a:"Das hat leider nicht geklappt: "+(j&&j.data?j.data:"");w.lastChild.textContent=a;if(j&&j.success){D.chat[K]=D.chat[K]||[];D.chat[K].push({r:"u",t:q},{r:"a",t:a})}busy=false;S.disabled=false;M.scrollTop=M.scrollHeight}).catch(function(){w.lastChild.textContent="Keine Verbindung. Bitte noch einmal.";busy=false;S.disabled=false})}'
+		. 'function send(){var q=T.value.trim();if(busy||!q)return;busy=true;S.disabled=true;var kk=K;row("u",q);T.value="";var w=row("a","…");post("mxdz_chat",{msg:q,k:kk}).then(function(j){var a=j&&j.success?j.data.a:"Das hat leider nicht geklappt: "+(j&&j.data?j.data:"");w.lastChild.textContent=a;if(j&&j.success){D.chat[kk]=D.chat[kk]||[];D.chat[kk].push({r:"u",t:q},{r:"a",t:a});if(j.data.ph){D.ph[kk]=j.data.ph}if(K===kk){rendPh(kk)}}busy=false;S.disabled=false;if(K===kk){lock(kk)}M.scrollTop=M.scrollHeight}).catch(function(){w.lastChild.textContent="Keine Verbindung. Bitte noch einmal.";busy=false;S.disabled=false})}'
 		. 'S.addEventListener("click",send);T.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&window.matchMedia("(hover:hover)").matches){e.preventDefault();send()}});'
-		. 'document.getElementById("mxdz-n").addEventListener("click",function(){if(!confirm("Neues Gespräch beginnen? Das bisherige wird gelöscht."))return;post("mxdz_neu",{k:K}).then(function(){D.chat[K]=[];show(K)})});show("f")})();</script>';
+		. 'document.getElementById("mxdz-n").addEventListener("click",function(){if(!confirm("Neues Gespräch beginnen? Das bisherige wird gelöscht."))return;post("mxdz_neu",{k:K}).then(function(j){D.chat[K]=[];if(j&&j.success&&j.data&&j.data.ph){D.ph[K]=j.data.ph}show(K)})});show("f")})();</script>';
 	return $h;
 }
 function mxdz_wissen() {
@@ -144,8 +182,9 @@ function mxdz_hintergrund( $q ) {
 	foreach ( $ch as $c ) { $o .= '- ' . $c->titel . ': ' . mb_substr( wp_strip_all_tags( (string) $c->text ), 0, $wahr ? 1100 : 900 ) . "\n"; }
 	return $o;
 }
-function mxdz_system( $k, $S, $q = '' ) {
+function mxdz_system( $k, $S, $q = '', $ph = null ) {
 	$st = mxdz_stufen(); $s = mxdz_charakter() . mxdz_wissen() . mxdz_hintergrund( $q );
+	if ( null !== $ph && 'f' !== $k ) { $s .= mxdz_ablauf( $ph ); }
 	$s .= "\n\nDu führst {{NAME}} durch einen Kurs in neun Stufen: " . implode( '; ', array_map( function ( $i, $x ) { return $i . ' ' . $x[0]; }, array_keys( $st ), $st ) ) . '.';
 	$rs = array(); foreach ( $S as $i => $v ) { if ( $v['r'] > 0 ) { $rs[] = 'Stufe ' . $i . ' ' . $v['r'] . ' Mal'; } }
 	$s .= ' Das ist ein Weg, den man in Runden immer tiefer geht; Können wächst über Wochen. ' . ( $rs ? 'Schon durchlaufene Runden: ' . implode( ', ', $rs ) . '.' : 'Noch keine Runde abgeschlossen.' );
@@ -166,14 +205,27 @@ add_action( 'wp_ajax_mxdz_chat', function () {
 	foreach ( array_slice( $v, -20 ) as $x ) { $msgs[] = array( 'role' => 'u' === $x['r'] ? 'user' : 'assistant', 'content' => (string) $x['t'] ); }
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	$msgs[] = array( 'role' => 'user', 'content' => $q );
-	$r = mxw_claude( mxdz_system( $k, mxdz_state(), $q ), $msgs, 1500, 'dissoziation' ); if ( empty( $r[0] ) ) { wp_send_json_error( $r[1] ); }
-	$v[] = array( 'r' => 'u', 't' => $q ); $v[] = array( 'r' => 'a', 't' => $r[1] ); $all[ $k ] = array_slice( $v, -60 );
+	$stufe = 'f' !== $k; $ph = $stufe ? mxdz_ph( $k ) : null;
+	if ( $stufe && ! empty( $ph['end'] ) ) { wp_send_json_error( 'Diese Sitzung ist beendet. Mit „Neues Gespräch beginnen“ startest du die Lektion neu.' ); }
+	$r = mxw_claude( mxdz_system( $k, mxdz_state(), $q, $ph ), $msgs, 1500, 'dissoziation' ); if ( empty( $r[0] ) ) { wp_send_json_error( $r[1] ); }
+	$a = (string) $r[1]; $neu = null;
+	if ( $stufe ) { // Schrittmarken lesen und aus dem Text nehmen, Ende nach der Antwort auf die Abschlussfrage
+		$n = 0; if ( preg_match_all( '/\[\[SCHRITT:\s*(\d)\s*\]\]/u', $a, $m ) ) { $n = (int) end( $m[1] ); }
+		$a = trim( (string) preg_replace( '/[ \t]*\[\[(?:SCHRITT|ENDE)[^\]]*\]\]/u', '', $a ) );
+		$neu = $ph;
+		if ( ! empty( $ph['fq'] ) ) { $neu['end'] = 1; }
+		elseif ( $n > (int) $ph['p'] && $n <= 4 ) { $neu['p'] = $n; $neu['t'] = 0; if ( 4 === $n ) { $neu['fq'] = 1; } }
+		else { $neu['t'] = (int) $ph['t'] + 1; }
+		mxdz_ph_set( $k, $neu );
+	}
+	$v[] = array( 'r' => 'u', 't' => $q ); $v[] = array( 'r' => 'a', 't' => $a ); $all[ $k ] = array_slice( $v, -60 );
 	update_user_meta( get_current_user_id(), 'mxdz_chat', $all );
-	wp_send_json_success( array( 'a' => $r[1] ) );
+	wp_send_json_success( array( 'a' => $a, 'ph' => $neu ) );
 } );
 add_action( 'wp_ajax_mxdz_neu', function () {
 	check_ajax_referer( 'mxdz' ); if ( ! mxdz_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
-	$k = sanitize_key( wp_unslash( $_POST['k'] ?? 'f' ) ); $all = mxdz_get( 'mxdz_chat' ); unset( $all[ $k ] ); update_user_meta( get_current_user_id(), 'mxdz_chat', $all ); wp_send_json_success();
+	$k = sanitize_key( wp_unslash( $_POST['k'] ?? 'f' ) ); $all = mxdz_get( 'mxdz_chat' ); unset( $all[ $k ] ); update_user_meta( get_current_user_id(), 'mxdz_chat', $all );
+	if ( 'f' !== $k ) { mxdz_ph_set( $k, mxdz_ph0() ); } wp_send_json_success( array( 'ph' => mxdz_ph0() ) );
 } );
 add_action( 'wp_ajax_mxdz_save', function () {
 	check_ajax_referer( 'mxdz' ); if ( ! mxdz_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
@@ -185,7 +237,7 @@ add_action( 'wp_ajax_mxdz_save', function () {
 		if ( ! in_array( $dt, $S[ $i ]['d'], true ) ) { $S[ $i ]['d'][] = $dt; }
 	} elseif ( 'runde' === $act ) {
 		if ( count( $S[ $i ]['d'] ) < MXDZ_TAGE ) { wp_send_json_error( 'Noch nicht genug Praxis-Tage.' ); }
-		++$S[ $i ]['r']; $S[ $i ]['d'] = array();
+		++$S[ $i ]['r']; $S[ $i ]['d'] = array(); mxdz_ph_set( $i, mxdz_ph0() ); // neue Runde: Lektion beginnt wieder bei Schritt 1
 	}
 	if ( in_array( $act, array( 'tag', 'runde' ), true ) ) { update_user_meta( get_current_user_id(), 'mxdz_s', $S ); wp_send_json_success( $S[ $i ] ); }
 	if ( isset( $_POST['note'] ) ) { $n = mxdz_get( 'mxdz_note' ); $n[ $i ] = mb_substr( sanitize_textarea_field( wp_unslash( $_POST['note'] ) ), 0, 1500 ); update_user_meta( get_current_user_id(), 'mxdz_note', $n ); }

@@ -1,0 +1,51 @@
+<?php
+/**
+ * Prüfung für die Cognitus-Lektion (Ziel, vier Schritte, Abschluss mit Antwort auf die Abschlussfrage). Aufruf (Kommandozeile, ohne WordPress):
+ *   php tests/dissoziation-abschluss-test.php
+ */
+if ( PHP_SAPI !== 'cli' ) { exit; }
+require __DIR__ . '/bootstrap.php';
+if ( ! function_exists( 'plugins_url' ) ) { function plugins_url( $p = '', $f = '' ) { return 'https://x.test/' . $p; } }
+if ( ! function_exists( 'esc_textarea' ) ) { function esc_textarea( $s ) { return htmlspecialchars( (string) $s ); } }
+if ( ! function_exists( 'sanitize_textarea_field' ) ) { function sanitize_textarea_field( $s ) { return trim( strip_tags( (string) $s ) ); } }
+define( 'MXC_FILE', __FILE__ );
+$GLOBALS['MXT_ANTWORTEN'] = array(); $GLOBALS['MXT_SYSTEM'] = array();
+function mxw_claude( $sys, $msgs, $max = 0, $z = '' ) { $GLOBALS['MXT_SYSTEM'][] = $sys; return array( true, array_shift( $GLOBALS['MXT_ANTWORTEN'] ) ); }
+require __DIR__ . '/../modules/127-cognitus.php';
+require __DIR__ . '/../modules/130-dissoziation-kurs.php';
+$fehler = array(); $zahl = 0;
+function pruefe( $ok, $text ) { global $fehler, $zahl; $zahl++; if ( ! $ok ) { $fehler[] = $text; } }
+function chat( $k, $msg ) {
+	$_POST = array( 'msg' => $msg, 'k' => (string) $k );
+	foreach ( $GLOBALS['MXT_HOOKS']['wp_ajax_mxdz_chat'] as $cb ) { try { $cb(); } catch ( MxtStop $e ) { return $e->payload; } }
+	return null;
+}
+
+// Ziele und Schritte für alle neun Stufen
+pruefe( count( mxdz_ziele() ) === count( mxdz_stufen() ), 'Jede Stufe hat ein Ziel' );
+pruefe( array_values( mxdz_schritte() ) === array( 'Ankommen', 'Verstehen', 'Üben', 'Abschluss' ), 'Vier Schritte' );
+
+// Oberfläche: Einführungskachel, Leiste, Ziel für die Skripte
+$h = mxdz_html();
+pruefe( false !== strpos( $h, 'id="mxdz-i"' ) && false !== strpos( $h, '<span>4 Abschluss</span>' ), 'Einführungskachel und Stufenleiste vorhanden' );
+pruefe( false !== strpos( $h, 'Du lernst, Gedanken zu stoppen' ) && false !== strpos( $h, '"n9":9' ), 'Ziele und Stufenzahl in den Daten' );
+
+// Schritt 1 -> 2 -> 3 -> 4 (Abschlussfrage) -> Ende
+$GLOBALS['MXT_ANTWORTEN'] = array( 'Erster Schritt.', "Verstehen.\n[[SCHRITT:2]]", "Üben.\n[[SCHRITT:3]]", "Übe heute zwei Minuten.\nWie fühlt sich das gerade an?\n[[SCHRITT:4]]", 'Danke. Spür deine Füße.' );
+$r = chat( 2, 'Hallo' ); pruefe( 1 === $r['data']['ph']['p'] && 1 === $r['data']['ph']['t'], 'Ohne Marke bleibt Schritt 1, Antworten werden gezählt' );
+$r = chat( 2, 'weiter' ); pruefe( 2 === $r['data']['ph']['p'] && false === strpos( $r['data']['a'], '[[' ), 'Marke setzt Schritt 2 und wird entfernt' );
+$r = chat( 2, 'ok' ); pruefe( 3 === $r['data']['ph']['p'], 'Schritt 3' );
+$r = chat( 2, 'fertig' ); pruefe( 4 === $r['data']['ph']['p'] && 1 === $r['data']['ph']['fq'] && 0 === $r['data']['ph']['end'], 'Schritt 4: Abschlussfrage gestellt, Sitzung noch offen' );
+pruefe( false !== strpos( end( $GLOBALS['MXT_SYSTEM'] ), 'ohne Frage dazu' ) && false !== strpos( end( $GLOBALS['MXT_SYSTEM'] ), 'morgen oder später' ), 'Prompt verbietet die Frage zu morgen' );
+$r = chat( 2, 'Mir ist etwas schwindelig' );
+pruefe( 1 === $r['data']['ph']['end'] && false !== strpos( end( $GLOBALS['MXT_SYSTEM'] ), 'antwortet auf deine Abschlussfrage' ), 'Antwort auf die Abschlussfrage geht auf die Person ein und beendet die Sitzung' );
+$r = chat( 2, 'noch was' ); pruefe( ! empty( $r ) && false === $r['success'], 'Nach dem Ende keine weitere Antwort' );
+
+// Neues Gespräch setzt zurück, freies Gespräch hat keine Schritte
+$_POST = array( 'k' => '2' ); foreach ( $GLOBALS['MXT_HOOKS']['wp_ajax_mxdz_neu'] as $cb ) { try { $cb(); } catch ( MxtStop $e ) { $n = $e->payload; } }
+pruefe( 1 === $n['data']['ph']['p'] && 0 === $n['data']['ph']['end'], 'Neues Gespräch beginnt wieder bei Schritt 1' );
+$GLOBALS['MXT_ANTWORTEN'] = array( 'Frei.' ); $r = chat( 'f', 'Hallo' );
+pruefe( null === $r['data']['ph'] && false === strpos( end( $GLOBALS['MXT_SYSTEM'] ), 'ABLAUF DIESER LEKTION' ), 'Freies Gespräch ohne Schritte' );
+
+if ( $fehler ) { echo "FEHLER (" . count( $fehler ) . " von $zahl):\n - " . implode( "\n - ", $fehler ) . "\n"; exit( 1 ); }
+echo "ALLES OK (Cognitus-Abschluss, $zahl Prüfungen)\n";
