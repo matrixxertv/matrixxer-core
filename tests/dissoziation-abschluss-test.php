@@ -30,6 +30,11 @@ $h = mxdz_html();
 pruefe( false !== strpos( $h, 'id="mxdz-i"' ) && false !== strpos( $h, '<span>4 Abschluss</span>' ), 'Einführungskachel und Stufenleiste vorhanden' );
 pruefe( false !== strpos( $h, 'Du lernst, Gedanken zu stoppen' ) && false !== strpos( $h, '"n9":9' ), 'Ziele und Stufenzahl in den Daten' );
 
+// Begrüßung und Lehrplan-Reiter (seit 1.745.0)
+pruefe( false !== strpos( $h, 'Heute dran: Stufe 1 von 9' ) && false !== strpos( $h, 'So läuft es ab: vier Schritte' ), 'Begrüßung nennt Stufe, Inhalt und Ablauf' );
+pruefe( false !== strpos( $h, '>Lehrplan</button>' ) && false !== strpos( $h, 'data-back="1"' ) && false !== strpos( $h, 'data-ws="1"' ), 'Lehrplan-Reiter mit Status und Zurück zur Übersicht' );
+pruefe( false !== strpos( $h, 'Als Nächstes dran: Stufe 1' ), 'Freie Begrüßung nennt, was als Nächstes dran ist' );
+
 // Schritt 1 -> 2 -> 3 -> 4 (Abschlussfrage) -> Ende
 $GLOBALS['MXT_ANTWORTEN'] = array( 'Erster Schritt.', "Verstehen.\n[[SCHRITT:2]]", "Üben.\n[[SCHRITT:3]]", "Übe heute zwei Minuten.\nWie fühlt sich das gerade an?\n[[SCHRITT:4]]", 'Danke. Spür deine Füße.' );
 $r = chat( 2, 'Hallo' ); pruefe( 1 === $r['data']['ph']['p'] && 1 === $r['data']['ph']['t'], 'Ohne Marke bleibt Schritt 1, Antworten werden gezählt' );

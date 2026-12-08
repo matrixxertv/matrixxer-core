@@ -11,6 +11,12 @@ function mxkt_name() { return 'Luna'; } // fester Name, nicht aenderbar
 function mxkt_neu() { return (string) get_user_meta( get_current_user_id(), 'mxkl_neu', true ); }
 function mxkt_anrede() { $n = trim( (string) get_user_meta( get_current_user_id(), 'mxkl_name', true ) ); if ( '' === $n && function_exists( 'mxzt_name' ) ) { $n = mxzt_name(); } return $n; }
 function mxkt_hallo( $w = 'Hallo' ) { $n = mxkt_anrede(); return $w . ( '' !== $n ? ', ' . $n : '' ) . '.'; }
+// Seit 1.745.0: Begrüßung nennt auch, was in der Stunde gelehrt wird. Die Lehrplan-Texte sind in der dritten Person geschrieben, hier spricht die Lehrerin selbst.
+function mxkt_ich( $t ) {
+	$n = mxkt_name(); $v = array( 'erklärt' => 'erkläre', 'vertieft' => 'vertiefe', 'zeigt' => 'zeige', 'geht' => 'gehe', 'stellt' => 'stelle', 'schaut' => 'schaue', 'legt' => 'lege', 'fragt' => 'frage', 'führt' => 'führe', 'bespricht' => 'bespreche' );
+	foreach ( $v as $a => $b ) { $t = str_replace( array( $n . ' ' . $a, 'Luna ' . $a ), 'Ich ' . $b, (string) $t ); }
+	return $t;
+}
 function mxkt_meta_keys() { return array( 'mxkl_prog', 'mxkl_log', 'mxkl_chat', 'mxkl_faden', 'mxkl_archiv', 'mxkl_ged', 'mxkl_mem', 'mxkl_notizen', 'mxkl_pause', 'mxkl_name' ); }
 
 // ---------------------------------------------------------------------------
@@ -1500,7 +1506,7 @@ function mxkt_gespraech_html( $k ) {
 	}
 	$h .= $fn . $fs . '<div class="mxk-card"><div class="mxtf-chat" id="mxkt-chat">';
 	if ( ! $c ) {
-		$start = $it ? ( 'pruefung' === $it['typ'] ? mxkt_hallo() . ' Hier können wir über deinen Meilenstein sprechen: was schon klappt und was noch fehlt. Wo hakt es gerade?' : ( 'lektion' === $it['typ'] ? mxkt_hallo() . ' Wir beginnen jetzt die Stunde „' . $it['titel'] . '“. Ich erkläre dir alles Schritt für Schritt und frage zwischendurch nach. Am Ende sage ich dir, wenn die Stunde zu Ende ist. Bist du bereit?' : ( 'auswertung' === $it['typ'] ? mxkt_hallo() . ' Lass uns gemeinsam auf deine Ergebnisse schauen. Was ist dir selbst aufgefallen?' : mxkt_hallo() . ' Bevor du „' . $it['titel'] . '“ übst, erkläre ich dir kurz, warum es wirkt und worauf du achten musst. Magst du die kurze Erklärung zuerst, oder hast du schon eine Frage?' ) ) ) : ( 'woche' === $k ? mxkt_hallo() . ' Schauen wir auf deine Woche: was gut lief, was nicht, und was wir für die nächsten sieben Tage ändern. Wie war die Woche für dich?' : mxkt_hallo( 'Guten Tag' ) . ' Bleib noch einen Moment bei der Nacht. Was ist als Erstes da: ein Bild, ein Ort, ein Gefühl?' );
+		$start = $it ? ( 'pruefung' === $it['typ'] ? mxkt_hallo() . ' Hier können wir über deinen Meilenstein sprechen: was schon klappt und was noch fehlt. Wo hakt es gerade?' : ( 'lektion' === $it['typ'] ? mxkt_hallo() . ' Wir beginnen jetzt die Stunde „' . $it['titel'] . '“. Worum es geht: ' . mxkt_ich( $it['text'] ) . ' Ich erkläre dir alles Schritt für Schritt und frage zwischendurch nach. Am Ende sage ich dir, wenn die Stunde zu Ende ist. Bist du bereit?' : ( 'auswertung' === $it['typ'] ? mxkt_hallo() . ' Lass uns gemeinsam auf deine Ergebnisse schauen. Was ist dir selbst aufgefallen?' : mxkt_hallo() . ' Heute dran ist die Übung „' . $it['titel'] . '“. Worum es geht: ' . mxkt_ich( $it['text'] ) . ' Bevor du sie übst, erkläre ich dir kurz, warum es wirkt und worauf du achten musst. Magst du die kurze Erklärung zuerst, oder hast du schon eine Frage?' ) ) ) : ( 'woche' === $k ? mxkt_hallo() . ' Schauen wir auf deine Woche: was gut lief, was nicht, und was wir für die nächsten sieben Tage ändern. Wie war die Woche für dich?' : mxkt_hallo( 'Guten Tag' ) . ' Das hier ist dein Einzelunterricht.' . ( mxkt_aktuell() ? ' Als Nächstes dran in deinem Lehrplan: ' . mxkt_aktuell()['titel'] . '. Du kannst dort weitermachen oder mit mir frei sprechen.' : '' ) . ' Bleib noch einen Moment bei der Nacht. Was ist als Erstes da: ein Bild, ein Ort, ein Gefühl?' );
 		$h .= mxkt_bubble( 'a', $start );
 	}
 	foreach ( $c as $x ) { $h .= mxkt_bubble( $x['r'], $x['t'] ); }
