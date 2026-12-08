@@ -3,7 +3,7 @@
  * Matrixxer Core: Gesprächszeit nachbuchen (Präfix mxgp_). Seit 1.536.0, seit 1.537.0 stark vereinfacht: EIN Paket, EIN Reiter.
  *
  * Das Mentor Portal hat einen Preis für alles, dazu eine feste Gesprächszeit pro Monat (Modul Portal, mxp_bud_).
- * Die Gesprächszeit ist ein gemeinsamer Topf: Jede Person nutzt sie, wo sie will (Alma, Luna, Deep Dive, Traumdeutung, AI-Mind), bis sie aufgebraucht ist.
+ * Die Gesprächszeit ist ein gemeinsamer Topf: Jede Person nutzt sie, wo sie will (Alma, Luna, Deep Dive, Traumdeutung, Matrixxer AI Mind), bis sie aufgebraucht ist.
  * Wer mehr redet, bucht das Gesprächspaket dazu (ein einziges Digistore-Produkt). Das Zusatz-Guthaben
  *  - wird erst angebraucht, wenn die Gesprächszeit des Monats aufgebraucht ist,
  *  - verfällt nicht am Monatsende,
