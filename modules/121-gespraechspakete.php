@@ -181,7 +181,7 @@ add_action( 'admin_post_mxgp_save', function () {
 	} else {
 		// Monats-Gesprächszeit (liegt in der Einstellung des Portals, Schalter dort bleiben unverändert)
 		$mon = $zahl( 'monat' );
-		if ( $mon >= 1 && $mon <= 500 && function_exists( 'mxp_bud_einst' ) ) { $e = mxp_bud_einst(); $e['usd'] = $mon; update_option( 'mxp_bud', $e, false ); update_option( 'mxp_bud_v10', 1, false ); }
+		if ( $mon >= 1 && $mon <= 500 && function_exists( 'mxp_bud_einst' ) ) { $e = mxp_bud_einst(); $e['usd'] = $mon; update_option( 'mxp_bud', $e, false ); update_option( 'mxp_bud_v10', 1, false ); update_option( 'mxp_bud_v15', 1, false ); }
 		$st = mxgp_standard()['paket']; $usd = $zahl( 'usd' ); if ( $usd <= 0 || $usd > 200 ) { $usd = $st['usd']; }
 		update_option( 'mxgp_pakete', array( 'paket' => array( 'preis' => mb_substr( sanitize_text_field( wp_unslash( (string) ( $_POST['preis'] ?? '' ) ) ), 0, 30 ), 'usd' => $usd, 'ds' => preg_replace( '/\D/', '', (string) ( $_POST['ds'] ?? '' ) ) ) ), false );
 	}
@@ -215,7 +215,7 @@ function mxgp_zusatz_html() {
 }
 function mxgp_admin_html() {
 	$ok = sanitize_key( $_GET['mxgp_ok'] ?? '' ); $ziel = remove_query_arg( 'mxgp_ok', ( is_ssl() ? 'https://' : 'http://' ) . ( $_SERVER['HTTP_HOST'] ?? '' ) . ( $_SERVER['REQUEST_URI'] ?? '' ) );
-	$in = 'width:120px;padding:8px 10px;border:1px solid #c9c2e8;border-radius:8px;font-size:16px'; $p = mxgp_paket(); $mon = function_exists( 'mxp_bud_einst' ) ? (float) mxp_bud_einst()['usd'] : 10.0;
+	$in = 'width:120px;padding:8px 10px;border:1px solid #c9c2e8;border-radius:8px;font-size:16px'; $p = mxgp_paket(); $mon = function_exists( 'mxp_bud_einst' ) ? (float) mxp_bud_einst()['usd'] : 15.0;
 	$kl = function ( $titel, $feld ) { return '<label style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0"><b>' . $titel . '</b><span>' . $feld . '</span></label>'; };
 	$in = 'width:110px;padding:7px 9px;border:1px solid #c9c2e8;border-radius:8px;font-size:16px;text-align:right';
 	$h = '<div class="mxk-card" id="mxgp-adm" style="border:2px solid #c9a44a;border-top-width:8px"><h3 style="margin-top:0">💬 Gesprächszeit</h3>';

@@ -406,8 +406,8 @@ function mxp_kostenhinweis( $k ) {
 function mxp_bud_einst() {
 	$e = get_option( 'mxp_bud', null );
 	// Noch nie gespeichert: das Budget ist von Anfang an eingeschaltet (Schutz vor unbegrenzten KI-Kosten, sobald Käufer das Mentor Portal nutzen)
-	if ( ! is_array( $e ) ) { return array( 'aktiv' => 1, 'usd' => 10.0, 'test' => 0 ); }
-	return array( 'aktiv' => ! empty( $e['aktiv'] ) ? 1 : 0, 'usd' => isset( $e['usd'] ) && (float) $e['usd'] > 0 ? (float) $e['usd'] : 10.0, 'test' => ! empty( $e['test'] ) ? 1 : 0 ); }
+	if ( ! is_array( $e ) ) { return array( 'aktiv' => 1, 'usd' => 15.0, 'test' => 0 ); }
+	return array( 'aktiv' => ! empty( $e['aktiv'] ) ? 1 : 0, 'usd' => isset( $e['usd'] ) && (float) $e['usd'] > 0 ? (float) $e['usd'] : 15.0, 'test' => ! empty( $e['test'] ) ? 1 : 0 ); }
 // Seit 1.536.0: ein Preis für das ganze Mentor Portal mit 10 US-Dollar Gesprächszeit im Monat (vorher 20), mehr gibt es über Gesprächspakete (Modul Gesprächspakete).
 // Einmalig: Steht die gespeicherte Einstellung noch auf dem alten Standard 20, wird sie auf 10 gesenkt. Ein danach selbst eingetragener Wert bleibt unberührt.
 function mxp_bud_auf_zehn() {
@@ -417,6 +417,14 @@ function mxp_bud_auf_zehn() {
 	update_option( 'mxp_bud_v10', 1, false );
 }
 add_action( 'wp_loaded', 'mxp_bud_auf_zehn', 34 );
+// Seit 1.731.1: 15 US-Dollar Gesprächszeit im Monat (vorher 10). Einmalig: steht die gespeicherte Einstellung noch auf 10 oder 20, wird sie auf 15 gesetzt. Ein danach selbst eingetragener Wert bleibt unberührt.
+function mxp_bud_auf_fuenfzehn() {
+	if ( get_option( 'mxp_bud_v15' ) ) { return; }
+	$e = get_option( 'mxp_bud', null );
+	if ( is_array( $e ) ) { $u = (float) ( $e['usd'] ?? 0 ); if ( abs( $u - 10.0 ) < 0.005 || abs( $u - 20.0 ) < 0.005 ) { $e['usd'] = 15.0; update_option( 'mxp_bud', $e, false ); } }
+	update_option( 'mxp_bud_v15', 1, false );
+}
+add_action( 'wp_loaded', 'mxp_bud_auf_fuenfzehn', 35 );
 // Budget je Bereich bei Einzelkauf (US-Dollar pro Monat); gespeichert oder Standard
 function mxp_bud_caps() {
 	$o = get_option( 'mxp_bud_b', array() ); $o = is_array( $o ) ? $o : array(); $r = array();
@@ -481,7 +489,7 @@ add_action( 'admin_post_mxp_bud', function () {
 	else {
 		// Der Betrag der Monats-Gesprächszeit steht seit 1.537.0 im Reiter „Gesprächszeit“ und bleibt hier unberührt, wenn er nicht mitgeschickt wird
 		$usd = isset( $_POST['usd'] ) ? round( (float) str_replace( ',', '.', (string) $_POST['usd'] ), 2 ) : (float) mxp_bud_einst()['usd']; if ( $usd < 1 ) { $usd = 1; } if ( $usd > 500 ) { $usd = 500; }
-		update_option( 'mxp_bud', array( 'aktiv' => ! empty( $_POST['aktiv'] ) ? 1 : 0, 'usd' => $usd, 'test' => ! empty( $_POST['test'] ) ? 1 : 0 ), false );
+		update_option( 'mxp_bud', array( 'aktiv' => ! empty( $_POST['aktiv'] ) ? 1 : 0, 'usd' => $usd, 'test' => ! empty( $_POST['test'] ) ? 1 : 0 ), false ); update_option( 'mxp_bud_v15', 1, false );
 		update_option( 'mxp_spar', ! empty( $_POST['spar'] ) ? '1' : '0', false );
 		// Budget je Einzelbereich, Zuordnung Woo-Produkt und Digistore-Zahlungsplan
 		$ids = mxp_bz_sichern(); $ids = is_array( $ids ) ? $ids : mxp_bz_ids(); $caps = array(); $alt = get_option( 'mxp_bzprod', array() ); $alt = is_array( $alt ) ? $alt : array(); $neu = array(); $plan = array();
