@@ -151,7 +151,7 @@ pruefe( true === $r[0] && 2 === count( $gl ) && isset( $by['Ich bin nicht genug'
 list( $f1 ) = mxdk_system( $neu( 1 ), 1 ); pruefe( false !== strpos( $f1, 'ALLE GLAUBENSSÄTZE FESTHALTEN' ) && false !== strpos( $f1, '"saetze": []' ) && false === strpos( $f1, 'p_pol =' ) && false !== strpos( $f1, 'glaub_staerke_nach =' ), 'Deep Dive 1: Prompt hält alle Glaubenssätze fest und nennt nur die eigenen Felder' );
 
 // 7) Drei Reiter: jeder Teil setzt sein eigenes angefangenes Gespräch fort
-$a1 = $neu( 1 ); $a1['id'] = 'a1'; $a1['upd'] = time() - 100; $a2 = $neu( 2 ); $a2['id'] = 'a2'; $a2['upd'] = time() - 50; $alt = $neu( 3 ); $alt['id'] = 'a3'; $alt['upd'] = time() - 5 * DAY_IN_SECONDS; $zu = $neu( 3 ); $zu['id'] = 'a4'; $zu['fertig'] = 1;
+$a1 = $neu( 1 ); $a1['id'] = 'a1'; $a1['upd'] = time() - 100; $a2 = $neu( 2 ); $a2['id'] = 'a2'; $a2['upd'] = time() - 50; $alt = $neu( 3 ); $alt['id'] = 'a3'; $alt['upd'] = time() - 20 * DAY_IN_SECONDS; $zu = $neu( 3 ); $zu['id'] = 'a4'; $zu['fertig'] = 1;
 $all = array( 'a2' => $a2, 'a1' => $a1, 'a3' => $alt, 'a4' => $zu );
 pruefe( 'a2' === mxdk_aktuell( $all ) && 'a1' === mxdk_aktuell( $all, 1 ) && 'a2' === mxdk_aktuell( $all, 2 ) && '' === mxdk_aktuell( $all, 3 ), 'Angefangenes Gespräch je Teil, alte und beendete zählen nicht' );
 $li = array(); foreach ( mxdk_liste( $all ) as $x ) { $li[ $x['id'] ] = $x; }
@@ -198,6 +198,9 @@ foreach ( array( '', 'Wut', 'Ich schiebe es weg' ) as $t ) { $r = mxdk_runde( 1,
 $w6 = mxbn_ws_liste( 1 );
 pruefe( 1 === count( $w6 ) && 'gefuehl' === $w6[0]['g'] && 'Wut' === $w6[0]['gf'] && 'verdraengen' === $w6[0]['aw'] && 'Der Wütende' === $w6[0]['as'] && 'leichter' === $w6[0]['st'], 'Widerstände: ein Eintrag in der Widerstände-Liste mit Art, Ausweichen, Aspekt und Stand' );
 pruefe( false !== strpos( $GLOBALS['KI_SYS'][ count( $GLOBALS['KI_SYS'] ) - 1 ][0], 'Herzöffnung' ), 'Widerstände: fünf Auflöse-Schritte im Prompt' );
+
+// 1.737.0: neue Sitzung verwirft die angefangene desselben Teils, andere Teile bleiben
+$o1 = $neu( 1 ); $o1['id'] = 'o1'; $o1['upd'] = time() - 10 * DAY_IN_SECONDS; pruefe( mxdk_offen( $o1 ), 'nach 10 Tagen ist ein Gespräch noch offen (14 Tage)' ); $o1['verw'] = 1; pruefe( ! mxdk_offen( $o1 ), 'verworfene Sitzung wird nicht mehr angeboten' );
 
 // Baustein 2 (1.736.0): Gegenüberstellungs-Schleife in Deep Dive 2
 pruefe( isset( mxdk_felder_teil( 2 )['p_gegen_a'] ) && isset( mxdk_felder_teil( 2 )['p_gegen_b'] ) && isset( mxdk_felder_teil( 2 )['p_gegen_merk'] ) && ! isset( mxdk_felder_teil( 1 )['p_gegen_a'] ), 'Gegenüberstellung: Felder nur in Teil 2' );

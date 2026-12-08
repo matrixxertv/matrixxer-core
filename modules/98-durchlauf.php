@@ -203,7 +203,7 @@ function mxdk_liste( $all ) {
 }
 function mxdk_antwort( $all, $id, $up = null ) { $r = array( 'cur' => isset( $all[ $id ] ) ? mxdk_pub( $all[ $id ] ) : null, 'list' => mxdk_liste( $all ) ); if ( $up ) { $r['up'] = $up; } return $r; }
 // Ein angefangener, nicht abgeschlossener Tiefengespräch der letzten 3 Tage wird beim Öffnen fortgesetzt
-function mxdk_offen( $s ) { return is_array( $s ) && empty( $s['fertig'] ) && empty( $s['kein'] ) && ! mxdk_beendet( $s ) && ( time() - (int) ( $s['upd'] ?? 0 ) ) < 3 * DAY_IN_SECONDS; }
+function mxdk_offen( $s ) { return is_array( $s ) && empty( $s['fertig'] ) && empty( $s['kein'] ) && empty( $s['verw'] ) && ! mxdk_beendet( $s ) && ( time() - (int) ( $s['upd'] ?? 0 ) ) < 14 * DAY_IN_SECONDS; } // seit 1.737.0: 14 Tage, und beim Öffnen wird gefragt: weiter oder neue Sitzung
 // $teil > 0: nur ein angefangenes Gespräch dieses Teils (jeder der drei Reiter setzt sein eigenes Gespräch fort)
 function mxdk_aktuell( $all, $teil = 0 ) {
 	foreach ( $all as $s ) { if ( mxdk_offen( $s ) && ( ! $teil || mxdk_teil( $s ) === (int) $teil ) ) { return $s['id']; } }
@@ -710,6 +710,7 @@ add_action( 'wp_ajax_mxdl', function () {
 		if ( 2 === $teil && '' !== $pa ) { $s['daten'] = array( 'aspekt' => $pa ); $s['hint'] = 'Der Aspekt steht schon fest: „' . $pa . '“. Frage nicht mehr, welchen Aspekt sie sich ansehen möchte, sondern beginne direkt mit ihm (Beobachter-Blick, wie stark er gerade steuert, wo sie ihn im Körper spürt).'; }
 		if ( 3 === $teil && mxgk_unter_fest( $po, $pu, $uid ) ) { $s['daten'] = array( 'g_thema' => $po, 'g_unter' => $pu ); $s['ph'] = 'sammeln'; $s['hint'] = 'Oberthema „' . $po . '“ und Unterthema „' . $pu . '“ stehen schon fest. Beginne direkt mit der ersten noch offenen Suchfrage, ohne nach dem Thema zu fragen.'; }
 		$r = mxdk_runde( $uid, $s, '' ); if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
+		foreach ( $all as $k0 => $x0 ) { if ( mxdk_offen( $x0 ) && mxdk_teil( $x0 ) === $teil ) { $all[ $k0 ]['verw'] = 1; } } // neue Sitzung gewählt: die angefangene wird nicht mehr angeboten, bleibt aber im Protokoll
 		$all[ $r[1]['id'] ] = $r[1]; mxdk_sichern( $uid, $all ); wp_send_json_success( mxdk_antwort( $all, $r[1]['id'], $r[2] ) );
 	}
 	if ( 'liste' === $do ) { wp_send_json_success( array( 'list' => mxdk_liste( $all ) ) ); }
@@ -834,7 +835,7 @@ function mxdk_css() {
 function mxdk_js( $init ) {
 	$js = <<<'JS'
 <script>(function(){if(window.mxdlJ){if(window.mxdlRe)window.mxdlRe(__I__);return}window.mxdlJ=1;var U=__U__,N=__N__,LL=__L__,L=LL[1],TT=__T__,I=__I__;
-var C=I.cur||null,LIST=I.list||[],busy=false,F=I.form||null,T=(C&&C.teil)||I.teil||1,RUN=(C&&C.lauf)||"";if(!RUN){LIST.forEach(function(y){if(!RUN&&y.offen&&y.lauf)RUN=y.lauf})}
+var C=I.cur||null,LIST=I.list||[],busy=false,F=I.form||null,T=(C&&C.teil)||I.teil||1,RUN=(C&&C.lauf)||"";var FORTX={};
 function inRun(n){var o=null;LIST.forEach(function(y){if(RUN&&y.lauf===RUN&&y.teil===n){if(!o||(o.fertig&&!y.fertig))o=y}});return o}
 // Reiter 4: das Formular „Die zwei Seiten eines Aspekts“ mit Vorschlägen. Gespeichert wird ins Profil des Aspekts.
 function fInit(){var s=$("mxdl-fs");if(!s||!F||s._on)return;s._on=1;var fe={},st=$("mxdl-fst"),vb=$("mxdl-fv"),pp=P();[].forEach.call(pp.querySelectorAll(".mxdl-fa"),function(t){fe[t.getAttribute("data-k")]=t});
@@ -866,7 +867,9 @@ G.forEach(function(g,i){var dt=el("details","mxdl-lg"),sm=el("summary","");sm.ap
 var phAuf=false;
 function render(){var chat=$("mxdl-chat");if(!chat)return;chat.innerHTML="";if(C&&C.teil)T=C.teil;if(C&&C.lauf)RUN=C.lauf;if(!LL[T]&&!(T===4&&F))T=1;L=LL[T]||LL[1];var kt=$("mxdl-kt");if(kt)kt.textContent="🧭 "+(TT[T]||"Deep Dive");
 var pp=P();if(pp){[].forEach.call(pp.querySelectorAll(".mxdl-tabs button"),function(x){var n=parseInt(x.getAttribute("data-teil"),10),rs=inRun(n);x.classList.toggle("on",n===T);x.classList.toggle("ok",!!(rs&&rs.fertig));x.classList.toggle("of",!!(rs&&!rs.fertig)&&n!==T)});[].forEach.call(pp.querySelectorAll(".mxdl-tl"),function(x){x.style.display=x.classList.contains("t"+T)?"":"none"});var nb=pp.querySelector('[data-dl="neu"]');if(nb)nb.style.display=T===4?"none":"";if(T===4)fInit();var gb=$("mxgk-box");if(gb)gb.style.display=T===3?"":"none"}
-var has=!!(C&&C.msgs&&C.msgs.length);var lm=has?C.msgs[C.msgs.length-1]:null,dd=(C&&C.daten)||{},rdy=!!(has&&!C.fertig&&C.id&&(C.bereit||C.rest===0||(lm&&lm.r==="a"&&/(Tiefengespräch|Deep Dive|Durchlauf) beenden/i.test(lm.t||""))||(dd.staerke_nach!==undefined&&String(dd.staerke_nach)!==""&&dd.mitnehmen&&dd.loslassen&&lm&&lm.r==="a")));$("mxdl-intro").style.display=has?"none":"block";$("mxdl-in").style.display=has&&!C.fertig&&!rdy?"block":"none";var en0=$("mxdl-ende");if(en0){en0.style.display=rdy?"block":"none";var so0=pp&&pp.querySelector(".mxdl-tabs[data-solo]");en0.textContent=(T<3&&!so0)?"✅ Schritt "+T+" abschließen · weiter zu Schritt "+(T+1):"✅ Deep Dive beenden"}var lk=$("mxdl-lk");if(lk)lk.style.display=(!has&&RUN&&T>1&&T<4)?"block":"none";var er0=$("mxdl-err");if(er0&&!busy)er0.style.display="none";$("mxdl-t").placeholder=C&&C.fertig?"Noch etwas ergänzen oder weiterreden … (der Deep Dive ist gespeichert)":"Deine Antwort …";
+var has=!!(C&&C.msgs&&C.msgs.length);var lm=has?C.msgs[C.msgs.length-1]:null,dd=(C&&C.daten)||{},rdy=!!(has&&!C.fertig&&C.id&&(C.bereit||C.rest===0||(lm&&lm.r==="a"&&/(Tiefengespräch|Deep Dive|Durchlauf) beenden/i.test(lm.t||""))||(dd.staerke_nach!==undefined&&String(dd.staerke_nach)!==""&&dd.mitnehmen&&dd.loslassen&&lm&&lm.r==="a")));var fo0=null;if(!has&&!busy&&!(C&&C.id)){LIST.forEach(function(y){if(!fo0&&y.offen&&y.teil===T&&!FORTX[y.id])fo0=y})}
+$("mxdl-intro").style.display=(has||fo0)?"none":"block";if(fo0){var fk=el("div","mxdl-sec on"),fd="";try{fd=new Date((fo0.ts||0)*1000).toLocaleDateString("de-DE",{day:"numeric",month:"numeric"})}catch(e){}fk.appendChild(el("b","","📌 Du hast hier noch ein angefangenes Gespräch"));fk.appendChild(el("p","",(fo0.titel||"Deep Dive")+(fd?" · begonnen am "+fd:"")));fk.appendChild(el("p","","Möchtest du dort weitermachen, wo du aufgehört hast, oder eine neue Sitzung beginnen? Die alte bleibt im Protokoll."));var fb1=el("button","mxdl-go","Dort weitermachen");fb1.type="button";fb1.setAttribute("data-dl","open");fb1.setAttribute("data-id",fo0.id);var fb2=el("button","mxdl-go","Neue Sitzung");fb2.type="button";fb2.setAttribute("data-dl","fneu");fb2.setAttribute("data-id",fo0.id);fb2.style.opacity=".85";fk.appendChild(fb1);fk.appendChild(fb2);chat.appendChild(fk)}
+$("mxdl-in").style.display=has&&!C.fertig&&!rdy?"block":"none";var en0=$("mxdl-ende");if(en0){en0.style.display=rdy?"block":"none";var so0=pp&&pp.querySelector(".mxdl-tabs[data-solo]");en0.textContent=(T<3&&!so0)?"✅ Schritt "+T+" abschließen · weiter zu Schritt "+(T+1):"✅ Deep Dive beenden"}var lk=$("mxdl-lk");if(lk)lk.style.display=(!has&&RUN&&T>1&&T<4)?"block":"none";var er0=$("mxdl-err");if(er0&&!busy)er0.style.display="none";$("mxdl-t").placeholder=C&&C.fertig?"Noch etwas ergänzen oder weiterreden … (der Deep Dive ist gespeichert)":"Deine Antwort …";
 if(has){C.msgs.forEach(function(m){chat.appendChild(bubble(m.r,m.t))})}
 if(busy){var WT=["Alma überlegt …","Alma formuliert …","Alma nimmt sich einen Moment …","Alma spürt in deine Worte hinein …"];chat.appendChild(bubble("a",WT[((C&&C.msgs&&C.msgs.length)||0)%WT.length],"d"))}
 var vs=$("mxdl-vs");vs.innerHTML="";if(has&&!busy&&!C.fertig&&!rdy&&C.vs){C.vs.forEach(function(t){var b=el("button","",t);b.type="button";b.setAttribute("data-dl","chip");vs.appendChild(b)})}
@@ -882,8 +885,9 @@ function start(tl,ob,un){if(busy)return;tl=LL[tl]?tl:1;T=tl;busy=true;C={id:"",m
 function senden(){if(busy||!C||!C.id)return;var t=$("mxdl-t"),v=t.value.trim();if(!v){return}busy=true;var vor=v;C.msgs.push({r:"u",t:v});t.value="";render();ax({do:"send",id:C.id,text:v},function(d){busy=false;C=d.cur;LIST=d.list;try{apply(d)}catch(e){}render()},function(){busy=false;C.msgs.pop();t.value=vor;render()})}
 document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;var p=P();if(!p)return;var b=t.closest("[data-dl]");if(!b||!p.contains(b))return;e.preventDefault();var a=b.getAttribute("data-dl");
 if(a==="start"){start(parseInt(b.getAttribute("data-teil")||"1",10)||1)}
+else if(a==="fneu"){FORTX[b.getAttribute("data-id")]=1;render()}
 else if(a==="gstart"){if(busy)return;if(C&&C.msgs&&C.msgs.length&&!C.fertig&&!confirm("Das aktuelle Gespräch bleibt im Protokoll, alles Bisherige ist schon gespeichert. Ein neues zu diesem Unterthema beginnen?"))return;start(3,b.getAttribute("data-ober"),b.getAttribute("data-unter"))}
-else if(a==="teil"){if(busy)return;var tn=parseInt(b.getAttribute("data-teil")||"1",10)||1;if(tn===T&&C)return;T=tn;C=null;var of=inRun(tn);if(!of&&!RUN){LIST.forEach(function(y){if(!of&&y.offen&&y.teil===tn)of=y});if(of&&of.lauf)RUN=of.lauf}render();if(of){ax({do:"open",id:of.id},function(d){if(T!==tn)return;C=d.cur;LIST=d.list;render()})}}
+else if(a==="teil"){if(busy)return;var tn=parseInt(b.getAttribute("data-teil")||"1",10)||1;if(tn===T&&C)return;T=tn;C=null;var of=inRun(tn);render();if(of){ax({do:"open",id:of.id},function(d){if(T!==tn)return;C=d.cur;LIST=d.list;render()})}}
 else if(a==="neu"){if(busy)return;if(C&&C.msgs&&C.msgs.length&&!C.fertig&&!confirm("Der aktuelle Deep Dive bleibt im Protokoll, alles Bisherige ist schon gespeichert. Ein neues beginnen?"))return;C=null;RUN="";T=1;render();try{$("mxdl-intro").scrollIntoView({block:"nearest"})}catch(x){}}
 else if(a==="senden"){senden()}
 else if(a==="ende"){if(busy||!C||!C.id)return;busy=true;ax({do:"ende",id:C.id},function(d){busy=false;LIST=d.list;try{apply(d)}catch(e){}C=null;render();var wt=T,sol=!!(P()&&P().querySelector(".mxdl-tabs[data-solo]"));if(wt<3&&!sol)T=wt+1;render();var m=$("mxdl-err");if(m){m.textContent=(wt<3&&!sol)?"✅ Schritt "+wt+" ist gespeichert. Weiter mit Schritt "+(wt+1)+". Starte unten, deine Angaben werden mitgenutzt.":"✅ Dein Deep Dive ist gespeichert. Du findest ihn im Protokoll. Mit „＋ Neu“ beginnst du einen neuen.";m.style.display="block";m.style.color="#1c7a3d"}try{var pp=P();pp&&pp.scrollIntoView({block:"start"})}catch(e){}},function(){busy=false;render()})}
@@ -896,7 +900,7 @@ document.addEventListener("keydown",function(e){if(e.target&&e.target.id==="mxdl
 function boot(){(function(){var a=$("mxdl-lq"),b=$("mxdl-la"),c=$("mxdl-ls");if(a)a.addEventListener("input",function(){LQ=a.value.trim();LO={};LM={};listeZ()});if(b)b.addEventListener("change",function(){LA=parseInt(b.value,10)||0;LO={};LM={};listeZ()});if(c)c.addEventListener("change",function(){LS=c.value;LO={};LM={};listeZ()})})();
 try{if(document.querySelector(".mxp-dd")&&window.innerWidth<=900){var f0=$("mxdl-fest");if(f0)f0.removeAttribute("open")}}catch(e){}
 render()}
-window.mxdlRe=function(i){C=i.cur||null;LIST=i.list||[];F=i.form||null;T=(C&&C.teil)||i.teil||1;RUN=(C&&C.lauf)||"";if(!RUN){LIST.forEach(function(y){if(!RUN&&y.offen&&y.lauf)RUN=y.lauf})}busy=false;LQ="";LA=0;LS="";LO={};LM={};boot()};
+window.mxdlRe=function(i){C=i.cur||null;LIST=i.list||[];F=i.form||null;T=(C&&C.teil)||i.teil||1;RUN=(C&&C.lauf)||"";busy=false;LQ="";LA=0;LS="";LO={};LM={};boot()};
 boot();
 })();</script>
 JS;
@@ -911,6 +915,7 @@ function mxdk_pane( $uid ) {
 	$dd = (int) ( $_GET['dd'] ?? 0 ); $dd = ( isset( mxdk_teile()[ $dd ] ) || ( 4 === $dd && $fo ) ) ? $dd : 0; // ?dd=2 öffnet gleich den Reiter Deep Dive 2, ?dd=4 das Formular
 	$cid = mxdk_aktuell( $all, $dd ); $init = array( 'cur' => $cid ? mxdk_pub( $all[ $cid ] ) : null, 'list' => mxdk_liste( $all ), 'teil' => $dd ?: ( $cid ? mxdk_teil( $all[ $cid ] ) : 1 ) );
 	if ( 4 === $dd ) { $init['cur'] = null; }
+	if ( empty( $GLOBALS['mxdk_komplett'] ) ) { $init['cur'] = null; } // seit 1.737.0 fragt die Seite selbst: weitermachen oder neue Sitzung
 	$init['asp'] = isset( $_GET['asp'] ) ? mb_substr( trim( sanitize_text_field( wp_unslash( $_GET['asp'] ) ) ), 0, 80 ) : ''; // aus Ego & Aspekte: mit diesem Aspekt in Deep Dive 2
 	if ( '' !== $init['asp'] && 2 === $dd ) { $init['cur'] = null; } // dann nicht ein altes Gespräch fortsetzen, sondern die Startkarte zeigen
 	if ( $fo ) { $init['form'] = array( 'wegf' => mxbn_weg_felder(), 'vor' => mxbn_vorschlaege(), 'pf' => (object) mxbn_pf( $uid ) ); }
