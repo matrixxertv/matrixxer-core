@@ -205,6 +205,13 @@ $o1 = $neu( 1 ); $o1['id'] = 'o1'; $o1['upd'] = time() - 10 * DAY_IN_SECONDS; pr
 // Baustein 5 (1.738.0): Pegel-Wächter, die Person entscheidet über „für heute Schluss“
 foreach ( array( 1, 2, 3, 5, 6 ) as $t ) { list( $fx ) = mxdk_system( $neu( $t ), 1 ); pruefe( false !== strpos( $fx, 'PEGEL-WÄCHTER' ) && false !== strpos( $fx, 'Du entscheidest' ) && false !== strpos( $fx, 'Du entscheidest das NIE selbst' ) && false !== strpos( $fx, 'LANDUNG' ), "Teil $t: Pegel-Wächter mit Wahl und Landung" ); pruefe( 1 === substr_count( $fx, 'PEGEL-WÄCHTER' ), "Teil $t: Pegel-Wächter genau einmal" ); }
 
+// Kleine Hebel (1.740.0): Erster Sieg, Signal-Check, Aspekt-Rat, Kernsatz
+unset( $GLOBALS['M']['mxdl_heil'] ); list( , $v1 ) = mxdk_system( $neu( 1 ), 1 ); pruefe( false !== strpos( $v1, 'ERSTER SIEG' ), 'Erster Sieg: beim ersten Deep Dive im Prompt' );
+$GLOBALS['M']['mxdl_heil'] = array( 'x' => array( 'ts' => time(), 'sn' => '3' ) ); list( , $v1 ) = mxdk_system( $neu( 1 ), 1 ); pruefe( false === strpos( $v1, 'ERSTER SIEG' ), 'Erster Sieg: nach dem ersten Deep Dive nicht mehr' ); unset( $GLOBALS['M']['mxdl_heil'] );
+list( $f2b ) = mxdk_system( $neu( 2 ), 1 ); pruefe( false !== strpos( $f2b, 'SIGNAL-CHECK' ) && false !== strpos( $f2b, 'p_signal' ) && false !== strpos( $f2b, 'ASPEKT-RAT' ) && false !== strpos( $f2b, 'p_rat' ), 'Deep Dive 2: Signal-Check und Aspekt-Rat im Prompt' );
+pruefe( in_array( 'p_signal', mxdk_sektionen( 2 )['freiheit'][1], true ) && in_array( 'p_rat', mxdk_sektionen( 2 )['freiheit'][1], true ), 'Deep Dive 2: beide Felder in der Phase Freiheit' );
+list( $f3b ) = mxdk_system( $neu( 3 ), 1 ); pruefe( false !== strpos( $f3b, 'g_kern' ) && in_array( 'g_kern', mxdk_sektionen( 3 )['abschluss'][1], true ), 'Deep Dive 3: Kernsatz im Abschluss' );
+
 // Baustein 2 (1.736.0): Gegenüberstellungs-Schleife in Deep Dive 2
 pruefe( isset( mxdk_felder_teil( 2 )['p_gegen_a'] ) && isset( mxdk_felder_teil( 2 )['p_gegen_b'] ) && isset( mxdk_felder_teil( 2 )['p_gegen_merk'] ) && ! isset( mxdk_felder_teil( 1 )['p_gegen_a'] ), 'Gegenüberstellung: Felder nur in Teil 2' );
 pruefe( array( 'p_gegen_a', 'p_gegen_b', 'p_gegen_merk' ) === array_slice( mxdk_sektionen( 2 )['integration'][1], 0, 3 ), 'Gegenüberstellung steht vor den übrigen Feldern der Integration' );
