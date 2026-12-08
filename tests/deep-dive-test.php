@@ -199,4 +199,9 @@ $w6 = mxbn_ws_liste( 1 );
 pruefe( 1 === count( $w6 ) && 'gefuehl' === $w6[0]['g'] && 'Wut' === $w6[0]['gf'] && 'verdraengen' === $w6[0]['aw'] && 'Der Wütende' === $w6[0]['as'] && 'leichter' === $w6[0]['st'], 'Widerstände: ein Eintrag in der Widerstände-Liste mit Art, Ausweichen, Aspekt und Stand' );
 pruefe( false !== strpos( $GLOBALS['KI_SYS'][ count( $GLOBALS['KI_SYS'] ) - 1 ][0], 'Herzöffnung' ), 'Widerstände: fünf Auflöse-Schritte im Prompt' );
 
+// Baustein 2 (1.736.0): Gegenüberstellungs-Schleife in Deep Dive 2
+pruefe( isset( mxdk_felder_teil( 2 )['p_gegen_a'] ) && isset( mxdk_felder_teil( 2 )['p_gegen_b'] ) && isset( mxdk_felder_teil( 2 )['p_gegen_merk'] ) && ! isset( mxdk_felder_teil( 1 )['p_gegen_a'] ), 'Gegenüberstellung: Felder nur in Teil 2' );
+pruefe( array( 'p_gegen_a', 'p_gegen_b', 'p_gegen_merk' ) === array_slice( mxdk_sektionen( 2 )['integration'][1], 0, 3 ), 'Gegenüberstellung steht vor den übrigen Feldern der Integration' );
+list( $fx2 ) = mxdk_system( $neu( 2 ), 1 ); pruefe( false !== strpos( $fx2, 'p_gegen_merk' ) && false !== strpos( $fx2, 'Satz A' ) && false !== strpos( $fx2, 'Zwei bis drei Durchgänge' ) && strpos( $fx2, 'p_gegen_a' ) < strpos( $fx2, 'p_harmonie' ), 'Gegenüberstellung im Prompt, vor der Harmonie-Frage' );
+
 echo $fehler ? count( $fehler ) . " FEHLER von $zahl:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Deep Dive 1 bis 3, $zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
