@@ -2,9 +2,9 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 /**
  * Cognitus (1.704.0): der Führer der Dissoziation. Ein eigenes Gespräch, unabhängig von Alma und Luna.
- * Thema: das Ich als etwas erkennen, das man nicht ist, und die Welt als Simulation erkennen. Vorerst nur für die Leitung sichtbar (Bereich öffnet Anfang 2027).
+ * Thema: das Ich als etwas erkennen, das man nicht ist, und die Welt als Simulation erkennen. Seit 1.731.0 offen für alle, die das Mentor Portal gekauft haben.
  */
-function mxcg_ok() { return is_user_logged_in() && current_user_can( 'manage_options' ); }
+function mxcg_ok() { return is_user_logged_in() && ( current_user_can( 'manage_options' ) || ( function_exists( 'mxp_ok' ) && mxp_ok() ) ); } // seit 1.731.0: offen für alle mit Mentor Portal (Kauf), nicht mehr nur für die Leitung
 function mxcg_verlauf( $uid = 0 ) { $c = get_user_meta( $uid ?: get_current_user_id(), 'mxcg_chat', true ); return is_array( $c ) ? $c : array(); }
 function mxcg_system() {
 	return "Du bist Cognitus, ein weiser, alter Gelehrter und der Führer im Bereich Dissoziation von Matrixxer. Du bist nicht Alma und nicht Luna, du hast eine eigene, ruhige, klare Stimme.\n\n"

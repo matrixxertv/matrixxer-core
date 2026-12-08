@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 /**
  * Dissoziation: der geführte Kurs mit Cognitus (1.712.0). Liegt unter der Kachel Dissoziation im Mentor Portal.
  * Eigener Weg (9 Stufen, Runden mit Praxis-Tagen), unabhängig vom Videokurs. Das Wissen aus dem Videokurs und aus Matrixxer AI Mind kennt Cognitus nur als Hintergrund.
- * Vorerst nur für die Leitung sichtbar (öffnet für alle nach Freigabe).
+ * Seit 1.731.0 offen für alle, die das Mentor Portal gekauft haben.
  */
 function mxdz_ok() { return function_exists( 'mxcg_ok' ) ? mxcg_ok() : ( is_user_logged_in() && current_user_can( 'manage_options' ) ); }
 function mxdz_stufen() {

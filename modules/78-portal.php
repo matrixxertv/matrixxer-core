@@ -46,7 +46,6 @@ function mxp_menue() {
 	$adm = current_user_can( 'manage_options' ); $o = array();
 	foreach ( mxp_menue_roh() as $m ) {
 		if ( ! $adm ) {
-			if ( in_array( $m[1], array( 'Astralreisen mit Luna', 'Dissoziation' ), true ) ) { continue; }
 			if ( isset( $map[ $m[1] ] ) && ! mxp_hat_zugang( $map[ $m[1] ] ) ) { continue; }
 			if ( 'Meine Analyse mit Alma' === $m[1] && ( ! function_exists( 'mxan_zugang' ) || ! mxan_zugang() ) ) { continue; }
 		}
@@ -1298,7 +1297,7 @@ function mxp_teil_html( $x ) {
 		if ( function_exists( 'mxbo_html' ) && function_exists( 'mxdk_ok' ) && mxdk_ok() ) { $_GET['tab'] = 'durchlauf'; return mxp_dd_css() . '<div class="mxp-dd mxp-dd-gs">' . mxp_teil_kopf( 'deepdive', '' ) . mxbo_html() . '</div>'; }
 		return null;
 	}
-	if ( 'dissoziation' === $reihe && $adm ) {
+	if ( 'dissoziation' === $reihe && ( $adm || mxp_ok() ) ) {
 		if ( 'matrix' === $teil && function_exists( 'mxbn_html' ) ) { return mxp_teil_kopf( 'dissoziation', 'matrix' ) . mxbn_html( array( 'rsonly' => 1 ) ); }
 		if ( is_string( $x ) ) { return mxp_teil_kopf( 'dissoziation', '' ) . $x; }
 	}
@@ -1308,7 +1307,7 @@ function mxp_teil_html( $x ) {
 // Astralreisen und Dissoziation (seit 1.611.0): drei Kacheln in einer Reihe. Kachel 1 trägt den vorhandenen Inhalt, ist aber für alle gesperrt
 // (Öffnet Anfang 2027), die Leitung sieht den Inhalt beim Antippen unter den Kacheln. Kachel 2 und 3 öffnen Mitte 2027.
 function mxp_bald_html( $reihe, $x ) {
-	$adm = current_user_can( 'manage_options' );
+	$adm = current_user_can( 'manage_options' ) || ( function_exists( 'mxp_ok' ) && mxp_ok() ); $echt_adm = current_user_can( 'manage_options' ); // seit 1.731.0: auch Mitglieder mit Mentor Portal
 	$astral = 'astral' === $reihe;
 	$sv = ! $astral && ! empty( $_GET['sv'] ); // 1.705.0 „Sich selbst verlernen“ mit Cognitus (Gespräch) ist ein eigener Bereich neben dem Kurs Dissoziation
 	if ( $sv && $adm && function_exists( 'mxew_html' ) ) { return mxew_html(); } // 1.706.0 Erwachen mit Cognitus (Untertitel Sich selbst verlernen): eigener Bereich mit Reitern
@@ -1341,7 +1340,7 @@ function mxp_bald_html( $reihe, $x ) {
 		$h .= 0 === $i ? '<button type="button" class="mxpb-k" data-mxpb="1" aria-expanded="false">' . $in . '</button>' : '<div class="mxpb-k">' . $in . '</div>';
 	}
 	$h .= '</div><div class="mxpb-h" role="status" aria-live="polite">&#128274; Öffnet Anfang 2027</div>';
-	if ( $adm && ! $sv && is_string( $x ) && '' !== $x ) { $h .= '<div class="mxpb-in"><p style="margin:0 0 8px;font-size:.8rem;font-weight:800;color:#5d5290">Nur für dich sichtbar (für alle anderen gesperrt)</p>' . $x . '</div>'; }
+	if ( $adm && ! $sv && is_string( $x ) && '' !== $x ) { $h .= '<div class="mxpb-in">' . ( $echt_adm ? '<p style="margin:0 0 8px;font-size:.8rem;font-weight:800;color:#5d5290">Nur für dich sichtbar (für alle anderen gesperrt)</p>' : '' ) . $x . '</div>'; }
 	if ( $sv && $adm && function_exists( 'mxcg_html' ) ) { $h .= mxcg_html(); } // 1.704.0 Gespräch mit Cognitus
 	$h .= '</div><script>(function(){document.querySelectorAll("[data-mxpb]").forEach(function(b){if(b.mxpb)return;b.mxpb=1;b.addEventListener("click",function(){var w=b.closest(".mxpb"),i=w.querySelector(".mxpb-in"),t=w.querySelector(".mxpb-h"),a=i?i:t,o=a.classList.contains("an");if(i){i.classList.toggle("an",!o)}else{t.classList.toggle("an",!o)}b.classList.toggle("an",!o);b.setAttribute("aria-expanded",o?"false":"true")})})})();</script>';
 	return $h;

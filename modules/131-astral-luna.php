@@ -3,9 +3,9 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 /**
  * Astralreisen mit Luna (1.714.0, Etappe 1). Liegt unter der Kachel Astralreisen im Mentor Portal, nach dem Vorbild von Klartraum mit Luna.
  * Lehrplan in 8 Klassen (Lektionen, Trainings mit Check-in, Reisen live, Auswertungen), Gespräch mit Luna, geführte Reise live, Reiseprotokoll.
- * Vorerst nur für die Leitung sichtbar. Wissen: Academy Astralreisen, klassische Methoden (Monroe, Bruce, Muldoon, Fox, Dalí) und eigene Wege (Dissoziation).
+ * Seit 1.731.0 offen für alle, die das Mentor Portal gekauft haben. Wissen: Academy Astralreisen, klassische Methoden (Monroe, Bruce, Muldoon, Fox, Dalí) und eigene Wege (Dissoziation).
  */
-function mxas_ok() { return is_user_logged_in() && current_user_can( 'manage_options' ); }
+function mxas_ok() { return is_user_logged_in() && ( current_user_can( 'manage_options' ) || ( function_exists( 'mxp_ok' ) && mxp_ok() ) ); } // seit 1.731.0: offen für alle mit Mentor Portal
 function mxas_klassen_basis() {
 	$L = function ( $t, $x ) { return array( 'lektion', $t, $x, 0 ); };
 	$T = function ( $t, $x, $d ) { return array( 'training', $t, $x, $d ); };

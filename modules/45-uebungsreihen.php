@@ -42,7 +42,7 @@ function mxu_schritte( $reihe ) {
 	ksort( $o ); return $c[ $reihe ] = $o;
 }
 // Solange der Verkauf nicht eroeffnet ist, sieht nur der Admin die Reihe (Einstellungen: „Für Mitglieder freigegeben“)
-function mxu_sichtbar( $k ) { return current_user_can( 'manage_options' ); } // vorerst nur Admin-Person
+function mxu_sichtbar( $k ) { return current_user_can( 'manage_options' ) || ( function_exists( 'mxp_ok' ) && mxp_ok() ); } // seit 1.731.0: Astralreisen und Dissoziation sind für alle mit Mentor Portal offen
 function mxu_aktive_reihen() {
 	$o = array(); $aus = (array) mxu_opt( 'aus', array() );
 	foreach ( mxu_reihen() as $k => $r ) { if ( ! in_array( $k, $aus, true ) && mxu_sichtbar( $k ) && mxu_schritte( $k ) ) { $o[ $k ] = $r; } }
@@ -57,7 +57,8 @@ function mxu_hat( $k, $uid ) {
 	return function_exists( 'mxk_has_access' ) && mxk_has_access( $k, $uid );
 }
 function mxu_gesamt( $uid ) {
-	if ( ! $uid || ! user_can( $uid, 'manage_options' ) ) { return false; } // vorerst nur Admin-Person
+	if ( ! $uid ) { return false; }
+	if ( ! user_can( $uid, 'manage_options' ) ) { return function_exists( 'mxp_hat_zugang' ) && mxp_hat_zugang( '', (int) $uid ); } // seit 1.731.0: wer das Mentor Portal hat, hat auch Astralreisen und Dissoziation
 	if ( mxu_vorschau_aus( $uid ) ) { return mxu_hat( (int) mxu_opt( 'kurs', 0 ), $uid ); }
 	if ( user_can( $uid, 'manage_options' ) || 'alle' === mxu_opt( 'modus', 'kurs' ) ) { return true; }
 	return mxu_hat( (int) mxu_opt( 'kurs', 0 ), $uid );

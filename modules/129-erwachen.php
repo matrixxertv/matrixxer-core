@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 /**
  * Erwachen mit Cognitus (1.706.0), Untertitel „Sich selbst verlernen“.
  * Eigener Bereich im Mentor Portal neben Wandel mit Alma und Klartraum mit Luna: Reiter Start, Mit Cognitus sprechen, Der Weg (9 Stufen), Erkenntnisse.
- * Der Kurs „Dissoziation“ (die Technik) bleibt davon getrennt. Vorerst nur für die Leitung sichtbar (Bereich öffnet Anfang 2027).
+ * Der Kurs „Dissoziation“ (die Technik) bleibt davon getrennt. Seit 1.731.0 offen für alle, die das Mentor Portal gekauft haben.
  */
 function mxew_ok() { return function_exists( 'mxcg_ok' ) ? mxcg_ok() : ( is_user_logged_in() && current_user_can( 'manage_options' ) ); }
 function mxew_stufen() {
