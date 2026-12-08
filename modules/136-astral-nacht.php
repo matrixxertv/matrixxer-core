@@ -73,7 +73,14 @@ function mxan_ziel_texte() {
 }
 
 // ---- Abläufe (Schritte für den Browser-Player): t = Text, p = Pause in Sekunden, b = Glocke vor dem Text --------------
-function mxan_s( $t, $p = 0, $b = 0 ) { return array( 't' => $t, 'p' => (int) $p, 'b' => (int) $b ); }
+function mxan_audio_map() {
+	static $m = null; if ( null !== $m ) { return $m; }
+	$f = plugin_dir_path( MXC_FILE ) . 'audio/astral/manifest.json'; $j = is_readable( $f ) ? json_decode( (string) file_get_contents( $f ), true ) : array(); $m = is_array( $j ) ? $j : array(); return $m;
+}
+function mxan_s( $t, $p = 0, $b = 0 ) {
+	$a = mxan_audio_map()[ md5( $t ) ] ?? ''; $o = array( 't' => $t, 'p' => (int) $p, 'b' => (int) $b );
+	if ( '' !== $a ) { $o['a'] = $a; } return $o;
+}
 function mxan_rueck_schritte() {
 	return array( mxan_s( 'Komm jetzt zurück. Denk an deinen Körper, spür das Gewicht. Bewege Finger und Zehen, atme tief ein und aus. Öffne die Augen und nenne leise, wo du bist.', 12, 1 ), mxan_s( 'Trink etwas und schreib sofort auf, welche Stufe du erreicht hast und was du erlebt hast.', 0 ) );
 }
@@ -82,8 +89,9 @@ function mxan_skript_wellen( $bis, $dauer, $tech ) {
 	$o[] = mxan_s( 'Leg dich bequem auf den Rücken. Handy still, Licht aus. Ruf deinen Rückkehr-Anker ab: dein Wort, deine Geste, dein Körpergefühl.', 12 );
 	$o[] = mxan_s( 'Setz deine Absicht: Ich bleibe wach, während mein Körper loslässt. Jede Welle ist ein Versuch. Nichts ist verloren.', 8 );
 	for ( $i = 1; $i <= $bis; $i++ ) {
-		$txt = 5 === $i ? mxan_tech_text( $tech ) . ' Bleib ruhig, wenn es beginnt. Aufregung beendet den Zustand.' : $R[ $i ][1];
-		$o[] = mxan_s( 'Welle ' . $i . ' von ' . $bis . '. Sprosse ' . $i . ': ' . $R[ $i ][0] . '. ' . $txt, (int) round( $dauer / 2 ), 0 );
+		$o[] = mxan_s( 'Welle ' . $i . '.', 0, 0 );
+		if ( 5 === $i ) { $o[] = mxan_s( 'Sprosse 5: Lösen.', 0, 0 ); $o[] = mxan_s( mxan_tech_text( $tech ), 0, 0 ); $o[] = mxan_s( 'Bleib ruhig, wenn es beginnt. Aufregung beendet den Zustand.', (int) round( $dauer / 2 ), 0 ); }
+		else { $o[] = mxan_s( 'Sprosse ' . $i . ': ' . $R[ $i ][0] . '. ' . $R[ $i ][1], (int) round( $dauer / 2 ), 0 ); }
 		$o[] = mxan_s( 'Bleib dabei. Nichts erzwingen, nur weitergehen.', (int) round( $dauer / 2 ), 0 );
 		if ( $i < $bis ) { $o[] = mxan_s( 'Auftauchen. Bleib still und bewege dich nicht. Benenne in Gedanken deine Stufe: nichts, schwer, warm, Vibration, Finger, gelöst.', 20, 1 ); }
 	}
@@ -96,7 +104,7 @@ function mxan_skript_reise( $tech, $ziel ) {
 	$o[] = mxan_s( 'Atme vier Sekunden ein und sechs Sekunden aus. Das lange Ausatmen macht den Körper schwer.', 60 );
 	$o[] = mxan_s( 'Halte den Geist wach: Zähl die Atemzüge von eins bis zehn und fang dann wieder bei eins an.', 60 );
 	$o[] = mxan_s( 'Baue jetzt Vibration oder Schwere auf. Lass Wellen von den Füßen zum Kopf steigen. Nicht verspannen, nicht freuen, nur durchlassen.', 90 );
-	$o[] = mxan_s( 'Jetzt der Austritt. ' . mxan_tech_text( $tech ), 90 );
+	$o[] = mxan_s( 'Jetzt der Austritt.', 0 ); $o[] = mxan_s( mxan_tech_text( $tech ), 90 );
 	foreach ( $Z[ $ziel ] ?? $Z['frei'] as $s ) { $o[] = mxan_s( $s[0], $s[1] ); }
 	return array_merge( $o, mxan_rueck_schritte() );
 }
@@ -567,9 +575,9 @@ function wecker(b){var box=b.closest(".mxan-box"),o=weckZeit(q("#mxan-bed",box).
 var P=null,AC=null,WL=null;
 function bell(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var t=AC.currentTime;[528,792,1056].forEach(function(f,i){var o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.16/(i+1),t+0.04);g.gain.exponentialRampToValueAtTime(0.0001,t+3.2);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+3.3)})}catch(e){}}
 function noise(on){if(!on){if(P&&P.nz){try{P.nz.stop()}catch(e){}P.nz=null}return}try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var n=AC.sampleRate*2,buf=AC.createBuffer(1,n,AC.sampleRate),d=buf.getChannelData(0),b0=0,b1=0,b2=0;for(var i=0;i<n;i++){var w=Math.random()*2-1;b0=0.99765*b0+w*0.099046;b1=0.963*b1+w*0.2965164;b2=0.57*b2+w*1.0526913;d[i]=(b0+b1+b2+w*0.1848)*0.11}var s=AC.createBufferSource();s.buffer=buf;s.loop=true;var g=AC.createGain();g.gain.value=0.5;s.connect(g);g.connect(AC.destination);s.start();P.nz=s}catch(e){}}
-function stimme(t,cb){if(!window.speechSynthesis||!P.sprache){var ms=Math.max(1500,t.length*70);P.to=setTimeout(cb,ms);return}var teile=t.match(/[^.!?]+[.!?]*/g)||[t],i=0;function nxt(){if(!P||P.stop)return;if(i>=teile.length){cb();return}var u=new SpeechSynthesisUtterance(teile[i++].trim());u.lang="de-DE";u.rate=0.82;u.pitch=0.92;u.volume=1;var v=(speechSynthesis.getVoices()||[]).filter(function(x){return /^de/i.test(x.lang)});if(v.length)u.voice=v[0];u.onend=function(){nxt()};u.onerror=function(){nxt()};speechSynthesis.speak(u)}nxt()}
-function closeP(){if(!P)return;P.stop=true;clearTimeout(P.to);clearInterval(P.iv);noise(false);try{speechSynthesis.cancel()}catch(e){}if(P.au){try{P.au.pause()}catch(e){}}if(WL){try{WL.release()}catch(e){}WL=null}if(P.el&&P.el.parentNode)P.el.parentNode.removeChild(P.el);P=null}
-function schritt(){if(!P||P.stop)return;if(P.i>=P.steps.length){fertig();return}var s=P.steps[P.i];P.t.textContent=s.t;if(s.b)bell();stimme(s.t,function(){if(!P||P.stop)return;var rest=s.p;P.c.textContent=rest>0?mmss(rest):"";if(rest<=0){P.i++;schritt();return}P.iv=setInterval(function(){if(!P||P.paused)return;rest--;P.c.textContent=mmss(rest);if(rest<=0){clearInterval(P.iv);P.i++;schritt()}},1000)})}
+function stimme(st,cb){var t=st.t;if(st.a){var done=false,fin=function(){if(done)return;done=true;P&&(P.va=null);cb()},sp=function(){if(done)return;done=true;P&&(P.va=null);stimme({t:t},cb)};try{var au=new Audio(st.a);P.va=au;au.onended=fin;au.onerror=sp;var pr=au.play();if(pr&&pr.catch)pr.catch(sp)}catch(e){sp()}return}if(!window.speechSynthesis||!P.sprache){var ms=Math.max(1500,t.length*70);P.to=setTimeout(cb,ms);return}var teile=t.match(/[^.!?]+[.!?]*/g)||[t],i=0;function nxt(){if(!P||P.stop)return;if(i>=teile.length){cb();return}var u=new SpeechSynthesisUtterance(teile[i++].trim());u.lang="de-DE";u.rate=0.82;u.pitch=0.92;u.volume=1;var v=(speechSynthesis.getVoices()||[]).filter(function(x){return /^de/i.test(x.lang)});if(v.length)u.voice=v[0];u.onend=function(){nxt()};u.onerror=function(){nxt()};speechSynthesis.speak(u)}nxt()}
+function closeP(){if(!P)return;P.stop=true;clearTimeout(P.to);clearInterval(P.iv);noise(false);try{speechSynthesis.cancel()}catch(e){}if(P.va){try{P.va.onended=null;P.va.pause()}catch(e){}}if(P.au){try{P.au.pause()}catch(e){}}if(WL){try{WL.release()}catch(e){}WL=null}if(P.el&&P.el.parentNode)P.el.parentNode.removeChild(P.el);P=null}
+function schritt(){if(!P||P.stop)return;if(P.i>=P.steps.length){fertig();return}var s=P.steps[P.i];P.t.textContent=s.t;if(s.b)bell();stimme(s,function(){if(!P||P.stop)return;var rest=s.p;P.c.textContent=rest>0?mmss(rest):"";if(rest<=0){P.i++;schritt();return}P.iv=setInterval(function(){if(!P||P.paused)return;rest--;P.c.textContent=mmss(rest);if(rest<=0){clearInterval(P.iv);P.i++;schritt()}},1000)})}
 function mmss(s){s=Math.max(0,s);return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
 function fertig(){var a=P,cfg=a.cfg;clearInterval(a.iv);noise(false);a.t.textContent="Geschafft. Du bist zurück.";a.c.textContent="";bell();if(cfg.still){a.f.style.display="block";a.f.innerHTML="";var l=document.createElement("label");l.textContent="Wie oft hast du reagiert (Zucken, Kratzen, Schlucken)?";var i=document.createElement("input");i.type="number";i.min=0;i.max=99;i.value=0;var sv=document.createElement("button");sv.type="button";sv.textContent="Eintragen";sv.onclick=function(){post("mxan_save",{act:"still",min:cfg.still,zuck:i.value,date:ymd()}).then(function(j){if(j&&j.success)ersetze(j.data.html);closeP()})};a.f.appendChild(l);a.f.appendChild(i);a.f.appendChild(sv);return}
 if(cfg.ueb){post("mxan_save",{act:"ueb",k:cfg.ueb,note:"mit Stimme",date:ymd()}).then(function(j){if(j&&j.success)ersetze(j.data.html)})}
@@ -577,8 +585,8 @@ var e=document.createElement("button");e.type="button";e.textContent=cfg.weiter&
 function open(cfg){closeP();var el=document.createElement("div");el.className="mxan-play"+(cfg.ganz?" ganz":"");el.innerHTML="<div class=\"z\"></div><div class=\"t\"></div><div class=\"c\"></div><div class=\"bt\"></div><div class=\"f\"></div>";document.body.appendChild(el);
 P={el:el,steps:cfg.steps,i:0,cfg:cfg,t:q(".t",el),c:q(".c",el),f:q(".f",el),bt:q(".bt",el),z:q(".z",el),sprache:!!window.speechSynthesis,paused:false,stop:false};P.z.textContent=cfg.titel;
 function btn(txt,fn){var b=document.createElement("button");b.type="button";b.textContent=txt;b.onclick=fn;P.bt.appendChild(b);return b}
-var pb=btn("Pause",function(){P.paused=!P.paused;pb.textContent=P.paused?"Weiter":"Pause";try{P.paused?speechSynthesis.pause():speechSynthesis.resume()}catch(e){}});
-if(typeof cfg.rueck==="number"){btn("Zurückholen",function(){clearInterval(P.iv);clearTimeout(P.to);try{speechSynthesis.cancel()}catch(e){}if(P.au)P.au.pause();noise(false);P.i=cfg.rueck;schritt()})}
+var pb=btn("Pause",function(){P.paused=!P.paused;pb.textContent=P.paused?"Weiter":"Pause";try{P.paused?speechSynthesis.pause():speechSynthesis.resume()}catch(e){}try{if(P.va){P.paused?P.va.pause():P.va.play()}}catch(e){}});
+if(typeof cfg.rueck==="number"){btn("Zurückholen",function(){clearInterval(P.iv);clearTimeout(P.to);try{speechSynthesis.cancel()}catch(e){}if(P.va){P.va.onended=null;P.va.pause();P.va=null}if(P.au)P.au.pause();noise(false);P.i=cfg.rueck;schritt()})}
 btn("Ende",closeP);
 try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(w){WL=w}).catch(function(){})}catch(e){}
 if(cfg.bg){try{P.au=new Audio(cfg.bg);P.au.loop=true;P.au.volume=0.35;P.au.play().catch(function(){})}catch(e){}}

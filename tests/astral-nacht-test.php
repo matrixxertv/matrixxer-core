@@ -3,6 +3,8 @@
 require __DIR__ . '/bootstrap.php';
 $fehler = array(); $ok = function ( $b, $t ) use ( &$fehler ) { if ( ! $b ) { $fehler[] = $t; } };
 if ( ! function_exists( 'add_action' ) ) { function add_action() {} }
+if ( ! function_exists( 'plugin_dir_path' ) ) { function plugin_dir_path( $f ) { return dirname( __DIR__ ) . '/'; } }
+if ( ! defined( 'MXC_FILE' ) ) { define( 'MXC_FILE', 'x' ); }
 if ( ! function_exists( 'current_time' ) ) { function current_time( $f ) { return gmdate( $f, $GLOBALS['MXT_NOW'] ); } }
 function mxas_p() { return $GLOBALS['T_P'] + array( 'done' => array(), 'log' => array(), 'rep' => array(), 'note' => array(), 'eigen' => array() ); }
 function mxas_techniken() { return array( 'seil' => array( 'Seil', '' ), 'rollout' => array( 'Roll-out', '' ) ); }
@@ -31,6 +33,7 @@ $fw = mxan_flux_woche( '2026-11-08' ); $ok( '2026-11-02' === $fw[0] && '2026-11-
 $GLOBALS['T_P'] = array( 'log' => array( 'a2' => array( gmdate( 'Y-m-d', $GLOBALS['MXT_NOW'] ) => array( 's' => 3, 'n' => '' ), gmdate( 'Y-m-d', $GLOBALS['MXT_NOW'] - 86400 ) => array( 's' => 1, 'n' => '' ) ) ) );
 $se = mxan_serie( gmdate( 'Y-m-d', $GLOBALS['MXT_NOW'] ) ); $ok( 2 === $se['jetzt'] && $se['heute'], 'Serie zwei Tage' );
 $ok( count( mxan_kurve() ) === 28, 'Kurve 28 Tage' );
+$ok( ! empty( mxan_skript_wellen( 5, 90, 'seil' )[0]['a'] ), 'Lea-Audio wird zugeordnet' );
 $ok( in_array( 'a12', mxan_kern(), true ), 'Kernpfad enthält Wecker-Nacht' );
 if ( $fehler ) { echo count( $fehler ), " FEHLER:\n- ", implode( "\n- ", $fehler ), "\n"; exit( 1 ); }
 echo "ALLES OK (Astral Nacht)\n";
