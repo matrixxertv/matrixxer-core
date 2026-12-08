@@ -335,8 +335,10 @@ function mxb_weg_dd_html() {
 		. $a( '⚡', '1 · Trigger verarbeiten', 'raum=deepdive&dd=1', 'Vom Auslöser bis zur Integration' )
 		. $a( '☯️', '2 · Die zwei Seiten eines Aspekts', 'raum=deepdive&dd=2', 'Angst dahinter und Stärke darin' )
 		. $a( '🔎', '3 · Alle Glaubenssätze', 'raum=deepdive&dd=3', 'Thema für Thema herausarbeiten' )
+		. $a( '🎭', '4 · Aspektarbeit', 'raum=deepdive&dd=5', 'Gespräch mit einem Aspekt, Alma führt' )
+		. $a( '🛡️', '5 · Widerstände', 'raum=deepdive&dd=6', 'Ansehen und auflösen, Alma führt' )
 		. ( function_exists( 'mxbn_vorschlaege' ) ? $a( '✍️', 'Selbst eintragen', 'raum=deepdive&dd=4', 'Die zwei Seiten eines Aspekts von Hand' ) : '' )
-		. ( function_exists( 'mxbn_html' ) ? $a( '🎭', 'Aspektarbeit', 'raum=ddasp', 'Rad, alle Aspekte, Gespräch mit einem Aspekt' ) . $a( '🛡️', 'Widerstände', 'raum=ddws', 'Festhalten und auflösen' ) : '' )
+		. ( function_exists( 'mxbn_html' ) ? $a( '🎡', 'Mein Rad der Aspekte', 'raum=ddasp', 'Rad, alle Aspekte, Gespräch mit einem Aspekt' ) . $a( '🧱', 'Widerstände festhalten', 'raum=ddws', 'Festhalten und auflösen von Hand' ) : '' )
 		. $a( '📜', 'Meine Deep Dives', 'raum=deepdive&dds=protokoll', 'Protokoll nachlesen' )
 		. '</div>';
 }
