@@ -202,6 +202,9 @@ pruefe( false !== strpos( $GLOBALS['KI_SYS'][ count( $GLOBALS['KI_SYS'] ) - 1 ][
 // 1.737.0: neue Sitzung verwirft die angefangene desselben Teils, andere Teile bleiben
 $o1 = $neu( 1 ); $o1['id'] = 'o1'; $o1['upd'] = time() - 10 * DAY_IN_SECONDS; pruefe( mxdk_offen( $o1 ), 'nach 10 Tagen ist ein Gespräch noch offen (14 Tage)' ); $o1['verw'] = 1; pruefe( ! mxdk_offen( $o1 ), 'verworfene Sitzung wird nicht mehr angeboten' );
 
+// Baustein 5 (1.738.0): Pegel-Wächter, die Person entscheidet über „für heute Schluss“
+foreach ( array( 1, 2, 3, 5, 6 ) as $t ) { list( $fx ) = mxdk_system( $neu( $t ), 1 ); pruefe( false !== strpos( $fx, 'PEGEL-WÄCHTER' ) && false !== strpos( $fx, 'Du entscheidest' ) && false !== strpos( $fx, 'Du entscheidest das NIE selbst' ) && false !== strpos( $fx, 'LANDUNG' ), "Teil $t: Pegel-Wächter mit Wahl und Landung" ); pruefe( 1 === substr_count( $fx, 'PEGEL-WÄCHTER' ), "Teil $t: Pegel-Wächter genau einmal" ); }
+
 // Baustein 2 (1.736.0): Gegenüberstellungs-Schleife in Deep Dive 2
 pruefe( isset( mxdk_felder_teil( 2 )['p_gegen_a'] ) && isset( mxdk_felder_teil( 2 )['p_gegen_b'] ) && isset( mxdk_felder_teil( 2 )['p_gegen_merk'] ) && ! isset( mxdk_felder_teil( 1 )['p_gegen_a'] ), 'Gegenüberstellung: Felder nur in Teil 2' );
 pruefe( array( 'p_gegen_a', 'p_gegen_b', 'p_gegen_merk' ) === array_slice( mxdk_sektionen( 2 )['integration'][1], 0, 3 ), 'Gegenüberstellung steht vor den übrigen Feldern der Integration' );
