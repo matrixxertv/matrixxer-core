@@ -270,6 +270,16 @@ function mxp_fr_markieren( $order, $plan ) {
 		if ( ! $ist ) { return; }
 	} elseif ( empty( $pl['paket'] ) || (string) $pl['paket'] !== $plan ) { return; }
 	$order->update_meta_data( '_mxp_fr', 1 ); $order->save();
+	mxp_fr_voll_mail();
+}
+// Seit 1.741.0: E-Mail an Nicki, sobald alle Einführungsplätze vergeben sind (nur einmal; wird wieder scharf, falls Plätze frei werden)
+function mxp_fr_voll_mail() {
+	if ( mxp_fr_max() < 1 ) { return; }
+	if ( mxp_fr_frei() > 0 ) { delete_option( 'mxp_fr_mail' ); return; }
+	if ( get_option( 'mxp_fr_mail' ) ) { return; }
+	update_option( 'mxp_fr_mail', time(), false );
+	$an = function_exists( 'mxsp_empfaenger' ) ? mxsp_empfaenger() : get_option( 'admin_email' );
+	wp_mail( $an, 'Alle ' . mxp_fr_max() . ' Einführungsplätze sind vergeben', "Gerade wurde der letzte Einführungsplatz für das Matrixxer Mentor Portal belegt.\n\nAb jetzt gilt der aktuelle Preis. Unter Admin → Mentor Portal kannst du die Zahl der Plätze ändern oder den Preis anpassen.\n\nProduktseite: " . home_url( '/produkt/matrixxer-mentor-portal/' ) );
 }
 // Belegte Einführungsplätze: Bestellungen mit Einführungsplan, außer erstattet, zurückgebucht oder fehlgeschlagen (gekündigte zählen weiter)
 function mxp_fr_belegt() {
