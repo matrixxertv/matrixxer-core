@@ -22,6 +22,7 @@ function mxlb_ki() {
 	return array(
 		'durchlauf'    => array( 'Deep Dive', array( 'beobachter', 'durchlauf' ) ),
 		'traumdeutung' => array( 'Traumdeutung', array( 'nachtjournal' ) ),
+		'astral' => array( 'Astralreisen mit Luna', array() ),
 	);
 }
 function mxlb_ok( $uid = 0 ) {
