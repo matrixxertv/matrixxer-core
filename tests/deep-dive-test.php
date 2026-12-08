@@ -12,7 +12,7 @@ function update_user_meta( $u, $k, $v ) { $GLOBALS['M'][ $k ] = $v; return true;
 function get_option( $k, $d = false ) { return $d; } function update_option() { return true; }
 function is_user_logged_in() { return true; } function current_user_can( $c ) { return true; } function get_current_user_id() { return 1; }
 function wp_date( $f, $t = null ) { return gmdate( $f, null === $t ? time() : $t ); }
-function add_action() {} function add_filter() {} function apply_filters( $a, $b ) { return $b; }
+function add_action() {} function do_action() {} function add_filter() {} function apply_filters( $a, $b ) { return $b; }
 function wp_json_encode( $x, $f = 0 ) { return json_encode( $x, JSON_UNESCAPED_UNICODE ); }
 function sanitize_key( $s ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $s ) ); }
 function sanitize_text_field( $s ) { return trim( strip_tags( (string) $s ) ); } function sanitize_textarea_field( $s ) { return trim( strip_tags( (string) $s ) ); }

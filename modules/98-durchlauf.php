@@ -323,6 +323,7 @@ function mxdk_festhalten( $uid, &$s ) {
 			$gt = ''; if ( ! empty( $ref['gid'] ) ) { $gi2 = mxdk_idx( mxbo_liste( 'mxbo_gs' ), (string) $ref['gid'] ); if ( $gi2 >= 0 ) { $gt = (string) ( mxbo_liste( 'mxbo_gs' )[ $gi2 ]['t'] ?? '' ); } }
 			$hl[ $sid ] = array( 'ts' => (int) $s['ts'], 'asp' => $asp, 'th' => $g( 'glaub_thema' ) ?: $g( 'thema' ), 'gl' => mxdk_kurz( $gt ?: $g( 'glaubenssatz' ), 120 ), 'tr' => mxdk_kurz( $kurz_trig, 80 ), 'sv' => $g( 'staerke_vor' ), 'sn' => $g( 'staerke_nach' ), 'gv' => mxdk_g5( $g( 'glaub_staerke' ) ), 'gn' => mxdk_g5( $g( 'glaub_staerke_nach' ) ) );
 			update_user_meta( $uid, 'mxdl_heil', array_slice( $hl, -80, null, true ) );
+			do_action( 'mxdk_heil_gespeichert', $uid, $sid, $hl[ $sid ], $g( 'vereinbarung' ) ); // Nachprüfung nach 14 und 28 Tagen (modules/133-dd-nachpruefung.php)
 		}
 
 		// 5) Eigener Aspektname wird einem Oberaspekt zugeordnet (einmal je Name)
