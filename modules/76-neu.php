@@ -40,6 +40,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-12-08' => array(
+			array( 'neu', '<b>Fehler melden</b>: An jeder Antwort von Alma, Luna, Cognitus und Matrixxer AI Mind sitzt jetzt ein kleines „Falsch?“. Ein Tipp öffnet eine Karte, und du meldest eine falsche Aussage oder einen Fehler, ohne den Bereich zu verlassen. Danke, damit wird das Portal besser.' ),
 			array( 'neu', '<b>Astralreisen, Dissoziation und Erwachen sind offen</b>: Wer das Mentor Portal hat, kann jetzt Astralreisen mit Luna, die Dissoziation mit Cognitus und Erwachen mit Cognitus nutzen. Alle Bereiche des Mentor Portals sind damit für Mitglieder offen.' ),
 		),
 		'2026-12-03' => array(
