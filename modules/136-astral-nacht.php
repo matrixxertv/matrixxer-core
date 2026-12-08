@@ -110,7 +110,7 @@ function mxan_skript_reise( $tech, $ziel ) {
 }
 function mxan_skript_ueb( $text, $min ) {
 	$min = max( 3, min( 30, (int) $min ) );
-	return array( mxan_s( 'Leg dich bequem hin, Augen zu. Ich lese dir die Übung einmal vor. ' . $text, 15 ), mxan_s( 'Jetzt übst du in Stille. Ich melde mich mit einer Glocke, wenn die Zeit vorbei ist.', ( $min * 60 ) - 20 ), mxan_s( 'Die Zeit ist um. Komm langsam zurück, bewege Finger und Zehen und trag danach deinen Check-in ein.', 0, 1 ) );
+	return array( mxan_s( 'Leg dich bequem hin, Augen zu. Ich lese dir die Übung einmal vor.', 0 ), mxan_s( $text, 15 ), mxan_s( 'Jetzt übst du in Stille. Ich melde mich mit einer Glocke, wenn die Zeit vorbei ist.', ( $min * 60 ) - 20 ), mxan_s( 'Die Zeit ist um. Komm langsam zurück, bewege Finger und Zehen und trag danach deinen Check-in ein.', 0, 1 ) );
 }
 function mxan_skript_still( $min ) {
 	$min = max( 5, min( 30, (int) $min ) );
