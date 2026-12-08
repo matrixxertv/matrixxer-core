@@ -261,6 +261,14 @@ function mxb_ddmodus_html( $modus ) {
 	$ak = '<style>.mxb-alk{margin:0 0 14px;border-radius:18px;background:#efe8ff;border:1px solid #9a85f0;overflow:hidden}.mxb-alh{padding:12px 16px;background:#7459c0;color:#fff;font-size:1.05rem;font-weight:800}.mxb-alb{padding:14px 16px}.mxb-alb p{margin:0 0 12px;line-height:1.5;color:#241a52}.mxb-alb a{display:inline-block;padding:11px 22px;border-radius:999px;background:#7459c0;color:#fff!important;-webkit-text-fill-color:#fff;font-weight:800;text-decoration:none}</style>' . $ak;
 	return '<style>html body .mxb-dd-mod .mxbn-pane{display:block!important;column-count:1!important;grid-template-columns:none!important}html body .mxb-dd-mod .mxbn-karte{display:block!important;width:100%!important;max-width:none!important;float:none!important;margin:0 0 14px!important}html body .mxb-dd-mod .mxbn-karte .mxbn-kt{display:block!important}html body .mxb-dd-mod .mxbn-karte .mxbn-kt span{display:block!important;white-space:normal!important}html body .mxb-dd-mod .mxbn-karte .mxbn-kt small{display:block!important;margin:3px 0 0!important;white-space:normal!important}html body .mxb-dd-mod .mxbn-sel{width:100%!important;max-width:none!important}</style>' . ( function_exists( 'mxp_dd_css' ) ? mxp_dd_css() : '' ) . $ak . '<div class="mxp-dd mxp-dd-mod mxb-dd mxb-dd-mod">' . mxbn_html( array( 'slim' => 1, 'zu' => 1, 'mp' => 1, 'modus' => $modus ) ) . '</div>';
 }
+// Seit 1.741.2: Station 2 „Die zwei Seiten“ als eine Seite: oben mit Alma sprechen, darunter selbst eintragen
+function mxb_ddzs_html() {
+	if ( ! mxb_dd_ok() ) { return '<div class="mxk-card"><p>Dieser Bereich ist für dich noch nicht freigeschaltet.</p></div>'; }
+	$q = array( 'raum' => 'deepdive', 'dd' => 2 );
+	$ak = '<style>.mxb-alk{margin:0 0 14px;border-radius:18px;background:#efe8ff;border:1px solid #9a85f0;overflow:hidden}.mxb-alh{padding:12px 16px;background:#7459c0;color:#fff;font-size:1.05rem;font-weight:800}.mxb-alb{padding:14px 16px}.mxb-alb p{margin:0 0 12px;line-height:1.5;color:#241a52}.mxb-alb a{display:inline-block;padding:11px 22px;border-radius:999px;background:#7459c0;color:#fff!important;-webkit-text-fill-color:#fff;font-weight:800;text-decoration:none}</style>'
+		. '<div class="mxb-alk"><div class="mxb-alh">🦋 Mit Alma sprechen</div><div class="mxb-alb"><p>Alma führt dich durch die zwei Seiten eines Aspekts: welche Angst er tarnt, wofür er dient, sein Gegenpol, und wie beide zusammenfinden. Alles wird gleich bei deinen Aspekten gespeichert.</p><a href="' . esc_url( mxb_dd_url( $q ) ) . '" data-p="raum=deepdive&dd=2">Gespräch mit Alma beginnen</a></div></div>';
+	return $ak . '<div class="mxb-alh" style="border-radius:14px 14px 0 0;margin-top:6px">✍️ Selbst eintragen</div>' . mxb_deepdive_html( array( 'raum' => 'deepdive', 'dd' => 4 ) );
+}
 function mxb_ddego_html() {
 	if ( ! mxb_dd_ok() || ! function_exists( 'mxbn_html' ) ) { return '<div class="mxk-card"><p>Dieser Bereich ist für dich noch nicht freigeschaltet.</p></div>'; }
 	return ( function_exists( 'mxp_dd_css' ) ? mxp_dd_css() : '' ) . '<div class="mxp-dd mxp-dd-ego mxb-dd">' . mxbn_html( array( 'slim' => 1, 'zu' => 1, 'mp' => 1 ) ) . '</div>';
@@ -286,6 +294,7 @@ function mxb_raum_html( $q ) {
 	if ( 'deepdive' === $raum ) { return mxb_deepdive_html( $q ); }
 	if ( 'ddego' === $raum ) { return mxb_ddego_html(); }
 	if ( 'ddkomplett' === $raum ) { return mxb_ddkomplett_html(); }
+	if ( 'ddzs' === $raum ) { return mxb_ddzs_html(); }
 	if ( 'ddasp' === $raum ) { return mxb_ddmodus_html( 'asp' ); }
 	if ( 'ddws' === $raum ) { return mxb_ddmodus_html( 'ws' ); }
 	if ( 'heute' === $raum || ( empty( $q['v'] ) && empty( $q['t'] ) && empty( $q['sz'] ) ) ) { return mxb_heute_html(); }
@@ -306,7 +315,7 @@ function mxb_raum_html( $q ) {
 add_action( 'wp_ajax_mxb_raum', function () {
 	check_ajax_referer( 'mxb', 'n' );
 	$roh = array(); parse_str( (string) wp_unslash( $_POST['p'] ?? '' ), $roh );
-	$ddr = in_array( $roh['raum'] ?? '', array( 'deepdive', 'ddego', 'ddasp', 'ddws', 'ddkomplett' ), true ); // Portal Deep Dive hat eigenen Zugang
+	$ddr = in_array( $roh['raum'] ?? '', array( 'deepdive', 'ddego', 'ddzs', 'ddasp', 'ddws', 'ddkomplett' ), true ); // Portal Deep Dive hat eigenen Zugang
 	if ( ! ( $ddr && function_exists( 'mxb_dd_ok' ) && mxb_dd_ok() ) && ( ! function_exists( 'mxtf_ok' ) || ! mxtf_ok() ) ) { wp_send_json_error( 'Kein Zugriff.' ); }
 	$q = array();
 	foreach ( mxb_erlaubt() as $k ) { if ( isset( $roh[ $k ] ) && is_string( $roh[ $k ] ) ) { $q[ $k ] = sanitize_text_field( $roh[ $k ] ); } }
@@ -333,10 +342,9 @@ function mxb_weg_dd_html() {
 		. $a( '🧭', 'Worum geht es?', 'raum=deepdive', 'Einführung und Start' )
 		. $a( '🦋', 'Kompletter Deep Dive', 'raum=ddkomplett', 'Alle 5 Stationen, Alma führt' )
 		. $a( '⚡', '1 · Trigger verarbeiten', 'raum=deepdive&dd=1', 'Vom Auslöser bis zur Integration' )
-		. $a( '☯️', '2 · Die zwei Seiten eines Aspekts', 'raum=deepdive&dd=2', 'Angst dahinter und Stärke darin' )
+		. $a( '☯️', '2 · Die zwei Seiten eines Aspekts', 'raum=ddzs', 'Angst dahinter und Stärke darin, mit Alma oder selbst' )
 		. $a( '🔎', '3 · Alle Glaubenssätze', 'raum=deepdive&dd=3', 'Thema für Thema herausarbeiten' )
 		. ( function_exists( 'mxbn_html' ) ? $a( '🎭', '4 · Aspektarbeit', 'raum=ddasp', 'Rad der Aspekte, mit Alma oder selbst' ) . $a( '🛡️', '5 · Widerstände', 'raum=ddws', 'Festhalten und auflösen, mit Alma oder selbst' ) : $a( '🎭', '4 · Aspektarbeit', 'raum=deepdive&dd=5', 'Gespräch mit einem Aspekt, Alma führt' ) . $a( '🛡️', '5 · Widerstände', 'raum=deepdive&dd=6', 'Ansehen und auflösen, Alma führt' ) )
-		. ( function_exists( 'mxbn_vorschlaege' ) ? $a( '✍️', 'Selbst eintragen', 'raum=deepdive&dd=4', 'Die zwei Seiten eines Aspekts von Hand' ) : '' )
 		. $a( '📜', 'Meine Deep Dives', 'raum=deepdive&dds=protokoll', 'Protokoll nachlesen' )
 		. '</div>';
 }
