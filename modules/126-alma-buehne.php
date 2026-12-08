@@ -335,10 +335,8 @@ function mxb_weg_dd_html() {
 		. $a( '⚡', '1 · Trigger verarbeiten', 'raum=deepdive&dd=1', 'Vom Auslöser bis zur Integration' )
 		. $a( '☯️', '2 · Die zwei Seiten eines Aspekts', 'raum=deepdive&dd=2', 'Angst dahinter und Stärke darin' )
 		. $a( '🔎', '3 · Alle Glaubenssätze', 'raum=deepdive&dd=3', 'Thema für Thema herausarbeiten' )
-		. $a( '🎭', '4 · Aspektarbeit', 'raum=deepdive&dd=5', 'Gespräch mit einem Aspekt, Alma führt' )
-		. $a( '🛡️', '5 · Widerstände', 'raum=deepdive&dd=6', 'Ansehen und auflösen, Alma führt' )
+		. ( function_exists( 'mxbn_html' ) ? $a( '🎭', '4 · Aspektarbeit', 'raum=ddasp', 'Rad der Aspekte, mit Alma oder selbst' ) . $a( '🛡️', '5 · Widerstände', 'raum=ddws', 'Festhalten und auflösen, mit Alma oder selbst' ) : $a( '🎭', '4 · Aspektarbeit', 'raum=deepdive&dd=5', 'Gespräch mit einem Aspekt, Alma führt' ) . $a( '🛡️', '5 · Widerstände', 'raum=deepdive&dd=6', 'Ansehen und auflösen, Alma führt' ) )
 		. ( function_exists( 'mxbn_vorschlaege' ) ? $a( '✍️', 'Selbst eintragen', 'raum=deepdive&dd=4', 'Die zwei Seiten eines Aspekts von Hand' ) : '' )
-		. ( function_exists( 'mxbn_html' ) ? $a( '🎡', 'Mein Rad der Aspekte', 'raum=ddasp', 'Rad, alle Aspekte, Gespräch mit einem Aspekt' ) . $a( '🧱', 'Widerstände festhalten', 'raum=ddws', 'Festhalten und auflösen von Hand' ) : '' )
 		. $a( '📜', 'Meine Deep Dives', 'raum=deepdive&dds=protokoll', 'Protokoll nachlesen' )
 		. '</div>';
 }
@@ -493,7 +491,7 @@ function mxb_seite_html( $dd = false ) {
 		. '@media(max-width:699px){' . $p . '{padding:10px 12px!important}' . $p . '.mxb-ha{width:100%}' . $p . '.mxb-ha a,' . $p . '.mxb-ha button{flex:1;padding:9px 8px}}</style>';
 	return $css . $alma . mxb_css() . $hcss . '<div class="mxb-wrap' . ( $dd ? ' ddp' : '' ) . '" id="mxb-wrap">'
 		. '<div class="mxkt mxal mxb-kopf mxb-hd"><div class="mxb-hl"><small>Mentor Portal' . ( ! $dd && '' !== $chip ? ' · Kurs: ' . esc_html( $chip ) : '' ) . '</small><h2>' . ( $dd ? '🧭 Deep Dive mit ' : '✨ Wandel mit ' ) . esc_html( mxtf_name() ) . '</h2></div>'
-		. '<div class="mxb-ha">' . ( $dd ? '<a class="mxb-hs" data-p="raum=deepdive" href="' . esc_url( mxb_dd_url() ) . '">🏡 Start</a><a class="mxb-hs" data-p="raum=ddasp" href="' . esc_url( mxb_dd_url( array( 'raum' => 'ddasp' ) ) ) . '">🎭 Aspektarbeit</a><a class="mxb-hs" data-p="raum=ddws" href="' . esc_url( mxb_dd_url( array( 'raum' => 'ddws' ) ) ) . '">🛡️ Widerstände</a><a class="mxb-hs" data-p="raum=deepdive&dds=protokoll" href="' . esc_url( mxb_dd_url( array( 'raum' => 'deepdive', 'dds' => 'protokoll' ) ) ) . '">📜 Meine Deep Dives</a>' : '<a class="mxb-hs" data-voll="1" href="' . esc_url( mxtf_url() ) . '">🏡 Start</a><button type="button" data-t="k">📖 Kurs</button><button type="button" data-t="g">💬 Gespräche</button><button type="button" data-t="r">🌿 Mein Raum</button>' ) . '<button type="button" class="mxb-wk" style="display:none"><b>Dein Weg</b></button><button type="button" class="mxb-ek" style="display:none"><b>🌾 Ernte</b></button></div></div>'
+		. '<div class="mxb-ha">' . ( $dd ? '' : '<a class="mxb-hs" data-voll="1" href="' . esc_url( mxtf_url() ) . '">🏡 Start</a><button type="button" data-t="k">📖 Kurs</button><button type="button" data-t="g">💬 Gespräche</button><button type="button" data-t="r">🌿 Mein Raum</button>' ) . '<button type="button" class="mxb-wk" style="display:none"><b>Dein Weg</b></button><button type="button" class="mxb-ek" style="display:none"><b>🌾 Ernte</b></button></div></div>'
 		. '<div class="mxb" id="mxb">'
 		. '<aside class="mxb-w" aria-label="Dein Weg"><div class="mxb-wi">' . ( $dd ? '<input type="search" class="mxb-q" placeholder="Im Weg suchen" aria-label="Im Weg suchen">' . mxb_weg_dd_html() : mxb_weg_html() ) . '</div></aside>'
 		. '<main class="mxkt mxal mxb-st" aria-live="polite"><div class="mxb-lade">Einen Moment …</div></main>'
