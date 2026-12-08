@@ -54,6 +54,12 @@ function mxqe_arten() {
 	);
 }
 // Auswahl in der Eingabe (Dropdown mit kurzer Erklärung): Wert, Name, Erklärung
+// „Wie lange war ich weg?“ (seit 1.733.0): wie lange ein Aspekt am Steuer war, bevor ich wieder bei mir war. Schlüssel nie ändern (stehen in den Einträgen), neue hinten anfügen.
+function mxqe_weg_stufen() {
+	return array( 's' => array( 'Sekunden', 'Nur ein kurzer Moment, dann war ich wieder bei mir.' ), 'm' => array( 'Minuten', 'Ein paar Minuten, bis höchstens eine Stunde.' ), 'h' => array( 'Stunden', 'Mehrere Stunden, der Aspekt hatte den Tag im Griff.' ), 't' => array( 'Tage', 'Ein Tag oder länger.' ) );
+}
+function mxqe_weg_wahl() { $o = array(); foreach ( mxqe_weg_stufen() as $k => $x ) { $o[] = array( (string) $k, (string) $x[0], (string) $x[1] ); } return $o; }
+function mxqe_weg_wert() { $k = sanitize_key( wp_unslash( $_POST['wl'] ?? '' ) ); return isset( mxqe_weg_stufen()[ $k ] ) ? $k : ''; }
 function mxqe_wahl() {
 	$rs = array(); foreach ( function_exists( 'mxbn_rs_arten' ) ? (array) mxbn_rs_arten() : array() as $x ) { $rs[] = array( (string) $x['k'], (string) $x['n'], (string) $x['e'] ); }
 	$asp = array(); foreach ( function_exists( 'mxbo_aspekte' ) ? (array) mxbo_aspekte() : array() as $n ) { $asp[] = array( (string) $n, (string) $n, '' ); }
@@ -190,6 +196,7 @@ function mxqe_ergaenzen( $uid, $x ) {
 		if ( 'asp' === $a ) {
 			$bl = sanitize_key( wp_unslash( $_POST['bl'] ?? '' ) ); if ( function_exists( 'mxbn_luecken' ) && isset( mxbn_luecken()[ $bl ] ) ) { $e[ $ix ]['bl'] = $bl; }
 			$e[ $ix ]['t'] = mxqe_len( $tx, 1000 ); $e[ $ix ]['o'] = mxqe_zeile( 'ort', 300 );
+			$wl = mxqe_weg_wert(); if ( '' !== $wl ) { $e[ $ix ]['wl'] = $wl; } else { unset( $e[ $ix ]['wl'] ); }
 		} else {
 			$w = 'rs' === $a ? mxqe_zeile( 'w' ) : ''; if ( '' === $w && '' === $tx ) { return 'Bitte schreib auf, was war.'; }
 			$e[ $ix ]['w'] = $w; $e[ $ix ]['t'] = mxqe_len( $tx, 1000 ); $ort = mxqe_zeile( 'wo' ); if ( function_exists( 'mxbn_rs_orte' ) && in_array( $ort, mxbn_rs_orte(), true ) ) { $e[ $ix ]['wo'] = $ort; }
@@ -202,7 +209,7 @@ function mxqe_ergaenzen( $uid, $x ) {
 		$e = mxtb_eintraege(); $alt = null; $tag = '';
 		foreach ( $e as $d => $y ) { if ( ! is_array( $y ) ) { continue; } foreach ( (array) ( $y['trig'] ?? array() ) as $i => $t ) { if ( is_array( $t ) && (string) ( $t['qe'] ?? '' ) === $ref ) { $alt = $t; $tag = (string) $d; unset( $e[ $d ]['trig'][ $i ] ); $e[ $d ]['trig'] = array_values( $e[ $d ]['trig'] ); break 2; } } }
 		if ( null === $alt ) { return 'Der Eintrag wurde nicht gefunden.'; } mxtb_eintraege_save( $e ); $st = (int) ( $_POST['st'] ?? 0 );
-		$rt = mxbo_t_speichern( $uid, $tag, (string) ( $alt['z'] ?? '' ), mxqe_len( $tx, 600 ), '', mxqe_text( 're', 600 ), mxqe_text( 'da', 600 ), $asp, $st >= 1 && $st <= 5 ? (string) $st : '', mxqe_text( 'wu', 600 ), array( 'qe' => $ref ) );
+		$rt = mxbo_t_speichern( $uid, $tag, (string) ( $alt['z'] ?? '' ), mxqe_len( $tx, 600 ), '', mxqe_text( 're', 600 ), mxqe_text( 'da', 600 ), $asp, $st >= 1 && $st <= 5 ? (string) $st : '', mxqe_text( 'wu', 600 ), array( 'qe' => $ref ) + ( '' !== mxqe_weg_wert() ? array( 'wl' => mxqe_weg_wert() ) : array() ) );
 		return empty( $rt[0] ) ? (string) ( $rt[1] ?? 'Das hat nicht geklappt.' ) : '';
 	}
 	if ( 'gs' === $a ) {
@@ -311,7 +318,7 @@ function mxqe_cfg( $uid ) {
 	$sprj = function_exists( 'mxbo_sprung_arten_je' ) ? (array) mxbo_sprung_arten_je() : array(); $fo = array(); foreach ( function_exists( 'mxbn_ws_formen' ) ? mxbn_ws_formen() : array() as $k => $x ) { $fo[] = array( (string) $k, (string) $x[0], (string) $x[1] ); }
 	$url = function ( $a ) { return mxco_url( $a ); };
 	return array(
-		'n' => wp_create_nonce( 'mxqe' ), 'u' => admin_url( 'admin-ajax.php' ), 's' => mxqe_stand( $uid ), 'arten' => mxqe_arten(), 'ber' => mxqe_bereiche(), 'wahl' => mxqe_wahl(),
+		'n' => wp_create_nonce( 'mxqe' ), 'u' => admin_url( 'admin-ajax.php' ), 's' => mxqe_stand( $uid ), 'arten' => mxqe_arten(), 'ber' => mxqe_bereiche(), 'wahl' => mxqe_wahl(), 'weg' => mxqe_weg_wahl(),
 		'asp' => function_exists( 'mxbo_aspekte' ) ? array_values( (array) mxbo_aspekte() ) : array(), 'lu' => function_exists( 'mxbn_luecken' ) ? mxbn_luecken() : array(),
 		'themen' => array_merge( function_exists( 'mxbo_glaub_themen' ) ? array_values( (array) mxbo_glaub_themen() ) : array(), array( 'Sonstiges' ) ),
 		'wsg' => function_exists( 'mxbn_ws_gegen' ) ? mxbn_ws_gegen() : array(), 'wsf' => $fo, 'sprj' => $sprj, 'orte' => function_exists( 'mxbn_rs_orte' ) ? mxbn_rs_orte() : array(),
@@ -446,10 +453,10 @@ function mxqe_js() {
    haupt("Im Nachtlabor ergänzen",function(){var u=C.unl+(C.unl.indexOf("?")>-1?"&":"?")+"qt="+encodeURIComponent(x.ref);[].forEach.call(fu.querySelectorAll("button"),function(b){b.disabled=true});post({o:"fertig",id:x.id},function(er){if(er){je.textContent=er;return}location.href=u})});return}
   if(a==="koe"||a==="gef"){box.appendChild(el("p","",x.tx));box.appendChild(el("p","mxqe-er","Der Eintrag steht in deinem Tagebuch. Unter „Wie geht es mir?“ im Logbuch trägst du Körper und Gefühle ausführlich ein."));box.appendChild(je);
    haupt("Im Logbuch ergänzen",function(){[].forEach.call(fu.querySelectorAll("button"),function(b){b.disabled=true});post({o:"fertig",id:x.id},function(er){if(er){je.textContent=er;return}location.href=C.ulo})});return}
-  if(a==="asp"){box.appendChild(el("p","","🎭 "+x.tx.split(" · ")[0]));F.bl=wahlFeld(box,"Wie war der Wechsel?",Object.keys(C.lu||{}).map(function(k){return [k,C.lu[k],""]}),"","Auswählen (freiwillig)");F.tx=textFeld(box,"Was war los?",ohneText,"",1);F.ort=zeileFeld(box,"Wo oder mit wem?","","Zum Beispiel: Arbeit, Partner");
-   box.appendChild(je);haupt("Speichern & fertig",function(){los({o:"erg",bl:F.bl.value,tx:F.tx.value,ort:F.ort.value})});return}
-  if(a==="trig"){F.tx=textFeld(box,"Was hat dich getriggert?",x.tx,"",1);F.re=textFeld(box,"Meine Reaktion","","",1);F.da=textFeld(box,"Was lag darunter?","","",1);F.as=wahlFeld(box,"Welcher Aspekt hat reagiert?",asps,"","Auswählen (freiwillig)");F.st=wahlFeld(box,"Wie stark?",[["1","1 · kaum"],["2","2 · leicht"],["3","3 · mittel"],["4","4 · stark"],["5","5 · sehr stark"]],"","Auswählen (freiwillig)");F.wu=textFeld(box,"So wäre ich als wahres Selbst","","",1);
-   box.appendChild(je);haupt("Speichern & fertig",function(){los({o:"erg",tx:F.tx.value,re:F.re.value,da:F.da.value,as:F.as.value,st:F.st.value,wu:F.wu.value})});return}
+  if(a==="asp"){box.appendChild(el("p","","🎭 "+x.tx.split(" · ")[0]));F.bl=wahlFeld(box,"Wie war der Wechsel?",Object.keys(C.lu||{}).map(function(k){return [k,C.lu[k],""]}),"","Auswählen (freiwillig)");F.tx=textFeld(box,"Was war los?",ohneText,"",1);F.ort=zeileFeld(box,"Wo oder mit wem?","","Zum Beispiel: Arbeit, Partner");F.wl=wahlFeld(box,"Wie lange war ich weg?",C.weg||[],"","Auswählen (freiwillig)");
+   box.appendChild(je);haupt("Speichern & fertig",function(){los({o:"erg",bl:F.bl.value,tx:F.tx.value,ort:F.ort.value,wl:F.wl.value})});return}
+  if(a==="trig"){F.tx=textFeld(box,"Was hat dich getriggert?",x.tx,"",1);F.re=textFeld(box,"Meine Reaktion","","",1);F.da=textFeld(box,"Was lag darunter?","","",1);F.as=wahlFeld(box,"Welcher Aspekt hat reagiert?",asps,"","Auswählen (freiwillig)");F.st=wahlFeld(box,"Wie stark?",[["1","1 · kaum"],["2","2 · leicht"],["3","3 · mittel"],["4","4 · stark"],["5","5 · sehr stark"]],"","Auswählen (freiwillig)");F.wu=textFeld(box,"So wäre ich als wahres Selbst","","",1);F.wl=wahlFeld(box,"Wie lange war ich weg?",C.weg||[],"","Auswählen (freiwillig)");
+   box.appendChild(je);haupt("Speichern & fertig",function(){los({o:"erg",tx:F.tx.value,re:F.re.value,da:F.da.value,as:F.as.value,st:F.st.value,wu:F.wu.value,wl:F.wl.value})});return}
   if(a==="gs"){F.pol=wahlFeld(box,"Positiv oder negativ?",[["pos","Positiv: er trägt mich"],["neg","Negativ: er bremst mich"]],"","Auswählen …");F.th=wahlFeld(box,"Thema",C.themen||[],"Sonstiges",null);F.tx=textFeld(box,"Der Glaubenssatz",x.tx,"",1);var nb=el("div","");nb.hidden=true;box.appendChild(nb);F.neu=textFeld(nb,"Dein neuer hilfreicher Glaubenssatz","","",1);F.pol.addEventListener("change",function(){nb.hidden=F.pol.value!=="neg"});
    F.as=wahlFeld(box,"Zu welchem Aspekt gehört er?",asps,"","Auswählen (freiwillig)");F.s=wahlFeld(box,"Wie stark wirkt er?",[["1","1 · kaum"],["2","2 · leicht"],["3","3 · mittel"],["4","4 · stark"],["5","5 · sehr stark"]],"","Auswählen (freiwillig)");
    box.appendChild(je);haupt("Speichern & fertig",function(){los({o:"erg",pol:F.pol.value,th:F.th.value,tx:F.tx.value,neu:F.neu.value,as:F.as.value,s:F.s.value})});return}

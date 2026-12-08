@@ -112,5 +112,15 @@ $r = ruf( array( 'o' => 'erg', 'id' => $idE, 'tx' => '' ) ); pruefe( ! $r['succe
 $qs = file_get_contents( dirname( __DIR__ ) . '/modules/120-schnelleintrag.php' ); pruefe( false === strpos( $qs, 'Mentor Portal bleibt getrennt' ) && false !== strpos( $qs, 'mxqe-mp' ), 'Mentor Portal: Schnelleintrag wird geladen (Knopf „Schnell“ in der Leiste öffnet die Karte), schwebender Knopf dort ausgeblendet' );
 
 @unlink( $GLOBALS['MXT_M'] );
+// „Wie lange war ich weg?“ (1.733.0): Aspekt und Trigger speichern die Stufe, Unbekanntes wird verworfen, Leeres entfernt sie
+$r = ruf( array( 'o' => 'neu', 'a' => 'asp', 'tx' => '', 'w' => 'Der Wütende' ) ); $idW = $r['data']['id'];
+$r = ruf( array( 'o' => 'erg', 'id' => $idW, 'tx' => 'Streit', 'wl' => 'h' ) ); $e = mxbo_alle( 1 ); $lw = end( $e ); pruefe( $r['success'] && 'h' === ( $lw['wl'] ?? '' ), 'Aspekt speichert „Stunden“' );
+$r = ruf( array( 'o' => 'neu', 'a' => 'asp', 'tx' => '', 'w' => 'Der Wütende' ) ); $idW2 = $r['data']['id'];
+$r = ruf( array( 'o' => 'erg', 'id' => $idW2, 'tx' => 'x', 'wl' => 'erfunden' ) ); $e = mxbo_alle( 1 ); $lw = end( $e ); pruefe( $r['success'] && ! isset( $lw['wl'] ), 'unbekannte Stufe wird verworfen' );
+$r = ruf( array( 'o' => 'neu', 'a' => 'trig', 'tx' => 'Wieder übergangen', 'z' => '10:00' ) ); $idT3 = $r['data']['id'];
+$r = ruf( array( 'o' => 'erg', 'id' => $idT3, 'tx' => 'Wieder übergangen', 'wl' => 'm' ) ); $tg = mxtb_eintraege()[ gmdate( 'Y-m-d' ) ]['trig'] ?? array(); $hat = false; foreach ( $tg as $t ) { if ( ( $t['qe'] ?? '' ) === $idT3 && 'm' === ( $t['wl'] ?? '' ) ) { $hat = true; } } pruefe( $r['success'] && $hat, 'Trigger speichert „Minuten“' );
+$st = mxbn_wl_stand( 1 ); pruefe( 2 === $st['n'] && 1 === $st['a']['h'] && 1 === $st['a']['m'] && 0 === $st['b']['h'], 'Rückkehr-Stand zählt beide Quellen in den letzten 30 Tagen' );
+pruefe( 4 === count( mxqe_weg_wahl() ) && 's' === mxqe_weg_wahl()[0][0], 'vier Stufen mit Erklärung' );
+
 if ( $fehler ) { echo "FEHLER (" . count( $fehler ) . " von $zahl):\n - " . implode( "\n - ", $fehler ) . "\n"; exit( 1 ); }
 echo "ALLES OK ($zahl Prüfungen, Schnelleintrag)\n";
