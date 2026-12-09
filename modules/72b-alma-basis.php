@@ -309,7 +309,7 @@ function mxab_beweis_html() {
 	// Gelöst und Nachprüfung
 	$gel = 0; foreach ( (array) $p['done'] as $id => $d ) { if ( ! empty( $d['geloest'] ) && in_array( $alle[ $id ]['typ'] ?? '', array( 'sitzung', 'positiv' ), true ) ) { $gel++; } }
 	$np = array(); foreach ( (array) ( $p['np'] ?? array() ) as $id => $due ) { if ( isset( $alle[ $id ] ) ) { $np[] = esc_html( $alle[ $id ]['titel'] ) . ' (ab ' . esc_html( wp_date( 'j.n.', (int) $due ) ) . ')'; } }
-	$h .= '<div class="mxab-c"><h3>Gelöst und wieder geprüft</h3><p>' . (int) $gel . ' Themen hast du als gelöst abgeschlossen. Nach zwei und nach sechs Wochen kommt jedes Thema kurz zur Kontrolle zurück, denn erst im Alltag zeigt sich, ob es wirklich weg ist.</p>' . ( $np ? '<p class="mxab-k">Kommt zur Kontrolle: ' . implode( ', ', $np ) . '</p>' : '' ) . '</div>';
+	$h .= '<div class="mxab-c"><h3>Gelöst und wieder geprüft</h3><p>' . (int) $gel . ' Themen hast du als integriert abgeschlossen. Nach zwei und nach sechs Wochen kommt jedes Thema kurz zur Kontrolle zurück, denn erst im Alltag zeigt sich, ob es wirklich weg ist.</p>' . ( $np ? '<p class="mxab-k">Kommt zur Kontrolle: ' . implode( ', ', $np ) . '</p>' : '' ) . '</div>';
 	// Messgröße
 	$ms = get_user_meta( get_current_user_id(), 'mxab_m', true ); $ms = is_array( $ms ) ? $ms : array(); $ap = esc_url( admin_url( 'admin-post.php' ) );
 	$h .= '<div class="mxab-c"><h3>Meine Messgröße im Alltag</h3>';

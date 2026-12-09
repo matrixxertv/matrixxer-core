@@ -445,7 +445,7 @@ function mxtf_kontext( $t = '' ) {
 	}
 	$cur = $t && mxtf_thema( $t ) ? "\nAktuelles Thema, an dem sie gerade arbeitet: " . mxtf_thema( $t )[0] . ' (' . mxtf_thema( $t )[1] . ')' : '';
 	$g = trim( mxtf_gedaechtnis() );
-	return ( '' !== $g ? "Dein Gedächtnis über {{NAME}} (von dir selbst fortgeschrieben, nutze es aktiv und halte ihr Widersprüche und Fortschritte mit Datum vor):\n" . $g . "\n\n" : '' ) . ( '' !== $o ? "Das hat {{NAME}} bisher im Arbeitsbereich aufgeschrieben (neueste zuerst):\n" . $o : '{{NAME}} hat noch nichts aufgeschrieben.' ) . $cur;
+	return ( '' !== $g ? "Dein Gedächtnis über {{NAME}} (von dir selbst fortgeschrieben, nutze es aktiv und halte ihr Widersprüche und Fortschritte mit Datum vor):\n" . $g . "\n\n" : '' ) . ( '' !== $o ? "Das hat {{NAME}} bisher im Arbeitsbereich aufgeschrieben (neueste zuerst):\n" . $o : '{{NAME}} hat noch nichts aufgeschrieben.' ) . $cur . ( function_exists( 'mxsw_kontext' ) ? mxsw_kontext() : '' );
 }
 // Seit 1.536.0 in drei Teilen, damit die KI-Kosten sinken (siehe mxw_claude, Blöcke): A = fester Auftrag und Wissen (ändert sich fast nie),
 // B = das große Datenpaket der Person (ändert sich höchstens stündlich), C = Gedächtnis, Arbeitsbereich, Thema (ändert sich laufend, ist aber klein).
