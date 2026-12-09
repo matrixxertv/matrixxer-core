@@ -23,9 +23,9 @@ $h = mxdz_html();
 pruefe( false !== strpos( $h, 'data-t="ue">Übungen' ), 'Reiter Übungen in der Leiste' );
 pruefe( false !== strpos( $h, 'data-p="ue"' ), 'Panel Übungen vorhanden' );
 pruefe( false !== strpos( $h, 'data-zur="1"' ), 'Zurückholen-Knopf vorhanden' );
-pruefe( false !== strpos( $h, 'data-p="lp"' ) && false !== strpos( $h, 'Die fünf Tiefen' ) && false !== strpos( $h, 'data-lpd="1"' ), 'Lehrplan: Kapitel, Lektionen, Infokarte' );
+pruefe( false !== strpos( $h, 'data-p="lp"' ) && false !== strpos( $h, 'data-lpd="1"' ), 'Lehrplan: Kapitel, Lektionen, Infokarte' );
 pruefe( false !== strpos( $h, 'data-t="weg">Stufen' ), 'Stufen-Reiter erhalten' );
-pruefe( false !== strpos( $h, 'Tiefe 1: Selbstbeobachtung' ), 'Lektionen heißen Tiefe' );
+pruefe( false === strpos( $h, 'bisherigen Übungsreihe' ), 'Kein Link zur bisherigen Übungsreihe' );
 foreach ( mxdz_stufen() as $i => $x ) { pruefe( false !== strpos( $h, 'data-ue="' ) , 'Liste' ); break; }
 pruefe( false !== strpos( mxdz_stufen()[8][2], 'Gegenstand' ), 'Stufe 8 nennt den Gegenstand' );
 pruefe( false !== strpos( mxdz_stufen()[1][2], 'Autofahren' ), 'Stufe 1 nennt das Autofahren' );

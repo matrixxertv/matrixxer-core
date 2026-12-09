@@ -364,18 +364,13 @@ function mxdu_zusatz() {
 		8 => 'Alternative ohne Lichtpunkt: einen Gegenstand fokussieren, zum Beispiel eine Tasse auf dem Tisch oder einen Vorhang, fünf bis zehn Minuten extrem genau ansehen (Reiter Übungen).',
 	);
 }
-/** Reiter Lehrplan: nur Kapitel und Lektionen der Academy, rechts eine Infokarte (worum es geht), keine Links */
+/** Reiter Lehrplan: nur die Liste der Kapitel und Lektionen (die neun Stufen), rechts eine Infokarte, worum es geht. Keine Übung, keine Knöpfe. */
 function mxdu_lehrplan_panel() {
-	if ( ! function_exists( 'mxacd_c_dissoziation' ) ) { return ''; }
-	$c = mxacd_c_dissoziation(); if ( empty( $c['gruppen'] ) || ! is_array( $c['gruppen'] ) ) { return ''; }
-	$l = ''; $d = ''; $n = 0;
-	foreach ( $c['gruppen'] as $g ) {
-		$l .= '<div class="mxdu-gl">' . esc_html( $g[0] ) . '</div>';
-		foreach ( $g[1] as $x ) {
-			$n++; $p = ( ! empty( $x['p'][0] ) ) ? $x['p'][0] : '';
-			$l .= '<button type="button" data-lp="' . $n . '"' . ( 1 === $n ? ' class="an"' : '' ) . '><em>' . $n . '</em><span class="t">' . esc_html( $x['t'] ) . '</span></button>';
-			$d .= '<div class="mxdz-d' . ( 1 === $n ? ' an' : '' ) . '" data-lpd="' . $n . '"><div class="mxdz-c"><p class="mxdu-chips"><span>' . esc_html( $g[0] ) . '</span><span>Lektion ' . $n . '</span></p><h3>' . esc_html( $x['t'] ) . '</h3><p>' . esc_html( $p ) . '</p></div></div>';
-		}
+	$st = mxdz_stufen(); $S = mxdz_state(); $l = ''; $d = '';
+	foreach ( $st as $i => $x ) {
+		$o = mxdz_offen( $i, $S );
+		$l .= '<button type="button" data-lp="' . (int) $i . '"' . ( 1 === (int) $i ? ' class="an"' : '' ) . '><em>' . ( $o ? (int) $i : '&#128274;' ) . '</em><span class="t">' . esc_html( $x[0] ) . '</span></button>';
+		$d .= '<div class="mxdz-d' . ( 1 === (int) $i ? ' an' : '' ) . '" data-lpd="' . (int) $i . '"><div class="mxdz-c"><p class="mxdu-chips"><span>Kapitel ' . (int) $i . ' von ' . count( $st ) . '</span></p><h3>' . esc_html( $x[0] ) . '</h3><p>' . esc_html( $x[1] ) . '</p></div></div>';
 	}
-	return '<div class="mxdz-p" data-p="lp"><div class="mxdz-2"><div class="mxdz-l mxdu-l">' . $l . '</div><div><button type="button" class="mxdz-b s mxdu-back" data-lpback="1">&larr; Alle Lektionen</button>' . $d . '</div></div></div>';
+	return '<div class="mxdz-p" data-p="lp"><div class="mxdz-2"><div class="mxdz-l mxdu-l">' . $l . '</div><div><button type="button" class="mxdz-b s mxdu-back" data-lpback="1">&larr; Alle Kapitel</button>' . $d . '</div></div></div>';
 }
