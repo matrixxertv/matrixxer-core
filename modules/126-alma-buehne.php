@@ -376,10 +376,11 @@ function mxb_weg_html() {
 			$mn++; $fm = 0; $zl = '';
 			foreach ( $m['sitzungen'] as $x ) {
 				$ges++; if ( isset( $p['done'][ $x['id'] ] ) && ! isset( $p['wdh'][ $x['id'] ] ) ) { $fm++; $fg++; }
-				$sy = isset( $se[ $x['id'] ] ) ? '▶' : ( isset( $p['wdh'][ $x['id'] ] ) ? '🔁' : ( isset( $p['done'][ $x['id'] ] ) ? '✔' : '○' ) );
-				$zl .= '<a class="mxb-i mxb-s" data-p="' . esc_attr( 'v=sitzung&sz=' . $x['id'] ) . '" href="' . esc_url( mxtf_url_sitzung( $x['id'] ) ) . '"><i>' . $sy . '</i><span>' . esc_html( $x['titel'] ) . ( $x['id'] === $nid ? ' <u>jetzt dran</u>' : '' ) . '</span></a>';
+				$fert = isset( $p['done'][ $x['id'] ] ) && ! isset( $p['wdh'][ $x['id'] ] ); // erledigt: grüner Haken im Kreis, grüne Schrift (seit 1.755.1, auch wenn die Sitzung noch gespeichert ist)
+				$sy = $fert ? '✓' : ( isset( $se[ $x['id'] ] ) ? '▶' : ( isset( $p['wdh'][ $x['id'] ] ) ? '🔁' : '○' ) );
+				$zl .= '<a class="mxb-i mxb-s' . ( $fert ? ' mxb-ok' : '' ) . '" data-p=""' . esc_attr( 'v=sitzung&sz=' . $x['id'] ) . '" href="' . esc_url( mxtf_url_sitzung( $x['id'] ) ) . '"><i>' . $sy . '</i><span>' . esc_html( $x['titel'] ) . ( $x['id'] === $nid ? ' <u>jetzt dran</u>' : '' ) . '</span></a>';
 			}
-			$mods .= '<details class="mxb-m"' . ( $m['id'] === $am ? ' open' : '' ) . '><summary><b>' . esc_html( $mn . '. ' . preg_replace( '/^[^\p{L}\p{N}]+/u', '', (string) $m['titel'] ) ) . '</b><em>' . $fm . '/' . count( $m['sitzungen'] ) . '</em></summary>' . $zl . '</details>';
+			$mods .= '<details class="mxb-m' . ( count( $m['sitzungen'] ) > 0 && $fm >= count( $m['sitzungen'] ) ? ' mxb-md' : '' ) . '"' . ( $m['id'] === $am ? ' open' : '' ) . '><summary><b>' . esc_html( $mn . '. ' . preg_replace( '/^[^\p{L}\p{N}]+/u', '', (string) $m['titel'] ) ) . '</b><em>' . $fm . '/' . count( $m['sitzungen'] ) . '</em></summary>' . $zl . '</details>';
 		}
 		$h .= $a( '🧭', 'Kurs-Start', 'v=pfad', 'Weitermachen, Wiederholung, Was passt heute' );
 		$h .= '<div class="mxb-g">Kurs · ' . (int) $fg . ' von ' . (int) $ges . '</div>' . $mods;
@@ -426,6 +427,11 @@ function mxb_css() {
 		. $f . 'a.mxb-s{margin-left:8px;padding:6px 8px}' . $f . 'a.mxb-s span{font-weight:500;font-size:.88rem}'
 		. $f . 'a.mxb-s span u{margin-left:4px;padding:1px 7px;border-radius:99px;background:#d9b95f;font-size:.68rem;text-decoration:none;color:#241800!important;-webkit-text-fill-color:#241800!important}'
 		. '.mxb-g{margin:14px 0 4px;padding:0 6px;font-size:.74rem;letter-spacing:.04em;text-transform:uppercase;color:#d9b95f}'
+		. $f . 'a.mxb-i.mxb-ok i{width:19px;height:19px;border:2px solid #6fe3a0;border-radius:50%;color:#6fe3a0;font-size:.7rem;font-weight:900;line-height:15px;margin-top:1px}'
+		. $f . 'a.mxb-i.mxb-ok:not(.on) span{color:#6fe3a0!important;-webkit-text-fill-color:#6fe3a0!important}'
+		. $f . 'a.mxb-i.mxb-ok.on i{border-color:#14663a;color:#14663a!important;-webkit-text-fill-color:#14663a!important}'
+		. $f . 'details.mxb-md>summary b,' . $f . 'details.mxb-md>summary em{color:#6fe3a0!important;-webkit-text-fill-color:#6fe3a0!important}'
+		. $f . 'details.mxb-md>summary b::before{content:"✓";display:inline-block;width:17px;height:17px;margin-right:7px;border:2px solid #6fe3a0;border-radius:50%;font-size:.68rem;font-weight:900;line-height:13px;text-align:center;vertical-align:1px}'
 		. $f . 'details.mxb-m{margin:4px 0;border:0;background:transparent}'
 		. $f . 'details.mxb-m>summary{display:flex;justify-content:space-between;gap:8px;padding:7px 8px;cursor:pointer;list-style:none;border-radius:12px;color:#fff}'
 		. $f . 'details.mxb-m>summary::-webkit-details-marker{display:none}'
