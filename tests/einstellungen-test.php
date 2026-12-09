@@ -200,9 +200,9 @@ for ( $i = 0; $i < 5; $i++ ) { $m = $tu( 'mxse_email', array( 'email' => 'neu@ex
 p( 'pw_falsch' === $m && 'zu_oft' === $tu( 'mxse_email', array( 'email' => 'neu@example.test', 'pw_akt' => 'geheim-alt' ) ) && ! $GLOBALS['UPD'], 'Nach 5 Fehlversuchen muss gesperrt sein (auch mit richtigem Passwort)' );
 $GLOBALS['TR'] = array(); $_POST = array();
 // 7) Rechnungsadresse speichern, Inhalte zum Aufklappen holen
-$voll = array( 'adr_first_name' => 'Mira', 'adr_last_name' => 'Muster', 'adr_address_1' => 'Weg 1', 'adr_postcode' => '8010', 'adr_city' => 'Graz', 'adr_country' => 'AT' );
+$voll = array( 'adr_first_name' => 'Mira', 'adr_last_name' => 'Muster', 'adr_address_1' => 'Musterweg 1', 'adr_postcode' => '12345', 'adr_city' => 'Musterstadt', 'adr_country' => 'AT' );
 p( 'adr_fehlt' === $tu( 'mxse_adresse', array( 'adr_city' => '' ) + $voll ) && '' === get_user_meta( 1, 'billing_first_name', true ), 'Adresse: unvollständige Adresse darf nicht gespeichert werden' );
-p( 'adr_ok' === $tu( 'mxse_adresse', $voll ) && 'Graz' === get_user_meta( 1, 'billing_city', true ) && 'AT' === get_user_meta( 1, 'billing_country', true ), 'Adresse: Speichern klappt nicht' );
+p( 'adr_ok' === $tu( 'mxse_adresse', $voll ) && 'Musterstadt' === get_user_meta( 1, 'billing_city', true ) && 'AT' === get_user_meta( 1, 'billing_country', true ), 'Adresse: Speichern klappt nicht' );
 // Mein tragender Satz: Abschnitt in Mein Tag, Dauer wählbar, Satz setzen und beenden
 $h = $seite( 'basecamp' ); preg_match( '#<details class="mxse-d" data-s="satz".*?</details>#s', $h, $sz ); $sz = $sz[0] ?? '';
 preg_match( '#<select name="oft">.*?</select>#s', $sz, $szz ); $szz = $szz[0] ?? ''; $sz = str_replace( $szz, '', $sz );
@@ -220,7 +220,7 @@ $hol = function ( $was ) { $_POST = array( 'was' => $was ); try { call_user_func
 p( false !== strpos( $hol( 'recht:Impressum' ), 'Impressum-Text' ) && false !== strpos( $hol( 'recht:Datenschutz' ), 'Datenschutz-Text' ) && 'FEHLER' === $hol( 'recht:Geheim' ) && 'FEHLER' === $hol( 'irgendwas' ), 'Rechtliches: Inhalt der Seiten kommt nicht (oder es kommt zu viel)' );
 p( false !== strpos( $hol( 'bestellungen' ), 'noch keine Bestellung' ), 'Bestellungen: leere Liste muss freundlich sein' );
 p( false !== strpos( $hol( 'kurse' ), 'mxk-account' ) && false !== strpos( $hol( 'zugaenge' ), 'noch keine freigeschalteten' ), 'Kurse und Zugänge: Inhalt kommt nicht' );
-$tu( 'mxse_adresse', array( 'art' => 'shipping' ) + $voll ); p( 'Graz' === get_user_meta( 1, 'shipping_city', true ) && '' === get_user_meta( 1, 'billing_city', true ), 'Lieferadresse: wird nicht getrennt von der Rechnungsadresse gespeichert' );
+$tu( 'mxse_adresse', array( 'art' => 'shipping' ) + $voll ); p( 'Musterstadt' === get_user_meta( 1, 'shipping_city', true ) && '' === get_user_meta( 1, 'billing_city', true ), 'Lieferadresse: wird nicht getrennt von der Rechnungsadresse gespeichert' );
 $_POST = array();
 
 if ( ! empty( $argv[1] ) ) {

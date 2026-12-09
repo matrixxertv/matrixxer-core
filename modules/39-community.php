@@ -904,7 +904,7 @@ function mxzt_alias( $z ) {
 function mxzt_tz( $uid = 0 ) {
 	$uid = (int) ( $uid ?: get_current_user_id() );
 	$z = isset( $_COOKIE['mx_tz'] ) ? sanitize_text_field( rawurldecode( wp_unslash( $_COOKIE['mx_tz'] ) ) ) : '';
-	if ( '' !== $z && ! mxzt_ok( $z ) ) { $z = mxzt_alias( $z ); } // Browser melden teils alte Namen (Vietnam: Asia/Saigon), die nicht jeder Server kennt
+	if ( '' !== $z && ! mxzt_ok( $z ) ) { $z = mxzt_alias( $z ); } // Browser melden teils alte Namen (zum Beispiel Asia/Saigon), die nicht jeder Server kennt
 	if ( mxzt_ok( $z ) ) { if ( $uid && get_user_meta( $uid, 'mx_tz', true ) !== $z ) { update_user_meta( $uid, 'mx_tz', $z ); } return $z; }
 	$m = $uid ? (string) get_user_meta( $uid, 'mx_tz', true ) : ''; if ( mxzt_ok( $m ) ) { return $m; }
 	return wp_timezone_string();

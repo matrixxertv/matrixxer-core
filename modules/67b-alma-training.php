@@ -37,7 +37,7 @@ function mxat_lerne_erkennen( $q ) {
 }
 // Was Alma statt der rohen Nachricht bekommt: sie bestätigt kurz und setzt es sofort um
 function mxat_lerne_auftrag( $satz ) {
-	return 'NEUE LEHRE von Nicki (ist jetzt gespeichert und gilt ab sofort für alle Gespräche, vor allen Quellen): „' . $satz . '“ '
+	return 'NEUE LEHRE der Academy (ist jetzt gespeichert und gilt ab sofort für alle Gespräche, vor allen Quellen): „' . $satz . '“ '
 		. 'Bestätige in ein bis zwei Sätzen in deinen Worten, wie du das künftig angehst, und wende es schon in diesem Gespräch an. Frage nur nach, wenn die Lehre unklar ist.';
 }
 function mxat_lehre_zeilen( $max ) {
@@ -57,7 +57,7 @@ function mxat_zusatz( $t, $bereich, $kurz ) {
 	if ( 'alma' !== $bereich ) { return $t; }
 	$regeln = mxat_text( 'mxat_regeln', 3000 );
 	$lehre = mxat_lehre_zeilen( $kurz ? 2500 : 8000 );
-	if ( $lehre ) { $t = "UNSERE SICHT (von Nicki gelernte Ansichten: sie haben Vorrang vor allen Quellen, auch vor Seth. Widerspricht eine Standardmethode oder eine Quelle diesen Sätzen, folgst du den Sätzen und schlägst die Standardmethode nicht vor):\n- " . implode( "\n- ", $lehre ) . "\n\n" . $t; }
+	if ( $lehre ) { $t = "UNSERE SICHT (in der Academy gelernte Ansichten: sie haben Vorrang vor allen Quellen, auch vor Seth. Widerspricht eine Standardmethode oder eine Quelle diesen Sätzen, folgst du den Sätzen und schlägst die Standardmethode nicht vor):\n- " . implode( "\n- ", $lehre ) . "\n\n" . $t; }
 	if ( ! $kurz ) {
 		$w = mxat_text( 'mxat_wissen', 20000 );
 		if ( '' !== $w ) { $t .= "ZUSÄTZLICHES WISSEN VON NICKI UND JONATHAN (gilt wie ihr eigenes Wissen, nutze es, wenn es die Frage voranbringt):\n" . $w . "\n\n"; }

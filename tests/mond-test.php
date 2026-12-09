@@ -23,7 +23,7 @@ foreach ( $erw as $tag => $e ) {
 }
 $i = mxtb_mond_info( '2026-11-09', $vn ); if ( 1 !== $i['alter'] || $i['hell'] > 1 ) { $f[] = 'Neumond-Tag ist nicht Mondtag 1 mit 0 %'; }
 $i = mxtb_mond_info( '2026-11-24', $vn ); if ( 16 !== $i['alter'] || 100 !== $i['hell'] ) { $f[] = 'Vollmond-Tag: Mondtag oder Beleuchtung falsch (' . $i['alter'] . ', ' . $i['hell'] . ')'; }
-// Ortszeit: Vollmond am 29.6.2026 um 23:57 UTC ist in Vietnam schon der 30.6.
+// Ortszeit: Vollmond am 29.6.2026 um 23:57 UTC ist in Asien (UTC+7) schon der 30.6.
 if ( 'Vollmond' !== mxtb_mond_info( '2026-06-29', $utc )['name'] || 'Vollmond' !== mxtb_mond_info( '2026-06-30', $vn )['name'] || 'Vollmond' === mxtb_mond_info( '2026-06-29', $vn )['name'] ) { $f[] = 'Ortszeit wird nicht beachtet'; }
 // ein ganzes Jahr: jeder Name der festen Phasen steht genau an einem Tag je Mondumlauf
 $z = array();

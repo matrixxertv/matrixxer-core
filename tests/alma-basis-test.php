@@ -38,7 +38,7 @@ foreach ( array( 'beziehung', 'arbeit', 'identitaet', 'zukunft', 'maennlich' ) a
 $ohne = array(); foreach ( $alle as $id => $s ) { if ( 'sitzung' === $s['typ'] && '' === $s['erkl'] ) { $ohne[] = $id; } }
 pruefe( ! $ohne, 'Jede Sitzung hat einen Erklärtext, es fehlen: ' . implode( ',', $ohne ) );
 $alt = ''; foreach ( mxab_erkl() as $e ) { $alt .= $e[0] . $e[1]; }
-pruefe( ! preg_match( '/Jonathan|Vietnam|Graz|Nicki/u', $alt ), 'Erklärtexte nennen keine bestimmte Person' );
+pruefe( ! preg_match( '/Jonathan|Vietnam|Graz|Nicki|Ehemann/u', $alt ), 'Erklärtexte nennen keine bestimmte Person' );
 $st = mxtf_schritte_roh( array( 'id' => 'x', 'titel' => 'T', 'typ' => 'sitzung', 'impuls' => '?', 'erkl' => '', 'fokus' => '' ), false, array() );
 pruefe( 15 === count( $st ) && 'asp' === $st[5][0], 'Erstsitzung hat den Aspekt-Schritt nach der Herkunft' );
 pruefe( 5 === count( mxtf_schritte_roh( $alle['f-modell'], false, array() ) ), 'Fundament-Sitzung hat fünf Schritte' );

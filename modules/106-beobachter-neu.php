@@ -101,7 +101,7 @@ function mxbn_felder() { return array( 'angst' => 'Die Angst dahinter', 'will' =
 function mxbn_weg_felder() { return array( 'angst' => 'Welche Angst tarnt er?', 'will' => 'Warum nutzt du ihn? Welchen Vorteil hat dein Ego davon?', 'pol' => 'Die andere Seite der Münze: seine Stärke', 'poldient' => 'Was bringt dir diese Stärke?' ); }
 // Vorschläge je Standard-Aspekt: die Angst, die er tarnt, wofür er dient (welchen Vorteil das Ego davon hat, warum man ihn gerade nutzt), sein Gegenpol (die Stärke derselben Münze) und wofür der Gegenpol dient.
 // Die Vorschläge stehen NUR im Deep Dive (Reiter „Formular“), nicht im öffentlichen Beobachter des BaseCamp: dort trägt jede Person ihre eigenen Worte ein.
-// Nur Vorschläge zum Übernehmen und Ändern, jede Person findet ihre eigenen Worte. Beispiel von Nicki: Der Wütende tarnt die Angst vor Verletzung, sein Gegenpol ist Entschlossenheit.
+// Nur Vorschläge zum Übernehmen und Ändern, jede Person findet ihre eigenen Worte. Beispiel: Der Wütende tarnt die Angst vor Verletzung, sein Gegenpol ist Entschlossenheit.
 function mxbn_vorschlaege() {
 	$v = array(
 		'Der Wütende'         => array( 'Angst vor Verletzung und davor, schwach oder ausgeliefert zu sein', 'Er tarnt die Verletzlichkeit, verschafft dir Respekt und Abstand und gibt dir das Gefühl, stark und im Recht zu sein.', 'Entschlossenheit', 'Für dich einstehen, Grenzen klar setzen, Ziele anvisieren und zielstrebig umsetzen.' ),
@@ -145,7 +145,7 @@ function mxbn_stimmen_html() {
 	foreach ( $k as $i => $z ) { $h .= '<details' . ( 0 === $i ? ' open' : '' ) . '><summary><b>' . esc_html( $z[0] ) . '</b></summary><p>' . wp_kses( $z[1], array( 'b' => array() ) ) . '</p></details>'; }
 	return $h;
 }
-// Das große Bild: worum es bei der Aspektarbeit geht (Sicht von Nicki und Jonathan), elf Punkte, je ein Stichwort und ein Satz. Steht hinter dem Knopf oben im Beobachter.
+// Das große Bild: worum es bei der Aspektarbeit geht (Sicht der Academy), elf Punkte, je ein Stichwort und ein Satz. Steht hinter dem Knopf oben im Beobachter.
 function mxbn_bild() {
 	return array(
 		array( 'Aspekte', 'In dir wirken viele Aspekte (Rollen). Immer einer ist gerade am Steuer.' ),
@@ -1364,7 +1364,7 @@ var farbe=function(ob){if(beob(ob))return GRUEN;var i=(C.std||[]).indexOf(ob);if
   var wsForm=function(k){var f=(C.wsf||{})[k];return f?f[0]:""};
   var wsStand=function(x){return x.st?((C.wss||{})[x.st]||""):"Offen"};
   var wsLos=function(x){
-   // Jeder Schritt hat Sätze zum innerlich Sagen: Schritt 1 und 5 wörtlich aus der Lektion, Schritt 2 bis 4 von Nicki vorgegeben (21.11.2026, seit 1.521.1), je Satz eine Zeile
+   // Jeder Schritt hat Sätze zum innerlich Sagen: Schritt 1 und 5 wörtlich aus der Lektion, Schritt 2 bis 4 fest vorgegeben (seit 1.521.1), je Satz eine Zeile
    var S=[["Bewusst machen","Sag dir innerlich:","Da ist ein Widerstand. Ich nehme ihn bewusst wahr.","Allein das nimmt ihm die erste gebundene Energie."],
     ["Fühlen","Fühle den Widerstand, so tief es heute geht. Du musst nichts verändern. Sag dir innerlich:","Ich fühle den Widerstand.\nEs ist mein Widerstand.\nIch fühle das Gefühl des Widerstands.\nMein Widerstand darf da sein.","Lass alles hochkommen und da sein, wie es ist. Bewerte es nicht. Bleib neutraler Beobachter und identifiziere dich nicht."],
     ["Verantwortung übernehmen","Übernimm die Verantwortung dafür. Sag dir innerlich:","Ich erkenne mich als Schöpfer des Widerstands.\nIch erkenne mich als Schöpfer dieses Gefühls.\nIch erkenne mich als Schöpfer, der dies erschaffen hat, um etwas zu lernen.\nIch übernehme die Verantwortung für diesen Widerstand und dieses Gefühl.","Mach dir klar, dass du dich selbst, bewusst oder unbewusst, in diese Situation oder dieses Gefühl gebracht hast."],

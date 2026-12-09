@@ -73,13 +73,26 @@ function mxtf_loes_hinweis( $key ) {
 	return isset( $z[ $key ] ) ? $z[ $key ] . $kasten . $anpassen : '';
 }
 
-// Sätze im Wortlaut zeigen: Steht in einem Schritt „der Satz“, bekommt Nicki den konkreten Satz aus ihrem roten Faden darunter (die letzte Sitzung kann lange her sein)
+// Sätze im Wortlaut zeigen: Steht in einem Schritt „der Satz“, bekommt die Person den konkreten Satz aus ihrem roten Faden darunter (die letzte Sitzung kann lange her sein)
 function mxtf_satz_alt( $z ) {
 	$f = is_array( $z['faden'] ?? null ) ? $z['faden'] : array();
 	return array( 'satz' => trim( (string) ( $f['SATZ'] ?? '' ) ), 'neusatz' => trim( (string) ( $f['NEU'] ?? '' ) ) );
 }
+// Seit 1.749.0: Form der Schritte. Die Übung bis zur nächsten Sitzung wird immer ein Wenn-Dann-Satz (Wenn-Dann-Pläne helfen nachweislich, etwas im Alltag wirklich zu tun). Im Schritt mit dem Blick des Beobachters sagt man den Satz zuerst in der dritten Person mit dem eigenen Vornamen (das schafft Abstand).
+function mxtf_schritte_form( $st ) {
+	foreach ( $st as $k => $x ) {
+		$t = (string) $x[2]; $typ = (string) ( $x[3] ?? '' ); $key = (string) $x[0];
+		if ( 'tun' === $typ && 'q4' !== $key && false === mb_strpos( $t, 'Wenn-Dann' ) ) {
+			$t .= "\n\n💡 Formuliere sie als Wenn-Dann-Satz: „Wenn … (eine Situation, ein Körpersignal oder der Aspekt, der sich meldet), dann … (eine kleine Handlung)“. Zum Beispiel: „Wenn der Kritiker anspringt, dann atme ich dreimal aus und sage meinen neuen Satz.“";
+		} elseif ( 'neu' === $typ && false !== mb_strpos( $t, 'Beobachter' ) && false === mb_strpos( $t, 'dritten Person' ) ) {
+			$t .= "\n\n💡 Probier es einmal so: Sprich über dich in der dritten Person und mit deinem Vornamen („Vorname sieht, dass …“). Das schafft Abstand und Klarheit. Danach sagst du den neuen Satz in der Ich-Form.";
+		}
+		$st[ $k ][2] = $t;
+	}
+	return $st;
+}
 function mxtf_schritte( $s, $wdh = false, $alt = array() ) {
-	$st = mxtf_schritte_roh( $s, $wdh, $alt );
+	$st = mxtf_schritte_form( mxtf_schritte_roh( $s, $wdh, $alt ) );
 	$sa = trim( (string) ( $alt['satz'] ?? '' ) ); $sn = trim( (string) ( $alt['neusatz'] ?? '' ) );
 	if ( '' === $sa && '' === $sn ) { return $st; }
 	foreach ( $st as $k => $x ) {
@@ -475,7 +488,8 @@ add_action( 'wp_ajax_mxtf_s_senden', function () {
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	$zt = ( function_exists( 'mxzt_system' ) ? mxzt_system( array_slice( $z['msgs'], 0, -1 ) ) : '' ) . ( function_exists( 'mxwt_prompt' ) ? mxwt_prompt() : '' ); $st3 = mxtf_system_teile( $id, false ); $sys = "\n\n---\nSITZUNG: " . $s['titel'] . ( $z['wdh'] ? ' (Wiederholung)' : '' ) . ' im Modul ' . $s['modul'] . '. Sie hat ' . count( $st ) . ' Schritte und du führst {{NAME}} hindurch. Aktueller Schritt ' . ( $i + 1 ) . ' von ' . count( $st ) . ': ' . $step[1] . ". Die Frage, die sie gerade beantwortet, lautete: \"" . $step[2] . "\"\n"
 		. 'Dein Auftrag in diesem Schritt: Reagiere ehrlich auf ihre Antwort. Stelle genau eine gezielte Nachfrage, prüfe, was nicht stimmt, widersprich mit Gründen, benenne echte Stärken mit Beleg, und hilf ihr, diesen Schritt wirklich zu Ende zu bringen (zum Beispiel einen Satz genau zu formulieren, die Herkunft zu finden, einen neuen ehrlichen Satz zu finden). ' . ( $s['fokus'] ?? '' ) . "\nWenn der Schritt für sie erledigt ist, setze in eine eigene letzte Zeile genau [WEITER] (nur dann, nicht zu früh; in der Regel erst nach mindestens einer Rückfrage). Wenn sie sagt, dass sie zu diesem Thema kein Problem hat, frage einmal kurz nach, ob das wirklich so ist, und wenn es für sie stimmt, bestätige es freundlich und setze in eine eigene Zeile [ABHAKEN]. Im Schritt 'Abschluss' fasse kurz zusammen, was sie erkannt hat, und nenne den neuen Satz und die Aufgabe. Wenn du [WEITER] setzt, sag in einem Satz, dass sie unten auf „Schritt abschließen“ tippen kann; im letzten Schritt sag, dass die Sitzung geschafft ist und sie unten abschließen kann.";
-	if ( 'tun' === $step[3] ) { $sys .= "\nIn diesem Schritt legt ihr die kleine Übung bis zur nächsten Sitzung fest. Halte sie konkret und klein (ein bis zwei Sätze, in wenigen Minuten machbar). Sobald die Übung steht, schreibe sie am Ende deiner Antwort in einer eigenen Zeile, die genau so beginnt: ÜBUNG: und dann die Übung in einem klaren Satz. Wenn noch nicht klar ist, was sie machen will, lass die ÜBUNG-Zeile weg und hilf ihr weiter."; }
+	if ( 'tun' === $step[3] ) { $sys .= "\nIn diesem Schritt legt ihr die kleine Übung bis zur nächsten Sitzung fest. Halte sie konkret und klein (ein bis zwei Sätze, in wenigen Minuten machbar). Sobald die Übung steht, schreibe sie am Ende deiner Antwort in einer eigenen Zeile, die genau so beginnt: ÜBUNG: und dann die Übung in einem klaren Satz. Wenn noch nicht klar ist, was sie machen will, lass die ÜBUNG-Zeile weg und hilf ihr weiter."; if ( 'q4' !== $step[0] ) { $sys .= "\nDIE ÜBUNG IST EIN WENN-DANN-SATZ: Forme sie mit ihr zu „Wenn …, dann …“ um, mit einem konkreten Auslöser (eine Situation, ein Körpersignal oder der Aspekt, der sich meldet, mit Namen) und einer kleinen Handlung, die in einer Minute geht. Die ÜBUNG-Zeile enthält genau diesen Satz."; } }
+	if ( 'neu' === $step[3] && false !== mb_strpos( (string) $step[2], 'Beobachter' ) ) { $sys .= "\nDRITTE PERSON: Lass {{NAME}} den neuen Satz zuerst über sich in der dritten Person mit dem eigenen Vornamen sagen („{{NAME}} sieht, dass …“), weil das Abstand schafft, und danach in der Ich-Form. Ist sie gerade aufgewühlt, nutze die dritte Person als Abstandshebel."; }
 	$sys .= mxtf_loes_hinweis( $step[0] );
 	if ( $i >= count( $st ) - 1 && function_exists( 'mxen_abschluss_prompt' ) ) { $sys .= mxen_abschluss_prompt(); }
 	$sys .= "\nSÄTZE IMMER IM WORTLAUT: {{NAME}} erinnert sich oft nicht mehr, welcher Satz gemeint ist, denn die letzte Sitzung kann Tage her sein. Nennst du ihren alten Satz, ihren Glaubenssatz oder ihren neuen Satz, zitiere ihn immer wörtlich in Anführungszeichen („…“) und sag in wenigen Worten, woher er kommt. Schreibe nie nur „der Satz“ oder „dein Satz“, ohne ihn auszuschreiben.";
