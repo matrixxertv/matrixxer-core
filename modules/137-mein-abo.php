@@ -76,5 +76,5 @@ add_action( 'wp_ajax_mxabo_kuendigen', function () {
 	}
 	if ( $o ) { $o->add_order_note( 'Kündigung im Konto fehlgeschlagen: ' . ( is_wp_error( $r ) ? $r->get_error_message() : substr( wp_remote_retrieve_body( $r ), 0, 300 ) ) ); }
 	$grund = is_wp_error( $r ) ? $r->get_error_message() : trim( (string) ( $j['message'] ?? $j['data']['note'] ?? substr( wp_remote_retrieve_body( $r ), 0, 200 ) ) );
-	wp_send_json_error( array( 'msg' => 'Die Kündigung hat hier nicht geklappt. Bitte nutze den Link „Kündigung direkt bei Digistore24“.' . ( current_user_can( 'manage_options' ) ? ' (Nur für Admins sichtbar, Antwort von Digistore24: ' . $grund . ')' : '' ) ) );
+	wp_send_json_error( array( 'msg' => 'Die Kündigung hat hier nicht geklappt. Bitte nutze den Link „Kündigung direkt bei Digistore24“.' . ( '' !== $grund ? ' (Antwort von Digistore24: ' . mb_substr( $grund, 0, 200 ) . ')' : '' ) ) );
 } );
