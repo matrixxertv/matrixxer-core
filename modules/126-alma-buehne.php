@@ -101,13 +101,12 @@ function mxb_heute_html() {
 	}
 	$bg = esc_url( mxb_bild( 'bg' ) );
 	$h = mxb_heute_css();
+	$h .= '<style>.mxg-wk{margin-top:12px}.mxg-wk .mxg-wkt{display:flex;align-items:center;gap:10px;margin:0 0 6px}.mxg-wk .mxg-wkt h3{margin:0;flex:1}.mxg-wk .mxg-wkt span{font-size:.85rem;color:var(--m)}.mxg-wk .mxg-sv{width:34px;height:auto}.mxg-wk .mxg-pfad{display:block!important;margin:2px 0 8px}.mxg-wk .mxg-sts{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px;margin:0 0 10px}.mxg-wk .mxg-st{display:block!important;text-align:center!important}.mxg-wk .mxg-bild{width:46px!important;margin:0 auto 3px!important;grid-row:auto!important}.mxg-wk .mxg-bild i{font-size:1.3rem!important;line-height:2!important}.mxg-wk .mxg-st b{font-size:.9rem}.mxg-wk .mxg-st small{font-size:.74rem}.mxg-wk .mxg-st u{display:none}.mxg-fg4{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}.mxg-wk .mxg-fl{min-height:0;padding:7px 9px}.mxg-wk .mxg-fl i{font-size:1.05rem}.mxg-wk .mxg-fl b{font-size:.88rem}.mxg-wk .mxg-fl small{font-size:.72rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}@media(max-width:700px){.mxg-fg4{grid-template-columns:repeat(2,minmax(0,1fr))!important}}</style>';
 	$h .= '<div class="mxg" data-v="foto" style="--bg:url(\'' . $bg . '\')">'
 		. '<section class="mxg-hero"><div class="mxg-gr"><h2>Hallo' . ( '' !== $vn ? ' ' . esc_html( $vn ) : '' ) . '</h2><p>Schön, dass du da bist. Dein Garten wächst, Schritt für Schritt.</p></div>'
 		. mxb_hub_teil()
-		. '<div class="mxg-weg"><h3>Dein Wandel</h3><div class="mxg-pfad"><i style="width:' . $pos . '%"></i></div><div class="mxg-sts">' . $stops . '</div></div></section>'
+		. '<div class="mxg-weg mxg-wk"><div class="mxg-wkt">' . $svg . '<h3>Dein Wandel</h3><span>' . (int) $fg . ' von ' . (int) $ges . ' Sitzungen</span></div><div class="mxg-pfad"><i style="width:' . $pos . '%"></i></div><div class="mxg-sts">' . $stops . '</div><div class="mxg-fg mxg-fg4">' . $fk . '</div></div></section>'
 		. '<div class="mxg-gitter">'
-		. '<section class="mxg-k"><h3>Dein Weg im Kurs</h3><p class="mxg-s">' . (int) $fg . ' von ' . (int) $ges . ' Sitzungen</p>' . $bal . '</section>'
-		. '<section class="mxg-k mxg-fk"><h3>Mein Schmetterling</h3><div class="mxg-fw">' . $svg . '<p class="mxg-s">Jeder Flügel leuchtet, sobald er sich füllt.</p></div><div class="mxg-fg">' . $fk . '</div></section>'
 		. '<section class="mxg-k"><h3>Wartet auf dich</h3>' . $wart . '</section>'
 		. '<section class="mxg-k"><h3>Mein Selbstwert</h3>' . $w . '</section>'
 		. ( function_exists( 'mxfa_karte_html' ) ? mxfa_karte_html() : '' )
@@ -190,14 +189,7 @@ function mxb_hub_teil() {
 		. $kachel( '🌿', 'Mein Raum', 'Überblick, Sätze, Stärken, Verlauf', 'v=weg' )
 		. '</div>'
 		. '<div class="mxg-bt">' . ( $nx ? $ln( 'v=sitzung&sz=' . $nx[0]['id'], 'mxg-btn gold', '▶ Weitermachen: Sitzung ' . (int) $nx[0]['nr'] ) : $ln( 'v=begleiter', 'mxg-btn gold', '▶ Weitermachen mit ' . esc_html( $nm ) ) ) . '</div>'
-		. '<h3 class="mxg-uh">Weitere Bereiche</h3><div class="mxg-hm">'
-		. $kachel( '🗂', 'Alle Gespräche', 'Nachlesen nach Datum', 'v=gespraeche' )
-		. $kachel( '🌟', 'Sätze & Glaubenssätze', 'Tragende Sätze, Alt → Neu', 'v=weg&wt=saetze' )
-		. $kachel( '🕰', 'Verlauf', 'Trigger, Rückfälle, Erfolge', 'v=weg&wt=verlauf' )
-		. $kachel( '📏', 'Beweise & Stand', 'Was sich belegbar verändert hat', 'v=beweis' )
-		. $kachel( '🧠', 'Gedächtnis', 'Das weiß ' . $nm . ' über dich', 'v=gedaechtnis' )
-		. $kachel( '🌾', 'Vorschläge', $nv ? (int) $nv . ' warten auf dein Okay' : 'Was heute festgehalten wurde', 'v=weg' )
-		. '</div>';
+		. '';
 	return $h;
 }
 

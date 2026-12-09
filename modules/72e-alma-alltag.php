@@ -16,9 +16,9 @@ function mxfa_dauer() { return 5 * HOUR_IN_SECONDS; }
 // Arten des Bemerkens: Wert 2 = bewusst gewählt, 1 = beim Wechsel, 0 = erst danach
 function mxfa_arten() {
 	return array(
-		'bewusst' => array( 2, 'Bewusst gewählt', 'Ich habe den Wechsel selbst gewählt, bevor er mich mitgenommen hat.' ),
-		'beim'    => array( 1, 'Beim Wechsel bemerkt', 'Ich habe mitten im Wechsel gemerkt: Das passiert gerade.' ),
-		'danach'  => array( 0, 'Erst danach bemerkt', 'Ich habe es erst später gemerkt. Auch das zählt.' ),
+		'bewusst' => array( 2, 'Bewusst gewählt', 'vor dem Wechsel' ),
+		'beim'    => array( 1, 'Beim Wechsel bemerkt', 'mittendrin' ),
+		'danach'  => array( 0, 'Erst danach bemerkt', 'später, zählt auch' ),
 	);
 }
 
@@ -201,8 +201,8 @@ function mxfa_radar_html() {
 	$log = mxfa_log_get(); $texte = array_filter( array_map( function ( $e ) { return $e['x'] ?? ''; }, $log ) );
 	if ( function_exists( 'mxwt_tage' ) ) { foreach ( mxwt_tage() as $d ) { foreach ( (array) ( $d['trigger'] ?? array() ) as $e ) { $t = trim( (string) ( $e['t'] ?? '' ) ); if ( '' !== $t ) { $texte[] = $t; } } } }
 	$z = mxfa_radar_aus( $log, $texte );
-	if ( ! $z ) { return '<p class="mxfa-t">Der Radar braucht ein paar Einträge (mindestens vier Wechsel oder Trigger). Dann zeigt er dir, was sich wiederholt: Tageszeit, Wochentag und Wörter.</p>'; }
-	return '<ul class="mxfa-ul"><li>' . implode( '</li><li>', array_map( 'esc_html', $z ) ) . '</li></ul><p class="mxfa-t">Das sind Beobachtungen, keine Urteile. Sie zeigen dir, wo du dich vorbereiten kannst.</p>';
+	if ( ! $z ) { return '<p class="mxfa-t">Zeigt ab vier Einträgen, was sich wiederholt: Tageszeit, Wochentag, Wörter.</p>'; }
+	return '<ul class="mxfa-ul"><li>' . implode( '</li><li>', array_map( 'esc_html', $z ) ) . '</li></ul><p class="mxfa-t">Beobachtungen, keine Urteile.</p>';
 }
 
 // ---------------------------------------------------------------------------
@@ -226,7 +226,7 @@ function mxfa_nacht_serie( $l, $heute ) {
 function mxfa_nacht_html() {
 	$l = mxfa_nacht_get(); $letzte = $l ? end( $l ) : array(); $satz = (string) ( $letzte['s'] ?? '' ); $anker = (string) ( $letzte['a'] ?? '' );
 	if ( '' === $satz && function_exists( 'mxen_aktuell' ) ) { $a = mxen_aktuell( 'tragsatz' ); if ( $a ) { $satz = trim( strtok( str_replace( "\r", '', (string) $a['t'] ), "\n" ) ); } }
-	$h = '<p class="mxfa-t">Zwei Minuten vor dem Schlafen: ein Satz, ein Anker, ein Blick darauf, wie ruhig du bist.</p>'
+	$h = '<p class="mxfa-t">Zwei Minuten vor dem Schlafen: Satz, Anker, Ruhe.</p>'
 		. '<input type="text" class="mxfa-ns" data-f="satz" maxlength="200" placeholder="Dein Satz für die Nacht (gern in der dritten Person)" value="' . esc_attr( $satz ) . '">'
 		. '<input type="text" class="mxfa-na" data-f="anker" maxlength="120" placeholder="Dein Anker (Wort, Bild oder Berührung)" value="' . esc_attr( $anker ) . '">'
 		. '<select data-f="ruhe" aria-label="Wie ruhig bist du jetzt?">';
@@ -269,7 +269,7 @@ function mxfa_audio_html() {
 			. '<button type="button" class="mxfa-b mxfa-g" data-mxau="play">▶ Audio abspielen</button><button type="button" class="mxfa-b" data-mxau="stop" style="margin-top:8px">■ Stopp</button>'
 			. '<details style="margin-top:8px"><summary>Text ansehen</summary><p class="mxfa-t" style="white-space:pre-line">' . esc_html( (string) $a['text'] ) . '</p></details></div><hr class="mxfa-hr"><b class="mxfa-k">Neu erstellen</b>';
 	} else {
-		$h .= '<p class="mxfa-t">Alma schreibt dir ein Audio von etwa drei Minuten aus deinem Anker, deinem neuen Satz und deinem Wenn-Dann. Dein Handy liest es dir mit seiner Stimme vor.</p>';
+		$h .= '<p class="mxfa-t">Ein Audio von etwa drei Minuten aus Anker, Satz und Wenn-Dann, vorgelesen von deinem Handy.</p>';
 	}
 	$h .= '<input type="text" data-f="anker" maxlength="120" placeholder="Dein Anker (Wort, Bild oder Berührung)" value="' . esc_attr( $anker ) . '">'
 		. '<input type="text" data-f="satz" maxlength="200" placeholder="Dein neuer Satz" value="' . esc_attr( $satz ) . '">'
@@ -304,10 +304,8 @@ function mxfa_audio_js() {
 // Die Karte für die Wandel-Startseite
 function mxfa_karte_html() {
 	if ( ! function_exists( 'mxtf_ok' ) || ! mxtf_ok() ) { return ''; }
-	return mxfa_css() . '<section class="mxg-k mxfa"><h3>Alma im Alltag</h3><div class="mxfa-in-h">' . mxfa_karte_inner() . '</div></section>'
-		. '<section class="mxg-k mxfa"><h3>Muster-Radar</h3><div class="mxfa-in-h">' . mxfa_radar_html() . '</div></section>'
-		. '<section class="mxg-k mxfa"><h3>Mein Audio</h3><div class="mxfa-in-h">' . mxfa_audio_html() . '</div></section>'
-		. '<section class="mxg-k mxfa"><h3>Nachtschicht</h3><div class="mxfa-in-h">' . mxfa_nacht_html() . '</div></section>' . mxfa_js() . mxfa_audio_js();
+	$k = function ( $t, $in ) { return '<section class="mxg-k mxfa"><h3>' . $t . '</h3><div class="mxfa-in-h">' . $in . '</div></section>'; };
+	return mxfa_css() . $k( 'Alma im Alltag', mxfa_karte_inner() ) . $k( 'Nachtschicht', mxfa_nacht_html() ) . $k( 'Muster-Radar', mxfa_radar_html() ) . $k( 'Mein Audio', mxfa_audio_html() ) . mxfa_js() . mxfa_audio_js();
 }
 
 add_action( 'wp_ajax_mxfa_aktion', function () {
