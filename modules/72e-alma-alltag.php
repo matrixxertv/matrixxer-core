@@ -157,7 +157,7 @@ function mxfa_karte_inner() {
 
 function mxfa_css() {
 	static $da = false; if ( $da ) { return ''; } $da = true;
-	return '<style>.mxfa{margin:0}.mxfa .mxfa-f{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.mxfa .mxfa-z{font-weight:700;color:#d9b95f}.mxfa .mxfa-a{margin:6px 0;font-weight:600}.mxfa .mxfa-t{margin:6px 0;font-size:.92rem;opacity:.9}.mxfa .mxfa-k{display:block;margin:2px 0 6px}.mxfa .mxfa-hr{border:0;border-top:1px solid currentColor;opacity:.18;margin:12px 0}.mxfa input,.mxfa select{width:100%;box-sizing:border-box;margin:0 0 8px;padding:9px 10px;border-radius:12px;border:1px solid rgba(217,185,95,.6);background:#fff;color:#241800!important;-webkit-text-fill-color:#241800;font:inherit}.mxfa select option{color:#241800;background:#fff}.mxfa .mxfa-b{display:block;width:100%;padding:10px 12px;border-radius:999px;border:1px solid #d9b95f;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}.mxfa .mxfa-g{background:linear-gradient(135deg,#f6e2a0,#d9b95f);color:#241800}.mxfa .mxfa-svg{width:100%;height:auto;display:block}.mxfa .mxfa-ul{margin:0 0 6px;padding-left:18px}.mxfa .mxfa-ul li{margin:0 0 6px}.mxfa .mxfa-pts{display:flex;gap:8px;margin:10px 0 2px}.mxfa .mxfa-pt{width:14px;height:14px;border-radius:50%;border:1px solid #d9b95f;display:inline-block}.mxfa .mxfa-pt.an{background:#d9b95f}.mxfa details summary{cursor:pointer;font-size:.9rem}.mxfa .mxfa-ax{display:flex;justify-content:space-between;font-size:.75rem;opacity:.7}</style>';
+	return '<style>.mxfa{margin:0}.mxfa .mxfa-f{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.mxfa .mxfa-z{font-weight:700;color:#d9b95f}.mxfa .mxfa-a{margin:6px 0;font-weight:600}.mxfa .mxfa-t{margin:6px 0;font-size:.92rem;opacity:.9}.mxfa .mxfa-k{display:block;margin:2px 0 6px}.mxfa .mxfa-hr{border:0;border-top:1px solid currentColor;opacity:.18;margin:12px 0}.mxfa input,.mxfa select{width:100%;box-sizing:border-box;margin:0 0 8px;padding:9px 10px;border-radius:12px;border:1px solid rgba(217,185,95,.6);background:#fff;color:#241800!important;-webkit-text-fill-color:#241800;font:inherit}.mxfa select option{color:#241800;background:#fff}.mxfa .mxfa-b{display:block;width:100%;padding:10px 12px;border-radius:999px;border:1px solid #d9b95f;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}.mxfa .mxfa-g{background:linear-gradient(135deg,#f6e2a0,#d9b95f);color:#241800}.mxfa .mxfa-svg{width:100%;height:auto;display:block}.mxfa .mxfa-ul{margin:0 0 6px;padding-left:18px}.mxfa .mxfa-ul li{margin:0 0 6px}.mxfa .mxfa-pts{display:flex;gap:8px;margin:10px 0 2px}.mxfa .mxfa-pt{width:14px;height:14px;border-radius:50%;border:1px solid #d9b95f;display:inline-block}.mxfa .mxfa-pt.an{background:#d9b95f}.mxfa-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.mxfa-tile{min-height:0!important;padding:10px 12px!important}.mxfa-tile.an{border-color:#d9b95f!important;background:rgba(217,185,95,.18)!important}.mxfa-pop{display:none;position:fixed;inset:0;z-index:99999;background:rgba(5,4,15,.72);align-items:center;justify-content:center;padding:14px}.mxfa-pop.on{display:flex}.mxfa-pb{position:relative;width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:18px;background:#17132f;border:1px solid #d9b95f;padding:14px 16px;color:#f3ecd8;box-shadow:0 0 30px rgba(217,185,95,.3)}.mxfa-pb h3{margin:0 28px 8px 0;color:#d9b95f!important;-webkit-text-fill-color:#d9b95f!important}.mxfa-px{position:absolute;top:8px;right:10px;border:0;background:transparent;color:#f3ecd8;font-size:1.1rem;cursor:pointer}.mxfa-pb .mxfa{padding:0}@media(max-width:700px){.mxfa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}.mxfa details summary{cursor:pointer;font-size:.9rem}.mxfa .mxfa-ax{display:flex;justify-content:space-between;font-size:.75rem;opacity:.7}</style>';
 }
 
 function mxfa_js() {
@@ -165,7 +165,7 @@ function mxfa_js() {
 	$d = array( 'u' => admin_url( 'admin-ajax.php' ), 'n' => wp_create_nonce( 'mxtf_chat' ) );
 	return '<script>(function(){if(window.mxfaInit)return;window.mxfaInit=1;var D=' . wp_json_encode( $d ) . ';'
 		. 'function tick(){document.querySelectorAll(".mxfa-z[data-bis]").forEach(function(e){var s=parseInt(e.getAttribute("data-bis"),10)-Math.floor(Date.now()/1000);if(s<=0){e.textContent="abgelaufen";return}var h=Math.floor(s/3600),m=Math.floor(s%3600/60);e.textContent="noch "+(h?h+" Std ":"")+m+" Min"})}setInterval(tick,30000);tick();'
-		. 'document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("[data-mxfa]");if(!b)return;var box=b.closest(".mxfa");if(!box)return;var f=new FormData();f.append("action","mxfa_aktion");f.append("_ajax_nonce",D.n);f.append("op",b.getAttribute("data-mxfa"));f.append("off",String(-new Date().getTimezoneOffset()));box.querySelectorAll("[data-f]").forEach(function(x){f.append(x.getAttribute("data-f"),x.value)});var d=new Date();f.append("tag",d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2));var tx=b.textContent;b.disabled=true;if(b.getAttribute("data-mxfa")==="audio")b.textContent="Alma schreibt dein Audio …";fetch(D.u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){box.querySelector(".mxfa-in-h").innerHTML=j.data.html;tick()}else{b.disabled=false;b.textContent=tx;alert(j&&j.data&&typeof j.data==="string"?j.data:"Das hat leider nicht geklappt. Bitte noch einmal.")}}).catch(function(){b.disabled=false;b.textContent=tx;alert("Keine Verbindung. Bitte noch einmal.")})});'
+		. 'document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("[data-mxfa]");if(!b)return;var box=b.closest(".mxfa");if(!box)return;var f=new FormData();f.append("action","mxfa_aktion");f.append("_ajax_nonce",D.n);f.append("op",b.getAttribute("data-mxfa"));f.append("off",String(-new Date().getTimezoneOffset()));box.querySelectorAll("[data-f]").forEach(function(x){f.append(x.getAttribute("data-f"),x.value)});var d=new Date();f.append("tag",d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2));var tx=b.textContent;b.disabled=true;if(b.getAttribute("data-mxfa")==="audio")b.textContent="Alma schreibt dein Audio …";fetch(D.u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){box.querySelector(".mxfa-in-h").innerHTML=j.data.html;if(j.data.st){for(var k in j.data.st){document.querySelectorAll("[data-st=\""+k+"\"]").forEach(function(e){e.textContent=j.data.st[k][0];if(j.data.st[k][2]!==undefined)e.setAttribute("data-nd",j.data.st[k][2]);var t=e.closest(".mxfa-tile");if(t)t.classList.toggle("an",!!j.data.st[k][1])})}if(window.mxfaFix)window.mxfaFix()}if(j.data.rad){var r=document.querySelector(".mxfa-pop[data-k=radar] .mxfa-in-h");if(r)r.innerHTML=j.data.rad}tick()}else{b.disabled=false;b.textContent=tx;alert(j&&j.data&&typeof j.data==="string"?j.data:"Das hat leider nicht geklappt. Bitte noch einmal.")}}).catch(function(){b.disabled=false;b.textContent=tx;alert("Keine Verbindung. Bitte noch einmal.")})});'
 		. '})();</script>';
 }
 
@@ -197,10 +197,13 @@ function mxfa_radar_aus( $log, $texte = array() ) {
 	if ( $w ) { $z[] = 'Diese Wörter kehren in deinen Triggern wieder: ' . implode( ', ', array_map( function ( $x ) { return '„' . mb_strtoupper( mb_substr( $x, 0, 1 ) ) . mb_substr( $x, 1 ) . '“'; }, array_slice( array_keys( $w ), 0, 3 ) ) ) . '.'; }
 	return $z;
 }
-function mxfa_radar_html() {
+function mxfa_radar_liste() {
 	$log = mxfa_log_get(); $texte = array_filter( array_map( function ( $e ) { return $e['x'] ?? ''; }, $log ) );
 	if ( function_exists( 'mxwt_tage' ) ) { foreach ( mxwt_tage() as $d ) { foreach ( (array) ( $d['trigger'] ?? array() ) as $e ) { $t = trim( (string) ( $e['t'] ?? '' ) ); if ( '' !== $t ) { $texte[] = $t; } } } }
-	$z = mxfa_radar_aus( $log, $texte );
+	return mxfa_radar_aus( $log, $texte );
+}
+function mxfa_radar_html() {
+	$z = mxfa_radar_liste();
 	if ( ! $z ) { return '<p class="mxfa-t">Zeigt ab vier Einträgen, was sich wiederholt: Tageszeit, Wochentag, Wörter.</p>'; }
 	return '<ul class="mxfa-ul"><li>' . implode( '</li><li>', array_map( 'esc_html', $z ) ) . '</li></ul><p class="mxfa-t">Beobachtungen, keine Urteile.</p>';
 }
@@ -301,11 +304,44 @@ function mxfa_audio_js() {
 		. '})();</script>';
 }
 
-// Die Karte für die Wandel-Startseite
-function mxfa_karte_html() {
+// Kurze Statuszeilen der Kacheln (Nachtschicht wird im Browser mit der Gerätezeit nachgezogen)
+function mxfa_status() {
+	$f = mxfa_fenster_get(); $offen = $f && (int) $f['bis'] > time();
+	$n = mxfa_nacht_get(); $nd = $n ? (string) end( $n )['d'] : '';
+	$r = count( mxfa_radar_liste() ); $a = mxfa_audio_get();
+	return array(
+		'fenster' => array( $offen ? 'offen, noch ' . human_time_diff( time(), (int) $f['bis'] ) : 'Bereit', $offen ),
+		'nacht'   => array( 'heute offen', false, $nd ),
+		'radar'   => array( $r ? $r . ( 1 === $r ? ' Muster' : ' Muster' ) . ' gefunden' : 'ab 4 Einträgen', $r > 0 ),
+		'audio'   => array( ! empty( $a['text'] ) ? 'bereit zum Abspielen' : 'noch keins', ! empty( $a['text'] ) ),
+	);
+}
+function mxfa_kachel( $k, $ic, $t, $st, $an, $nd = '' ) {
+	return '<button type="button" class="mxg-hk mxfa-tile' . ( $an ? ' an' : '' ) . '" data-pop="' . esc_attr( $k ) . '"><i>' . $ic . '</i><span><b>' . esc_html( $t ) . '</b><small data-st="' . esc_attr( $k ) . '"' . ( '' !== $nd ? ' data-nd="' . esc_attr( $nd ) . '"' : '' ) . '>' . esc_html( $st ) . '</small></span></button>';
+}
+function mxfa_pop( $k, $t, $in ) {
+	return '<div class="mxfa-pop" data-k="' . esc_attr( $k ) . '" role="dialog" aria-label="' . esc_attr( $t ) . '"><div class="mxfa-pb"><button type="button" class="mxfa-px" data-mxpx aria-label="Schließen">✕</button><section class="mxfa"><h3>' . esc_html( $t ) . '</h3><div class="mxfa-in-h">' . $in . '</div></section></div></div>';
+}
+function mxfa_popjs() {
+	static $da = false; if ( $da ) { return ''; } $da = true;
+	return '<script>(function(){if(window.mxpopInit)return;window.mxpopInit=1;'
+		. 'function fixNd(){var d=new Date(),h=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);document.querySelectorAll("[data-nd]").forEach(function(e){var ok=e.getAttribute("data-nd")===h;e.textContent=ok?"heute erledigt ✓":"heute offen";var t=e.closest(".mxfa-tile");if(t)t.classList.toggle("an",ok)})}fixNd();window.mxfaFix=fixNd;'
+		. 'function zu(){document.querySelectorAll(".mxfa-pop.on").forEach(function(p){p.classList.remove("on")})}'
+		. 'document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.target.closest("[data-pop]");if(t){var w=t.closest(".mxfa-wrap");if(!w)return;var k=t.getAttribute("data-pop");w.__p=w.__p||{};var p=w.__p[k];if(!p){p=w.querySelector(".mxfa-pop[data-k=\\""+k+"\\"]");if(!p)return;document.body.appendChild(p);w.__p[k]=p}zu();p.classList.add("on");return}'
+		. 'if(ev.target.closest&&ev.target.closest("[data-mxpx]")||(ev.target.classList&&ev.target.classList.contains("mxfa-pop"))){zu()}});'
+		. 'document.addEventListener("keydown",function(e){if(e.key==="Escape")zu()});'
+		. '})();</script>';
+}
+
+// Die Kacheln für die Wandel-Startseite: sechs kleine Kacheln, jede öffnet als Karte. $extra: weitere Kacheln (id, ic, t, st, an, html) von der Startseite
+function mxfa_kacheln_html( $extra = array() ) {
 	if ( ! function_exists( 'mxtf_ok' ) || ! mxtf_ok() ) { return ''; }
-	$k = function ( $t, $in ) { return '<section class="mxg-k mxfa"><h3>' . $t . '</h3><div class="mxfa-in-h">' . $in . '</div></section>'; };
-	return mxfa_css() . $k( 'Alma im Alltag', mxfa_karte_inner() ) . $k( 'Nachtschicht', mxfa_nacht_html() ) . $k( 'Muster-Radar', mxfa_radar_html() ) . $k( 'Mein Audio', mxfa_audio_html() ) . mxfa_js() . mxfa_audio_js();
+	$st = mxfa_status(); $k = ''; $p = '';
+	foreach ( $extra as $e ) { $k .= mxfa_kachel( $e['id'], $e['ic'], $e['t'], $e['st'], ! empty( $e['an'] ) ); $p .= mxfa_pop( $e['id'], $e['t'], $e['html'] ); }
+	$k .= mxfa_kachel( 'fenster', '⚡', 'Fenster', $st['fenster'][0], $st['fenster'][1] ) . mxfa_kachel( 'nacht', '🌙', 'Nachtschicht', $st['nacht'][0], false, $st['nacht'][2] )
+		. mxfa_kachel( 'radar', '🧭', 'Muster-Radar', $st['radar'][0], $st['radar'][1] ) . mxfa_kachel( 'audio', '🎧', 'Mein Audio', $st['audio'][0], $st['audio'][1] );
+	$p .= mxfa_pop( 'fenster', 'Alma im Alltag', mxfa_karte_inner() ) . mxfa_pop( 'nacht', 'Nachtschicht', mxfa_nacht_html() ) . mxfa_pop( 'radar', 'Muster-Radar', mxfa_radar_html() ) . mxfa_pop( 'audio', 'Mein Audio', mxfa_audio_html() );
+	return mxfa_css() . '<div class="mxfa-wrap"><div class="mxfa-grid">' . $k . '</div>' . $p . '</div>' . mxfa_js() . mxfa_audio_js() . mxfa_popjs();
 }
 
 add_action( 'wp_ajax_mxfa_aktion', function () {
@@ -326,10 +362,10 @@ add_action( 'wp_ajax_mxfa_aktion', function () {
 	} elseif ( 'audio' === $op ) {
 		$r = mxfa_audio_erzeugen( $uid, mb_substr( sanitize_text_field( wp_unslash( $_POST['anker'] ?? '' ) ), 0, 120 ), mb_substr( sanitize_text_field( wp_unslash( $_POST['satz'] ?? '' ) ), 0, 200 ), mb_substr( sanitize_text_field( wp_unslash( $_POST['wd'] ?? '' ) ), 0, 240 ) );
 		if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
-		wp_send_json_success( array( 'html' => mxfa_audio_html() ) );
+		wp_send_json_success( array( 'html' => mxfa_audio_html(), 'st' => mxfa_status() ) );
 	} elseif ( 'nacht' === $op ) {
 		if ( ! mxfa_nacht_add( $uid, sanitize_text_field( wp_unslash( $_POST['tag'] ?? '' ) ), sanitize_text_field( wp_unslash( $_POST['satz'] ?? '' ) ), sanitize_text_field( wp_unslash( $_POST['anker'] ?? '' ) ), (int) ( $_POST['ruhe'] ?? 0 ) ) ) { wp_send_json_error( 'Ungültiges Datum.' ); }
-		wp_send_json_success( array( 'html' => mxfa_nacht_html() ) );
+		wp_send_json_success( array( 'html' => mxfa_nacht_html(), 'st' => mxfa_status() ) );
 	} else { wp_send_json_error( 'Unbekannte Aktion.' ); }
-	wp_send_json_success( array( 'html' => mxfa_karte_inner() ) );
+	wp_send_json_success( array( 'html' => mxfa_karte_inner(), 'st' => mxfa_status(), 'rad' => mxfa_radar_html() ) );
 } );
