@@ -199,6 +199,7 @@ function mxgast_css_neu() {
 .mxg .mxn-lum h1,.mxg .mxn-lum h2,.mxg .mxn-lum h3{color:#fff!important}
 .mxg .mxn-lum p{color:#efe8ff}
 .mxg-hero.mxn-lum .su{color:#f2ecff!important}
+.mxg .mxn-mp{background:radial-gradient(ellipse at 50% 0,rgba(196,110,255,.7),transparent 58%),radial-gradient(circle at 92% 82%,rgba(255,70,214,.42),transparent 46%),radial-gradient(circle at 6% 70%,rgba(110,80,255,.5),transparent 46%),linear-gradient(165deg,#1d0748,#0a0121 58%,#2a0b60);color:#fff;border:2px solid #d9a8ff;box-shadow:0 0 50px rgba(190,120,255,.6),inset 0 0 60px rgba(150,80,255,.25)}.mxg .mxn-mp h2,.mxg .mxn-mp h3{color:#fff!important}.mxg .mxn-mp p{color:#efe4ff}.mxg .mxn-mp .mxg-ey{background:rgba(190,120,255,.25);border-color:#d9a8ff;color:#f1ddff!important}.mxg .mxn-mp .mxn-c{background:linear-gradient(165deg,rgba(190,120,255,.24),rgba(255,255,255,.05))}
 .mxn-bt{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 6px}
 a.mxn-b2{display:inline-block;padding:15px 26px;border-radius:999px;border:1.5px solid rgba(112,255,224,.9);color:#fff!important;font-weight:800;font-size:17px;text-decoration:none!important;background:rgba(255,255,255,.1);box-shadow:0 0 18px rgba(112,255,224,.35)}
 .mxg-pi.m{background:radial-gradient(circle at 34% 28%,#f1d9ff,#a35bff 58%,#3b0f85);border-color:#e3c4ff}
@@ -257,13 +258,21 @@ function mxgast_html( $weeks ) {
 		. '<p class="fr">Danach sofort freigeschaltet: <b>Seminar „Was ist die Matrix“, Light Reset, ChangeNow und Mediathek.</b></p></div>'
 		. mxgast_orbit_neu() . '</section>';
 	// 2. Alle Bereiche
+	$lab = array(
+		array( 'b-labor', '🔬', 'Das Labor', 'Deine fünf Hauptwerkzeuge', 'Hier arbeitest du an dir selbst: Ego und Aspekte verstehen, die Realität lenken, Nächte erforschen, den Alltag beobachten und Hellsinne wecken.' ),
+		array( 'b-selbst', '🪞', 'Selbsterkenntnis', 'Wer spricht da gerade in dir?', 'Dein Rad der Aspekte, Glaubenssätze, Trigger und Versöhnung. Du lernst dein Ego kennen und führst deine Aspekte, statt von ihnen geführt zu werden.' ),
+		array( 'b-matrix', '🌀', 'Matrix & Realität', 'Spring in eine andere Realität', 'Reality Switch und Traumzeichen: Du erkennst den Film, in dem du gerade spielst, und lenkst ihn bewusst um.' ),
+		array( 'b-nacht', '🌙', 'Nachtlabor', 'Deine Nächte als Forschungsfeld', 'Traumjournal, Klarträume, Astralreisen und hypnagoge Zustände. Mit Nachtintention, Traumatlas und Auswertung.' ),
+		array( 'b-log', '📓', 'Logbuch', 'Körper, Geist und Seele im Blick', 'Tagebuch, Check-in, Ernährung und Zyklus. Dein Verlauf zeigt dir Muster, die du allein nie siehst.' ),
+		array( 'b-medial', '✨', 'Medialität', 'Hellsinne wecken', 'Hellsehen, Hellfühlen, Telepathie und Telekinese üben, Schritt für Schritt und mit eigenem Tagebuch.' ),
+	);
 	$bc = array(
-		array( 'b-labor', '🔬', 'Labor', 'Dein Bewusstsein im Experiment', 'Träume festhalten, Klarträume üben, Beobachter werden: Aspekte, Trigger, Glaubenssätze und Realitätssprünge. Du siehst, wer in dir gerade spricht.' ),
+		array( 'b-tag', '🗓', 'Mein Tag', 'Jeden Tag weißt du, was zu tun ist', 'Alles für heute als Kacheln: antippen, abhaken, zählen oder gleich eintragen.' ),
 		array( 'b-relax', '🌬', 'Relax', 'Runter vom Gas, rein in die Ruhe', 'Atemball, Meditationen, Hypnose und Ruhepol-Übungen. Fünf Minuten genügen, damit dein Nervensystem aufatmet.' ),
 		array( 'b-wochen', '📅', '52 Wochen', 'Ein Jahr, ein Weg', 'Jede Woche ein Impuls, eine kleine Aufgabe und eine Frage. Vom Ankommen über luzides Träumen bis zu Energie und FLUX.' ),
 		array( 'b-academy', '🎓', 'Academy', 'Wissen, das trägt', 'Deine Bibliothek wie ein Kurs: Träume, Astralreisen, hypnagoge Zustände und spirituelle Dissoziation, Lektion für Lektion.' ),
 		array( 'b-talk', '💬', 'Talk', 'Du bist nicht allein', 'Austausch mit Menschen, die denselben Weg gehen. Fragen stellen, Erlebnisse teilen, Antworten finden.' ),
-		array( 'b-tag', '🗓', 'Mein Tag', 'Jeden Tag weißt du, was zu tun ist', 'Alles für heute als Kacheln: antippen, abhaken, zählen oder gleich eintragen. Tagebuch, Check-in und Ernährung inklusive.' ),
+		array( 'b-finden', '🔎', 'Finden & Verstehen', 'Nichts geht verloren', 'Die intelligente Suche über alle deine Einträge. Du findest jeden Gedanken wieder und siehst, was sich wiederholt.' ),
 	);
 	$mp = array(
 		array( 'b-alma', '🦋', 'Alma', 'Aus der Raupe wird ein Schmetterling', 'Deine Begleiterin für Ängste, Blockaden und alte Muster. Du verstehst sie, spürst sie und integrierst sie, statt gegen sie zu kämpfen. Ein Weg in Sitzungen, mit Lebenslinie, tragenden Sätzen und Stärken.' ),
@@ -273,13 +282,14 @@ function mxgast_html( $weeks ) {
 		array( 'b-mind', '🧠', 'Matrixxer AI Mind', 'Deine früheren Gespräche, nie verloren', 'Alles, was du mit deinen Begleitern besprochen hast, an einem Ort. Nachlesen, suchen und weiterdenken.' ),
 		array( 'b-seele', '🔮', 'Traumdeutung, Ruhepol und Auswertung', 'Dein Seelenportal', 'Deute deine Träume, bring dein Nervensystem in vier Wochen zur Ruhe und lass dir zeigen, was sich in dir verändert.' ),
 	);
-	$h .= '<section class="mxg-sec mxn-lum" id="bereiche"><div class="mxn-h"><span class="mxg-ey">Das erwartet dich</span><h2>Alle Bereiche auf einen Blick</h2><p>Zwei Welten, ein Konto: das kostenlose BaseCamp und das Mentor Portal mit deinen persönlichen Begleitern.</p></div>'
-		. '<p class="mxn-t">BaseCamp · kostenlos</p>' . mxgast_karten_neu( $bc, false )
-		. '<p class="mxn-t m">Mentor Portal · Frühzugang</p>' . mxgast_karten_neu( $mp, true ) . '</section>';
+	$h .= '<section class="mxg-sec mxn-lum" id="bereiche"><div class="mxn-h"><span class="mxg-ey">Welt 1 · kostenlos</span><h2>BaseCamp</h2><p>Dein Basislager für Bewusstsein, Träume und innere Freiheit. Im Zentrum steht das Labor mit deinen fünf Hauptwerkzeugen.</p></div>'
+		. mxgast_karten_neu( $lab, false ) . '<p class="mxn-t">Und dazu</p>' . mxgast_karten_neu( $bc, false ) . '</section>';
+	$h .= '<section class="mxg-sec mxn-mp" id="mentor"><div class="mxn-h"><span class="mxg-ey">Welt 2 · dein persönlicher Bereich</span><h2>Mentor Portal</h2><p>Hier wird es tief und persönlich: Begleiter, die dich kennen, dir zuhören und dich Schritt für Schritt führen. Erstellt von Nicki &amp; Jonathan aus ihrem Wissen.</p></div>'
+		. mxgast_karten_neu( $mp, true ) . '</section>';
 	// 3. Zwei Welten
 	$h .= '<section class="mxg-sec mxn-lum"><div class="mxn-h"><span class="mxg-ey">Zwei Welten</span><h2>Such dir deinen Einstieg</h2></div><div class="mxn-w">'
 		. '<div class="mxn-wc"><span class="tag">KOSTENLOS</span><h3>BaseCamp</h3><p>Dein Alltag als Weg: Tagesplan, Jahresprogramm und alle Werkzeuge zum Beobachten, Träumen und Ankommen.</p><ul><li>Seminar „Was ist die Matrix“ (ca. 8,5 Stunden)</li><li>Light Reset und ChangeNow von FLUX</li><li>Mediathek mit Interviews, Frequenzen und Beats</li><li>52 Wochen, Academy, Labor, Relax und Talk</li></ul><a class="mxg-cta" href="#anmelden">Kostenlos dabei sein</a></div>'
-		. '<div class="mxn-wc m"><span class="tag">FRÜHZUGANG · BEGRENZTE PLÄTZE</span><h3>Mentor Portal</h3><p>Persönliche Begleiter für die tiefe Arbeit, erstellt von Nicki &amp; Jonathan aus ihrem Wissen. Ein Preis für alles.</p><ul><li>Alma, Luna und Cognitus als geführte Begleiter</li><li>Deep Dive, Matrixxer AI Mind und Traumdeutung</li><li>Ruhepol und Auswertung</li><li>Besonders günstig im Frühzugang</li></ul><a class="mxg-cta" href="' . $pp . '">Mehr zum Mentor Portal</a></div></div></section>';
+		. '<div class="mxn-wc m"><span class="tag">FÜR DIE TIEFE ARBEIT</span><h3>Mentor Portal</h3><p>Persönliche Begleiter für die tiefe Arbeit, erstellt von Nicki &amp; Jonathan aus ihrem Wissen. Ein Preis für alles.</p><ul><li>Alma, Luna und Cognitus als geführte Begleiter</li><li>Deep Dive, Matrixxer AI Mind und Traumdeutung</li><li>Ruhepol und Auswertung</li><li>Ein Preis für alles</li></ul><a class="mxg-cta" href="' . $pp . '">Mehr zum Mentor Portal</a></div></div></section>';
 	// 4. Gründer und Geschenke
 	$h .= '<section class="mxg-sec mxn-lum"><div class="mxn-vo"><img src="' . esc_url( home_url( '/wp-content/uploads/2024/03/barnsteine4_v1.jpg' ) ) . '" alt="Nicki und Jonathan von der Matrixxer Academy" width="150" height="150" loading="lazy" decoding="async"><div><span class="mxg-ey">Von Nicki &amp; Jonathan</span><h2>Seit über 20 Jahren Bewusstseinsforschung, gemeinsam</h2><p>Aus ihrer Erfahrung mit Träumen, Astralreisen, Dissoziation und der Begleitung vieler Menschen ist dieser Raum entstanden. Alles darin ist getestet, ehrlich und für den Alltag gemacht. Und wer dabei bleibt, wird belohnt: nach 3, 6 und 12 Monaten wartet ein Geschenk.</p></div></div></section>';
 	$h .= function_exists( 'mxcx_banner_html' ) ? mxcx_banner_html() : '';
@@ -288,7 +298,7 @@ function mxgast_html( $weeks ) {
 		. '<details><summary>Was kostet das BaseCamp?</summary><div class="in"><p>Nichts. Das BaseCamp, das Jahresprogramm und die Angebote unter „Entdecken“ sind kostenlos. Das Mentor Portal mit Alma, Luna, Cognitus und Deep Dive ist ein eigener Bereich, den du dazubuchen kannst.</p></div></details>'
 		. '<details><summary>Was bekomme ich nach der Anmeldung?</summary><div class="in"><p>Sofort Zugriff auf das BaseCamp und auf vier kostenlose Angebote: das Seminar „Was ist die Matrix“, den Light Reset, ChangeNow und die Mediathek. Du findest sie auch in deinem Konto unter „Meine Zugänge“.</p></div></details>'
 		. '<details><summary>Ist mein Journal wirklich privat?</summary><div class="in"><p>Ja. Dein Journal und dein Logbuch bleiben privat, wenn du sie nicht ausdrücklich teilst.</p></div></details>'
-		. '<details><summary>Wie funktioniert das Mentor Portal?</summary><div class="in"><p>Du sprichst mit deinen Begleitern in der App oder im Browser. Sie kennen deine Einträge und führen dich Schritt für Schritt. Es gibt einen Preis für alles. Aktuell läuft der Frühzugang mit begrenzten Plätzen, Details findest du auf der Produktseite.</p></div></details>'
+		. '<details><summary>Wie funktioniert das Mentor Portal?</summary><div class="in"><p>Du sprichst mit deinen Begleitern in der App oder im Browser. Sie kennen deine Einträge und führen dich Schritt für Schritt. Es gibt einen Preis für alles. Details und Preis findest du auf der Produktseite.</p></div></details>'
 		. '<details><summary>Wie läuft das Jahr ab?</summary><div class="in"><p>Nach ' . (int) ( function_exists( 'mxco_max_sek' ) ? mxco_max_sek() / DAY_IN_SECONDS : 7 ) . ' Tagen schlägt die App dir die nächste Woche vor. Du entscheidest, ob du weitergehst oder noch in der Woche bleibst. Alle Wochen kannst du jederzeit nachlesen.</p></div></details>'
 		. '<details><summary>Muss mich jedes Thema interessieren?</summary><div class="in"><p>Nein. Der Jahresweg baut aufeinander auf, aber du nimmst mit, was dich weiterbringt, und gehst in deinem Tempo.</p></div></details></section>';
 	// 7. Anmeldung ganz unten, volle Breite
