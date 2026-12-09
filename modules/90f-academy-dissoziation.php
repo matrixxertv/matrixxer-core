@@ -84,11 +84,32 @@ function mxacd_c_dissoziation() {
 					'Sehr wirksam sind kleine Einheiten zwischendurch: im Café, beim Warten, im Zug, auf dem Sofa. Mit offenen Augen, ohne aufzufallen.',
 					'Ein Café eignet sich besonders, weil die Geräuschkulisse den Verstand beschäftigt. Du schaust Passanten an, ohne sie einzuordnen.',
 					'Danach kannst du die Energie lenken: in ein Projekt, in Klarheit, in eine Entscheidung.',
+					'Zu Fuß ist alles erlaubt: beim Spazieren, beim Einkaufen, im Café. Dort sind Augen, Ohren, Haut und Gleichgewicht belegt, das ist der optimale Raum zum Üben. Nur beim Autofahren übst du nicht, dort brauchst du deine ganze Aufmerksamkeit.',
 				), 'ue' => 'Übe heute drei Minuten im Sitzen mit offenen Augen, bei einer Tätigkeit oder im Café.' ),
 				array( 'id' => 'innere-stille', 't' => 'Innere Stille', 'p' => array(
 					'Setz dich aufrecht hin, Schultern locker, die Hände vor der Brust. Atme ruhig in den Bauch. Wenn Gedanken kommen, sagst du innerlich Stopp und lenkst den Blick wieder auf einen Punkt.',
 					'Anfangs reicht eine Minute ohne Gedanken. Zehn Minuten ununterbrochen sind ein Ziel für später, und dort wird es richtig interessant.',
 				) ),
+				array( 'id' => 'gegenstand', 't' => 'Einen Gegenstand fokussieren', 'p' => array(
+					'Such dir einen einfachen Gegenstand: eine Tasse auf dem Tisch, einen Vorhang, einen Stein. Setz dich bequem hin, die Augen offen.',
+					'Sieh ihn extrem genau an: Farbe, Kanten, Schatten, Spiegelungen, kleine Unregelmäßigkeiten. Halte die Aufmerksamkeit bei ihm, ohne etwas zu benennen oder zu bewerten. Wandert sie weg, bring sie sanft zurück. Fünf bis zehn Minuten.',
+					'Am Ende wirkt der Gegenstand oft tiefer, heller oder fremd. Das ist Wahrnehmung ohne Etikett.',
+				), 'ue' => 'Fokussiere heute fünf Minuten lang eine Tasse oder einen Vorhang.' ),
+				array( 'id' => 'lassen', 't' => 'Vom Stoppen zum Lassen', 'p' => array(
+					'Das Stoppen übt, das Lassen vollendet. Wer zu viel Druck macht, bekommt die Gedanken stärker zurück.',
+					'Stoppe eine Minute lang jeden Gedanken. Dann öffne innerlich die Hände: Du hörst auf zu stoppen, ohne zu denken, und legst die Aufmerksamkeit auf den Raum oder den ganzen Körper. Gedanken ziehen vorbei, du folgst keinem.',
+					'Stirn, Kiefer und Augen zeigen dir die Verkrampfung. Werden sie hart, lass los.',
+				), 'ue' => 'Übe heute fünf Minuten: eine Minute stoppen, dann lassen.' ),
+				array( 'id' => 'zeitleiter', 't' => 'Die Zeitleiter der reinen Zeit', 'p' => array(
+					'Aus unserer Erfahrung: Nach einer Minute beginnt der Speicher sich zu füllen. Nach zwei Minuten können Erinnerungen an frühere Inkarnationen auftauchen. Ab drei Minuten beginnt die Zurücknahme.',
+					'Nach zehn Minuten kommt ein Switch: Du rufst die Dissoziation danach in Sekunden ab. Ab elf Minuten kannst du alternative Realitäten betreten, ab fünfzehn dort bleiben.',
+					'Im Reiter Übungen des Kurses misst der Gedanken-Zähler deine Dichte und die längste Lücke. Auch wenn die Lücke noch kurz ist: Weniger Gedanken pro Minute ist Fortschritt.',
+				), 'ue' => 'Miss heute drei Minuten mit dem Gedanken-Zähler.' ),
+				array( 'id' => 'nichts-passiert', 't' => 'Was, wenn nichts passiert?', 'p' => array(
+					'Ständig Gedanken: kürzer starten, eine Minute, und Blinzeln oder Gegenstand nutzen. Verkrampft: zum Lassen wechseln. Müde: andere Tageszeit, Augen offen, aufrecht.',
+					'Wach oder weggedämmert? Stille ist klar und weit, Wörter sind scharf, wenn du sie rufst. Dämmern ist weich und verschwommen. Wach-Check: Kannst du danach sagen, was du gesehen und gehört hast?',
+					'Kopfkino: Lichtpunkt, Zielkreuz oder Gegenstand. Wer keine inneren Bilder sieht, nimmt die Wahrnehmungs-Übungen. Nach Wochen nichts spürbar: Zeichen prüfen, Technik wechseln, feste Uhrzeit, steigern.',
+				), 'ue' => 'Such dir heute die Technik aus, die zu deinem Denken passt (Technik-Finder im Kurs).' ),
 				array( 'id' => 'pusteblume', 't' => 'Die Pusteblume-Technik', 'p' => array(
 					'Setz oder leg dich bequem hin, schließ die Augen und formuliere eine Absicht. Dein letzter Gedanke vor dem Beginn bleibt im Hintergrund.',
 					'Stell dir eine Wiese vor und finde eine Pusteblume. Denke nur noch an sie, immer wieder das Wort.',
@@ -96,37 +117,37 @@ function mxacd_c_dissoziation() {
 					'Alternativen: statt des Wortes den Atem oder einen Ton nehmen.',
 				) ),
 			) ),
-			array( 'Die fünf Stufen', array(
-				array( 'id' => 'schritte', 't' => 'Überblick: fünf Dissoziationsstufen', 'p' => array(
+			array( 'Die fünf Tiefen', array(
+				array( 'id' => 'schritte', 't' => 'Überblick: fünf Tiefen der Dissoziation', 'p' => array(
 					'Je länger die reine Zeit, desto tiefer gehst du. Wir unterscheiden fünf Stufen. Sie müssen nicht in dieser Reihenfolge kommen, nicht alles tritt bei jedem auf, und manches kann einzeln oder früher erscheinen.',
-					'Stufe 1: Selbstbeobachtung, zähflüssiges Denken, Distanzgewinn, Profanität, leichtes Körperrucken, Panoramablick. Stufe 2: Gedanken- und Sprachblockade, Selbsthinterfragung, Druck im Solarplexus, inneres Zittern, Bedrohungsempfinden, Gefühlsschwankungen, Angst bis Panik, Kältegefühl. Stufe 3: Wahrnehmungsverschiebung, Depersonalisierung, Aspekte-Level, Beobachter, Wissensebene. Stufe 4: Inkarnationsselbste, Ortswechsel, wahres Selbst, die Membran. Stufe 5: Membranwahrnehmung und alles, was daraus folgt.',
+					'Tiefe 1: Selbstbeobachtung, zähflüssiges Denken, Distanzgewinn, Profanität, leichtes Körperrucken, Panoramablick. Tiefe 2: Gedanken- und Sprachblockade, Selbsthinterfragung, Druck im Solarplexus, inneres Zittern, Bedrohungsempfinden, Gefühlsschwankungen, Angst bis Panik, Kältegefühl. Tiefe 3: Wahrnehmungsverschiebung, Depersonalisierung, Aspekte-Level, Beobachter, Wissensebene. Tiefe 4: Inkarnationsselbste, Ortswechsel, wahres Selbst, die Membran. Tiefe 5: Membranwahrnehmung und alles, was daraus folgt.',
 					'Dass wir die Phänomene vorher nennen, hat einen Grund: Du sollst wissen, was kommt, damit dich nichts überrascht und du dranbleibst. Und vertrau deinem höheren Selbst, dass es richtig ist, was passiert.',
 				) ),
-				array( 'id' => 'stufe1', 't' => 'Stufe 1: Selbstbeobachtung und Distanz', 'p' => array(
+				array( 'id' => 'stufe1', 't' => 'Tiefe 1: Selbstbeobachtung und Distanz', 'p' => array(
 					'Du beobachtest dich selbst: deine Gedanken, dein Verhalten, deine Worte. Die eigene Stimme kann fremd klingen. Das Denken wird zähflüssig, du hast keine Lust mehr zu denken, verlierst im Gespräch den Faden oder springst abrupt das Thema.',
 					'Der Distanzgewinn wächst: Du identifizierst dich weniger mit deiner Rolle, deiner Umgebung und deinen Problemen. Bei einer Dissoziation von zehn bis zwanzig Minuten könnte neben dir die Welt untergehen und es wäre dir egal.',
 					'Profanität: Alles wirkt einfach, gestellt, ein bisschen lächerlich. Die anderen spielen eine Rolle und sagen einen Text auf. Wir haben dabei schon Lachanfälle erlebt, weil plötzlich alles ein Film war.',
 					'Dazu kommt eine Gänsehaut von innen, ein Vibrieren, dann ein Rucken, meist im Solarplexus. Es zeigt, dass Energie gespeichert wird. Und der Panoramablick: Dein Blick weitet sich, du nimmst einen See oder eine Landschaft als Ganzes wahr statt in Ausschnitten.',
 				) ),
-				array( 'id' => 'stufe2', 't' => 'Stufe 2: Blockade, Druck, Bedrohung', 'p' => array(
+				array( 'id' => 'stufe2', 't' => 'Tiefe 2: Blockade, Druck, Bedrohung', 'p' => array(
 					'Jetzt kommt keine Idee und kein halber Satz mehr, du hast Leere im Kopf. Dann ist dir der Eintritt in die Dissoziation gelungen, und es geht darum, ihn zu halten.',
 					'Die Selbsthinterfragung wendet das Misstrauen, das du sonst auf andere projizierst, nach innen: Warum habe ich das getan, warum sage ich das? Es ist ein gesundes, klärendes Misstrauen.',
 					'Der Druck im Solarplexus steigt, ein inneres Vibrieren geht durch jede Zelle, es ruckt. Der Körper aktiviert die Mechanismen, die Energie speichern.',
 					'Dann das Bedrohungsempfinden, ein vages Gefühl, dass etwas nicht stimmt. Dazu Gefühlsschwankungen ohne äußeren Anlass, Sorgen, Angst, Panik, Zähneklappern und Kältegefühl. Das ist die Gegenwehr des Egos, und mit ihr beschäftigt sich ein eigener Abschnitt.',
 				) ),
-				array( 'id' => 'stufe3', 't' => 'Stufe 3: Aspekte, Beobachter, Wissen', 'p' => array(
+				array( 'id' => 'stufe3', 't' => 'Tiefe 3: Aspekte, Beobachter, Wissen', 'p' => array(
 					'Das Zittern, Rucken und die Gedankenblockade bleiben, die Energie wird mehr. Dann kippt das Bild für einen Bruchteil einer Sekunde zur Seite weg, als würde jemand mit der Kamera wackeln. Dein Fokus hat sich verschoben.',
 					'Die Depersonalisierung: Du bist dir plötzlich fremd, dein Langzeitgedächtnis ist wie ausgelöscht, dein Alltags-Ich ist weg. Viele erleben dabei das Gefühl, dass alles perfekt ist, genau wie es ist. Du trittst von deinem gewohnten Selbst zurück, um andere Anteile von dir kennenzulernen.',
 					'Der Aspekte-Level: Du nimmst deine Persönlichkeitsanteile wahr, hörst sie sprechen, wechselst zwischen ihnen. Manchmal wird es für einen Moment schwarz wie ein Szenenwechsel im Film. Es ist egal, ob sie sich gut anfühlen oder ob du ihrer Meinung bist. Wichtig ist, dass du sie kennenlernst. Du bist mehr, als du glaubst zu sein.',
 					'Dann der Beobachter, aus dem du all das ruhig anschaust, und die Wissensebene, auf der dir Wissen zufließt.',
 				) ),
-				array( 'id' => 'stufe4', 't' => 'Stufe 4: Inkarnationen und Ortswechsel', 'p' => array(
+				array( 'id' => 'stufe4', 't' => 'Tiefe 4: Inkarnationen und Ortswechsel', 'p' => array(
 					'Nach den Aspekten dieses Lebens lernst du die Aspekte deiner früheren Inkarnationen kennen, die Reinkarnationsselbste. Du fühlst sie in dir und weißt trotzdem, dass du es bist. Meist kommt eins, vielleicht zwei, nicht dreißig auf einmal.',
 					'Du kannst auf ihr Wissen und ihre Fähigkeiten zugreifen: eine Sprache, ein Handwerk, ein Instrument, wie in der Matrix, wo das Wissen einfach heruntergeladen wird.',
 					'Auch die Umgebung kann wechseln. Das Wohnzimmer wird von einer Sekunde zur nächsten ausgetauscht, und du sitzt im Sessel einer anderen Zeit. Entscheidend ist, im Beobachter zu bleiben: Folge nicht dem Impuls des anderen Selbst aufzustehen und rauszugehen. Bleib sitzen, bleib ruhig, sammle die Informationen.',
 					'Hier erreichst du dein wahres Selbst und nimmst die Membran wahr, den Kokon um uns herum, das Ei, in dem wir alle sitzen.',
 				) ),
-				array( 'id' => 'stufe5', 't' => 'Stufe 5: Aus der Matrixhülle heraus', 'p' => array(
+				array( 'id' => 'stufe5', 't' => 'Tiefe 5: Aus der Matrixhülle heraus', 'p' => array(
 					'Diese Stufe hat von uns noch niemand erreicht, wir haben sie aber in der Dissoziation gesehen und kennen sie aus den Gesprächen darüber. Wir sprechen deshalb mit klarem Vorbehalt.',
 					'Aus der Membran heraus kannst du Realitäten anwählen: andere Orte, Zeiten, Planeten. Genannt werden physische Gestaltwandlung, Regeneration, Unsterblichkeit, Teleportation, paranormale Fähigkeiten, Weltenwandern und Zeitsprünge.',
 					'Du wärst dort der, der die Realitäten wählt, wie ein Computer, der die Befehle gibt. Das ist die Richtung, in die wir arbeiten.',
