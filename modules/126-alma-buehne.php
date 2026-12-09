@@ -63,7 +63,7 @@ function mxb_heute_html() {
 	$kurz = function ( $a, $n ) { return $a ? esc_html( mb_strimwidth( str_replace( "\n", ' · ', (string) $a['t'] ), 0, $n, ' …' ) ) : ''; };
 	$fl = array(
 		array( 'Satz', '🌟', 'v=weg', (bool) $sa, $sa ? $kurz( $sa, 70 ) : 'Noch kein tragender Satz', '#ffd86b' ),
-		array( 'Stärken', '⭐', 'v=weg', (bool) $st_, $st_ ? $kurz( $st_, 70 ) : 'Noch keine festgehalten', '#ff7ad0' ),
+		array( 'Stärken', '⭐', 'v=weg', (bool) $st_, ( function_exists( 'mxen_top5' ) && mxen_top5( 5 ) ? implode( ' · ', mxen_top5( 5 ) ) : ( $st_ ? $kurz( $st_, 70 ) : 'Noch keine festgehalten' ) ), '#ff7ad0' ),
 		array( 'Beweise', '📏', 'v=beweis', $gel > 0, $gel > 0 ? $gel . ' Themen gelöst' : 'Kommen mit den Sitzungen', '#4de8d4' ),
 		array( 'Rituale', '🕯', 'v=tage', $rit > 0, $rit > 0 ? $rit . ' festgehalten' : 'Noch keine', '#c9a8ff' ),
 	);
