@@ -112,6 +112,7 @@ function mxkonto_dashboard() {
 	return $css . '<div class="mxkd"><h2 class="mxkonto-hallo">Hallo' . ( $vor ? ' ' . esc_html( $vor ) : '' ) . '</h2>'
 		. '<div class="mxkd-det"><div class="mxkd-g">' . $b( 'Bestellungen', mxkonto_endpoint_url( 'orders' ) ) . $b( 'Kontodetails', mxkonto_endpoint_url( 'edit-account' ) ) . $b( 'Passwort ändern', add_query_arg( 'teil', 'passwort', mxkonto_endpoint_url( 'edit-account' ) ) ) . $b( 'Adressen', mxkonto_endpoint_url( 'edit-address' ) ) . '</div>'
 		. '<div class="mxkd-f"><a href="' . esc_url( mxkonto_endpoint_url( 'delete-account' ) ) . '">Konto löschen</a><a class="mxkd-out" href="' . esc_url( wc_logout_url() ) . '">Abmelden</a></div></div>'
+		. ( function_exists( 'mxabo_html' ) ? mxabo_html() : '' )
 		. ( $k ? '<div class="mxkd-t">' . $k . '</div>' : '' )
 		. $t( 'BaseCamp', 'Austausch, Beiträge und Meine Woche', home_url( '/community/' ), 'mxkd-lang' ) . '</div>';
 }

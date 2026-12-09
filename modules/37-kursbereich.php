@@ -665,6 +665,7 @@ add_action( 'woocommerce_order_status_refunded', 'mxk_order_refunded' );
 function mxk_my_courses( $uid = 0 ) {
 	$uid = $uid ?: get_current_user_id();
 	if ( ! $uid ) { return array(); }
+	if ( function_exists( 'mxabo_bereinigen' ) ) { mxabo_bereinigen( $uid ); }
 	global $wpdb;
 	$ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT kurs_id FROM ' . mxk_t( 'zugang' ) . ' WHERE user_id=%d ORDER BY datum DESC', $uid ) ) );
 	$out = array();

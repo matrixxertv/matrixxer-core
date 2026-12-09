@@ -71,6 +71,7 @@ add_action( 'woocommerce_account_delete-account_endpoint', function () {
 
 // Tab: "Mein Mitglieder Portal" - LifterLMS-Mitgliedschaften + Fragen an FLUX
 add_action( 'woocommerce_account_meine-zugaenge_endpoint', function () {
+    if ( function_exists( 'mxabo_html' ) ) { echo mxabo_html(); }
     $flux = function_exists( 'mxff_account_html' ) ? mxff_account_html() : '';
     $mxk  = function_exists( 'mxk_account_courses_html' ) ? mxk_account_courses_html( false, 'mx_bereich' ) : '';
     $nur  = isset( $_GET['nur'] ) ? sanitize_key( wp_unslash( $_GET['nur'] ) ) : '';
