@@ -39,8 +39,10 @@ function mxnw_funktionen() {
 // Reiter "Neu": Datum => Liste von array( Status, Text ). Status: neu | test | bald | leer
 function mxnw_liste() {
 	return array(
-		'2026-12-08' => array(
+		'2026-12-09' => array(
 			array( 'neu', '<b>Wandel mit Alma, neu aufgebaut</b>: Vor tiefen Schritten fragt Alma, wie viel Platz du gerade hast (0 bis 10), und geht in deinem Tempo. Dazu kommen die Lebenslinie als Landkarte deiner Einschnitte, zehn neue Themen für schwere Erfahrungen (zum Beispiel Verlust, Gewalt, Krankheit, Verrat, Panik und Erstarrung), Wenn-Dann-Pläne, abwechslungsreiche Sitzungen und ein Test, ob ein Thema da sein kann, ohne dich zu steuern. Für Mitglieder des Mentor Portals.' ),
+		),
+		'2026-12-08' => array(
 			array( 'neu', '<b>Fehler melden</b>: An jeder Antwort von Alma, Luna, Cognitus und Matrixxer AI Mind sitzt jetzt ein kleines „Falsch?“. Ein Tipp öffnet eine Karte, und du meldest eine falsche Aussage oder einen Fehler, ohne den Bereich zu verlassen. Danke, damit wird das Portal besser.' ),
 			array( 'neu', '<b>Astralreisen, Dissoziation und Erwachen sind offen</b>: Wer das Mentor Portal hat, kann jetzt Astralreisen mit Luna, die Dissoziation mit Cognitus und Erwachen mit Cognitus nutzen. Alle Bereiche des Mentor Portals sind damit für Mitglieder offen.' ),
 		),
