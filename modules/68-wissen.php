@@ -824,6 +824,14 @@ function mxw_claude( $system, $messages, $max = 1400, $tag = 'wissen' ) {
 		if ( is_string( $system ) ) { $system .= $sw; }
 		elseif ( is_array( $system ) && isset( $system[0] ) ) { if ( is_array( $system[0] ) ) { if ( ! empty( $system[0] ) ) { $system[0][0] = (string) $system[0][0] . $sw; } } else { $system[0] = (string) $system[0] . $sw; } }
 	}
+	// Privatsphäre (seit 1.758.0): feste Regel in alle Gesprächs-Anweisungen, nichts Privates von Nicki, Jonathan oder anderen weitergeben
+	if ( function_exists( 'mxpv_regel_fuer' ) ) {
+		$pv = mxpv_regel_fuer( $tag );
+		if ( '' !== $pv ) {
+			if ( is_string( $system ) ) { $system .= $pv; }
+			elseif ( is_array( $system ) && isset( $system[0] ) ) { if ( is_array( $system[0] ) ) { if ( ! empty( $system[0] ) ) { $system[0][0] = (string) $system[0][0] . $pv; } } else { $system[0] = (string) $system[0] . $pv; } }
+		}
+	}
 	// Gespräche mit Alma und Luna: großzügige Grenze, damit lange Gespräche nicht mitten im Satz enden (die Länge der Antwort steuert der Prompt: kurz)
 	if ( in_array( $tag, array( 'klartraum', 'wandel' ), true ) ) { $max = max( (int) $max, 4096 ); }
 	// {{NAME}} steht fuer den Vornamen der Person (Alma, Luna), fehlt er, steht dort "die Person"
