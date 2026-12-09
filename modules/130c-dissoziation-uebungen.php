@@ -146,7 +146,7 @@ function mxdu_chips( $e ) {
 	return $h;
 }
 function mxdu_kopf() { return '<button type="button" class="mxdu-zb" data-zur="1">&#10226; Zurückholen</button>'; }
-function mxdu_tab() { return '<button type="button" data-t="lp">Lehrplan</button><button type="button" data-t="ue">Übungen</button>'; }
+function mxdu_tab() { return '<button type="button" data-t="ue">Übungen</button>'; }
 function mxdu_start_html() {
 	$h = '<div class="mxdz-c mxdu-sc"><div class="mxdu-az" data-az hidden></div><h3>Dein Vorrat an reiner Zeit</h3><p>Jede reine Minute füllt das Glas. Der Gedanken-Zähler zeigt dir, wie es wächst, auch bevor die erste ganze Minute klappt.</p>'
 		. '<div class="mxdu-glas"><i data-v="glasbar"></i></div><p class="mxdu-zl"><b data-v="glas">0</b> Minuten reine Zeit gesammelt · beste Lücke <b data-v="best">0</b> s · <b data-v="n">0</b> Messungen</p><ul class="mxdu-lt">';
@@ -364,13 +364,15 @@ function mxdu_zusatz() {
 		8 => 'Alternative ohne Lichtpunkt: einen Gegenstand fokussieren, zum Beispiel eine Tasse auf dem Tisch oder einen Vorhang, fünf bis zehn Minuten extrem genau ansehen (Reiter Übungen).',
 	);
 }
-/** Reiter Lehrplan: nur die Liste der Kapitel und Lektionen (die neun Stufen), rechts eine Infokarte, worum es geht. Keine Übung, keine Knöpfe. */
-function mxdu_lehrplan_panel() {
-	$st = mxdz_stufen(); $S = mxdz_state(); $l = ''; $d = '';
-	foreach ( $st as $i => $x ) {
-		$o = mxdz_offen( $i, $S );
-		$l .= '<button type="button" data-lp="' . (int) $i . '"' . ( 1 === (int) $i ? ' class="an"' : '' ) . '><em>' . ( $o ? (int) $i : '&#128274;' ) . '</em><span class="t">' . esc_html( $x[0] ) . '</span></button>';
-		$d .= '<div class="mxdz-d' . ( 1 === (int) $i ? ' an' : '' ) . '" data-lpd="' . (int) $i . '"><div class="mxdz-c"><p class="mxdu-chips"><span>Kapitel ' . (int) $i . ' von ' . count( $st ) . '</span></p><h3>' . esc_html( $x[0] ) . '</h3><p>' . esc_html( $x[1] ) . '</p></div></div>';
+/** Reiter Lehrplan, unter den Stufen: schlichte Liste aller Kapitel und Lektionen der Academy, ohne Infokarten und ohne Links */
+function mxdu_lehrplan_html() {
+	if ( ! function_exists( 'mxacd_c_dissoziation' ) ) { return ''; }
+	$c = mxacd_c_dissoziation(); if ( empty( $c['gruppen'] ) || ! is_array( $c['gruppen'] ) ) { return ''; }
+	$h = '<div class="mxdz-c mxdu-lp"><h3>Alle Kapitel und Lektionen</h3>';
+	foreach ( $c['gruppen'] as $g ) {
+		$h .= '<h4>' . esc_html( $g[0] ) . '</h4><ol>';
+		foreach ( $g[1] as $l ) { $h .= '<li>' . esc_html( $l['t'] ) . '</li>'; }
+		$h .= '</ol>';
 	}
-	return '<div class="mxdz-p" data-p="lp"><div class="mxdz-2"><div class="mxdz-l mxdu-l">' . $l . '</div><div><button type="button" class="mxdz-b s mxdu-back" data-lpback="1">&larr; Alle Kapitel</button>' . $d . '</div></div></div>';
+	return $h . '<style>.mxdu-lp{margin-top:14px}.mxdu-lp h4{margin:12px 0 4px}.mxdu-lp ol{margin:0 0 0 20px;padding:0}.mxdu-lp li{margin:0 0 3px}</style></div>';
 }
