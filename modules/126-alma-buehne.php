@@ -110,6 +110,7 @@ function mxb_heute_html() {
 		. '<section class="mxg-k mxg-fk"><h3>Mein Schmetterling</h3><div class="mxg-fw">' . $svg . '<p class="mxg-s">Jeder Flügel leuchtet, sobald er sich füllt.</p></div><div class="mxg-fg">' . $fk . '</div></section>'
 		. '<section class="mxg-k"><h3>Wartet auf dich</h3>' . $wart . '</section>'
 		. '<section class="mxg-k"><h3>Mein Selbstwert</h3>' . $w . '</section>'
+		. ( function_exists( 'mxfa_karte_html' ) ? mxfa_karte_html() : '' )
 		. '</div>' . $ernte . '</div>';
 	return $h;
 }

@@ -285,5 +285,6 @@ function mxsw_kontext() {
 	if ( ! empty( $l['text'] ) ) { $o .= "\n\nLEBENSLINIE VON {{NAME}} (Einschnitte als Alter, Stichwort und Gewicht von 0 bis 10, ohne Details; nutze sie, um Themen in passender Reihenfolge vorzuschlagen, frage nie nach Einzelheiten):\n" . $l['text'] . ( ! empty( $l['karte'] ) ? "\nAlmas Landkarte und Reihenfolge dazu:\n" . $l['karte'] : '' ) . "\n"; }
 	$e = get_user_meta( $uid, 'mxsw_erholung', true );
 	if ( is_array( $e ) && $e ) { $o .= "\nERHOLUNGSZEIT von {{NAME}} aus den Integrationstests (neueste zuletzt; vergleiche sie, wenn sie passt, ein Verlauf zum Schnelleren ist das Ziel):\n"; foreach ( array_slice( $e, -4 ) as $x ) { $o .= '- ' . wp_date( 'j.n.Y', (int) $x['ts'] ) . ' (' . $x['t'] . '): ' . mb_substr( preg_replace( '/\s+/u', ' ', (string) $x['a'] ), 0, 220 ) . "\n"; } }
+	if ( function_exists( 'mxfa_kontext' ) ) { $o .= mxfa_kontext(); }
 	return $o;
 }

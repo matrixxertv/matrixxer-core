@@ -40,6 +40,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-12-09' => array(
+			array( 'neu', '<b>Alma im Alltag</b>: Nach einem Trigger öffnest du ein Fenster von fünf Stunden. Alma schlägt dir eine kleine Handlung vor, mit der du bewusst wechselst. Danach hältst du fest, ob du den Wechsel gewählt, beim Wechsel oder erst danach bemerkt hast, und wie lange die Erholung gedauert hat. Die Bemerken-Kurve zeigt dir über die Wochen, ob es früher kommt.' ),
 			array( 'neu', '<b>Wandel mit Alma, neu aufgebaut</b>: Vor tiefen Schritten fragt Alma, wie viel Platz du gerade hast (0 bis 10), und geht in deinem Tempo. Dazu kommen die Lebenslinie als Landkarte deiner Einschnitte, zehn neue Themen für schwere Erfahrungen (zum Beispiel Verlust, Gewalt, Krankheit, Verrat, Panik und Erstarrung), Wenn-Dann-Pläne, abwechslungsreiche Sitzungen und ein Test, ob ein Thema da sein kann, ohne dich zu steuern. Für Mitglieder des Mentor Portals.' ),
 		),
 		'2026-12-08' => array(
