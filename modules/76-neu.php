@@ -40,6 +40,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-12-09' => array(
+			array( 'neu', '<b>Sätze, die dich tragen</b>: Nicht jeder Glaubenssatz ist ein Problem. Ein Satz wie „Ich glaube an vollkommene Heilung“ darf bleiben. Bei Alt → Neu tippst du auf „Der Satz trägt mich“, und er braucht keinen neuen Satz mehr. Alma erkennt solche Sätze auch im Deep Dive und lässt sie in Ruhe.' ),
 			array( 'neu', '<b>Mein Audio</b>: Alma schreibt dir aus deinem Anker, deinem neuen Satz und deinem Wenn-Dann ein persönliches Audio von etwa drei Minuten. Dein Handy liest es dir mit seiner Stimme vor, im Tempo, das dir guttut.' ),
 			array( 'neu', '<b>Muster-Radar und Nachtschicht</b>: Der Radar zeigt dir, was sich in deinen Wechseln und Triggern wiederholt (Tageszeit, Wochentag, Wörter). Die Nachtschicht ist eine kleine Abendrunde vor dem Schlafen mit Satz, Anker und einem Blick darauf, wie ruhig du bist.' ),
 			array( 'neu', '<b>Alma im Alltag</b>: Nach einem Trigger öffnest du ein Fenster von fünf Stunden. Alma schlägt dir eine kleine Handlung vor, mit der du bewusst wechselst. Danach hältst du fest, ob du den Wechsel gewählt, beim Wechsel oder erst danach bemerkt hast, und wie lange die Erholung gedauert hat. Die Bemerken-Kurve zeigt dir über die Wochen, ob es früher kommt.' ),

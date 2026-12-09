@@ -517,6 +517,24 @@ function mxen_pa_add( $alt, $neu, $ts = 0, $q = '' ) {
 	$l[] = array( 'id' => wp_generate_password( 8, false ), 'alt' => $alt, 'neu' => $neu, 'ts' => $ts > 0 ? (int) $ts : time(), 'q' => $q );
 	update_user_meta( get_current_user_id(), 'mxen_pa', array_slice( $l, -300 ) ); return true;
 }
+// Sätze, die die Person trägt: im Beobachter als positiv eingeordnet (pol = pos) oder hier als „trägt mich“ gemerkt (mxen_pa_trag)
+function mxen_pa_trag_liste() { $d = get_user_meta( get_current_user_id(), 'mxen_pa_trag', true ); return is_array( $d ) ? $d : array(); }
+function mxen_pa_ist_trag( $p ) {
+	if ( 'pos' === (string) ( $p['pol'] ?? '' ) ) { return true; }
+	$h = md5( mxen_norm( (string) ( $p['alt'] ?? '' ) ) ); return in_array( $h, mxen_pa_trag_liste(), true );
+}
+add_action( 'admin_post_mxen_patrag', function () {
+	mxtf_post_ok(); $uid = get_current_user_id(); $alt = mxen_pa_k( sanitize_textarea_field( wp_unslash( $_POST['alt'] ?? '' ) ) ); $ja = 'ja' === ( $_POST['do'] ?? '' );
+	if ( '' !== $alt ) {
+		$l = mxen_pa_trag_liste(); $h = md5( mxen_norm( $alt ) ); $l = array_values( array_diff( $l, array( $h ) ) ); if ( $ja ) { $l[] = $h; } update_user_meta( $uid, 'mxen_pa_trag', array_slice( $l, -400 ) );
+		if ( function_exists( 'mxbo_liste' ) ) { // passenden Beobachter-Glaubenssatz gleich mit einordnen
+			$gs = mxbo_liste( 'mxbo_gs' ); $ch = false;
+			foreach ( $gs as $i => $g ) { if ( is_array( $g ) && mxen_pa_gleich( $g['t'] ?? '', $alt ) ) { if ( $ja ) { $gs[ $i ]['pol'] = 'pos'; $ch = true; } elseif ( 'pos' === ( $g['pol'] ?? '' ) ) { $gs[ $i ]['pol'] = 'neg'; $ch = true; } } }
+			if ( $ch ) { update_user_meta( $uid, 'mxbo_gs', $gs ); }
+		}
+	}
+	mxtf_back( array( 'v' => 'weg', 'wt' => 'saetze', 'tm' => 'ok' ) );
+} );
 // Alle bekannten Paare, zusammengeführt. Rückgabe: array( vollständige/halbe Paare, offene alte Sätze ohne neuen Satz )
 function mxen_paare_sammeln() {
 	$roh = array();
@@ -532,7 +550,7 @@ function mxen_paare_sammeln() {
 	if ( function_exists( 'mxbo_liste' ) ) {
 		foreach ( mxbo_liste( 'mxbo_gs' ) as $g ) {
 			$alt = mxen_pa_k( $g['t'] ?? '' ); if ( '' === $alt ) { continue; }
-			$roh[] = array( 'alt' => $alt, 'neu' => mxen_pa_k( $g['n'] ?? '' ), 'ts' => (int) ( $g['ts'] ?? 0 ), 'q' => 'Beobachter, Glaubenssätze' . ( ! empty( $g['th'] ) ? ' · ' . $g['th'] : '' ), 's' => ! empty( $g['s'] ) ? 'Wie stark geglaubt: ' . (int) $g['s'] . ' von 5' : '', 'sb' => ! empty( $g['s'] ) ? (int) $g['s'] * 2 : '' );
+			$roh[] = array( 'alt' => $alt, 'neu' => mxen_pa_k( $g['n'] ?? '' ), 'ts' => (int) ( $g['ts'] ?? 0 ), 'q' => 'Beobachter, Glaubenssätze' . ( ! empty( $g['th'] ) ? ' · ' . $g['th'] : '' ), 's' => ! empty( $g['s'] ) ? 'Wie stark geglaubt: ' . (int) $g['s'] . ' von 5' : '', 'sb' => ! empty( $g['s'] ) ? (int) $g['s'] * 2 : '', 'pol' => (string) ( $g['pol'] ?? '' ) );
 		}
 	}
 	foreach ( mxen_pa() as $x ) { $roh[] = array( 'alt' => $x['alt'], 'neu' => $x['neu'], 'ts' => (int) $x['ts'], 'q' => (string) ( $x['q'] ?? '' ), 's' => '', 'sb' => '' ); }
@@ -550,13 +568,14 @@ function mxen_paare_sammeln() {
 		if ( '' === $e['neu'] && '' !== $p['neu'] ) { $e['neu'] = $p['neu']; }
 		if ( '' === $e['s'] && '' !== $p['s'] ) { $e['s'] = $p['s']; }
 		if ( '' === $e['sb'] && '' !== $p['sb'] ) { $e['sb'] = $p['sb']; }
+		if ( '' === (string) ( $e['pol'] ?? '' ) && '' !== (string) ( $p['pol'] ?? '' ) ) { $e['pol'] = $p['pol']; }
 		if ( $p['ts'] > $e['ts'] ) { $e['ts'] = $p['ts']; }
 		$o[ $hit ] = $e;
 	}
 	usort( $o, function ( $a, $b ) { return $b['ts'] <=> $a['ts']; } );
-	$paare = array(); $offen = array();
-	foreach ( $o as $p ) { if ( '' === $p['neu'] ) { $offen[] = $p; } else { $paare[] = $p; } }
-	return array( $paare, $offen );
+	$paare = array(); $offen = array(); $trag = array();
+	foreach ( $o as $p ) { if ( '' !== $p['neu'] ) { $paare[] = $p; } elseif ( mxen_pa_ist_trag( $p ) ) { $trag[] = $p; } else { $offen[] = $p; } }
+	return array( $paare, $offen, $trag ); // dritter Teil: Sätze, die die Person tragen (bleiben, brauchen keinen neuen Satz)
 }
 // Gespeicherte Gespräche, die Alma noch nicht durchsucht hat (neueste zuerst)
 function mxen_luecken_kandidaten() {
@@ -627,10 +646,18 @@ function mxen_pa_karte( $p ) {
 	$tag = (int) $p['ts'] > 0 ? wp_date( 'j. F Y', (int) $p['ts'] ) : '';
 	$al = '' !== $p['alt'] ? '<p>' . esc_html( $p['alt'] ) . '</p>' : '<p><i>alter Satz nicht festgehalten</i></p>';
 	$ne = '' !== $p['neu'] ? '<p>' . esc_html( $p['neu'] ) . '</p>' : '<p><i>noch kein neuer Satz</i></p>';
+	if ( '' === $p['neu'] && '' !== $p['alt'] ) { // Satz ohne neuen Satz: trägt er die Person, bleibt er, sonst kann sie das hier sagen
+		$tr = mxen_pa_ist_trag( $p ); $fm = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:10px 0 0"><input type="hidden" name="action" value="mxen_patrag"><input type="hidden" name="alt" value="' . esc_attr( $p['alt'] ) . '">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false );
+		if ( $tr ) {
+			return '<div class="mxen-pa"><small><b>' . esc_html( trim( $tag . ( '' !== $p['q'] ? ' · ' . $p['q'] : '' ), ' ·' ) ) . '</b></small><div class="mxen-pg"><div class="ne" style="grid-column:1/-1"><span>Dieser Satz trägt dich</span>' . $al . '<small>Er darf so bleiben. Du brauchst keinen neuen Satz dafür.</small></div></div>' . $fm . '<button class="mxk-btn mxk-btn2" name="do" value="nein">Doch, der Satz bremst mich</button></form></div>';
+		}
+		$fm .= '<button class="mxk-btn" name="do" value="ja">💛 Der Satz trägt mich, so lassen</button></form>';
+		return '<div class="mxen-pa"><small><b>' . esc_html( trim( $tag . ( '' !== $p['q'] ? ' · ' . $p['q'] : '' ), ' ·' ) ) . '</b></small><div class="mxen-pg"><div class="al"><span>Alter Glaubenssatz</span>' . $al . ( '' !== ( $p['s'] ?? '' ) ? '<small>' . esc_html( $p['s'] ) . '</small>' : '' ) . '</div><div class="pf">→</div><div class="ne"><span>Neuer tragender Satz</span>' . $ne . '</div></div>' . $fm . '</div>';
+	}
 	return '<div class="mxen-pa"><small><b>' . esc_html( trim( $tag . ( '' !== $p['q'] ? ' · ' . $p['q'] : '' ), ' ·' ) ) . '</b></small><div class="mxen-pg"><div class="al"><span>Alter Glaubenssatz</span>' . $al . ( '' !== ( $p['s'] ?? '' ) ? '<small>' . esc_html( $p['s'] ) . '</small>' : '' ) . '</div><div class="pf">→</div><div class="ne"><span>Neuer tragender Satz</span>' . $ne . '</div></div>' . '</div>';
 }
 function mxen_paare_html() {
-	list( $paare, $offen ) = mxen_paare_sammeln(); $vor = mxen_pa_vor(); $kand = mxen_luecken_kandidaten(); $nk = count( $kand ); $u = mxen_u( array( 'v' => 'weg', 'wt' => 'saetze' ) );
+	list( $paare, $offen, $trag ) = mxen_paare_sammeln(); $vor = mxen_pa_vor(); $kand = mxen_luecken_kandidaten(); $nk = count( $kand ); $u = mxen_u( array( 'v' => 'weg', 'wt' => 'saetze' ) );
 	$h = '<p class="mxk-small" style="margin:0 0 10px">Links dein alter Glaubenssatz, rechts der neue tragende Satz. Alles aus deinen Sitzungen, Themen und dem Beobachter.</p>';
 	if ( $nk > 0 ) {
 		$h .= '<div class="mxen-lk"><p style="margin:0 0 8px"><b>🔎 Lücken ergänzen</b><br><span class="mxk-small">' . esc_html( mxtf_name() ) . ' liest deine gespeicherten Gespräche (' . (int) $nk . ' noch nicht durchsucht) und sucht alte Glaubenssätze mit dem neuen Satz dazu. Jeden Fund bestätigst du selbst.</span></p><p style="margin:0"><button type="button" class="mxk-btn" id="mxen-luck">🔎 Gespräche durchsuchen</button> <span class="mxk-small" id="mxen-lst"></span></p></div>'
@@ -683,7 +710,11 @@ function mxen_paare_html() {
 	}
 	if ( $offen ) {
 		$mi = array(); foreach ( $offen as $p ) { $mi[] = array( 't' => mb_strimwidth( (string) $p['alt'], 0, 60, ' …' ), 's' => $p['ts'] ? wp_date( 'j.n.Y', (int) $p['ts'] ) : '', 'h' => mxen_pa_karte( $p ) ); }
-		$h .= '<p style="margin:14px 0 4px"><b>Noch ohne neuen Satz (' . count( $offen ) . ')</b></p>' . mxen_md( $mi );
+		$h .= '<p style="margin:14px 0 4px"><b>Noch ohne neuen Satz (' . count( $offen ) . ')</b></p><p class="mxk-small" style="margin:0 0 6px">Nicht jeder Satz braucht einen neuen. Trägt dich ein Satz, tippe darin auf „Der Satz trägt mich“.</p>' . mxen_md( $mi );
+	}
+	if ( $trag ) {
+		$mt = array(); foreach ( $trag as $p ) { $mt[] = array( 't' => mb_strimwidth( (string) $p['alt'], 0, 60, ' …' ), 's' => $p['ts'] ? wp_date( 'j.n.Y', (int) $p['ts'] ) : '', 'h' => mxen_pa_karte( $p ) ); }
+		$h .= '<p style="margin:14px 0 4px"><b>💛 Sätze, die dich tragen (' . count( $trag ) . ')</b></p>' . mxen_md( $mt );
 	}
 	return mxen_karte_html( '#0f8a7a', '⚖️ Alt → Neu', $h, ( 1 === count( $paare ) ? '1 Paar' : count( $paare ) . ' Paare' ) );
 }

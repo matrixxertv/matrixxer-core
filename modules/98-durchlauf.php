@@ -354,7 +354,7 @@ function mxdk_saetze_lesen( $roh ) {
 	foreach ( $roh as $x ) {
 		if ( is_string( $x ) ) { $x = array( 't' => $x ); } if ( ! is_array( $x ) ) { continue; }
 		$t = mb_substr( trim( sanitize_text_field( (string) ( $x['t'] ?? '' ) ), " \t\n\"„“‚‘'" ), 0, 300 ); if ( mb_strlen( $t ) < 4 ) { continue; }
-		$o[] = array( 't' => $t, 'th' => mb_substr( trim( sanitize_text_field( (string) ( $x['th'] ?? '' ) ) ), 0, 200 ), 'w' => mb_substr( trim( sanitize_text_field( (string) ( $x['w'] ?? '' ) ) ), 0, 200 ), 'ob' => mb_substr( trim( sanitize_text_field( (string) ( $x['ob'] ?? '' ) ), " \t\n\"„“‚‘'" ), 0, 300 ), 'u' => mb_substr( trim( sanitize_text_field( (string) ( $x['u'] ?? '' ) ) ), 0, 60 ) );
+		$o[] = array( 't' => $t, 'th' => mb_substr( trim( sanitize_text_field( (string) ( $x['th'] ?? '' ) ) ), 0, 200 ), 'w' => mb_substr( trim( sanitize_text_field( (string) ( $x['w'] ?? '' ) ) ), 0, 200 ), 'ob' => mb_substr( trim( sanitize_text_field( (string) ( $x['ob'] ?? '' ) ), " \t\n\"„“‚‘'" ), 0, 300 ), 'u' => mb_substr( trim( sanitize_text_field( (string) ( $x['u'] ?? '' ) ) ), 0, 60 ), 'p' => in_array( strtolower( trim( (string) ( $x['p'] ?? '' ) ) ), array( 'pos', 'neg' ), true ) ? strtolower( trim( (string) $x['p'] ) ) : '' );
 		if ( count( $o ) >= 12 ) { break; }
 	}
 	return $o;
@@ -365,14 +365,14 @@ function mxdk_saetze_speichern( $uid, &$s, $saetze ) {
 	$gl = mxbo_liste( 'mxbo_gs' ); $sid = (string) ( $s['id'] ?? '' ); $d = (array) ( $s['daten'] ?? array() ); $neu = 0; $geaendert = false;
 	$ut0 = trim( (string) ( $d['g_unter'] ?? '' ) ); $asp0 = mxdk_aspekt_ok( (string) ( $d['aspekt'] ?? '' ) ); $th0 = trim( (string) ( $d['g_thema'] ?? '' ) ) ?: ( trim( (string) ( $d['glaub_thema'] ?? '' ) ) ?: trim( (string) ( $d['thema'] ?? '' ) ) );
 	$ids = array_values( array_filter( array_map( 'strval', (array) ( $s['gs'] ?? array() ) ) ) );
-	$anlegen = function ( $t, $th, $w, $ob, $ut = null ) use ( &$gl, $uid, $sid, $ut0 ) {
+	$anlegen = function ( $t, $th, $w, $ob, $ut = null, $pol = '' ) use ( &$gl, $uid, $sid, $ut0 ) {
 		$ut = null === $ut ? $ut0 : $ut;
 		$nid = substr( md5( $uid . microtime() . 'g' . count( $gl ) . $t ), 0, 10 );
-		$gl[] = array( 'id' => $nid, 'ts' => time(), 't' => $t, 'th' => '' !== $th ? $th : 'Sonstiges', 'w' => $w, 'q' => '', 's' => '', 'n' => '', 'k' => '', 'kc' => 0, 'dl' => $sid, 'ob' => $ob, 'ut' => $ut );
+		$gl[] = array( 'id' => $nid, 'ts' => time(), 't' => $t, 'th' => '' !== $th ? $th : 'Sonstiges', 'w' => $w, 'q' => '', 's' => '', 'n' => '', 'k' => '', 'kc' => 0, 'dl' => $sid, 'ob' => $ob, 'ut' => $ut ) + ( '' !== $pol ? array( 'pol' => $pol ) : array() ); // pol: pos = trägt sie (bleibt, wird nicht umgeschrieben)
 		return $nid;
 	};
 	foreach ( $saetze as $x ) {
-		if ( ! is_array( $x ) || '' === trim( (string) ( $x['t'] ?? '' ) ) ) { continue; } $x += array( 'th' => '', 'w' => '', 'ob' => '', 'u' => '' );
+		if ( ! is_array( $x ) || '' === trim( (string) ( $x['t'] ?? '' ) ) ) { continue; } $x += array( 'th' => '', 'w' => '', 'ob' => '', 'u' => '', 'p' => '' );
 		$th = '' !== $x['th'] ? $x['th'] : $th0; $utx = ( '' !== $x['u'] && mxgk_ober_ok( $th ) && mxgk_unter_fest( $th, $x['u'], $uid ) ) ? $x['u'] : $ut0; $w = mxdk_aspekt_ok( $x['w'] ) ?: $asp0; $obid = '';
 		// Obersatz: Nummer eines bestehenden Satzes oder sein Wortlaut (gibt es ihn noch nicht, wird er selbst angelegt)
 		if ( '' !== $x['ob'] && mxdk_gs_norm( $x['ob'] ) !== mxdk_gs_norm( $x['t'] ) ) {
@@ -381,12 +381,13 @@ function mxdk_saetze_speichern( $uid, &$s, $saetze ) {
 			elseif ( ! preg_match( '/^[a-f0-9]{10}$/', $x['ob'] ) && mb_strlen( $x['ob'] ) >= 4 ) { $obid = $anlegen( $x['ob'], $th, $w, '' ); $ids[] = $obid; $neu++; $geaendert = true; }
 		}
 		$i = mxdk_gs_finde( $gl, $x['t'] );
-		if ( $i < 0 ) { $ids[] = $anlegen( $x['t'], $th, $w, $obid, $utx ); $neu++; $geaendert = true; continue; }
+		if ( $i < 0 ) { $ids[] = $anlegen( $x['t'], $th, $w, $obid, $utx, (string) $x['p'] ); $neu++; $geaendert = true; continue; }
 		// Den Satz gibt es schon: nur ergänzen, was noch fehlt (eigene Angaben bleiben)
 		$g = $gl[ $i ]; $vor = $g;
 		if ( '' === (string) ( $g['w'] ?? '' ) && '' !== $w ) { $g['w'] = $w; }
 		if ( in_array( (string) ( $g['th'] ?? '' ), array( '', 'Sonstiges' ), true ) && '' !== $th ) { $g['th'] = $th; }
 		if ( '' === (string) ( $g['ob'] ?? '' ) && '' !== $obid && $obid !== (string) ( $g['id'] ?? '' ) ) { $g['ob'] = $obid; }
+		if ( '' === (string) ( $g['pol'] ?? '' ) && '' !== (string) $x['p'] ) { $g['pol'] = (string) $x['p']; }
 		if ( '' === (string) ( $g['ut'] ?? '' ) && '' !== $ut0 && ( (string) ( $g['th'] ?? '' ) === $th0 ) ) { $g['ut'] = $ut0; }
 		if ( $g !== $vor ) { $gl[ $i ] = $g; $geaendert = true; }
 		if ( ! empty( $g['id'] ) ) { $ids[] = (string) $g['id']; }
@@ -401,7 +402,7 @@ function mxdk_gs_zeilen( $max, $thema = '', $unter = '' ) {
 	if ( '' !== $tn ) { usort( $gl, function ( $a, $b ) use ( $tn, $un ) { $f = function ( $x ) use ( $tn, $un ) { return 2 * (int) ( '' !== $un && mb_strtolower( (string) ( $x['ut'] ?? '' ) ) === $un ) + (int) ( mb_strtolower( (string) ( $x['th'] ?? '' ) ) === $tn ); }; return $f( $b ) - $f( $a ); } ); } // das Thema des Gesprächs zuerst
 	foreach ( $gl as $x ) {
 		if ( ! is_array( $x ) || empty( $x['id'] ) ) { continue; }
-		$z[] = $x['id'] . ' | ' . ( $x['th'] ?? '' ) . ' | ' . ( $x['w'] ?? '' ) . ' | „' . mxdk_kurz( $x['t'] ?? '', 90 ) . '“' . ( ! empty( $x['ob'] ) ? ' | unter ' . $x['ob'] : '' ) . ( ! empty( $x['s'] ) ? ' | Stärke ' . $x['s'] . '/5' : '' );
+		$z[] = $x['id'] . ' | ' . ( $x['th'] ?? '' ) . ' | ' . ( $x['w'] ?? '' ) . ' | „' . mxdk_kurz( $x['t'] ?? '', 90 ) . '“' . ( ! empty( $x['ob'] ) ? ' | unter ' . $x['ob'] : '' ) . ( ! empty( $x['s'] ) ? ' | Stärke ' . $x['s'] . '/5' : '' ) . ( 'pos' === ( $x['pol'] ?? '' ) ? ' | TRÄGT SIE (nicht anfassen)' : '' );
 		if ( count( $z ) >= $max ) { break; }
 	}
 	return $z;
@@ -477,11 +478,16 @@ function mxdk_erster_sieg( $uid ) {
 	$h = get_user_meta( $uid, 'mxdl_heil', true ); if ( is_array( $h ) && $h ) { return ''; }
 	return "ERSTER SIEG: Das ist ihr erster Deep Dive. Ziel ist ein spürbarer, kleiner Erfolg, kein großes Aufräumen. Ist das Thema sehr groß oder die Belastung am Anfang 8 oder mehr, biete ihr an (sie entscheidet), heute mit einem kleineren Trigger zu beginnen, bei dem die Belastung eher bei 3 bis 5 liegt, und mit dem größeren später. Halte das Gespräch klar und ohne Umwege. Benenne im Abschluss ausdrücklich, was sich heute verändert hat (Belastung vorher und nachher, ein neuer Satz), als ihren ersten Sieg.\n";
 }
+// Nicht jeder Glaubenssatz ist ein Problem: Sätze, die die Person tragen, bleiben und werden nicht wegbearbeitet
+function mxdk_traegt_regel() {
+	return "SÄTZE, DIE SIE TRAGEN: Nicht jeder Glaubenssatz ist hinderlich. Ein Satz, der sie stärkt oder trägt (zum Beispiel „Ich glaube an vollkommene Heilung“ oder „Ich darf vertrauen“), ist KEIN Problem und wird nicht infrage gestellt, nicht auf Wahrheit geprüft, nicht abgeschwächt und nicht durch einen neuen Satz ersetzt. Halte ihn trotzdem in saetze fest, aber mit dem zusätzlichen Feld \"p\": \"pos\" (zum Beispiel {\"t\": \"Ich glaube an vollkommene Heilung\", \"th\": \"…\", \"p\": \"pos\"}). Du kannst kurz fragen, was dieser Satz ihr gibt. Alles Übrige (Wahrheitsprüfung, Gegenbeweise, neuer Satz) gilt nur für Sätze, die sie belasten. Steht in der Liste ein Satz mit dem Hinweis TRÄGT SIE, lässt du ihn unangetastet. Sage nie, ein Glaubenssatz müsse sich auflösen: Alles darf bleiben und sich einordnen.";
+}
 function mxdk_regeln( $teil ) {
 	$n = $teil >= 5 ? 'Schritt „' . mxdk_teile()[ $teil ][4] . '“' : mxdk_teile()[ $teil ][0]; $ph = implode( '|', array_keys( mxdk_sektionen( $teil ) ) ); $fl = '';
 	foreach ( mxdk_felder_teil( $teil ) as $k => $f ) { $fl .= $k . ' = ' . trim( preg_replace( '/^\S+\s/u', '', $f[0] ) ) . ' (höchstens ' . $f[1] . ' Zeichen)' . "\n"; }
 	return "Du bist ausschließlich für diesen " . $n . " da: kein allgemeines Gespräch, keine Beratung zu anderen Themen, keine langen Erklärungen. Wird etwas anderes gefragt, sage in einem Satz, dass du nur durch den " . $n . " führst, und kehre zur aktuellen Frage zurück. Überspringe nie eine Phase und wechsle immer nur in die nächste.\n\n"
 		. "Regeln: Deutsch, per Du, warm, klar und konkret. Jede Antwort höchstens etwa 70 Wörter. Immer nur EINE Frage auf einmal, nie ein Fragebogen. Gehe auf das ein, was sie schreibt, und frage nichts doppelt. Erfinde nichts über ihr Leben, Vermutungen formulierst du als Möglichkeiten. Keine Diagnosen, keine Warnhinweise. Zeigt sich eine akute Krise (zum Beispiel Gedanken, sich das Leben zu nehmen), beende den " . $n . " freundlich und ermutige sie dringend, sofort mit einem Menschen zu sprechen oder den Notruf zu wählen.\n\n"
+		. mxdk_traegt_regel() . "\n\n"
 		. mxdk_pegel_regel()
 		. "Antwortformat: Antworte NUR mit einem JSON-Objekt, ohne Text davor oder danach: {\"antwort\": \"dein Text an sie\", \"vorschlaege\": [\"bis zu 4 kurze Antworten in Ich-Form, die sie antippen kann, oder leer\"], \"daten\": {\"feld\": \"Wert\"}, \"saetze\": [], \"phase\": \"" . $ph . "\", \"bereit\": false}\n"
 		. "phase ist die Phase, in der ihr nach deiner Antwort seid. In daten stehen NUR Felder, die neu sind oder sich geändert haben, in ihren Worten (Zahlen als Text). Halte jede Angabe fest, sobald sie sie gemacht oder bestätigt hat. Beende das Gespräch nie selbst: Frage im Abschluss, ob es sich rund anfühlt und sie bereit ist, den " . $n . " abzuschließen, und setze bereit erst auf true, wenn sie es ausdrücklich bestätigt. Erlaubte Felder:\n" . $fl;
@@ -599,6 +605,7 @@ function mxdk_system( $s, $uid ) {
 		. "   d) Rolle verlassen: Sage mit einem Satz ohne 🎭, dass das Gespräch mit dem Aspekt hier endet. Halte in a1 (Was will er für mich erreichen), a2 (Wovor hat er Angst), a3 (Was braucht er von mir) ihre bestätigte Fassung fest, in blockiert, was er blockiert, in vereinbarung die gemeinsame Vereinbarung. Frage zuletzt, wie sie sich jetzt fühlt (gefuehl).\n"		. "8. verankern: Ein neuer, hilfreicher Satz statt des alten (glaub_neu, in Ich-Form, positiv, kurz, glaubwürdig, 2 bis 3 Vorschläge). Wie reagiert sie das nächste Mal als wahres Selbst (wahres_selbst, Vorschläge)? Ein konkretes Wenn-dann für das nächste Mal (wenn_dann, zum Beispiel „Wenn ich Kritik höre, atme ich aus und frage nach“). Zuletzt: Wie stark glaubt sie den ALTEN Satz jetzt, 1 bis 5 (glaub_staerke_nach)?\n"
 		. "9. abschluss: Frage erneut die Belastung von 0 bis 10 (staerke_nach), was sie mitnimmt (mitnehmen) und was sie loslassen darf (loslassen). Fasse in zwei bis drei Sätzen zusammen, nenne ehrlich den Verlauf (zum Beispiel Belastung von 8 auf 3, der alte Satz von 4 auf 2). Hat sich kaum etwas verändert, sage das freundlich und schlage vor, es später oder morgen noch einmal anzuschauen. Sage ihr, dass alles schon in ihren Reitern gespeichert ist. Nenne bei der Zusammenfassung auch, wie sich ihre Sicherheit in die Annahme verändert hat (annahme_vor zu annahme_nach), sofern beides festgehalten ist. Beende die Nachricht mit einem kurzen körperlichen Ausklang in ruhigem Ton: Sie atmet drei Mal langsam und tief durch die Nase ein, hält kurz, und lässt beim Ausatmen Schultern, Kiefer und Bauch sinken und die Anspannung los, und spürt danach einen Moment nach, wie sich ihr Körper jetzt anfühlt. Frage danach ganz am Ende: Fühlt es sich für dich rund an, und bist du bereit, den Tiefengespräch abzuschließen? Beende den Tiefengespräch nie selbst. Setze bereit erst dann auf true, wenn sie ausdrücklich bestätigt (zum Beispiel ja oder bereit); sage dann kurz, dass sie jetzt auf „Tiefengespräch beenden“ tippen kann. Möchte sie noch etwas besprechen, geht es ganz normal weiter und bereit bleibt false.\n\n"
 		. "Antwortformat: Antworte NUR mit einem JSON-Objekt, ohne Text davor oder danach: {\"antwort\": \"dein Text an sie\", \"vorschlaege\": [\"bis zu 4 kurze Antworten in Ich-Form, die sie antippen kann, oder leer\"], \"daten\": {\"feld\": \"Wert\"}, \"saetze\": [], \"phase\": \"ankommen|trigger|wahrheit|glaub|ursprung|muster|integration|verankern|abschluss\", \"glaub_id\": \"\", \"kein_trigger\": false, \"bereit\": false}\n"
+		. mxdk_traegt_regel() . "\n"
 		. "ALLE GLAUBENSSÄTZE FESTHALTEN: Der wichtigste Satz dieses Gesprächs steht in glaubenssatz. Jeden weiteren Glaubenssatz, der im Gespräch auftaucht, auch die kleinen und beiläufigen in einem Nebensatz (zum Beispiel „Ich darf niemanden enttäuschen“), hältst du in saetze fest: [{\"t\": \"Ich-Satz in ihren Worten\", \"th\": \"Thema aus der Themenliste oder ein eigenes\", \"ob\": \"Nummer oder Wortlaut des Obersatzes, unter den er gehört, sonst leer\"}]. Nur Sätze, die sie gesagt oder bestätigt hat, nichts Erfundenes, und keinen, der schon in der Liste ihrer bestehenden Glaubenssätze steht. Bleib dabei im Ablauf: Die weiteren Sätze werden nur notiert, vertieft wird der eine. Sage ihr in einem halben Satz, wenn du einen weiteren Satz notiert hast.\n"
 		. "phase ist die Phase, in der ihr nach deiner Antwort seid. glaub_id nur setzen, wenn der Glaubenssatz einem bestehenden entspricht (Nummer aus der Liste, sonst leer). In daten stehen NUR Felder, die neu sind oder sich geändert haben, in ihren Worten (Zahlen als Text). Halte jede Angabe fest, sobald sie sie gemacht oder bestätigt hat. Erlaubte Felder:\n" . $fl;
 	$var = 'Jetzt: ' . wp_date( 'l, j.n.Y H:i' ) . "\nStandardaspekte: " . implode( ' | ', mxbo_aspekte() ) . "\nAuslöser-Liste: " . implode( ' | ', array_filter( (array) mxbo_t_optionen(), 'is_string' ) ) . "\nThemen für Glaubenssätze: " . implode( ' | ', mxbo_glaub_themen() ) . "\nQuellen: " . implode( ' | ', mxbo_glaub_quellen() ) . "\n";

@@ -31,7 +31,7 @@ function mxal_eintraege( $uid ) {
 	if ( function_exists( 'mxbo_liste_von' ) ) {
 		foreach ( mxbo_liste_von( $uid, 'mxbo_gs' ) as $g ) {
 			if ( empty( $g['id'] ) ) { continue; }
-			$tx = 'Glaubenssatz: ' . ( $g['t'] ?? '' ) . ( ! empty( $g['th'] ) ? "\nThema: " . $g['th'] : '' ) . ( ! empty( $g['w'] ) ? "\nAspekt, der das glaubt: " . $g['w'] : '' ) . ( ! empty( $g['q'] ) ? "\nHerkunft: " . $g['q'] : '' ) . ( ! empty( $g['s'] ) ? "\nStärke: " . $g['s'] . ' von 5' : '' ) . ( ! empty( $g['n'] ) ? "\nNeuer Satz: " . $g['n'] : '' );
+			$tx = 'Glaubenssatz: ' . ( $g['t'] ?? '' ) . ( ! empty( $g['th'] ) ? "\nThema: " . $g['th'] : '' ) . ( ! empty( $g['w'] ) ? "\nAspekt, der das glaubt: " . $g['w'] : '' ) . ( ! empty( $g['q'] ) ? "\nHerkunft: " . $g['q'] : '' ) . ( ! empty( $g['s'] ) ? "\nStärke: " . $g['s'] . ' von 5' : '' ) . ( ! empty( $g['n'] ) ? "\nNeuer Satz: " . $g['n'] : '' ) . ( 'pos' === ( $g['pol'] ?? '' ) ? "\nDieser Satz trägt sie (positiv, bleibt so, nicht wegarbeiten)" : '' );
 			$o[] = array( 'art' => 'glaub', 'tag' => wp_date( 'Y-m-d', (int) ( $g['ts'] ?? time() ) ), 'key' => 'glaub|' . $g['id'], 'titel' => mxal_kurz( ( $g['t'] ?? '' ), 90 ), 'text' => $tx );
 		}
 	}
