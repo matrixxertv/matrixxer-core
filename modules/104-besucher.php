@@ -191,7 +191,125 @@ function mxgast_bereich( $nr, $titel, $text, $chips, $was, $rev ) {
 	return '<section class="mxg-sec mxg-dark mxg-feat' . ( $rev ? ' rev' : '' ) . '">' . mxgast_phone( $was ) . '<div class="tx"><span class="nr">' . esc_html( $nr ) . '</span><h2>' . esc_html( $titel ) . '</h2><p>' . esc_html( $text ) . '</p><div class="ch">' . $c . '</div></div></section>';
 }
 
+// Neue Besucherseite (seit 1.757.0): sieben Abschnitte, leuchtend, mit neuem Orbit und allen Bereichen kurz vorgestellt
+function mxgast_css_neu() {
+	static $d = false; if ( $d ) { return ''; } $d = true;
+	$css = <<<'CSS'
+.mxg .mxn-lum{background:radial-gradient(ellipse at 50% 0,rgba(255,214,110,.5),transparent 56%),radial-gradient(circle at 8% 22%,rgba(255,70,200,.42),transparent 46%),radial-gradient(circle at 94% 72%,rgba(30,240,205,.38),transparent 46%),linear-gradient(160deg,#3d1394,#1a0b5e 56%,#0a6a62);color:#fff;border:1px solid rgba(255,226,140,.45);box-shadow:0 0 40px rgba(255,214,110,.28)}
+.mxg .mxn-lum h1,.mxg .mxn-lum h2,.mxg .mxn-lum h3{color:#fff!important}
+.mxg .mxn-lum p{color:#efe8ff}
+.mxg-hero.mxn-lum .su{color:#f2ecff!important}
+.mxn-bt{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 6px}
+a.mxn-b2{display:inline-block;padding:15px 26px;border-radius:999px;border:1.5px solid rgba(112,255,224,.9);color:#fff!important;font-weight:800;font-size:17px;text-decoration:none!important;background:rgba(255,255,255,.1);box-shadow:0 0 18px rgba(112,255,224,.35)}
+.mxg-pi.m{background:radial-gradient(circle at 34% 28%,#f1d9ff,#a35bff 58%,#3b0f85);border-color:#e3c4ff}
+a.mxg-pi{text-decoration:none!important;cursor:pointer}
+.mxg-orb:hover .mxg-ring{animation-play-state:paused}
+.mxn-h{max-width:780px;margin:0 auto 26px;text-align:center}.mxn-h p{font-size:17.5px}
+.mxn-gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 22px}
+.mxn-t{margin:6px 0 14px;font-size:14px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#ffe27a!important}
+.mxn-t.m{color:#e6c8ff!important}
+.mxn-c{--c:#ffd978;padding:18px 18px 16px;border-radius:22px;background:linear-gradient(165deg,rgba(255,255,255,.17),rgba(255,255,255,.06));border:1.5px solid var(--c);box-shadow:0 0 24px rgba(255,214,110,.28);scroll-margin-top:90px}
+.mxn-c.m{--c:#d9a8ff;box-shadow:0 0 24px rgba(190,120,255,.4)}
+.mxn-c:target{box-shadow:0 0 0 3px #fff,0 0 36px var(--c)}
+.mxn-c i{display:flex;align-items:center;justify-content:center;width:50px;height:50px;margin:0 0 10px;border-radius:15px;background:rgba(255,255,255,.16);font-style:normal;font-size:27px}
+.mxn-c h3{margin:0 0 4px!important;font-size:19px}.mxn-c b{display:block;margin:0 0 8px;color:var(--c)!important;font-size:14.5px;line-height:1.35}
+.mxn-c p{margin:0!important;font-size:15px;line-height:1.5}
+.mxn-w{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.mxn-wc{padding:24px;border-radius:26px;background:linear-gradient(165deg,rgba(255,255,255,.17),rgba(255,255,255,.06));border:1.5px solid #ffd978;box-shadow:0 0 30px rgba(255,214,110,.35)}
+.mxn-wc.m{border-color:#d9a8ff;box-shadow:0 0 30px rgba(190,120,255,.5)}
+.mxn-wc .tag{display:inline-block;margin:0 0 10px;padding:3px 12px;border-radius:999px;background:#ffe27a;color:#2a1c00!important;font-size:12px;font-weight:800;letter-spacing:.06em}
+.mxn-wc.m .tag{background:#c78bff;color:#1c0640!important}
+.mxn-wc ul{margin:0 0 16px;padding:0;list-style:none}.mxn-wc li{display:flex;gap:9px;margin:0 0 8px;color:#f2ecff}.mxn-wc li:before{content:"\2713";flex:none;color:#ffe27a;font-weight:800}.mxn-wc.m li:before{color:#e0b6ff}
+.mxn-vo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}
+.mxn-vo img{width:150px;height:150px;border-radius:50%;object-fit:cover;object-position:50% 28%;border:3px solid #ffe27a;box-shadow:0 0 34px rgba(255,214,110,.7)}
+@media(max-width:900px){.mxn-gr{grid-template-columns:repeat(2,minmax(0,1fr))}.mxn-w{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.mxn-gr{grid-template-columns:minmax(0,1fr)}.mxn-vo{grid-template-columns:minmax(0,1fr);text-align:center}.mxn-vo img{margin:0 auto}.mxn-bt a{width:100%;text-align:center}}
+CSS;
+	return '<style>' . $css . '</style>';
+}
+
+function mxgast_orbit_neu() {
+	$p = array(
+		array( '🔬', 'Labor', 0, 'b-labor', 0 ), array( '🦋', 'Alma', 40, 'b-alma', 1 ), array( '🌬', 'Relax', 80, 'b-relax', 0 ),
+		array( '🌙', 'Luna', 120, 'b-luna', 1 ), array( '📅', '52 Wochen', 160, 'b-wochen', 0 ), array( '🌊', 'Cognitus', 200, 'b-cognitus', 1 ),
+		array( '🎓', 'Academy', 240, 'b-academy', 0 ), array( '🧭', 'Deep Dive', 280, 'b-deep', 1 ), array( '💬', 'Talk', 320, 'b-talk', 0 ),
+	);
+	$h = '<div class="mxg-orb"><span class="mxg-rg"></span><span class="mxg-rg i"></span><div class="mxg-core"><b>Heute</b><small>dein Tag</small></div><div class="mxg-ring">';
+	foreach ( $p as $x ) { $h .= '<div class="mxg-pl" style="--a:' . (int) $x[2] . 'deg"><a class="mxg-pi' . ( $x[4] ? ' m' : '' ) . '" href="#' . esc_attr( $x[3] ) . '" aria-label="' . esc_attr( $x[1] ) . '">' . $x[0] . '<em>' . esc_html( $x[1] ) . '</em></a></div>'; }
+	return $h . '</div></div>';
+}
+
+function mxgast_karten_neu( $liste, $m ) {
+	$h = '<div class="mxn-gr">';
+	foreach ( $liste as $x ) { $h .= '<div class="mxn-c' . ( $m ? ' m' : '' ) . '" id="' . esc_attr( $x[0] ) . '"><i>' . $x[1] . '</i><h3>' . esc_html( $x[2] ) . '</h3><b>' . esc_html( $x[3] ) . '</b><p>' . esc_html( $x[4] ) . '</p></div>'; }
+	return $h . '</div>';
+}
+
 function mxgast_html( $weeks ) {
+	$pid = function_exists( 'mxco_page_id' ) ? mxco_page_id() : 0;
+	$h = ( function_exists( 'mxco_info_html' ) ? mxco_info_html( $weeks, true, false, false, true ) : '' ) . ( function_exists( 'mxco_lp_css' ) ? mxco_lp_css() : '' ) . mxgast_css() . mxgast_css_neu() . '<div class="mxg">';
+	$login = esc_url( function_exists( 'mxk_login_url_for' ) ? mxk_login_url_for( $pid ) : wp_login_url() );
+	$pp = esc_url( home_url( '/produkt/matrixxer-portal-spirituelle-entwicklung/' ) );
+	// 1. Start
+	$h .= '<section class="mxg-sec mxn-lum mxg-hero"><div class="tx"><span class="mxg-ey">Matrixxer BaseCamp · kostenlos</span><h1>Dein Raum für Bewusstsein, Träume und innere Freiheit</h1>'
+		. '<p class="su">Beobachten, träumen, zur Ruhe kommen und alte Muster verwandeln. Mit Tagesplan, Jahresweg und persönlichen Begleitern. In der App, am Handy und am Computer.</p>'
+		. '<div class="mxn-bt"><a class="mxg-cta" href="#anmelden">Kostenlos dabei sein</a><a class="mxn-b2" href="' . $login . '">Ich habe schon ein Konto</a></div>'
+		. '<p class="fr">Danach sofort freigeschaltet: <b>Seminar „Was ist die Matrix“, Light Reset, ChangeNow und Mediathek.</b></p></div>'
+		. mxgast_orbit_neu() . '</section>';
+	// 2. Alle Bereiche
+	$bc = array(
+		array( 'b-labor', '🔬', 'Labor', 'Dein Bewusstsein im Experiment', 'Träume festhalten, Klarträume üben, Beobachter werden: Aspekte, Trigger, Glaubenssätze und Realitätssprünge. Du siehst, wer in dir gerade spricht.' ),
+		array( 'b-relax', '🌬', 'Relax', 'Runter vom Gas, rein in die Ruhe', 'Atemball, Meditationen, Hypnose und Ruhepol-Übungen. Fünf Minuten genügen, damit dein Nervensystem aufatmet.' ),
+		array( 'b-wochen', '📅', '52 Wochen', 'Ein Jahr, ein Weg', 'Jede Woche ein Impuls, eine kleine Aufgabe und eine Frage. Vom Ankommen über luzides Träumen bis zu Energie und FLUX.' ),
+		array( 'b-academy', '🎓', 'Academy', 'Wissen, das trägt', 'Deine Bibliothek wie ein Kurs: Träume, Astralreisen, hypnagoge Zustände und spirituelle Dissoziation, Lektion für Lektion.' ),
+		array( 'b-talk', '💬', 'Talk', 'Du bist nicht allein', 'Austausch mit Menschen, die denselben Weg gehen. Fragen stellen, Erlebnisse teilen, Antworten finden.' ),
+		array( 'b-tag', '🗓', 'Mein Tag', 'Jeden Tag weißt du, was zu tun ist', 'Alles für heute als Kacheln: antippen, abhaken, zählen oder gleich eintragen. Tagebuch, Check-in und Ernährung inklusive.' ),
+	);
+	$mp = array(
+		array( 'b-alma', '🦋', 'Alma', 'Aus der Raupe wird ein Schmetterling', 'Deine Begleiterin für Ängste, Blockaden und alte Muster. Du verstehst sie, spürst sie und integrierst sie, statt gegen sie zu kämpfen. Ein Weg in Sitzungen, mit Lebenslinie, tragenden Sätzen und Stärken.' ),
+		array( 'b-luna', '🌙', 'Luna', 'Klartraum und Astralreise, geführt', 'Luna führt dich Schritt für Schritt: Traumzeichen erkennen, im Traum aufwachen, den Körper verlassen. Mit Lehrplan und gesprochenen Abläufen.' ),
+		array( 'b-cognitus', '🌊', 'Cognitus', 'Dissoziation bewusst erleben', 'Ein eigener Begleiter für spirituelle Dissoziation. Er führt dich sicher hinein, hält dich im Moment und holt dich wieder zurück.' ),
+		array( 'b-deep', '🧭', 'Deep Dive', 'Ego und Aspekte im Gespräch', 'Wenn dich etwas triggert, gehst du sofort in die Tiefe: vom Trigger zum Aspekt, vom Aspekt zum Glaubenssatz. Alles wird an der richtigen Stelle festgehalten.' ),
+		array( 'b-mind', '🧠', 'Matrixxer AI Mind', 'Deine früheren Gespräche, nie verloren', 'Alles, was du mit deinen Begleitern besprochen hast, an einem Ort. Nachlesen, suchen und weiterdenken.' ),
+		array( 'b-seele', '🔮', 'Traumdeutung, Ruhepol und Auswertung', 'Dein Seelenportal', 'Deute deine Träume, bring dein Nervensystem in vier Wochen zur Ruhe und lass dir zeigen, was sich in dir verändert.' ),
+	);
+	$h .= '<section class="mxg-sec mxn-lum" id="bereiche"><div class="mxn-h"><span class="mxg-ey">Das erwartet dich</span><h2>Alle Bereiche auf einen Blick</h2><p>Zwei Welten, ein Konto: das kostenlose BaseCamp und das Mentor Portal mit deinen persönlichen Begleitern.</p></div>'
+		. '<p class="mxn-t">BaseCamp · kostenlos</p>' . mxgast_karten_neu( $bc, false )
+		. '<p class="mxn-t m">Mentor Portal · Frühzugang</p>' . mxgast_karten_neu( $mp, true ) . '</section>';
+	// 3. Zwei Welten
+	$h .= '<section class="mxg-sec mxn-lum"><div class="mxn-h"><span class="mxg-ey">Zwei Welten</span><h2>Such dir deinen Einstieg</h2></div><div class="mxn-w">'
+		. '<div class="mxn-wc"><span class="tag">KOSTENLOS</span><h3>BaseCamp</h3><p>Dein Alltag als Weg: Tagesplan, Jahresprogramm und alle Werkzeuge zum Beobachten, Träumen und Ankommen.</p><ul><li>Seminar „Was ist die Matrix“ (ca. 8,5 Stunden)</li><li>Light Reset und ChangeNow von FLUX</li><li>Mediathek mit Interviews, Frequenzen und Beats</li><li>52 Wochen, Academy, Labor, Relax und Talk</li></ul><a class="mxg-cta" href="#anmelden">Kostenlos dabei sein</a></div>'
+		. '<div class="mxn-wc m"><span class="tag">FRÜHZUGANG · BEGRENZTE PLÄTZE</span><h3>Mentor Portal</h3><p>Persönliche Begleiter für die tiefe Arbeit, erstellt von Nicki &amp; Jonathan aus ihrem Wissen. Ein Preis für alles.</p><ul><li>Alma, Luna und Cognitus als geführte Begleiter</li><li>Deep Dive, Matrixxer AI Mind und Traumdeutung</li><li>Ruhepol und Auswertung</li><li>Besonders günstig im Frühzugang</li></ul><a class="mxg-cta" href="' . $pp . '">Mehr zum Mentor Portal</a></div></div></section>';
+	// 4. Gründer und Geschenke
+	$h .= '<section class="mxg-sec mxn-lum"><div class="mxn-vo"><img src="' . esc_url( home_url( '/wp-content/uploads/2024/03/barnsteine4_v1.jpg' ) ) . '" alt="Nicki und Jonathan von der Matrixxer Academy" width="150" height="150" loading="lazy" decoding="async"><div><span class="mxg-ey">Von Nicki &amp; Jonathan</span><h2>Seit über 20 Jahren Bewusstseinsforschung, gemeinsam</h2><p>Aus ihrer Erfahrung mit Träumen, Astralreisen, Dissoziation und der Begleitung vieler Menschen ist dieser Raum entstanden. Alles darin ist getestet, ehrlich und für den Alltag gemacht. Und wer dabei bleibt, wird belohnt: nach 3, 6 und 12 Monaten wartet ein Geschenk.</p></div></div></section>';
+	$h .= function_exists( 'mxcx_banner_html' ) ? mxcx_banner_html() : '';
+	// 5. Fragen
+	$h .= '<section class="mxlp-fq" aria-label="Fragen und Antworten"><h2 style="color:#1a1048!important">Fragen und Antworten</h2>'
+		. '<details><summary>Was kostet das BaseCamp?</summary><div class="in"><p>Nichts. Das BaseCamp, das Jahresprogramm und die Angebote unter „Entdecken“ sind kostenlos. Das Mentor Portal mit Alma, Luna, Cognitus und Deep Dive ist ein eigener Bereich, den du dazubuchen kannst.</p></div></details>'
+		. '<details><summary>Was bekomme ich nach der Anmeldung?</summary><div class="in"><p>Sofort Zugriff auf das BaseCamp und auf vier kostenlose Angebote: das Seminar „Was ist die Matrix“, den Light Reset, ChangeNow und die Mediathek. Du findest sie auch in deinem Konto unter „Meine Zugänge“.</p></div></details>'
+		. '<details><summary>Ist mein Journal wirklich privat?</summary><div class="in"><p>Ja. Dein Journal und dein Logbuch bleiben privat, wenn du sie nicht ausdrücklich teilst.</p></div></details>'
+		. '<details><summary>Wie funktioniert das Mentor Portal?</summary><div class="in"><p>Du sprichst mit deinen Begleitern in der App oder im Browser. Sie kennen deine Einträge und führen dich Schritt für Schritt. Es gibt einen Preis für alles. Aktuell läuft der Frühzugang mit begrenzten Plätzen, Details findest du auf der Produktseite.</p></div></details>'
+		. '<details><summary>Wie läuft das Jahr ab?</summary><div class="in"><p>Nach ' . (int) ( function_exists( 'mxco_max_sek' ) ? mxco_max_sek() / DAY_IN_SECONDS : 7 ) . ' Tagen schlägt die App dir die nächste Woche vor. Du entscheidest, ob du weitergehst oder noch in der Woche bleibst. Alle Wochen kannst du jederzeit nachlesen.</p></div></details>'
+		. '<details><summary>Muss mich jedes Thema interessieren?</summary><div class="in"><p>Nein. Der Jahresweg baut aufeinander auf, aber du nimmst mit, was dich weiterbringt, und gehst in deinem Tempo.</p></div></details></section>';
+	// 7. Anmeldung ganz unten, volle Breite
+	$h .= '<section class="mxg-anm mxk-card mxco-gate mxco-anm mxlp-anm" id="anmelden" style="max-width:none"><div class="vs"><div><h2>Kostenlos dabei sein</h2><p style="color:#d6cef5!important">In einer Minute angemeldet, danach ist alles freigeschaltet.</p><ul><li>BaseCamp mit Tagesplan, Jahresprogramm und allen Bereichen</li><li>Seminar „Was ist die Matrix“, Light Reset, ChangeNow und Mediathek</li><li>Zugang auch in der Matrixxer App</li><li>Deine Einträge bleiben privat</li></ul></div><div>';
+	$msgs = array( 'name' => 'Bitte gib deinen Vornamen ein.', 'email' => 'Bitte gib eine gültige E-Mail-Adresse ein.', 'passwort' => 'Das Passwort braucht mindestens 8 Zeichen.', 'vorhanden' => 'Zu dieser E-Mail-Adresse gibt es schon ein Konto. Bitte logge dich ein.', 'zuviel' => 'Zu viele Versuche. Bitte versuche es später noch einmal.', 'fehler' => 'Das hat leider nicht geklappt. Bitte versuche es noch einmal.' );
+	$err = isset( $_GET['mxk_fehler'] ) ? sanitize_key( wp_unslash( $_GET['mxk_fehler'] ) ) : '';
+	if ( $err && isset( $msgs[ $err ] ) ) { $h .= '<p class="mxk-fehler">' . esc_html( $msgs[ $err ] ) . '</p>'; }
+	$h .= '<form class="mxk-reg" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxk_register"><input type="hidden" name="kurs" value="' . (int) $pid . '">';
+	$h .= '<p><label>Vorname<br><input type="text" name="mxk_vorname" required autocomplete="given-name"></label></p>';
+	$h .= '<p><label>E-Mail-Adresse<br><input type="email" name="mxk_email" required autocomplete="email"></label></p>';
+	$h .= '<p><label>Passwort (mindestens 8 Zeichen)<br><input type="password" name="mxk_pass" required minlength="8" autocomplete="new-password"></label></p>';
+	$h .= '<p style="position:absolute;left:-9999px" aria-hidden="true"><label>Website<input type="text" name="mxk_website" tabindex="-1" autocomplete="off"></label></p>';
+	$h .= '<p class="mxk-small"><label class="mxlp-chk"><input type="checkbox" name="mx_newsletter_optin" value="yes"><span>Ich möchte den kostenlosen Newsletter erhalten (jederzeit abbestellbar).</span></label></p>';
+	$h .= '<p><button class="mxk-btn">Kostenlos dabei sein</button></p><p class="mxlp-priv">&#128274; Dein Journal und dein Logbuch bleiben privat. Nur du siehst sie, es sei denn, du teilst etwas ausdrücklich.</p></form>';
+	$h .= '<p class="mxk-small"><a href="' . esc_url( function_exists( 'mxk_login_url_for' ) ? mxk_login_url_for( $pid ) : wp_login_url() ) . '">Schon ein Konto? Einloggen</a></p></div></div></section>';
+	// Handy: schmale Leiste unten, verschwindet am Formular
+	$h .= '</div><div class="mxlp-pad"></div><div class="mxlp-bar" id="mxlp-bar"><a href="#anmelden">Kostenlos dabei sein</a></div><script>(function(){var b=document.getElementById("mxlp-bar"),f=document.getElementById("anmelden"),k=document.querySelector(".mxg-cta");if(!b||!f||!("IntersectionObserver"in window))return;var s={a:false,c:false};function u(){b.classList.toggle("weg",s.a||s.c)}new IntersectionObserver(function(e){s.a=e[0].isIntersecting;u()}).observe(f);if(k)new IntersectionObserver(function(e){s.c=e[0].isIntersecting;u()}).observe(k)})();</script>';
+	return $h;
+}
+
+function mxgast_html_alt( $weeks ) {
 	$pid = function_exists( 'mxco_page_id' ) ? mxco_page_id() : 0;
 	$h = ( function_exists( 'mxco_info_html' ) ? mxco_info_html( $weeks, true, false, false, true ) : '' ) . ( function_exists( 'mxco_lp_css' ) ? mxco_lp_css() : '' ) . mxgast_css() . '<div class="mxg">';
 	// 1. Kopfbereich
