@@ -276,8 +276,8 @@ function mxgast_html( $weeks ) {
 	);
 	$mp = array(
 		array( 'b-alma', '🦋', 'Alma', 'Aus der Raupe wird ein Schmetterling', 'Deine Begleiterin für Ängste, Blockaden und alte Muster. Du verstehst sie, spürst sie und integrierst sie, statt gegen sie zu kämpfen. Ein Weg in Sitzungen, mit Lebenslinie, tragenden Sätzen und Stärken.' ),
-		array( 'b-luna', '🌙', 'Luna', 'Klartraum und Astralreise, geführt', 'Luna führt dich Schritt für Schritt: Traumzeichen erkennen, im Traum aufwachen, den Körper verlassen. Mit Lehrplan und gesprochenen Abläufen.' ),
-		array( 'b-cognitus', '🌊', 'Cognitus', 'Dissoziation bewusst erleben', 'Ein eigener Begleiter für spirituelle Dissoziation. Er führt dich sicher hinein, hält dich im Moment und holt dich wieder zurück.' ),
+		array( 'b-luna', '🌙', 'Luna', 'Luzides Träumen & Astralreisen', 'Luna begleitet dich durch die Nacht. Du lernst, im Traum aufzuwachen, Klarträume zu halten und deinen Körper bewusst zu verlassen. Mit Lehrplan und gesprochenen Abläufen, Schritt für Schritt.' ),
+		array( 'b-cognitus', '🌊', 'Cognitus', 'Dissoziation & Erwachen', 'Cognitus führt dich in die spirituelle Dissoziation und ins Erwachen. Er bringt dich sicher hinein, hält dich im Moment und holt dich wieder zurück. Mit eigenen Übungen und Abläufen.' ),
 		array( 'b-deep', '🧭', 'Deep Dive', 'Ego und Aspekte im Gespräch', 'Wenn dich etwas triggert, gehst du sofort in die Tiefe: vom Trigger zum Aspekt, vom Aspekt zum Glaubenssatz. Alles wird an der richtigen Stelle festgehalten.' ),
 		array( 'b-mind', '🧠', 'Matrixxer AI Mind', 'Deine früheren Gespräche, nie verloren', 'Alles, was du mit deinen Begleitern besprochen hast, an einem Ort. Nachlesen, suchen und weiterdenken.' ),
 		array( 'b-seele', '🔮', 'Traumdeutung, Ruhepol und Auswertung', 'Dein Seelenportal', 'Deute deine Träume, bring dein Nervensystem in vier Wochen zur Ruhe und lass dir zeigen, was sich in dir verändert.' ),
