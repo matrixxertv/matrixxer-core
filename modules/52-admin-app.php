@@ -220,6 +220,7 @@ function mxap_html( $uid, $teil = '' ) {
 	elseif ( 'woche' === $b ) { $inh .= mxap_woche( $n ); }
 	elseif ( 'support' === $b ) { $inh .= $id ? mxap_support_detail( $id, $n ) : mxap_support_liste(); }
 	elseif ( 'meldung' === $b && function_exists( 'mxmd_admin_liste' ) ) { $inh .= $id ? mxmd_admin_detail( $id, $n ) : mxmd_admin_liste(); }
+	elseif ( 'privat' === $b && function_exists( 'mxpv_html' ) ) { $inh .= mxpv_html( $n ); }
 	elseif ( 'wissen' === $b ) { $inh .= '<div class="mxk-card"><h3>Wissens-Assistent</h3><p class="mxk-small" style="margin:0">Fragen an euer Wissen aus Blog und Videos, in eurem Stil.</p><p class="mxk-small" style="margin:8px 0 0">Euer Blog: ' . ( function_exists( 'mxw_blog_status' ) ? mxw_blog_status() : '' ) . '<br>Jonathans Blog: ' . ( function_exists( 'mxw_ext_status' ) ? mxw_ext_status() : '' ) . '</p></div>' . mxw_chat_html(); }
 	elseif ( 'empfehlung' === $b && function_exists( 'mxem_admin_html' ) ) { $inh .= mxem_admin_html(); }
 	elseif ( 'neuwort' === $b && function_exists( 'mxtp_admin_html' ) ) { $inh .= mxtp_admin_html( $n ); }
@@ -238,12 +239,12 @@ function mxap_html( $uid, $teil = '' ) {
 				. mxap_form_kopf( 'upd', 0, $n ) . '<button type="submit" class="mxap-btn" style="margin:0">' . ( $neu ? 'Jetzt aktualisieren' : 'Nach Updates suchen' ) . '</button></form><details class="mxap-ul"><summary>Mein Update-Link</summary><p class="mxk-small" style="margin:8px 0 0">Nur für dich, nicht weitergeben:<br><input type="text" readonly value="' . esc_attr( mxap_upd_link() ) . '" onclick="this.select()" style="width:100%;box-sizing:border-box;font-size:13px;padding:8px;border:1px solid #d9d2f2;border-radius:10px"></p></details></div>';
 		}
 	// Vier Bereiche statt acht Kacheln; die einzelnen Seiten sind Reiter im jeweiligen Bereich
-	$tn = array( 'flux' => 'FLUX-Fragen', 'woche' => 'Wochenfragen', 'support' => 'Support', 'neuwort' => 'Neue Wörter', 'meldung' => 'Meldungen', 'yt' => 'YouTube', 'empfehlung' => 'Produkte', 'gefuehle' => 'Gefühle', 'stat' => 'Statistik', 'kosten' => 'KI-Kosten', 'zeit' => 'Gesprächszeit', 'best' => 'Bestellungen', 'zug' => 'Zugänge' );
-	$da = array( 'flux' => true, 'woche' => true, 'support' => true, 'neuwort' => function_exists( 'mxtp_admin_html' ), 'meldung' => function_exists( 'mxmd_admin_liste' ), 'yt' => function_exists( 'mxyb_open_count' ), 'empfehlung' => function_exists( 'mxem_admin_html' ), 'gefuehle' => function_exists( 'mxgf_admin_html' ), 'stat' => function_exists( 'mxcs_daten' ),
+	$tn = array( 'flux' => 'FLUX-Fragen', 'woche' => 'Wochenfragen', 'support' => 'Support', 'neuwort' => 'Neue Wörter', 'meldung' => 'Meldungen', 'privat' => 'Privatsphäre', 'yt' => 'YouTube', 'empfehlung' => 'Produkte', 'gefuehle' => 'Gefühle', 'stat' => 'Statistik', 'kosten' => 'KI-Kosten', 'zeit' => 'Gesprächszeit', 'best' => 'Bestellungen', 'zug' => 'Zugänge' );
+	$da = array( 'flux' => true, 'woche' => true, 'support' => true, 'neuwort' => function_exists( 'mxtp_admin_html' ), 'meldung' => function_exists( 'mxmd_admin_liste' ), 'privat' => function_exists( 'mxpv_html' ), 'yt' => function_exists( 'mxyb_open_count' ), 'empfehlung' => function_exists( 'mxem_admin_html' ), 'gefuehle' => function_exists( 'mxgf_admin_html' ), 'stat' => function_exists( 'mxcs_daten' ),
 		'kosten' => function_exists( 'mxp_kosten_html' ), 'zeit' => function_exists( 'mxgp_admin_html' ), 'best' => function_exists( 'wc_get_orders' ), 'zug' => function_exists( 'mxk_grant' ) );
 	$bz = array( 'flux' => 'flux', 'woche' => 'woche', 'support' => 'support', 'neuwort' => 'neuwort', 'meldung' => 'meldung', 'yt' => 'ytblog' );
 	$gr = array(
-		array( '📬', 'Posteingang', 'FLUX, Wochenfragen, Support, Meldungen, neue Wörter', array( 'flux', 'woche', 'support', 'meldung', 'neuwort' ), '#b5543f', '#fbf1ee' ),
+		array( '📬', 'Posteingang', 'FLUX, Wochenfragen, Support, Meldungen, Privatsphäre, neue Wörter', array( 'flux', 'woche', 'support', 'meldung', 'privat', 'neuwort' ), '#b5543f', '#fbf1ee' ),
 		array( '📝', 'Inhalte', 'YouTube-Beiträge, Produkte, Gefühle', array( 'yt', 'empfehlung', 'gefuehle' ), '#2f7f7a', '#eef7f6' ),
 		array( '📊', 'Zahlen', 'Statistik und KI-Kosten', array( 'stat', 'kosten', 'zeit' ), '#3f6fb5', '#eef3fa' ),
 		array( '🔑', 'Kunden', 'Bestellungen und Zugänge', array( 'best', 'zug' ), '#9a7414', '#fbf6e8' ),
@@ -252,12 +253,12 @@ function mxap_html( $uid, $teil = '' ) {
 	foreach ( $gr as $g ) {
 		$li = array_values( array_filter( $g[3], function ( $k ) use ( $da ) { return ! empty( $da[ $k ] ); } ) );
 		if ( ! $li ) { continue; }
-		$sum = 0; foreach ( $li as $k ) { if ( isset( $bz[ $k ] ) ) { $sum += (int) mxap_zaehl( $bz[ $k ] ); } }
+		$sum = 0; foreach ( $li as $k ) { if ( isset( $bz[ $k ] ) ) { $sum += (int) mxap_zaehl( $bz[ $k ] ); } elseif ( 'privat' === $k && function_exists( 'mxpv_zahl' ) ) { $sum += (int) mxpv_zahl(); } }
 		$on = in_array( $b, $li, true );
 		$kg .= '<a class="mxap-k mxap-gk' . ( $on ? ' on' : '' ) . '"' . ( 'kacheln' === $teil ? ' data-fest="1"' : '' ) . ' style="--c:' . $g[4] . ';--bg:' . $g[5] . '" data-b="' . esc_attr( $li[0] ) . '" data-g="' . esc_attr( implode( ' ', $li ) ) . '" href="' . esc_url( mxap_url( array( 'bereich' => $li[0] ) ) ) . '"><i>' . $g[0] . '</i><b>' . esc_html( $g[1] ) . ( $sum ? '<span class="mxap-b">' . $sum . '</span>' : '' ) . '</b><small>' . esc_html( $g[2] ) . '</small></a>';
 		if ( $on && count( $li ) > 1 ) {
 			$tabs = '<div class="mxap-tabs" style="--c:' . $g[4] . '">';
-			foreach ( $li as $k ) { $z = isset( $bz[ $k ] ) ? (int) mxap_zaehl( $bz[ $k ] ) : 0; $tabs .= '<a href="' . esc_url( mxap_url( array( 'bereich' => $k ) ) ) . '"' . ( $k === $b ? ' class="on"' : '' ) . '>' . esc_html( $tn[ $k ] ) . ( $z ? ' <span class="mxap-b">' . $z . '</span>' : '' ) . '</a>'; }
+			foreach ( $li as $k ) { $z = isset( $bz[ $k ] ) ? (int) mxap_zaehl( $bz[ $k ] ) : ( 'privat' === $k && function_exists( 'mxpv_zahl' ) ? (int) mxpv_zahl() : 0 ); $tabs .= '<a href="' . esc_url( mxap_url( array( 'bereich' => $k ) ) ) . '"' . ( $k === $b ? ' class="on"' : '' ) . '>' . esc_html( $tn[ $k ] ) . ( $z ? ' <span class="mxap-b">' . $z . '</span>' : '' ) . '</a>'; }
 			$tabs .= '</div>';
 		}
 	}
