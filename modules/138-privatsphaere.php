@@ -20,7 +20,7 @@ function mxpv_regel() {
 
 // Stellen, an denen die Regel NICHT angehängt wird: reine Hilfsaufrufe ohne Gespräch
 function mxpv_regel_fuer( $tag ) {
-	return in_array( (string) $tag, array( 'tippfeld', 'finden', 'admin' ), true ) ? '' : mxpv_regel();
+	return in_array( (string) $tag, array( 'tippfeld', 'finden', 'admin', 'lebensmittel' ), true ) ? '' : mxpv_regel();
 }
 
 // ---------- 2. Quellen der Texte, die in alle Gespräche fließen ----------
