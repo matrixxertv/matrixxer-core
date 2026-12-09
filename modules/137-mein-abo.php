@@ -66,13 +66,15 @@ add_action( 'wp_ajax_mxabo_kuendigen', function () {
 	foreach ( mxabo_liste( $uid ) as $a ) { if ( (int) $a['id'] === $oid ) { $ok = true; $ds = $a['ds']; } }
 	if ( ! $ok || '' === $ds ) { wp_send_json_error( array( 'msg' => 'Dieses Abo wurde nicht gefunden.' ) ); }
 	if ( ! defined( 'MX_DIGISTORE_API_KEY' ) || ! MX_DIGISTORE_API_KEY || 'HIER_DEIN_DIGISTORE24_API_KEY' === MX_DIGISTORE_API_KEY ) { wp_send_json_error( array( 'msg' => 'Die direkte Kündigung ist gerade nicht möglich. Bitte nutze den Link „Kündigung direkt bei Digistore24“.' ) ); }
-	$r = wp_remote_post( 'https://www.digistore24.com/api/call/stopRebilling', array( 'headers' => array( 'X-DS-API-KEY' => MX_DIGISTORE_API_KEY, 'Accept' => 'application/json' ), 'body' => array( 'purchase_id' => $ds ), 'timeout' => 20 ) );
+	$r = wp_remote_post( 'https://www.digistore24.com/api/call/stopRebilling', array( 'headers' => array( 'X-DS-API-KEY' => MX_DIGISTORE_API_KEY, 'Accept' => 'application/json' ), 'body' => array( 'purchase_id' => $ds, 'ignore_refund_possibility' => 'true' ), 'timeout' => 20 ) );
 	$j = is_wp_error( $r ) ? null : json_decode( wp_remote_retrieve_body( $r ), true );
 	$o = wc_get_order( $oid );
-	if ( is_array( $j ) && isset( $j['result'] ) && 'success' === $j['result'] ) {
+	$code = is_array( $j ) ? (string) ( $j['data']['code'] ?? '' ) : '';
+	if ( is_array( $j ) && isset( $j['result'] ) && 'success' === $j['result'] && ( '' === $code || 0 === strpos( $code, 'stopped' ) ) ) {
 		if ( $o ) { $o->update_meta_data( '_mxds_gekuendigt', time() ); $o->save(); $o->add_order_note( 'Abo vom Kunden im Konto gekündigt (Digistore24 stopRebilling). Der Zugang bleibt bis zum Ende der bezahlten Zeit.' ); }
 		wp_send_json_success( array( 'msg' => 'Dein Abo ist gekündigt. Dein Zugang bleibt bis zum Ende der bezahlten Zeit.' ) );
 	}
 	if ( $o ) { $o->add_order_note( 'Kündigung im Konto fehlgeschlagen: ' . ( is_wp_error( $r ) ? $r->get_error_message() : substr( wp_remote_retrieve_body( $r ), 0, 300 ) ) ); }
-	wp_send_json_error( array( 'msg' => 'Die Kündigung hat hier nicht geklappt. Bitte nutze den Link „Kündigung direkt bei Digistore24“.' ) );
+	$grund = is_wp_error( $r ) ? $r->get_error_message() : trim( (string) ( $j['message'] ?? $j['data']['note'] ?? substr( wp_remote_retrieve_body( $r ), 0, 200 ) ) );
+	wp_send_json_error( array( 'msg' => 'Die Kündigung hat hier nicht geklappt. Bitte nutze den Link „Kündigung direkt bei Digistore24“.' . ( current_user_can( 'manage_options' ) ? ' (Nur für Admins sichtbar, Antwort von Digistore24: ' . $grund . ')' : '' ) ) );
 } );
