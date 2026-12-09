@@ -94,7 +94,7 @@ function mxdz_html() {
 		. '.mxdz-back{display:none}.mxdz-l button .t{flex:1;min-width:0}.mxdz-l button small{margin-left:auto;font-size:.72rem;color:#bcc9f5;white-space:nowrap}.mxdz-l button.ok small{color:#9fe0ad}@media(max-width:760px){.mxdz-p[data-p=weg] .mxdz-l{flex-direction:column;overflow:visible}.mxdz-p[data-p=weg] .mxdz-l button{flex:1 1 auto}.mxdz-p[data-p=weg] .mxdz-2>div:last-child{display:none}.mxdz-p[data-p=weg].dt .mxdz-2>div:last-child{display:block}.mxdz-p[data-p=weg].dt .mxdz-l{display:none}.mxdz-p[data-p=weg].dt .mxdz-back{display:inline-block;margin:0 0 10px}}'
 		. '</style><div class="mxdz" id="mxdz">'
 		. '<div class="mxdz-k"><i class="mxdz-av"></i><div><small>Mentor Portal</small><h2>Dissoziation mit Cognitus</h2><p>Der geführte Kurs</p></div>' . ( function_exists( 'mxdu_kopf' ) ? mxdu_kopf() : '' ) . '</div>'
-		. '<div class="mxdz-t"><button type="button" class="an" data-t="start">Start</button><button type="button" data-t="sp">Mit Cognitus sprechen</button><button type="button" data-t="weg">Lehrplan</button>' . ( function_exists( 'mxdu_tab' ) ? mxdu_tab() : '' ) . '<button type="button" data-t="erk">Erkenntnisse</button></div>';
+		. '<div class="mxdz-t"><button type="button" class="an" data-t="start">Start</button><button type="button" data-t="sp">Mit Cognitus sprechen</button><button type="button" data-t="weg">Stufen</button>' . ( function_exists( 'mxdu_tab' ) ? mxdu_tab() : '' ) . '<button type="button" data-t="erk">Erkenntnisse</button></div>';
 	// Start
 	$h .= '<div class="mxdz-p an" data-p="start"><div class="mxdz-c"><h3>Dissoziation lernen</h3><p>Cognitus führt dich in neun Stufen vom sicheren Zurückkommen bis zur Gedankenstille und zum Beobachter. Jede Stufe hat eine Übung, ein Gespräch mit Cognitus und eine Runde mit Praxis-Tagen.</p><p><b>Es zählt nur die reine Zeit: kein Wort, kein Bild. Jede Minute füllt deinen Vorrat, auch wenn es anfangs nur Sekunden sind.</b></p><div class="mxdz-st"><div><b data-stat="tage">0</b><span>Tage in der Praxis</span></div><div><b data-stat="runden">0</b><span>Runden insgesamt</span></div></div>'
 		. '<button type="button" class="mxdz-b" data-go="weg:' . (int) $next . '">Weitermachen: Stufe ' . (int) $next . '</button><button type="button" class="mxdz-b s" data-go="sp:f">Frei mit Cognitus sprechen</button></div><div class="mxdz-g">';
@@ -114,9 +114,9 @@ function mxdz_html() {
 			. '<div class="mxdz-rd"><b data-rt="' . (int) $i . '"></b><span>Praxis-Tage dieser Runde</span><div class="mxdz-dots" data-dt="' . (int) $i . '"></div></div>'
 			. '<button type="button" class="mxdz-b" data-go="sp:' . (int) $i . '">Mit Cognitus darüber sprechen</button><button type="button" class="mxdz-b s" data-tg="' . (int) $i . '">Heute geübt</button><button type="button" class="mxdz-b s" data-rd="' . (int) $i . '">Runde abschließen</button><p class="mxdz-hn" data-hn="' . (int) $i . '"></p></div></div>';
 	}
-	$h .= '</div></div>' . ( function_exists( 'mxdu_lehrplan_html' ) ? mxdu_lehrplan_html() : '' ) . '</div>';
+	$h .= '</div></div></div>';
 	// Übungen
-	if ( function_exists( 'mxdu_panel_html' ) ) { $h .= mxdu_panel_html(); }
+	if ( function_exists( 'mxdu_panel_html' ) ) { $h .= mxdu_lehrplan_panel() . mxdu_panel_html(); }
 	// Erkenntnisse
 	$h .= '<div class="mxdz-p" data-p="erk"><div class="mxdz-c"><h3>Meine Erkenntnisse</h3><p>Schreib auf, was du in jeder Stufe erkannt hast. Es wird beim Verlassen des Feldes gespeichert.</p></div>';
 	foreach ( $st as $i => $x ) { $h .= '<div class="mxdz-e"><b>' . (int) $i . '. ' . esc_html( $x[0] ) . '</b><textarea class="mxdz-nt" data-nt="' . (int) $i . '" maxlength="1500" placeholder="Was habe ich hier erkannt?">' . esc_textarea( (string) ( $note[ $i ] ?? '' ) ) . '</textarea><small></small></div>'; }
