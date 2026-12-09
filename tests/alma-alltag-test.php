@@ -27,4 +27,9 @@ c(0===mxfa_nacht_serie(array(),'2026-12-09'),'Serie leer');
 c(3===mxfa_nacht_serie(array(array('d'=>'2026-12-07'),array('d'=>'2026-12-08'),array('d'=>'2026-12-09')),'2026-12-09'),'Serie drei');
 c(2===mxfa_nacht_serie(array(array('d'=>'2026-12-07'),array('d'=>'2026-12-08')),'2026-12-09'),'Serie bis gestern');
 c(1===mxfa_nacht_serie(array(array('d'=>'2026-12-05'),array('d'=>'2026-12-09')),'2026-12-09'),'Serie unterbrochen');
+// Audio
+$pr=mxfa_audio_prompt('Anna','Hand auf dem Herzen','Anna ist sicher','Wenn ich wütend werde, dann atme ich dreimal aus');
+c(false!==strpos($pr,'Hand auf dem Herzen')&&false!==strpos($pr,'Anna ist sicher')&&false!==strpos($pr,'dreimal aus'),'Audio-Prompt enthält Eingaben');
+c(false!==strpos($pr,'dritten Person')&&false===stripos($pr,'Arzt ')&&false!==strpos($pr,'Nichts soll sich auflösen'),'Audio-Prompt integrierend');
+$pr2=mxfa_audio_prompt('Anna','','',''); c(false===strpos($pr2,'" . $vn'),'Prompt ohne Eingaben sauber'); c(false!==strpos($pr2,'in dem Anna bewusst wechselt'),'Name eingesetzt');
 echo $bad ? "FEHLER ($bad)\n" : "ALLES OK (Alma im Alltag, $ok Prüfungen)\n"; exit($bad?1:0);

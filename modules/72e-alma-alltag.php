@@ -6,6 +6,7 @@
       Die Kurve zeigt über die Wochen, ob das Bemerken früher kommt.
    3. Muster-Radar: zählt Tageszeit, Wochentag und wiederkehrende Wörter in den eigenen Einträgen (ohne KI).
    4. Nachtschicht: kleine Abendrunde mit Satz, Anker und Ruhe von 0 bis 10, mit Serie der letzten Nächte.
+   5. Persönliches Audio: Alma schreibt auf Knopfdruck ein Skript (etwa drei Minuten), die Sprachausgabe des Geräts liest es vor (höchstens fünf pro Tag).
    Alles läuft als Karten auf der Wandel-Startseite, ohne neue Seite. Speicher: Nutzer-Meta 'mxfa_fenster' (offenes Fenster) und 'mxfa_log' (Einträge).
    Alle Texte sind neutral formuliert. */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -156,7 +157,7 @@ function mxfa_karte_inner() {
 
 function mxfa_css() {
 	static $da = false; if ( $da ) { return ''; } $da = true;
-	return '<style>.mxfa{margin:0}.mxfa .mxfa-f{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.mxfa .mxfa-z{font-weight:700;color:#d9b95f}.mxfa .mxfa-a{margin:6px 0;font-weight:600}.mxfa .mxfa-t{margin:6px 0;font-size:.92rem;opacity:.9}.mxfa .mxfa-k{display:block;margin:2px 0 6px}.mxfa .mxfa-hr{border:0;border-top:1px solid currentColor;opacity:.18;margin:12px 0}.mxfa input,.mxfa select{width:100%;box-sizing:border-box;margin:0 0 8px;padding:9px 10px;border-radius:12px;border:1px solid rgba(217,185,95,.6);background:rgba(10,8,24,.55);color:inherit;font:inherit}.mxfa .mxfa-b{display:block;width:100%;padding:10px 12px;border-radius:999px;border:1px solid #d9b95f;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}.mxfa .mxfa-g{background:linear-gradient(135deg,#f6e2a0,#d9b95f);color:#241800}.mxfa .mxfa-svg{width:100%;height:auto;display:block}.mxfa .mxfa-ul{margin:0 0 6px;padding-left:18px}.mxfa .mxfa-ul li{margin:0 0 6px}.mxfa .mxfa-pts{display:flex;gap:8px;margin:10px 0 2px}.mxfa .mxfa-pt{width:14px;height:14px;border-radius:50%;border:1px solid #d9b95f;display:inline-block}.mxfa .mxfa-pt.an{background:#d9b95f}.mxfa .mxfa-ax{display:flex;justify-content:space-between;font-size:.75rem;opacity:.7}</style>';
+	return '<style>.mxfa{margin:0}.mxfa .mxfa-f{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.mxfa .mxfa-z{font-weight:700;color:#d9b95f}.mxfa .mxfa-a{margin:6px 0;font-weight:600}.mxfa .mxfa-t{margin:6px 0;font-size:.92rem;opacity:.9}.mxfa .mxfa-k{display:block;margin:2px 0 6px}.mxfa .mxfa-hr{border:0;border-top:1px solid currentColor;opacity:.18;margin:12px 0}.mxfa input,.mxfa select{width:100%;box-sizing:border-box;margin:0 0 8px;padding:9px 10px;border-radius:12px;border:1px solid rgba(217,185,95,.6);background:rgba(10,8,24,.55);color:inherit;font:inherit}.mxfa .mxfa-b{display:block;width:100%;padding:10px 12px;border-radius:999px;border:1px solid #d9b95f;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}.mxfa .mxfa-g{background:linear-gradient(135deg,#f6e2a0,#d9b95f);color:#241800}.mxfa .mxfa-svg{width:100%;height:auto;display:block}.mxfa .mxfa-ul{margin:0 0 6px;padding-left:18px}.mxfa .mxfa-ul li{margin:0 0 6px}.mxfa .mxfa-pts{display:flex;gap:8px;margin:10px 0 2px}.mxfa .mxfa-pt{width:14px;height:14px;border-radius:50%;border:1px solid #d9b95f;display:inline-block}.mxfa .mxfa-pt.an{background:#d9b95f}.mxfa details summary{cursor:pointer;font-size:.9rem}.mxfa .mxfa-ax{display:flex;justify-content:space-between;font-size:.75rem;opacity:.7}</style>';
 }
 
 function mxfa_js() {
@@ -164,7 +165,7 @@ function mxfa_js() {
 	$d = array( 'u' => admin_url( 'admin-ajax.php' ), 'n' => wp_create_nonce( 'mxtf_chat' ) );
 	return '<script>(function(){if(window.mxfaInit)return;window.mxfaInit=1;var D=' . wp_json_encode( $d ) . ';'
 		. 'function tick(){document.querySelectorAll(".mxfa-z[data-bis]").forEach(function(e){var s=parseInt(e.getAttribute("data-bis"),10)-Math.floor(Date.now()/1000);if(s<=0){e.textContent="abgelaufen";return}var h=Math.floor(s/3600),m=Math.floor(s%3600/60);e.textContent="noch "+(h?h+" Std ":"")+m+" Min"})}setInterval(tick,30000);tick();'
-		. 'document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("[data-mxfa]");if(!b)return;var box=b.closest(".mxfa");if(!box)return;var f=new FormData();f.append("action","mxfa_aktion");f.append("_ajax_nonce",D.n);f.append("op",b.getAttribute("data-mxfa"));f.append("off",String(-new Date().getTimezoneOffset()));box.querySelectorAll("[data-f]").forEach(function(x){f.append(x.getAttribute("data-f"),x.value)});var d=new Date();f.append("tag",d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2));b.disabled=true;fetch(D.u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){box.querySelector(".mxfa-in-h").innerHTML=j.data.html;tick()}else{b.disabled=false;alert("Das hat leider nicht geklappt. Bitte noch einmal.")}}).catch(function(){b.disabled=false;alert("Keine Verbindung. Bitte noch einmal.")})});'
+		. 'document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("[data-mxfa]");if(!b)return;var box=b.closest(".mxfa");if(!box)return;var f=new FormData();f.append("action","mxfa_aktion");f.append("_ajax_nonce",D.n);f.append("op",b.getAttribute("data-mxfa"));f.append("off",String(-new Date().getTimezoneOffset()));box.querySelectorAll("[data-f]").forEach(function(x){f.append(x.getAttribute("data-f"),x.value)});var d=new Date();f.append("tag",d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2));var tx=b.textContent;b.disabled=true;if(b.getAttribute("data-mxfa")==="audio")b.textContent="Alma schreibt dein Audio …";fetch(D.u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){box.querySelector(".mxfa-in-h").innerHTML=j.data.html;tick()}else{b.disabled=false;b.textContent=tx;alert(j&&j.data&&typeof j.data==="string"?j.data:"Das hat leider nicht geklappt. Bitte noch einmal.")}}).catch(function(){b.disabled=false;b.textContent=tx;alert("Keine Verbindung. Bitte noch einmal.")})});'
 		. '})();</script>';
 }
 
@@ -239,12 +240,74 @@ function mxfa_nacht_html() {
 	return $h;
 }
 
+
+// ---------------------------------------------------------------------------
+// Persönliches Audio: Alma schreibt aus Anker, neuem Satz und Wenn-Dann ein Skript (2 bis 4 Minuten),
+// das die Handystimme (Sprachausgabe des Geräts) vorliest. Es entsteht nur auf Knopfdruck, höchstens fünfmal am Tag.
+// ---------------------------------------------------------------------------
+function mxfa_audio_get( $uid = 0 ) { $a = get_user_meta( $uid ?: get_current_user_id(), 'mxfa_audio', true ); return is_array( $a ) ? $a : array(); }
+function mxfa_audio_prompt( $vn, $anker, $satz, $wd ) {
+	return "Du schreibst ein persönliches Audio-Skript, das " . $vn . " sich selbst vorlesen lässt, ruhig und warm. Länge: 380 bis 520 Wörter (etwa drei Minuten Sprechzeit).\n"
+		. "AUFBAU in dieser Reihenfolge, jeweils ein kurzer Absatz, Absätze durch eine Leerzeile getrennt:\n"
+		. "1. Ankommen: ein paar langsame Atemzüge, lange ausatmen, den Körper spüren.\n"
+		. "2. Anker: " . ( '' !== $anker ? 'der Anker ist „' . $anker . '“. Lade ihn ein, bleibe eine Weile dabei.' : 'lade einen Anker ein (ein Ort im Körper, an dem es sich sicher anfühlt).' ) . "\n"
+		. "3. Alles darf da sein: was auch kommt, Gefühle, Gedanken, alte Muster, es darf da sein, ohne dass " . $vn . " es steuern, wegmachen oder bewerten muss. Nichts soll sich auflösen, alles darf dazugehören.\n"
+		. "4. Der neue Satz in der dritten Person: " . ( '' !== $satz ? 'Der Satz ist „' . $satz . '“. Sprich ihn als „' . $vn . '“ in der dritten Person und wiederhole ihn dreimal, mit Pausen dazwischen.' : 'formuliere einen kurzen, stimmigen Satz in der dritten Person über ' . $vn . ' und wiederhole ihn dreimal.' ) . "\n"
+		. "5. Wenn-Dann: " . ( '' !== $wd ? 'Der Plan ist „' . $wd . '“. Gehe ihn in Gedanken einmal durch, so als würde es gerade geschehen.' : 'lade ein, sich einen kleinen Moment im Alltag vorzustellen, in dem ' . $vn . ' bewusst wechselt.' ) . "\n"
+		. "6. Rückkehr: Körper spüren, Füße, Raum, ruhig wieder da sein.\n"
+		. "STIL: kurze Sätze, Du-Form nur in Atem- und Körperanleitungen, sonst dritte Person mit dem Namen. Pausen als „…“ am Satzende. Keine Hinweise auf Ärzte oder Therapie, keine Versprechen, keine Diagnosen, nichts erfinden, keine Details aus dem Leben, die nicht genannt wurden. Gib nur den Sprechtext aus, ohne Titel, Überschriften oder Anmerkungen.";
+}
+function mxfa_audio_html() {
+	$a = mxfa_audio_get(); $n = mxfa_nacht_get(); $l = $n ? end( $n ) : array();
+	$u = wp_get_current_user(); $vn = trim( (string) $u->first_name );
+	$anker = (string) ( $a['anker'] ?? ( $l['a'] ?? '' ) ); $satz = (string) ( $a['satz'] ?? ( $l['s'] ?? '' ) ); $wd = (string) ( $a['wd'] ?? '' );
+	if ( '' === $satz && function_exists( 'mxen_aktuell' ) ) { $t = mxen_aktuell( 'tragsatz' ); if ( $t ) { $satz = trim( strtok( str_replace( "\r", '', (string) $t['t'] ), "\n" ) ); } }
+	$h = '';
+	if ( ! empty( $a['text'] ) ) {
+		$h .= '<div class="mxfa-au" data-text="' . esc_attr( wp_json_encode( preg_split( '/\n\s*\n/u', trim( (string) $a['text'] ) ) ) ) . '">'
+			. '<select class="mxfa-tempo" aria-label="Sprechtempo"><option value="0.85">Tempo: langsam</option><option value="0.95" selected>Tempo: ruhig</option><option value="1.05">Tempo: normal</option></select>'
+			. '<button type="button" class="mxfa-b mxfa-g" data-mxau="play">▶ Audio abspielen</button><button type="button" class="mxfa-b" data-mxau="stop" style="margin-top:8px">■ Stopp</button>'
+			. '<details style="margin-top:8px"><summary>Text ansehen</summary><p class="mxfa-t" style="white-space:pre-line">' . esc_html( (string) $a['text'] ) . '</p></details></div><hr class="mxfa-hr"><b class="mxfa-k">Neu erstellen</b>';
+	} else {
+		$h .= '<p class="mxfa-t">Alma schreibt dir ein Audio von etwa drei Minuten aus deinem Anker, deinem neuen Satz und deinem Wenn-Dann. Dein Handy liest es dir mit seiner Stimme vor.</p>';
+	}
+	$h .= '<input type="text" data-f="anker" maxlength="120" placeholder="Dein Anker (Wort, Bild oder Berührung)" value="' . esc_attr( $anker ) . '">'
+		. '<input type="text" data-f="satz" maxlength="200" placeholder="Dein neuer Satz" value="' . esc_attr( $satz ) . '">'
+		. '<input type="text" data-f="wd" maxlength="240" placeholder="Dein Wenn-Dann (Wenn …, dann …)" value="' . esc_attr( $wd ) . '">'
+		. '<button type="button" class="mxfa-b" data-mxfa="audio">' . ( ! empty( $a['text'] ) ? 'Neues Audio schreiben' : 'Audio schreiben lassen' ) . '</button>';
+	return $h;
+}
+function mxfa_audio_erzeugen( $uid, $anker, $satz, $wd ) {
+	$u = get_userdata( $uid ); $vn = trim( (string) ( $u ? $u->first_name : '' ) ); if ( '' === $vn ) { $vn = 'du'; }
+	$heute = gmdate( 'Y-m-d' ); $z = get_user_meta( $uid, 'mxfa_audio_n', true ); $z = is_array( $z ) && ( $z['d'] ?? '' ) === $heute ? $z : array( 'd' => $heute, 'n' => 0 );
+	if ( (int) $z['n'] >= 5 ) { return array( false, 'Heute hast du schon fünf Audios geschrieben. Morgen geht es wieder.' ); }
+	if ( ! function_exists( 'mxw_claude' ) ) { return array( false, 'Das Audio ist gerade nicht verfügbar.' ); }
+	$r = mxw_claude( mxfa_audio_prompt( $vn, $anker, $satz, $wd ), array( array( 'role' => 'user', 'content' => 'Schreibe das Audio jetzt.' ) ), 1400, 'wandel' );
+	if ( empty( $r[0] ) || '' === trim( (string) $r[1] ) ) { return array( false, is_string( $r[1] ?? null ) && '' !== $r[1] ? $r[1] : 'Das hat gerade nicht geklappt. Bitte noch einmal.' ); }
+	$z['n']++; update_user_meta( $uid, 'mxfa_audio_n', $z );
+	update_user_meta( $uid, 'mxfa_audio', array( 'text' => mb_substr( trim( (string) $r[1] ), 0, 4000 ), 'anker' => $anker, 'satz' => $satz, 'wd' => $wd, 't' => time() ) );
+	return array( true, '' );
+}
+function mxfa_audio_js() {
+	static $da = false; if ( $da ) { return ''; } $da = true;
+	return '<script>(function(){if(window.mxauInit)return;window.mxauInit=1;var run=0;'
+		. 'function stop(){run++;try{speechSynthesis.cancel()}catch(e){}}'
+		. 'window.addEventListener("pagehide",stop);'
+		. 'function voice(){var v=speechSynthesis.getVoices()||[];for(var i=0;i<v.length;i++){if(/^de/i.test(v[i].lang))return v[i]}return null}'
+		. 'document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("[data-mxau]");if(!b)return;var box=b.closest(".mxfa-au");if(!box)return;'
+		. 'if(b.getAttribute("data-mxau")==="stop"){stop();return}'
+		. 'if(!window.speechSynthesis){alert("Dein Gerät kann leider nicht vorlesen.");return}stop();var my=run,P=[];try{P=JSON.parse(box.getAttribute("data-text"))}catch(e){}var r=parseFloat((box.querySelector(".mxfa-tempo")||{}).value)||0.95,i=0;'
+		. 'function next(){if(my!==run||i>=P.length)return;var u=new SpeechSynthesisUtterance(P[i++]);u.lang="de-DE";u.rate=r;var v=voice();if(v)u.voice=v;u.onend=function(){setTimeout(next,1800)};u.onerror=function(){};speechSynthesis.speak(u)}next()});'
+		. '})();</script>';
+}
+
 // Die Karte für die Wandel-Startseite
 function mxfa_karte_html() {
 	if ( ! function_exists( 'mxtf_ok' ) || ! mxtf_ok() ) { return ''; }
 	return mxfa_css() . '<section class="mxg-k mxfa"><h3>Alma im Alltag</h3><div class="mxfa-in-h">' . mxfa_karte_inner() . '</div></section>'
 		. '<section class="mxg-k mxfa"><h3>Muster-Radar</h3><div class="mxfa-in-h">' . mxfa_radar_html() . '</div></section>'
-		. '<section class="mxg-k mxfa"><h3>Nachtschicht</h3><div class="mxfa-in-h">' . mxfa_nacht_html() . '</div></section>' . mxfa_js();
+		. '<section class="mxg-k mxfa"><h3>Mein Audio</h3><div class="mxfa-in-h">' . mxfa_audio_html() . '</div></section>'
+		. '<section class="mxg-k mxfa"><h3>Nachtschicht</h3><div class="mxfa-in-h">' . mxfa_nacht_html() . '</div></section>' . mxfa_js() . mxfa_audio_js();
 }
 
 add_action( 'wp_ajax_mxfa_aktion', function () {
@@ -262,6 +325,10 @@ add_action( 'wp_ajax_mxfa_aktion', function () {
 	} elseif ( 'log' === $op ) {
 		$f = mxfa_fenster_get( $uid ); $tg = $trigger ?: (string) ( $f['trigger'] ?? '' );
 		if ( ! mxfa_log_add( $uid, sanitize_key( wp_unslash( $_POST['art'] ?? '' ) ), $tg, sanitize_key( wp_unslash( $_POST['erh'] ?? '' ) ), $off ) ) { wp_send_json_error( 'Ungültige Auswahl.' ); }
+	} elseif ( 'audio' === $op ) {
+		$r = mxfa_audio_erzeugen( $uid, mb_substr( sanitize_text_field( wp_unslash( $_POST['anker'] ?? '' ) ), 0, 120 ), mb_substr( sanitize_text_field( wp_unslash( $_POST['satz'] ?? '' ) ), 0, 200 ), mb_substr( sanitize_text_field( wp_unslash( $_POST['wd'] ?? '' ) ), 0, 240 ) );
+		if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
+		wp_send_json_success( array( 'html' => mxfa_audio_html() ) );
 	} elseif ( 'nacht' === $op ) {
 		if ( ! mxfa_nacht_add( $uid, sanitize_text_field( wp_unslash( $_POST['tag'] ?? '' ) ), sanitize_text_field( wp_unslash( $_POST['satz'] ?? '' ) ), sanitize_text_field( wp_unslash( $_POST['anker'] ?? '' ) ), (int) ( $_POST['ruhe'] ?? 0 ) ) ) { wp_send_json_error( 'Ungültiges Datum.' ); }
 		wp_send_json_success( array( 'html' => mxfa_nacht_html() ) );
