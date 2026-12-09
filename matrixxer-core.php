@@ -2,12 +2,12 @@
 /**
  * Plugin Name: Matrixxer Core
  * Description: Alle eigenen Matrixxer-Funktionen an einem Ort: Module mit Uebersicht, Schalter, eigene Module (PHP/CSS) und Zugangsdaten.
- * Version: 1.747.0
+ * Version: 1.747.1
  * Author: Matrixxer
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'MXC_VERSION', '1.747.0' ); // gleich wie 'Version:' oben
+define( 'MXC_VERSION', '1.747.1' ); // gleich wie 'Version:' oben
 define( 'MXC_FILE', __FILE__ );
 define( 'MXC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MXC_CUSTOM_DIR', WP_CONTENT_DIR . '/mxc-custom/' );
@@ -31,7 +31,7 @@ function mxc_key_names() {
 		'MATRIXXER_REACH_TAG_WOOCOMMERCE'       => 'Reach-Tag WooCommerce-Kunde',
 		'MATRIXXER_DIGISTORE_SECRET_KEY'        => 'Digistore24 Geheimschlüssel (Newsletter)',
 		'MX_DS_WEBHOOK_SECRET'                  => 'Webhook-Schlüssel Digistore24 → WooCommerce',
-		'MX_DIGISTORE_API_KEY'                  => 'Digistore24 API-Key (Rezensionen)',
+		'MX_DIGISTORE_API_KEY'                  => 'Digistore24 API-Key (Abo kündigen, Rezensions-Gutscheine)',
 		'MX_REACH_API_TOKEN'                    => 'Reach Token (Rezensionen)',
 		'MX_YOUTUBE_API_KEY'                    => 'YouTube API-Key (YouTube-Beiträge)',
 		'MX_CLAUDE_API_KEY'                     => 'Claude-API-Key (Wissen, YouTube-Beiträge, Übersetzer)',
