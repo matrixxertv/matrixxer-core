@@ -92,12 +92,12 @@ function mxb_heute_html() {
 		foreach ( (array) $heute as $typ => $l ) { if ( ! isset( $ty[ $typ ] ) ) { continue; } foreach ( (array) $l as $e ) { $ez .= '<li><span>' . esc_html( $ty[ $typ ][0] ) . '</span> <b>' . esc_html( $ty[ $typ ][1] ) . '</b><br>' . esc_html( mb_strimwidth( (string) ( $e['t'] ?? '' ), 0, 140, ' …' ) ) . '</li>'; } }
 	}
 	if ( function_exists( 'mxen_aktuell' ) && function_exists( 'mxen_punkte' ) ) {
-		foreach ( array( 'tragsatz', 'staerken' ) as $k ) { $a = mxen_aktuell( $k ); $pk = mxen_punkte()[ $k ] ?? null; if ( ! $a || ! $pk ) { continue; } $tz .= '<li><span>' . esc_html( $pk[0] ) . '</span> <b>' . esc_html( $pk[1] ) . '</b><br>' . esc_html( mb_strimwidth( str_replace( "\n", ' · ', (string) $a['t'] ), 0, 200, ' …' ) ) . '</li>'; }
+		foreach ( array( 'tragsatz' ) as $k ) { $a = mxen_aktuell( $k ); $pk = mxen_punkte()[ $k ] ?? null; if ( ! $a || ! $pk ) { continue; } $tz .= '<li><span>' . esc_html( $pk[0] ) . '</span> <b>' . esc_html( $pk[1] ) . '</b><br>' . esc_html( mb_strimwidth( str_replace( "\n", ' · ', (string) $a['t'] ), 0, 200, ' …' ) ) . '</li>'; }
 	}
 	if ( function_exists( 'mxwt_tage' ) || function_exists( 'mxen_aktuell' ) ) {
 		$ernte = '<section class="mxg-k mxg-ern"><h3>🌾 Meine Ernte</h3><div class="mxg-eg">'
 			. '<div class="mxg-ek"><h4>Heute festgehalten</h4>' . ( '' !== $ez ? '<ul class="mxg-el">' . $ez . '</ul>' : '<p class="mxg-s">Noch nichts. Was im Gespräch auffällt (Trigger, Rückfall, Erfolg), landet hier.</p>' ) . '</div>'
-			. '<div class="mxg-ek"><h4>🌟 Das trägt mich schon</h4>' . ( '' !== $tz ? '<ul class="mxg-el">' . $tz . '</ul>' : '<p class="mxg-s">Sobald du einen Satz oder eine Stärke bestätigt hast, steht sie hier.</p>' ) . $ln( 'v=weg', 'mxg-btn', 'Alles in Mein Raum ansehen ›' ) . '</div>'
+			. '<div class="mxg-ek"><h4>🌟 Das trägt mich schon</h4>' . ( '' !== $tz ? '<ul class="mxg-el">' . $tz . '</ul>' : '<p class="mxg-s">Sobald du einen Satz bestätigt hast, steht er hier.</p>' ) . $ln( 'v=weg', 'mxg-btn', 'Alles in Mein Raum ansehen ›' ) . '</div>'
 			. '</div></section>';
 	}
 	$unten = '';
@@ -246,11 +246,11 @@ function mxb_ernte_html() {
 	// 3. Was schon trägt
 	if ( function_exists( 'mxen_aktuell' ) && function_exists( 'mxen_punkte' ) ) {
 		$z = '';
-		foreach ( array( 'tragsatz', 'staerken' ) as $k ) {
+		foreach ( array( 'tragsatz' ) as $k ) {
 			$a = mxen_aktuell( $k ); $p = mxen_punkte()[ $k ] ?? null; if ( ! $a || ! $p ) { continue; }
 			$z .= '<li><span>' . esc_html( $p[0] ) . '</span> <b>' . esc_html( $p[1] ) . '</b><br>' . esc_html( mb_strimwidth( str_replace( "\n", ' · ', (string) $a['t'] ), 0, 160, ' …' ) ) . '</li>';
 		}
-		$h .= '<div class="mxk-card mxb-ec">' . $kopf( '🌟 Das trägt mich schon' ) . ( '' !== $z ? '<ul class="mxb-el">' . $z . '</ul>' : '<p class="mxk-small">Sobald du einen Satz oder eine Stärke bestätigt hast, steht sie hier.</p>' )
+		$h .= '<div class="mxk-card mxb-ec">' . $kopf( '🌟 Das trägt mich schon' ) . ( '' !== $z ? '<ul class="mxb-el">' . $z . '</ul>' : '<p class="mxk-small">Sobald du einen Satz bestätigt hast, steht er hier.</p>' )
 			. '<p class="mxk-small" style="margin:8px 0 0"><a data-p="v=weg" href="' . esc_url( mxtf_url( array( 'v' => 'weg' ) ) ) . '">Alles in Mein Raum ansehen ›</a></p></div>';
 	}
 	return $h;
