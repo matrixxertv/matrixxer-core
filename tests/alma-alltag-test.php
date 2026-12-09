@@ -17,4 +17,14 @@ c(''===mxfa_erh_text($log),'Erholung ohne Angabe leer');
 $l2=array(array('t'=>1,'o'=>0,'a'=>'beim','e'=>'360'),array('t'=>2,'o'=>0,'a'=>'beim','e'=>'360'),array('t'=>3,'o'=>0,'a'=>'beim','e'=>'30'),array('t'=>4,'o'=>0,'a'=>'beim','e'=>'5'));
 c(false!==strpos(mxfa_erh_text($l2),'kürzer'),'Erholung kürzer');
 c(''!==mxfa_kurve_svg($w)&&''===mxfa_kurve_svg(array()),'SVG');
+// Muster-Radar
+$t=86400*20700; $lg=array(); foreach(array('abends','abends','abends','morgens','abends') as $i=>$z){ $lg[]=array('t'=>$t+$i*86400*7+ ($z==='abends'?19*3600:8*3600),'o'=>0,'a'=>$z==='abends'?'danach':'beim','x'=>'','e'=>''); }
+$r=mxfa_radar_aus($lg,array('Streit mit Chef im Meeting','Kritik vom Chef','Meeting verschoben'));
+c(count($r)>=2,'Radar findet Muster'); c(false!==strpos(implode(' ',$r),'abends'),'Radar Tageszeit'); c(false!==strpos(implode(' ',$r),'Chef'),'Radar Wort'); c(false!==strpos(implode(' ',$r),'Meeting'),'Radar Wort 2');
+c(array()===mxfa_radar_aus(array(),array('einmal nur')),'Radar leer bei wenig Daten');
+// Nachtschicht
+c(0===mxfa_nacht_serie(array(),'2026-12-09'),'Serie leer');
+c(3===mxfa_nacht_serie(array(array('d'=>'2026-12-07'),array('d'=>'2026-12-08'),array('d'=>'2026-12-09')),'2026-12-09'),'Serie drei');
+c(2===mxfa_nacht_serie(array(array('d'=>'2026-12-07'),array('d'=>'2026-12-08')),'2026-12-09'),'Serie bis gestern');
+c(1===mxfa_nacht_serie(array(array('d'=>'2026-12-05'),array('d'=>'2026-12-09')),'2026-12-09'),'Serie unterbrochen');
 echo $bad ? "FEHLER ($bad)\n" : "ALLES OK (Alma im Alltag, $ok Prüfungen)\n"; exit($bad?1:0);
