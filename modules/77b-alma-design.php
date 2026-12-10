@@ -73,7 +73,8 @@ function mxal_css() {
 		$q . '.mxtf-m.u,' . $q . '.mxtf-m.u *{background:#4a3a8a!important;color:#fff' . $tx . '#fff!important}',
 		// Seit 1.637.1: Kopf der Karten (Beginn, Schritt, Ende) tiefes Indigo mit goldener Linie und weißer Schrift; Nutzer-Sprechblase überall weiß auf Lila
 		$q . '.mxtf-fertig.mxtf-fertig.mxtf-fertig.mxtf-fertig.mxtf-fertig .mxtf-fh{background:linear-gradient(135deg,#2d1f6b,#4a3a8a)!important;border-bottom:3px solid #d9b95f}',
-		$q . '.mxtf-fertig.mxtf-fertig.mxtf-fertig.mxtf-fertig.mxtf-fertig :is(.mxtf-fh,.mxtf-fn),' . $q . '.mxtf-fertig.mxtf-fertig.mxtf-fertig.mxtf-fertig.mxtf-fertig :is(.mxtf-fh,.mxtf-fn) *{color:#fff' . $tx . '#fff!important}',
+		$q . '.mxtf-fertig.mxtf-fertig.mxtf-fertig.mxtf-fertig.mxtf-fertig .mxtf-fh,' . $q . '.mxtf-fertig.mxtf-fertig.mxtf-fertig.mxtf-fertig.mxtf-fertig .mxtf-fh *{color:#fff' . $tx . '#fff!important}',
+		$q . '.mxtf-fertig.mxtf-fertig.mxtf-fertig .mxtf-fn,' . $q . '.mxtf-fertig.mxtf-fertig.mxtf-fertig .mxtf-fn *{color:' . $t . '!important;-webkit-text-fill-color:' . $t . '!important}',
 		$q . '.mxtf-m.u.u.u.u.u,' . $q . '.mxtf-m.u.u.u.u.u *{background:#4a3a8a!important;color:#fff' . $tx . '#fff!important}',
 		$q . '.mxtf-chips button{background:#fff!important;border:1px solid #b7a9e3!important;color:' . $t . $tx . $t . '!important}',
 		$q . '.mxtf-in{background:transparent!important}',
