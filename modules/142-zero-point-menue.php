@@ -14,7 +14,7 @@ function mxzp_html() {
 	$bc = function_exists( 'mxco_url' ) ? mxco_url() : home_url( '/community/' );
 	$mp = function_exists( 'mxp_url' ) ? mxp_url() : $bc;
 	return '<span class="mxzp"><a class="mxzp-b" href="' . esc_url( $bc ) . '" aria-label="Zero Point Nexxus" title="Zero Point Nexxus"><span class="mxzp-n">0</span> POINT NEXXUS</a>'
-		. '<span class="mxzp-s"><a href="' . esc_url( $bc ) . '">BaseCamp</a><i aria-hidden="true">·</i><a href="' . esc_url( $mp ) . '">Mentor Portal</a></span></span>';
+		. '<span class="mxzp-s"><a href="' . esc_url( $bc ) . '">BaseCamp</a><a class="mp" href="' . esc_url( $mp ) . '">Mentor Portal</a></span></span>';
 }
 add_filter( 'walker_nav_menu_start_el', function ( $out, $item, $depth = 0 ) {
 	return mxzp_ist_punkt( $item, $depth ) ? mxzp_html() : $out;
@@ -30,7 +30,10 @@ add_action( 'wp_head', function () {
 	. '.mxzp a.mxzp-b{display:block;padding:9px 18px;border-radius:999px;text-align:center;text-decoration:none;white-space:nowrap;font:800 13.5px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.08em;color:#1b1405!important;background:linear-gradient(135deg,#f0d98d,#cda24b);border:1px solid #e9cf86;box-shadow:0 4px 16px rgba(214,177,86,.4)}'
 	. '.mxzp a.mxzp-b:hover{filter:brightness(1.1)}'
 	. '.mxzp .mxzp-n{font-size:15.5px}'
-	. '.mxzp-s{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font:600 10.5px/1 system-ui,-apple-system,"Segoe UI",sans-serif}'
-	. '.mxzp-s a{color:#e8d9a8!important;text-decoration:none}.mxzp-s a:hover{color:#fff!important;text-decoration:underline}.mxzp-s i{font-style:normal;color:#b99a52}'
+	. '.mxzp-s{display:flex;align-items:stretch;justify-content:center;gap:5px;white-space:nowrap;font:700 10.5px/1 system-ui,-apple-system,"Segoe UI",sans-serif}'
+	. '.mxzp-s a{flex:1 1 auto;padding:5px 9px;border-radius:999px;text-align:center;text-decoration:none!important;color:#f1dfa0!important;border:1px solid rgba(233,207,134,.75);background:rgba(233,207,134,.1)}'
+	. '.mxzp-s a:after{content:" \\203A";opacity:.8}'
+	. '.mxzp-s a.mp{color:#e6c8ff!important;border-color:rgba(217,168,255,.85);background:rgba(190,120,255,.14)}'
+	. '.mxzp-s a:hover{background:rgba(233,207,134,.28);color:#fff!important}.mxzp-s a.mp:hover{background:rgba(190,120,255,.35)}'
 	. '</style>';
 }, 99 );
