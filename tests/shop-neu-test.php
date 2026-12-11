@@ -55,7 +55,7 @@ $ok( false !== strpos( $h, 'Phase 1 und 2 nach Masterprotokoll' ), 'Phasen-Über
 $L = mxshn_liste(); $nm = function ( $a ) { return array_map( function ( $p ) { return $p->get_name(); }, $a ); };
 $ok( $nm( $L['kurse'] ) === array( 'Raus aus der Matrix', 'Zirbeldrüse aktivieren', 'Was ist die Matrix' ), 'Kurse in fester Reihenfolge, kostenloser Kurs dabei: ' . implode( ' | ', $nm( $L['kurse'] ) ) );
 $ok( $nm( $L['coaching'] ) === array( 'Mentor Portal', 'Ruhepol', 'Persönliche Antworten von FLUX', 'FLUX Infinity Portal' ), 'Coaching in fester Reihenfolge: ' . implode( ' | ', $nm( $L['coaching'] ) ) );
-$ok( 1 === preg_match( '/class="mxshn-top"><h1>[^<]+<\/h1><form class="mxshn-sf"/', $h ), 'Überschrift und Suche in einer Zeile' );
+$ok( false === strpos( $h, '<h1>' ) && false !== strpos( $h, 'class="mxshn-top"><form class="mxshn-sf"' ) && false !== strpos( $h, 'mxshn-in' ), 'Keine zweite Überschrift, Suche wandert in die Titelzeile des Themes' );
 $ok( false === strpos( $h, 'Zum Protokoll' ), 'Masterprotokoll-Kachel entfernt' );
 $ok( false !== strpos( mxshn_sektion( 'T', '', '#000', '#fff', array_fill( 0, 8, wc_get_product( 1 ) ), '', false, 4 ), '--n:4' ), 'Feste Spaltenzahl 4' );
 $U = mxshn_liste( false ); $ok( ! in_array( 'Was ist die Matrix', $nm( $U['kurse'] ), true ), 'Übersicht: Kurse ohne den kostenlosen Kurs (wie vorher)' );

@@ -184,7 +184,7 @@ function mxshn_css() {
 	. '.mxshn-bg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:0 0 22px}'
 	. '.mxshn-b.is-on{box-shadow:0 0 0 3px var(--c),0 6px 16px rgba(20,16,46,.16);background:#fff}'
 	. '.mxshn-pn[hidden]{display:none!important}'
-	. '.mxshn-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin:0 0 16px}.mxshn-top h1{margin:0!important;font-size:34px;line-height:1.2;color:#1c1830}body.mxshn-on .woocommerce-products-header,body.mxshn-on .ast-archive-description{display:none!important}.mxshn-sf{display:flex;flex:0 1 420px;width:100%;max-width:420px;margin:0;border:1px solid #cfc9e6;border-radius:999px;background:#fff;overflow:hidden}'
+	. '.mxshn-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin:0 0 16px}.mxshn-top{justify-content:flex-end}.mxshn-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px}.mxshn-in .mxshn-sf{margin:0}.mxshn-sf{display:flex;flex:0 1 420px;width:100%;max-width:420px;margin:0;border:1px solid #cfc9e6;border-radius:999px;background:#fff;overflow:hidden}'
 	. '.mxshn-sf input[type=search]{flex:1;min-width:0;border:0!important;background:transparent!important;padding:11px 18px!important;font:inherit;font-size:15px;outline:0;box-shadow:none!important;height:auto!important;min-height:0!important;color:#1c1830!important}'
 	. '.mxshn-sf button{border:0;background:linear-gradient(135deg,#d03a38,#a62523);color:#fff;font:inherit;font-weight:600;padding:11px 22px;cursor:pointer}'
 	. 'body.mxshn-on #secondary,body.mxshn-on .ast-header-breadcrumb{display:none!important}'
@@ -312,10 +312,8 @@ function mxshn_seite() {
 		if ( '' === $aktiv ) { $aktiv = 'uebersicht'; }
 	}
 
-	$titel = function_exists( 'woocommerce_page_title' ) ? trim( (string) woocommerce_page_title( false ) ) : '';
-	if ( '' === $titel ) { $titel = 'Matrixxer Shop'; }
-	$h  = '<div class="mxshn-top"><h1>' . esc_html( $titel ) . '</h1>'
-		. '<form class="mxshn-sf" role="search" method="get" action="' . esc_url( home_url( '/' ) ) . '">'
+	// Die Suche wandert per Skript in die Titelzeile des Themes (lila Zeile "Matrixxer Shop"); ohne diese Zeile bleibt sie hier stehen
+	$h  = '<div class="mxshn-top"><form class="mxshn-sf" role="search" method="get" action="' . esc_url( home_url( '/' ) ) . '">'
 		. '<input type="search" name="s" placeholder="Produkte suchen" aria-label="Produkte suchen" value="">'
 		. '<input type="hidden" name="post_type" value="product"><button type="submit">Suchen</button></form></div>';
 
@@ -347,7 +345,7 @@ function mxshn_seite() {
 		. 'var b=row.getBoundingClientRect();if(b.bottom>window.innerHeight*0.6||b.bottom<0){window.scrollTo({top:window.pageYOffset+b.bottom-70,behavior:"smooth"});}}return true;}'
 		. 'for(var i=0;i<ti.length;i++){(function(t){t.addEventListener("click",function(e){e.preventDefault();show(t.getAttribute("data-p"),true);});})(ti[i]);}'
 		. 'var go=r.querySelectorAll("[data-go]");for(var g=0;g<go.length;g++){(function(a){a.addEventListener("click",function(e){e.preventDefault();show(a.getAttribute("data-go"),true);});})(go[g]);}'
-		. 'document.querySelectorAll("h1.page-title,h1.woocommerce-products-header__title").forEach(function(h){if(!r.contains(h))h.style.display="none"});var kw=r.querySelectorAll(".mxshn-kw");for(var q=0;q<kw.length;q++){(function(w){var g=w.querySelector(".mxshn-g");w.querySelector(".mxshn-pf.l").addEventListener("click",function(){g.scrollBy({left:-g.clientWidth*0.8,behavior:"smooth"})});w.querySelector(".mxshn-pf.r").addEventListener("click",function(){g.scrollBy({left:g.clientWidth*0.8,behavior:"smooth"})});})(kw[q]);}'
+		. '(function(){var f=r.querySelector(".mxshn-sf"),t=r.querySelector(".mxshn-top"),hs=document.querySelectorAll("h1.page-title,h1.ast-archive-title,h1.woocommerce-products-header__title"),h=null;for(var i=0;i<hs.length;i++){if(!r.contains(hs[i])){h=hs[i];break}}if(f&&h&&h.parentNode){h.parentNode.classList.add("mxshn-in");h.parentNode.appendChild(f);if(t)t.style.display="none"}})();var kw=r.querySelectorAll(".mxshn-kw");for(var q=0;q<kw.length;q++){(function(w){var g=w.querySelector(".mxshn-g");w.querySelector(".mxshn-pf.l").addEventListener("click",function(){g.scrollBy({left:-g.clientWidth*0.8,behavior:"smooth"})});w.querySelector(".mxshn-pf.r").addEventListener("click",function(){g.scrollBy({left:g.clientWidth*0.8,behavior:"smooth"})});})(kw[q]);}'
 		. 'show(' . wp_json_encode( $aktiv ) . ',false);var h=(location.hash||"").replace("#","");if(h)show(h,false);'
 		. '})();</script>';
 	return $h;
