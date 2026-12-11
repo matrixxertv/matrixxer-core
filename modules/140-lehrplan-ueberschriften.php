@@ -46,11 +46,11 @@ add_action( 'wp_footer', function () {
 		. '.mxlp-x{float:right;border:1px solid #8a7440;background:transparent;color:#e8c76a;border-radius:99px;padding:5px 12px;font-weight:700;cursor:pointer}</style>'
 		. '<script>(function(){var D=' . wp_json_encode( $d ) . ';'
 		. 'function wo(){var a=[["klartraum",".mxkt-gr","Klartraum","Klartraum mit Luna"],["astral","#mxas .mxas-k","","Astralreisen mit Luna"],["erwachen","#mxew .mxew-k","","Erwachen mit Cognitus"],["dissoziation","#mxdz .mxdz-k","","Dissoziation mit Cognitus"],["wandel",".mxb-hl","Wandel","Wandel mit Alma"]];return a}'
-		. 'function auf(key,tit){var L=D[key];if(!L)return;var o=document.createElement("div");o.className="mxlp-o";var h="<div class=\"mxlp-k\" role=\"dialog\" aria-modal=\"true\"><button type=\"button\" class=\"mxlp-x\">Schließen</button><h3>Lehrplan: "+tit+"</h3>";'
+		. 'function auf(key,tit){var L=D[key];if(!L)return;var o=document.createElement("div");o.className="mxlp-o";var h="<div class=\"mxlp-k\" role=\"dialog\" aria-modal=\"true\"><button type=\"button\" class=\"mxlp-x\">Schließen</button><h3>Lehrplan kompakt: "+tit+"</h3>";'
 		. 'L.forEach(function(c){h+="<h4></h4><ol>"+c[1].map(function(){return "<li></li>"}).join("")+"</ol>"});o.innerHTML=h+"</div>";'
 		. 'var hs=o.querySelectorAll("h4"),ols=o.querySelectorAll("ol");L.forEach(function(c,i){hs[i].textContent=c[0];var li=ols[i].querySelectorAll("li");c[1].forEach(function(t,j){li[j].textContent=t})});'
 		. 'function zu(){if(o.parentNode)o.parentNode.removeChild(o)}o.addEventListener("click",function(e){if(e.target===o||e.target.className==="mxlp-x")zu()});document.addEventListener("keydown",function k(e){if(e.key==="Escape"){zu();document.removeEventListener("keydown",k)}});document.body.appendChild(o)}'
 		. 'function go(){wo().forEach(function(w){var k=w[0];if(!D[k])return;var e=document.querySelector(w[1]);if(!e||e.querySelector(".mxlp-b"))return;if(w[2]){var h2=e.querySelector("h2");if(!h2||h2.textContent.indexOf(w[2])<0||h2.textContent.indexOf("Deep Dive")>=0)return}'
-		. 'var b=document.createElement("button");b.type="button";b.className="mxlp-b";b.textContent="📋 Lehrplan";b.addEventListener("click",function(ev){ev.preventDefault();ev.stopPropagation();auf(k,w[3])});var h=e.querySelector("h2");(h&&h.parentNode?h.parentNode:e).appendChild(b)})}'
+		. 'var b=document.createElement("button");b.type="button";b.className="mxlp-b";b.textContent="📋 Lehrplan kompakt";b.addEventListener("click",function(ev){ev.preventDefault();ev.stopPropagation();auf(k,w[3])});var h=e.querySelector("h2");(h&&h.parentNode?h.parentNode:e).appendChild(b)})}'
 		. 'go();try{new MutationObserver(go).observe(document.body,{childList:true,subtree:true})}catch(e){}setTimeout(go,600);})();</script>';
 }, 30 );
