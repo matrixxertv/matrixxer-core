@@ -167,6 +167,13 @@ function mxb_heute_css( $mehr = array() ) {
 		'.mxg-med b{display:block;color:var(--tx)!important;-webkit-text-fill-color:var(--tx)!important;font-size:1.1rem}.mxg-med small{display:block;color:var(--m)!important;-webkit-text-fill-color:var(--m)!important}',
 		'.mxg-hub .mxg-bt{justify-content:center;margin:14px 0 8px}.mxg-hub .mxg-bt a.mxg-btn{min-width:min(100%,420px)}',
 		'.mxg-uh{margin:18px 0 10px;font-size:1.05rem;color:var(--g)!important;-webkit-text-fill-color:var(--g)!important}',
+		// Lesbarkeit Foto-Variante: Kacheln tief violett und deckend, weiße Schrift; "an" (erledigt/vorhanden) nur mit Goldrand und Schein, nie hell
+		'.mxg[data-v=foto] .mxg-hk,.mxg[data-v=foto] .mxg-fl,.mxg[data-v=foto] .mxg-ek,.mxg[data-v=foto] .mxg-wkt2,.mxg[data-v=foto] .mxg-weg,.mxg[data-v=foto] .mxg-k{background:linear-gradient(160deg,rgba(66,30,128,.93),rgba(36,16,84,.93))!important;border-color:rgba(112,255,224,.85)!important}',
+		'.mxg[data-v=foto] .mxg-hk.an,.mxg[data-v=foto] .mxg-fl.an{background:linear-gradient(160deg,rgba(92,44,150,.95),rgba(48,22,100,.95))!important;border-color:#ffe27a!important;box-shadow:0 0 0 1px rgba(255,226,122,.55) inset,0 0 20px rgba(255,214,110,.6)!important}',
+		'.mxg[data-v=foto] .mxg-hk b,.mxg[data-v=foto] .mxg-fl b,.mxg[data-v=foto] .mxg-ek h4,.mxg[data-v=foto] .mxg-ek,.mxg[data-v=foto] .mxg-ek li{color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 1px 2px rgba(20,8,50,.6)}',
+		'.mxg[data-v=foto] .mxg-hk small,.mxg[data-v=foto] .mxg-fl small,.mxg[data-v=foto] .mxg-s{color:#f1eaff!important;-webkit-text-fill-color:#f1eaff!important;opacity:1!important;font-size:.88rem}',
+		'.mxg[data-v=foto] .mxg-ek h4{color:#ffe27a!important;-webkit-text-fill-color:#ffe27a!important}',
+		'.mxg[data-v=foto] .mxg-gr h2,.mxg[data-v=foto] .mxg-gr p{text-shadow:0 1px 3px rgba(20,8,50,.7)}',
 	);
 	$css = implode( '', array_merge( $c, $hub, $mehr ) );
 	$css = preg_replace_callback( '~([^{}]+)\{~', function ( $m ) {
