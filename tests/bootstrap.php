@@ -19,7 +19,7 @@ function wp_date( $f, $t = null ) { return gmdate( $f, null === $t ? $GLOBALS['M
 
 // Benutzer, Rechte, Adressen
 function is_user_logged_in() { return true; }
-function current_user_can( $c ) { return true; }
+function current_user_can( $c ) { return $GLOBALS['MXT_ADMIN'] ?? true; }
 function get_current_user_id() { return 1; }
 function mxco_url( $a = array() ) { return '/app/?' . http_build_query( $a ); }
 function admin_url( $p = '' ) { return '/wp-admin/' . $p; }

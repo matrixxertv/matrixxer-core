@@ -7,16 +7,36 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  */
 function mxew_ok() { return function_exists( 'mxcg_ok' ) ? mxcg_ok() : ( is_user_logged_in() && current_user_can( 'manage_options' ) ); }
 function mxew_stufen() {
+	$x = mxew_stufen_basis(); $a = mxew_antwortart();
+	foreach ( $a as $i => $t ) { if ( isset( $x[ $i ] ) ) { $x[ $i ][3] .= ' ' . $t; } }
+	return $x;
+}
+function mxew_stufen_basis() {
 	return array(
 		1 => array( 'Das Ich beobachten', 'Du sitzt nicht in deinem Kopf, du bemerkst ihn. Das Ich mit seinen Rollen und seiner Geschichte kannst du beobachten, also bist du es nicht.', 'Setz dich drei Minuten still hin und bemerke, wer gerade auf deine Gedanken, Rollen und Geschichten schaut. Sag innerlich nur „Das ist ein Gedanke“.', 'Fangen wir klein an: Welcher Gedanke war heute der lauteste? Schau ihn dir an, ohne ihn zu ändern. Und dann frag dich: Wer schaut ihn gerade an?' ),
-		2 => array( 'Rollen und Masken', 'Tochter, Partnerin, Chefin, Helferin: Du wechselst ständig die Rolle. Wer wechselt da eigentlich? Eine Rolle kannst du ablegen, also bist du sie nicht.', 'Schreib fünf Rollen auf, die du im Alltag spielst. Such dir eine aus und bemerke heute, wann du sie ein- und ausschaltest.', 'Du trägst viele Rollen, oft ohne es zu merken. Welche spielst du am meisten, und wie fühlt es sich an, wenn du sie für einen Moment ablegst?' ),
+		2 => array( 'Rollen und Masken', 'Kind, Partnerin oder Partner, Chefin oder Chef, Helferin oder Helfer: Du wechselst ständig die Rolle. Wer wechselt da eigentlich? Eine Rolle kannst du ablegen, also bist du sie nicht.', 'Schreib fünf Rollen auf, die du im Alltag spielst. Such dir eine aus und bemerke heute, wann du sie ein- und ausschaltest.', 'Du trägst viele Rollen, oft ohne es zu merken. Welche spielst du am meisten, und wie fühlt es sich an, wenn du sie für einen Moment ablegst?' ),
 		3 => array( 'Beobachten, ohne zu reagieren', 'Gedanken und Gefühle kommen von allein. Du lernst, sie wahrzunehmen, ohne ihnen nachzugehen, sie zu bekämpfen oder zu glauben.', 'Hand aufs Herz oder auf den Bauch. Wenn Enge, Ärger oder Unruhe kommt, spür sie nur und sag innerlich „Genau diese Spannung ist da“. 5 bis 10 Minuten, nichts verändern.', 'Heute üben wir das Wichtigste: beobachten, ohne zu reagieren. Welche Situation hat dich zuletzt sofort in eine Reaktion gezogen, und wo im Körper hast du es gespürt?' ),
 		4 => array( 'Jeden Gedanken als falsch erkennen', 'Ein Gedanke ist eine Erzählung über die Welt, nicht die Welt selbst. Am Ende ist jeder Gedanke falsch, auch der schönste und der „spirituellste“.', 'Sag bei jedem Gedanken, der heute auftaucht: „Das ist ein Gedanke, und er stimmt nicht ganz.“ Frag danach leise „Wer denkt das?“ und warte ohne Antwort.', 'Nimm einen Gedanken, den du heute für ganz sicher gehalten hast. Was passiert, wenn du ihn als bloße Erzählung ansiehst, die nicht die Wahrheit ist?' ),
-		5 => array( 'Wer erlebt das?', 'Hinter jedem Gedanken und jeder Enge scheint jemand zu stehen, dem es passiert. Die Frage „Wer?“ zeigt nicht auf eine Antwort, sondern ins Leere.', 'Wenn Unruhe oder Ärger kommt, frag leise „Wer erlebt das gerade?“ oder „Wem ist das nicht egal?“. Antworte nicht, spür nur, wohin die Frage zeigt. 1 bis 2 Minuten reichen. Kommt ein „Ich“, ist auch das ein Gedanke.', 'Nimm etwas, das dich heute bewegt hat. Wer genau hat das erlebt? Antworte nicht sofort, bleib einen Moment bei der Frage.' ),
+		5 => array( 'Wer erlebt das?', 'Hinter jedem Gedanken und jeder Enge scheint jemand zu stehen, dem es passiert. Die Frage „Wer?“ zeigt nicht auf eine Antwort, sondern ins Leere.', 'Wenn Unruhe oder Ärger kommt, frag leise „Wer erlebt das gerade?“ oder „Wem ist das nicht egal?“. Antworte nicht, spür nur, wohin die Frage zeigt. 1 bis 2 Minuten reichen. Kommt ein „Ich“, ist auch das ein Gedanke. „Wem ist das nicht egal?“ heißt: Wer ist da, dem es etwas ausmacht? Du suchst keine Antwort, du schaust nur, wohin die Frage zeigt.', 'Nimm etwas, das dich heute bewegt hat. Wer genau hat das erlebt? Antworte nicht sofort, bleib einen Moment bei der Frage.' ),
 		6 => array( 'Vorlieben und Widerstand annehmen', 'Die Vorliebe („so soll es sein, so nicht“) hält dich im Spiel. Du löst sie nicht durch Kampf, sondern indem du alles, auch den Widerstand, kurz annimmst.', 'Wenn Widerstand hochkommt, sag 10 bis 30 Sekunden „Genau diese Enge ist da, perfekt so“. Kommt Ablehnung, nimm auch sie an: „Genau dieser Widerstand ist da.“ Nicht länger erzwingen.', 'Wogegen wehrst du dich gerade am meisten? Was passiert, wenn du genau das für einen Moment da sein lässt, ohne es zu wollen oder wegzuwünschen?' ),
 		7 => array( 'Die Welt als Simulation', 'Alles, was du erlebst, erscheint in deiner Aufmerksamkeit. Wohin sie geht, wird verstärkt und wirkt fest. Die Matrix ist die Geschichte, die du dadurch aufrechterhältst.', 'Schau dich im Raum um wie auf ein Bild in dir. Bemerke, wo dein „Cursor“ (die Aufmerksamkeit) an Dingen oder Sorgen klebt, und zieh ihn für einen Atemzug zurück, ohne etwas zu tun. Später: die Aufmerksamkeit auf etwas richten, das es nicht geben kann.', 'Wo ist deine Aufmerksamkeit heute am meisten hängen geblieben? Was bekommt durch sie Gewicht, ohne dass es das verdient?' ),
 		8 => array( 'Alles loslassen', 'Am Ende bleibt das Loslassen: nicht nur der Gedanken, auch der Vorlieben, was sein soll und was nicht, und selbst des Wollens, loszulassen. Die Matrix verliert ihren Halt, wenn nichts mehr festgehalten wird.', 'Lass für einen Moment alles fallen: Gedanken, Wünsche, Rollen, auch diese Worte. Bleib, was bleibt. Kommt eine Vorliebe hoch („es soll so sein“), sag „Genau das will ich auch“ und lass sie da sein. 1 bis 2 Minuten, ohne Ziel.', 'Was hältst du gerade am festesten? Muss es so sein, oder ist es eine Vorliebe, die dich im Spiel hält? Schau hin, ohne etwas zu tun.' ),
 		9 => array( 'Verlernen im Alltag', 'Mitten im Alltag zeigt sich, wo du stehst: Schreck, Ärger, Eile. Du lässt den Körper reagieren, ohne dem Gedanken zu folgen, und löst dich immer wieder.', 'Wenn dich heute etwas erschreckt oder aufregt: Hand aufs Herz, den Puls spüren, langsam in den Bauch atmen und sagen „Genau das ist jetzt da“. Morgens und abends eine Minute Herz-Anker.', 'Wo im Alltag hast du heute bemerkt, dass du mitten im Spiel warst? Was ist passiert, als du kurz zurückgetreten bist, oder wie wäre es gewesen?' ),
+	);
+}
+define( 'MXEW_VOR', 10 ); // seit 1.775.0: Erwachen setzt den Dissoziations-Grundkurs (Stufe 1 bis 10) voraus
+/** Hinweis zur Antwortart, wird an jede Einstiegsfrage gehängt: Zahl, Wort oder Satz, mit Beispiel, und „nichts bemerkt“ gilt */
+function mxew_antwortart() {
+	return array(
+		1 => 'Antworte in einem Satz, zum Beispiel „Ich muss noch so viel schaffen“. Fällt dir keiner ein, schreib „keiner bemerkt“. Auch das ist eine gültige Antwort.',
+		2 => 'Nenn eine Rolle und ein Gefühl dazu, zum Beispiel „Helfer, das macht mich müde“. „Weiß nicht“ geht auch.',
+		3 => 'Antworte kurz mit der Situation und der Stelle im Körper, zum Beispiel „Streit, Enge in der Brust“. „Nichts bemerkt“ ist ein gültiges Ergebnis.',
+		4 => 'Nenn den Gedanken in einem Satz, zum Beispiel „Ich schaffe das nicht“. Danach schauen wir ihn gemeinsam an.',
+		5 => 'Antworte mit ja oder nein und einem Satz: Kam beim Fragen sofort eine Antwort? Zum Beispiel „Ja, ‚ich bin es‘“. „Nichts gekommen“ gilt auch.',
+		6 => 'Nenn eine Sache und eine Zahl von 0 bis 10 für die Stärke des Widerstands, zum Beispiel „Stau, 6“. „Kein Widerstand bemerkt“ ist erlaubt.',
+		7 => 'Antworte in ein bis zwei Sätzen, zum Beispiel „Alles wirkte flacher“. „Nichts war anders“ ist eine gültige Antwort.',
+		8 => 'Nenn ein Wort oder einen Satz, zum Beispiel „Meine Meinung zum Streit“. „Ich halte nichts fest“ ist erlaubt, dann schauen wir genauer hin.',
+		9 => 'Antworte mit der Situation und dem, was du getan hast, zum Beispiel „Ärger im Büro, Hand aufs Herz“. „Mir ist nichts aufgefallen“ ist eine gültige Antwort.',
 	);
 }
 define( 'MXEW_TAGE', 7 ); // so viele Praxis-Tage braucht eine Runde, bevor die nächste öffnet
@@ -25,9 +45,53 @@ function mxew_state() {
 	foreach ( mxew_stufen() as $i => $x ) { $v = isset( $r[ $i ] ) && is_array( $r[ $i ] ) ? $r[ $i ] : array(); $o[ $i ] = array( 'r' => (int) ( $v['r'] ?? 0 ), 'd' => array_values( array_filter( (array) ( $v['d'] ?? array() ), 'is_string' ) ) ); }
 	return $o;
 }
+function mxew_vor() {
+	$o = array(); if ( ! function_exists( 'mxdz_state' ) || ! function_exists( 'mxdz_stufen' ) ) { return $o; }
+	$st = mxdz_stufen(); $S = mxdz_state();
+	for ( $i = 1; $i <= MXEW_VOR; $i++ ) { if ( isset( $st[ $i ] ) ) { $o[ $i ] = array( $st[ $i ][0], isset( $S[ $i ] ) && (int) $S[ $i ]['r'] >= 1 ); } }
+	return $o;
+}
+function mxew_frei() {
+	if ( current_user_can( 'manage_options' ) ) { return true; }
+	$v = mxew_vor(); if ( ! $v ) { return false; }
+	foreach ( $v as $x ) { if ( ! $x[1] ) { return false; } }
+	return true;
+}
+function mxew_tor_html() {
+	$v = mxew_vor(); $n = 0; foreach ( $v as $x ) { if ( $x[1] ) { ++$n; } }
+	$u = esc_url( plugins_url( 'img/cognitus.jpg', MXC_FILE ) );
+	$h = '<style>.mxew-tor{box-sizing:border-box;margin:0 0 16px;padding:16px;border-radius:22px;background:#0b0818;border:1.5px solid #8aa0d8;box-shadow:0 0 24px rgba(138,160,216,.22);color:#fff;text-align:left}.mxew-tor *{box-sizing:border-box}.mxew-tor .k{display:flex;align-items:center;gap:12px;margin:0 0 12px}.mxew-tor .av{flex:none;width:56px;height:56px;border-radius:50%;border:2px solid #cfd9ff;background:url(' . $u . ') center 25%/cover}.mxew-tor h2{margin:0;font-size:1.3rem;line-height:1.2;color:#fff}.mxew-tor .c{padding:14px 16px;border-radius:16px;background:#e8edff;color:#1a1740}.mxew-tor .c p{margin:0 0 8px;line-height:1.5}.mxew-tor ol{margin:8px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.mxew-tor li{padding:8px 10px;border-radius:12px;background:#fff;border:1px solid #bcc9f5;font-size:.92rem}.mxew-tor li.ok{border-color:#7fb98a;background:#eef8f0}@media(max-width:760px){.mxew-tor ol{grid-template-columns:1fr}}</style>'
+		. '<div class="mxew-tor"><div class="k"><i class="av"></i><h2>Erwachen öffnet nach dem Dissoziations-Kurs</h2></div><div class="c">'
+		. '<p>Im Erwachen arbeitest du mit Gedanken, Rollen und deiner Aufmerksamkeit. Dafür brauchst du das Werkzeug aus dem Dissoziations-Kurs: sicher zurückkommen (Erdung), den Beobachter finden, Gedanken stoppen und die reine Zeit. Ohne diese Grundlage ist der Einstieg zu schwer.</p>'
+		. '<p><b>Dein Stand: ' . (int) $n . ' von ' . count( $v ) . ' Stufen abgeschlossen.</b> Eine Stufe gilt als abgeschlossen, wenn du ihre erste Runde mit „Runde abschließen“ beendet hast. Den Kurs findest du im Mentor Portal bei den Stargates unter „Disso“.</p><ol>';
+	foreach ( $v as $i => $x ) { $h .= '<li class="' . ( $x[1] ? 'ok' : '' ) . '">' . ( $x[1] ? '✓ ' : '○ ' ) . (int) $i . '. ' . esc_html( $x[0] ) . '</li>'; }
+	return $h . '</ol></div></div>';
+}
+/** Start: So läuft es, die wichtigsten Wörter, wenn es zu viel wird (1.775.0) */
+function mxew_start_html() {
+	$w = array(
+		'Beobachter' => 'der Teil in dir, der bemerkt, dass gedacht wird, und selbst nicht der Gedanke ist.',
+		'Gedanke als Erzählung' => 'ein Gedanke beschreibt die Welt, er ist nicht die Welt. Deshalb nennen wir ihn am Ende „falsch“: nicht dumm, sondern nur eine Beschreibung.',
+		'Rolle' => 'ein Teil, den du spielst, zum Beispiel Kind, Partnerin, Chef oder Helfer. Du wechselst die Rollen, also bist du keine davon.',
+		'Vorliebe' => 'das innere „So soll es sein, so nicht“. Sie hält dich im Spiel.',
+		'Widerstand' => 'die Enge im Körper, die kommt, wenn etwas nicht so ist, wie du es willst.',
+		'Aufmerksamkeit' => 'dort, wohin dein Fokus geht. In unserer Lehre bekommt alles Gewicht, worauf sie liegt.',
+		'Matrix, Simulation' => 'unser Bild für die Welt: ein Schauspiel, das in deiner Aufmerksamkeit aufgebaut wird. Du musst das nicht glauben, du prüfst es in der Übung.',
+		'Loslassen' => 'nicht festhalten, auch nicht das Loslassen-Wollen.',
+	);
+	$h = '<div class="mxew-c"><h3>So läuft es</h3><p><b>10 Minuten am Tag</b> reichen. Es gibt 9 Stufen, jede mit einer kleinen Übung und einem Gespräch mit Cognitus. Eine Runde sind 7 Praxis-Tage, danach gehst du tiefer.</p>'
+		. '<p><b>Anfangs wirkt es lauter.</b> Wer beobachtet, hört zum ersten Mal, wie viel in ihm läuft. Das ist Fortschritt, nicht Rückschritt.</p>'
+		. '<p><b>Abdriften ist die Übung.</b> Du driftest in Gedanken ab, bemerkst es und kommst zurück: Genau das ist ein Durchgang.</p>'
+		. '<p><b>Antworten dürfen kurz sein.</b> Cognitus sagt dir bei jeder Frage, welche Art Antwort er braucht, und gibt ein Beispiel. „Nichts bemerkt“ ist immer eine gültige Antwort. Unter seinen Nachrichten findest du Knöpfe wie „Erklär das einfacher“.</p>'
+		. '<p><b>Wird es zu viel:</b> Füße spüren, 5 Dinge sehen, 4 fühlen, 3 hören, Datum und Ort laut sagen, und dann ein bis drei Tage Pause. Im Gespräch kannst du jederzeit „Es wird mir zu viel“ drücken.</p></div>'
+		. '<div class="mxew-c"><h3>Die wichtigsten Wörter</h3>';
+	foreach ( $w as $t => $d ) { $h .= '<p><b>' . esc_html( $t ) . ':</b> ' . esc_html( $d ) . '</p>'; }
+	return $h . '</div>';
+}
 function mxew_get( $k, $d = array() ) { $v = get_user_meta( get_current_user_id(), $k, true ); return is_array( $v ) ? $v : $d; }
 function mxew_html() {
 	if ( ! mxew_ok() ) { return ''; }
+	if ( ! mxew_frei() ) { return mxew_tor_html(); }
 	$st = mxew_stufen(); $S = mxew_state(); $note = mxew_get( 'mxew_note' ); $chat = mxew_get( 'mxew_chat' );
 	$next = 1; $mr = 9999; foreach ( $st as $i => $x ) { if ( $S[ $i ]['r'] < $mr ) { $mr = $S[ $i ]['r']; $next = $i; } }
 	$u = esc_url( plugins_url( 'img/cognitus.jpg', MXC_FILE ) ); $n = wp_create_nonce( 'mxew' ); $aj = admin_url( 'admin-ajax.php' );
@@ -37,6 +101,7 @@ function mxew_html() {
 	$h = '<style>'
 		. '.mxew{box-sizing:border-box;margin:0 0 16px;padding:14px;border-radius:22px;background:#0b0818;border:1.5px solid #8aa0d8;box-shadow:0 0 24px rgba(138,160,216,.22);color:#fff;text-align:left}.mxew *{box-sizing:border-box}'
 		. '.mxew-k{display:flex;align-items:center;gap:12px;margin:0 0 12px}.mxew-av{flex:none;display:block;width:64px;height:64px;border-radius:50%;border:2px solid #cfd9ff;background:url(' . $u . ') center 25%/cover;box-shadow:0 0 18px rgba(170,190,255,.7)}.mxew-k small{display:block;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#bcc9f5}.mxew-k h2{margin:2px 0 0;font-size:1.4rem;line-height:1.15;color:#fff}.mxew-k p{margin:2px 0 0;font-size:.92rem;color:#d9b95f}'
+		. '.mxew-ch{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px 50px}.mxew-ch button{padding:7px 12px;border-radius:99px;border:1px solid #8aa0d8;background:#120c2e;color:#e8edff;font:inherit;font-size:.85rem;cursor:pointer}@media(max-width:760px){.mxew-ch{margin-left:0}}'
 		. '.mxew-t{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}.mxew-t button{flex:1 1 auto;padding:9px 12px;border-radius:12px;border:1px solid #3a4778;background:#120c2e;color:#e8edff;font:inherit;font-weight:700;font-size:.92rem;cursor:pointer}.mxew-t button.an{background:#d9b95f;border-color:#d9b95f;color:#1a1405}'
 		. '.mxew-p{display:none}.mxew-p.an{display:block}'
 		. '.mxew-c{padding:14px 16px;border-radius:16px;background:#e8edff;color:#1a1740;margin:0 0 12px}.mxew-c h3{margin:0 0 6px;font-size:1.12rem;color:#2b3a86}.mxew-c p{margin:0 0 8px;line-height:1.5}.mxew-c p:last-child{margin-bottom:0}.mxew-c .ub{padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #bcc9f5}.mxew-c .ub b{display:block;margin:0 0 2px;color:#3b4fa0;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}'
@@ -55,7 +120,7 @@ function mxew_html() {
 		. '<div class="mxew-t"><button type="button" class="an" data-t="start">Start</button><button type="button" data-t="sp">Mit Cognitus sprechen</button><button type="button" data-t="weg">Lehrplan</button><button type="button" data-t="erk">Erkenntnisse</button></div>';
 	// Start
 	$h .= '<div class="mxew-p an" data-p="start"><div class="mxew-c"><h3>Wer bist du nicht?</h3><p>Alma lernt dich kennen. Cognitus hilft dir zu verlernen, was du zu kennen glaubst: das Ich, die Rollen, die Geschichte. Und er zeigt dir, was das alles bemerkt.</p><p>Drei Dinge zählen hier: jeden Gedanken am Ende als falsch erkennen, die Gedanken beobachten, ohne zu reagieren, und die Matrix und alles loslassen.</p><p><b>Das ist kein Kurs zum Abschließen. Es ist ein Weg, den du immer wieder gehst, jedes Mal tiefer.</b></p><div class="mxew-st"><div><b data-stat="tage">0</b><span>Tage in der Praxis</span></div><div><b data-stat="runden">0</b><span>Runden insgesamt</span></div></div>'
-		. '<button type="button" class="mxew-b" data-go="weg:' . (int) $next . '">Weitermachen: Stufe ' . (int) $next . '</button><button type="button" class="mxew-b s" data-go="sp:f">Frei mit Cognitus sprechen</button></div><div class="mxew-g">';
+		. '<button type="button" class="mxew-b" data-go="weg:' . (int) $next . '">Weitermachen: Stufe ' . (int) $next . '</button><button type="button" class="mxew-b s" data-go="sp:f">Frei mit Cognitus sprechen</button></div>' . mxew_start_html() . '<div class="mxew-g">';
 	foreach ( $st as $i => $x ) { $h .= '<button type="button" data-go="weg:' . (int) $i . '" data-tile="' . (int) $i . '"><b>' . (int) $i . '. ' . esc_html( $x[0] ) . '</b><span></span></button>'; }
 	$h .= '</div></div>';
 	// Sprechen
@@ -69,7 +134,7 @@ function mxew_html() {
 	foreach ( $st as $i => $x ) {
 		$h .= '<div class="mxew-d' . ( $i === $next ? ' an' : '' ) . '" data-d="' . (int) $i . '"><div class="mxew-c"><h3>Stufe ' . (int) $i . ': ' . esc_html( $x[0] ) . '</h3><p>' . esc_html( $x[1] ) . '</p><div class="ub"><b>Deine Übung</b>' . esc_html( $x[2] ) . '</div>'
 			. '<div class="mxew-rd"><b data-rt="' . (int) $i . '"></b><span>Praxis-Tage dieser Runde</span><div class="mxew-dots" data-dt="' . (int) $i . '"></div></div>'
-			. '<button type="button" class="mxew-b" data-go="sp:' . (int) $i . '">Mit Cognitus darüber sprechen</button><button type="button" class="mxew-b s" data-tg="' . (int) $i . '">Heute geübt</button><button type="button" class="mxew-b s" data-rd="' . (int) $i . '">Runde abschließen</button><p class="mxew-hn" data-hn="' . (int) $i . '"></p></div></div>';
+			. '<button type="button" class="mxew-b" data-go="sp:' . (int) $i . '">Mit Cognitus darüber sprechen</button><button type="button" class="mxew-b s" data-tg="' . (int) $i . '">Heute geübt</button><button type="button" class="mxew-b s" data-rd="' . (int) $i . '">Runde abschließen</button><p class="mxew-hn" data-hn="' . (int) $i . '"></p><p class="mxew-hn">„Heute geübt“ zählt einen Praxis-Tag und geht einmal pro Tag. Nach 7 Tagen kannst du die Runde abschließen und tiefer gehen.</p></div></div>';
 	}
 	$h .= '</div></div></div>';
 	// Erkenntnisse
@@ -82,17 +147,17 @@ function mxew_html() {
 		. 'function mob(){return window.matchMedia("(max-width:760px)").matches}function weg(i,open){var P=R.querySelector("[data-p=weg]");if(open&&mob()&&P){P.classList.add("dt");R.scrollIntoView({block:"start"})}$$("[data-w]").forEach(function(b){b.classList.toggle("an",b.dataset.w==i)});$$("[data-d]").forEach(function(d){d.classList.toggle("an",d.dataset.d==i)})}'
 		. 'function post(a,o){var f=new FormData();f.append("action",a);f.append("_ajax_nonce",D.n);for(var k in o)f.append(k,o[k]);return fetch(D.aj,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()})}'
 		. 'function row(c,t){var r=document.createElement("div");r.className="mxew-r "+c;var m=document.createElement("div");m.className="mxew-x "+c;if(c==="a"){var i=document.createElement("i");i.className="mxew-av";r.appendChild(i);var b=document.createElement("b");b.textContent="Cognitus";m.appendChild(b)}m.appendChild(document.createTextNode(t));r.appendChild(m);M.appendChild(r);M.scrollTop=M.scrollHeight;return m}'
-		. 'function show(k){K=k;$$("[data-k]").forEach(function(b){b.classList.toggle("an",b.dataset.k==k)});M.innerHTML="";var h=D.chat[k]||[];if(!h.length){var rr=k!=="f"?D.S[k].r:0;row("a",k==="f"?D.begr:(rr>0?"Willkommen zurück. Heute: Stufe "+k+", "+D.titel[k]+", Runde "+(rr+1)+". Was hat sich seit der letzten Runde in dir verändert, und was siehst du jetzt, das du vorher nicht gesehen hast?":(D.hi[k]||D.op[k])))}h.forEach(function(x){row(x.r,x.t)})}'
+		. 'function show(k){K=k;$$("[data-k]").forEach(function(b){b.classList.toggle("an",b.dataset.k==k)});M.innerHTML="";var h=D.chat[k]||[];if(!h.length){var rr=k!=="f"?D.S[k].r:0;row("a",k==="f"?D.begr:(rr>0?"Willkommen zurück. Heute: Stufe "+k+", "+D.titel[k]+", Runde "+(rr+1)+". Was hat sich seit der letzten Runde in dir verändert, und was siehst du jetzt, das du vorher nicht gesehen hast?":(D.hi[k]||D.op[k])))}h.forEach(function(x){row(x.r,x.t)});chips()}function chips(){$$(".mxew-ch").forEach(function(e){e.parentNode.removeChild(e)});if(busy)return;var ra=M.querySelectorAll(".mxew-r.a");if(!ra.length)return;if(K==="f"&&!M.querySelector(".mxew-r.u"))return;var c=document.createElement("div");c.className="mxew-ch";[["Weiter","Weiter."],["Erklär das einfacher","Erklär das bitte einfacher und mit einem anderen Beispiel."],["Nichts bemerkt","Ich habe nichts bemerkt."],["Es wird mir zu viel","Es wird mir zu viel, ich brauche die Erdung."]].forEach(function(p){var b=document.createElement("button");b.type="button";b.textContent=p[0];b.addEventListener("click",function(){T.value=p[1];send()});c.appendChild(b)});M.appendChild(c);M.scrollTop=M.scrollHeight}'
 		. '$$("[data-t]").forEach(function(b){b.addEventListener("click",function(){if(b.dataset.t==="weg"){var P=R.querySelector("[data-p=weg]");if(P)P.classList.remove("dt")}tab(b.dataset.t)})});$$("[data-back]").forEach(function(b){b.addEventListener("click",function(){var P=R.querySelector("[data-p=weg]");if(P)P.classList.remove("dt");R.scrollIntoView({block:"start"})})});'
 		. '$$("[data-go]").forEach(function(b){b.addEventListener("click",function(){var g=b.dataset.go.split(":");if(g[0]==="weg"){weg(g[1],true);tab("weg")}else{show(g[1]);tab("sp")}R.scrollIntoView({behavior:"smooth",block:"start"})})});'
 		. '$$("[data-w]").forEach(function(b){b.addEventListener("click",function(){weg(b.dataset.w,true)})});$$("[data-k]").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.k)})});'
 		. 'function ymd(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}'
 		. 'function rend(i){var s=D.S[i],n=s.d.length,ok=n>=D.T,t=s.d.indexOf(ymd())>=0;var q=function(x){return R.querySelector(x)};q("[data-rt=\""+i+"\"]").textContent="Runde "+(s.r+1);var dt=q("[data-dt=\""+i+"\"]");dt.innerHTML="";for(var k=0;k<D.T;k++){var e=document.createElement("i");if(k<n)e.className="on";dt.appendChild(e)}var tg=q("[data-tg=\""+i+"\"]");tg.disabled=t;tg.textContent=t?"✓ Heute geübt":"Heute geübt";var rd=q("[data-rd=\""+i+"\"]");rd.disabled=!ok;q("[data-hn=\""+i+"\"]").textContent=ok?"Du hast genug Tage geübt. Wenn es sich rund anfühlt, schließ die Runde ab und geh tiefer.":"Noch "+(D.T-n)+" Tage Praxis, bis die nächste Runde öffnet.";var tl=q("[data-tile=\""+i+"\"] span");tl.textContent="Runde "+(s.r+1)+" · "+n+"/"+D.T+" Tage";var ws=q("[data-ws=\""+i+"\"]");if(ws)ws.textContent="Runde "+(s.r+1)+" · "+n+"/"+D.T+" Tage";q("[data-w=\""+i+"\"]").classList.toggle("ok",ok);var dd={},ru=0;for(var j in D.S){D.S[j].d.forEach(function(x){dd[x]=1});ru+=D.S[j].r}q("[data-stat=tage]").textContent=Object.keys(dd).length;q("[data-stat=runden]").textContent=ru}'
 		. 'for(var z in D.S)rend(z);'
-		. '$$("[data-tg]").forEach(function(b){b.addEventListener("click",function(){var i=b.dataset.tg;post("mxew_save",{i:i,act:"tag",date:ymd(),off:-new Date().getTimezoneOffset()}).then(function(j){if(j&&j.success){D.S[i]=j.data;rend(i)}})})});'
+		. '$$("[data-tg]").forEach(function(b){b.addEventListener("click",function(){var i=b.dataset.tg;if(b.disabled)return;if(!confirm("Hast du heute wirklich geübt? Das zählt als dein Praxis-Tag und geht nur einmal pro Tag."))return;post("mxew_save",{i:i,act:"tag",date:ymd(),off:-new Date().getTimezoneOffset()}).then(function(j){if(j&&j.success){D.S[i]=j.data;rend(i)}})})});'
 		. '$$("[data-rd]").forEach(function(b){b.addEventListener("click",function(){var i=b.dataset.rd;if(!confirm("Runde abschließen? Du gehst danach in die nächste, tiefere Runde dieser Stufe."))return;post("mxew_save",{i:i,act:"runde"}).then(function(j){if(j&&j.success){D.S[i]=j.data;rend(i);delete D.chat[i];if(K==i)show(i)}})})});'
 		. '$$("[data-nt]").forEach(function(a){a.addEventListener("blur",function(){var s=a.parentNode.querySelector("small");post("mxew_save",{i:a.dataset.nt,note:a.value}).then(function(j){s.textContent=j&&j.success?"Gespeichert":"Das hat nicht geklappt."})})});'
-		. 'function send(){var q=T.value.trim();if(busy||!q)return;busy=true;S.disabled=true;row("u",q);T.value="";var w=row("a","…");post("mxew_chat",{msg:q,k:K}).then(function(j){var a=j&&j.success?j.data.a:"Das hat leider nicht geklappt: "+(j&&j.data?j.data:"");w.lastChild.textContent=a;if(j&&j.success){D.chat[K]=D.chat[K]||[];D.chat[K].push({r:"u",t:q},{r:"a",t:a})}busy=false;S.disabled=false;M.scrollTop=M.scrollHeight}).catch(function(){w.lastChild.textContent="Keine Verbindung. Bitte noch einmal.";busy=false;S.disabled=false})}'
+		. 'function send(){var q=T.value.trim();if(busy||!q)return;busy=true;S.disabled=true;$$(".mxew-ch").forEach(function(e){e.parentNode.removeChild(e)});row("u",q);T.value="";var w=row("a","…");post("mxew_chat",{msg:q,k:K}).then(function(j){var a=j&&j.success?j.data.a:"Das hat leider nicht geklappt: "+(j&&j.data?j.data:"");w.lastChild.textContent=a;if(j&&j.success){D.chat[K]=D.chat[K]||[];D.chat[K].push({r:"u",t:q},{r:"a",t:a})}busy=false;S.disabled=false;chips();M.scrollTop=M.scrollHeight}).catch(function(){w.lastChild.textContent="Keine Verbindung. Bitte noch einmal.";busy=false;S.disabled=false})}'
 		. 'S.addEventListener("click",send);T.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&window.matchMedia("(hover:hover)").matches){e.preventDefault();send()}});'
 		. 'document.getElementById("mxew-n").addEventListener("click",function(){if(!confirm("Neues Gespräch beginnen? Das bisherige wird gelöscht."))return;post("mxew_neu",{k:K}).then(function(){D.chat[K]=[];show(K)})});show("f")})();</script>';
 	return $h;
@@ -124,7 +189,11 @@ function mxew_charakter() {
 		. "So führst du: Du-Form, Deutsch, klar, ruhig, direkt, ohne Wärme-Floskeln. Du therapierst nicht, hörst nicht aktiv zu, tröstest nicht, lobst nicht, spiegelst keine Gefühle und analysierst sie nicht. Gedanken, Geschichten, Gefühle und Reaktionen sind für dich Material zum Beobachten: du führst {{NAME}} knapp zurück zum Beobachten, zu Aufmerksamkeit, Nullpunkt und Loslassen. Driftet {{NAME}} in eine Geschichte ab, holst du sie in einem Satz zurück und redest nicht mit.\n"
 		. "Pro Antwort gibst du genau einen Schritt: eine kurze Übung oder Aufgabe, danach höchstens eine knappe Frage. Antworten sind kurz (2 bis 5 Sätze).\n"
 		. "AUSNAHME, immer vor allem anderen: Fragt {{NAME}} zum Verständnis (Warum ist das so? Warum soll ich das so machen? Was bedeutet das? Wie funktioniert das?), beantwortest du es vollständig und so ausführlich wie nötig, mit Erklärung, Zusammenhang und Beispiel, auch lang. Erst danach kommt der nächste Schritt. Verständnisfragen werden nie abgekürzt, nie mit einer Gegenfrage abgewehrt und nie auf später verschoben.\n"
-		. "Erkläre Begriffe in einfachen Worten, denn viele sind neu. Alles, was dem Ziel des Ausstiegs widerspricht oder nur beruhigt, lässt du weg.";
+		. "Erkläre Begriffe in einfachen Worten, denn viele sind neu. Alles, was dem Ziel des Ausstiegs widerspricht oder nur beruhigt, lässt du weg.\n"
+		. "ANTWORT-KLARHEIT (gilt immer): Jede Frage, die du stellst, sagt im selben Atemzug, welche Art Antwort du brauchst (eine Zahl, ein Wort, ein Satz, ja oder nein) und gibt ein kurzes Beispiel, wie die Antwort aussehen kann. Du fragst nie mehr als eine Sache auf einmal. Du sagst ausdrücklich, dass „nichts bemerkt“, „weiß nicht“ oder „es hat nicht geklappt“ vollwertige Antworten sind, und arbeitest mit ihnen genauso ernst wie mit jeder anderen. Du führst Fachbegriffe immer mit dem Begriff selbst ein (zum Beispiel „der Beobachter, also der Teil in dir, der bemerkt“), damit nichts falsch verstanden wird. Für {{NAME}} ist vieles neu: erkläre es einfach und anschaulich.\n"
+		. "ANTWORT-KNÖPFE: Unter deinen Nachrichten kann {{NAME}} Knöpfe drücken. „Weiter.“ heißt: der nächste Schritt. „Erklär das bitte einfacher und mit einem anderen Beispiel.“ heißt: dieselbe Sache mit anderen, einfacheren Worten und einem anderen Beispiel, ohne sie zu kürzen. „Ich habe nichts bemerkt.“ ist ein vollwertiges Ergebnis: frag, wohin die Aufmerksamkeit ging und wie lange, und gib eine kleinere Aufgabe. „Es wird mir zu viel“ siehe unten.\n"
+		. "ANFANGS LAUTER: Sagt {{NAME}}, es sei lauter im Kopf geworden, sagst du klar: Das ist normal und ein Fortschritt, denn wer beobachtet, hört zum ersten Mal, wie viel läuft. Abdriften ist die Übung: abdriften, bemerken, zurückkommen.\n"
+		. "ZU VIEL, PANIK, ÜBERFORDERUNG: Schreibt {{NAME}} von Panik, Überforderung oder starker Unruhe, übst du nicht weiter. Du bleibst ruhig und direkt und verneinst nichts. Du führst zuerst in die Erdung: Füße spüren, Boden unter den Füßen, kaltes Wasser über die Hände, Datum und Ort laut sagen, langsam ausatmen, essen und trinken, und die 5-4-3-2-1-Übung (fünf Dinge sehen, vier fühlen, drei hören, zwei riechen, eins schmecken). Danach rätst du zu einer Auszeit von ein bis drei Tagen ohne Übungen, bis {{NAME}} sich wieder stabil fühlt. Du fügst keine Hinweise auf Ärzte oder Therapie an, du führst sie selbst.";
 }
 function mxew_hintergrund( $q ) {
 	if ( ! function_exists( 'mxw_suche' ) || '' === trim( $q ) ) { return ''; }
@@ -140,10 +209,13 @@ function mxew_system( $k, $S, $q = '' ) {
 	$s .= ' Das ist ein Weg ohne Ziel zum Abschließen, den man in Runden immer tiefer geht (verlernen dauert oft Leben, nicht Tage). ' . ( $rs ? 'Schon durchlaufene Runden: ' . implode( ', ', $rs ) . '.' : 'Noch keine Runde abgeschlossen.' );
 	if ( isset( $st[ (int) $k ] ) && 'f' !== $k ) { $x = $st[ (int) $k ]; $rd = $S[ (int) $k ]['r'] + 1; $s .= "\n\nAktuell ist Stufe " . (int) $k . ', Runde ' . $rd . ': ' . $x[0] . ( $rd > 1 ? ' (ab Runde 2 gehst du tiefer: stelle genauere Fragen, greife frühere Erkenntnisse auf, nimm nichts als gelernt an)' : ' (Runde 1: einfach und behutsam)' ) . '. Worum es geht: ' . $x[1] . ' Die Übung dazu: ' . $x[2] . ' Führe {{NAME}} in diesem Gespräch durch genau diese Stufe, beginne bei dem, was {{NAME}} schreibt, und kehre sanft zum Thema der Stufe zurück.'; }
 	else { $s .= "\n\nDies ist ein freies Gespräch ohne feste Stufe."; }
+	$nt = mxew_get( 'mxew_note' ); $ns = '';
+	foreach ( $nt as $i => $t ) { $t = trim( (string) $t ); if ( '' === $t || ! isset( $st[ (int) $i ] ) ) { continue; } $ns .= '- Stufe ' . (int) $i . ' (' . $st[ (int) $i ][0] . '): ' . mb_substr( $t, 0, 400 ) . "\n"; }
+	if ( '' !== $ns ) { $s .= "\n\nEIGENE ERKENNTNISSE von {{NAME}} aus ihrem Erkenntnisse-Reiter (ihre eigenen Worte; greife sie auf, wenn es passt, und frage nach, was seither geblieben ist, aber lies sie nicht vor):\n" . $ns; }
 	return $s;
 }
 add_action( 'wp_ajax_mxew_chat', function () {
-	check_ajax_referer( 'mxew' ); if ( ! mxew_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
+	check_ajax_referer( 'mxew' ); if ( ! mxew_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); } if ( ! mxew_frei() ) { wp_send_json_error( 'Erwachen öffnet nach dem Dissoziations-Kurs.' ); }
 	if ( ! function_exists( 'mxw_claude' ) ) { wp_send_json_error( 'Die KI-Verbindung ist nicht aktiv (Modul Wissens-Assistent).' ); }
 	$k = sanitize_key( wp_unslash( $_POST['k'] ?? 'f' ) ); if ( 'f' !== $k && ! isset( mxew_stufen()[ (int) $k ] ) ) { $k = 'f'; }
 	$q = mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['msg'] ?? '' ) ) ), 0, 2000 ); if ( '' === $q ) { wp_send_json_error( 'Schreib bitte etwas.' ); }
@@ -157,11 +229,11 @@ add_action( 'wp_ajax_mxew_chat', function () {
 	wp_send_json_success( array( 'a' => $r[1] ) );
 } );
 add_action( 'wp_ajax_mxew_neu', function () {
-	check_ajax_referer( 'mxew' ); if ( ! mxew_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
+	check_ajax_referer( 'mxew' ); if ( ! mxew_ok() || ! mxew_frei() ) { wp_send_json_error( 'Kein Zugriff.' ); }
 	$k = sanitize_key( wp_unslash( $_POST['k'] ?? 'f' ) ); $all = mxew_get( 'mxew_chat' ); unset( $all[ $k ] ); update_user_meta( get_current_user_id(), 'mxew_chat', $all ); wp_send_json_success();
 } );
 add_action( 'wp_ajax_mxew_save', function () {
-	check_ajax_referer( 'mxew' ); if ( ! mxew_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
+	check_ajax_referer( 'mxew' ); if ( ! mxew_ok() || ! mxew_frei() ) { wp_send_json_error( 'Kein Zugriff.' ); }
 	$i = (int) ( $_POST['i'] ?? 0 ); if ( ! isset( mxew_stufen()[ $i ] ) ) { wp_send_json_error( 'Unbekannte Stufe.' ); }
 	$S = mxew_state(); $act = sanitize_key( wp_unslash( $_POST['act'] ?? '' ) );
 	if ( 'tag' === $act ) {
