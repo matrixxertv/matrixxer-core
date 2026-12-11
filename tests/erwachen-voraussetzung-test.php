@@ -117,5 +117,13 @@ pruefe( isset( $m['mxdz_tl']['ew5'] ) && isset( $m['mxdz_tl']['dz1'] ) && ! isse
 mxew_umzug(); pruefe( 2 === $GLOBALS['MXT_META'][1]['mxew_s'][5]['r'], 'Umzug läuft nur einmal' );
 $GLOBALS['MXT_META'][1] = $alt;
 
+// Seit 1.779.0: Erklärung für Einsteiger ab Stufe 5
+$ok = true; foreach ( range( 5, 19 ) as $i ) { $e = mxew_einsteiger(); if ( empty( $e[ $i ] ) || 3 !== count( $e[ $i ] ) || mb_strlen( $e[ $i ][0] ) < 80 ) { $ok = false; } }
+pruefe( $ok, 'Einsteiger-Erklärung zu allen Stufen 5 bis 19 (drei Teile)' );
+pruefe( false !== strpos( mxew_einsteiger_html( 9 ), 'Für Einsteiger' ) && '' === mxew_einsteiger_html( 2 ), 'Kasten bei Stufe 9, keiner bei Vorlektion' );
+pruefe( false !== strpos( mxew_start_html(), 'Nullpunkt:' ) && false !== strpos( mxew_start_html(), 'Hintertür:' ) && false !== strpos( mxew_start_html(), 'Herz-Anker:' ), 'Wörterliste mit Begriffen der späteren Stufen' );
+$alle = ''; foreach ( mxew_einsteiger() as $e ) { $alle .= implode( ' ', $e ); }
+pruefe( false === stripos( $alle, 'Arzt' ) && false === stripos( $alle, 'ärztlich' ), 'keine Arzt-Hinweise in den Einsteiger-Texten' );
+
 if ( $fehler ) { echo "FEHLER (" . count( $fehler ) . " von $zahl):\n - " . implode( "\n - ", $fehler ) . "\n"; exit( 1 ); }
 echo "ALLES OK (Erwachen Voraussetzung, $zahl Prüfungen)\n";
