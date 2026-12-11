@@ -32,6 +32,8 @@ function mxlp_daten() {
 			array( 'Kapitel 2: Beobachten und erkennen', $t( array( 3, 4, 5, 6 ) ) ),
 			array( 'Kapitel 3: Die Welt und das Loslassen', $t( array( 7, 8 ) ) ),
 			array( 'Kapitel 4: Im Alltag', $t( array( 9 ) ) ),
+			array( 'Kapitel 5: Anker und die drei Hintertüren', $t( array( 10, 11, 12, 13 ) ) ),
+			array( 'Kapitel 6: Nicht mehr nähren und stabil bleiben', $t( array( 14, 15 ) ) ),
 		);
 	}
 	return $o;

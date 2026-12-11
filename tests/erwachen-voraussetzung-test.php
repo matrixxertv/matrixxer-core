@@ -90,5 +90,17 @@ $sys = (string) end( $GLOBALS['MXT_SYSTEM'] );
 pruefe( false !== strpos( $sys, 'ABLAUF EINER SITZUNG' ) && false !== strpos( $sys, 'SIEBEN ENTDECKUNGEN' ) && false !== strpos( $sys, 'ZUSTANDS-KOMPASS' ), 'Prompt: Ablauf, Entdeckungen, Kompass' );
 pruefe( false !== strpos( $sys, 'HALT UND BEMERKEN' ) && false !== strpos( $sys, 'Halt 4 von 10, 7x bemerkt' ), 'Prompt: Halt und Bemerken kommen an' );
 
+// Seit 1.777.0: Erwachen mit 15 Stufen (Herz-Anker, drei Hintertüren, Nicht mehr nähren, Stabil bleiben)
+pruefe( 15 === count( mxew_stufen() ), 'Erwachen hat 15 Stufen' );
+pruefe( array( 'Der Herz-Anker', 'Der Nullpunkt', 'Die Spiegel-Inversion', 'Der unmanifeste Pointer', 'Nicht mehr nähren', 'Stabil bleiben' ) === array_map( function ( $i ) { return mxew_stufen()[ $i ][0]; }, range( 10, 15 ) ), 'Titel der Stufen 10 bis 15' );
+$ok = true; foreach ( mxew_stufen() as $i => $x ) { if ( count( $x ) < 4 || false === strpos( $x[3], 'Beispiel' ) ) { $ok = false; } }
+pruefe( $ok, 'alle 15 Einstiegsfragen mit Beispiel' );
+require_once __DIR__ . '/../modules/140-lehrplan-ueberschriften.php';
+$d = mxlp_daten(); pruefe( isset( $d['erwachen'] ) && 6 === count( $d['erwachen'] ) && 15 === array_sum( array_map( function ( $c ) { return count( $c[1] ); }, $d['erwachen'] ) ), 'Lehrplan: sechs Kapitel mit allen 15 Stufen' );
+$h = mxew_html(); pruefe( false !== strpos( $h, 'Es gibt 15 Stufen' ) && false === strpos( $h, 'in neun Stufen' ), 'Texte nennen 15 Stufen' );
+$GLOBALS['MXT_ANTWORTEN'] = array( 'A.' ); ew( 'chat', array( 'msg' => 'Hallo', 'k' => '11' ) ); $sys = (string) end( $GLOBALS['MXT_SYSTEM'] );
+pruefe( false !== strpos( $sys, 'Aktuell ist Stufe 11' ) && false !== strpos( $sys, 'Der Nullpunkt' ) && false !== strpos( $sys, 'in 15 Stufen' ), 'Prompt führt durch Stufe 11 von 15' );
+pruefe( false === stripos( implode( ' ', array_map( function ( $x ) { return $x[1] . $x[2]; }, array_slice( mxew_stufen(), 9 ) ) ), 'ärztlich' ), 'keine Arzt-Hinweise in den neuen Stufen' );
+
 if ( $fehler ) { echo "FEHLER (" . count( $fehler ) . " von $zahl):\n - " . implode( "\n - ", $fehler ) . "\n"; exit( 1 ); }
 echo "ALLES OK (Erwachen Voraussetzung, $zahl Prüfungen)\n";
