@@ -45,6 +45,13 @@ function mxacd_c_dissoziation() {
 					'Das ist die Wahrnehmung, die hinter die Assoziationen schaut. Du musst nicht entscheiden, was sie bedeutet. Wir selbst sehen darin die Matrix.',
 					'Und dann kommt irgendwann der Verstand und fühlt sich bedroht. Das ist der Kern, und dem widmen wir mit Angst und Widerstand einen eigenen Abschnitt.',
 				) ),
+				array( 'id' => 'antworten', 't' => 'So antwortest du Cognitus', 'p' => array(
+					'Cognitus fragt, um dich richtig zu führen, nicht um dich zu prüfen. Jede Frage nennt dir die Art der Antwort: eine Zahl, ein Wort, ein Satz oder ja und nein. Dazu bekommst du ein Beispiel.',
+					'Kurz reicht immer. „Etwa 40 Sekunden, dann kam ein Geräusch“ ist eine vollständige, gute Antwort.',
+					'„Nichts bemerkt“, „weiß nicht“ und „hat nicht geklappt“ sind vollwertige Ergebnisse. Genau damit arbeitet Cognitus weiter, und gerade am Anfang sind sie normal.',
+					'Verstehst du eine Frage nicht, schreib „Erklär das einfacher“. Du bekommst dieselbe Frage mit anderen Worten und einem anderen Beispiel.',
+					'Wird dir etwas zu viel, schreib „Zu viel“. Dann geht es zuerst in die Erdung und erst später weiter.',
+				) ),
 			) ),
 			array( 'Üben', array(
 				array( 'id' => 'start', 't' => 'Der Einstieg in drei Schritten', 'p' => array(
@@ -188,6 +195,41 @@ function mxacd_c_dissoziation() {
 					'Trink etwas, iss eine Kleinigkeit, geh an die frische Luft. Wer in einem Zustand hängen bleibt, holt sich über den Körper zurück: spüren, bewegen, essen, trinken.',
 					'Schreib auf, was war. Wahrnehmungen jenseits des Alltags sind Beobachtungsmaterial für dich. Sie sind nicht Wahrheit und nicht Gefahr.',
 				), 'ue' => 'Schreib nach jeder Übung drei Sätze auf: was du wahrgenommen hast, was sich gewehrt hat, was geblieben ist.' ),
+			) ),
+			array( 'Halten, Vertiefen, Integrieren', array(
+				array( 'id' => 'halten', 't' => 'Die Stille halten und steigern', 'p' => array(
+					'Nach den ersten Minuten reiner Zeit kommt die Frage: wie lange und wie stabil. Der Weg ist eine Leiter: drei, fünf, acht, zehn Minuten. Du gehst erst eine Sprosse höher, wenn die aktuelle an drei Tagen klappt.',
+					'Messen hilft. Schreib nach jeder Sitzung eine Zahl auf und was die Uhr neu gestartet hat. Meist ist es eine Tarnung des Verstandes, die du schon kennst.',
+					'Bei etwa zehn Minuten am Stück kommt der Switch. Danach rufst du die Stille in Sekunden ab, auch mitten am Tag.',
+				), 'ue' => 'Miss heute deine reine Zeit einmal und schreib die Zahl und den Grund des Neustarts auf.' ),
+				array( 'id' => 'plateau', 't' => 'Plateaus und Rückschritte', 'p' => array(
+					'Es gibt Wochen, in denen nichts voranzugehen scheint. Das ist normal und meist ein Zeichen, dass der Verstand eine neue Tarnung gefunden hat oder dass du zu viel Druck machst.',
+					'Wechsle dann die Technik für ein paar Tage: Blinzeln, Blickfixierung, Gegenstand. Oder nimm eine Auszeit von ein bis drei Tagen. Danach geht es oft von allein weiter.',
+					'Rückschritte sind Daten. Schreib auf, was anders war: Schlaf, Stress, Zeitpunkt, Ort.',
+				) ),
+				array( 'id' => 'angst-praxis', 't' => 'Durch die Angst gehen, in vier Schritten', 'p' => array(
+					'Benennen: „Da ist Angst.“ Ganz fühlen und im Körper finden: Wo sitzt sie, wie groß ist sie von 0 bis 10? Verantwortung übernehmen: „Das ist meine Angst, ich bin der, der sie wahrnimmt.“ Das Herz öffnen: Aufmerksamkeit in die Brustmitte, langsam ausatmen.',
+					'Nicht umgehen, nicht angenehm machen. Dahinter liegen die nächsten Tiefen. Wird es zu viel, ist die Erdung dein sicherer Rückweg, danach eine Auszeit. Das ist Steuerung, kein Scheitern.',
+				), 'ue' => 'Gib deiner nächsten Unruhe eine Zahl von 0 bis 10 und schau nach zwei Minuten, ob sie höher oder niedriger ist.' ),
+				array( 'id' => 'aspekte-praxis', 't' => 'Im Beobachter bleiben, wenn Aspekte auftauchen', 'p' => array(
+					'In der dritten Tiefe tauchen Stimmungen, Stimmen und Impulse auf, die nicht nach dir klingen. Das sind Aspekte, Persönlichkeitsanteile. Sie wechseln manchmal wie Szenen.',
+					'Deine Aufgabe: nennen („Das ist ein Aspekt“), einen Schritt zurücktreten und fragen „Wer nimmt das wahr?“. Keinem Impuls folgen, nicht aufstehen, nichts tun. Nur Informationen sammeln.',
+					'Danach aufschreiben, ohne zu deuten. Die Deutung kommt ein bis zwei Stunden später.',
+				), 'ue' => 'Schreib nach einer Sitzung auf, was nicht nach dir klang, und wie du darauf reagiert hast.' ),
+				array( 'id' => 'selbste-praxis', 't' => 'Andere Selbste und Ortswechsel begleiten', 'p' => array(
+					'In der vierten Tiefe können Anteile früherer Leben auftauchen und die Umgebung kann in Sekunden wechseln. Beides ist Darstellung auf dem Innenschirm deiner Hülle.',
+					'Vor der Sitzung nimmst du dir vor: „Ich bleibe sitzen und sammle Informationen.“ Du fragst: „Was weiß dieses Selbst, was ich brauche?“ und folgst dem Impuls nicht, den es mitbringt.',
+					'Beende selbst, mit Erdung: Füße, Hände, Datum und Ort laut, etwas trinken. Dann sofort aufschreiben.',
+				) ),
+				array( 'id' => 'huelle-praxis', 't' => 'Die Hülle wahrnehmen', 'p' => array(
+					'Wenn das Bild ausgeht, bleibt oft Schwärze, Vibration, Druck oder ein Gefühl von Hülle oder Weite. Das ist die Wahrnehmung deines Kokons, der Membran.',
+					'Beschreib es in einfachen Worten, ohne es zu benennen oder zu bewerten. Bleib im Beobachter. Aus der Hülle heraus Realitäten zu wählen, die fünfte Tiefe, hat von uns noch niemand erreicht. Wir arbeiten in diese Richtung und behaupten nichts, was wir nicht erlebt haben.',
+				) ),
+				array( 'id' => 'leben', 't' => 'Dissoziation im Leben', 'p' => array(
+					'Die Technik ist erst dann deine, wenn sie im Alltag trägt: im Gespräch, bei der Arbeit, im Streit, bei Entscheidungen. Du bemerkst den Beobachter und trittst einen Schritt zurück.',
+					'Plane eine feste Übungszeit pro Tag und eine feste Auszeit pro Woche. Lenk die Energie nach der Sitzung bewusst auf ein Ziel: ein Satz Absicht, dann tun.',
+					'Von hier aus öffnet sich der Weg des Verlernens: die Frage, wer du ohne deine Gedanken und Rollen bist.',
+				), 'ue' => 'Führ eine Woche lang ein Tagebuch mit drei Zeilen: Wann habe ich den Beobachter bemerkt, was hat sich verändert, was blieb hängen?' ),
 			) ),
 		),
 	);

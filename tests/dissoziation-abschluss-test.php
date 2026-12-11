@@ -21,17 +21,17 @@ function chat( $k, $msg ) {
 	return null;
 }
 
-// Ziele und Schritte für alle neun Stufen
+// Ziele und Schritte für alle fünfzehn Stufen
 pruefe( count( mxdz_ziele() ) === count( mxdz_stufen() ), 'Jede Stufe hat ein Ziel' );
 pruefe( array_values( mxdz_schritte() ) === array( 'Ankommen', 'Verstehen', 'Üben', 'Abschluss' ), 'Vier Schritte' );
 
 // Oberfläche: Einführungskachel, Leiste, Ziel für die Skripte
 $h = mxdz_html();
 pruefe( false !== strpos( $h, 'id="mxdz-i"' ) && false !== strpos( $h, '<span>4 Abschluss</span>' ), 'Einführungskachel und Stufenleiste vorhanden' );
-pruefe( false !== strpos( $h, 'Du lernst, Gedanken zu stoppen' ) && false !== strpos( $h, '"n9":9' ), 'Ziele und Stufenzahl in den Daten' );
+pruefe( false !== strpos( $h, 'Du lernst, Gedanken zu stoppen' ) && false !== strpos( $h, '"n9":15' ), 'Ziele und Stufenzahl in den Daten' );
 
 // Begrüßung und Lehrplan-Reiter (seit 1.745.0)
-pruefe( false !== strpos( $h, 'Heute dran: Stufe 1 von 9' ) && false !== strpos( $h, 'So läuft es ab: vier Schritte' ), 'Begrüßung nennt Stufe, Inhalt und Ablauf' );
+pruefe( false !== strpos( $h, 'Heute dran: Stufe 1 von 15' ) && false !== strpos( $h, 'So läuft es ab: vier Schritte' ), 'Begrüßung nennt Stufe, Inhalt und Ablauf' );
 pruefe( false !== strpos( $h, '>Lehrplan</button>' ) && false !== strpos( $h, 'data-back="1"' ) && false !== strpos( $h, 'data-ws="1"' ), 'Lehrplan-Reiter mit Status und Zurück zur Übersicht' );
 pruefe( false !== strpos( $h, 'Als Nächstes dran: Stufe 1' ), 'Freie Begrüßung nennt, was als Nächstes dran ist' );
 
@@ -51,6 +51,14 @@ $_POST = array( 'k' => '2' ); foreach ( $GLOBALS['MXT_HOOKS']['wp_ajax_mxdz_neu'
 pruefe( 1 === $n['data']['ph']['p'] && 0 === $n['data']['ph']['end'], 'Neues Gespräch beginnt wieder bei Schritt 1' );
 $GLOBALS['MXT_ANTWORTEN'] = array( 'Frei.' ); $r = chat( 'f', 'Hallo' );
 pruefe( null === $r['data']['ph'] && false === strpos( end( $GLOBALS['MXT_SYSTEM'] ), 'ABLAUF DIESER LEKTION' ), 'Freies Gespräch ohne Schritte' );
+
+// Seit 1.769.0: Stufen 10 bis 15 (Grundkurs bis 10, Vertiefung 11 bis 15), klare Antworten
+pruefe( 15 === count( mxdz_stufen() ) && 15 === count( mxdz_ziele() ), 'fünfzehn Stufen mit Zielen' );
+$ok = true; foreach ( mxdz_stufen() as $i => $x ) { if ( count( $x ) < 4 || '' === trim( $x[3] ) ) { $ok = false; } }
+pruefe( $ok, 'jede Stufe hat eine Einstiegsfrage' );
+$ok = true; foreach ( mxdz_stufen() as $i => $x ) { if ( $i >= 10 && ( false === strpos( $x[3], 'Beispiel' ) && false === strpos( $x[3], 'zum Beispiel' ) ) ) { $ok = false; } }
+pruefe( $ok, 'Stufen ab 10: Einstiegsfrage nennt Antwortart und Beispiel' );
+pruefe( false !== strpos( mxdz_charakter(), 'ANTWORT-KLARHEIT' ) && false !== strpos( mxdz_charakter(), 'nichts bemerkt' ), 'Cognitus nennt Antwortart und Beispiel' );
 
 if ( $fehler ) { echo "FEHLER (" . count( $fehler ) . " von $zahl):\n - " . implode( "\n - ", $fehler ) . "\n"; exit( 1 ); }
 echo "ALLES OK (Cognitus-Abschluss, $zahl Prüfungen)\n";
