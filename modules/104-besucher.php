@@ -252,7 +252,7 @@ function mxgast_html( $weeks ) {
 	$login = esc_url( function_exists( 'mxk_login_url_for' ) ? mxk_login_url_for( $pid ) : wp_login_url() );
 	$pp = esc_url( home_url( '/produkt/matrixxer-portal-spirituelle-entwicklung/' ) );
 	// 1. Start
-	$h .= '<section class="mxg-sec mxn-lum mxg-hero"><div class="tx"><span class="mxg-ey">Matrixxer BaseCamp · kostenlos</span><h1>Dein Raum für Bewusstsein, Träume und innere Freiheit</h1>'
+	$h .= '<section class="mxg-sec mxn-lum mxg-hero"><div class="tx"><span class="mxg-ey">0 POINT NEXUS · BaseCamp kostenlos</span><h1>Dein Raum für Bewusstsein, Träume und innere Freiheit</h1>'
 		. '<p class="su">Beobachten, träumen, zur Ruhe kommen und alte Muster verwandeln. Mit Tagesplan, Jahresweg und persönlichen Begleitern. In der App, am Handy und am Computer.</p>'
 		. '<div class="mxn-bt"><a class="mxg-cta" href="#anmelden">Kostenlos dabei sein</a><a class="mxn-b2" href="' . $login . '">Ich habe schon ein Konto</a></div>'
 		. '<p class="fr">Danach sofort freigeschaltet: <b>Seminar „Was ist die Matrix“, Light Reset, ChangeNow und Mediathek.</b></p></div>'
@@ -287,7 +287,7 @@ function mxgast_html( $weeks ) {
 	$h .= '<section class="mxg-sec mxn-mp" id="mentor"><div class="mxn-h"><span class="mxg-ey">Welt 2 · dein persönlicher Bereich</span><h2>Mentor Portal</h2><p>Hier wird es tief und persönlich: Begleiter, die dich kennen, dir zuhören und dich Schritt für Schritt führen. Erstellt von Nicki &amp; Jonathan aus ihrem Wissen.</p></div>'
 		. mxgast_karten_neu( $mp, true ) . '</section>';
 	// 3. Zwei Welten
-	$h .= '<section class="mxg-sec mxn-lum"><div class="mxn-h"><span class="mxg-ey">Zwei Welten</span><h2>Such dir deinen Einstieg</h2></div><div class="mxn-w">'
+	$h .= '<section class="mxg-sec mxn-lum"><div class="mxn-h"><span class="mxg-ey">0 POINT NEXUS · zwei Welten</span><h2>Such dir deinen Einstieg</h2></div><div class="mxn-w">'
 		. '<div class="mxn-wc"><span class="tag">KOSTENLOS</span><h3>BaseCamp</h3><p>Dein Alltag als Weg: Tagesplan, Jahresprogramm und alle Werkzeuge zum Beobachten, Träumen und Ankommen.</p><ul><li>Seminar „Was ist die Matrix“ (ca. 8,5 Stunden)</li><li>Light Reset und ChangeNow von FLUX</li><li>Mediathek mit Interviews, Frequenzen und Beats</li><li>52 Wochen, Academy, Labor, Relax und Talk</li></ul><a class="mxg-cta" href="#anmelden">Kostenlos dabei sein</a></div>'
 		. '<div class="mxn-wc m"><span class="tag">FÜR DIE TIEFE ARBEIT</span><h3>Mentor Portal</h3><p>Persönliche Begleiter für die tiefe Arbeit, erstellt von Nicki &amp; Jonathan aus ihrem Wissen. Ein Preis für alles.</p><ul><li>Alma, Luna und Cognitus als geführte Begleiter</li><li>Deep Dive, Matrixxer AI Mind und Traumdeutung</li><li>Ruhepol und Auswertung</li><li>Ein Preis für alles</li></ul><a class="mxg-cta" href="' . $pp . '">Mehr zum Mentor Portal</a></div></div></section>';
 	// 4. Gründer und Geschenke
@@ -323,7 +323,7 @@ function mxgast_html_alt( $weeks ) {
 	$pid = function_exists( 'mxco_page_id' ) ? mxco_page_id() : 0;
 	$h = ( function_exists( 'mxco_info_html' ) ? mxco_info_html( $weeks, true, false, false, true ) : '' ) . ( function_exists( 'mxco_lp_css' ) ? mxco_lp_css() : '' ) . mxgast_css() . '<div class="mxg">';
 	// 1. Kopfbereich
-	$h .= '<section class="mxg-sec mxg-dark mxg-hero"><div class="tx"><span class="mxg-ey">Matrixxer BaseCamp · kostenlos</span><h1>Dein BaseCamp für Bewusstsein, Träume und innere Freiheit</h1>'
+	$h .= '<section class="mxg-sec mxg-dark mxg-hero"><div class="tx"><span class="mxg-ey">0 POINT NEXUS · BaseCamp kostenlos</span><h1>Dein BaseCamp für Bewusstsein, Träume und innere Freiheit</h1>'
 		. '<p class="su">Ein Jahr lang Schritt für Schritt: beobachten, träumen, zur Ruhe kommen und sich austauschen. In deinem Tempo, am Handy, in der App und am Computer.</p>'
 		. '<a class="mxg-cta" href="#anmelden">Kostenlos dabei sein</a>'
 		. '<p class="fr">Danach sofort freigeschaltet: <b>Seminar „Was ist die Matrix“, Light Reset, ChangeNow und Mediathek.</b></p>'
