@@ -63,7 +63,7 @@ function mxew_html() {
 	foreach ( $st as $i => $x ) { $h .= '<button type="button" data-k="' . (int) $i . '"><em>' . (int) $i . '</em>' . esc_html( $x[0] ) . '</button>'; }
 	$h .= '</div><div><div class="mxew-m" id="mxew-m"></div><div class="mxew-in"><textarea id="mxew-t" maxlength="2000" placeholder="Schreib Cognitus …"></textarea><button type="button" id="mxew-s">Senden</button></div><button type="button" class="mxew-neu" id="mxew-n">Neues Gespräch beginnen</button></div></div></div>';
 	// Weg
-	$h .= '<div class="mxew-p" data-p="weg"><div class="mxew-2"><div class="mxew-l">';
+	$h .= '<div class="mxew-p" data-p="weg">' . ( function_exists( 'mxlp_liste_html' ) ? mxlp_liste_html( 'erwachen' ) : '' ) . '<div class="mxew-2"><div class="mxew-l">';
 	foreach ( $st as $i => $x ) { $h .= '<button type="button" data-w="' . (int) $i . '" class="' . ( $i === $next ? 'an' : '' ) . '"><em>' . (int) $i . '</em><span class="t">' . esc_html( $x[0] ) . '</span><small data-ws="' . (int) $i . '"></small></button>'; }
 	$h .= '</div><div><button type="button" class="mxew-b s mxew-back" data-back="1">← Alle Stufen</button>';
 	foreach ( $st as $i => $x ) {

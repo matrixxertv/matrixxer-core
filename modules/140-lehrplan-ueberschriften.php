@@ -36,21 +36,16 @@ function mxlp_daten() {
 	}
 	return $o;
 }
-add_action( 'wp_footer', function () {
-	if ( is_admin() || ! is_user_logged_in() || ! isset( $_GET['ansicht'] ) ) { return; }
-	$d = mxlp_daten(); if ( ! $d ) { return; }
-	echo '<style>.mxlp-b{display:inline-flex;align-items:center;gap:6px;margin:0 0 0 10px;padding:6px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.5);background:linear-gradient(135deg,#f3d98a,#d9ad45);color:#1a1200!important;font:700 13px/1 inherit;cursor:pointer;text-decoration:none!important;vertical-align:middle}'
-		. '.mxlp-o{position:fixed;inset:0;z-index:999999;background:rgba(5,3,14,.78);display:flex;align-items:center;justify-content:center;padding:14px}'
-		. '.mxlp-k{background:#0b0818;color:#f4efe4;border:1px solid #8a7440;border-radius:20px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:18px 20px;box-sizing:border-box}'
-		. '.mxlp-k h3{margin:0 0 4px;color:#e8c76a;font-size:20px}.mxlp-k h4{margin:16px 0 4px;color:#e8c76a;font-size:15px}.mxlp-k ol{margin:0 0 0 22px;padding:0}.mxlp-k li{margin:0 0 3px;font-size:14px;line-height:1.4;color:#f4efe4}'
-		. '.mxlp-x{float:right;border:1px solid #8a7440;background:transparent;color:#e8c76a;border-radius:99px;padding:5px 12px;font-weight:700;cursor:pointer}</style>'
-		. '<script>(function(){var D=' . wp_json_encode( $d ) . ';'
-		. 'function wo(){var a=[["klartraum",".mxkt-gr","Klartraum","Klartraum mit Luna"],["astral","#mxas .mxas-k","","Astralreisen mit Luna"],["erwachen","#mxew .mxew-k","","Erwachen mit Cognitus"],["dissoziation","#mxdz .mxdz-k","","Dissoziation mit Cognitus"],["wandel",".mxb-hl","Wandel","Wandel mit Alma"]];return a}'
-		. 'function auf(key,tit){var L=D[key];if(!L)return;var o=document.createElement("div");o.className="mxlp-o";var h="<div class=\"mxlp-k\" role=\"dialog\" aria-modal=\"true\"><button type=\"button\" class=\"mxlp-x\">Schließen</button><h3>Lehrplan kompakt: "+tit+"</h3>";'
-		. 'L.forEach(function(c){h+="<h4></h4><ol>"+c[1].map(function(){return "<li></li>"}).join("")+"</ol>"});o.innerHTML=h+"</div>";'
-		. 'var hs=o.querySelectorAll("h4"),ols=o.querySelectorAll("ol");L.forEach(function(c,i){hs[i].textContent=c[0];var li=ols[i].querySelectorAll("li");c[1].forEach(function(t,j){li[j].textContent=t})});'
-		. 'function zu(){if(o.parentNode)o.parentNode.removeChild(o)}o.addEventListener("click",function(e){if(e.target===o||e.target.className==="mxlp-x")zu()});document.addEventListener("keydown",function k(e){if(e.key==="Escape"){zu();document.removeEventListener("keydown",k)}});document.body.appendChild(o)}'
-		. 'function go(){wo().forEach(function(w){var k=w[0];if(!D[k])return;var e=document.querySelector(w[1]);if(!e||e.querySelector(".mxlp-b"))return;if(w[2]){var h2=e.querySelector("h2");if(!h2||h2.textContent.indexOf(w[2])<0||h2.textContent.indexOf("Deep Dive")>=0)return}'
-		. 'var b=document.createElement("button");b.type="button";b.className="mxlp-b";b.textContent="📋 Lehrplan kompakt";b.addEventListener("click",function(ev){ev.preventDefault();ev.stopPropagation();auf(k,w[3])});var h=e.querySelector("h2");(h&&h.parentNode?h.parentNode:e).appendChild(b)})}'
-		. 'go();try{new MutationObserver(go).observe(document.body,{childList:true,subtree:true})}catch(e){}setTimeout(go,600);})();</script>';
-}, 30 );
+// Reine Liste: Kapitel, eingerückt darunter die Lektionen (nur Überschriften)
+function mxlp_liste_html( $key ) {
+	$d = mxlp_daten(); if ( empty( $d[ $key ] ) ) { return ''; }
+	$h = '<style>.mxlp-l{background:#fbf7ec;color:#1b1530;border:1px solid #c9a94f;border-radius:16px;padding:14px 18px;margin:0 0 14px;box-sizing:border-box}.mxlp-l h3{margin:0 0 8px;font-size:1.1rem;color:#1b1530}'
+		. '.mxlp-l ul{list-style:none;margin:0;padding:0}.mxlp-l>ul>li{margin:0 0 10px;font-weight:700;color:#1b1530}.mxlp-l>ul>li>ul{margin:4px 0 0 22px}.mxlp-l>ul>li>ul>li{font-weight:400;margin:0 0 2px;font-size:.95em;color:#2b2540;list-style:disc;display:list-item}</style>'
+		. '<div class="mxlp-l"><h3>📋 Lehrplan kompakt</h3><ul>';
+	foreach ( $d[ $key ] as $c ) {
+		$h .= '<li>' . esc_html( $c[0] ) . '<ul>';
+		foreach ( $c[1] as $l ) { $h .= '<li>' . esc_html( $l ) . '</li>'; }
+		$h .= '</ul></li>';
+	}
+	return $h . '</ul></div>';
+}

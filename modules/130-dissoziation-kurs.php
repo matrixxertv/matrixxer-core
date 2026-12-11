@@ -105,7 +105,7 @@ function mxdz_html() {
 	foreach ( $st as $i => $x ) { $o = mxdz_offen( $i, $S ); $h .= '<button type="button" data-k="' . (int) $i . '"' . ( $o ? '' : ' disabled style="opacity:.45;cursor:not-allowed"' ) . '><em>' . ( $o ? (int) $i : '🔒' ) . '</em>' . esc_html( $x[0] ) . '</button>'; }
 	$h .= '</div><div><div class="mxdz-c mxdz-i" id="mxdz-i" hidden><b class="ti"></b><p class="zi"></p><div class="mxdz-sp">' . $sp . '</div><p class="dz">Etwa 10 bis 20 Minuten, in vier Schritten.</p></div><div class="mxdz-m" id="mxdz-m"></div><div class="mxdz-in"><textarea id="mxdz-t" maxlength="2000" placeholder="Schreib Cognitus …"></textarea><button type="button" id="mxdz-s">Senden</button></div><button type="button" class="mxdz-neu" id="mxdz-n">Neues Gespräch beginnen</button></div></div></div>';
 	// Weg
-	$h .= '<div class="mxdz-p" data-p="weg"><div class="mxdz-2"><div class="mxdz-l">';
+	$h .= '<div class="mxdz-p" data-p="weg">' . ( function_exists( 'mxlp_liste_html' ) ? mxlp_liste_html( 'dissoziation' ) : '' ) . '<div class="mxdz-2"><div class="mxdz-l">';
 	foreach ( $st as $i => $x ) { $h .= '<button type="button" data-w="' . (int) $i . '" class="' . ( $i === $next ? 'an' : '' ) . '"><em>' . ( mxdz_offen( $i, $S ) ? (int) $i : '🔒' ) . '</em><span class="t">' . esc_html( $x[0] ) . '</span><small data-ws="' . (int) $i . '">' . ( mxdz_offen( $i, $S ) ? '' : 'gesperrt' ) . '</small></button>'; }
 	$h .= '</div><div><button type="button" class="mxdz-b s mxdz-back" data-back="1">← Alle Stufen</button>';
 	foreach ( $st as $i => $x ) {
@@ -114,7 +114,7 @@ function mxdz_html() {
 			. '<div class="mxdz-rd"><b data-rt="' . (int) $i . '"></b><span>Praxis-Tage dieser Runde</span><div class="mxdz-dots" data-dt="' . (int) $i . '"></div></div>'
 			. '<button type="button" class="mxdz-b" data-go="sp:' . (int) $i . '">Mit Cognitus darüber sprechen</button><button type="button" class="mxdz-b s" data-tg="' . (int) $i . '">Heute geübt</button><button type="button" class="mxdz-b s" data-rd="' . (int) $i . '">Runde abschließen</button><p class="mxdz-hn" data-hn="' . (int) $i . '"></p></div></div>';
 	}
-	$h .= '</div></div>' . ( function_exists( 'mxdu_lehrplan_html' ) ? mxdu_lehrplan_html() : '' ) . '</div>';
+	$h .= '</div></div></div>';
 	// Übungen
 	if ( function_exists( 'mxdu_panel_html' ) ) { $h .= mxdu_panel_html(); }
 	// Erkenntnisse

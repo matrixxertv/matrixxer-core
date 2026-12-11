@@ -408,7 +408,7 @@ function mxas_html() {
 		. ( '' !== $nx ? '<button type="button" class="mxas-b" data-go="plan:' . esc_attr( $akt ) . '">Weitermachen: ' . esc_html( $nx ) . '</button>' : '' )
 		. '<button type="button" class="mxas-b s" data-go="reise:">Reise live starten</button><button type="button" class="mxas-b s" data-go="luna:f">Mit Luna sprechen</button></div></div>';
 	// Lehrplan
-	$h .= '<div class="mxas-p" data-p="plan"><select class="mxas-sel" id="mxas-sel" aria-label="Lehrplan">';
+	$h .= '<div class="mxas-p" data-p="plan">' . ( function_exists( 'mxlp_liste_html' ) ? mxlp_liste_html( 'astral' ) : '' ) . '<select class="mxas-sel" id="mxas-sel" aria-label="Lehrplan">';
 	foreach ( $kl as $kid => $k ) { $h .= '<optgroup label="' . esc_attr( $k[0] ) . '">'; foreach ( $k[2] as $id => $x ) { $h .= '<option value="' . esc_attr( $id ) . '">' . esc_html( $x[1] ) . '</option>'; } $h .= '</optgroup>'; }
 	$h .= '</select><div class="mxas-2"><div class="mxas-l">';
 	foreach ( $kl as $kid => $k ) { $h .= '<details class="mxas-kl" open' . ( isset( $items[ $akt ] ) && $items[ $akt ]['klasse'] === $kid ? ' data-akt="1"' : '' ) . '><summary><h4>' . esc_html( $k[0] ) . '</h4><span class="kc"></span></summary>'; foreach ( $k[2] as $id => $x ) { $h .= '<button type="button" data-w="' . esc_attr( $id ) . '"><em>' . ( 'lektion' === $x[0] ? '✎' : ( 'training' === $x[0] ? '↻' : ( 'reise' === $x[0] ? '✦' : ( 'pruefung' === $x[0] ? '⚑' : '★' ) ) ) ) . '</em>' . esc_html( $x[1] ) . '</button>'; } $h .= '</details>'; }

@@ -235,7 +235,7 @@ function mxtf_kurs_start() {
 		$ss = $r1( '<div class="mxk-card"><h3>🌟 Mein tragender Satz</h3>' . ( function_exists( 'mxen_satz_uebersicht' ) ? mxen_satz_uebersicht( false ) : '' ) . '<a class="mxk-small" href="' . $mr . '">Ansehen und ändern</a></div>' )
 			. $r1( '<div class="mxk-card"><h3>⭐ Meine Stärken</h3>' . ( function_exists( 'mxen_staerken_uebersicht' ) ? mxen_staerken_uebersicht( false, 5 ) : '' ) . '<a class="mxk-small" href="' . esc_url( mxtf_url( array( 'v' => 'weg', 'wt' => 'staerken' ) ) ) . '">Top 5 wählen, alle Stärken und Almas Blick in Mein Raum</a></div>' );
 	}
-	return $css . '<div class="mxks">' . $o . ( '' !== $k ? '<div class="mxks-r">' . $k . '</div>' : '' ) . $ss . ( '' !== $lzk ? '<div class="mxks-r">' . $lzk . '</div>' : '' ) . '</div>';
+	return $css . '<div class="mxks">' . $o . ( '' !== $k ? '<div class="mxks-r">' . $k . '</div>' : '' ) . $ss . ( '' !== $lzk ? '<div class="mxks-r">' . $lzk . '</div>' : '' ) . ( function_exists( 'mxlp_liste_html' ) ? mxlp_liste_html( 'wandel' ) : '' ) . '</div>';
 }
 function mxtf_position( $id ) {
 	$p = mxtf_prog(); $gesamt = count( mxtf_sitzungen() ); $r = null; $fg = 0;

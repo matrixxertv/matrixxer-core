@@ -522,7 +522,7 @@ function mxkt_reiter( $v ) {
 }
 // Navigation (seit 1.629.0): fünf Felder. Am Desktop direkt unter dem Titel, am Handy fest unten am Bildschirm.
 function mxkt_dock( $v ) {
-	$ak = in_array( $v, array( 'heute', 'uebungen', 'nacht' ), true ) ? 'heute' : ( in_array( $v, array( 'pfad', 'plan', 'gespraech' ), true ) ? 'gespraech' : ( in_array( $v, array( 'labor', 'weg', 'notizen', 'lehrer' ), true ) ? 'notizen' : ( '' === $v ? 'start' : $v ) ) );
+	$ak = in_array( $v, array( 'heute', 'uebungen', 'nacht' ), true ) ? 'heute' : ( in_array( $v, array( 'pfad', 'plan', 'gespraech', 'lehrplan' ), true ) ? 'gespraech' : ( in_array( $v, array( 'labor', 'weg', 'notizen', 'lehrer' ), true ) ? 'notizen' : ( '' === $v ? 'start' : $v ) ) );
 	// seit 1.694.0: fünfter Reiter „Träume deuten“ (Traumdeutung mit Luna)
 	$t = array(
 		array( 'start', '🌙', 'Start', 'Start', array() ),
@@ -855,6 +855,7 @@ function mxkt_html_roh() {
 	$items = mxkt_items();
 	if ( 'uebungen' === $v ) { $v = 'heute'; if ( ! isset( $_GET['t'] ) ) { $_GET['t'] = 'tag'; } } // alte Adressen führen seit 1.645.0 zu Heute
 	if ( 'nacht' === $v ) { $v = 'heute'; }
+	if ( 'lehrplan' === $v ) { return $h . $zur . '<p style="margin:0 0 10px"><a class="mxk-btn" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech' ) ) ) . '">← Zu Lehrplan &amp; ' . esc_html( mxkt_name() ) . '</a></p>' . ( function_exists( 'mxlp_liste_html' ) ? mxlp_liste_html( 'klartraum' ) : '' ) . '</div>'; }
 	if ( 'gespraech' === $v ) {
 		$k = sanitize_key( wp_unslash( $_GET['k'] ?? '' ) );
 		if ( '' === $k ) { $ak = mxkt_aktuell(); $k = $ak ? $ak['id'] : 'frei'; }
@@ -1179,7 +1180,7 @@ function mxkt_l_gespraeche( $k ) {
 }
 // Seit 1.614.0: Gesprächsseite mit der Liste links (Klassen einklappbar) und dem Chat rechts; am Handy steht der Chat oben
 function mxkt_lg_wrap( $liste, $rechts ) {
-	return '<div class="mxlu mxlg">' . mxkt_l_mobil() . '<div class="mxlg-l">' . $liste . '</div><div class="mxlg-r">' . $rechts . '</div></div>';
+	return '<p style="margin:0 0 10px"><a class="mxk-btn" href="' . esc_url( mxkt_url( array( 'v' => 'lehrplan' ) ) ) . '">📋 Lehrplan kompakt</a></p><div class="mxlu mxlg">' . mxkt_l_mobil() . '<div class="mxlg-l">' . $liste . '</div><div class="mxlg-r">' . $rechts . '</div></div>';
 }
 // Seit 1.633.4: am Handy statt der langen Liste eine aufklappbare Flieder-Auswahl (Frei sprechen, Wochenrückblick, Lektionen je Klasse); am Desktop ausgeblendet
 function mxkt_l_mobil() {
