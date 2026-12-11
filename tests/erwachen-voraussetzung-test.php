@@ -125,5 +125,11 @@ pruefe( false !== strpos( mxew_start_html(), 'Nullpunkt:' ) && false !== strpos(
 $alle = ''; foreach ( mxew_einsteiger() as $e ) { $alle .= implode( ' ', $e ); }
 pruefe( false === stripos( $alle, 'Arzt' ) && false === stripos( $alle, 'ärztlich' ), 'keine Arzt-Hinweise in den Einsteiger-Texten' );
 
+// Reiter-Reihenfolge und Freies Gespräch ohne Kursliste
+$o = array(); preg_match_all( '/data-t="(\w+)">([^<]+)</', $h, $mm ); $o = $mm[2];
+pruefe( array( 'Start', 'Startwoche', 'Kurs', 'Freies Gespräch', 'Lehrplan', 'Erkenntnisse' ) === $o, 'Reiter in der Reihenfolge Start, Startwoche, Kurs, Freies Gespräch, Lehrplan, Erkenntnisse' );
+$sp = substr( $h, strpos( $h, 'data-p="sp"' ), 1200 );
+pruefe( false === strpos( $sp, 'class="mxew-l"' ) && false === strpos( $sp, 'data-k="1"' ) && false !== strpos( $sp, 'id="mxew-m"' ), 'Freies Gespräch ohne Kursliste, nur Gespräch' );
+
 if ( $fehler ) { echo "FEHLER (" . count( $fehler ) . " von $zahl):\n - " . implode( "\n - ", $fehler ) . "\n"; exit( 1 ); }
 echo "ALLES OK (Erwachen Voraussetzung, $zahl Prüfungen)\n";
