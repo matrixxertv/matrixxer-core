@@ -14,5 +14,33 @@ $ok( array( 9, 11 ) === $z['p5'], 'Phase 5: OffMatrix, AllOneSoul' );
 $ok( array( 16, 17, 1, 12 ) === array( $z['beg'][0], $z['beg'][1], $z['beg'][2], $z['beg'][3] ) || count( $z['beg'] ) === 4, 'Begleitend: Elementum, VitaZen, BioBalance, ChangeNow' );
 $ok( array( 5, 13, 14 ) === $z['weitere'], 'Weitere Essenzen: YouthBoost, Garden of the Gods, ErosVibes' );
 $ok( 'richrise' === mxshn_norm( 'Rich&amp;Rise' ) && 'loveeros' === mxshn_norm( 'Love&Eros' ), 'Namen werden vereinheitlicht' );
+
+// Seite rendern mit Ersatz-Produkten
+class MXT_P { public $id; public $n; public $pr; public $cats; function __construct( $id, $n, $pr, $c ) { $this->id = $id; $this->n = $n; $this->pr = $pr; $this->cats = $c; }
+	function get_id() { return $this->id; } function get_name() { return $this->n; } function get_price() { return $this->pr; } function get_price_html() { return $this->pr . ' EUR'; } function get_image() { return '<img>'; } function is_visible() { return true; } }
+$GLOBALS['MXT_PRODS'] = array(
+	new MXT_P( 1, 'VitaZen', '279', array( 'energie-essenzen' ) ), new MXT_P( 2, 'UltiMate', '299', array( 'energie-essenzen' ) ),
+	new MXT_P( 3, 'ChangeNow', '0', array( 'energie-essenzen' ) ), new MXT_P( 4, 'FLUX Infinity Portal', '333', array( 'flux-transmissionen' ) ),
+	new MXT_P( 5, 'Fragen an FLUX', '20', array( 'flux-transmissionen', 'coaching-training' ) ), new MXT_P( 6, 'Raus aus der Matrix', '275', array( 'onlinekurse' ) ),
+	new MXT_P( 7, 'Mentor Portal', '39', array( 'coaching-training' ) ), new MXT_P( 8, 'YouthBoost', '119', array( 'energie-essenzen' ) ),
+);
+function wc_get_products() { return $GLOBALS['MXT_PRODS']; }
+function wc_get_product( $id ) { foreach ( $GLOBALS['MXT_PRODS'] as $p ) { if ( $p->id === $id ) { return $p; } } return null; }
+function get_posts() { return array( 2, 1, 7 ); }
+function has_term( $t, $tax, $id ) { $p = wc_get_product( $id ); return (bool) array_intersect( (array) $t, $p->cats ); }
+function get_permalink( $id ) { return '/p/' . $id; }
+function home_url( $p = '' ) { return 'https://x.de' . $p; }
+function wc_get_page_permalink() { return 'https://x.de/shop/'; }
+function get_term_by( $a, $s ) { return (object) array( 'slug' => $s ); }
+function get_term_link( $t ) { return 'https://x.de/produkt-kategorie/' . $t->slug . '/'; }
+function is_wp_error() { return false; }
+function is_admin() { return false; } function is_shop() { return true; } function is_search() { return false; } function is_product_category() { return false; }
+$h = mxshn_seite();
+$ok( false !== strpos( $h, 'Shop Übersicht' ) && false !== strpos( $h, 'data-p="essenzen"' ), 'Kachelreihe mit Shop Übersicht und Essenzen' );
+$ok( false === strpos( $h, 'Neueste' ), 'Keine Neueste Produkte mehr' );
+$ok( 1 === preg_match( '/data-p="transmissionen"(?:(?!data-p=).)*?<em>2 Produkte/s', $h ), 'Transmissionen zählt Infinity Portal und Fragen an FLUX' );
+$ok( 1 === preg_match( '/data-p="kostenlos".*?<em>1 Produkt</s', $h ), 'Kostenlos eigener Bereich mit ChangeNow' );
+$ok( substr_count( $h, 'FLUX Infinity Portal' ) >= 2, 'Infinity Portal in Übersicht und Transmissionen' );
+$ok( false !== strpos( $h, 'Phase 1 und 2 nach Masterprotokoll' ), 'Phasen-Überschrift im Essenzen-Bereich' );
 if ( $fehler ) { echo count( $fehler ), " FEHLER:\n- ", implode( "\n- ", $fehler ), "\n"; exit( 1 ); }
 echo "ALLES OK (Shop neu)\n";

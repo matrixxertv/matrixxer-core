@@ -4,19 +4,14 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 /**
  * Matrixxer: neuer Shop (deutsch).
  *
- * Shop-Übersicht (/shop/), von oben nach unten:
- *   1. Basic: die wichtigsten Produkte für den Einstieg (Reihenfolge und Auswahl im Produkt unter Allgemein,
- *      Feld "Shop-Kopf (Basic): Position"; einmal automatisch vorbelegt: VitaZen, UltiMate, Harmonix,
- *      Mentor Portal, Fragen an FLUX, Ruhepol)
- *   2. Neueste Produkte (automatisch, ohne die Basic-Produkte und ohne kostenlose)
- *   3. Alle Bereiche als Kacheln (Essenzen, Transmissionen, Kurse, Coaching, Kostenlos, Masterprotokoll)
- *   4. Je ein Bereich nur mit seinen Produkten: Essenzen, Transmissionen, Kurse, Coaching, Kostenlos
- *
- * Essenzen-Seite (/produkt-kategorie/energie-essenzen/): die Essenzen stehen in den Stufen des
- * Masterprotokolls (Phase 1 und 2, Phase 3, Phase 4, Phase 5, Begleitend), alle übrigen unter "Weitere Essenzen".
- * Alle anderen Kategorie-Seiten zeigen ihre Produkte im selben Kachel-Stil.
- *
- * Die Registerkarten oben (Modul 29) und die Produktseiten bleiben unverändert. Englischer Shop: unverändert.
+ * Aufbau von oben nach unten (Shop-Übersicht /shop/ und Kategorie-Seiten):
+ *   1. Überschrift "Matrixxer Shop" (vom Theme) und Suchfeld
+ *   2. Reihe mit Kacheln: Shop Übersicht, Essenzen, Transmissionen, Kurse, Coaching, Kostenlos, Masterprotokoll
+ *   3. Darunter der gewählte Bereich. Ein Tipp auf eine Kachel lädt die Seite nicht neu, der Bereich öffnet darunter.
+ *      Shop Übersicht = Basic (Auswahl im Produkt unter Allgemein, Feld "Shop-Kopf (Basic): Position") plus alle Bereiche.
+ *      Essenzen = in den Stufen des Masterprotokolls (Phase 1 und 2, 3, 4, 5, Begleitend, Weitere Essenzen).
+ * Ein Produkt erscheint in jedem Bereich, zu dem es gehört (Kostenlose nur unter Kostenlos).
+ * Die Registerkarten oben (Modul 29) entfallen im Shop, bleiben aber bei der Suche. Englischer Shop: unverändert.
  */
 
 /* ---------- Hilfen ---------- */
@@ -140,9 +135,9 @@ function mxshn_karte( $p ) {
 		. '<span class="mxshn-p">' . $preis . '</span></a>';
 }
 
-function mxshn_sektion( $id, $titel, $zeile, $farbe, $pastell, $produkte, $link = '' ) {
+function mxshn_sektion( $titel, $zeile, $farbe, $pastell, $produkte, $link = '' ) {
 	if ( ! $produkte ) { return ''; }
-	$h  = '<section class="mxshn-s" id="' . esc_attr( $id ) . '" style="--c:' . esc_attr( $farbe ) . ';--t:' . esc_attr( $pastell ) . '">';
+	$h  = '<section class="mxshn-s" style="--c:' . esc_attr( $farbe ) . ';--t:' . esc_attr( $pastell ) . '">';
 	$h .= '<header><h2>' . esc_html( $titel ) . '</h2>';
 	if ( $zeile ) { $h .= '<span class="mxshn-u">' . esc_html( $zeile ) . '</span>'; }
 	if ( $link ) { $h .= '<span class="mxshn-l">' . $link . '</span>'; }
@@ -169,110 +164,135 @@ function mxshn_css() {
 	. '.mxshn-i{display:block;aspect-ratio:1/1;background:#fff;overflow:hidden}.mxshn-i img{width:100%;height:100%;object-fit:cover;display:block;margin:0}'
 	. '.mxshn-t{padding:9px 10px 2px;font-weight:700;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}'
 	. '.mxshn-p{padding:2px 10px 10px;font-size:14px;color:#3b3560;margin-top:auto}.mxshn-p .woocommerce-Price-amount{font-weight:700}'
-	. '.mxshn-bg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:0 0 22px}'
+	. '.mxshn-bg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin:0 0 22px}'
+	. '.mxshn-b.is-on{box-shadow:0 0 0 3px var(--c),0 6px 16px rgba(20,16,46,.16);background:#fff}'
+	. '.mxshn-pn[hidden]{display:none!important}'
+	. '.mxshn-sf{display:flex;max-width:520px;margin:0 0 16px;border:1px solid #cfc9e6;border-radius:999px;background:#fff;overflow:hidden}'
+	. '.mxshn-sf input[type=search]{flex:1;min-width:0;border:0!important;background:transparent!important;padding:11px 18px!important;font:inherit;font-size:15px;outline:0;box-shadow:none!important;height:auto!important;min-height:0!important;color:#1c1830!important}'
+	. '.mxshn-sf button{border:0;background:linear-gradient(135deg,#d03a38,#a62523);color:#fff;font:inherit;font-weight:600;padding:11px 22px;cursor:pointer}'
+	. 'body.mxshn-on #secondary,body.mxshn-on .ast-header-breadcrumb{display:none!important}'
+	. 'body.mxshn-on #primary{width:100%!important;max-width:100%!important;margin:0!important;padding-left:0!important;padding-right:0!important;border:0!important}'
 	. '.mxshn-b{display:flex;flex-direction:column;gap:3px;background:var(--t);border:1px solid var(--c);border-top:6px solid var(--c);border-radius:12px;padding:12px 12px 14px;text-decoration:none!important;color:#1c1830!important;transition:transform .15s,box-shadow .15s}'
 	. '.mxshn-b:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(20,16,46,.14)}'
 	. '.mxshn-b b{font-size:16px;line-height:1.2}.mxshn-b span{font-size:13px;color:#5a5670;line-height:1.3}.mxshn-b em{font-style:normal;font-size:13px;font-weight:600;color:#3b2f7a}'
 	. '.mxshn-n{margin:0 0 16px;font-size:14px;color:#5a5670}.mxshn-n a{color:#3b2f7a!important;font-weight:600}'
 	. 'body.mxshn-on ul.products,body.mxshn-on .woocommerce-pagination,body.mxshn-on .woocommerce-result-count,body.mxshn-on .woocommerce-ordering{display:none!important}'
-	. '@media(max-width:1000px){.mxshn-g,.mxshn-bg{grid-template-columns:repeat(3,minmax(0,1fr))}}'
-	. '@media(max-width:600px){.mxshn{padding:6px 8px 24px}.mxshn-g,.mxshn-bg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mxshn-s{padding:12px 10px 14px}.mxshn-s h2{font-size:19px}.mxshn-l{margin-left:0;width:100%}}'
+	. '@media(max-width:1000px){.mxshn-g{grid-template-columns:repeat(3,minmax(0,1fr))}.mxshn-bg{grid-template-columns:repeat(4,minmax(0,1fr))}}'
+	. '@media(max-width:600px){.mxshn{padding:6px 8px 24px}.mxshn-sf{max-width:none}.mxshn-g,.mxshn-bg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mxshn-s{padding:12px 10px 14px}.mxshn-s h2{font-size:19px}.mxshn-l{margin-left:0;width:100%}}'
 	. '</style>';
 }
 
-/* ---------- Übersicht ---------- */
+/* ---------- Bereiche (Inhalte) ---------- */
 
-function mxshn_uebersicht() {
-	$alle  = mxshn_alle();
-	$h     = '';
-	$bs    = mxshn_basic();
-	$bids  = array();
-	foreach ( $bs as $p ) { $bids[ $p->get_id() ] = 1; }
-
-	// 1. Basic
-	$h .= mxshn_sektion( 'basic', 'Basic: dein Einstieg', 'Die wichtigsten Essenzen und Begleitung für den Start', '#c9a24a', '#fbf6e8', $bs );
-
-	// 2. Neueste Produkte
-	$neu = array();
-	foreach ( $alle as $p ) {
-		if ( isset( $bids[ $p->get_id() ] ) || mxshn_gratis( $p ) ) { continue; }
-		$neu[] = $p;
-		if ( count( $neu ) >= 6 ) { break; }
+/* Essenzen in den Stufen des Masterprotokolls */
+function mxshn_essenzen_html( $prod ) {
+	$titel = array();
+	$nach  = array();
+	foreach ( $prod as $p ) { $titel[ $p->get_id() ] = $p->get_name(); $nach[ $p->get_id() ] = $p; }
+	$z = mxshn_zuordnen( $titel );
+	$h = '<p class="mxshn-n">Die Essenzen stehen in den Stufen des Masterprotokolls. <a href="' . esc_url( mxshn_masterprotokoll_url() ) . '">Zum Masterprotokoll &rarr;</a></p>';
+	foreach ( mxshn_protokoll() as $k => $def ) {
+		$l = array();
+		foreach ( $z[ $k ] as $id ) { $l[] = $nach[ $id ]; }
+		$h .= mxshn_sektion( $def[0], $def[1], $def[3], $def[4], $l, mxshn_link( mxshn_masterprotokoll_url(), 'Zum Masterprotokoll' ) );
 	}
-	$h .= mxshn_sektion( 'neu', 'Neueste Produkte', '', '#d4745e', '#fcefe9', $neu );
+	$w = array();
+	foreach ( $z['weitere'] as $id ) { $w[] = $nach[ $id ]; }
+	return $h . mxshn_sektion( 'Weitere Essenzen', 'Nicht im Masterprotokoll', '#6b7a8f', '#eff2f6', $w );
+}
 
-	// Bereiche einordnen
+/* Produkte je Bereich. Kostenlose stehen nur unter Kostenlos, alle anderen in jedem Bereich, zu dem sie gehören. */
+function mxshn_liste() {
 	$bereiche = mxshn_bereiche();
 	$liste    = array();
 	foreach ( $bereiche as $k => $b ) { $liste[ $k ] = array(); }
-	foreach ( $alle as $p ) {
+	foreach ( mxshn_alle() as $p ) {
 		if ( mxshn_gratis( $p ) || mxshn_in( $p, $bereiche['kostenlos'][1] ) ) { $liste['kostenlos'][] = $p; continue; }
 		foreach ( array( 'essenzen', 'transmissionen', 'kurse', 'coaching' ) as $k ) {
-			if ( mxshn_in( $p, $bereiche[ $k ][1] ) ) { $liste[ $k ][] = $p; break; }
+			if ( mxshn_in( $p, $bereiche[ $k ][1] ) ) { $liste[ $k ][] = $p; }
 		}
 	}
+	return $liste;
+}
 
-	// 3. Kacheln: alle Bereiche
-	$h .= '<div class="mxshn-bg">';
-	foreach ( $bereiche as $k => $b ) {
-		$n  = count( $liste[ $k ] );
-		$h .= '<a class="mxshn-b" style="--c:' . esc_attr( $b[2] ) . ';--t:' . esc_attr( $b[3] ) . '" href="' . esc_url( mxshn_term_url( $b[1] ) ) . '">'
-			. '<b>' . esc_html( $b[0] ) . '</b><span>' . esc_html( $b[4] ) . '</span><em>' . (int) $n . ( 1 === $n ? ' Produkt' : ' Produkte' ) . '</em></a>';
-	}
-	$h .= '<a class="mxshn-b" style="--c:#c9a24a;--t:#fbf6e8" href="' . esc_url( mxshn_masterprotokoll_url() ) . '"><b>Masterprotokoll</b><span>Die Essenzen in der richtigen Reihenfolge</span><em>Zum Protokoll</em></a>';
-	$h .= '</div>';
-
-	// 4. Je Bereich nur seine Produkte
+function mxshn_panel_uebersicht( $liste ) {
+	$bereiche = mxshn_bereiche();
+	$h = mxshn_sektion( 'Basic: dein Einstieg', 'Die wichtigsten Essenzen und Begleitung für den Start', '#c9a24a', '#fbf6e8', mxshn_basic() );
 	foreach ( array( 'essenzen', 'transmissionen', 'kurse', 'coaching', 'kostenlos' ) as $k ) {
 		$b    = $bereiche[ $k ];
 		$prod = $liste[ $k ];
 		$n    = count( $prod );
-		$link = mxshn_link( mxshn_term_url( $b[1] ), 'Alle ' . $n . ' ansehen' );
-		if ( 'essenzen' === $k ) {
-			$prod = array_slice( $prod, 0, 6 );
-			$link = mxshn_link( mxshn_term_url( $b[1] ), 'Alle ' . $n . ' Essenzen nach Masterprotokoll' );
-		}
-		$h .= mxshn_sektion( 'bereich-' . $k, $b[0], $b[4], $b[2], $b[3], $prod, $link );
+		$txt  = ( 'essenzen' === $k ) ? 'Alle ' . $n . ' Essenzen nach Masterprotokoll' : 'Alle ' . $n . ' ansehen';
+		$link = '<a href="' . esc_url( mxshn_term_url( $b[1] ) ) . '" data-go="' . esc_attr( $k ) . '">' . esc_html( $txt ) . ' &rarr;</a>';
+		if ( 'essenzen' === $k ) { $prod = array_slice( $prod, 0, 6 ); }
+		$h .= mxshn_sektion( $b[0], $b[4], $b[2], $b[3], $prod, $link );
 	}
 	return $h;
 }
 
-/* ---------- Kategorie-Seiten ---------- */
+/* ---------- Seite ---------- */
 
-function mxshn_kategorie() {
-	$term = get_queried_object();
-	if ( ! $term || empty( $term->slug ) ) { return ''; }
+function mxshn_seite() {
 	$bereiche = mxshn_bereiche();
-	$farbe    = '#c9a24a';
-	$pastell  = '#fbf6e8';
-	foreach ( $bereiche as $b ) {
-		if ( in_array( $term->slug, $b[1], true ) ) { $farbe = $b[2]; $pastell = $b[3]; }
-	}
-	$prod = array();
-	foreach ( mxshn_alle() as $p ) {
-		if ( has_term( $term->term_id, 'product_cat', $p->get_id() ) ) { $prod[] = $p; }
-	}
-	if ( ! $prod ) { return ''; }
+	$liste    = mxshn_liste();
+	$shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/shop/' );
 
-	// Essenzen: Stufen des Masterprotokolls
-	if ( 'energie-essenzen' === $term->slug ) {
-		$titel = array();
-		$nach  = array();
-		foreach ( $prod as $p ) { $titel[ $p->get_id() ] = $p->get_name(); $nach[ $p->get_id() ] = $p; }
-		$z = mxshn_zuordnen( $titel );
-		$h = '<p class="mxshn-n">Die Essenzen stehen in den Stufen des Masterprotokolls. <a href="' . esc_url( mxshn_masterprotokoll_url() ) . '">Zum Masterprotokoll &rarr;</a></p>';
-		foreach ( mxshn_protokoll() as $k => $def ) {
-			$p_liste = array();
-			foreach ( $z[ $k ] as $id ) { $p_liste[] = $nach[ $id ]; }
-			$h .= mxshn_sektion( 'stufe-' . $k, $def[0], $def[1], $def[3], $def[4], $p_liste, mxshn_link( mxshn_masterprotokoll_url(), 'Zum Masterprotokoll' ) );
+	// Welcher Bereich ist zuerst offen?
+	$aktiv = 'uebersicht';
+	$extra = '';
+	if ( 'kategorie' === mxshn_modus() ) {
+		$term = get_queried_object();
+		$aktiv = '';
+		if ( $term && ! empty( $term->slug ) ) {
+			foreach ( $bereiche as $k => $b ) {
+				if ( in_array( $term->slug, $b[1], true ) ) { $aktiv = $k; }
+			}
+			if ( '' === $aktiv ) {
+				$aktiv = 'kat';
+				$prod  = array();
+				foreach ( mxshn_alle() as $p ) { if ( has_term( $term->term_id, 'product_cat', $p->get_id() ) ) { $prod[] = $p; } }
+				$extra = '<div class="mxshn-pn" data-p="kat">' . mxshn_sektion( $term->name, '', '#c9a24a', '#fbf6e8', $prod ) . '</div>';
+			}
 		}
-		$w = array();
-		foreach ( $z['weitere'] as $id ) { $w[] = $nach[ $id ]; }
-		$h .= mxshn_sektion( 'stufe-weitere', 'Weitere Essenzen', 'Nicht im Masterprotokoll', '#6b7a8f', '#eff2f6', $w );
-		return $h;
+		if ( '' === $aktiv ) { $aktiv = 'uebersicht'; }
 	}
 
-	return mxshn_sektion( 'bereich', $term->name, '', $farbe, $pastell, $prod );
+	$h  = '<form class="mxshn-sf" role="search" method="get" action="' . esc_url( home_url( '/' ) ) . '">'
+		. '<input type="search" name="s" placeholder="Produkte suchen" aria-label="Produkte suchen" value="">'
+		. '<input type="hidden" name="post_type" value="product"><button type="submit">Suchen</button></form>';
+
+	// Reihe mit Kacheln
+	$gesamt = count( mxshn_alle() );
+	$h .= '<div class="mxshn-bg">';
+	$h .= '<a class="mxshn-b' . ( 'uebersicht' === $aktiv ? ' is-on' : '' ) . '" data-p="uebersicht" style="--c:#c9a24a;--t:#fbf6e8" href="' . esc_url( $shop_url ) . '"><b>Shop Übersicht</b><span>Alles auf einen Blick</span><em>' . (int) $gesamt . ' Produkte</em></a>';
+	foreach ( $bereiche as $k => $b ) {
+		$n  = count( $liste[ $k ] );
+		$h .= '<a class="mxshn-b' . ( $k === $aktiv ? ' is-on' : '' ) . '" data-p="' . esc_attr( $k ) . '" style="--c:' . esc_attr( $b[2] ) . ';--t:' . esc_attr( $b[3] ) . '" href="' . esc_url( mxshn_term_url( $b[1] ) ) . '">'
+			. '<b>' . esc_html( $b[0] ) . '</b><span>' . esc_html( $b[4] ) . '</span><em>' . (int) $n . ( 1 === $n ? ' Produkt' : ' Produkte' ) . '</em></a>';
+	}
+	$h .= '<a class="mxshn-b" style="--c:#8c7a4a;--t:#f6f2e6" href="' . esc_url( mxshn_masterprotokoll_url() ) . '"><b>Masterprotokoll</b><span>Die Essenzen in der richtigen Reihenfolge</span><em>Zum Protokoll</em></a>';
+	$h .= '</div>';
+
+	// Bereiche darunter
+	$h .= '<div class="mxshn-pn" data-p="uebersicht">' . mxshn_panel_uebersicht( $liste ) . '</div>';
+	foreach ( $bereiche as $k => $b ) {
+		$inhalt = ( 'essenzen' === $k ) ? mxshn_essenzen_html( $liste[ $k ] ) : mxshn_sektion( $b[0], $b[4], $b[2], $b[3], $liste[ $k ] );
+		$h .= '<div class="mxshn-pn" data-p="' . esc_attr( $k ) . '">' . $inhalt . '</div>';
+	}
+	$h .= $extra;
+
+	// Umschalten ohne Neuladen
+	$h .= '<script>(function(){var r=document.querySelector(".mxshn");if(!r)return;'
+		. 'var ti=r.querySelectorAll(".mxshn-b[data-p]"),pa=r.querySelectorAll(".mxshn-pn"),row=r.querySelector(".mxshn-bg");'
+		. 'function show(k,push){var f=false;for(var i=0;i<pa.length;i++){var on=pa[i].getAttribute("data-p")===k;pa[i].hidden=!on;if(on)f=true;}'
+		. 'if(!f)return false;for(var j=0;j<ti.length;j++){ti[j].classList.toggle("is-on",ti[j].getAttribute("data-p")===k);}'
+		. 'if(push){try{history.replaceState(null,"","#"+k);}catch(e){}'
+		. 'var b=row.getBoundingClientRect();if(b.bottom>window.innerHeight*0.6||b.bottom<0){window.scrollTo({top:window.pageYOffset+b.bottom-70,behavior:"smooth"});}}return true;}'
+		. 'for(var i=0;i<ti.length;i++){(function(t){t.addEventListener("click",function(e){e.preventDefault();show(t.getAttribute("data-p"),true);});})(ti[i]);}'
+		. 'var go=r.querySelectorAll("[data-go]");for(var g=0;g<go.length;g++){(function(a){a.addEventListener("click",function(e){e.preventDefault();show(a.getAttribute("data-go"),true);});})(go[g]);}'
+		. 'show(' . wp_json_encode( $aktiv ) . ',false);var h=(location.hash||"").replace("#","");if(h)show(h,false);'
+		. '})();</script>';
+	return $h;
 }
 
 /* ---------- Einhängen ---------- */
@@ -309,7 +329,7 @@ function mxshn_ausgabe() {
 	$done = true;
 	$m = mxshn_modus();
 	if ( ! $m ) { return; }
-	echo mxshn_css() . '<div class="mxshn">' . ( 'uebersicht' === $m ? mxshn_uebersicht() : mxshn_kategorie() ) . '</div>';
+	echo mxshn_css() . '<div class="mxshn">' . mxshn_seite() . '</div>';
 }
 
 /* ---------- Auswahl im Produkt (Admin) ---------- */

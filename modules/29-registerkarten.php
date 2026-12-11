@@ -85,6 +85,7 @@ add_action( 'astra_content_before', 'mxsh_render', 20 );
 function mxsh_render() {
 	$ctx = mxsh_context();
 	if ( ! $ctx ) return;
+	if ( 'de_shop' === $ctx && function_exists( 'mxshn_modus' ) && mxshn_modus() ) return; // neuer Shop (Modul 141): Kachelreihe statt Reiter
 
 	$tabs   = array();   // je Eintrag: label, url, on(bool), data (optional)
 	$back   = null;      // roter "Zurück"-Reiter: array( label, url )
