@@ -417,12 +417,12 @@ function mxgast_html_alt( $weeks ) {
 	return $h;
 }
 
-// Überschrift der Seite: "Zero Point Nexxus - BaseCamp & Mentor Portal" statt nur "Community" (Seitenüberschrift und Browser-Reiter)
+// Überschrift der Seite: "Zero Point Nexxus: Dein Weg raus aus der Matrix" statt nur "Community" (Seitenüberschrift und Browser-Reiter)
 add_filter( 'the_title', function ( $t, $id = 0 ) {
 	if ( is_admin() || ! function_exists( 'mxco_page_id' ) || ! $id || (int) $id !== mxco_page_id() || ! in_the_loop() || ! is_main_query() ) { return $t; }
-	return 'Community' === trim( wp_strip_all_tags( (string) $t ) ) ? 'Zero Point Nexxus - BaseCamp & Mentor Portal' : $t;
+	return 'Community' === trim( wp_strip_all_tags( (string) $t ) ) ? 'Zero Point Nexxus: Dein Weg raus aus der Matrix' : $t;
 }, 10, 2 );
 add_filter( 'document_title_parts', function ( $p ) {
-	if ( function_exists( 'mxco_is_page' ) && mxco_is_page() && isset( $p['title'] ) && 'Community' === trim( (string) $p['title'] ) ) { $p['title'] = 'Zero Point Nexxus - BaseCamp & Mentor Portal'; }
+	if ( function_exists( 'mxco_is_page' ) && mxco_is_page() && isset( $p['title'] ) && 'Community' === trim( (string) $p['title'] ) ) { $p['title'] = 'Zero Point Nexxus: Dein Weg raus aus der Matrix'; }
 	return $p;
 } );
