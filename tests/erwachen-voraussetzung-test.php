@@ -170,7 +170,12 @@ $st = mxew_stufen(); $ok = true; foreach ( range( 37, 40 ) as $i ) { if ( ! isse
 pruefe( $ok && mxew_nr( 37 ) === mxew_nr( 36 ) + 1 && false !== strpos( $st[38][1], 'Stufe 1)' ), 'Kapitel Das Nicht-Tun mit vier Stufen nach dem Tod als Ratgeber, Verweis auf die Startwoche' );
 // Seit 1.787.0: Kapitel Der Krieger (mit Nicht mehr nähren und Stabil bleiben)
 $st = mxew_stufen(); $ok = true; foreach ( range( 41, 44 ) as $i ) { if ( ! isset( $st[ $i ] ) || false === strpos( $st[ $i ][3], 'Antworte' ) || '' === mxew_einsteiger_html( $i ) ) { $ok = false; } }
-pruefe( $ok && mxew_nr( 41 ) === mxew_nr( 18 ) + 1 && mxew_nr( 19 ) === mxew_nr( 44 ) + 1 && count( mxew_stufen() ) === mxew_nr( 19 ), 'Kapitel Der Krieger: Nicht mehr nähren, vier neue Stufen, am Ende Stabil bleiben' );
+pruefe( $ok && mxew_nr( 41 ) === mxew_nr( 18 ) + 1 && mxew_nr( 19 ) === mxew_nr( 44 ) + 1 && count( mxew_stufen() ) - 2 === mxew_nr( 19 ), 'Kapitel Der Krieger: Nicht mehr nähren, vier neue Stufen, am Ende Stabil bleiben' );
+// Seit 1.788.0: Weiterführendes, nur zum Lesen, keine Übung
+$st = mxew_stufen(); $h = mxew_html();
+pruefe( isset( $st[45], $st[46] ) && '' === $st[45][2] && '' === $st[46][2] && mxew_nr( 45 ) === mxew_nr( 19 ) + 1, 'Weiterführend: zwei Lesestufen ohne Übung am Schluss' );
+$seg = substr( $h, strpos( $h, 'data-d="45"' ), strpos( $h, 'data-d="46"' ) - strpos( $h, 'data-d="45"' ) ); pruefe( false !== strpos( $h, 'nur zum Lesen' ) && false === strpos( $seg, 'Deine Übung' ) && false === strpos( $seg, 'Heute geübt' ) && false !== strpos( $seg, 'data-go="sp:45"' ), 'Lesestufen zeigen keine Übung und keine Praxis-Tage' );
+pruefe( false !== strpos( $st[46][1], 'kein Versprechen' ) && false === stripos( $st[46][1], 'ärztlich' ), 'Körper-Idee als Sichtweise, kein Versprechen' );
 // Sperre der Stufen bis zur Startwoche (Admin immer frei)
 $GLOBALS['MXT_ADMIN'] = false; $sv = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array();
 update_user_meta( 1, 'mxew_s', array() ); pruefe( ! mxew_start_ok(), 'ohne Startwoche: Stufen gesperrt (Nicht-Admin)' );
