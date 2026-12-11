@@ -131,20 +131,26 @@ function mxshn_karte( $p ) {
 	$preis = mxshn_gratis( $p ) ? 'Kostenlos' : $p->get_price_html();
 	return '<a class="mxshn-c" href="' . esc_url( get_permalink( $p->get_id() ) ) . '">'
 		. '<span class="mxshn-i">' . $p->get_image( 'woocommerce_thumbnail', array( 'loading' => 'lazy' ) ) . '</span>'
-		. '<span class="mxshn-t">' . esc_html( $p->get_name() ) . '</span>'
-		. '<span class="mxshn-p">' . $preis . '</span></a>';
+		. '<span class="mxshn-x"><span class="mxshn-t">' . esc_html( $p->get_name() ) . '</span>'
+		. '<span class="mxshn-p">' . $preis . '</span></span></a>';
 }
 
-function mxshn_sektion( $titel, $zeile, $farbe, $pastell, $produkte, $link = '' ) {
+function mxshn_sektion( $titel, $zeile, $farbe, $pastell, $produkte, $link = '', $karussell = false ) {
 	if ( ! $produkte ) { return ''; }
-	$n  = count( $produkte ); $sp = ( $n >= 7 && $n <= 8 ) ? $n : 6; // 7 oder 8 Produkte stehen am Desktop in einer Reihe
-	$h  = '<section class="mxshn-s' . ( $sp > 6 ? ' mxshn-eng' : '' ) . '" style="--c:' . esc_attr( $farbe ) . ';--t:' . esc_attr( $pastell ) . ';--n:' . (int) $sp . '">';
+	$n  = count( $produkte );
+	// bis 4 Produkte: breite Karten (Bild links), so füllt die Reihe die ganze Breite; 5 bis 8: eine volle Reihe; mehr: 6 pro Reihe
+	$kl = ''; $sp = 6;
+	if ( $n <= 4 ) { $sp = max( 3, $n ); $kl = ' mxshn-w'; } elseif ( $n <= 8 ) { $sp = $n; if ( $n >= 7 ) { $kl = ' mxshn-eng'; } }
+	$h  = '<section class="mxshn-s' . $kl . ( $karussell ? ' mxshn-k' : '' ) . '" style="--c:' . esc_attr( $farbe ) . ';--t:' . esc_attr( $pastell ) . ';--n:' . (int) $sp . '">';
 	$h .= '<header><h2>' . esc_html( $titel ) . '</h2>';
 	if ( $zeile ) { $h .= '<span class="mxshn-u">' . esc_html( $zeile ) . '</span>'; }
 	if ( $link ) { $h .= '<span class="mxshn-l">' . $link . '</span>'; }
-	$h .= '</header><div class="mxshn-g">';
+	$h .= '</header>';
+	if ( $karussell ) { $h .= '<div class="mxshn-kw"><button type="button" class="mxshn-pf l" aria-label="Nach links">&#10094;</button><div class="mxshn-g">'; } else { $h .= '<div class="mxshn-g">'; }
 	foreach ( $produkte as $p ) { $h .= mxshn_karte( $p ); }
-	return $h . '</div></section>';
+	$h .= '</div>';
+	if ( $karussell ) { $h .= '<button type="button" class="mxshn-pf r" aria-label="Nach rechts">&#10095;</button></div>'; }
+	return $h . '</section>';
 }
 
 function mxshn_link( $url, $text ) {
@@ -159,12 +165,15 @@ function mxshn_css() {
 	. '.mxshn-s h2{margin:0;font-size:22px;line-height:1.2;color:#1c1830}'
 	. '.mxshn-u{color:#5a5670;font-size:14px}'
 	. '.mxshn-l{margin-left:auto;font-weight:600;font-size:14px}.mxshn-l a{color:#3b2f7a!important;text-decoration:none!important}.mxshn-l a:hover{text-decoration:underline!important}'
-	. '.mxshn-g{display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:12px}.mxshn-eng .mxshn-g{gap:10px}.mxshn-eng .mxshn-t{font-size:13px;padding:8px 8px 2px}.mxshn-eng .mxshn-p{font-size:13px;padding:2px 8px 9px}'
+	. '.mxshn-g{display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:12px}.mxshn-eng .mxshn-g{gap:10px}.mxshn-x{display:flex;flex-direction:column;flex:1;min-width:0}.mxshn-eng .mxshn-t{font-size:13px;padding:8px 8px 2px}.mxshn-eng .mxshn-p{font-size:13px;padding:2px 8px 9px}'
 	. '.mxshn-c{display:flex;flex-direction:column;background:var(--t);border:1px solid var(--c);border-radius:12px;overflow:hidden;text-decoration:none!important;color:#1c1830!important;transition:transform .15s,box-shadow .15s}'
 	. '.mxshn-c:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(20,16,46,.14)}'
 	. '.mxshn-i{display:block;aspect-ratio:1/1;background:#fff;overflow:hidden}.mxshn-i img{width:100%;height:100%;object-fit:cover;display:block;margin:0}'
 	. '.mxshn-t{padding:9px 10px 2px;font-weight:700;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}'
 	. '.mxshn-p{padding:2px 10px 10px;font-size:14px;color:#3b3560;margin-top:auto}.mxshn-p .woocommerce-Price-amount{font-weight:700}'
+	. '.mxshn-w .mxshn-c{flex-direction:row;align-items:center}.mxshn-w .mxshn-i{width:36%;flex:none}.mxshn-w .mxshn-x{padding:6px 4px}.mxshn-w .mxshn-t{font-size:16px;min-height:0;padding:6px 12px 2px;-webkit-line-clamp:3}.mxshn-w .mxshn-p{font-size:15px;padding:2px 12px 8px;margin-top:0}'
+	. '.mxshn-kw{position:relative}.mxshn-k .mxshn-g{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-behavior:smooth;padding:4px 2px 10px;scrollbar-width:thin}.mxshn-k .mxshn-c{flex:0 0 170px;scroll-snap-align:start}'
+	. '.mxshn-pf{position:absolute;top:38%;z-index:3;width:54px;height:54px;border-radius:50%;border:2px solid var(--c);background:#fff;color:var(--c);font-size:26px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(20,16,46,.25);padding:0;display:flex;align-items:center;justify-content:center}.mxshn-pf:hover{background:var(--c);color:#fff}.mxshn-pf.l{left:-14px}.mxshn-pf.r{right:-14px}'
 	. '.mxshn-bg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin:0 0 22px}'
 	. '.mxshn-b.is-on{box-shadow:0 0 0 3px var(--c),0 6px 16px rgba(20,16,46,.16);background:#fff}'
 	. '.mxshn-pn[hidden]{display:none!important}'
@@ -178,8 +187,8 @@ function mxshn_css() {
 	. '.mxshn-b b{font-size:16px;line-height:1.2}.mxshn-b span{font-size:13px;color:#5a5670;line-height:1.3}.mxshn-b em{font-style:normal;font-size:13px;font-weight:600;color:#3b2f7a}'
 	. '.mxshn-n{margin:0 0 16px;font-size:14px;color:#5a5670}.mxshn-n a{color:#3b2f7a!important;font-weight:600}'
 	. 'body.mxshn-on ul.products,body.mxshn-on .woocommerce-pagination,body.mxshn-on .woocommerce-result-count,body.mxshn-on .woocommerce-ordering{display:none!important}'
-	. '@media(max-width:1000px){.mxshn-g{grid-template-columns:repeat(3,minmax(0,1fr))}.mxshn-eng .mxshn-g{grid-template-columns:repeat(4,minmax(0,1fr))}.mxshn-bg{grid-template-columns:repeat(4,minmax(0,1fr))}}'
-	. '@media(max-width:600px){.mxshn{padding:6px 8px 24px}.mxshn-sf{max-width:none}.mxshn-g,.mxshn-eng .mxshn-g,.mxshn-bg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mxshn-s{padding:12px 10px 14px}.mxshn-s h2{font-size:19px}.mxshn-l{margin-left:0;width:100%}}'
+	. '@media(max-width:1000px){.mxshn-w .mxshn-g{grid-template-columns:repeat(2,minmax(0,1fr))}.mxshn-pf{width:46px;height:46px;font-size:22px}.mxshn-g{grid-template-columns:repeat(3,minmax(0,1fr))}.mxshn-eng .mxshn-g{grid-template-columns:repeat(4,minmax(0,1fr))}.mxshn-bg{grid-template-columns:repeat(4,minmax(0,1fr))}}'
+	. '@media(max-width:600px){.mxshn-w .mxshn-g{grid-template-columns:1fr}.mxshn-k .mxshn-c{flex-basis:140px}.mxshn-pf.l{left:-6px}.mxshn-pf.r{right:-6px}.mxshn{padding:6px 8px 24px}.mxshn-sf{max-width:none}.mxshn-g,.mxshn-eng .mxshn-g,.mxshn-bg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mxshn-s{padding:12px 10px 14px}.mxshn-s h2{font-size:19px}.mxshn-l{margin-left:0;width:100%}}'
 	. '</style>';
 }
 
@@ -220,13 +229,21 @@ function mxshn_liste() {
 function mxshn_panel_uebersicht( $liste ) {
 	$bereiche = mxshn_bereiche();
 	$h = mxshn_sektion( 'Basic: dein Einstieg', 'Die wichtigsten Essenzen und Begleitung für den Start', '#c9a24a', '#fbf6e8', mxshn_basic() );
-	foreach ( array( 'essenzen', 'transmissionen', 'kurse', 'coaching', 'kostenlos' ) as $k ) {
+	foreach ( array( 'kurse', 'essenzen', 'coaching', 'transmissionen', 'kostenlos' ) as $k ) {
 		$b    = $bereiche[ $k ];
 		$prod = $liste[ $k ];
 		$n    = count( $prod );
 		$txt  = ( 'essenzen' === $k ) ? 'Alle ' . $n . ' Essenzen nach Masterprotokoll' : 'Alle ' . $n . ' ansehen';
 		$link = '<a href="' . esc_url( mxshn_term_url( $b[1] ) ) . '" data-go="' . esc_attr( $k ) . '">' . esc_html( $txt ) . ' &rarr;</a>';
-		if ( 'essenzen' === $k ) { $prod = array_slice( $prod, 0, 6 ); }
+		if ( 'essenzen' === $k ) {
+			// alle Essenzen in der Reihenfolge des Masterprotokolls, zum Verschieben mit Pfeilen
+			$titel = array(); $nach = array();
+			foreach ( $prod as $p ) { $titel[ $p->get_id() ] = $p->get_name(); $nach[ $p->get_id() ] = $p; }
+			$z = mxshn_zuordnen( $titel ); $ges = array();
+			foreach ( array_merge( array_keys( mxshn_protokoll() ), array( 'weitere' ) ) as $gk ) { foreach ( $z[ $gk ] as $id ) { $ges[] = $nach[ $id ]; } }
+			$h .= mxshn_sektion( $b[0], $b[4], $b[2], $b[3], $ges, $link, true );
+			continue;
+		}
 		$h .= mxshn_sektion( $b[0], $b[4], $b[2], $b[3], $prod, $link );
 	}
 	return $h;
@@ -292,6 +309,7 @@ function mxshn_seite() {
 		. 'var b=row.getBoundingClientRect();if(b.bottom>window.innerHeight*0.6||b.bottom<0){window.scrollTo({top:window.pageYOffset+b.bottom-70,behavior:"smooth"});}}return true;}'
 		. 'for(var i=0;i<ti.length;i++){(function(t){t.addEventListener("click",function(e){e.preventDefault();show(t.getAttribute("data-p"),true);});})(ti[i]);}'
 		. 'var go=r.querySelectorAll("[data-go]");for(var g=0;g<go.length;g++){(function(a){a.addEventListener("click",function(e){e.preventDefault();show(a.getAttribute("data-go"),true);});})(go[g]);}'
+		. 'var kw=r.querySelectorAll(".mxshn-kw");for(var q=0;q<kw.length;q++){(function(w){var g=w.querySelector(".mxshn-g");w.querySelector(".mxshn-pf.l").addEventListener("click",function(){g.scrollBy({left:-g.clientWidth*0.8,behavior:"smooth"})});w.querySelector(".mxshn-pf.r").addEventListener("click",function(){g.scrollBy({left:g.clientWidth*0.8,behavior:"smooth"})});})(kw[q]);}'
 		. 'show(' . wp_json_encode( $aktiv ) . ',false);var h=(location.hash||"").replace("#","");if(h)show(h,false);'
 		. '})();</script>';
 	return $h;

@@ -43,7 +43,11 @@ $ok( 1 === preg_match( '/data-p="kostenlos".*?<em>1 Produkt</s', $h ), 'Kostenlo
 $ok( substr_count( $h, 'FLUX Infinity Portal' ) >= 2, 'Infinity Portal in Übersicht und Transmissionen' );
 $ok( 1 === preg_match( '/data-p="coaching".*?FLUX Infinity Portal/s', $h ), 'Infinity Portal auch bei Coaching' );
 $ok( false !== strpos( mxshn_sektion( 'T', '', '#000', '#fff', array_fill( 0, 8, wc_get_product( 1 ) ) ), '--n:8' ), 'Acht Produkte stehen in einer Reihe' );
-$ok( false !== strpos( mxshn_sektion( 'T', '', '#000', '#fff', array_fill( 0, 5, wc_get_product( 1 ) ) ), '--n:6' ), 'Fünf Produkte bleiben bei sechs Spalten' );
+$ok( false !== strpos( mxshn_sektion( 'T', '', '#000', '#fff', array_fill( 0, 5, wc_get_product( 1 ) ) ), '--n:5' ), 'Fünf Produkte füllen eine Reihe' );
+$ok( false !== strpos( mxshn_sektion( 'T', '', '#000', '#fff', array_fill( 0, 3, wc_get_product( 1 ) ) ), 'mxshn-w' ), 'Drei Produkte als breite Karten' );
+$uebers = mxshn_panel_uebersicht( mxshn_liste() ); $pos = array(); foreach ( array( 'Basic: dein Einstieg', '<h2>Kurse<', '<h2>Essenzen<', '<h2>Coaching<', '<h2>Transmissionen<', '<h2>Kostenlos<' ) as $m ) { $pos[] = strpos( $uebers, $m ); }
+$ok( ! in_array( false, $pos, true ) && $pos === array_values( array_unique( $pos ) ) && $pos === ( function ( $a ) { sort( $a ); return $a; } )( $pos ), 'Übersicht: Basic, Kurse, Essenzen, Coaching, Transmissionen, Kostenlos' );
+$ok( false !== strpos( $uebers, 'mxshn-pf r' ), 'Essenzen mit Pfeilen zum Verschieben' );
 $ok( false !== strpos( $h, 'Phase 1 und 2 nach Masterprotokoll' ), 'Phasen-Überschrift im Essenzen-Bereich' );
 if ( $fehler ) { echo count( $fehler ), " FEHLER:\n- ", implode( "\n- ", $fehler ), "\n"; exit( 1 ); }
 echo "ALLES OK (Shop neu)\n";
