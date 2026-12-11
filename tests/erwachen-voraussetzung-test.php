@@ -168,6 +168,9 @@ pruefe( $ok && mxew_nr( 33 ) === mxew_nr( 32 ) + 1 && false !== strpos( $st[34][
 // Seit 1.786.0: Kapitel Das Nicht-Tun und das Anhalten der Welt
 $st = mxew_stufen(); $ok = true; foreach ( range( 37, 40 ) as $i ) { if ( ! isset( $st[ $i ] ) || false === strpos( $st[ $i ][3], 'Antworte' ) || '' === mxew_einsteiger_html( $i ) ) { $ok = false; } }
 pruefe( $ok && mxew_nr( 37 ) === mxew_nr( 36 ) + 1 && false !== strpos( $st[38][1], 'Stufe 1)' ), 'Kapitel Das Nicht-Tun mit vier Stufen nach dem Tod als Ratgeber, Verweis auf die Startwoche' );
+// Seit 1.787.0: Kapitel Der Krieger (mit Nicht mehr nähren und Stabil bleiben)
+$st = mxew_stufen(); $ok = true; foreach ( range( 41, 44 ) as $i ) { if ( ! isset( $st[ $i ] ) || false === strpos( $st[ $i ][3], 'Antworte' ) || '' === mxew_einsteiger_html( $i ) ) { $ok = false; } }
+pruefe( $ok && mxew_nr( 41 ) === mxew_nr( 18 ) + 1 && mxew_nr( 19 ) === mxew_nr( 44 ) + 1 && count( mxew_stufen() ) === mxew_nr( 19 ), 'Kapitel Der Krieger: Nicht mehr nähren, vier neue Stufen, am Ende Stabil bleiben' );
 // Sperre der Stufen bis zur Startwoche (Admin immer frei)
 $GLOBALS['MXT_ADMIN'] = false; $sv = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array();
 update_user_meta( 1, 'mxew_s', array() ); pruefe( ! mxew_start_ok(), 'ohne Startwoche: Stufen gesperrt (Nicht-Admin)' );
