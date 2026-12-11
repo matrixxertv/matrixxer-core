@@ -114,7 +114,7 @@ add_action( 'wp_ajax_mxdu', function () {
 	} elseif ( 'ue' === $act ) {
 		$e = mxdu_find( $idv() ); if ( ! $e || $e['tool'] ) { wp_send_json_error( 'Unbekannte Übung.' ); }
 		$l = isset( $t['ue'][ $e['id'] ] ) && is_array( $t['ue'][ $e['id'] ] ) ? $t['ue'][ $e['id'] ] : array(); $l[] = $d; $t['ue'][ $e['id'] ] = array_slice( $l, -30 );
-		if ( $e['stufe'] > 0 ) { $S = mxdz_state(); if ( isset( $S[ $e['stufe'] ] ) && mxdz_offen( $e['stufe'], $S ) && ! in_array( $d, $S[ $e['stufe'] ]['d'], true ) ) { $S[ $e['stufe'] ]['d'][] = $d; update_user_meta( get_current_user_id(), 'mxdz_s', $S ); $msg = 'Zählt als Praxis-Tag für Stufe ' . (int) $e['stufe'] . '.'; } }
+		// Praxis-Tage zählen nur über den Knopf „Heute geübt“ im Kurs, nicht automatisch über diese Übung.
 	} elseif ( 'az' === $act ) {
 		$tage = (int) ( $_POST['tage'] ?? 0 ); if ( $tage < 0 || $tage > 3 ) { wp_send_json_error( 'Ungültig.' ); }
 		$t['az'] = $tage ? time() + $tage * DAY_IN_SECONDS : 0;

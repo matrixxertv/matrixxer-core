@@ -89,7 +89,7 @@ function mxew_html() {
 		. 'function ymd(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}'
 		. 'function rend(i){var s=D.S[i],n=s.d.length,ok=n>=D.T,t=s.d.indexOf(ymd())>=0;var q=function(x){return R.querySelector(x)};q("[data-rt=\""+i+"\"]").textContent="Runde "+(s.r+1);var dt=q("[data-dt=\""+i+"\"]");dt.innerHTML="";for(var k=0;k<D.T;k++){var e=document.createElement("i");if(k<n)e.className="on";dt.appendChild(e)}var tg=q("[data-tg=\""+i+"\"]");tg.disabled=t;tg.textContent=t?"✓ Heute geübt":"Heute geübt";var rd=q("[data-rd=\""+i+"\"]");rd.disabled=!ok;q("[data-hn=\""+i+"\"]").textContent=ok?"Du hast genug Tage geübt. Wenn es sich rund anfühlt, schließ die Runde ab und geh tiefer.":"Noch "+(D.T-n)+" Tage Praxis, bis die nächste Runde öffnet.";var tl=q("[data-tile=\""+i+"\"] span");tl.textContent="Runde "+(s.r+1)+" · "+n+"/"+D.T+" Tage";var ws=q("[data-ws=\""+i+"\"]");if(ws)ws.textContent="Runde "+(s.r+1)+" · "+n+"/"+D.T+" Tage";q("[data-w=\""+i+"\"]").classList.toggle("ok",ok);var dd={},ru=0;for(var j in D.S){D.S[j].d.forEach(function(x){dd[x]=1});ru+=D.S[j].r}q("[data-stat=tage]").textContent=Object.keys(dd).length;q("[data-stat=runden]").textContent=ru}'
 		. 'for(var z in D.S)rend(z);'
-		. '$$("[data-tg]").forEach(function(b){b.addEventListener("click",function(){var i=b.dataset.tg;post("mxew_save",{i:i,act:"tag",date:ymd()}).then(function(j){if(j&&j.success){D.S[i]=j.data;rend(i)}})})});'
+		. '$$("[data-tg]").forEach(function(b){b.addEventListener("click",function(){var i=b.dataset.tg;post("mxew_save",{i:i,act:"tag",date:ymd(),off:-new Date().getTimezoneOffset()}).then(function(j){if(j&&j.success){D.S[i]=j.data;rend(i)}})})});'
 		. '$$("[data-rd]").forEach(function(b){b.addEventListener("click",function(){var i=b.dataset.rd;if(!confirm("Runde abschließen? Du gehst danach in die nächste, tiefere Runde dieser Stufe."))return;post("mxew_save",{i:i,act:"runde"}).then(function(j){if(j&&j.success){D.S[i]=j.data;rend(i);delete D.chat[i];if(K==i)show(i)}})})});'
 		. '$$("[data-nt]").forEach(function(a){a.addEventListener("blur",function(){var s=a.parentNode.querySelector("small");post("mxew_save",{i:a.dataset.nt,note:a.value}).then(function(j){s.textContent=j&&j.success?"Gespeichert":"Das hat nicht geklappt."})})});'
 		. 'function send(){var q=T.value.trim();if(busy||!q)return;busy=true;S.disabled=true;row("u",q);T.value="";var w=row("a","…");post("mxew_chat",{msg:q,k:K}).then(function(j){var a=j&&j.success?j.data.a:"Das hat leider nicht geklappt: "+(j&&j.data?j.data:"");w.lastChild.textContent=a;if(j&&j.success){D.chat[K]=D.chat[K]||[];D.chat[K].push({r:"u",t:q},{r:"a",t:a})}busy=false;S.disabled=false;M.scrollTop=M.scrollHeight}).catch(function(){w.lastChild.textContent="Keine Verbindung. Bitte noch einmal.";busy=false;S.disabled=false})}'
@@ -165,8 +165,9 @@ add_action( 'wp_ajax_mxew_save', function () {
 	$i = (int) ( $_POST['i'] ?? 0 ); if ( ! isset( mxew_stufen()[ $i ] ) ) { wp_send_json_error( 'Unbekannte Stufe.' ); }
 	$S = mxew_state(); $act = sanitize_key( wp_unslash( $_POST['act'] ?? '' ) );
 	if ( 'tag' === $act ) {
-		$dt = sanitize_text_field( wp_unslash( $_POST['date'] ?? '' ) ); $ts = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $dt ) ? strtotime( $dt . ' 12:00:00 UTC' ) : 0;
-		if ( ! $ts || abs( $ts - time() ) > 2 * DAY_IN_SECONDS ) { wp_send_json_error( 'Ungültiges Datum.' ); }
+		$dt = ''; $fe = function_exists( 'mxdz_tag_pruefen' ) ? mxdz_tag_pruefen( 'ew', $i, $S, $dt ) : ''; if ( '' !== $fe ) { wp_send_json_error( $fe ); }
+		if ( '' === $dt ) { $dt = sanitize_text_field( wp_unslash( $_POST['date'] ?? '' ) ); }
+		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $dt ) ) { wp_send_json_error( 'Ungültiges Datum.' ); }
 		if ( ! in_array( $dt, $S[ $i ]['d'], true ) ) { $S[ $i ]['d'][] = $dt; }
 	} elseif ( 'runde' === $act ) {
 		if ( count( $S[ $i ]['d'] ) < MXEW_TAGE ) { wp_send_json_error( 'Noch nicht genug Praxis-Tage.' ); }

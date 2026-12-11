@@ -65,6 +65,21 @@ function mxdz_state() {
 }
 function mxdz_get( $k, $d = array() ) { $v = get_user_meta( get_current_user_id(), $k, true ); return is_array( $v ) ? $v : $d; }
 function mxdz_offen( $i, $S ) { return (int) $i <= 1 || ( function_exists( 'mxdu_start' ) && (int) $i <= mxdu_start() ) || current_user_can( 'manage_options' ) || ( isset( $S[ (int) $i - 1 ] ) && $S[ (int) $i - 1 ]['r'] >= 1 ); }
+
+/* "Heute geübt": zählt nur, wenn der Knopf wirklich gedrückt wurde, höchstens einmal pro Kalendertag und Stufe.
+ * Der Tag wird auf dem Server aus der Uhrzeit des Geräts (Zeitzonen-Versatz) berechnet, nicht frei vom Browser übernommen,
+ * und zwischen zwei Einträgen derselben Stufe müssen mindestens 6 Stunden liegen. Gibt Fehlertext oder '' (alles gut) und setzt $dt. */
+function mxdz_tag_pruefen( $key, $i, $S, &$dt ) {
+	$off = (int) ( $_POST['off'] ?? 0 ); if ( $off < -840 || $off > 840 ) { return 'Ungültige Zeit.'; }
+	$dt  = gmdate( 'Y-m-d', time() + $off * 60 );
+	$clt = sanitize_text_field( wp_unslash( $_POST['date'] ?? '' ) );
+	if ( $clt !== $dt ) { return 'Ungültiges Datum.'; }
+	if ( in_array( $dt, $S[ $i ]['d'], true ) ) { return 'Heute schon eingetragen.'; }
+	$tl = get_user_meta( get_current_user_id(), 'mxdz_tl', true ); $tl = is_array( $tl ) ? $tl : array();
+	if ( isset( $tl[ $key . $i ] ) && time() - (int) $tl[ $key . $i ] < 6 * HOUR_IN_SECONDS ) { return 'Du hast gerade erst geübt eingetragen. Der nächste Eintrag geht an einem neuen Tag.'; }
+	$tl[ $key . $i ] = time(); update_user_meta( get_current_user_id(), 'mxdz_tl', $tl );
+	return '';
+}
 function mxdz_html() {
 	if ( ! mxdz_ok() ) { return ''; }
 	$st = mxdz_stufen(); $S = mxdz_state(); $note = mxdz_get( 'mxdz_note' ); $chat = mxdz_get( 'mxdz_chat' );
@@ -136,7 +151,7 @@ function mxdz_html() {
 		. 'function ymd(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}'
 		. 'function rend(i){var s=D.S[i],n=s.d.length,ok=n>=D.T,t=s.d.indexOf(ymd())>=0;var q=function(x){return R.querySelector(x)};q("[data-rt=\""+i+"\"]").textContent="Runde "+(s.r+1);var dt=q("[data-dt=\""+i+"\"]");dt.innerHTML="";for(var k=0;k<D.T;k++){var e=document.createElement("i");if(k<n)e.className="on";dt.appendChild(e)}var tg=q("[data-tg=\""+i+"\"]");tg.disabled=t;tg.textContent=t?"✓ Heute geübt":"Heute geübt";var rd=q("[data-rd=\""+i+"\"]");rd.disabled=!ok;q("[data-hn=\""+i+"\"]").textContent=ok?"Du hast genug Tage geübt. Wenn es sich rund anfühlt, schließ die Runde ab und geh tiefer.":"Noch "+(D.T-n)+" Tage Praxis, bis die nächste Runde öffnet.";var tl=q("[data-tile=\""+i+"\"] span");tl.textContent="Runde "+(s.r+1)+" · "+n+"/"+D.T+" Tage";var ws=q("[data-ws=\""+i+"\"]");if(ws)ws.textContent="Runde "+(s.r+1)+" · "+n+"/"+D.T+" Tage";q("[data-w=\""+i+"\"]").classList.toggle("ok",ok);var dd={},ru=0;for(var j in D.S){D.S[j].d.forEach(function(x){dd[x]=1});ru+=D.S[j].r}q("[data-stat=tage]").textContent=Object.keys(dd).length;q("[data-stat=runden]").textContent=ru}'
 		. 'for(var z in D.S){if(D.off[z])rend(z)}'
-		. '$$("[data-tg]").forEach(function(b){b.addEventListener("click",function(){var i=b.dataset.tg;post("mxdz_save",{i:i,act:"tag",date:ymd()}).then(function(j){if(j&&j.success){D.S[i]=j.data;rend(i)}})})});'
+		. '$$("[data-tg]").forEach(function(b){b.addEventListener("click",function(){var i=b.dataset.tg;if(b.disabled)return;if(!confirm("Hast du heute wirklich geübt? Das zählt als dein Praxis-Tag und geht nur einmal pro Tag."))return;b.disabled=true;post("mxdz_save",{i:i,act:"tag",date:ymd(),off:-new Date().getTimezoneOffset()}).then(function(j){if(j&&j.success){D.S[i]=j.data;rend(i)}else{rend(i);if(j&&j.data)alert(j.data)}}).catch(function(){rend(i)})})});'
 		. '$$("[data-rd]").forEach(function(b){b.addEventListener("click",function(){var i=b.dataset.rd;if(!confirm("Runde abschließen? Du gehst danach in die nächste, tiefere Runde dieser Stufe."))return;post("mxdz_save",{i:i,act:"runde"}).then(function(j){if(j&&j.success){D.S[i]=j.data;if(j.data.r===1){location.reload();return}rend(i);delete D.chat[i];D.ph[i]={p:1,t:0,fq:0,end:0};if(K==i)show(i)}})})});'
 		. '$$("[data-nt]").forEach(function(a){a.addEventListener("blur",function(){var s=a.parentNode.querySelector("small");post("mxdz_save",{i:a.dataset.nt,note:a.value}).then(function(j){s.textContent=j&&j.success?"Gespeichert":"Das hat nicht geklappt."})})});'
 		. 'function send(){var q=T.value.trim();if(busy||!q)return;busy=true;S.disabled=true;var kk=K;row("u",q);T.value="";var w=row("a","…");post("mxdz_chat",{msg:q,k:kk}).then(function(j){var a=j&&j.success?j.data.a:"Das hat leider nicht geklappt: "+(j&&j.data?j.data:"");w.lastChild.textContent=a;if(j&&j.success){D.chat[kk]=D.chat[kk]||[];D.chat[kk].push({r:"u",t:q},{r:"a",t:a});if(j.data.ph){D.ph[kk]=j.data.ph}if(K===kk){rendPh(kk)}}busy=false;S.disabled=false;if(K===kk){lock(kk)}M.scrollTop=M.scrollHeight}).catch(function(){w.lastChild.textContent="Keine Verbindung. Bitte noch einmal.";busy=false;S.disabled=false})}'
@@ -240,9 +255,8 @@ add_action( 'wp_ajax_mxdz_save', function () {
 	$i = (int) ( $_POST['i'] ?? 0 ); if ( ! isset( mxdz_stufen()[ $i ] ) ) { wp_send_json_error( 'Unbekannte Stufe.' ); }
 	$S = mxdz_state(); if ( ! mxdz_offen( $i, $S ) ) { wp_send_json_error( 'Diese Stufe ist noch gesperrt.' ); } $act = sanitize_key( wp_unslash( $_POST['act'] ?? '' ) );
 	if ( 'tag' === $act ) {
-		$dt = sanitize_text_field( wp_unslash( $_POST['date'] ?? '' ) ); $ts = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $dt ) ? strtotime( $dt . ' 12:00:00 UTC' ) : 0;
-		if ( ! $ts || abs( $ts - time() ) > 2 * DAY_IN_SECONDS ) { wp_send_json_error( 'Ungültiges Datum.' ); }
-		if ( ! in_array( $dt, $S[ $i ]['d'], true ) ) { $S[ $i ]['d'][] = $dt; }
+		$dt = ''; $fe = mxdz_tag_pruefen( 'dz', $i, $S, $dt ); if ( '' !== $fe ) { wp_send_json_error( $fe ); }
+		$S[ $i ]['d'][] = $dt;
 	} elseif ( 'runde' === $act ) {
 		if ( count( $S[ $i ]['d'] ) < MXDZ_TAGE ) { wp_send_json_error( 'Noch nicht genug Praxis-Tage.' ); }
 		++$S[ $i ]['r']; $S[ $i ]['d'] = array(); mxdz_ph_set( $i, mxdz_ph0() ); // neue Runde: Lektion beginnt wieder bei Schritt 1
