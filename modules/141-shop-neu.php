@@ -141,13 +141,14 @@ function mxshn_karte( $p ) {
 		. '<span class="mxshn-p">' . $preis . '</span></span></a>';
 }
 
-function mxshn_sektion( $titel, $zeile, $farbe, $pastell, $produkte, $link = '', $karussell = false ) {
+function mxshn_sektion( $titel, $zeile, $farbe, $pastell, $produkte, $link = '', $karussell = false, $spalten = 0 ) {
 	if ( ! $produkte ) { return ''; }
 	$n  = count( $produkte );
 	// bis 4 Produkte: breite Karten (Bild links), so füllt die Reihe die ganze Breite; 5 bis 8: eine volle Reihe; mehr: 6 pro Reihe
 	$kl = ''; $sp = 6;
 	if ( $n <= 4 ) { $sp = max( 3, $n ); $kl = ' mxshn-w'; } elseif ( $n <= 8 ) { $sp = $n; if ( $n >= 7 ) { $kl = ' mxshn-eng'; } }
-	$h  = '<section class="mxshn-s' . $kl . ( $karussell ? ' mxshn-k' : '' ) . '" style="--c:' . esc_attr( $farbe ) . ';--t:' . esc_attr( $pastell ) . ';--n:' . (int) $sp . '">';
+	if ( $spalten > 0 && ! $karussell ) { $sp = $spalten; $kl = ' mxshn-m'; } // feste Zeilen (z. B. 4 + 4)
+	$h  = '<section class="mxshn-s' . $kl . ( $karussell ? ' mxshn-k' : '' ) . '" style="--c:' . esc_attr( $farbe ) . ';--t:' . esc_attr( $pastell ) . ';--n:' . (int) $sp . ';--m:' . ( $sp > 3 ? 2 : (int) $sp ) . '">';
 	$h .= '<header><h2>' . esc_html( $titel ) . '</h2>';
 	if ( $zeile ) { $h .= '<span class="mxshn-u">' . esc_html( $zeile ) . '</span>'; }
 	if ( $link ) { $h .= '<span class="mxshn-l">' . $link . '</span>'; }
@@ -180,10 +181,10 @@ function mxshn_css() {
 	. '.mxshn-w .mxshn-c{flex-direction:row;align-items:center}.mxshn-w .mxshn-i{width:36%;flex:none}.mxshn-w .mxshn-x{padding:6px 4px}.mxshn-w .mxshn-t{font-size:16px;min-height:0;padding:6px 12px 2px;}.mxshn-w .mxshn-p{font-size:15px;padding:2px 12px 8px;margin-top:0}'
 	. '.mxshn-kw{position:relative}.mxshn-k .mxshn-g{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-behavior:smooth;padding:4px 2px 10px;scrollbar-width:thin}.mxshn-k .mxshn-c{flex:0 0 170px;scroll-snap-align:start}'
 	. '.mxshn-pf{position:absolute;top:38%;z-index:3;width:54px;height:54px;border-radius:50%;border:2px solid var(--c);background:#fff;color:var(--c);font-size:26px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(20,16,46,.25);padding:0;display:flex;align-items:center;justify-content:center}.mxshn-pf:hover{background:var(--c);color:#fff}.mxshn-pf.l{left:-14px}.mxshn-pf.r{right:-14px}'
-	. '.mxshn-bg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin:0 0 22px}'
+	. '.mxshn-bg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:0 0 22px}'
 	. '.mxshn-b.is-on{box-shadow:0 0 0 3px var(--c),0 6px 16px rgba(20,16,46,.16);background:#fff}'
 	. '.mxshn-pn[hidden]{display:none!important}'
-	. '.mxshn-sf{display:flex;max-width:520px;margin:0 0 16px;border:1px solid #cfc9e6;border-radius:999px;background:#fff;overflow:hidden}'
+	. '.mxshn-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin:0 0 16px}.mxshn-top h1{margin:0!important;font-size:34px;line-height:1.2;color:#1c1830}body.mxshn-on .woocommerce-products-header,body.mxshn-on .ast-archive-description{display:none!important}.mxshn-sf{display:flex;flex:0 1 420px;width:100%;max-width:420px;margin:0;border:1px solid #cfc9e6;border-radius:999px;background:#fff;overflow:hidden}'
 	. '.mxshn-sf input[type=search]{flex:1;min-width:0;border:0!important;background:transparent!important;padding:11px 18px!important;font:inherit;font-size:15px;outline:0;box-shadow:none!important;height:auto!important;min-height:0!important;color:#1c1830!important}'
 	. '.mxshn-sf button{border:0;background:linear-gradient(135deg,#d03a38,#a62523);color:#fff;font:inherit;font-weight:600;padding:11px 22px;cursor:pointer}'
 	. 'body.mxshn-on #secondary,body.mxshn-on .ast-header-breadcrumb{display:none!important}'
@@ -193,8 +194,8 @@ function mxshn_css() {
 	. '.mxshn-b b{font-size:16px;line-height:1.2}.mxshn-b span{font-size:13px;color:#5a5670;line-height:1.3}.mxshn-b em{font-style:normal;font-size:13px;font-weight:600;color:#3b2f7a}'
 	. '.mxshn-n{margin:0 0 16px;font-size:14px;color:#5a5670}.mxshn-n a{color:#3b2f7a!important;font-weight:600}'
 	. 'body.mxshn-on ul.products,body.mxshn-on .woocommerce-pagination,body.mxshn-on .woocommerce-result-count,body.mxshn-on .woocommerce-ordering{display:none!important}'
-	. '@media(max-width:1000px){.mxshn-w .mxshn-g{grid-template-columns:repeat(2,minmax(0,1fr))}.mxshn-pf{width:46px;height:46px;font-size:22px}.mxshn-g{grid-template-columns:repeat(3,minmax(0,1fr))}.mxshn-eng .mxshn-g{grid-template-columns:repeat(4,minmax(0,1fr))}.mxshn-bg{grid-template-columns:repeat(4,minmax(0,1fr))}}'
-	. '@media(max-width:600px){.mxshn-w .mxshn-g{grid-template-columns:1fr}.mxshn-k .mxshn-c{flex-basis:140px}.mxshn-pf.l{left:-6px}.mxshn-pf.r{right:-6px}.mxshn{padding:6px 8px 24px}.mxshn-sf{max-width:none}.mxshn-g,.mxshn-eng .mxshn-g,.mxshn-bg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mxshn-s{padding:12px 10px 14px}.mxshn-s h2{font-size:19px}.mxshn-l{margin-left:0;width:100%}}'
+	. '@media(max-width:1000px){.mxshn-w .mxshn-g{grid-template-columns:repeat(2,minmax(0,1fr))}.mxshn-pf{width:46px;height:46px;font-size:22px}.mxshn-g{grid-template-columns:repeat(3,minmax(0,1fr))}.mxshn-eng .mxshn-g{grid-template-columns:repeat(4,minmax(0,1fr))}.mxshn-bg{grid-template-columns:repeat(3,minmax(0,1fr))}.mxshn-m .mxshn-g{grid-template-columns:repeat(var(--m,2),minmax(0,1fr))}}'
+	. '@media(max-width:600px){.mxshn-w .mxshn-g{grid-template-columns:1fr}.mxshn-k .mxshn-c{flex-basis:140px}.mxshn-pf.l{left:-6px}.mxshn-pf.r{right:-6px}.mxshn{padding:6px 8px 24px}.mxshn-sf{max-width:none}.mxshn-g,.mxshn-eng .mxshn-g,.mxshn-m .mxshn-g,.mxshn-bg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mxshn-s{padding:12px 10px 14px}.mxshn-s h2{font-size:19px}.mxshn-l{margin-left:0;width:100%}}'
 	. '</style>';
 }
 
@@ -218,6 +219,30 @@ function mxshn_essenzen_html( $prod ) {
 }
 
 /* Produkte je Bereich. Kostenlose stehen nur unter Kostenlos, alle anderen in jedem Bereich, zu dem sie gehören. */
+/* Feste Reihenfolge und Spalten je Bereich: Kurse 4 + 4, Coaching 3 + 3. Jede Zeile von mxshn_folge() = Schlüsselteile, die alle im Namen vorkommen müssen. */
+function mxshn_spalten( $k ) { $m = array( 'kurse' => 4, 'coaching' => 3 ); return $m[ $k ] ?? 0; }
+function mxshn_folge( $k ) {
+	$f = array(
+		'kurse'    => array( array( 'rausausdermatrix' ), array( 'hinterdenkulissen' ), array( 'dissoziation' ), array( 'astralreisen', 'teil1' ), array( 'zirbeldr' ), array( 'astralreisen', 'seminar2' ), array( 'deepstate' ), array( 'wasistdiematrix' ) ),
+		'coaching' => array( array( 'mentorportal' ), array( 'ruhepol' ), array( 'reiseservice' ), array( 'antwortenvonflux' ), array( 'infinityportal' ), array( 'selbstheilung' ) ),
+	);
+	return $f[ $k ] ?? array();
+}
+function mxshn_ordnen( $prod, $folge ) {
+	if ( ! $folge ) { return $prod; }
+	$aus = array(); $rest = $prod;
+	foreach ( $folge as $teile ) {
+		$best = null; $bi = null;
+		foreach ( $rest as $i => $p ) {
+			$n = mxshn_norm( $p->get_name() ); $ok = true;
+			foreach ( $teile as $t ) { if ( false === strpos( $n, $t ) ) { $ok = false; break; } }
+			if ( $ok && ( null === $best || strlen( $n ) < strlen( mxshn_norm( $best->get_name() ) ) ) ) { $best = $p; $bi = $i; }
+		}
+		if ( $best ) { $aus[] = $best; unset( $rest[ $bi ] ); }
+	}
+	return array_merge( $aus, array_values( $rest ) );
+}
+
 function mxshn_liste() {
 	$bereiche = mxshn_bereiche();
 	$liste    = array();
@@ -229,6 +254,9 @@ function mxshn_liste() {
 		}
 		if ( false !== strpos( mxshn_norm( $p->get_name() ), 'infinityportal' ) && ! in_array( $p, $liste['coaching'], true ) ) { $liste['coaching'][] = $p; } // FLUX Infinity Portal auch bei Coaching
 	}
+	// kostenlose Kurse stehen auch unter Kurse (und weiter unter Kostenlos)
+	foreach ( $liste['kostenlos'] as $p ) { if ( mxshn_in( $p, $bereiche['kurse'][1] ) && ! in_array( $p, $liste['kurse'], true ) ) { $liste['kurse'][] = $p; } }
+	foreach ( array( 'kurse', 'coaching' ) as $k ) { $liste[ $k ] = mxshn_ordnen( $liste[ $k ], mxshn_folge( $k ) ); }
 	return $liste;
 }
 
@@ -250,7 +278,7 @@ function mxshn_panel_uebersicht( $liste ) {
 			$h .= mxshn_sektion( $b[0], $b[4], $b[2], $b[3], $ges, $link, true );
 			continue;
 		}
-		$h .= mxshn_sektion( $b[0], $b[4], $b[2], $b[3], $prod, $link );
+		$h .= mxshn_sektion( $b[0], $b[4], $b[2], $b[3], $prod, $link, false, mxshn_spalten( $k ) );
 	}
 	return $h;
 }
@@ -282,9 +310,12 @@ function mxshn_seite() {
 		if ( '' === $aktiv ) { $aktiv = 'uebersicht'; }
 	}
 
-	$h  = '<form class="mxshn-sf" role="search" method="get" action="' . esc_url( home_url( '/' ) ) . '">'
+	$titel = function_exists( 'woocommerce_page_title' ) ? trim( (string) woocommerce_page_title( false ) ) : '';
+	if ( '' === $titel ) { $titel = 'Matrixxer Shop'; }
+	$h  = '<div class="mxshn-top"><h1>' . esc_html( $titel ) . '</h1>'
+		. '<form class="mxshn-sf" role="search" method="get" action="' . esc_url( home_url( '/' ) ) . '">'
 		. '<input type="search" name="s" placeholder="Produkte suchen" aria-label="Produkte suchen" value="">'
-		. '<input type="hidden" name="post_type" value="product"><button type="submit">Suchen</button></form>';
+		. '<input type="hidden" name="post_type" value="product"><button type="submit">Suchen</button></form></div>';
 
 	// Reihe mit Kacheln
 	$gesamt = count( mxshn_alle() );
@@ -295,13 +326,12 @@ function mxshn_seite() {
 		$h .= '<a class="mxshn-b' . ( $k === $aktiv ? ' is-on' : '' ) . '" data-p="' . esc_attr( $k ) . '" style="--c:' . esc_attr( $b[2] ) . ';--t:' . esc_attr( $b[3] ) . '" href="' . esc_url( mxshn_term_url( $b[1] ) ) . '">'
 			. '<b>' . esc_html( $b[0] ) . '</b><span>' . esc_html( $b[4] ) . '</span><em>' . (int) $n . ( 1 === $n ? ' Produkt' : ' Produkte' ) . '</em></a>';
 	}
-	$h .= '<a class="mxshn-b" style="--c:#8c7a4a;--t:#f6f2e6" href="' . esc_url( mxshn_masterprotokoll_url() ) . '"><b>Masterprotokoll</b><span>Die Essenzen in der richtigen Reihenfolge</span><em>Zum Protokoll</em></a>';
 	$h .= '</div>';
 
 	// Bereiche darunter
 	$h .= '<div class="mxshn-pn" data-p="uebersicht">' . mxshn_panel_uebersicht( $liste ) . '</div>';
 	foreach ( $bereiche as $k => $b ) {
-		$inhalt = ( 'essenzen' === $k ) ? mxshn_essenzen_html( $liste[ $k ] ) : mxshn_sektion( $b[0], $b[4], $b[2], $b[3], $liste[ $k ] );
+		$inhalt = ( 'essenzen' === $k ) ? mxshn_essenzen_html( $liste[ $k ] ) : mxshn_sektion( $b[0], $b[4], $b[2], $b[3], $liste[ $k ], '', false, mxshn_spalten( $k ) );
 		$h .= '<div class="mxshn-pn" data-p="' . esc_attr( $k ) . '">' . $inhalt . '</div>';
 	}
 	$h .= $extra;
@@ -315,7 +345,7 @@ function mxshn_seite() {
 		. 'var b=row.getBoundingClientRect();if(b.bottom>window.innerHeight*0.6||b.bottom<0){window.scrollTo({top:window.pageYOffset+b.bottom-70,behavior:"smooth"});}}return true;}'
 		. 'for(var i=0;i<ti.length;i++){(function(t){t.addEventListener("click",function(e){e.preventDefault();show(t.getAttribute("data-p"),true);});})(ti[i]);}'
 		. 'var go=r.querySelectorAll("[data-go]");for(var g=0;g<go.length;g++){(function(a){a.addEventListener("click",function(e){e.preventDefault();show(a.getAttribute("data-go"),true);});})(go[g]);}'
-		. 'var kw=r.querySelectorAll(".mxshn-kw");for(var q=0;q<kw.length;q++){(function(w){var g=w.querySelector(".mxshn-g");w.querySelector(".mxshn-pf.l").addEventListener("click",function(){g.scrollBy({left:-g.clientWidth*0.8,behavior:"smooth"})});w.querySelector(".mxshn-pf.r").addEventListener("click",function(){g.scrollBy({left:g.clientWidth*0.8,behavior:"smooth"})});})(kw[q]);}'
+		. 'document.querySelectorAll("h1.page-title,h1.woocommerce-products-header__title").forEach(function(h){if(!r.contains(h))h.style.display="none"});var kw=r.querySelectorAll(".mxshn-kw");for(var q=0;q<kw.length;q++){(function(w){var g=w.querySelector(".mxshn-g");w.querySelector(".mxshn-pf.l").addEventListener("click",function(){g.scrollBy({left:-g.clientWidth*0.8,behavior:"smooth"})});w.querySelector(".mxshn-pf.r").addEventListener("click",function(){g.scrollBy({left:g.clientWidth*0.8,behavior:"smooth"})});})(kw[q]);}'
 		. 'show(' . wp_json_encode( $aktiv ) . ',false);var h=(location.hash||"").replace("#","");if(h)show(h,false);'
 		. '})();</script>';
 	return $h;
@@ -420,7 +450,7 @@ add_action( 'init', function () {
 		'mindshift'        => 'MindShift: Ego-Transformation',
 		'harmonix'         => 'Harmonix: Harmonie & Frieden',
 		'antwortenvonflux' => 'Persönliche Antworten von FLUX',
-		'ruhepol'          => 'Ruhepol: Nervensystem beruhigen',
+		'ruhepol'          => 'Ruhepol: Reset Nervensystem',
 	);
 	foreach ( $kurz as $key => $text ) {
 		$best = null;
@@ -433,3 +463,20 @@ add_action( 'init', function () {
 	}
 	update_option( 'mxshn_kurz_seed', 1 );
 }, 31 );
+
+/* Kurztitel Ruhepol (Stand 11.12.2026): "Ruhepol: Reset Nervensystem" (ersetzt den ersten Vorschlag, eigene Änderungen bleiben) */
+add_action( 'init', function () {
+	if ( get_option( 'mxshn_kurz_seed2' ) || ! function_exists( 'wc_get_products' ) ) { return; }
+	$excl  = function_exists( 'mx_english_product_ids' ) ? mx_english_product_ids() : array();
+	$best = null;
+	foreach ( wc_get_products( array( 'status' => 'publish', 'limit' => -1, 'exclude' => $excl ) ) as $p ) {
+		$n = mxshn_norm( $p->get_name() );
+		if ( false === strpos( $n, 'ruhepol' ) ) { continue; }
+		if ( ! $best || strlen( $n ) < strlen( mxshn_norm( $best->get_name() ) ) ) { $best = $p; }
+	}
+	if ( $best ) {
+		$alt = trim( (string) get_post_meta( $best->get_id(), '_mxshn_kurz', true ) );
+		if ( '' === $alt || 'Ruhepol: Nervensystem beruhigen' === $alt ) { update_post_meta( $best->get_id(), '_mxshn_kurz', 'Ruhepol: Reset Nervensystem' ); }
+	}
+	update_option( 'mxshn_kurz_seed2', 1 );
+}, 32 );

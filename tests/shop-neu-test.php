@@ -21,8 +21,9 @@ class MXT_P { public $id; public $n; public $pr; public $cats; function __constr
 $GLOBALS['MXT_PRODS'] = array(
 	new MXT_P( 1, 'VitaZen', '279', array( 'energie-essenzen' ) ), new MXT_P( 2, 'UltiMate', '299', array( 'energie-essenzen' ) ),
 	new MXT_P( 3, 'ChangeNow', '0', array( 'energie-essenzen' ) ), new MXT_P( 4, 'FLUX Infinity Portal', '333', array( 'flux-transmissionen' ) ),
-	new MXT_P( 5, 'Fragen an FLUX', '20', array( 'flux-transmissionen', 'coaching-training' ) ), new MXT_P( 6, 'Raus aus der Matrix', '275', array( 'onlinekurse' ) ),
+	new MXT_P( 5, 'Persönliche Antworten von FLUX', '20', array( 'flux-transmissionen', 'coaching-training' ) ), new MXT_P( 6, 'Raus aus der Matrix', '275', array( 'onlinekurse' ) ),
 	new MXT_P( 7, 'Mentor Portal', '39', array( 'coaching-training' ) ), new MXT_P( 8, 'YouthBoost', '119', array( 'energie-essenzen' ) ),
+	new MXT_P( 9, 'Zirbeldrüse aktivieren', '99', array( 'onlinekurse' ) ), new MXT_P( 10, 'Was ist die Matrix', '0', array( 'onlinekurse' ) ), new MXT_P( 11, 'Ruhepol', '7', array( 'coaching-training' ) ),
 );
 function wc_get_products() { return $GLOBALS['MXT_PRODS']; }
 function wc_get_product( $id ) { foreach ( $GLOBALS['MXT_PRODS'] as $p ) { if ( $p->id === $id ) { return $p; } } return null; }
@@ -40,7 +41,7 @@ $h = mxshn_seite();
 $ok( false !== strpos( $h, 'Shop Übersicht' ) && false !== strpos( $h, 'data-p="essenzen"' ), 'Kachelreihe mit Shop Übersicht und Essenzen' );
 $ok( false === strpos( $h, 'Neueste' ), 'Keine Neueste Produkte mehr' );
 $ok( 1 === preg_match( '/data-p="transmissionen"(?:(?!data-p=).)*?<em>2 Produkte/s', $h ), 'Transmissionen zählt Infinity Portal und Fragen an FLUX' );
-$ok( 1 === preg_match( '/data-p="kostenlos".*?<em>1 Produkt</s', $h ), 'Kostenlos eigener Bereich mit ChangeNow' );
+$ok( 1 === preg_match( '/data-p="kostenlos".*?<em>2 Produkte</s', $h ), 'Kostenlos eigener Bereich mit ChangeNow und kostenlosem Kurs' );
 $ok( substr_count( $h, 'FLUX Infinity Portal' ) >= 2, 'Infinity Portal in Übersicht und Transmissionen' );
 $ok( 1 === preg_match( '/data-p="coaching".*?FLUX Infinity Portal/s', $h ), 'Infinity Portal auch bei Coaching' );
 $ok( false !== strpos( mxshn_sektion( 'T', '', '#000', '#fff', array_fill( 0, 8, wc_get_product( 1 ) ) ), '--n:8' ), 'Acht Produkte stehen in einer Reihe' );
@@ -51,5 +52,11 @@ $ok( ! in_array( false, $pos, true ) && $pos === array_values( array_unique( $po
 $ok( false !== strpos( $uebers, 'mxshn-pf r' ), 'Essenzen mit Pfeilen zum Verschieben' );
 $ok( false !== strpos( $h, '>UltiMate: All-in-One Wonder<' ) && false !== strpos( $h, '>FLUX Infinity Portal<' ), 'Kurztitel wird genutzt, sonst voller Name' );
 $ok( false !== strpos( $h, 'Phase 1 und 2 nach Masterprotokoll' ), 'Phasen-Überschrift im Essenzen-Bereich' );
+$L = mxshn_liste(); $nm = function ( $a ) { return array_map( function ( $p ) { return $p->get_name(); }, $a ); };
+$ok( $nm( $L['kurse'] ) === array( 'Raus aus der Matrix', 'Zirbeldrüse aktivieren', 'Was ist die Matrix' ), 'Kurse in fester Reihenfolge, kostenloser Kurs dabei: ' . implode( ' | ', $nm( $L['kurse'] ) ) );
+$ok( $nm( $L['coaching'] ) === array( 'Mentor Portal', 'Ruhepol', 'Persönliche Antworten von FLUX', 'FLUX Infinity Portal' ), 'Coaching in fester Reihenfolge: ' . implode( ' | ', $nm( $L['coaching'] ) ) );
+$ok( 1 === preg_match( '/class="mxshn-top"><h1>[^<]+<\/h1><form class="mxshn-sf"/', $h ), 'Überschrift und Suche in einer Zeile' );
+$ok( false === strpos( $h, 'Zum Protokoll' ), 'Masterprotokoll-Kachel entfernt' );
+$ok( false !== strpos( mxshn_sektion( 'T', '', '#000', '#fff', array_fill( 0, 8, wc_get_product( 1 ) ), '', false, 4 ), '--n:4' ), 'Feste Spaltenzahl 4' );
 if ( $fehler ) { echo count( $fehler ), " FEHLER:\n- ", implode( "\n- ", $fehler ), "\n"; exit( 1 ); }
 echo "ALLES OK (Shop neu)\n";
