@@ -45,13 +45,6 @@ function mxacd_c_dissoziation() {
 					'Das ist die Wahrnehmung, die hinter die Assoziationen schaut. Du musst nicht entscheiden, was sie bedeutet. Wir selbst sehen darin die Matrix.',
 					'Und dann kommt irgendwann der Verstand und fühlt sich bedroht. Das ist der Kern, und dem widmen wir mit Angst und Widerstand einen eigenen Abschnitt.',
 				) ),
-				array( 'id' => 'antworten', 't' => 'So antwortest du Cognitus', 'p' => array(
-					'Cognitus fragt, um dich richtig zu führen, nicht um dich zu prüfen. Jede Frage nennt dir die Art der Antwort: eine Zahl, ein Wort, ein Satz oder ja und nein. Dazu bekommst du ein Beispiel.',
-					'Kurz reicht immer. „Etwa 40 Sekunden, dann kam ein Geräusch“ ist eine vollständige, gute Antwort.',
-					'„Nichts bemerkt“, „weiß nicht“ und „hat nicht geklappt“ sind vollwertige Ergebnisse. Genau damit arbeitet Cognitus weiter, und gerade am Anfang sind sie normal.',
-					'Verstehst du eine Frage nicht, schreib „Erklär das einfacher“. Du bekommst dieselbe Frage mit anderen Worten und einem anderen Beispiel.',
-					'Wird dir etwas zu viel, schreib „Zu viel“. Dann geht es zuerst in die Erdung und erst später weiter.',
-				) ),
 			) ),
 			array( 'Üben', array(
 				array( 'id' => 'start', 't' => 'Der Einstieg in drei Schritten', 'p' => array(

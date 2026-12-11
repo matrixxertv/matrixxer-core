@@ -67,7 +67,7 @@ pruefe( false !== strpos( $sys, 'ich bin zu langsam' ), 'Prompt: Erkenntnis-Noti
 
 // Seit 1.776.0: Woche 0, Kompass, Halt und Bemerken, Experimente, Ablauf im Prompt
 $h = mxew_html();
-pruefe( false !== strpos( $h, 'data-t="w0"' ) && false !== strpos( $h, 'Sieben Entdeckungen' ) && false !== strpos( $h, 'Der blinde Fleck' ), 'Woche 0 mit Reiter und Entdeckungen' );
+pruefe( false !== strpos( $h, 'data-t="w0"' ) && false !== strpos( $h, 'Start-Woche' ) && false !== strpos( $h, 'data-t="kurs"' ) && false !== strpos( $h, 'data-p="kurs"' ) && false !== strpos( $h, 'Sieben Entdeckungen' ) && false !== strpos( $h, 'Der blinde Fleck' ), 'Start-Woche und Kurs als Reiter' );
 pruefe( 7 === count( mxew_woche0() ) && '' === mxew_woche0()[7][2], 'sieben Entdeckungen, die letzte ist die Auswertung' );
 pruefe( false !== strpos( $h, 'Wie geht es dir gerade?' ) && false !== strpos( $h, 'Zustand wählen' ), 'Zustands-Kompass als Auswahl' );
 pruefe( false !== strpos( $h, 'Halt heute' ) && false !== strpos( $h, 'data-hh' ) && false !== strpos( $h, 'select' ), 'Halt und Bemerken als Auswahl' );
