@@ -221,7 +221,10 @@ function mxum_html( $uid ) {
 	// --- Mentor Portal: alle Portale und Kacheln; wer keinen Zugang hat, sieht sie mit Schloss (nur Ruhepol führt zur Produktseite)
 	$mp = array();
 	if ( function_exists( 'mxp_menue' ) ) {
-		if ( $adm || ( function_exists( 'mxp_ok' ) && mxp_ok() ) ) { foreach ( (array) mxp_menue() as $m ) { $mp[] = array( $m[0], $m[1], $m[2], $m[3] ); } }
+		if ( $adm || ( function_exists( 'mxp_ok' ) && mxp_ok() ) ) {
+			foreach ( (array) mxp_menue() as $m ) { $mp[] = array( $m[0], $m[1], $m[2], $m[3] ); }
+			if ( function_exists( 'mxp_bald' ) ) { foreach ( array( 'astral' => array( '🚀', 'Astralreisen mit Luna' ), 'dissoziation' => array( '🌀', 'Dissoziation' ) ) as $bk => $bi ) { if ( mxp_bald( $bk ) ) { $mp[] = array( $bi[0], $bi[1], 'Öffnet bald', '#', 'zu' => 1 ); } } }
+		}
 		elseif ( function_exists( 'mxp_menue_roh' ) ) {
 			foreach ( (array) mxp_menue_roh() as $m ) {
 				if ( 'Übersicht' === $m[1] ) { continue; }

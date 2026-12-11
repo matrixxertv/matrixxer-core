@@ -91,7 +91,7 @@ function mxht_items_roh( $uid ) {
 	if ( function_exists( 'mxp_ok' ) && mxp_ok() && function_exists( 'mxu_aktive_reihen' ) ) {
 		$akt = mxu_aktive_reihen();
 		foreach ( array( 'astral' => 'Astralreisen', 'dissoziation' => 'Spirituelle Dissoziation' ) as $k => $nm ) {
-			if ( ! isset( $akt[ $k ] ) ) { continue; }
+			if ( ! isset( $akt[ $k ] ) || ( function_exists( 'mxp_bald' ) && mxp_bald( $k ) ) ) { continue; }
 			$x = mxu_pf_reihe( $uid, $k ); if ( empty( $x['start'] ) || ! empty( $x['pause'] ) ) { continue; }
 			$st = mxu_schritte( $k ); $n = mxu_aktueller_schritt( $x, $st ); if ( ! $n || time() < mxu_offen_ab( $x, $n ) ) { continue; }
 			$o[] = array( 'g' => $nm, 't' => 'Schritt ' . (int) $n . ': ' . ( $st[ $n ]['titel'] ?? '' ), 'ok' => false, 'u' => mxco_url( array( 'ansicht' => 'uebung', 'reihe' => $k, 'schritt' => $n ) ), 'k' => '', 'sid' => 'g_' . $k, 'sl' => 'Nächster Schritt: ' . $nm );

@@ -35,6 +35,14 @@ function mxp_gesperrt_keys() { return array_values( array_diff( array_keys( mxp_
 // Mögliche Einträge: 'portal' (Mentor Portal als Ganzes), 'wissen', 'wandel', 'klartraum', 'durchlauf', 'traumdeutung', 'analyse'. Die Academy gehört nicht zum Mentor Portal (frei im BaseCamp). Ruhepol ('stress') ist schon offen.
 // 24.11.2026: Nicki hat schriftlich freigegeben: Wer das Mentor Portal kauft, bekommt sofort alle vorhandenen Bereiche.
 function mxp_freigaben() { return array( 'portal', 'wissen', 'wandel', 'klartraum', 'durchlauf', 'traumdeutung', 'analyse' ); }
+// ÖFFNET BALD (seit 1.762.0): Astralreisen mit Luna, Dissoziation und Erwachen (Cognitus) sind für alle Käufer wieder zu. Nur die Leitung kommt hinein.
+// Wieder öffnen: den Schlüssel aus dieser Liste nehmen, und nur nach ausdrücklicher Freigabe durch Nicki. Die Admin-Vorschau „als Mitglied ansehen“ zeigt auch hier die Sicht ohne Zugang.
+function mxp_bald_keys() { return array( 'astral', 'dissoziation', 'erwachen' ); }
+function mxp_bald( $key ) {
+	if ( ! in_array( (string) $key, mxp_bald_keys(), true ) ) { return false; }
+	if ( ! current_user_can( 'manage_options' ) ) { return true; }
+	return function_exists( 'mxu_vorschau_aus' ) && mxu_vorschau_aus( get_current_user_id() );
+}
 function mxp_ist_frei( $key ) {
 	if ( ! in_array( $key, mxp_gesperrt_keys(), true ) ) { return true; }
 	return in_array( $key, mxp_freigaben(), true );
@@ -43,8 +51,9 @@ function mxp_ist_frei( $key ) {
 // Menü nach Zugang gefiltert: Käufer sehen nur, was für sie offen ist (Admin alles)
 function mxp_menue() {
 	$map = array( 'Wandel mit Alma' => 'wandel', 'Klartraum mit Luna' => 'klartraum', 'Matrixxer AI Mind' => 'wissen', 'Deep Dive' => 'durchlauf', 'Traumdeutung mit Luna' => 'traumdeutung', 'Meine Analyse mit Alma' => 'analyse' );
-	$adm = current_user_can( 'manage_options' ); $o = array();
+	$adm = current_user_can( 'manage_options' ); $o = array(); $bm = array( 'Astralreisen mit Luna' => 'astral', 'Dissoziation' => 'dissoziation' );
 	foreach ( mxp_menue_roh() as $m ) {
+		if ( isset( $bm[ $m[1] ] ) && mxp_bald( $bm[ $m[1] ] ) ) { continue; }
 		if ( ! $adm ) {
 			if ( isset( $map[ $m[1] ] ) && ! mxp_hat_zugang( $map[ $m[1] ] ) ) { continue; }
 			if ( 'Meine Analyse mit Alma' === $m[1] && ( ! function_exists( 'mxan_zugang' ) || ! mxan_zugang() ) ) { continue; }
@@ -1315,7 +1324,7 @@ function mxp_teil_html( $x ) {
 		if ( function_exists( 'mxbo_html' ) && function_exists( 'mxdk_ok' ) && mxdk_ok() ) { $_GET['tab'] = 'durchlauf'; return mxp_dd_css() . '<div class="mxp-dd mxp-dd-gs">' . mxp_teil_kopf( 'deepdive', '' ) . mxbo_html() . '</div>'; }
 		return null;
 	}
-	if ( 'dissoziation' === $reihe && ( $adm || mxp_ok() ) ) {
+	if ( 'dissoziation' === $reihe && ! mxp_bald( 'dissoziation' ) && ( $adm || mxp_ok() ) ) {
 		if ( 'matrix' === $teil && function_exists( 'mxbn_html' ) ) { return mxp_teil_kopf( 'dissoziation', 'matrix' ) . mxbn_html( array( 'rsonly' => 1 ) ); }
 		if ( is_string( $x ) ) { return mxp_teil_kopf( 'dissoziation', '' ) . $x; }
 	}
@@ -1323,20 +1332,20 @@ function mxp_teil_html( $x ) {
 }
 
 // Astralreisen und Dissoziation (seit 1.611.0): drei Kacheln in einer Reihe. Kachel 1 trägt den vorhandenen Inhalt, ist aber für alle gesperrt
-// (Öffnet Anfang 2027), die Leitung sieht den Inhalt beim Antippen unter den Kacheln. Kachel 2 und 3 öffnen Mitte 2027.
+// (Öffnet bald), die Leitung sieht den Inhalt beim Antippen unter den Kacheln. Kachel 2 und 3 öffnen Mitte 2027.
 function mxp_bald_html( $reihe, $x ) {
-	$adm = current_user_can( 'manage_options' ) || ( function_exists( 'mxp_ok' ) && mxp_ok() ); $echt_adm = current_user_can( 'manage_options' ); // seit 1.731.0: auch Mitglieder mit Mentor Portal
 	$astral = 'astral' === $reihe;
-	$sv = ! $astral && ! empty( $_GET['sv'] ); // 1.705.0 „Sich selbst verlernen“ mit Cognitus (Gespräch) ist ein eigener Bereich neben dem Kurs Dissoziation
+	$sv = ! $astral && ! empty( $_GET['sv'] );
+	$adm = ! mxp_bald( $astral ? 'astral' : ( $sv ? 'erwachen' : 'dissoziation' ) ); $echt_adm = current_user_can( 'manage_options' ) && $adm; // seit 1.762.0 wieder zu: nur die Leitung (vorher seit 1.731.0 auch Mitglieder) // 1.705.0 „Sich selbst verlernen“ mit Cognitus (Gespräch) ist ein eigener Bereich neben dem Kurs Dissoziation
 	if ( $sv && $adm && function_exists( 'mxew_html' ) ) { return mxew_html(); } // 1.706.0 Erwachen mit Cognitus (Untertitel Sich selbst verlernen): eigener Bereich mit Reitern
 	if ( $astral && $adm && empty( $_GET['alt'] ) && function_exists( 'mxas_html' ) ) { return mxp_intro_html( 'astralkurs' ) . mxas_html(); } // seit 1.744.0 ohne Link zur bisherigen Seite // 1.714.0 Astralreisen mit Luna
 	if ( ! $astral && ! $sv && $adm && empty( $_GET['alt'] ) && function_exists( 'mxdz_html' ) ) { return mxp_intro_html( 'dissokurs' ) . mxdz_html(); } // 1.713.0 geführter Kurs Dissoziation mit Cognitus statt der drei Kacheln
 	$titel = $astral ? 'Astralreisen' : ( $sv ? 'Erwachen mit Cognitus' : 'Dissoziation' );
 	$ico = $astral ? '🚀' : ( $sv ? '🪞' : '🌀' );
 	$k = array(
-		array( $titel, 'Öffnet Anfang 2027', 1 ),
-		$astral ? array( 'Astrale Nächte', 'Öffnet Mitte 2027', 0 ) : array( '', 'Öffnet Mitte 2027', 0 ),
-		array( '', 'Öffnet Mitte 2027', 0 ),
+		array( $titel, 'Öffnet bald', 1 ),
+		$astral ? array( 'Astrale Nächte', 'Öffnet bald', 0 ) : array( '', 'Öffnet bald', 0 ),
+		array( '', 'Öffnet bald', 0 ),
 	);
 	if ( $sv ) { $k = array( $k[0] ); } // Erwachen mit Cognitus: nur eine Karte, kein Platz für weitere
 	$lock = '<svg class="mxpb-s" viewBox="0 0 24 24" fill="none" stroke="#ebd38f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
@@ -1357,7 +1366,7 @@ function mxp_bald_html( $reihe, $x ) {
 		$in = ( 0 === $i ? '<span class="mxpb-i" aria-hidden="true">' . $ico . '</span>' : '' ) . ( '' !== $c[0] ? '<b>' . esc_html( $c[0] ) . '</b>' : '' ) . $lock . '<em>' . esc_html( $c[1] ) . '</em>';
 		$h .= 0 === $i ? '<button type="button" class="mxpb-k" data-mxpb="1" aria-expanded="false">' . $in . '</button>' : '<div class="mxpb-k">' . $in . '</div>';
 	}
-	$h .= '</div><div class="mxpb-h" role="status" aria-live="polite">&#128274; Öffnet Anfang 2027</div>';
+	$h .= '</div><div class="mxpb-h" role="status" aria-live="polite">&#128274; Öffnet bald</div>';
 	if ( $adm && ! $sv && is_string( $x ) && '' !== $x ) { $h .= '<div class="mxpb-in">' . ( $echt_adm ? '<p style="margin:0 0 8px;font-size:.8rem;font-weight:800;color:#5d5290">Nur für dich sichtbar (für alle anderen gesperrt)</p>' : '' ) . $x . '</div>'; }
 	if ( $sv && $adm && function_exists( 'mxcg_html' ) ) { $h .= mxcg_html(); } // 1.704.0 Gespräch mit Cognitus
 	$h .= '</div><script>(function(){document.querySelectorAll("[data-mxpb]").forEach(function(b){if(b.mxpb)return;b.mxpb=1;b.addEventListener("click",function(){var w=b.closest(".mxpb"),i=w.querySelector(".mxpb-in"),t=w.querySelector(".mxpb-h"),a=i?i:t,o=a.classList.contains("an");if(i){i.classList.toggle("an",!o)}else{t.classList.toggle("an",!o)}b.classList.toggle("an",!o);b.setAttribute("aria-expanded",o?"false":"true")})})})();</script>';

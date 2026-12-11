@@ -69,16 +69,16 @@ function mxps_html() {
 		'academy' => '<path d="M-9 -3L0 -8l9 5-9 5z"/><path d="M-5 0v5c3 2 7 2 10 0V0"/>', 'ruhe' => '<circle r="8"/><circle r="2.5"/>', 'verlernen' => '<circle r="8"/><path d="M-5 -5l10 10"/>',
 	);
 	$a_id = function_exists( 'mxacd_url' ) ? mxacd_url() : mxco_url( array( 'ansicht' => 'academy' ) );
-	$tor = function ( $label, $svg, $url, $farbe, $text, $offen = false ) use ( $alle_zu, $schloss ) {
+	$tor = function ( $label, $svg, $url, $farbe, $text, $offen = false, $msg = '' ) use ( $alle_zu, $schloss ) {
 		$zu = ! $offen && ( $alle_zu || '' === $url );
 		$in = $svg . ( $zu ? '<i class="mxps-lk" role="img" aria-label="gesperrt">' . $schloss . '</i>' : '' ) . '<span>' . $label . '</span>';
 		$st = '--c:' . $farbe . ';--t:' . $text;
-		return ( '' !== $url && ! $zu ) || ( $offen && '' !== $url ) ? '<a class="mxps-g' . ( $offen ? ' ok' : '' ) . '" style="' . $st . '" href="' . esc_url( $url ) . '">' . $in . '</a>' : '<button type="button" class="mxps-g" style="' . $st . '" data-mxps-zu="1">' . $in . '</button>';
+		return ( '' !== $url && ! $zu ) || ( $offen && '' !== $url ) ? '<a class="mxps-g' . ( $offen ? ' ok' : '' ) . '" style="' . $st . '" href="' . esc_url( $url ) . '">' . $in . '</a>' : '<button type="button" class="mxps-g" style="' . $st . '" data-mxps-zu="1"' . ( '' !== $msg ? ' data-mxps-msg="' . esc_attr( $msg ) . '"' : '' ) . '>' . $in . '</button>';
 	};
 	// seit 1.729.0: kleiner Knopf „Frei sprechen“ je Führung (Alma, Luna, Cognitus); ohne Zugang gesperrt wie die Tore
-	$fs = function ( $url, $farbe, $text, $offen, $name ) use ( $alle_zu ) {
+	$fs = function ( $url, $farbe, $text, $offen, $name, $msg = '' ) use ( $alle_zu ) {
 		$st = '--c:' . $farbe . ';--t:' . $text; $zu = ! $offen && ( $alle_zu || '' === $url );
-		return ! $zu && '' !== $url ? '<a class="mxps-fs" style="' . $st . '" href="' . esc_url( $url ) . '">&#128172; Freies Gespräch mit ' . esc_html( $name ) . '</a>' : '<button type="button" class="mxps-fs" style="' . $st . '" data-mxps-zu="1">&#128172; Freies Gespräch mit ' . esc_html( $name ) . '</button>';
+		return ! $zu && '' !== $url ? '<a class="mxps-fs" style="' . $st . '" href="' . esc_url( $url ) . '">&#128172; Freies Gespräch mit ' . esc_html( $name ) . '</a>' : '<button type="button" class="mxps-fs" style="' . $st . '" data-mxps-zu="1"' . ( '' !== $msg ? ' data-mxps-msg="' . esc_attr( $msg ) . '"' : '' ) . '>&#128172; Freies Gespräch mit ' . esc_html( $name ) . '</button>';
 	};
 	$u = function ( $f ) { return esc_url( plugins_url( 'img/' . $f, MXC_FILE ) ); };
 	$al = '#f0c987'; $lu = '#8fa0ff'; $co = '#3b4fa0'; $go = '#d9b95f';
@@ -88,11 +88,11 @@ function mxps_html() {
 		. $fs( mxp_hat_zugang( 'wandel' ) ? mxtf_url( array( 'v' => 'begleiter', 'fs' => 1 ) ) : '', $al, '#fff4de', false, 'Alma' );
 	$luna = $tor( 'Klartraum', mxp_tor_svg( 'klartraum' ), mxp_hat_zugang( 'klartraum' ) ? mxp_url( 'klartraum' ) : '', $lu, '#eef0ff' )
 		. $tor( 'Traumdeutung', mxps_tor_leer( $lu, $sym['traum'] ), $td ? mxkt_url( array( 'v' => 'deutung' ) ) : '', $lu, '#eef0ff' )
-		. $tor( 'Astralreisen', mxp_tor_svg( 'astral' ), isset( $akt['astral'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : '', $lu, '#eef0ff' )
+		. $tor( 'Astralreisen', mxp_tor_svg( 'astral' ), isset( $akt['astral'] ) && ! mxp_bald( 'astral' ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : '', $lu, '#eef0ff', false, mxp_bald( 'astral' ) ? 'Öffnet bald' : '' )
 		. $fs( mxp_hat_zugang( 'klartraum' ) && function_exists( 'mxkt_url' ) ? mxkt_url( array( 'v' => 'gespraech', 'k' => 'frei' ) ) : '', $lu, '#eef0ff', false, 'Luna' );
-	$dis = isset( $akt['dissoziation'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) : '';
-	$cog1 = $tor( 'Dissoziation', mxp_tor_svg( 'dissoziation' ), $dis, $co, '#141a4a' );
-	$cog2 = $tor( 'Erwachen', mxps_tor_leer( $co, $sym['verlernen'] ), '' !== $dis ? add_query_arg( 'sv', '1', $dis ) : '', $co, '#141a4a' ); $cog = $cog1 . $cog2 . ( function_exists( 'mxcg_ok' ) && mxcg_ok() && '' !== $dis ? $fs( add_query_arg( 'sv', '1', $dis ), $co, '#141a4a', true, 'Cognitus' ) : '' ); // Cognitus-Gespräch gibt es bisher nur für die Leitung
+	$dis = isset( $akt['dissoziation'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) : ''; $dbald = mxp_bald( 'dissoziation' ); $ebald = mxp_bald( 'erwachen' ); $bm = 'Öffnet bald';
+	$cog1 = $tor( 'Dissoziation', mxp_tor_svg( 'dissoziation' ), $dbald ? '' : $dis, $co, '#141a4a', false, $dbald ? $bm : '' );
+	$cog2 = $tor( 'Erwachen', mxps_tor_leer( $co, $sym['verlernen'] ), '' !== $dis && ! $ebald ? add_query_arg( 'sv', '1', $dis ) : '', $co, '#141a4a', false, $ebald ? $bm : '' ); $cog = $cog1 . $cog2 . ( function_exists( 'mxcg_ok' ) && mxcg_ok() && '' !== $dis ? $fs( add_query_arg( 'sv', '1', $dis ), $co, '#141a4a', true, 'Cognitus' ) : ( $dbald || $ebald ? $fs( '', $co, '#141a4a', false, 'Cognitus', $bm ) : '' ) ); // Cognitus-Gespräch gibt es bisher nur für die Leitung
 	$mat = $tor( 'Academy', mxps_tor_leer( $go, $sym['academy'] ), ( ! function_exists( 'mxacd_sichtbar' ) || mxacd_sichtbar() ) ? $a_id : '', $go, '#f6efe0' )
 		. $tor( 'Matrixxer AI Mind', mxp_tor_svg( 'wissen' ), mxp_hat_zugang( 'wissen' ) ? mxp_url( 'wissen' ) : '', $go, '#f6efe0' )
 		. $tor( 'Ruhepol', mxps_tor_leer( $go, $sym['ruhe'] ), $rp_voll ? mxst_url() : home_url( '/produkt/nervensystem-beruhigen-ruhepol/' ), $go, '#f6efe0', true );
@@ -137,5 +137,5 @@ function mxps_html() {
 		$hb .= $ft . $bt( 'b' );
 		$h .= $hb;
 	}
-	return $h . '<script>(function(){if(window.mxpsJs)return;window.mxpsJs=1;var t;document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-mxps-zu]"):null;if(!b)return;e.preventDefault();var h=b.closest(".mxps").querySelector(".mxps-h");if(!h)return;h.classList.add("an");clearTimeout(t);t=setTimeout(function(){h.classList.remove("an")},2600)})})();</script>';
+	return $h . '<script>(function(){if(window.mxpsJs)return;window.mxpsJs=1;var t;document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-mxps-zu]"):null;if(!b)return;e.preventDefault();var h=b.closest(".mxps").querySelector(".mxps-h");if(!h)return;h.textContent=b.getAttribute("data-mxps-msg")||"Ab 2027 verfügbar";h.classList.add("an");clearTimeout(t);t=setTimeout(function(){h.classList.remove("an")},2600)})})();</script>';
 }

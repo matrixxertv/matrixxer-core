@@ -66,6 +66,7 @@ function mxu_gesamt( $uid ) {
 function mxu_irgendwas( $uid ) { if ( mxu_gesamt( $uid ) ) { return true; } foreach ( mxu_reihen() as $k => $r ) { if ( mxu_zugang( $uid, $k ) ) { return true; } } return false; }
 // Zugang zu einer Reihe: Gesamtpaket ODER der eigene Zugang dieser Reihe
 function mxu_zugang( $uid, $reihe = '' ) {
+	if ( '' !== $reihe && function_exists( 'mxp_bald' ) && mxp_bald( $reihe ) ) { return false; } // seit 1.762.0: Astralreisen und Dissoziation öffnen bald
 	if ( mxu_gesamt( $uid ) ) { return true; }
 	if ( ! $uid || '' === $reihe || ! user_can( $uid, 'manage_options' ) ) { return false; }
 	return mxu_hat( (int) mxu_opt( 'kurs_' . $reihe, 0 ), $uid );

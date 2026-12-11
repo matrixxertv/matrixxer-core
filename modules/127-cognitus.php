@@ -4,7 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  * Cognitus (1.704.0): der Führer der Dissoziation. Ein eigenes Gespräch, unabhängig von Alma und Luna.
  * Thema: das Ich als etwas erkennen, das man nicht ist, und die Welt als Simulation erkennen. Seit 1.731.0 offen für alle, die das Mentor Portal gekauft haben.
  */
-function mxcg_ok() { return is_user_logged_in() && ( current_user_can( 'manage_options' ) || ( function_exists( 'mxp_ok' ) && mxp_ok() ) ); } // seit 1.731.0: offen für alle mit Mentor Portal (Kauf), nicht mehr nur für die Leitung
+function mxcg_ok() { return is_user_logged_in() && ! ( function_exists( 'mxp_bald' ) && mxp_bald( 'dissoziation' ) ) && ( current_user_can( 'manage_options' ) || ( function_exists( 'mxp_ok' ) && mxp_ok() ) ); } // seit 1.731.0: offen für alle mit Mentor Portal (Kauf), nicht mehr nur für die Leitung
 // Seit 1.745.0: Begrüßung wie im Einzelunterricht (was heute dran ist, was gelehrt wird, wie es abläuft), kommt aus dem Lehrplan und kostet kein Gesprächsguthaben
 function mxcg_vorname() { $n = function_exists( 'mxkt_anrede' ) ? mxkt_anrede() : ''; return ( '' !== $n && 'du' !== $n ) ? $n : ''; }
 function mxcg_hallo( $i, $n9, $x, $schritte ) {

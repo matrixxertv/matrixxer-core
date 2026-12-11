@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  * Lehrplan in 8 Klassen (Lektionen, Trainings mit Check-in, Reisen live, Auswertungen), Gespräch mit Luna, geführte Reise live, Reiseprotokoll.
  * Seit 1.731.0 offen für alle, die das Mentor Portal gekauft haben. Wissen: Academy Astralreisen, klassische Methoden (Monroe, Bruce, Muldoon, Fox, Dalí) und eigene Wege (Dissoziation).
  */
-function mxas_ok() { return is_user_logged_in() && ( current_user_can( 'manage_options' ) || ( function_exists( 'mxp_ok' ) && mxp_ok() ) ); } // seit 1.731.0: offen für alle mit Mentor Portal
+function mxas_ok() { return is_user_logged_in() && ! ( function_exists( 'mxp_bald' ) && mxp_bald( 'astral' ) ) && ( current_user_can( 'manage_options' ) || ( function_exists( 'mxp_ok' ) && mxp_ok() ) ); } // seit 1.731.0: offen für alle mit Mentor Portal
 function mxas_klassen_basis() {
 	$L = function ( $t, $x ) { return array( 'lektion', $t, $x, 0 ); };
 	$T = function ( $t, $x, $d ) { return array( 'training', $t, $x, $d ); };
