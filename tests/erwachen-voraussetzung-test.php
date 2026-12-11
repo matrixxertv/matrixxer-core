@@ -65,5 +65,30 @@ pruefe( false !== strpos( $sys, 'ANTWORT-KLARHEIT' ) && false !== strpos( $sys, 
 pruefe( false !== strpos( $sys, '5-4-3-2-1' ) && false !== strpos( $sys, 'Auszeit von ein bis drei Tagen' ), 'Prompt: Erdung und Auszeit' );
 pruefe( false !== strpos( $sys, 'ich bin zu langsam' ), 'Prompt: Erkenntnis-Notiz kommt an' );
 
+// Seit 1.776.0: Woche 0, Kompass, Halt und Bemerken, Experimente, Ablauf im Prompt
+$h = mxew_html();
+pruefe( false !== strpos( $h, 'data-t="w0"' ) && false !== strpos( $h, 'Sieben Entdeckungen' ) && false !== strpos( $h, 'Der blinde Fleck' ), 'Woche 0 mit Reiter und Entdeckungen' );
+pruefe( 7 === count( mxew_woche0() ) && '' === mxew_woche0()[7][2], 'sieben Entdeckungen, die letzte ist die Auswertung' );
+pruefe( false !== strpos( $h, 'Wie geht es dir gerade?' ) && false !== strpos( $h, 'Zustand wählen' ), 'Zustands-Kompass als Auswahl' );
+pruefe( false !== strpos( $h, 'Halt heute' ) && false !== strpos( $h, 'data-hh' ) && false !== strpos( $h, 'select' ), 'Halt und Bemerken als Auswahl' );
+pruefe( false !== strpos( mxew_stufen()[7][2], 'Blinder Fleck' ) && false !== strpos( mxew_stufen()[7][2], 'Nicht-Tun' ), 'Stufe 7 mit Experimenten' );
+pruefe( false !== strpos( mxew_stufen()[9][2], 'Einschlaf-Zeuge' ), 'Stufe 9 mit Einschlaf-Zeuge' );
+pruefe( false !== strpos( $h, 'Mit Cognitus besprechen' ), 'Erkenntnisse: Besprechen-Knopf' );
+// Woche 0 abhaken und zurück
+$_POST = array( 'n' => 3 ); $r = null; foreach ( $GLOBALS['MXT_HOOKS']['wp_ajax_mxew_w0'] as $cb ) { try { $cb(); } catch ( MxtStop $e ) { $r = $e->payload; } }
+pruefe( $r && $r['success'] && 1 === $r['data']['an'] && isset( mxew_get( 'mxew_w0' )[3] ), 'Entdeckung abhaken' );
+$_POST = array( 'n' => 7 ); $r = null; foreach ( $GLOBALS['MXT_HOOKS']['wp_ajax_mxew_w0'] as $cb ) { try { $cb(); } catch ( MxtStop $e ) { $r = $e->payload; } }
+pruefe( $r && ! $r['success'], 'Auswertung lässt sich nicht abhaken' );
+// Halt eintragen
+$off = 60; $dt = gmdate( 'Y-m-d', time() + $off * 60 );
+$_POST = array( 'h' => 4, 'b' => 7, 'date' => $dt, 'off' => $off ); $r = null; foreach ( $GLOBALS['MXT_HOOKS']['wp_ajax_mxew_halt'] as $cb ) { try { $cb(); } catch ( MxtStop $e ) { $r = $e->payload; } }
+pruefe( $r && $r['success'] && 4 === mxew_halt_daten()[ $dt ]['h'] && 7 === mxew_halt_daten()[ $dt ]['b'], 'Halt und Bemerken gespeichert' );
+$_POST = array( 'h' => 4, 'b' => 7, 'date' => '2001-01-01', 'off' => $off ); $r = null; foreach ( $GLOBALS['MXT_HOOKS']['wp_ajax_mxew_halt'] as $cb ) { try { $cb(); } catch ( MxtStop $e ) { $r = $e->payload; } }
+pruefe( $r && ! $r['success'], 'falsches Datum wird abgelehnt' );
+$GLOBALS['MXT_ANTWORTEN'] = array( 'A.' ); ew( 'chat', array( 'msg' => 'Ich habe die sieben Entdeckungen gemacht. Was fällt dir auf, und wo soll ich starten?', 'k' => 'f' ) );
+$sys = (string) end( $GLOBALS['MXT_SYSTEM'] );
+pruefe( false !== strpos( $sys, 'ABLAUF EINER SITZUNG' ) && false !== strpos( $sys, 'SIEBEN ENTDECKUNGEN' ) && false !== strpos( $sys, 'ZUSTANDS-KOMPASS' ), 'Prompt: Ablauf, Entdeckungen, Kompass' );
+pruefe( false !== strpos( $sys, 'HALT UND BEMERKEN' ) && false !== strpos( $sys, 'Halt 4 von 10, 7x bemerkt' ), 'Prompt: Halt und Bemerken kommen an' );
+
 if ( $fehler ) { echo "FEHLER (" . count( $fehler ) . " von $zahl):\n - " . implode( "\n - ", $fehler ) . "\n"; exit( 1 ); }
 echo "ALLES OK (Erwachen Voraussetzung, $zahl Prüfungen)\n";
