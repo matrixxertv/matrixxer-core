@@ -27,7 +27,7 @@ pruefe( false !== strpos( $h, 'Erwachen öffnet nach dem Dissoziations-Kurs' ) &
 pruefe( false === strpos( $h, 'mxew-ch' ) && false === strpos( $h, 'data-p="start"' ), 'Tor zeigt den Kurs nicht' );
 $r = ew( 'chat', array( 'msg' => 'Hallo', 'k' => 'f' ) );
 pruefe( $r && ! $r['success'], 'Gespräch gesperrt ohne Kurs' );
-$r = ew( 'save', array( 'i' => 1, 'act' => 'tag', 'date' => '2026-12-11', 'off' => 0 ) );
+$r = ew( 'save', array( 'i' => 5, 'act' => 'tag', 'date' => '2026-12-11', 'off' => 0 ) );
 pruefe( $r && ! $r['success'], 'Praxis-Tag gesperrt ohne Kurs' );
 
 // Neun von zehn Stufen: noch gesperrt
@@ -52,13 +52,13 @@ pruefe( mxew_frei(), 'Admin immer frei' );
 // Einstiegsfragen: Antwortart, Beispiel, nichts bemerkt
 $ok = true; foreach ( mxew_stufen() as $i => $x ) { if ( false === strpos( $x[3], 'Beispiel' ) || false === strpos( $x[3], '„' ) ) { $ok = false; } }
 pruefe( $ok, 'jede Einstiegsfrage nennt ein Beispiel' );
-pruefe( false === strpos( mxew_stufen()[6][1], 'Tochter, Partnerin, Chefin, Helferin' ), 'Stufe 2 geschlechtsneutral' );
+pruefe( false === strpos( mxew_stufen()[6][1], 'Tochter, Partnerin, Chefin, Helferin' ), 'Rollen-Stufe geschlechtsneutral' );
 pruefe( false !== strpos( mxew_stufen()[9][2], 'Wer ist da, dem es etwas ausmacht' ), 'Stufe 5 erklärt „Wem ist das nicht egal“' );
 
 // Prompt: Antwort-Klarheit, Knöpfe, Erdung, Notizen
-update_user_meta( 1, 'mxew_note', array( 1 => 'Der lauteste Gedanke war: ich bin zu langsam.' ) );
+update_user_meta( 1, 'mxew_note', array( 5 => 'Der lauteste Gedanke war: ich bin zu langsam.' ) );
 $GLOBALS['MXT_ANTWORTEN'] = array( 'Antwort.' );
-$r = ew( 'chat', array( 'msg' => 'Es wird mir zu viel, ich brauche die Erdung.', 'k' => '1' ) );
+$r = ew( 'chat', array( 'msg' => 'Es wird mir zu viel, ich brauche die Erdung.', 'k' => '5' ) );
 $sys = (string) end( $GLOBALS['MXT_SYSTEM'] );
 pruefe( $r && $r['success'], 'Gespräch klappt für Admin' );
 pruefe( false !== strpos( $sys, 'ANTWORT-KLARHEIT' ) && false !== strpos( $sys, 'ANTWORT-KNÖPFE' ), 'Prompt: Antwort-Klarheit und Knöpfe' );
@@ -67,8 +67,9 @@ pruefe( false !== strpos( $sys, 'ich bin zu langsam' ), 'Prompt: Erkenntnis-Noti
 
 // Seit 1.776.0: Woche 0, Kompass, Halt und Bemerken, Experimente, Ablauf im Prompt
 $h = mxew_html();
-pruefe( false !== strpos( $h, 'data-t="w0"' ) && false !== strpos( $h, 'Start-Woche' ) && false !== strpos( $h, 'data-t="kurs"' ) && false !== strpos( $h, 'data-p="kurs"' ) && false !== strpos( $h, 'Sieben Entdeckungen' ) && false !== strpos( $h, 'Der blinde Fleck' ), 'Start-Woche und Kurs als Reiter' );
-pruefe( 7 === count( mxew_woche0() ) && '' === mxew_woche0()[7][2], 'sieben Entdeckungen, die letzte ist die Auswertung' );
+pruefe( false === strpos( $h, 'data-t="w0"' ) && false !== strpos( $h, 'data-t="kurs"' ) && false !== strpos( $h, 'data-p="kurs"' ) && false !== strpos( $h, 'Tag 1: Was Erwachen bedeutet' ) && false !== strpos( $h, 'blinde Fleck' ), 'Startwoche steckt im Kurs, kein eigener Reiter' );
+$ok = 7 === count( mxew_woche0() ); foreach ( mxew_woche0() as $d7 ) { if ( '' === $d7[2] ) { $ok = false; } }
+pruefe( $ok, 'Startwoche: sieben Tage, jeder mit Merkfrage' );
 pruefe( false !== strpos( $h, 'Wie geht es dir gerade?' ) && false !== strpos( $h, 'Zustand wählen' ), 'Zustands-Kompass als Auswahl' );
 pruefe( false !== strpos( $h, 'Halt heute' ) && false !== strpos( $h, 'data-hh' ) && false !== strpos( $h, 'select' ), 'Halt und Bemerken als Auswahl' );
 pruefe( false !== strpos( mxew_stufen()[11][2], 'Blinder Fleck' ) && false !== strpos( mxew_stufen()[11][2], 'Nicht-Tun' ), 'Stufe 7 mit Experimenten' );
@@ -77,36 +78,40 @@ pruefe( false !== strpos( $h, 'Mit Cognitus besprechen' ), 'Erkenntnisse: Bespre
 // Woche 0 abhaken und zurück
 $_POST = array( 'n' => 3 ); $r = null; foreach ( $GLOBALS['MXT_HOOKS']['wp_ajax_mxew_w0'] as $cb ) { try { $cb(); } catch ( MxtStop $e ) { $r = $e->payload; } }
 pruefe( $r && $r['success'] && 1 === $r['data']['an'] && isset( mxew_get( 'mxew_w0' )[3] ), 'Entdeckung abhaken' );
-$_POST = array( 'n' => 7 ); $r = null; foreach ( $GLOBALS['MXT_HOOKS']['wp_ajax_mxew_w0'] as $cb ) { try { $cb(); } catch ( MxtStop $e ) { $r = $e->payload; } }
-pruefe( $r && ! $r['success'], 'Auswertung lässt sich nicht abhaken' );
+foreach ( array( 1, 2, 4, 5, 6, 7 ) as $dn ) { $_POST = array( 'n' => $dn ); $r = null; foreach ( $GLOBALS['MXT_HOOKS']['wp_ajax_mxew_w0'] as $cb ) { try { $cb(); } catch ( MxtStop $e ) { $r = $e->payload; } } }
+pruefe( ! empty( $r['data']['fertig'] ) && 1 === (int) mxew_state()[20]['r'], 'alle sieben Tage abgehakt: Startwoche gilt als gemacht' );
+$_POST = array( 'n' => 7 ); foreach ( $GLOBALS['MXT_HOOKS']['wp_ajax_mxew_w0'] as $cb ) { try { $cb(); } catch ( MxtStop $e ) { $r = $e->payload; } }
+pruefe( 0 === (int) mxew_state()[20]['r'], 'Tag zurücknehmen: Startwoche nicht mehr gemacht' );
+$_POST = array( 'n' => 7 ); foreach ( $GLOBALS['MXT_HOOKS']['wp_ajax_mxew_w0'] as $cb ) { try { $cb(); } catch ( MxtStop $e ) { $r = $e->payload; } }
 // Halt eintragen
 $off = 60; $dt = gmdate( 'Y-m-d', time() + $off * 60 );
 $_POST = array( 'h' => 4, 'b' => 7, 'date' => $dt, 'off' => $off ); $r = null; foreach ( $GLOBALS['MXT_HOOKS']['wp_ajax_mxew_halt'] as $cb ) { try { $cb(); } catch ( MxtStop $e ) { $r = $e->payload; } }
 pruefe( $r && $r['success'] && 4 === mxew_halt_daten()[ $dt ]['h'] && 7 === mxew_halt_daten()[ $dt ]['b'], 'Halt und Bemerken gespeichert' );
 $_POST = array( 'h' => 4, 'b' => 7, 'date' => '2001-01-01', 'off' => $off ); $r = null; foreach ( $GLOBALS['MXT_HOOKS']['wp_ajax_mxew_halt'] as $cb ) { try { $cb(); } catch ( MxtStop $e ) { $r = $e->payload; } }
 pruefe( $r && ! $r['success'], 'falsches Datum wird abgelehnt' );
-$GLOBALS['MXT_ANTWORTEN'] = array( 'A.' ); ew( 'chat', array( 'msg' => 'Ich habe die sieben Entdeckungen gemacht. Was fällt dir auf, und wo soll ich starten?', 'k' => 'f' ) );
+$GLOBALS['MXT_ANTWORTEN'] = array( 'A.' ); ew( 'chat', array( 'msg' => 'Ich habe die Startwoche gemacht. Was fällt dir auf, und wo geht es weiter?', 'k' => 'f' ) );
 $sys = (string) end( $GLOBALS['MXT_SYSTEM'] );
-pruefe( false !== strpos( $sys, 'ABLAUF EINER SITZUNG' ) && false !== strpos( $sys, 'SIEBEN ENTDECKUNGEN' ) && false !== strpos( $sys, 'ZUSTANDS-KOMPASS' ), 'Prompt: Ablauf, Entdeckungen, Kompass' );
+pruefe( false !== strpos( $sys, 'ABLAUF EINER SITZUNG' ) && false !== strpos( $sys, 'STARTWOCHE (Stufe 1)' ) && false !== strpos( $sys, 'ZUSTANDS-KOMPASS' ), 'Prompt: Ablauf, Entdeckungen, Kompass' );
 pruefe( false !== strpos( $sys, 'HALT UND BEMERKEN' ) && false !== strpos( $sys, 'Halt 4 von 10, 7x bemerkt' ), 'Prompt: Halt und Bemerken kommen an' );
 
 // Seit 1.777.0: Erwachen mit 15 Stufen (Herz-Anker, drei Hintertüren, Nicht mehr nähren, Stabil bleiben)
-pruefe( 19 === count( mxew_stufen() ), 'Erwachen hat 19 Stufen' );
-pruefe( array( 'Der Herz-Anker', 'Der Nullpunkt', 'Die Spiegel-Inversion', 'Der unmanifeste Pointer', 'Nicht mehr nähren', 'Stabil bleiben' ) === array_map( function ( $i ) { return mxew_stufen()[ $i ][0]; }, range( 14, 19 ) ), 'Titel der Stufen 14 bis 19' );
+pruefe( 16 === count( mxew_stufen() ), 'Erwachen hat 16 Stufen (Startwoche plus 15)' );
+pruefe( array( 'Der Herz-Anker', 'Der Nullpunkt', 'Die Spiegel-Inversion', 'Der unmanifeste Pointer', 'Nicht mehr nähren', 'Stabil bleiben' ) === array_map( function ( $i ) { return mxew_stufen()[ $i ][0]; }, range( 14, 19 ) ), 'Titel der Stufen mit den IDs 14 bis 19' );
 $ok = true; foreach ( mxew_stufen() as $i => $x ) { if ( count( $x ) < 4 || false === strpos( $x[3], 'Beispiel' ) ) { $ok = false; } }
 pruefe( $ok, 'alle 19 Einstiegsfragen mit Beispiel' );
 require_once __DIR__ . '/../modules/140-lehrplan-ueberschriften.php';
-$d = mxlp_daten(); pruefe( isset( $d['erwachen'] ) && 7 === count( $d['erwachen'] ) && 19 === array_sum( array_map( function ( $c ) { return count( $c[1] ); }, $d['erwachen'] ) ), 'Lehrplan: sieben Kapitel mit allen 19 Stufen' );
-$h = mxew_html(); pruefe( false !== strpos( $h, 'Es gibt 19 Stufen' ) && false === strpos( $h, 'in neun Stufen' ), 'Texte nennen 15 Stufen' );
+$d = mxlp_daten(); pruefe( isset( $d['erwachen'] ) && 8 === count( $d['erwachen'] ) && 16 === array_sum( array_map( function ( $c ) { return count( $c[1] ); }, $d['erwachen'] ) ), 'Lehrplan: Startwoche und sieben Kapitel mit allen 16 Stufen' );
+$h = mxew_html(); pruefe( false !== strpos( $h, 'Es gibt 16 Stufen' ) && false === strpos( $h, 'in neun Stufen' ), 'Texte nennen 16 Stufen' );
 $GLOBALS['MXT_ANTWORTEN'] = array( 'A.' ); ew( 'chat', array( 'msg' => 'Hallo', 'k' => '15' ) ); $sys = (string) end( $GLOBALS['MXT_SYSTEM'] );
-pruefe( false !== strpos( $sys, 'Aktuell ist Stufe 15' ) && false !== strpos( $sys, 'Der Nullpunkt' ) && false !== strpos( $sys, 'in 19 Stufen' ), 'Prompt führt durch Stufe 15 von 19' );
-pruefe( false === stripos( implode( ' ', array_map( function ( $x ) { return $x[1] . $x[2]; }, array_slice( mxew_stufen(), 13 ) ) ), 'ärztlich' ), 'keine Arzt-Hinweise in den neuen Stufen' );
+pruefe( false !== strpos( $sys, 'Aktuell ist Stufe 12' ) && false !== strpos( $sys, 'Der Nullpunkt' ) && false !== strpos( $sys, 'in 16 Stufen' ), 'Prompt führt durch Stufe 12 (Nullpunkt) von 16' );
+pruefe( false === stripos( implode( ' ', array_map( function ( $x ) { return $x[1] . $x[2]; }, array_slice( mxew_stufen(), 9 ) ) ), 'ärztlich' ), 'keine Arzt-Hinweise in den neuen Stufen' );
 
 // Seit 1.778.0: vier Vorlektionen, Umzug der alten Nummern
-pruefe( 'Was Erwachen hier bedeutet' === mxew_stufen()[1][0] && 'Der Körper reagiert' === mxew_stufen()[4][0] && 'Das Ich beobachten' === mxew_stufen()[5][0], 'Vorlektionen 1 bis 4, Das Ich beobachten ist jetzt Stufe 5' );
-pruefe( false !== strpos( mxew_stufen()[5][1], 'Du sitzt nicht in deinem Kopf, du bemerkst ihn.' ) && false !== strpos( mxew_stufen()[5][3], 'Fangen wir klein an' ), 'Stufe 5 (bisher 1) unverändert' );
-$ok = true; foreach ( range( 1, 4 ) as $i ) { if ( false === strpos( mxew_stufen()[ $i ][3], 'Beispiel' ) ) { $ok = false; } }
-pruefe( $ok, 'Vorlektionen mit Antwortart und Beispiel' );
+pruefe( 'Startwoche' === mxew_stufen()[20][0] && 1 === mxew_nr( 20 ) && 'Das Ich beobachten' === mxew_stufen()[5][0] && 2 === mxew_nr( 5 ), 'Startwoche ist Stufe 1, Das Ich beobachten Stufe 2' );
+pruefe( false !== strpos( mxew_stufen()[5][1], 'Du sitzt nicht in deinem Kopf, du bemerkst ihn.' ) && false !== strpos( mxew_stufen()[5][3], 'Fangen wir klein an' ), 'Das Ich beobachten unverändert' );
+pruefe( 'Der Herz-Anker' === array_values( mxew_stufen() )[ 7 ][0] && 8 === mxew_nr( 14 ) && 9 === mxew_nr( 11 ), 'Herz-Anker steht vor Welt und Loslassen (Nr. 8)' );
+pruefe( false !== strpos( mxew_stufen()[15][1], 'Stufe 10 (Alles loslassen)' ) && false !== strpos( mxew_stufen()[15][1], 'Stufe 8 (Herz-Anker)' ), 'Verweise nutzen die neuen Nummern' );
+pruefe( false !== strpos( mxew_stufen()[6][2], 'Telefonat' ), 'Rolle am Telefon steckt in Rollen und Masken' );
 // Umzug: ein Nutzer mit alter Nummerierung
 $GLOBALS['MXT_META'][7] = array( 'mxew_s' => array( 1 => array( 'r' => 2, 'd' => array() ), 3 => array( 'r' => 1, 'd' => array() ) ), 'mxew_note' => array( 1 => 'alt eins' ), 'mxew_chat' => array( 'f' => array( array( 'r' => 'u', 't' => 'x' ) ), 2 => array( array( 'r' => 'u', 't' => 'y' ) ) ), 'mxdz_tl' => array( 'ew1' => 5, 'dz1' => 9 ) );
 $alt = $GLOBALS['MXT_META'][1]; $GLOBALS['MXT_META'][1] = $GLOBALS['MXT_META'][7];
@@ -127,12 +132,19 @@ pruefe( false === stripos( $alle, 'Arzt' ) && false === stripos( $alle, 'ärztli
 
 // Reiter-Reihenfolge und Freies Gespräch ohne Kursliste
 $o = array(); preg_match_all( '/data-t="(\w+)">([^<]+)</', $h, $mm ); $o = $mm[2];
-pruefe( array( 'Start', 'Startwoche', 'Kurs', 'Freies Gespräch', 'Lehrplan', 'Erkenntnisse' ) === $o, 'Reiter in der Reihenfolge Start, Startwoche, Kurs, Freies Gespräch, Lehrplan, Erkenntnisse' );
+pruefe( array( 'Start', 'Kurs', 'Freies Gespräch', 'Lehrplan', 'Erkenntnisse' ) === $o, 'Reiter in der Reihenfolge Start, Kurs, Freies Gespräch, Lehrplan, Erkenntnisse' );
 $sp = substr( $h, strpos( $h, 'data-p="sp"' ), 1200 );
 pruefe( false === strpos( $sp, 'data-k="1"' ) && false !== strpos( $sp, 'id="mxew-m"' ), 'Freies Gespräch ohne Kursliste, nur Gespräch' );
 
 // Freies Gespräch: Unterreiter Alle Gespräche
 pruefe( false !== strpos( $h, 'data-sp="alle"' ) && false !== strpos( $h, 'id="mxew-al"' ) && false !== strpos( $h, 'mxew-lm' ) && false !== strpos( $h, '</em>Alle Gespräche' ), 'Unterreiter Alle Gespräche mit Liste und Anzeige' );
+
+// Sperre der Stufen bis zur Startwoche (Admin immer frei)
+$GLOBALS['MXT_ADMIN'] = false; $sv = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array();
+update_user_meta( 1, 'mxew_s', array() ); pruefe( ! mxew_start_ok(), 'ohne Startwoche: Stufen gesperrt (Nicht-Admin)' );
+update_user_meta( 1, 'mxew_s', array( 20 => array( 'r' => 1, 'd' => array() ) ) ); pruefe( mxew_start_ok(), 'mit Startwoche: Stufen offen' );
+$GLOBALS['MXT_ADMIN'] = true; update_user_meta( 1, 'mxew_s', array() ); pruefe( mxew_start_ok(), 'Admin ist immer frei' );
+update_user_meta( 1, 'mxew_s', $sv );
 
 if ( $fehler ) { echo "FEHLER (" . count( $fehler ) . " von $zahl):\n - " . implode( "\n - ", $fehler ) . "\n"; exit( 1 ); }
 echo "ALLES OK (Erwachen Voraussetzung, $zahl Prüfungen)\n";

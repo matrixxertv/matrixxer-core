@@ -27,15 +27,8 @@ function mxlp_daten() {
 	}
 	if ( function_exists( 'mxew_ok' ) && mxew_ok() && function_exists( 'mxew_stufen' ) ) {
 		$s = mxew_stufen(); $t = function ( $a ) use ( $s ) { $l = array(); foreach ( $a as $i ) { if ( isset( $s[ $i ] ) ) { $l[] = (string) $s[ $i ][0]; } } return $l; };
-		$o['erwachen'] = array(
-			array( 'Kapitel 1: Ankommen', $t( array( 1, 2, 3, 4 ) ) ),
-			array( 'Kapitel 2: Das Ich erkennen', $t( array( 5, 6 ) ) ),
-			array( 'Kapitel 3: Beobachten und erkennen', $t( array( 7, 8, 9, 10 ) ) ),
-			array( 'Kapitel 4: Die Welt und das Loslassen', $t( array( 11, 12 ) ) ),
-			array( 'Kapitel 5: Im Alltag', $t( array( 13 ) ) ),
-			array( 'Kapitel 6: Anker und die drei Hintertüren', $t( array( 14, 15, 16, 17 ) ) ),
-			array( 'Kapitel 7: Nicht mehr nähren und stabil bleiben', $t( array( 18, 19 ) ) ),
-		);
+		$o['erwachen'] = array(); $kn = 0;
+		foreach ( mxew_ordnung() as $ki => $k ) { $o['erwachen'][] = array( 0 === $ki ? 'Startwoche (7 Tage)' : 'Kapitel ' . ( ++$kn ) . ': ' . $k[0], $t( $k[1] ) ); }
 	}
 	return $o;
 }
