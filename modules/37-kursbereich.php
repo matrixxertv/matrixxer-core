@@ -318,6 +318,15 @@ function mxk_login_url_for( $kurs_id, $join = false ) {
 	return add_query_arg( array( 'action' => 'mxk_login', 'kurs' => $kurs_id, 'join' => $join ? 1 : 0 ), admin_url( 'admin-post.php' ) );
 }
 
+function mxk_vorhanden_knoepfe( $err, $kurs_id = 0 ) {
+	if ( 'vorhanden' !== $err ) { return ''; }
+	$st = 'display:inline-block!important;box-sizing:border-box;margin:6px 8px 6px 0!important;padding:13px 22px!important;border-radius:999px!important;font-weight:700!important;font-size:1rem!important;text-decoration:none!important;text-align:center;min-width:170px;max-width:100%;';
+	$h  = '<p class="mxk-vorh" style="margin:4px 0 14px!important">';
+	$h .= '<a href="' . esc_url( mxk_login_url_for( (int) $kurs_id ) ) . '" style="' . $st . 'background:#e8c76a!important;color:#14112b!important;border:2px solid #e8c76a!important">' . esc_html( mxk_s( 'Jetzt einloggen', 'Log in now', (int) $kurs_id ) ) . '</a>';
+	$h .= '<a href="' . esc_url( function_exists( 'wp_lostpassword_url' ) ? wp_lostpassword_url() : wp_login_url() ) . '" style="' . $st . 'background:transparent!important;color:#fff!important;border:2px solid #e8c76a!important">' . esc_html( mxk_s( 'Passwort vergessen', 'Forgot password', (int) $kurs_id ) ) . '</a>';
+	return $h . '</p>';
+}
+
 function mxk_buy_url( $kurs_id ) {
 	$u = get_post_meta( $kurs_id, '_mxk_kaufurl', true );
 	if ( $u ) { return $u; }
@@ -350,7 +359,7 @@ function mxk_access_box( $kurs_id, $titel_de = '', $titel_en = '' ) {
 		if ( is_user_logged_in() ) {
 			$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">' . wp_nonce_field( 'mxk_join', '_wpnonce', true, false ) . '<input type="hidden" name="action" value="mxk_join"><input type="hidden" name="kurs" value="' . (int) $k . '"><button class="mxk-btn">' . esc_html( mxk_s( 'Kostenlos starten', 'Start for free', $k ) ) . '</button></form>';
 		} else {
-			if ( $err && isset( $msgs[ $err ] ) ) { $gr = isset( $_GET['mxk_grund'] ) ? sanitize_key( wp_unslash( $_GET['mxk_grund'] ) ) : ''; $h .= '<p class="mxk-fehler">' . esc_html( $msgs[ $err ] ) . ( $gr ? ' <span class="mxk-small">(' . esc_html( $gr ) . ')</span>' : '' ) . '</p>'; }
+			if ( $err && isset( $msgs[ $err ] ) ) { $gr = isset( $_GET['mxk_grund'] ) ? sanitize_key( wp_unslash( $_GET['mxk_grund'] ) ) : ''; $h .= '<p class="mxk-fehler">' . esc_html( $msgs[ $err ] ) . ( $gr ? ' <span class="mxk-small">(' . esc_html( $gr ) . ')</span>' : '' ) . '</p>';  $h .= mxk_vorhanden_knoepfe( $err, $k ); }
 			$h .= '<form class="mxk-reg" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxk_register"><input type="hidden" name="kurs" value="' . (int) $k . '">';
 			$h .= '<p><label>' . esc_html( mxk_s( 'Vorname', 'First name', $k ) ) . '<br><input type="text" name="mxk_vorname" required autocomplete="given-name"></label></p>';
 			$h .= '<p><label>' . esc_html( mxk_s( 'Nachname (optional)', 'Last name (optional)', $k ) ) . '<br><input type="text" name="mxk_nachname" autocomplete="family-name"></label></p>';
