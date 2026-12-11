@@ -41,6 +41,9 @@ $ok( false === strpos( $h, 'Neueste' ), 'Keine Neueste Produkte mehr' );
 $ok( 1 === preg_match( '/data-p="transmissionen"(?:(?!data-p=).)*?<em>2 Produkte/s', $h ), 'Transmissionen zählt Infinity Portal und Fragen an FLUX' );
 $ok( 1 === preg_match( '/data-p="kostenlos".*?<em>1 Produkt</s', $h ), 'Kostenlos eigener Bereich mit ChangeNow' );
 $ok( substr_count( $h, 'FLUX Infinity Portal' ) >= 2, 'Infinity Portal in Übersicht und Transmissionen' );
+$ok( 1 === preg_match( '/data-p="coaching".*?FLUX Infinity Portal/s', $h ), 'Infinity Portal auch bei Coaching' );
+$ok( false !== strpos( mxshn_sektion( 'T', '', '#000', '#fff', array_fill( 0, 8, wc_get_product( 1 ) ) ), '--n:8' ), 'Acht Produkte stehen in einer Reihe' );
+$ok( false !== strpos( mxshn_sektion( 'T', '', '#000', '#fff', array_fill( 0, 5, wc_get_product( 1 ) ) ), '--n:6' ), 'Fünf Produkte bleiben bei sechs Spalten' );
 $ok( false !== strpos( $h, 'Phase 1 und 2 nach Masterprotokoll' ), 'Phasen-Überschrift im Essenzen-Bereich' );
 if ( $fehler ) { echo count( $fehler ), " FEHLER:\n- ", implode( "\n- ", $fehler ), "\n"; exit( 1 ); }
 echo "ALLES OK (Shop neu)\n";

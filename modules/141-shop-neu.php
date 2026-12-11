@@ -137,7 +137,8 @@ function mxshn_karte( $p ) {
 
 function mxshn_sektion( $titel, $zeile, $farbe, $pastell, $produkte, $link = '' ) {
 	if ( ! $produkte ) { return ''; }
-	$h  = '<section class="mxshn-s" style="--c:' . esc_attr( $farbe ) . ';--t:' . esc_attr( $pastell ) . '">';
+	$n  = count( $produkte ); $sp = ( $n >= 7 && $n <= 8 ) ? $n : 6; // 7 oder 8 Produkte stehen am Desktop in einer Reihe
+	$h  = '<section class="mxshn-s' . ( $sp > 6 ? ' mxshn-eng' : '' ) . '" style="--c:' . esc_attr( $farbe ) . ';--t:' . esc_attr( $pastell ) . ';--n:' . (int) $sp . '">';
 	$h .= '<header><h2>' . esc_html( $titel ) . '</h2>';
 	if ( $zeile ) { $h .= '<span class="mxshn-u">' . esc_html( $zeile ) . '</span>'; }
 	if ( $link ) { $h .= '<span class="mxshn-l">' . $link . '</span>'; }
@@ -158,7 +159,7 @@ function mxshn_css() {
 	. '.mxshn-s h2{margin:0;font-size:22px;line-height:1.2;color:#1c1830}'
 	. '.mxshn-u{color:#5a5670;font-size:14px}'
 	. '.mxshn-l{margin-left:auto;font-weight:600;font-size:14px}.mxshn-l a{color:#3b2f7a!important;text-decoration:none!important}.mxshn-l a:hover{text-decoration:underline!important}'
-	. '.mxshn-g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}'
+	. '.mxshn-g{display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:12px}.mxshn-eng .mxshn-g{gap:10px}.mxshn-eng .mxshn-t{font-size:13px;padding:8px 8px 2px}.mxshn-eng .mxshn-p{font-size:13px;padding:2px 8px 9px}'
 	. '.mxshn-c{display:flex;flex-direction:column;background:var(--t);border:1px solid var(--c);border-radius:12px;overflow:hidden;text-decoration:none!important;color:#1c1830!important;transition:transform .15s,box-shadow .15s}'
 	. '.mxshn-c:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(20,16,46,.14)}'
 	. '.mxshn-i{display:block;aspect-ratio:1/1;background:#fff;overflow:hidden}.mxshn-i img{width:100%;height:100%;object-fit:cover;display:block;margin:0}'
@@ -177,8 +178,8 @@ function mxshn_css() {
 	. '.mxshn-b b{font-size:16px;line-height:1.2}.mxshn-b span{font-size:13px;color:#5a5670;line-height:1.3}.mxshn-b em{font-style:normal;font-size:13px;font-weight:600;color:#3b2f7a}'
 	. '.mxshn-n{margin:0 0 16px;font-size:14px;color:#5a5670}.mxshn-n a{color:#3b2f7a!important;font-weight:600}'
 	. 'body.mxshn-on ul.products,body.mxshn-on .woocommerce-pagination,body.mxshn-on .woocommerce-result-count,body.mxshn-on .woocommerce-ordering{display:none!important}'
-	. '@media(max-width:1000px){.mxshn-g{grid-template-columns:repeat(3,minmax(0,1fr))}.mxshn-bg{grid-template-columns:repeat(4,minmax(0,1fr))}}'
-	. '@media(max-width:600px){.mxshn{padding:6px 8px 24px}.mxshn-sf{max-width:none}.mxshn-g,.mxshn-bg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mxshn-s{padding:12px 10px 14px}.mxshn-s h2{font-size:19px}.mxshn-l{margin-left:0;width:100%}}'
+	. '@media(max-width:1000px){.mxshn-g{grid-template-columns:repeat(3,minmax(0,1fr))}.mxshn-eng .mxshn-g{grid-template-columns:repeat(4,minmax(0,1fr))}.mxshn-bg{grid-template-columns:repeat(4,minmax(0,1fr))}}'
+	. '@media(max-width:600px){.mxshn{padding:6px 8px 24px}.mxshn-sf{max-width:none}.mxshn-g,.mxshn-eng .mxshn-g,.mxshn-bg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mxshn-s{padding:12px 10px 14px}.mxshn-s h2{font-size:19px}.mxshn-l{margin-left:0;width:100%}}'
 	. '</style>';
 }
 
@@ -211,6 +212,7 @@ function mxshn_liste() {
 		foreach ( array( 'essenzen', 'transmissionen', 'kurse', 'coaching' ) as $k ) {
 			if ( mxshn_in( $p, $bereiche[ $k ][1] ) ) { $liste[ $k ][] = $p; }
 		}
+		if ( false !== strpos( mxshn_norm( $p->get_name() ), 'infinityportal' ) && ! in_array( $p, $liste['coaching'], true ) ) { $liste['coaching'][] = $p; } // FLUX Infinity Portal auch bei Coaching
 	}
 	return $liste;
 }
@@ -352,13 +354,13 @@ add_action( 'woocommerce_process_product_meta', function ( $id ) {
 	if ( $v < 1 ) { delete_post_meta( $id, '_mxshn_basic' ); } else { update_post_meta( $id, '_mxshn_basic', $v ); }
 } );
 
-/* Einmalige Vorbelegung: VitaZen, UltiMate, Harmonix, Mentor Portal, Fragen an FLUX, Ruhepol */
+/* Einmalige Vorbelegung (Stand 11.12.2026): VitaZen, UltiMate, OmniGuard, MindShift, HarmoniX, Mentor Portal, Fragen an FLUX, Ruhepol */
 add_action( 'init', function () {
-	if ( get_option( 'mxshn_basic_seed' ) || ! function_exists( 'wc_get_products' ) ) { return; }
+	if ( get_option( 'mxshn_basic_seed2' ) || ! function_exists( 'wc_get_products' ) ) { return; }
 	$excl = function_exists( 'mx_english_product_ids' ) ? mx_english_product_ids() : array();
 	$prods = wc_get_products( array( 'status' => 'publish', 'limit' => -1, 'exclude' => $excl ) );
 	if ( ! $prods ) { return; }
-	$want = array( 'vitazen', 'ultimate', 'harmonix', 'mentorportal', 'antwortenvonflux', 'ruhepol' );
+	$want = array( 'vitazen', 'ultimate', 'omniguard', 'mindshift', 'harmonix', 'mentorportal', 'antwortenvonflux', 'ruhepol' );
 	foreach ( $want as $i => $key ) {
 		$best = null;
 		foreach ( $prods as $p ) {
@@ -368,5 +370,5 @@ add_action( 'init', function () {
 		}
 		if ( $best ) { update_post_meta( $best->get_id(), '_mxshn_basic', $i + 1 ); }
 	}
-	update_option( 'mxshn_basic_seed', 1 );
+	update_option( 'mxshn_basic_seed2', 1 ); update_option( 'mxshn_basic_seed', 1 );
 }, 30 );
