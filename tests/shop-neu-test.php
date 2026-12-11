@@ -28,6 +28,7 @@ function wc_get_products() { return $GLOBALS['MXT_PRODS']; }
 function wc_get_product( $id ) { foreach ( $GLOBALS['MXT_PRODS'] as $p ) { if ( $p->id === $id ) { return $p; } } return null; }
 function get_posts() { return array( 2, 1, 7 ); }
 function has_term( $t, $tax, $id ) { $p = wc_get_product( $id ); return (bool) array_intersect( (array) $t, $p->cats ); }
+function get_post_meta( $id, $k ) { return ( '_mxshn_kurz' === $k && 2 === (int) $id ) ? 'UltiMate: All-in-One Wonder' : ''; }
 function get_permalink( $id ) { return '/p/' . $id; }
 function home_url( $p = '' ) { return 'https://x.de' . $p; }
 function wc_get_page_permalink() { return 'https://x.de/shop/'; }
@@ -48,6 +49,7 @@ $ok( false !== strpos( mxshn_sektion( 'T', '', '#000', '#fff', array_fill( 0, 3,
 $uebers = mxshn_panel_uebersicht( mxshn_liste() ); $pos = array(); foreach ( array( 'Basic: dein Einstieg', '<h2>Kurse<', '<h2>Essenzen<', '<h2>Coaching<', '<h2>Transmissionen<', '<h2>Kostenlos<' ) as $m ) { $pos[] = strpos( $uebers, $m ); }
 $ok( ! in_array( false, $pos, true ) && $pos === array_values( array_unique( $pos ) ) && $pos === ( function ( $a ) { sort( $a ); return $a; } )( $pos ), 'Übersicht: Basic, Kurse, Essenzen, Coaching, Transmissionen, Kostenlos' );
 $ok( false !== strpos( $uebers, 'mxshn-pf r' ), 'Essenzen mit Pfeilen zum Verschieben' );
+$ok( false !== strpos( $h, '>UltiMate: All-in-One Wonder<' ) && false !== strpos( $h, '>FLUX Infinity Portal<' ), 'Kurztitel wird genutzt, sonst voller Name' );
 $ok( false !== strpos( $h, 'Phase 1 und 2 nach Masterprotokoll' ), 'Phasen-Überschrift im Essenzen-Bereich' );
 if ( $fehler ) { echo count( $fehler ), " FEHLER:\n- ", implode( "\n- ", $fehler ), "\n"; exit( 1 ); }
 echo "ALLES OK (Shop neu)\n";

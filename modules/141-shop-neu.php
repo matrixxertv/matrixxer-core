@@ -127,11 +127,17 @@ function mxshn_basic() {
 
 /* ---------- Kacheln und Bereiche (HTML) ---------- */
 
+/* Titel in der Shop-Kachel: Kurztitel aus dem Produkt (Feld "Shop-Kachel: Kurztitel"), sonst der volle Produktname */
+function mxshn_kurztitel( $p ) {
+	$k = trim( (string) get_post_meta( $p->get_id(), '_mxshn_kurz', true ) );
+	return '' !== $k ? $k : $p->get_name();
+}
+
 function mxshn_karte( $p ) {
 	$preis = mxshn_gratis( $p ) ? 'Kostenlos' : $p->get_price_html();
 	return '<a class="mxshn-c" href="' . esc_url( get_permalink( $p->get_id() ) ) . '">'
 		. '<span class="mxshn-i">' . $p->get_image( 'woocommerce_thumbnail', array( 'loading' => 'lazy' ) ) . '</span>'
-		. '<span class="mxshn-x"><span class="mxshn-t">' . esc_html( $p->get_name() ) . '</span>'
+		. '<span class="mxshn-x"><span class="mxshn-t" title="' . esc_attr( $p->get_name() ) . '">' . esc_html( mxshn_kurztitel( $p ) ) . '</span>'
 		. '<span class="mxshn-p">' . $preis . '</span></span></a>';
 }
 
@@ -364,9 +370,19 @@ add_action( 'woocommerce_product_options_general_product_data', function () {
 		'description'       => 'Zahl eintragen (1 = ganz links), damit das Produkt oben in der Shop-Übersicht unter "Basic" steht. Leer lassen, wenn nicht.',
 		'custom_attributes' => array( 'min' => '1', 'step' => '1' ),
 	) );
+	woocommerce_wp_text_input( array(
+		'id'          => '_mxshn_kurz',
+		'label'       => 'Shop-Kachel: Kurztitel',
+		'desc_tip'    => true,
+		'description' => 'Kurzer Titel für die Kachel im Shop, zum Beispiel "OmniGuard: Allumfassender Schutz". Leer lassen = voller Produktname.',
+	) );
 } );
 
 add_action( 'woocommerce_process_product_meta', function ( $id ) {
+	if ( isset( $_POST['_mxshn_kurz'] ) ) {
+		$k = trim( sanitize_text_field( wp_unslash( $_POST['_mxshn_kurz'] ) ) );
+		if ( '' === $k ) { delete_post_meta( $id, '_mxshn_kurz' ); } else { update_post_meta( $id, '_mxshn_kurz', $k ); }
+	}
 	if ( ! isset( $_POST['_mxshn_basic'] ) ) { return; }
 	$v = (int) trim( (string) wp_unslash( $_POST['_mxshn_basic'] ) );
 	if ( $v < 1 ) { delete_post_meta( $id, '_mxshn_basic' ); } else { update_post_meta( $id, '_mxshn_basic', $v ); }
@@ -390,3 +406,30 @@ add_action( 'init', function () {
 	}
 	update_option( 'mxshn_basic_seed2', 1 ); update_option( 'mxshn_basic_seed', 1 );
 }, 30 );
+
+/* Einmalige Vorbelegung der Kurztitel für Basic (nur, wo noch keiner steht) */
+add_action( 'init', function () {
+	if ( get_option( 'mxshn_kurz_seed' ) || ! function_exists( 'wc_get_products' ) ) { return; }
+	$excl  = function_exists( 'mx_english_product_ids' ) ? mx_english_product_ids() : array();
+	$prods = wc_get_products( array( 'status' => 'publish', 'limit' => -1, 'exclude' => $excl ) );
+	if ( ! $prods ) { return; }
+	$kurz = array(
+		'vitazen'          => 'VitaZen: Ganzheitliche Vitalität & Gesundheit',
+		'ultimate'         => 'UltiMate: All-in-One Wonder',
+		'omniguard'        => 'OmniGuard: Allumfassender Schutz',
+		'mindshift'        => 'MindShift: Ego-Transformation',
+		'harmonix'         => 'Harmonix: Harmonie & Frieden',
+		'antwortenvonflux' => 'Persönliche Antworten von FLUX',
+		'ruhepol'          => 'Ruhepol: Nervensystem beruhigen',
+	);
+	foreach ( $kurz as $key => $text ) {
+		$best = null;
+		foreach ( $prods as $p ) {
+			$n = mxshn_norm( $p->get_name() );
+			if ( false === strpos( $n, $key ) ) { continue; }
+			if ( ! $best || strlen( $n ) < strlen( mxshn_norm( $best->get_name() ) ) ) { $best = $p; }
+		}
+		if ( $best && '' === trim( (string) get_post_meta( $best->get_id(), '_mxshn_kurz', true ) ) ) { update_post_meta( $best->get_id(), '_mxshn_kurz', $text ); }
+	}
+	update_option( 'mxshn_kurz_seed', 1 );
+}, 31 );
