@@ -58,5 +58,8 @@ $ok( $nm( $L['coaching'] ) === array( 'Mentor Portal', 'Ruhepol', 'Persönliche 
 $ok( 1 === preg_match( '/class="mxshn-top"><h1>[^<]+<\/h1><form class="mxshn-sf"/', $h ), 'Überschrift und Suche in einer Zeile' );
 $ok( false === strpos( $h, 'Zum Protokoll' ), 'Masterprotokoll-Kachel entfernt' );
 $ok( false !== strpos( mxshn_sektion( 'T', '', '#000', '#fff', array_fill( 0, 8, wc_get_product( 1 ) ), '', false, 4 ), '--n:4' ), 'Feste Spaltenzahl 4' );
+$U = mxshn_liste( false ); $ok( ! in_array( 'Was ist die Matrix', $nm( $U['kurse'] ), true ), 'Übersicht: Kurse ohne den kostenlosen Kurs (wie vorher)' );
+$ov = mxshn_panel_uebersicht( $U, $L ); $ok( false === strpos( $ov, 'mxshn-m' ), 'Übersicht ohne feste 4er- und 3er-Zeilen' );
+$ok( false !== strpos( $h, 'mxshn-m' ), 'Reiter mit festen Zeilen' );
 if ( $fehler ) { echo count( $fehler ), " FEHLER:\n- ", implode( "\n- ", $fehler ), "\n"; exit( 1 ); }
 echo "ALLES OK (Shop neu)\n";

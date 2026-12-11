@@ -243,7 +243,7 @@ function mxshn_ordnen( $prod, $folge ) {
 	return array_merge( $aus, array_values( $rest ) );
 }
 
-function mxshn_liste() {
+function mxshn_liste( $reiter = true ) {
 	$bereiche = mxshn_bereiche();
 	$liste    = array();
 	foreach ( $bereiche as $k => $b ) { $liste[ $k ] = array(); }
@@ -254,19 +254,20 @@ function mxshn_liste() {
 		}
 		if ( false !== strpos( mxshn_norm( $p->get_name() ), 'infinityportal' ) && ! in_array( $p, $liste['coaching'], true ) ) { $liste['coaching'][] = $p; } // FLUX Infinity Portal auch bei Coaching
 	}
-	// kostenlose Kurse stehen auch unter Kurse (und weiter unter Kostenlos)
+	if ( ! $reiter ) { return $liste; } // Shop Übersicht: Liste wie sie ist
+	// nur in den Reitern: kostenlose Kurse stehen auch unter Kurse (und weiter unter Kostenlos), feste Reihenfolge
 	foreach ( $liste['kostenlos'] as $p ) { if ( mxshn_in( $p, $bereiche['kurse'][1] ) && ! in_array( $p, $liste['kurse'], true ) ) { $liste['kurse'][] = $p; } }
 	foreach ( array( 'kurse', 'coaching' ) as $k ) { $liste[ $k ] = mxshn_ordnen( $liste[ $k ], mxshn_folge( $k ) ); }
 	return $liste;
 }
 
-function mxshn_panel_uebersicht( $liste ) {
+function mxshn_panel_uebersicht( $liste, $reiter = null ) {
 	$bereiche = mxshn_bereiche();
 	$h = mxshn_sektion( 'Basic: dein Einstieg', 'Die wichtigsten Essenzen und Begleitung für den Start', '#c9a24a', '#fbf6e8', mxshn_basic() );
 	foreach ( array( 'kurse', 'essenzen', 'coaching', 'transmissionen', 'kostenlos' ) as $k ) {
 		$b    = $bereiche[ $k ];
 		$prod = $liste[ $k ];
-		$n    = count( $prod );
+		$n    = $reiter ? count( $reiter[ $k ] ) : count( $prod );
 		$txt  = ( 'essenzen' === $k ) ? 'Alle ' . $n . ' Essenzen nach Masterprotokoll' : 'Alle ' . $n . ' ansehen';
 		$link = '<a href="' . esc_url( mxshn_term_url( $b[1] ) ) . '" data-go="' . esc_attr( $k ) . '">' . esc_html( $txt ) . ' &rarr;</a>';
 		if ( 'essenzen' === $k ) {
@@ -278,7 +279,7 @@ function mxshn_panel_uebersicht( $liste ) {
 			$h .= mxshn_sektion( $b[0], $b[4], $b[2], $b[3], $ges, $link, true );
 			continue;
 		}
-		$h .= mxshn_sektion( $b[0], $b[4], $b[2], $b[3], $prod, $link, false, mxshn_spalten( $k ) );
+		$h .= mxshn_sektion( $b[0], $b[4], $b[2], $b[3], $prod, $link );
 	}
 	return $h;
 }
@@ -287,7 +288,8 @@ function mxshn_panel_uebersicht( $liste ) {
 
 function mxshn_seite() {
 	$bereiche = mxshn_bereiche();
-	$liste    = mxshn_liste();
+	$liste    = mxshn_liste();        // Reiter (feste Reihenfolge, Kurse mit kostenlosem Kurs)
+	$uliste   = mxshn_liste( false ); // Shop Übersicht wie zuvor
 	$shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/shop/' );
 
 	// Welcher Bereich ist zuerst offen?
@@ -329,7 +331,7 @@ function mxshn_seite() {
 	$h .= '</div>';
 
 	// Bereiche darunter
-	$h .= '<div class="mxshn-pn" data-p="uebersicht">' . mxshn_panel_uebersicht( $liste ) . '</div>';
+	$h .= '<div class="mxshn-pn" data-p="uebersicht">' . mxshn_panel_uebersicht( $uliste, $liste ) . '</div>';
 	foreach ( $bereiche as $k => $b ) {
 		$inhalt = ( 'essenzen' === $k ) ? mxshn_essenzen_html( $liste[ $k ] ) : mxshn_sektion( $b[0], $b[4], $b[2], $b[3], $liste[ $k ], '', false, mxshn_spalten( $k ) );
 		$h .= '<div class="mxshn-pn" data-p="' . esc_attr( $k ) . '">' . $inhalt . '</div>';
