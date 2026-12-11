@@ -51,7 +51,7 @@ function mxp_ist_frei( $key ) {
 // Menü nach Zugang gefiltert: Käufer sehen nur, was für sie offen ist (Admin alles)
 function mxp_menue() {
 	$map = array( 'Wandel mit Alma' => 'wandel', 'Klartraum mit Luna' => 'klartraum', 'Matrixxer AI Mind' => 'wissen', 'Deep Dive' => 'durchlauf', 'Traumdeutung mit Luna' => 'traumdeutung', 'Meine Analyse mit Alma' => 'analyse' );
-	$adm = current_user_can( 'manage_options' ); $o = array(); $bm = array( 'Astralreisen mit Luna' => 'astral', 'Dissoziation' => 'dissoziation' );
+	$adm = current_user_can( 'manage_options' ); $o = array(); $bm = array( 'Astralreisen mit Luna' => 'astral', 'Dissoziation' => 'dissoziation', 'Erwachen mit Cognitus' => 'erwachen' );
 	foreach ( mxp_menue_roh() as $m ) {
 		if ( isset( $bm[ $m[1] ] ) && mxp_bald( $bm[ $m[1] ] ) ) { continue; }
 		if ( ! $adm ) {
@@ -74,7 +74,7 @@ function mxp_leiste_html() {
 		if ( $tr > $best ) { $best = $tr; $on = $i; }
 	}
 	$kurz = array( 'Wandel mit Alma' => 'Alma', 'Klartraum mit Luna' => 'Luna', 'Meine Analyse mit Alma' => 'Analyse' );
-	$svg = array( 'Wandel mit Alma' => 'wandel', 'Klartraum mit Luna' => 'klartraum', 'Matrixxer AI Mind' => 'wissen', 'Deep Dive' => 'durchlauf', 'Astralreisen' => 'astral', 'Astralreisen mit Luna' => 'astral', 'Dissoziation' => 'dissoziation' );
+	$svg = array( 'Wandel mit Alma' => 'wandel', 'Klartraum mit Luna' => 'klartraum', 'Matrixxer AI Mind' => 'wissen', 'Deep Dive' => 'durchlauf', 'Astralreisen' => 'astral', 'Astralreisen mit Luna' => 'astral', 'Dissoziation' => 'dissoziation', 'Erwachen mit Cognitus' => 'dissoziation' );
 	// BaseCamp-Bereiche für das Aufklapp-Fenster (wie beim Knopf „Mentor Portal“ im BaseCamp)
 	$bc = array( array( '🏕️', 'BaseCamp-Startseite', 'Alle Bereiche auf einen Blick', mxco_url() ) );
 	if ( function_exists( 'mxdl_url' ) ) { $bc[] = array( '☑️', 'Mein Tag', 'Aufgaben und Einträge von heute', mxdl_url() ); }
@@ -102,6 +102,7 @@ function mxp_menue_roh() {
 	$o[] = array( '📈', 'Meine Analyse mit Alma', 'Auswertung mit Alma', mxp_url( 'analyse' ) );
 	$o[] = array( '🚀', 'Astralreisen mit Luna', 'Übungsreihe', mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) );
 	$o[] = array( '🌀', 'Dissoziation', 'Die Übungsreihe', mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) );
+	$o[] = array( '🌅', 'Erwachen mit Cognitus', 'Sich selbst verlernen', mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation', 'sv' => 1 ) ) );
 	if ( function_exists( 'mxst_url' ) ) { $o[] = array( '🧘', 'Ruhepol', 'Nervensystem beruhigen', mxst_url() ); }
 	return $o;
 }
