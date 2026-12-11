@@ -255,7 +255,7 @@ function mxgast_html( $weeks ) {
 	$login = esc_url( function_exists( 'mxk_login_url_for' ) ? mxk_login_url_for( $pid ) : wp_login_url() );
 	$pp = esc_url( home_url( '/produkt/matrixxer-portal-spirituelle-entwicklung/' ) );
 	// 1. Start
-	$h .= '<section class="mxg-sec mxn-lum mxg-hero"><div class="tx"><span class="mxg-ey">0 POINT NEXXUS · BaseCamp kostenlos</span><h1>Dein Raum für Bewusstsein, Träume und innere Freiheit</h1>'
+	$h .= '<section class="mxg-sec mxn-lum mxg-hero"><div class="tx"><span class="mxg-ey">ZERO POINT NEXXUS · BaseCamp kostenlos</span><h1>Dein Raum für Bewusstsein, Träume und innere Freiheit</h1>'
 		. '<p class="su">Beobachten, träumen, zur Ruhe kommen und alte Muster verwandeln. Mit Tagesplan, Jahresweg und persönlichen Begleitern. In der App, am Handy und am Computer.</p>'
 		. '<div class="mxn-bt"><a class="mxg-cta" href="#anmelden">Kostenlos dabei sein</a><a class="mxn-b2" href="' . $login . '">Ich habe schon ein Konto</a></div>'
 		. '<p class="fr">Danach sofort freigeschaltet: <b>Seminar „Was ist die Matrix“, Light Reset, ChangeNow und Mediathek.</b></p></div>'
@@ -286,7 +286,7 @@ function mxgast_html( $weeks ) {
 		array( 'b-seele', '🔮', 'Traumdeutung, Ruhepol und Auswertung', 'Dein Seelenportal', 'Deute deine Träume, bring dein Nervensystem in vier Wochen zur Ruhe und lass dir zeigen, was sich in dir verändert.' ),
 	);
 	// 2. Zwei Welten als Reiter, darunter der Inhalt der gewählten Welt
-	$h .= '<section class="mxg-sec mxn-lum" id="welten"><div class="mxn-h"><span class="mxg-ey">0 POINT NEXXUS · zwei Welten</span><h2>Such dir deinen Einstieg</h2><p><b>Tippe auf eine Karte</b> und sieh dir darunter alle Bereiche der Welt an.</p></div><div class="mxn-w" role="tablist">'
+	$h .= '<section class="mxg-sec mxn-lum" id="welten"><div class="mxn-h"><span class="mxg-ey">ZERO POINT NEXXUS · zwei Welten</span><h2>Such dir deinen Einstieg</h2><p><b>Tippe auf eine Karte</b> und sieh dir darunter alle Bereiche der Welt an.</p></div><div class="mxn-w" role="tablist">'
 		. '<div class="mxn-wc on" role="tab" tabindex="0" aria-selected="true" data-w="bc"><span class="tag">KOSTENLOS</span><h3>BaseCamp</h3><p>Wach auf aus dem Autopiloten. Jeden Tag weißt du, was zu tun ist, ein ganzes Jahr lang.</p><ul><li><b>Relax:</b> Atmen, Meditieren, Runterkommen, dein Nervensystem darf aufatmen</li><li><b>Logbuch:</b> Entdecke Muster, die du allein nie siehst</li><li><b>Nachtjournal:</b> Mach deine Nächte zum Forschungsfeld, mit Klarträumen und Astralreisen</li><li><b>Selbsterkenntnis:</b> Erkenne, wer da gerade in dir spricht</li><li><b>Matrix &amp; Realität:</b> Spring in eine andere Realität und lenke deinen Film um</li><li><b>Medialität:</b> Wecke deine Hellsinne</li><li><b>Geschenkt dazu:</b> Seminar „Was ist die Matrix“ (ca. 8,5 Stunden), Light Reset, ChangeNow und Mediathek</li></ul><a class="mxg-cta" href="#anmelden">Kostenlos dabei sein</a><span class="mxn-ov">Alle Bereiche ansehen &#9662;</span></div>'
 		. '<div class="mxn-wc m" role="tab" tabindex="0" aria-selected="false" data-w="mp"><span class="tag">FÜR DIE TIEFE ARBEIT</span><h3>Mentor Portal</h3><p>Persönliche Begleiter, die dich kennen und dich in die tiefste Arbeit führen. Aus dem Wissen von Nicki &amp; Jonathan.</p><ul><li><b>Verlasse deinen Körper:</b> geführte Astralreisen und Klarträume (Luna)</li><li><b>Löse Ängste und alte Muster,</b> statt gegen sie zu kämpfen (Alma)</li><li><b>Erlebe Dissoziation und Erwachen,</b> sicher begleitet (Cognitus)</li><li><b>Triggert dich etwas?</b> Verarbeite es sofort, an der Wurzel (Deep Dive)</li><li><b>Träume deuten lassen</b> und in vier Wochen zur Ruhe finden (Ruhepol)</li><li><b>Ein Preis für alles</b></li></ul><a class="mxg-cta" href="' . $pp . '">Mehr zum Mentor Portal</a><span class="mxn-ov">Alle Bereiche ansehen &#9662;</span></div></div></section>';
 	$h .= '<section class="mxg-sec mxn-lum mxn-pn" id="bereiche" data-p="bc"><div class="mxn-h"><span class="mxg-ey">Welt 1 · kostenlos</span><h2>BaseCamp</h2><p>Dein Basislager für Bewusstsein, Träume und innere Freiheit. Im Zentrum steht das Labor mit deinen fünf Hauptwerkzeugen.</p></div>'
@@ -327,7 +327,7 @@ function mxgast_html_alt( $weeks ) {
 	$pid = function_exists( 'mxco_page_id' ) ? mxco_page_id() : 0;
 	$h = ( function_exists( 'mxco_info_html' ) ? mxco_info_html( $weeks, true, false, false, true ) : '' ) . ( function_exists( 'mxco_lp_css' ) ? mxco_lp_css() : '' ) . mxgast_css() . '<div class="mxg">';
 	// 1. Kopfbereich
-	$h .= '<section class="mxg-sec mxg-dark mxg-hero"><div class="tx"><span class="mxg-ey">0 POINT NEXXUS · BaseCamp kostenlos</span><h1>Dein BaseCamp für Bewusstsein, Träume und innere Freiheit</h1>'
+	$h .= '<section class="mxg-sec mxg-dark mxg-hero"><div class="tx"><span class="mxg-ey">ZERO POINT NEXXUS · BaseCamp kostenlos</span><h1>Dein BaseCamp für Bewusstsein, Träume und innere Freiheit</h1>'
 		. '<p class="su">Ein Jahr lang Schritt für Schritt: beobachten, träumen, zur Ruhe kommen und sich austauschen. In deinem Tempo, am Handy, in der App und am Computer.</p>'
 		. '<a class="mxg-cta" href="#anmelden">Kostenlos dabei sein</a>'
 		. '<p class="fr">Danach sofort freigeschaltet: <b>Seminar „Was ist die Matrix“, Light Reset, ChangeNow und Mediathek.</b></p>'
