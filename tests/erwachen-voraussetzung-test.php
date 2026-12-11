@@ -165,6 +165,9 @@ pruefe( false !== strpos( $sys, 'WICHTIGKEITS-MESSUNG von' ) && false !== strpos
 // Seit 1.785.0: Kapitel Der Tod als Ratgeber
 $st = mxew_stufen(); $ok = true; foreach ( range( 33, 36 ) as $i ) { if ( ! isset( $st[ $i ] ) || false === strpos( $st[ $i ][3], 'Antworte' ) || '' === mxew_einsteiger_html( $i ) ) { $ok = false; } }
 pruefe( $ok && mxew_nr( 33 ) === mxew_nr( 32 ) + 1 && false !== strpos( $st[34][2], 'zehn gewöhnliche Handlungen' ), 'Kapitel Der Tod als Ratgeber mit vier Stufen nach der Selbstwichtigkeit' );
+// Seit 1.786.0: Kapitel Das Nicht-Tun und das Anhalten der Welt
+$st = mxew_stufen(); $ok = true; foreach ( range( 37, 40 ) as $i ) { if ( ! isset( $st[ $i ] ) || false === strpos( $st[ $i ][3], 'Antworte' ) || '' === mxew_einsteiger_html( $i ) ) { $ok = false; } }
+pruefe( $ok && mxew_nr( 37 ) === mxew_nr( 36 ) + 1 && false !== strpos( $st[38][1], 'Stufe 1)' ), 'Kapitel Das Nicht-Tun mit vier Stufen nach dem Tod als Ratgeber, Verweis auf die Startwoche' );
 // Sperre der Stufen bis zur Startwoche (Admin immer frei)
 $GLOBALS['MXT_ADMIN'] = false; $sv = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array();
 update_user_meta( 1, 'mxew_s', array() ); pruefe( ! mxew_start_ok(), 'ohne Startwoche: Stufen gesperrt (Nicht-Admin)' );
