@@ -318,13 +318,23 @@ function mxk_login_url_for( $kurs_id, $join = false ) {
 	return add_query_arg( array( 'action' => 'mxk_login', 'kurs' => $kurs_id, 'join' => $join ? 1 : 0 ), admin_url( 'admin-post.php' ) );
 }
 
+function mxk_login_knoepfe( $kurs_id = 0 ) {
+	$st = 'display:block!important;flex:1 1 170px;box-sizing:border-box;margin:0!important;padding:14px 22px!important;border-radius:999px!important;font-weight:700!important;font-size:1.05rem!important;line-height:1.2!important;text-decoration:none!important;text-align:center!important;max-width:100%;';
+	$h  = '<span style="display:flex;flex-wrap:wrap;gap:10px;margin:0">';
+	$h .= '<a href="' . esc_url( mxk_login_url_for( (int) $kurs_id ) ) . '" style="' . $st . 'background:#e8c76a!important;color:#14112b!important;border:2px solid #e8c76a!important;box-shadow:0 0 18px rgba(232,199,106,.35)">' . esc_html( mxk_s( 'Jetzt einloggen', 'Log in now', (int) $kurs_id ) ) . '</a>';
+	$h .= '<a href="' . esc_url( function_exists( 'wp_lostpassword_url' ) ? wp_lostpassword_url() : wp_login_url() ) . '" style="' . $st . 'background:transparent!important;color:#fff!important;border:2px solid #e8c76a!important">' . esc_html( mxk_s( 'Passwort vergessen', 'Forgot password', (int) $kurs_id ) ) . '</a>';
+	return $h . '</span>';
+}
+
 function mxk_vorhanden_knoepfe( $err, $kurs_id = 0 ) {
 	if ( 'vorhanden' !== $err ) { return ''; }
-	$st = 'display:inline-block!important;box-sizing:border-box;margin:6px 8px 6px 0!important;padding:13px 22px!important;border-radius:999px!important;font-weight:700!important;font-size:1rem!important;text-decoration:none!important;text-align:center;min-width:170px;max-width:100%;';
-	$h  = '<p class="mxk-vorh" style="margin:4px 0 14px!important">';
-	$h .= '<a href="' . esc_url( mxk_login_url_for( (int) $kurs_id ) ) . '" style="' . $st . 'background:#e8c76a!important;color:#14112b!important;border:2px solid #e8c76a!important">' . esc_html( mxk_s( 'Jetzt einloggen', 'Log in now', (int) $kurs_id ) ) . '</a>';
-	$h .= '<a href="' . esc_url( function_exists( 'wp_lostpassword_url' ) ? wp_lostpassword_url() : wp_login_url() ) . '" style="' . $st . 'background:transparent!important;color:#fff!important;border:2px solid #e8c76a!important">' . esc_html( mxk_s( 'Passwort vergessen', 'Forgot password', (int) $kurs_id ) ) . '</a>';
-	return $h . '</p>';
+	return '<p class="mxk-vorh" style="margin:4px 0 14px!important">' . mxk_login_knoepfe( $kurs_id ) . '</p>';
+}
+
+function mxk_konto_box( $kurs_id = 0 ) {
+	return '<div class="mxk-kontobox" style="margin:22px 0 4px!important;padding:18px 18px 18px!important;border:2px solid #e8c76a!important;border-radius:18px!important;background:rgba(232,199,106,.10)!important;box-sizing:border-box">'
+		. '<p style="margin:0 0 12px!important;font-size:1.15rem!important;font-weight:700!important;color:#fff!important;line-height:1.3!important">' . esc_html( mxk_s( 'Du hast schon ein Konto?', 'Already have an account?', (int) $kurs_id ) ) . '</p>'
+		. mxk_login_knoepfe( $kurs_id ) . '</div>';
 }
 
 function mxk_buy_url( $kurs_id ) {
@@ -368,7 +378,7 @@ function mxk_access_box( $kurs_id, $titel_de = '', $titel_en = '' ) {
 			$h .= '<p style="position:absolute;left:-9999px" aria-hidden="true"><label>Website<input type="text" name="mxk_website" tabindex="-1" autocomplete="off"></label></p>';
 			$h .= '<p class="mxk-small"><label><input type="checkbox" name="mx_newsletter_optin" value="yes"> ' . esc_html( mxk_s( 'Ich möchte den kostenlosen Newsletter erhalten (jederzeit abbestellbar).', 'I would like to receive the free newsletter (unsubscribe anytime).', $k ) ) . '</label></p>';
 			$h .= '<p><button class="mxk-btn">' . esc_html( mxk_s( 'Kostenlos starten', 'Start for free', $k ) ) . '</button></p></form>';
-			$h .= '<p class="mxk-small"><a href="' . esc_url( mxk_login_url_for( $k ) ) . '">' . esc_html( mxk_s( 'Schon ein Konto? Einloggen', 'Already have an account? Log in', $k ) ) . '</a></p>';
+			$h .= mxk_konto_box( $k );
 		}
 	} else {
 		$h .= '<p>' . esc_html( mxk_s( 'Dieser Bereich ist für Teilnehmer freigeschaltet. Bitte logge dich mit der E-Mail-Adresse deines Kaufs ein.', 'This area is unlocked for participants. Please log in with the email address of your purchase.', $k ) ) . '</p>';

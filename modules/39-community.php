@@ -417,7 +417,7 @@ function mxco_gate( $weeks = array() ) {
 	$h .= '<p style="position:absolute;left:-9999px" aria-hidden="true"><label>Website<input type="text" name="mxk_website" tabindex="-1" autocomplete="off"></label></p>';
 	$h .= '<p class="mxk-small"><label class="mxlp-chk"><input type="checkbox" name="mx_newsletter_optin" value="yes"><span>Ich möchte den kostenlosen Newsletter erhalten (jederzeit abbestellbar).</span></label></p>';
 	$h .= '<p><button class="mxk-btn">Kostenlos dabei sein</button></p><p class="mxlp-priv">&#128274; Dein Journal und dein Logbuch bleiben privat. Nur du siehst sie, es sei denn, du teilst etwas ausdrücklich.</p></form>';
-	$h .= '<p class="mxk-small"><a href="' . esc_url( mxk_login_url_for( $pid ) ) . '">Schon ein Konto? Einloggen</a></p></div>';
+	$h .= mxk_konto_box( (int) $pid ) . '</div>';
 	// 6. Fragen und Antworten zum Aufklappen
 	$grid = '<div class="mxco-kg">';
 	foreach ( mxco_pfade( $weeks ) as $p ) { $grid .= '<div class="mxco-kt"><span class="nr">' . (int) $p['nr'] . '</span><br><span class="wo">Woche ' . (int) $p['von'] . ' bis ' . (int) $p['bis'] . '</span><b>' . esc_html( $p['name'] ) . '</b><span class="t">' . esc_html( mxco_pfad_blurb( $p['nr'] ) ) . '</span></div>'; }
