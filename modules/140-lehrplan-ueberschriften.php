@@ -16,6 +16,11 @@ function mxlp_daten() {
 		$k = array(); foreach ( mxas_klassen() as $kid => $m ) { if ( 'ke' === $kid ) { continue; } $l = array(); foreach ( $m[2] as $it ) { $l[] = (string) $it[1]; } $k[] = array( (string) $m[0], $l ); }
 		$o['astral'] = $k;
 	}
+	if ( function_exists( 'mxdz_ok' ) && mxdz_ok() && function_exists( 'mxacd_c_dissoziation' ) ) {
+		$c = mxacd_c_dissoziation(); $k = array();
+		foreach ( (array) ( $c['gruppen'] ?? array() ) as $g ) { $l = array(); foreach ( $g[1] as $x ) { $l[] = (string) $x['t']; } $k[] = array( (string) $g[0], $l ); }
+		if ( $k ) { $o['dissoziation'] = $k; }
+	}
 	if ( function_exists( 'mxtf_ok' ) && mxtf_ok() && function_exists( 'mxtf_programm' ) ) {
 		$k = array(); foreach ( mxtf_programm() as $m ) { $l = array(); foreach ( $m['sitzungen'] as $s ) { $l[] = (string) $s['titel']; } $k[] = array( (string) $m['titel'], $l ); }
 		$o['wandel'] = $k;
@@ -40,7 +45,7 @@ add_action( 'wp_footer', function () {
 		. '.mxlp-k h3{margin:0 0 4px;color:#e8c76a;font-size:20px}.mxlp-k h4{margin:16px 0 4px;color:#e8c76a;font-size:15px}.mxlp-k ol{margin:0 0 0 22px;padding:0}.mxlp-k li{margin:0 0 3px;font-size:14px;line-height:1.4;color:#f4efe4}'
 		. '.mxlp-x{float:right;border:1px solid #8a7440;background:transparent;color:#e8c76a;border-radius:99px;padding:5px 12px;font-weight:700;cursor:pointer}</style>'
 		. '<script>(function(){var D=' . wp_json_encode( $d ) . ';'
-		. 'function wo(){var a=[["klartraum",".mxkt-gr","Klartraum","Klartraum mit Luna"],["astral","#mxas .mxas-k","","Astralreisen mit Luna"],["erwachen","#mxew .mxew-k","","Erwachen mit Cognitus"],["wandel",".mxb-hl","Wandel","Wandel mit Alma"]];return a}'
+		. 'function wo(){var a=[["klartraum",".mxkt-gr","Klartraum","Klartraum mit Luna"],["astral","#mxas .mxas-k","","Astralreisen mit Luna"],["erwachen","#mxew .mxew-k","","Erwachen mit Cognitus"],["dissoziation","#mxdz .mxdz-k","","Dissoziation mit Cognitus"],["wandel",".mxb-hl","Wandel","Wandel mit Alma"]];return a}'
 		. 'function auf(key,tit){var L=D[key];if(!L)return;var o=document.createElement("div");o.className="mxlp-o";var h="<div class=\"mxlp-k\" role=\"dialog\" aria-modal=\"true\"><button type=\"button\" class=\"mxlp-x\">Schließen</button><h3>Lehrplan: "+tit+"</h3>";'
 		. 'L.forEach(function(c){h+="<h4></h4><ol>"+c[1].map(function(){return "<li></li>"}).join("")+"</ol>"});o.innerHTML=h+"</div>";'
 		. 'var hs=o.querySelectorAll("h4"),ols=o.querySelectorAll("ol");L.forEach(function(c,i){hs[i].textContent=c[0];var li=ols[i].querySelectorAll("li");c[1].forEach(function(t,j){li[j].textContent=t})});'
