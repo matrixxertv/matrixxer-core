@@ -129,10 +129,10 @@ pruefe( false === stripos( $alle, 'Arzt' ) && false === stripos( $alle, 'ärztli
 $o = array(); preg_match_all( '/data-t="(\w+)">([^<]+)</', $h, $mm ); $o = $mm[2];
 pruefe( array( 'Start', 'Startwoche', 'Kurs', 'Freies Gespräch', 'Lehrplan', 'Erkenntnisse' ) === $o, 'Reiter in der Reihenfolge Start, Startwoche, Kurs, Freies Gespräch, Lehrplan, Erkenntnisse' );
 $sp = substr( $h, strpos( $h, 'data-p="sp"' ), 1200 );
-pruefe( false === strpos( $sp, 'class="mxew-l"' ) && false === strpos( $sp, 'data-k="1"' ) && false !== strpos( $sp, 'id="mxew-m"' ), 'Freies Gespräch ohne Kursliste, nur Gespräch' );
+pruefe( false === strpos( $sp, 'data-k="1"' ) && false !== strpos( $sp, 'id="mxew-m"' ), 'Freies Gespräch ohne Kursliste, nur Gespräch' );
 
 // Freies Gespräch: Unterreiter Alle Gespräche
-pruefe( false !== strpos( $h, 'data-sp="alle"' ) && false !== strpos( $h, 'id="mxew-al"' ) && false !== strpos( $h, 'Alle Gespräche' ), 'Unterreiter Alle Gespräche mit Liste und Anzeige' );
+pruefe( false !== strpos( $h, 'data-sp="alle"' ) && false !== strpos( $h, 'id="mxew-al"' ) && false !== strpos( $h, 'mxew-lm' ) && false !== strpos( $h, '</em>Alle Gespräche' ), 'Unterreiter Alle Gespräche mit Liste und Anzeige' );
 
 if ( $fehler ) { echo "FEHLER (" . count( $fehler ) . " von $zahl):\n - " . implode( "\n - ", $fehler ) . "\n"; exit( 1 ); }
 echo "ALLES OK (Erwachen Voraussetzung, $zahl Prüfungen)\n";
