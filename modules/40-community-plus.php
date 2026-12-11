@@ -157,17 +157,19 @@ function mxcx_banner_html() {
 	$st = mxcx_stufen(); $z = array();
 	foreach ( $st as $x ) { if ( ! empty( $x['aktiv'] ) ) { $z[] = $x; } }
 	if ( ! $z ) { return ''; }
-	$h = '<style>.mxco-ban{display:block!important;margin:34px 0 34px!important;padding:34px 34px 30px!important;border-radius:26px!important;border:1px solid rgba(255,196,87,.45)!important;box-shadow:0 10px 34px rgba(30,20,80,.28)!important}'
-		. '.mxco-ban .mxco-ban-k{display:block;max-width:760px;margin:0 0 26px}.mxco-ban .mxco-ban-k h2{font-size:clamp(24px,3.2vw,32px)!important;margin:0 0 12px!important}.mxco-ban .mxco-ban-k p{font-size:17px;line-height:1.55}'
-		. '.mxco-ban .mxco-ban-g{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px!important;margin:0 0 26px}'
-		. '.mxco-ban .mxco-ban-1{position:relative;padding:22px 20px 20px 20px!important;border-radius:18px!important;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.05))!important;border:1px solid rgba(255,212,138,.5)!important}'
-		. '.mxco-ban .mxco-ban-1 .g{display:block;font-size:34px;line-height:1;margin:0 0 12px}.mxco-ban .mxco-ban-1 span.l{display:inline-block;margin:0 0 8px;padding:3px 11px;border-radius:999px;background:#f3d27a;color:#2a1c00;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}'
-		. '.mxco-ban .mxco-ban-1 b{display:block;font-size:17px!important;line-height:1.35}'
-		. '.mxco-ban .mxco-ban-plus{display:flex;gap:14px;align-items:flex-start;padding:18px 20px;border-radius:18px;background:linear-gradient(135deg,#f3d27a,#e0a93a);color:#2a1c00!important;font-size:16.5px;line-height:1.5;box-shadow:0 4px 16px rgba(224,169,58,.35)}.mxco-ban .mxco-ban-plus *{color:#2a1c00!important}.mxco-ban .mxco-ban-plus>span{font-size:32px;line-height:1}.mxco-ban .mxco-ban-plus b{font-size:18px}'
-		. '@media(max-width:560px){.mxco-ban{padding:24px 18px 20px!important;margin:24px 0!important}.mxco-ban .mxco-ban-g{grid-template-columns:1fr;gap:14px!important}}</style>'
-		. '<div class="mxco-ban"><div class="mxco-ban-k"><h2>&#127873; Tolle Geschenke warten auf dich</h2><p>Schreib im BaseCamp regelmäßig in dein Tagebuch und schalte nach und nach drei Geschenke frei.</p></div><div class="mxco-ban-g">';
+	$h = '<style>.mxco-ban{display:block!important;margin:22px 0!important;padding:20px 20px 16px!important;border-radius:22px!important;border:1px solid rgba(255,196,87,.45)!important;box-shadow:0 8px 26px rgba(30,20,80,.26)!important}'
+		. '.mxco-ban .mxco-ban-k{display:block;margin:0 0 14px}.mxco-ban .mxco-ban-k h2{font-size:clamp(19px,2.4vw,25px)!important;margin:0 0 6px!important;line-height:1.2!important}.mxco-ban .mxco-ban-k p{font-size:15px;line-height:1.45;margin:0!important}'
+		. '.mxco-ban .mxco-ban-g{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px!important;margin:0 0 10px}'
+		. '.mxco-ban .mxco-ban-1{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:12px 12px 11px!important;border-radius:16px!important;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.05))!important;border:1px solid rgba(255,212,138,.5)!important}'
+		. '.mxco-ban .mxco-ban-1 .g{display:block;font-size:24px;line-height:1;margin:0}.mxco-ban .mxco-ban-1 span.l{display:inline-block;margin:0;padding:2px 9px;border-radius:999px;background:#f3d27a;color:#2a1c00;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}'
+		. '.mxco-ban .mxco-ban-1 b{display:block;font-size:14.5px!important;line-height:1.3}'
+		. '.mxco-ban .mxco-ban-1.plus{background:linear-gradient(135deg,#f3d27a,#e0a93a)!important;border-color:#f3d27a!important;color:#2a1c00!important}.mxco-ban .mxco-ban-1.plus *{color:#2a1c00!important}.mxco-ban .mxco-ban-1.plus span.l{background:rgba(42,28,0,.14)}'
+		. '.mxco-ban details.mxco-ban-m{margin:0}.mxco-ban details.mxco-ban-m summary{cursor:pointer;font-size:14px;font-weight:700;color:#ffe27a;list-style:none}.mxco-ban details.mxco-ban-m summary::-webkit-details-marker{display:none}.mxco-ban details.mxco-ban-m p{margin:8px 0 0!important;font-size:14.5px;line-height:1.5}'
+		. '@media(max-width:700px){.mxco-ban-g{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:560px){.mxco-ban{padding:16px 14px 14px!important;margin:18px 0!important}.mxco-ban .mxco-ban-1 b{font-size:13.5px!important}}</style>'
+		. '<div class="mxco-ban"><div class="mxco-ban-k"><h2>&#127873; Tolle Geschenke warten auf dich</h2><p>Schreib regelmäßig in dein Tagebuch und schalte drei Geschenke frei.</p></div><div class="mxco-ban-g">';
 	foreach ( $z as $x ) { $h .= '<div class="mxco-ban-1"><span class="g" aria-hidden="true">&#127873;</span><span class="l">Nach ' . esc_html( str_replace( 'Monate', 'Monaten', $x['label'] ) ) . '</span><b>' . esc_html( '' !== $x['titel'] ? $x['titel'] : 'Eine Überraschung' ) . '</b></div>'; }
-	return $h . '</div><div class="mxco-ban-plus"><span aria-hidden="true">&#127942;</span><div><b>Je länger du dranbleibst, desto wertvoller werden sie.</b> Dazu sammelst du Punkte in deinen Zählern, steigst Level für Level auf, bekommst Abzeichen und kannst deine Reise in jedem Bereich unter „Mein Fortschritt“ verfolgen.</div></div></div>';
+	return $h . '<div class="mxco-ban-1 plus"><span class="g" aria-hidden="true">&#127942;</span><span class="l">Dazu</span><b>Punkte, Level und Abzeichen</b></div></div>'
+		. '<details class="mxco-ban-m"><summary>Mehr dazu &#9662;</summary><p><b>Je länger du dranbleibst, desto wertvoller werden die Geschenke.</b> Dazu sammelst du Punkte in deinen Zählern, steigst Level für Level auf, bekommst Abzeichen und kannst deine Reise in jedem Bereich unter „Mein Fortschritt“ verfolgen.</p></details></div>';
 }
 function mxcx_mail_form( $uid, $gross = false ) {
 	$an = '1' === (string) get_user_meta( $uid, 'mxcx_mail', true );
