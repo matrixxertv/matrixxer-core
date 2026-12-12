@@ -6,9 +6,10 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  *
  * Aufbau von oben nach unten (Shop-Übersicht /shop/ und Kategorie-Seiten):
  *   1. Überschrift "Matrixxer Shop" (vom Theme) und Suchfeld
- *   2. Reihe mit Kacheln: Shop Übersicht, Essenzen, Transmissionen, Kurse, Coaching, Kostenlos, Masterprotokoll
+ *   2. Reihe mit Kacheln: Shop Übersicht, Neueste Produkte, Essenzen, Transmissionen, Kurse, Coaching, Kostenlos, Masterprotokoll
  *   3. Darunter der gewählte Bereich. Ein Tipp auf eine Kachel lädt die Seite nicht neu, der Bereich öffnet darunter.
  *      Shop Übersicht = Basic (Auswahl im Produkt unter Allgemein, Feld "Shop-Kopf (Basic): Position") plus alle Bereiche.
+ *      Neueste Produkte = Auswahl im Produkt (Feld "Shop (Neueste Produkte): Position"), in der Übersicht direkt unter Basic.
  *      Essenzen = in den Stufen des Masterprotokolls (Phase 1 und 2, 3, 4, 5, Begleitend, Weitere Essenzen).
  * Ein Produkt erscheint in jedem Bereich, zu dem es gehört (Kostenlose nur unter Kostenlos).
  * Die Registerkarten oben (Modul 29) entfallen im Shop, bleiben aber bei der Suche. Englischer Shop: unverändert.
@@ -60,6 +61,7 @@ function mxshn_zuordnen( $titel_nach_id ) {
 /* Bereiche der Übersicht: Schlüssel => array( Name, Kategorie-Slugs, Farbe, Pastell, Zeile ) */
 function mxshn_bereiche() {
 	return array(
+		'neu'            => array( 'Neueste Produkte', array(), '#c0653b', '#fbf0e9', 'Frisch im Shop' ),
 		'essenzen'       => array( 'Essenzen', array( 'energie-essenzen' ), '#7c5cc4', '#f3effb', 'Nach Masterprotokoll geordnet' ),
 		'transmissionen' => array( 'Transmissionen', array( 'flux-transmissionen' ), '#2a8c8c', '#e9f5f5', 'Direkt von FLUX' ),
 		'kurse'          => array( 'Kurse', array( 'onlinekurse' ), '#3f6fb5', '#ecf2fa', 'Seminare und Onlinekurse' ),
@@ -125,6 +127,26 @@ function mxshn_basic() {
 	return $out;
 }
 
+/* Neueste Produkte in der eingestellten Reihenfolge (Auswahl im Produkt unter Allgemein, Feld "Shop (Neueste Produkte): Position") */
+function mxshn_neu() {
+	$ids = get_posts( array(
+		'post_type'   => 'product',
+		'post_status' => 'publish',
+		'numberposts' => -1,
+		'fields'      => 'ids',
+		'meta_key'    => '_mxshn_neu',
+		'orderby'     => 'meta_value_num',
+		'order'       => 'ASC',
+		'meta_query'  => array( array( 'key' => '_mxshn_neu', 'value' => '', 'compare' => '!=' ) ),
+	) );
+	$out = array();
+	foreach ( $ids as $id ) {
+		$p = wc_get_product( $id );
+		if ( $p && $p->is_visible() ) { $out[] = $p; }
+	}
+	return $out;
+}
+
 /* ---------- Kacheln und Bereiche (HTML) ---------- */
 
 /* Titel in der Shop-Kachel: Kurztitel aus dem Produkt (Feld "Shop-Kachel: Kurztitel"), sonst der volle Produktname */
@@ -181,7 +203,7 @@ function mxshn_css() {
 	. '.mxshn-w .mxshn-c{flex-direction:row;align-items:center}.mxshn-w .mxshn-i{width:36%;flex:none}.mxshn-w .mxshn-x{padding:6px 4px}.mxshn-w .mxshn-t{font-size:16px;min-height:0;padding:6px 12px 2px;}.mxshn-w .mxshn-p{font-size:15px;padding:2px 12px 8px;margin-top:0}'
 	. '.mxshn-kw{position:relative}.mxshn-k .mxshn-g{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-behavior:smooth;padding:4px 2px 10px;scrollbar-width:thin}.mxshn-k .mxshn-c{flex:0 0 170px;scroll-snap-align:start}'
 	. '.mxshn-pf{position:absolute;top:38%;z-index:3;width:54px;height:54px;border-radius:50%;border:2px solid var(--c);background:#fff;color:var(--c);font-size:26px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(20,16,46,.25);padding:0;display:flex;align-items:center;justify-content:center}.mxshn-pf:hover{background:var(--c);color:#fff}.mxshn-pf.l{left:-14px}.mxshn-pf.r{right:-14px}'
-	. '.mxshn-bg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:0 0 22px}'
+	. '.mxshn-bg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin:0 0 22px}'
 	. '.mxshn-b.is-on{box-shadow:0 0 0 3px var(--c),0 6px 16px rgba(20,16,46,.16);background:#fff}'
 	. '.mxshn-pn[hidden]{display:none!important}'
 	. '.mxshn-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin:0 0 16px}.mxshn-top{justify-content:flex-end}.mxshn-in{position:relative!important}.mxshn-in .mxshn-sf{position:absolute;right:28px;top:50%;transform:translateY(-50%);margin:0;width:380px;max-width:42%}@media(max-width:700px){.mxshn-in .mxshn-sf{position:static;transform:none;width:auto;max-width:none;margin:0 16px 16px}}.mxshn-sf{display:flex;flex:0 1 420px;width:100%;max-width:420px;margin:0;border:1px solid #cfc9e6;border-radius:999px;background:#fff;overflow:hidden}'
@@ -194,7 +216,7 @@ function mxshn_css() {
 	. '.mxshn-b b{font-size:16px;line-height:1.2}.mxshn-b span{font-size:13px;color:#5a5670;line-height:1.3}.mxshn-b em{font-style:normal;font-size:13px;font-weight:600;color:#3b2f7a}'
 	. '.mxshn-n{margin:0 0 16px;font-size:14px;color:#5a5670}.mxshn-n a{color:#3b2f7a!important;font-weight:600}'
 	. 'body.mxshn-on ul.products,body.mxshn-on .woocommerce-pagination,body.mxshn-on .woocommerce-result-count,body.mxshn-on .woocommerce-ordering{display:none!important}'
-	. '@media(max-width:1000px){.mxshn-w .mxshn-g{grid-template-columns:repeat(2,minmax(0,1fr))}.mxshn-pf{width:46px;height:46px;font-size:22px}.mxshn-g{grid-template-columns:repeat(3,minmax(0,1fr))}.mxshn-eng .mxshn-g{grid-template-columns:repeat(4,minmax(0,1fr))}.mxshn-bg{grid-template-columns:repeat(3,minmax(0,1fr))}.mxshn-m .mxshn-g{grid-template-columns:repeat(var(--m,2),minmax(0,1fr))}}'
+	. '@media(max-width:1000px){.mxshn-w .mxshn-g{grid-template-columns:repeat(2,minmax(0,1fr))}.mxshn-pf{width:46px;height:46px;font-size:22px}.mxshn-g{grid-template-columns:repeat(3,minmax(0,1fr))}.mxshn-eng .mxshn-g{grid-template-columns:repeat(4,minmax(0,1fr))}.mxshn-bg{grid-template-columns:repeat(3,minmax(0,1fr))}.mxshn-bg .mxshn-b:first-child{grid-column:1/-1}.mxshn-m .mxshn-g{grid-template-columns:repeat(var(--m,2),minmax(0,1fr))}}'
 	. '@media(max-width:600px){.mxshn-w .mxshn-g{grid-template-columns:1fr}.mxshn-k .mxshn-c{flex-basis:140px}.mxshn-pf.l{left:-6px}.mxshn-pf.r{right:-6px}.mxshn{padding:6px 8px 24px}.mxshn-sf{max-width:none}.mxshn-g,.mxshn-eng .mxshn-g,.mxshn-m .mxshn-g,.mxshn-bg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mxshn-s{padding:12px 10px 14px}.mxshn-s h2{font-size:19px}.mxshn-l{margin-left:0;width:100%}}'
 	. '</style>';
 }
@@ -247,6 +269,7 @@ function mxshn_liste( $reiter = true ) {
 	$bereiche = mxshn_bereiche();
 	$liste    = array();
 	foreach ( $bereiche as $k => $b ) { $liste[ $k ] = array(); }
+	$liste['neu'] = mxshn_neu();
 	foreach ( mxshn_alle() as $p ) {
 		if ( mxshn_gratis( $p ) || mxshn_in( $p, $bereiche['kostenlos'][1] ) ) { $liste['kostenlos'][] = $p; continue; }
 		foreach ( array( 'essenzen', 'transmissionen', 'kurse', 'coaching' ) as $k ) {
@@ -264,6 +287,10 @@ function mxshn_liste( $reiter = true ) {
 function mxshn_panel_uebersicht( $liste, $reiter = null ) {
 	$bereiche = mxshn_bereiche();
 	$h = mxshn_sektion( 'Basic: dein Einstieg', 'Die wichtigsten Essenzen und Begleitung für den Start', '#c9a24a', '#fbf6e8', mxshn_basic() );
+	if ( ! empty( $liste['neu'] ) ) {
+		$bn = $bereiche['neu'];
+		$h .= mxshn_sektion( $bn[0], $bn[4], $bn[2], $bn[3], $liste['neu'], '<a href="' . esc_url( mxshn_term_url( $bn[1] ) ) . '" data-go="neu">Alle ansehen &rarr;</a>' );
+	}
 	foreach ( array( 'kurse', 'essenzen', 'coaching', 'transmissionen', 'kostenlos' ) as $k ) {
 		$b    = $bereiche[ $k ];
 		$prod = $liste[ $k ];
@@ -401,6 +428,14 @@ add_action( 'woocommerce_product_options_general_product_data', function () {
 		'custom_attributes' => array( 'min' => '1', 'step' => '1' ),
 	) );
 	woocommerce_wp_text_input( array(
+		'id'                => '_mxshn_neu',
+		'label'             => 'Shop (Neueste Produkte): Position',
+		'type'              => 'number',
+		'desc_tip'          => true,
+		'description'       => 'Zahl eintragen (1 = ganz links), damit das Produkt im Shop unter "Neueste Produkte" steht. Leer lassen, wenn nicht.',
+		'custom_attributes' => array( 'min' => '1', 'step' => '1' ),
+	) );
+	woocommerce_wp_text_input( array(
 		'id'          => '_mxshn_kurz',
 		'label'       => 'Shop-Kachel: Kurztitel',
 		'desc_tip'    => true,
@@ -413,18 +448,22 @@ add_action( 'woocommerce_process_product_meta', function ( $id ) {
 		$k = trim( sanitize_text_field( wp_unslash( $_POST['_mxshn_kurz'] ) ) );
 		if ( '' === $k ) { delete_post_meta( $id, '_mxshn_kurz' ); } else { update_post_meta( $id, '_mxshn_kurz', $k ); }
 	}
+	if ( isset( $_POST['_mxshn_neu'] ) ) {
+		$n = (int) trim( (string) wp_unslash( $_POST['_mxshn_neu'] ) );
+		if ( $n < 1 ) { delete_post_meta( $id, '_mxshn_neu' ); } else { update_post_meta( $id, '_mxshn_neu', $n ); }
+	}
 	if ( ! isset( $_POST['_mxshn_basic'] ) ) { return; }
 	$v = (int) trim( (string) wp_unslash( $_POST['_mxshn_basic'] ) );
 	if ( $v < 1 ) { delete_post_meta( $id, '_mxshn_basic' ); } else { update_post_meta( $id, '_mxshn_basic', $v ); }
 } );
 
-/* Einmalige Vorbelegung (Stand 11.12.2026): VitaZen, UltiMate, OmniGuard, MindShift, HarmoniX, Mentor Portal, Fragen an FLUX, Ruhepol */
+/* Einmalige Vorbelegung (Stand 11.12.2026): VitaZen, UltiMate, OmniGuard, MindShift, HarmoniX, Mentor Portal, Ruhepol (Fragen an FLUX ist seit 12.12.2026 nicht mehr in Basic) */
 add_action( 'init', function () {
 	if ( get_option( 'mxshn_basic_seed2' ) || ! function_exists( 'wc_get_products' ) ) { return; }
 	$excl = function_exists( 'mx_english_product_ids' ) ? mx_english_product_ids() : array();
 	$prods = wc_get_products( array( 'status' => 'publish', 'limit' => -1, 'exclude' => $excl ) );
 	if ( ! $prods ) { return; }
-	$want = array( 'vitazen', 'ultimate', 'omniguard', 'mindshift', 'harmonix', 'mentorportal', 'antwortenvonflux', 'ruhepol' );
+	$want = array( 'vitazen', 'ultimate', 'omniguard', 'mindshift', 'harmonix', 'mentorportal', 'ruhepol' );
 	foreach ( $want as $i => $key ) {
 		$best = null;
 		foreach ( $prods as $p ) {
@@ -480,3 +519,34 @@ add_action( 'init', function () {
 	}
 	update_option( 'mxshn_kurz_seed2', 1 );
 }, 32 );
+
+
+/* Einmalig (12.12.2026): "Fragen an FLUX" raus aus Basic, auch wenn die Vorbelegung schon gelaufen ist */
+add_action( 'init', function () {
+	if ( get_option( 'mxshn_basic_seed3' ) || ! function_exists( 'wc_get_products' ) ) { return; }
+	$excl  = function_exists( 'mx_english_product_ids' ) ? mx_english_product_ids() : array();
+	$prods = wc_get_products( array( 'status' => 'publish', 'limit' => -1, 'exclude' => $excl ) );
+	if ( ! $prods ) { return; }
+	foreach ( $prods as $p ) {
+		if ( false !== strpos( mxshn_norm( $p->get_name() ), 'antwortenvonflux' ) ) { delete_post_meta( $p->get_id(), '_mxshn_basic' ); }
+	}
+	update_option( 'mxshn_basic_seed3', 1 );
+}, 33 );
+
+/* Einmalig (12.12.2026): Neueste Produkte = Mentor Portal, Ruhepol, Fragen an FLUX, FLUX Infinity Portal, AllOneSoul */
+add_action( 'init', function () {
+	if ( get_option( 'mxshn_neu_seed' ) || ! function_exists( 'wc_get_products' ) ) { return; }
+	$excl  = function_exists( 'mx_english_product_ids' ) ? mx_english_product_ids() : array();
+	$prods = wc_get_products( array( 'status' => 'publish', 'limit' => -1, 'exclude' => $excl ) );
+	if ( ! $prods ) { return; }
+	foreach ( array( 'mentorportal', 'ruhepol', 'antwortenvonflux', 'infinityportal', 'allonesoul' ) as $i => $key ) {
+		$best = null;
+		foreach ( $prods as $p ) {
+			$n = mxshn_norm( $p->get_name() );
+			if ( false === strpos( $n, $key ) ) { continue; }
+			if ( ! $best || strlen( $n ) < strlen( mxshn_norm( $best->get_name() ) ) ) { $best = $p; }
+		}
+		if ( $best ) { update_post_meta( $best->get_id(), '_mxshn_neu', $i + 1 ); }
+	}
+	update_option( 'mxshn_neu_seed', 1 );
+}, 34 );

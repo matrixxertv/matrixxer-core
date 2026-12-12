@@ -39,7 +39,8 @@ function is_wp_error() { return false; }
 function is_admin() { return false; } function is_shop() { return true; } function is_search() { return false; } function is_product_category() { return false; }
 $h = mxshn_seite();
 $ok( false !== strpos( $h, 'Shop Übersicht' ) && false !== strpos( $h, 'data-p="essenzen"' ), 'Kachelreihe mit Shop Übersicht und Essenzen' );
-$ok( false === strpos( $h, 'Neueste' ), 'Keine Neueste Produkte mehr' );
+$ok( false !== strpos( $h, 'data-p="neu"' ) && false !== strpos( $h, '<h2>Neueste Produkte<' ), 'Neueste Produkte als Kachel und Bereich' );
+$ok( 1 === preg_match( '/Basic: dein Einstieg.*?<h2>Neueste Produkte</s', $h ), 'Neueste Produkte direkt unter Basic' );
 $ok( 1 === preg_match( '/data-p="transmissionen"(?:(?!data-p=).)*?<em>2 Produkte/s', $h ), 'Transmissionen zählt Infinity Portal und Fragen an FLUX' );
 $ok( 1 === preg_match( '/data-p="kostenlos".*?<em>2 Produkte</s', $h ), 'Kostenlos eigener Bereich mit ChangeNow und kostenlosem Kurs' );
 $ok( substr_count( $h, 'FLUX Infinity Portal' ) >= 2, 'Infinity Portal in Übersicht und Transmissionen' );
