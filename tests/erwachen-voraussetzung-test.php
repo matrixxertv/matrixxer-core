@@ -237,7 +237,7 @@ update_user_meta( 1, 'mxew_s', $svz2 ); update_user_meta( 1, 'mxew_k', $svk2 ); 
 
 // Kapitel-Menü im Kurs und gesperrte Runden zeigen nur Überschrift (1.796.0)
 $GLOBALS['MXT_ADMIN'] = true; $h = mxew_html();
-pruefe( 15 === substr_count( $h, '<details class="mxew-kp"' ) && false !== strpos( $h, 'Kapitel 3: Aufmerksamkeit schulen' ) && false !== strpos( $h, '>Startwoche</span>' ), 'Kurs-Menü: Startwoche und 14 Kapitel zum Ausklappen' );
+pruefe( 15 === substr_count( $h, '<details class="mxew-kp' ) && false !== strpos( $h, 'Kapitel 3: Aufmerksamkeit schulen' ) && false !== strpos( $h, '>Startwoche</span>' ), 'Kurs-Menü: Startwoche und 14 Kapitel zum Ausklappen' );
 pruefe( false !== strpos( $h, 'Öffnet nach Runde 1.' ) && false === strpos( $h, 'Öffnet, wenn du Runde' ) && 0 === preg_match( '/mxew-rl">[^<]*Du führst deine Gedanken/', $h ), 'Runde 2 und 3: nur Überschrift und Hinweis, ohne Kurzbeschreibung' );
 pruefe( preg_match( '/mxew-rn lock adm" data-i="5" data-rn="2"/', $h ) === 1, 'Runde 2 ist auch für Admin gesperrt, mit Ansehen-Knopf' );
 $GLOBALS['MXT_ADMIN'] = false;
@@ -246,6 +246,15 @@ $GLOBALS['MXT_ADMIN'] = false;
 $GLOBALS['MXT_ADMIN'] = false; $h = mxew_html();
 pruefe( false !== strpos( $h, 'data-w="m4"' ) && false !== strpos( $h, 'data-d="m4"' ) && false !== strpos( $h, 'Öffnet nach Abschluss aller Kapitel mit allen Runden' ) && false !== strpos( $h, 'Warum erst dann?' ), 'Meisterrunde im Kurs sichtbar mit Hinweis und Begründung' );
 pruefe( false === strpos( $h, 'class="mxew-av" data-auf' ), 'Admin-Ansehen-Knopf hat nicht die Avatar-Klasse' );
+
+// Kurs-Menü als Baum: Kapitel, Lektion, Runden, mit grünem Haken (1.798.0)
+$GLOBALS['MXT_ADMIN'] = true; $h = mxew_html();
+pruefe( 3 === substr_count( $h, 'data-wr="5" data-gr=' ) && 1 === substr_count( $h, 'data-wr="20" data-gr=' ) && false !== strpos( $h, 'class="mxew-sp' ), 'Menü: Lektion mit Runde 1 bis 3, Einzelrunde bei Startwoche' );
+$svs = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array(); update_user_meta( 1, 'mxew_s', array( 5 => array( 'r' => 2, 'd' => array() ) ) ); $h = mxew_html();
+pruefe( 1 === preg_match( '/mxew-rr ok" data-wr="5" data-gr="1"/', $h ) && 1 === preg_match( '/mxew-rr ok" data-wr="5" data-gr="2"/', $h ) && 1 === preg_match( '/mxew-rr" data-wr="5" data-gr="3"/', $h ) && 0 === preg_match( '/mxew-sp ok"[^>]*><summary data-w="5"/', $h ), 'Menü: Runde 1 und 2 grün, Runde 3 noch nicht, Lektion noch nicht grün' );
+update_user_meta( 1, 'mxew_s', array( 5 => array( 'r' => 3, 'd' => array() ) ) ); $h = mxew_html();
+pruefe( 1 === preg_match( '/mxew-sp ok"[^>]*><summary data-w="5"/', $h ), 'Menü: Lektion grün, wenn alle drei Runden geschafft' );
+update_user_meta( 1, 'mxew_s', $svs ); $GLOBALS['MXT_ADMIN'] = false;
 // Sperre der Stufen bis zur Startwoche (Admin immer frei)
 $GLOBALS['MXT_ADMIN'] = false; $sv = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array();
 update_user_meta( 1, 'mxew_s', array() ); pruefe( ! mxew_start_ok(), 'ohne Startwoche: Stufen gesperrt (Nicht-Admin)' );
