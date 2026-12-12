@@ -288,6 +288,11 @@ $r = $w0( 2, '2026-12-02' ); pruefe( $r && $r['success'] && 0 === $r['data']['an
 $h = mxew_html(); pruefe( 7 === preg_match_all( '/data-w0r="\d"/', $h ) && false !== strpos( $h, 'data-w0done="1"' ), 'Menü: Startwoche mit Tag 1 bis Tag 7' );
 pruefe( 1 === preg_match( '/mxew-rr w0r ok" data-w0r="1"/', $h ) && 1 === preg_match( '/mxew-rr w0r jetzt" data-w0r="2"/', $h ), 'Menü: Tag 1 grün, Tag 2 aktuell' );
 update_user_meta( 1, 'mxew_w0', $svw ); update_user_meta( 1, 'mxew_s', $svs2 ); update_user_meta( 1, 'mxdz_s', $svd );
+
+// Startwoche: Admin sieht zuerst wie ein Teilnehmer (1.800.1)
+$GLOBALS['MXT_ADMIN'] = true; $h = mxew_html();
+pruefe( false !== strpos( $h, 'data-w0adm="1"' ) && false !== strpos( $h, 'V=0,K=' ) && false !== strpos( $h, 'e.style.display=(V||dn' ), 'Startwoche: Admin-Knopf, Anzeige zunächst wie bei Teilnehmern' );
+$GLOBALS['MXT_ADMIN'] = false;
 // Sperre der Stufen bis zur Startwoche (Admin immer frei)
 $GLOBALS['MXT_ADMIN'] = false; $sv = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array();
 update_user_meta( 1, 'mxew_s', array() ); pruefe( ! mxew_start_ok(), 'ohne Startwoche: Stufen gesperrt (Nicht-Admin)' );
