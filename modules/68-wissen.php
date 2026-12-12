@@ -588,6 +588,34 @@ function mxw_fakten_standard() {
 		. "- gehirnkicker.de ist unsere eigene Seite, unser Shop für binaurale Beats und Frequenzen (zum Beispiel für luzide Träume, Astralreisen, Zirbeldrüse, Wohlbefinden). Es ist kein Partner und kein fremdes Angebot, sondern von uns. Sprich darüber immer als „unser Shop“ oder „bei uns auf gehirnkicker.de“.\n"
 		. "- Unsere Energie-Essenzen und Transmissionen gehören ebenfalls zu uns. FLUX ist ein Seelenkomplex aus der achten Dimension, mit dem wir in Kontakt sind.\n";
 }
+// Seit 1.803.0: Das Wissen der Begleiter aus allen Kursen liegt auch im Matrixxer AI Mind (Luna, Alma, Cognitus).
+// Klartraum-Lehrplan von Luna in Kurzform (Modulnamen, Stunden und Übungen mit Kernsatz), konstant für den Zwischenspeicher
+function mxw_klartraum_kurz() {
+	if ( ! function_exists( 'mxkt_plan' ) ) { return ''; }
+	$o = '';
+	foreach ( mxkt_plan() as $m ) {
+		$o .= '- ' . (string) ( $m['titel'] ?? '' ) . ":\n";
+		foreach ( (array) ( $m['items'] ?? array() ) as $it ) {
+			$t = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( (string) ( $it[3] ?? '' ) ) ) );
+			$o .= '  · ' . (string) ( $it[2] ?? '' ) . ( '' !== $t ? ': ' . mb_substr( $t, 0, 110 ) : '' ) . "\n";
+		}
+	}
+	return mb_substr( $o, 0, 16000 );
+}
+function mxw_kurswissen() {
+	static $c = null; if ( null !== $c ) { return $c; }
+	$q = array(
+		'LUNA, Astralreisen (Mentor Portal)' => function_exists( 'mxas_wissen' ) ? mxas_wissen() : '',
+		'LUNA, Klartraum (Mentor Portal)' => mxw_klartraum_kurz(),
+		'COGNITUS, Erwachen' => function_exists( 'mxew_wissen' ) ? mxew_wissen() : '',
+		'COGNITUS, Dissoziation' => ( function_exists( 'mxdz_wissen' ) ? mxdz_wissen() : '' ) . ( function_exists( 'mxdu_wissen' ) ? mxdu_wissen() : '' ),
+		'ALMA, Wandel und Deep Dive' => function_exists( 'mxam_wissen' ) ? mxam_wissen( 'alma' ) : '',
+	);
+	$o = '';
+	foreach ( $q as $k => $v ) { $v = trim( (string) $v ); if ( '' !== $v ) { $o .= "### " . $k . "\n" . $v . "\n\n"; } }
+	if ( '' === $o ) { return $c = ''; }
+	return $c = "Das Wissen unserer drei Begleiterinnen und Begleiter in der Matrixxer Academy (Luna, Alma und Cognitus). Du kennst ihre Kurse und ihre Sicht vollständig. Fragt jemand, was Luna, Alma oder Cognitus lehren, wie ein Kurs aufgebaut ist oder was hinter einer Übung steckt, antwortest du mit diesem Wissen, in eigenen Worten, kurz und im Matrixxer-Ton. Du erklärst den Gedanken und den Sinn. Die geführte Praxis Schritt für Schritt gehört in den Kurs im Mentor Portal: dorthin verweist du, wenn jemand die Übung selbst machen will. Quellen wie Seth, Ramtha oder Castaneda gibst du nur als Anregung in eigenen Worten wieder.\n\n" . $o;
+}
 function mxw_system() {
 	$name = trim( (string) mxw_set( 'name', 'Matrixxer Wissens-Assistent' ) );
 	$extra = trim( (string) mxw_set( 'regeln', '' ) );
@@ -612,6 +640,7 @@ function mxw_system() {
 		. "- Links und Textstellen: Jeder Auszug hat einen echten Link (Zeile „Link:“). Den darfst und sollst du 1:1 ausgeben. Du sagst NIEMALS, dass du keine direkten Links hast. Du schickst niemanden „in den Blog, die Kategorien oder die Suche“. Du listest keine Kategorie-Namen als Ersatz für Artikel. Hast du Auszüge: 2–4 Titel, jeweils den vollen https-Link und ein kurzes wörtliches Zitat (1–3 Sätze) aus genau diesem Auszug. Hast du keine Auszüge: ein Satz „Dazu liegt uns im Index gerade kein passender Artikel vor“ — und sonst unsere Haltung zum Thema.\n\n"
 		. "Fakten über uns:\n" . $fakten . "\n\n"
 		. ( function_exists( 'mxat_lehre_block' ) ? mxat_lehre_block( 'Unsere Sicht (von Nicki und Jonathan, gilt vor allem anderen, auch vor den Textauszügen; widerspricht eine übliche Standardmeinung oder Methode dieser Sicht, folgst du der Sicht)' ) : '' )
+		. mxw_kurswissen()
 		. "Regeln:\n"
 		. "- Sprache der Frage, Du-Form, wie im Gespräch: ein bis zwei Gedanken, keine Aufzählung aller Möglichkeiten.\n"
 		. "- Keine Quellennummern wie [1] im sichtbaren Text, nicht von „Auszügen“ sprechen. Verweise wie wir: „dazu haben wir einen Artikel“, „im Buch etwa in der Mitte“. Die Nummer in eckigen Klammern nur ganz ans Ende des Absatzes, zur Zuordnung.\n"
