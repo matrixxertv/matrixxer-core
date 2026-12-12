@@ -15,7 +15,7 @@ function mxp_ok() { return true; }
 require __DIR__ . '/../modules/127-cognitus.php';
 require __DIR__ . '/../modules/130-dissoziation-kurs.php';
 require __DIR__ . '/../modules/129-erwachen.php';
-$fehler = array(); $zahl = 0;
+$fehler = array(); $zahl = 0; update_user_meta( get_current_user_id(), 'mxew_bereit', 1 );
 function pruefe( $ok, $text ) { global $fehler, $zahl; $zahl++; if ( ! $ok ) { $fehler[] = $text; } }
 function ew( $act, $post ) { $_POST = $post; foreach ( $GLOBALS['MXT_HOOKS'][ 'wp_ajax_mxew_' . $act ] as $cb ) { try { $cb(); } catch ( MxtStop $e ) { return $e->payload; } } return null; }
 
@@ -408,5 +408,12 @@ pruefe( false !== strpos( $hx, 'Dissoziation und Erwachen: wo ist der Unterschie
 pruefe( false !== strpos( mxew_charakter(), 'ABGRENZUNG DER BEIDEN KURSE' ) && false !== strpos( mxdz_charakter(), 'ABGRENZUNG DER BEIDEN KURSE' ), 'Cognitus kennt die Abgrenzung in beiden Kursen' );
 pruefe( false !== strpos( mxdz_html(), 'Dissoziation und Erwachen: wo ist der Unterschied?' ), 'Dissoziation: Abgrenzungs-Karte im Start-Reiter' );
 
+// Bestätigung „bereit“: ohne sie läuft nichts (Admin ausgenommen)
+$sv_adm = $GLOBALS['MXT_ADMIN']; $GLOBALS['MXT_ADMIN'] = false; update_user_meta( get_current_user_id(), 'mxew_bereit', 0 );
+$r = ew( 'chat', array( 'k' => 'w1', 'msg' => 'Hallo', 'date' => '2026-12-12' ) ); pruefe( $r && ! $r['success'] && false !== strpos( (string) $r['data'], 'bereit' ), 'Ohne Bestätigung kein Gespräch' );
+$r = ew( 'save', array( 'i' => 61, 'act' => 'zaehl', 'date' => '2026-12-12', 'dl' => 1 ) ); pruefe( $r && ! $r['success'], 'Ohne Bestätigung kein Speichern' );
+$GLOBALS['MXT_ADMIN'] = true; $h = mxew_html(); pruefe( false !== strpos( $h, 'data-tabs="1" style="display:none"' ), 'Reiter versteckt bis zur Bestätigung' );
+$r = ew( 'bereit', array() ); pruefe( $r && $r['success'], 'Bestätigung speichern' ); $h = mxew_html(); pruefe( false === strpos( $h, 'data-tabs="1" style="display:none"' ) && false === strpos( $h, 'data-bereit="1"' ), 'Nach Bestätigung Reiter sichtbar, Knopf weg' );
+$GLOBALS['MXT_ADMIN'] = $sv_adm;
 if ( $fehler ) { echo "FEHLER (" . count( $fehler ) . " von $zahl):\n - " . implode( "\n - ", $fehler ) . "\n"; exit( 1 ); }
 echo "ALLES OK (Erwachen Voraussetzung, $zahl Prüfungen)\n";
