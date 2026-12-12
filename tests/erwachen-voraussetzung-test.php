@@ -100,7 +100,7 @@ pruefe( array( 'Der Herz-Anker', 'Der Nullpunkt', 'Die Spiegel-Inversion', 'Der 
 $ok = true; foreach ( mxew_stufen() as $i => $x ) { if ( count( $x ) < 4 || false === strpos( $x[3], 'Beispiel' ) ) { $ok = false; } }
 pruefe( $ok, 'alle 19 Einstiegsfragen mit Beispiel' );
 require_once __DIR__ . '/../modules/140-lehrplan-ueberschriften.php';
-$d = mxlp_daten(); pruefe( isset( $d['erwachen'] ) && count( mxew_ordnung() ) === count( $d['erwachen'] ) && count( mxew_stufen() ) === array_sum( array_map( function ( $c ) { return count( $c[1] ); }, $d['erwachen'] ) ), 'Lehrplan: alle Kapitel mit allen Stufen' );
+$d = mxlp_daten(); pruefe( isset( $d['erwachen'] ) && count( mxew_ordnung() ) + 1 === count( $d['erwachen'] ) && count( mxew_stufen() ) === array_sum( array_map( function ( $c ) { return count( $c[1] ); }, $d['erwachen'] ) ), 'Lehrplan: alle Kapitel mit allen Stufen' );
 $h = mxew_html(); pruefe( false !== strpos( $h, 'Es gibt ' . count( mxew_stufen() ) . ' Stufen' ) && false === strpos( $h, 'in neun Stufen' ), 'Texte nennen die Stufenzahl' );
 $GLOBALS['MXT_ANTWORTEN'] = array( 'A.' ); ew( 'chat', array( 'msg' => 'Hallo', 'k' => '15' ) ); $sys = (string) end( $GLOBALS['MXT_SYSTEM'] );
 pruefe( false !== strpos( $sys, 'Aktuell ist Stufe ' . mxew_nr( 15 ) ) && false !== strpos( $sys, 'Der Nullpunkt' ) && false !== strpos( $sys, 'in ' . count( mxew_stufen() ) . ' Stufen' ), 'Prompt führt durch den Nullpunkt' );
@@ -241,6 +241,11 @@ pruefe( 15 === substr_count( $h, '<details class="mxew-kp"' ) && false !== strpo
 pruefe( false !== strpos( $h, 'Öffnet nach Runde 1.' ) && false === strpos( $h, 'Öffnet, wenn du Runde' ) && 0 === preg_match( '/mxew-rl">[^<]*Du führst deine Gedanken/', $h ), 'Runde 2 und 3: nur Überschrift und Hinweis, ohne Kurzbeschreibung' );
 pruefe( preg_match( '/mxew-rn lock adm" data-i="5" data-rn="2"/', $h ) === 1, 'Runde 2 ist auch für Admin gesperrt, mit Ansehen-Knopf' );
 $GLOBALS['MXT_ADMIN'] = false;
+
+// Meisterrunde (Runde 4) als gesperrter Eintrag sichtbar (1.797.0)
+$GLOBALS['MXT_ADMIN'] = false; $h = mxew_html();
+pruefe( false !== strpos( $h, 'data-w="m4"' ) && false !== strpos( $h, 'data-d="m4"' ) && false !== strpos( $h, 'Öffnet nach Abschluss aller Kapitel mit allen Runden' ) && false !== strpos( $h, 'Warum erst dann?' ), 'Meisterrunde im Kurs sichtbar mit Hinweis und Begründung' );
+pruefe( false === strpos( $h, 'class="mxew-av" data-auf' ), 'Admin-Ansehen-Knopf hat nicht die Avatar-Klasse' );
 // Sperre der Stufen bis zur Startwoche (Admin immer frei)
 $GLOBALS['MXT_ADMIN'] = false; $sv = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array();
 update_user_meta( 1, 'mxew_s', array() ); pruefe( ! mxew_start_ok(), 'ohne Startwoche: Stufen gesperrt (Nicht-Admin)' );
