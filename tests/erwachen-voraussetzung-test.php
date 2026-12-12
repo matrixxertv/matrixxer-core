@@ -343,7 +343,10 @@ $sv = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array(); $svk = $GLOBALS['MXT_META'][
 $fertig = function ( $ids ) { $S = array( 20 => array( 'r' => 1, 'd' => array() ) ); foreach ( $ids as $i ) { $S[ $i ] = array( 'r' => mxew_soll_runden( $i ), 'd' => array() ); } return $S; };
 update_user_meta( 1, 'mxew_k', array() ); update_user_meta( 1, 'mxew_s', $fertig( array() ) );
 pruefe( mxew_kap_von( 5 ) === 1 && mxew_kap_von( 7 ) === 2, 'Kapitel-Nummern' );
-pruefe( mxew_stufe_frei( 5 ) && mxew_stufe_frei( 6 ), 'Kapitel 1 offen nach Startwoche' );
+pruefe( mxew_stufe_frei( 5 ) && ! mxew_stufe_frei( 6 ), 'Kapitel 1 offen nach Startwoche, aber nur die erste Stufe (1.805.0)' );
+pruefe( false !== strpos( mxew_sperr_hinweis( 6 ), 'ganz geschafft' ), 'Hinweis nennt die Stufe davor' );
+update_user_meta( 1, 'mxew_s', $fertig( array( 5 ) ) ); pruefe( mxew_stufe_frei( 6 ), 'Nächste Stufe öffnet, wenn die davor ganz geschafft ist' );
+update_user_meta( 1, 'mxew_s', $fertig( array() ) );
 pruefe( ! mxew_stufe_frei( 7 ), 'Kapitel 2 gesperrt ohne Kapitel 1' );
 pruefe( 3 === mxew_soll_runden( 5 ) && 1 === mxew_soll_runden( 21 ), 'Soll-Runden: Kernstufe 3, sonst 1' );
 update_user_meta( 1, 'mxew_s', $fertig( array( 5, 6 ) ) ); pruefe( ! mxew_stufe_frei( 7 ), 'Stufen fertig, aber ohne Gespräch noch gesperrt' );

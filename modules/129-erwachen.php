@@ -308,12 +308,23 @@ function mxew_kap_frei( $n ) {
 }
 function mxew_stufe_frei( $id ) {
 	if ( 20 === (int) $id ) { return true; }
-	return mxew_start_ok() && mxew_kap_frei( mxew_kap_von( $id ) );
+	return mxew_start_ok() && mxew_kap_frei( mxew_kap_von( $id ) ) && null === mxew_vorstufe_offen( $id );
+}
+/** Seit 1.805.0: Eine Stufe öffnet erst, wenn die Stufe davor im selben Kapitel ganz geschafft ist (alle Runden). Gibt die fehlende Stufe zurück, sonst null. Wer die Stufe schon begonnen hat, behält sie. */
+function mxew_vorstufe_offen( $id ) {
+	if ( empty( $GLOBALS['mxew_oa'] ) && current_user_can( 'manage_options' ) ) { return null; }
+	$n = mxew_kap_von( $id ); if ( ! mxew_kap_pflicht( $n ) ) { return null; }
+	$o = mxew_ordnung(); $ids = $o[ $n ][1]; $pos = array_search( (int) $id, array_map( 'intval', $ids ), true );
+	if ( false === $pos || 0 === $pos ) { return null; }
+	$S = mxew_state(); if ( isset( $S[ (int) $id ] ) && ( $S[ (int) $id ]['r'] > 0 || $S[ (int) $id ]['d'] ) ) { return null; }
+	$vor = (int) $ids[ $pos - 1 ];
+	return ( isset( $S[ $vor ] ) && (int) $S[ $vor ]['r'] >= mxew_soll_runden( $vor ) ) ? null : $vor;
 }
 /** Wie mxew_stufe_frei, aber ohne Admin-Ausnahme: so sieht es ein normaler Teilnehmer (1.799.0). */
 function mxew_stufe_frei_echt( $id ) { $GLOBALS['mxew_oa'] = true; $r = mxew_stufe_frei( $id ); $GLOBALS['mxew_oa'] = false; return $r; }
 function mxew_sperr_hinweis( $i ) {
 	if ( ! mxew_start_ok_echt() ) { return 'Öffnet nach der Startwoche.'; }
+	if ( mxew_kap_frei( mxew_kap_von( $i ) ) && ( $vs = mxew_vorstufe_offen( $i ) ) ) { return 'Öffnet, sobald Stufe ' . mxew_nr( $vs ) . ' („' . mxew_stufen()[ $vs ][0] . '“) ganz geschafft ist.'; }
 	$vn = mxew_kap_von( $i ) - 1; $vo = mxew_ordnung();
 	return isset( $vo[ $vn ] ) ? 'Öffnet nach Abschluss des Kapitels „' . $vo[ $vn ][0] . '“.' : 'Öffnet später.';
 }
@@ -863,13 +874,13 @@ add_action( 'wp_ajax_mxew_chat', function () {
 		if ( ! isset( mxew_stufen()[ $ri ] ) ) { wp_send_json_error( 'Unbekannte Stufe.' ); }
 		if ( ! $gok ) { wp_send_json_error( 'Ungültiges Datum.' ); }
 		if ( 20 !== $ri && ! mxew_start_ok() ) { wp_send_json_error( 'Diese Stufe öffnet, sobald die Startwoche gemacht ist.' ); }
-		if ( ! mxew_stufe_frei( $ri ) ) { wp_send_json_error( 'Dieses Kapitel öffnet, wenn das Kapitel davor ganz geschafft ist.' ); }
+		if ( ! mxew_stufe_frei( $ri ) ) { wp_send_json_error( 'Diese Stufe öffnet, wenn die Stufe davor (oder das Kapitel davor) ganz geschafft ist.' ); }
 		$SS = mxew_state(); if ( $rn < 1 || $rn > mxew_soll_runden( $ri ) || ( ! $adm && $rn !== (int) $SS[ $ri ]['r'] + 1 ) ) { wp_send_json_error( 'Diese Runde ist gerade nicht dran.' ); }
 		if ( in_array( $gd, $SS[ $ri ]['d'], true ) ) { wp_send_json_error( 'Dieser Tag ist schon abgeschlossen.' ); }
 		$lim = mxew_rc_limit( $ri );
 	} else {
 		if ( 'f' !== $k && 20 !== (int) $k && ! mxew_start_ok() ) { wp_send_json_error( 'Diese Stufe öffnet, sobald die Startwoche gemacht ist.' ); }
-		if ( 'f' !== $k && ! mxew_stufe_frei( (int) $k ) ) { wp_send_json_error( 'Dieses Kapitel öffnet, wenn das Kapitel davor ganz geschafft ist.' ); }
+		if ( 'f' !== $k && ! mxew_stufe_frei( (int) $k ) ) { wp_send_json_error( 'Diese Stufe öffnet, wenn die Stufe davor (oder das Kapitel davor) ganz geschafft ist.' ); }
 	}
 	$q = mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['msg'] ?? '' ) ) ), 0, 2000 ); if ( '' === $q ) { wp_send_json_error( 'Schreib bitte etwas.' ); }
 	$sk = 'alt' === $typ ? $k : $kr;
@@ -928,7 +939,7 @@ add_action( 'wp_ajax_mxew_save', function () {
 	$i = (int) ( $_POST['i'] ?? 0 ); if ( ! isset( mxew_stufen()[ $i ] ) ) { wp_send_json_error( 'Unbekannte Stufe.' ); }
 	$S = mxew_state(); $act = sanitize_key( wp_unslash( $_POST['act'] ?? '' ) );
 	if ( in_array( $act, array( 'tag', 'runde', 'zaehl' ), true ) && 20 !== $i && ! mxew_start_ok() ) { wp_send_json_error( 'Diese Stufe öffnet, sobald die Startwoche gemacht ist.' ); }
-	if ( in_array( $act, array( 'tag', 'runde', 'zaehl' ), true ) && ! mxew_stufe_frei( $i ) ) { wp_send_json_error( 'Dieses Kapitel öffnet, wenn das Kapitel davor ganz geschafft ist.' ); }
+	if ( in_array( $act, array( 'tag', 'runde', 'zaehl' ), true ) && ! mxew_stufe_frei( $i ) ) { wp_send_json_error( 'Diese Stufe öffnet, wenn die Stufe davor (oder das Kapitel davor) ganz geschafft ist.' ); }
 	if ( 'zaehl' === $act ) {
 		if ( ! in_array( $i, mxew_zaehler_ids(), true ) ) { wp_send_json_error( 'Diese Stufe hat keinen Zähler.' ); }
 		$dz = sanitize_text_field( wp_unslash( $_POST['date'] ?? '' ) ); if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $dz ) ) { wp_send_json_error( 'Ungültiges Datum.' ); }
