@@ -268,6 +268,11 @@ $GLOBALS['MXT_ADMIN'] = true; $svq = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array(
 pruefe( 1 === preg_match( '/mxew-d alk" data-d="16">/', $h ) && 1 === preg_match( '/mxew-d[^"]*" data-d="5">/', $h ) && 0 === preg_match( '/mxew-d alk" data-d="5">/', $h ), 'Admin: gesperrte Lektion mit Banner, freie ohne' );
 pruefe( false !== strpos( $h, 'mxew-d.rlk>.mxew-c>*:not(h3):not(.mxew-rn){display:none}' ) && false !== strpos( $h, 'pn.classList.toggle("rlk",k>s.r+1)' ), 'Gesperrte Runde blendet Knöpfe aus' );
 $GLOBALS['MXT_ADMIN'] = false;
+
+// Menü zeigt die Titel der Runden (1.799.1)
+$GLOBALS['MXT_ADMIN'] = true; $h = mxew_html();
+pruefe( 1 === preg_match( '/data-wr="5" data-gr="2"><span>Runde 2 · [^<]+<\/span>/', $h ) && false !== strpos( $h, 'Runde 1 · Einstieg</span>' ) && false !== strpos( $h, 'Runde 3 · Gedankenleere</span>' ) && false !== strpos( $h, 'data-gr="1"><span>Runde 1</span>' ), 'Menü: Runden mit eigener Überschrift, Einzelrunden ohne' );
+$GLOBALS['MXT_ADMIN'] = false;
 // Sperre der Stufen bis zur Startwoche (Admin immer frei)
 $GLOBALS['MXT_ADMIN'] = false; $sv = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array();
 update_user_meta( 1, 'mxew_s', array() ); pruefe( ! mxew_start_ok(), 'ohne Startwoche: Stufen gesperrt (Nicht-Admin)' );
