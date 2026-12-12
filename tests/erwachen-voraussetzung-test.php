@@ -255,6 +255,10 @@ pruefe( 1 === preg_match( '/mxew-rr ok" data-wr="5" data-gr="1"/', $h ) && 1 ===
 update_user_meta( 1, 'mxew_s', array( 5 => array( 'r' => 3, 'd' => array() ) ) ); $h = mxew_html();
 pruefe( 1 === preg_match( '/mxew-sp ok"[^>]*><summary data-w="5"/', $h ), 'Menü: Lektion grün, wenn alle drei Runden geschafft' );
 update_user_meta( 1, 'mxew_s', $svs ); $GLOBALS['MXT_ADMIN'] = false;
+
+// Rechts nur die gewählte Runde (1.798.1)
+$h = mxew_html();
+pruefe( false !== strpos( $h, '.mxew-rn{display:none' ) && false !== strpos( $h, '.mxew-rn.zeig{display:block}' ) && false !== strpos( $h, 'function zz(i)' ) && false !== strpos( $h, 'D.sel[b.dataset.wr]=+b.dataset.gr' ), 'Rechts wird nur die im Menü gewählte Runde gezeigt' );
 // Sperre der Stufen bis zur Startwoche (Admin immer frei)
 $GLOBALS['MXT_ADMIN'] = false; $sv = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array();
 update_user_meta( 1, 'mxew_s', array() ); pruefe( ! mxew_start_ok(), 'ohne Startwoche: Stufen gesperrt (Nicht-Admin)' );
