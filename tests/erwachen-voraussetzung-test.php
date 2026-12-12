@@ -183,7 +183,7 @@ pruefe( $ok, 'Stufen 5 bis 10 haben Runde 2 und 3 mit Titel, Hinweis, Text und �
 $GLOBALS['MXT_ADMIN'] = false; $sv = get_user_meta( 1, 'mxew_s', true ); $s5 = mxew_stufen()[5];
 update_user_meta( 1, 'mxew_s', array( 5 => array( 'r' => 0, 'd' => array() ) ) ); $h = mxew_runden_html( 5, $s5 );
 pruefe( false !== strpos( $h, 'data-i="5" data-rn="1"' ) && false === strpos( $h, 'lock" data-i="5" data-rn="1"' ), 'Runde 1 ist offen' );
-pruefe( false !== strpos( $h, 'lock" data-i="5" data-rn="2"' ) && false !== strpos( $h, 'lock" data-i="5" data-rn="3"' ) && false !== strpos( $h, 'Öffnet, wenn du Runde 1 abgeschlossen hast' ), 'Runde 2 und 3 sind sichtbar, aber gesperrt' );
+pruefe( false !== strpos( $h, 'lock" data-i="5" data-rn="2"' ) && false !== strpos( $h, 'lock" data-i="5" data-rn="3"' ) && false !== strpos( $h, 'Öffnet nach Runde 1.' ), 'Runde 2 und 3 sind sichtbar, aber gesperrt' );
 update_user_meta( 1, 'mxew_s', array( 5 => array( 'r' => 1, 'd' => array() ) ) ); $h = mxew_runden_html( 5, $s5 );
 pruefe( false === strpos( $h, 'lock" data-i="5" data-rn="2"' ) && false !== strpos( $h, 'lock" data-i="5" data-rn="3"' ), 'nach Runde 1 öffnet Runde 2, Runde 3 bleibt gesperrt' );
 $GLOBALS['MXT_ADMIN'] = true; update_user_meta( 1, 'mxew_s', array() ); $h = mxew_runden_html( 5, $s5 ); pruefe( false === strpos( $h, 'lock"' ), 'Admin sieht alle Runden offen' );
@@ -234,6 +234,13 @@ update_user_meta( 1, 'mxew_z', array( 61 => array( '2026-12-11' => 9, '2026-12-1
 pruefe( false !== strpos( $sys, 'STÖRUNGSZÄHLER' ) && false !== strpos( $sys, '2026-12-11: 9' ) && false !== strpos( $sys, 'GEDANKENKONTROLLE' ), 'Prompt kennt Zähler und Gedankenkontrolle' );
 $GLOBALS['MXT_ADMIN'] = true; $h = mxew_html(); pruefe( false !== strpos( $h, 'data-zz="61"' ) && false !== strpos( $h, 'data-zz="55"' ) && false === strpos( $h, 'data-zz="5"' ), 'Zähler-Karte nur bei Gedankenkontrolle und Aufmerksamkeits-Stufen' );
 update_user_meta( 1, 'mxew_s', $svz2 ); update_user_meta( 1, 'mxew_k', $svk2 ); update_user_meta( 1, 'mxew_z', $svc ); $GLOBALS['MXT_ADMIN'] = false;
+
+// Kapitel-Menü im Kurs und gesperrte Runden zeigen nur Überschrift (1.796.0)
+$GLOBALS['MXT_ADMIN'] = true; $h = mxew_html();
+pruefe( 15 === substr_count( $h, '<details class="mxew-kp"' ) && false !== strpos( $h, 'Kapitel 3: Aufmerksamkeit schulen' ) && false !== strpos( $h, '>Startwoche</span>' ), 'Kurs-Menü: Startwoche und 14 Kapitel zum Ausklappen' );
+pruefe( false !== strpos( $h, 'Öffnet nach Runde 1.' ) && false === strpos( $h, 'Öffnet, wenn du Runde' ) && 0 === preg_match( '/mxew-rl">[^<]*Du führst deine Gedanken/', $h ), 'Runde 2 und 3: nur Überschrift und Hinweis, ohne Kurzbeschreibung' );
+pruefe( preg_match( '/mxew-rn lock adm" data-i="5" data-rn="2"/', $h ) === 1, 'Runde 2 ist auch für Admin gesperrt, mit Ansehen-Knopf' );
+$GLOBALS['MXT_ADMIN'] = false;
 // Sperre der Stufen bis zur Startwoche (Admin immer frei)
 $GLOBALS['MXT_ADMIN'] = false; $sv = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array();
 update_user_meta( 1, 'mxew_s', array() ); pruefe( ! mxew_start_ok(), 'ohne Startwoche: Stufen gesperrt (Nicht-Admin)' );
