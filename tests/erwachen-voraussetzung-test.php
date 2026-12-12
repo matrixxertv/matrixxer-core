@@ -70,8 +70,8 @@ $h = mxew_html();
 pruefe( false === strpos( $h, 'data-t="w0"' ) && false !== strpos( $h, 'data-t="kurs"' ) && false !== strpos( $h, 'data-p="kurs"' ) && false !== strpos( $h, 'Tag 1: Was Erwachen bedeutet' ) && false !== strpos( $h, 'blinde Fleck' ), 'Startwoche steckt im Kurs, kein eigener Reiter' );
 $ok = 7 === count( mxew_woche0() ); foreach ( mxew_woche0() as $d7 ) { if ( '' === $d7[2] ) { $ok = false; } }
 pruefe( $ok, 'Startwoche: sieben Tage, jeder mit Merkfrage' );
-pruefe( false !== strpos( $h, 'Wie geht es dir gerade?' ) && false !== strpos( $h, 'Zustand wählen' ), 'Zustands-Kompass als Auswahl' );
-pruefe( false !== strpos( $h, 'Halt heute' ) && false !== strpos( $h, 'data-hh' ) && false !== strpos( $h, 'select' ), 'Halt und Bemerken als Auswahl' );
+$kh = mxew_kompass_html(); pruefe( false !== strpos( $kh, 'Wie geht es dir gerade?' ) && false !== strpos( $kh, 'Zustand wählen' ) && false === strpos( $h, 'Zustand wählen' ), 'Zustands-Kompass als Auswahl (vorerst nicht auf der Startseite)' );
+$hh = mxew_heute_html(); pruefe( false !== strpos( $hh, 'Halt heute' ) && false !== strpos( $hh, 'data-hh' ) && false !== strpos( $hh, 'select' ) && false === strpos( $h, 'data-hh' ), 'Halt und Bemerken als Auswahl (vorerst nicht auf der Startseite)' );
 pruefe( false !== strpos( mxew_stufen()[11][2], 'Blinder Fleck' ) && false !== strpos( mxew_stufen()[11][2], 'Nicht-Tun' ), 'Stufe 7 mit Experimenten' );
 pruefe( false !== strpos( mxew_stufen()[13][2], 'Einschlaf-Zeuge' ), 'Stufe 9 mit Einschlaf-Zeuge' );
 pruefe( false !== strpos( $h, 'Zur Stufe im Kurs' ), 'Erkenntnisse: Knopf zur Stufe im Kurs' );
