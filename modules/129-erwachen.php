@@ -568,24 +568,48 @@ function mxew_woche0() {
 	);
 }
 function mxew_w0_html() {
-	$d = mxew_get( 'mxew_w0' ); $n = wp_create_nonce( 'mxew' ); $aj = admin_url( 'admin-ajax.php' );
-	$h = '<div class="mxew-w0">';
-	foreach ( mxew_woche0() as $i => $x ) {
+	$d = mxew_get( 'mxew_w0' ); $n = wp_create_nonce( 'mxew' ); $aj = admin_url( 'admin-ajax.php' ); $adm = current_user_can( 'manage_options' );
+	$w = mxew_woche0(); $ks = array(); foreach ( $w as $i => $x ) { if ( '' !== $x[2] ) { $ks[] = (int) $i; } }
+	$erst = 0; foreach ( $ks as $i ) { if ( ! isset( $d[ $i ] ) ) { $erst = $i; break; } }
+	$alle = ! $erst;
+	$h = '<div class="mxew-w0"><p class="mxew-hn" data-w0m>Eine Entdeckung pro Tag, der Reihe nach. Heute ist nur der nächste Tag dran, den Rest siehst du, wenn du ihn erreichst.</p>';
+	foreach ( $w as $i => $x ) {
+		if ( ! $adm && ! isset( $d[ $i ] ) && (int) $i !== $erst ) { continue; }
 		$h .= '<div class="mxew-e" data-w0="' . (int) $i . '"><b>Tag ' . (int) $i . ': ' . esc_html( $x[0] ) . '</b><p>' . esc_html( $x[1] ) . '</p>';
 		$h .= '<small>Merk dir: ' . esc_html( $x[2] ) . '</small><br><button type="button" class="mxew-b s" data-w0b="' . (int) $i . '">' . ( isset( $d[ $i ] ) ? '✓ Erledigt' : 'Erledigt' ) . '</button></div>';
 	}
-	$h .= '<button type="button" class="mxew-b" data-go="sp:f" data-w0auswerten="1">Die Woche mit Cognitus auswerten</button>';
-	$h .= '<script>(function(){var r=document.currentScript.parentNode;r.querySelectorAll("[data-w0b]").forEach(function(b){b.addEventListener("click",function(){var f=new FormData();f.append("action","mxew_w0");f.append("_ajax_nonce",' . wp_json_encode( $n ) . ');f.append("n",b.dataset.w0b);b.disabled=true;fetch(' . wp_json_encode( $aj ) . ',{method:"POST",body:f,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){b.disabled=false;if(j&&j.success){b.textContent=j.data.an?"✓ Erledigt":"Erledigt"}}).catch(function(){b.disabled=false})})})})();</script></div>';
+	$h .= '<button type="button" class="mxew-b" data-go="sp:f" data-w0auswerten="1"' . ( $alle || $adm ? '' : ' style="display:none"' ) . '>Die Woche mit Cognitus auswerten</button>';
+	$h .= '<script>(function(){var r=document.currentScript.parentNode,D=' . wp_json_encode( (object) $d ) . ',ADM=' . ( $adm ? 1 : 0 ) . ',K=' . wp_json_encode( $ks ) . ',m=r.querySelector("[data-w0m]");'
+		. 'function ymd(){var q=new Date();return q.getFullYear()+"-"+("0"+(q.getMonth()+1)).slice(-2)+"-"+("0"+q.getDate()).slice(-2)}'
+		. 'function paint(){var t=ymd(),heute=false,first=0,last=0,k;for(k in D){if(D[k]===t)heute=true}K.forEach(function(i){if(!D[i]&&!first)first=i;if(D[i])last=i});'
+		. 'r.querySelectorAll("[data-w0]").forEach(function(e){var i=+e.dataset.w0,b=e.querySelector("[data-w0b]"),dn=!!D[i];e.style.display=(ADM||dn||(i===first&&!heute))?"":"none";b.textContent=dn?"✓ Erledigt":"Erledigt";b.disabled=!ADM&&dn&&!(i===last&&D[i]===t)});'
+		. 'document.querySelectorAll("[data-w0r]").forEach(function(e){var i=+e.dataset.w0r,dn=!!D[i];e.classList.toggle("ok",dn);e.classList.toggle("jetzt",i===first);e.firstChild.textContent="Tag "+i+((dn||i===first)?" · "+e.dataset.ti:"");e.style.display=first?"":"none"});var rd=document.querySelector("[data-w0done]");if(rd){rd.style.display=first?"none":"";rd.classList.toggle("ok",!first)}var au=r.querySelector("[data-w0auswerten]");if(au)au.style.display=(ADM||!first)?"":"none";'
+		. 'if(!ADM&&m){m.textContent=!first?"Alle sieben Tage sind geschafft.":(heute?"Für heute ist es geschafft. Morgen geht es mit dem nächsten Tag weiter.":"Heute ist Tag "+first+" dran. Eine Entdeckung pro Tag, der Reihe nach.")}}'
+		. 'r.querySelectorAll("[data-w0b]").forEach(function(b){b.addEventListener("click",function(){var f=new FormData();f.append("action","mxew_w0");f.append("_ajax_nonce",' . wp_json_encode( $n ) . ');f.append("n",b.dataset.w0b);f.append("date",ymd());b.disabled=true;fetch(' . wp_json_encode( $aj ) . ',{method:"POST",body:f,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){if(j&&j.success){D=j.data.d||{};paint()}else{paint();if(m&&j&&j.data)m.textContent=j.data}}).catch(function(){paint()})})});paint();})();</script></div>';
 	return $h;
 }
 add_action( 'wp_ajax_mxew_w0', function () {
 	check_ajax_referer( 'mxew' ); if ( ! mxew_ok() || ! mxew_frei() ) { wp_send_json_error( 'Kein Zugriff.' ); }
 	$n = (int) ( $_POST['n'] ?? 0 ); $w = mxew_woche0(); if ( ! isset( $w[ $n ] ) || '' === $w[ $n ][2] ) { wp_send_json_error( 'Unbekannte Entdeckung.' ); }
-	$d = mxew_get( 'mxew_w0' ); if ( isset( $d[ $n ] ) ) { unset( $d[ $n ] ); $an = 0; } else { $d[ $n ] = gmdate( 'Y-m-d' ); $an = 1; }
+	$adm = current_user_can( 'manage_options' ); $heute = sanitize_text_field( wp_unslash( $_POST['date'] ?? '' ) ); if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $heute ) ) { $heute = gmdate( 'Y-m-d' ); }
+	$d = mxew_get( 'mxew_w0' );
+	if ( isset( $d[ $n ] ) ) {
+		if ( ! $adm ) {
+			$spaeter = false; foreach ( $d as $k => $v ) { if ( (int) $k > $n && isset( $w[ $k ] ) ) { $spaeter = true; } }
+			if ( $spaeter || $d[ $n ] !== $heute ) { wp_send_json_error( 'Das kannst du nicht mehr zurücknehmen.' ); }
+		}
+		unset( $d[ $n ] ); $an = 0;
+	} else {
+		if ( ! $adm ) {
+			foreach ( $w as $k => $x ) { if ( (int) $k < $n && '' !== $x[2] && ! isset( $d[ $k ] ) ) { wp_send_json_error( 'Bitte erst die Tage davor, der Reihe nach.' ); } }
+			foreach ( $d as $k => $v ) { if ( isset( $w[ $k ] ) && $v === $heute ) { wp_send_json_error( 'Für heute ist es geschafft. Morgen geht es mit dem nächsten Tag weiter.' ); } }
+		}
+		$d[ $n ] = $heute; $an = 1;
+	}
 	update_user_meta( get_current_user_id(), 'mxew_w0', $d );
 	$sd = mxew_get( 'mxew_s' ); $alle = count( array_intersect_key( $d, mxew_woche0() ) ) >= count( mxew_woche0() );
 	if ( $alle ) { $sd[20] = array( 'r' => 1, 'd' => array() ); } elseif ( isset( $sd[20] ) ) { $sd[20]['r'] = 0; }
-	update_user_meta( get_current_user_id(), 'mxew_s', $sd ); wp_send_json_success( array( 'an' => $an, 'fertig' => $alle ? 1 : 0 ) );
+	update_user_meta( get_current_user_id(), 'mxew_s', $sd ); wp_send_json_success( array( 'an' => $an, 'fertig' => $alle ? 1 : 0, 'd' => (object) $d ) );
 } );
 function mxew_get( $k, $d = array() ) { $v = get_user_meta( get_current_user_id(), $k, true ); return is_array( $v ) ? $v : $d; }
 function mxew_html() {
@@ -638,6 +662,14 @@ function mxew_html() {
 		foreach ( $ids as $i ) {
 			$x = $st[ $i ]; $sr = mxew_soll_runden( $i ); $mr = mxew_runden(); $dn2 = isset( $SS[ $i ] ) ? (int) $SS[ $i ]['r'] : 0;
 			$h .= '<details class="mxew-sp' . ( $fert( $i ) ? ' ok' : '' ) . '"' . ( $i === $next ? ' open' : '' ) . '><summary data-w="' . (int) $i . '" class="' . ( $i === $next ? 'an' : '' ) . '"><span class="t">' . ( mxew_stufe_frei_echt( $i ) ? '' : '🔒 ' ) . mxew_nr( $i ) . '. ' . esc_html( $x[0] ) . '</span></summary>';
+			if ( 20 === (int) $i ) {
+				$w0 = mxew_get( 'mxew_w0' ); $w0k = array(); foreach ( mxew_woche0() as $wi => $wx ) { if ( '' !== $wx[2] ) { $w0k[ (int) $wi ] = $wx[0]; } }
+				$w0e = 0; foreach ( $w0k as $wi => $wt ) { if ( ! isset( $w0[ $wi ] ) ) { $w0e = $wi; break; } }
+				$wl = ! $fert( 20 ) && $w0e;
+				foreach ( $w0k as $wi => $wt ) { $h .= '<div class="mxew-rr w0r' . ( isset( $w0[ $wi ] ) ? ' ok' : ( $wi === $w0e ? ' jetzt' : '' ) ) . '" data-w0r="' . (int) $wi . '" data-ti="' . esc_attr( $wt ) . '"' . ( $wl ? '' : ' style="display:none"' ) . '><span>Tag ' . (int) $wi . ( isset( $w0[ $wi ] ) || $wi === $w0e ? ' · ' . esc_html( $wt ) : '' ) . '</span></div>'; }
+				$h .= '<div class="mxew-rr' . ( $dn2 >= 1 ? ' ok' : '' ) . '" data-wr="20" data-gr="1" data-w0done="1"' . ( $wl ? ' style="display:none"' : '' ) . '><span>Runde 1</span></div></details>';
+				continue;
+			}
 			for ( $r = 1; $r <= $sr; $r++ ) { $h .= '<div class="mxew-rr' . ( $dn2 >= $r ? ' ok' : ( $dn2 + 1 === $r ? ' jetzt' : '' ) ) . '" data-wr="' . (int) $i . '" data-gr="' . $r . '"><span>Runde ' . $r . ( $sr > 1 ? ' · ' . esc_html( 1 === $r ? 'Einstieg' : mxew_tok( $mr[ $i ][ $r ][0] ) ) : '' ) . '</span></div>'; }
 			$h .= '</details>';
 		}
@@ -690,6 +722,7 @@ function mxew_html() {
 		. 'D.sel={};D.lr={};function zz(i){var s=D.S[i];if(!s)return;var k=D.sel[i]||Math.min(s.r+1,D.need[i]||1);R.querySelectorAll("[data-rn][data-i=\""+i+"\"]").forEach(function(b){b.classList.toggle("zeig",+b.getAttribute("data-rn")===k)});var pn=R.querySelector("[data-d=\""+i+"\"]");if(pn)pn.classList.toggle("rlk",k>s.r+1)}function mark(){var fe=function(j){return D.S[j]&&D.S[j].r>=(D.need[j]||1)};$$("[data-wr]").forEach(function(b){var j=b.dataset.wr;b.classList.toggle("ok",!!D.S[j]&&D.S[j].r>=+b.dataset.gr);b.classList.toggle("jetzt",!!D.S[j]&&D.S[j].r+1===+b.dataset.gr)});$$("details.mxew-sp").forEach(function(d){var j=d.querySelector("[data-w]").dataset.w;d.classList.toggle("ok",!!fe(j))});$$("details.mxew-kp").forEach(function(d){var a=d.dataset.ids.split(","),ok=true;a.forEach(function(j){if(!fe(j))ok=false});d.classList.toggle("ok",ok)})}function rend(i){var s=D.S[i],n=s.d.length,ok=n>=D.T,t=s.d.indexOf(ymd())>=0;var q=function(x){return R.querySelector(x)};q("[data-rt=\""+i+"\"]").textContent="Runde "+(s.r+1);var dt=q("[data-dt=\""+i+"\"]");dt.innerHTML="";for(var k=0;k<D.T;k++){var e=document.createElement("i");if(k<n)e.className="on";dt.appendChild(e)}var tg=q("[data-tg=\""+i+"\"]");tg.disabled=t;tg.textContent=t?"✓ Heute geübt":"Heute geübt";var rd=q("[data-rd=\""+i+"\"]");rd.disabled=!ok;var pw=q("[data-prw=\""+i+"\"]");if(pw)pw.style.display=(!D.adm&&D.need[i]&&s.r+1===D.need[i]&&D.need[i]>0&&[20,45,46].indexOf(+i)<0)?"":"none";q("[data-hn=\""+i+"\"]").textContent=ok?"Du hast genug Tage geübt. Wenn es sich rund anfühlt, schließ die Runde ab und geh tiefer.":"Noch "+(D.T-n)+" Tage Praxis, bis die nächste Runde öffnet.";var tl=q("[data-tile=\""+i+"\"] span");tl.textContent="Runde "+(s.r+1)+" · "+n+"/"+D.T+" Tage";var ws=q("[data-ws=\""+i+"\"]");if(ws)ws.textContent="Runde "+(s.r+1)+" · "+n+"/"+D.T+" Tage";q("[data-w=\""+i+"\"]").classList.toggle("ok",ok);R.querySelectorAll("[data-rn][data-i=\""+i+"\"]").forEach(function(b){var k=+b.getAttribute("data-rn");b.classList.toggle("lock",s.r<k-1);b.classList.toggle("fertig",s.r>=k);b.classList.toggle("jetzt",Math.min(s.r+1,3)===k)});var dd={},ru=0;for(var j in D.S){D.S[j].d.forEach(function(x){dd[x]=1});ru+=D.S[j].r}if(D.lr[i]!==s.r){D.lr[i]=s.r;D.sel[i]=0}zz(i);mark();q("[data-stat=tage]").textContent=Object.keys(dd).length;q("[data-stat=runden]").textContent=ru}'
 		. 'function kgr(){$$("[data-kg]").forEach(function(c){var n=c.dataset.kg,k=D.kap[n];if(!k)return;var all=k.st.every(function(i){return D.S[i]&&D.S[i].r>=D.need[i]}),s=c.querySelector("[data-kgs]"),f=c.querySelector("[data-kgf]");if(k.ok){s.textContent="✓ Dieses Kapitel ist geschafft. Das nächste ist offen.";f.style.display="none"}else if(all||D.adm){s.textContent="Alle Stufen sind durchlaufen. Zum Abschluss das Gespräch mit Cognitus:";f.style.display=""}else{s.textContent="Öffnet, sobald alle Stufen dieses Kapitels mit allen Runden durchlaufen sind.";f.style.display="none"}})}'
 		. 'for(var z in D.S)rend(z);kgr();$$("[data-kgb]").forEach(function(b){b.addEventListener("click",function(){var n=b.dataset.kgb,c=b.closest("[data-kg]"),m=c.querySelector("[data-kgm]"),o={n:n};for(var a=1;a<=3;a++)o["a"+a]=c.querySelector("[data-kga=\""+a+"\"]").value;b.disabled=true;m.textContent="Cognitus liest …";post("mxew_kap",o).then(function(j){b.disabled=false;if(j&&j.success){m.textContent=j.data.m;if(j.data.ok){D.kap[n].ok=1;kgr();alert("Kapitel geschafft. Das nächste öffnet nach dem Neuladen der Seite.")}}else m.textContent=j&&j.data?j.data:"Das hat nicht geklappt."}).catch(function(){b.disabled=false;m.textContent="Keine Verbindung. Bitte noch einmal."})})});'
+		. '$$("[data-w0r]").forEach(function(b){b.addEventListener("click",function(e){e.stopPropagation();weg(20,true)})});'
 		. '$$("[data-wr]").forEach(function(b){b.addEventListener("click",function(e){e.stopPropagation();weg(b.dataset.wr,true);D.sel[b.dataset.wr]=+b.dataset.gr;zz(b.dataset.wr)})});'
 		. '$$("[data-auf2]").forEach(function(b){b.addEventListener("click",function(){b.closest(".mxew-d").classList.toggle("auf")})});'
 		. '$$("[data-auf]").forEach(function(b){b.addEventListener("click",function(e){e.stopPropagation();b.closest(".mxew-rn").classList.toggle("auf")})});'

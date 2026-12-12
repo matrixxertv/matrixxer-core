@@ -273,6 +273,21 @@ $GLOBALS['MXT_ADMIN'] = false;
 $GLOBALS['MXT_ADMIN'] = true; $h = mxew_html();
 pruefe( 1 === preg_match( '/data-wr="5" data-gr="2"><span>Runde 2 · [^<]+<\/span>/', $h ) && false !== strpos( $h, 'Runde 1 · Einstieg</span>' ) && false !== strpos( $h, 'Runde 3 · Gedankenleere</span>' ) && false !== strpos( $h, 'data-gr="1"><span>Runde 1</span>' ), 'Menü: Runden mit eigener Überschrift, Einzelrunden ohne' );
 $GLOBALS['MXT_ADMIN'] = false;
+
+// Startwoche: ein Tag pro Tag, der Reihe nach, Tage im Menü (1.800.0)
+$svw = $GLOBALS['MXT_META'][1]['mxew_w0'] ?? array(); $svs2 = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array(); $svd = $GLOBALS['MXT_META'][1]['mxdz_s'] ?? array();
+$GLOBALS['MXT_ADMIN'] = false; $zz = array(); for ( $q = 1; $q <= 10; $q++ ) { $zz[ $q ] = array( 'r' => 1, 'd' => array() ); } update_user_meta( 1, 'mxdz_s', $zz );
+update_user_meta( 1, 'mxew_w0', array() ); update_user_meta( 1, 'mxew_s', array() );
+$w0 = function ( $n, $date ) { $_POST = array( 'n' => $n, 'date' => $date ); $r = null; foreach ( $GLOBALS['MXT_HOOKS']['wp_ajax_mxew_w0'] as $cb ) { try { $cb(); } catch ( MxtStop $e ) { $r = $e->payload; } } return $r; };
+$r = $w0( 3, '2026-12-01' ); pruefe( $r && ! $r['success'], 'Startwoche: Tag 3 vor Tag 1 geht nicht' );
+$r = $w0( 1, '2026-12-01' ); pruefe( $r && $r['success'] && isset( mxew_get( 'mxew_w0' )[1] ), 'Startwoche: Tag 1 geht' );
+$r = $w0( 2, '2026-12-01' ); pruefe( $r && ! $r['success'] && ! isset( mxew_get( 'mxew_w0' )[2] ), 'Startwoche: am selben Tag kein zweiter Tag' );
+$r = $w0( 2, '2026-12-02' ); pruefe( $r && $r['success'] && isset( mxew_get( 'mxew_w0' )[2] ), 'Startwoche: nächster Tag am nächsten Tag' );
+$r = $w0( 1, '2026-12-02' ); pruefe( $r && ! $r['success'], 'Startwoche: früheren Tag nicht mehr zurücknehmen' );
+$r = $w0( 2, '2026-12-02' ); pruefe( $r && $r['success'] && 0 === $r['data']['an'], 'Startwoche: heutigen Tag zurücknehmen geht' );
+$h = mxew_html(); pruefe( 7 === preg_match_all( '/data-w0r="\d"/', $h ) && false !== strpos( $h, 'data-w0done="1"' ), 'Menü: Startwoche mit Tag 1 bis Tag 7' );
+pruefe( 1 === preg_match( '/mxew-rr w0r ok" data-w0r="1"/', $h ) && 1 === preg_match( '/mxew-rr w0r jetzt" data-w0r="2"/', $h ), 'Menü: Tag 1 grün, Tag 2 aktuell' );
+update_user_meta( 1, 'mxew_w0', $svw ); update_user_meta( 1, 'mxew_s', $svs2 ); update_user_meta( 1, 'mxdz_s', $svd );
 // Sperre der Stufen bis zur Startwoche (Admin immer frei)
 $GLOBALS['MXT_ADMIN'] = false; $sv = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array();
 update_user_meta( 1, 'mxew_s', array() ); pruefe( ! mxew_start_ok(), 'ohne Startwoche: Stufen gesperrt (Nicht-Admin)' );
