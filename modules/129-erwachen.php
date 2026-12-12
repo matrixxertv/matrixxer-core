@@ -359,7 +359,9 @@ function mxew_zaehler_html( $i ) {
 function mxew_zaehler_frei_html( $id ) {
 	return '<div class="mxew-zz mxew-zf" data-zz="' . (int) $id . '"><div class="mxew-zr"><button type="button" class="mxew-b" data-zp>+1 Mal bemerkt</button><button type="button" class="mxew-b s" data-zm>−1</button><span class="mxew-zn">Zähler heute: <em data-zn>0</em></span></div><small data-zl></small></div>';
 }
-function mxew_zaehler_gueltig( $i ) { $i = (int) $i; return isset( mxew_stufen()[ $i ] ) || ( $i >= 1001 && $i <= 1007 ); }
+/** Stufen, in denen wirklich gezählt wird (Strich-Übungen): nur dort erscheint der Zähler. */
+function mxew_zaehler_frei_ids() { return array( 21, 31, 48 ); }
+function mxew_zaehler_gueltig( $i ) { return in_array( (int) $i, array_merge( mxew_zaehler_ids(), mxew_zaehler_frei_ids() ), true ); }
 function mxew_zaehler_heute( $id, $gd ) { $z = mxew_zaehler_alle(); return (int) ( $z[ (int) $id ][ $gd ] ?? 0 ); }
 function mxew_zaehler_text( $k ) {
 	if ( ! in_array( (int) $k, mxew_zaehler_ids(), true ) ) { return ''; }
@@ -632,11 +634,11 @@ function mxew_rc_html( $key, $lim, $kind, $ref, $n, $open, $startlabel, $done = 
 /** Führung im Tagesgespräch (Ablauf, Limit, Abschluss), wird an den Prompt gehängt. */
 function mxew_rc_ablauf( $anz, $lim, $mode = 'tag', $info = '' ) {
 	$ende = 'tag' === $mode ? '' : ' Das Gespräch bleibt gespeichert und {{NAME}} kann an einem anderen Tag weitermachen. Ab Nachricht ' . max( 3, (int) $lim - 2 ) . ' leitest du den Abschluss ein, bei Nachricht ' . (int) $lim . ' ist es deine letzte Antwort für heute.';
-	$kopf = "\n\nABLAUF DIESES TAGESGESPRÄCHS (feste Führung, kein Endlosgespräch): {{NAME}} schreibt gerade die Nachricht " . (int) $anz . ' von höchstens ' . (int) $lim . ' für heute. Halte deine Antworten kurz (höchstens vier Sätze) und führe aktiv, {{NAME}} braucht Struktur und keinen offenen Raum.' . ( '' !== $info ? ' ' . $info : '' );
+	$kopf = "\n\nABLAUF DIESES TAGESGESPRÄCHS (feste Führung, kein Endlosgespräch): {{NAME}} schreibt gerade die Nachricht " . (int) $anz . ' von höchstens ' . (int) $lim . ' für heute. Die Länge richtet sich nach der Sache: Bei Einfachem, Nachfragen und Rückmeldungen reichen zwei bis drei Sätze. Wenn etwas Neues oder Schwieriges erklärt werden muss, nimm dir den Platz, den es braucht (gern in kurzen Absätzen, mit einem Beispiel), denn du sollst etwas beibringen. Kein Füllstoff, keine Wiederholungen. Führe aktiv, {{NAME}} braucht Struktur und keinen offenen Raum.' . ( '' !== $info ? ' ' . $info : '' );
 	if ( 'tag' !== $mode ) { return $kopf . ' Der Ablauf hat drei Schritte: 1. Einstieg, 2. Übung und Erfahrung, 3. Abschluss in zwei Sätzen.' . $ende; }
 	return $kopf . "\nFÜHRUNG: {{NAME}} wird geführt. Frage nie, ob sie die Übung machen möchte, ob du sie durchführen sollst oder was sie lieber hätte. Du entscheidest und führst."
 		. "\nSTART: Auf die Nachricht „Ich bin bereit“ antwortest du in EINER Antwort mit der Aufgabe des Tages in einem Satz und dem ersten konkreten Schritt, mit einer festen Methode von dir. Keine Wahl, keine Vorabfrage, keine Skala."
-		. "\nKEINE EINRICHTUNGSFRAGEN: Frage nie, wie oder womit sie zählen, notieren oder sich erinnern will, ob sie etwas angelegt hat oder ob sie ein Hilfsmittel hat. Schlage die Methode in einem Satz vor und mach weiter. Unter dem Gespräch gibt es einen Zähler (Knopf „+1 Mal bemerkt“). Soll etwas gezählt werden, verweise auf diesen Zähler und schlage nie Striche auf Papier, Notiz-Apps oder Handy vor."
+		. "\nKEINE EINRICHTUNGSFRAGEN: Frage nie, wie oder womit sie zählen, notieren oder sich erinnern will, ob sie etwas angelegt hat oder ob sie ein Hilfsmittel hat. Schlage die Methode in einem Satz vor und mach weiter. Gibt es unter dem Gespräch einen Zähler (Knopf „+1 Mal bemerkt“), verweise auf ihn und schlage nie Striche auf Papier, Notiz-Apps oder Handy vor."
 		. "\nFRAGEN: Stelle nur Fragen, die für ihre Erfahrung zählen (was hast du bemerkt, wie fühlt es sich an), höchstens eine pro Antwort. Wiederhole nichts, was du schon gesagt hast."
 		. "\nABSCHLUSS: Läuft die Übung über den Tag (Beobachten, Zählen, Üben im Alltag), sagst du beim ersten Besuch: übe tagsüber, komm am Abend hierher zurück und berichte kurz, mit genau diesen Punkten (zum Beispiel: wie oft laut Zähler, was ist dir aufgefallen, was war schwer). Bis dahin erwähnst du „Tag abschließen“ nicht. Kommt sie am Abend zurück (Uhrzeit ab 17 Uhr oder sie berichtet vom Tag), machst du eine Mini-Auswertung: nenne den Zählerstand, frage höchstens zwei kurze Dinge, fasse in zwei Sätzen zusammen und sag dann, dass sie den Tag jetzt mit „Tag abschließen“ abschließen kann. Wird die Übung vollständig im Gespräch gemacht, fasst du direkt in zwei Sätzen zusammen und nennst dann den Knopf. Bei Nachricht " . (int) $lim . ' ist es deine letzte Antwort für heute.';
 }
@@ -649,7 +651,7 @@ function mxew_w0_html() {
 	foreach ( $w as $i => $x ) {
 		if ( ! $adm && ! isset( $d[ $i ] ) && (int) $i !== $erst ) { continue; }
 		$h .= '<div class="mxew-e" data-w0="' . (int) $i . '"><b>Tag ' . (int) $i . ': ' . esc_html( $x[0] ) . '</b><p>' . esc_html( $x[1] ) . '</p>';
-		$h .= '<small>Merk dir: ' . esc_html( $x[2] ) . '</small>' . mxew_rc_html( 'w' . (int) $i, 10, 'w', (int) $i, 0, '', 'Mit Cognitus diesen Tag starten', isset( $d[ $i ] ), 'tag', 1000 + (int) $i ) . '</div>';
+		$h .= '<small>Merk dir: ' . esc_html( $x[2] ) . '</small>' . mxew_rc_html( 'w' . (int) $i, 10, 'w', (int) $i, 0, '', 'Mit Cognitus diesen Tag starten', isset( $d[ $i ] ), 'tag', 0 ) . '</div>';
 	}
 	$h .= '<div class="mxew-e" data-w0a' . ( $alle || $adm ? '' : ' style="display:none"' ) . '><b>Auswertung der Startwoche</b><p>Hier wertest du die Woche mit Cognitus aus: Was ist dir aufgefallen, was ist geblieben, und wo geht es weiter?</p>' . mxew_rc_html( 'wa', 10, 'a', 0, 0, 'Du hast die Startwoche geschafft. Magst du mir erzählen, was dir in diesen sieben Tagen aufgefallen ist und was davon geblieben ist?', 'Die Auswertung mit Cognitus starten', false, 'aus' ) . '</div>';
 	$h .= '<script>(function(){var r=document.currentScript.parentNode,D=' . wp_json_encode( (object) $d ) . ',ADM=' . ( $adm ? 1 : 0 ) . ',V=0,K=' . wp_json_encode( $ks ) . ',m=r.querySelector("[data-w0m]");'
@@ -770,7 +772,7 @@ function mxew_html() {
 		}
 		$h .= '<div class="mxew-d' . ( $i === $next ? ' an' : '' ) . '" data-d="' . (int) $i . '"><div class="mxew-c"><h3>Stufe ' . mxew_nr( $i ) . ': ' . esc_html( $x[0] ) . mxew_herkunft_html( $i ) . '</h3>' . mxew_runden_html( $i, $x ) . ( isset( mxew_runden()[ $i ] ) ? '' : mxew_einsteiger_html( $i ) ) . ( 29 === (int) $i ? mxew_wicht_html() : '' )
 			. '<div class="mxew-rd"><b data-rt="' . (int) $i . '"></b><span>Praxis-Tage dieser Runde</span><div class="mxew-dots" data-dt="' . (int) $i . '"></div></div>'
-			. mxew_rc_html( 'r' . (int) $i . '_1', mxew_rc_limit( $i ), 'r', $i, 1, '', 'Die Runde mit Cognitus starten', false, 'tag', in_array( (int) $i, mxew_zaehler_ids(), true ) ? 0 : (int) $i ) . '<button type="button" data-tg="' . (int) $i . '" style="display:none"></button>' . mxew_zaehler_html( $i ) . '<div class="mxew-pr" data-prw="' . (int) $i . '" style="display:none"><b>Meisterprobe</b><p>Das ist die letzte Runde dieser Stufe. Bevor du sie abschließt: Schreib auf, wie sich das im echten Alltag gezeigt hat, nicht in der Übung. Welche Situation war es, was hast du bemerkt, was hast du getan? Cognitus liest es und sagt dir, ob es trägt.</p><textarea data-pr="' . (int) $i . '" maxlength="2000" placeholder="Meine Situation aus dem Alltag …"></textarea></div>' . "<button type=\"button\" class=\"mxew-b s\" data-rd=\"" . (int) $i . "\">Runde abschließen</button><p class=\"mxew-hn\" data-hn=\"" . (int) $i . "\"></p><p class=\"mxew-hn\">Mit „Tag abschließen“ im Gespräch zählst du einen Praxis-Tag, einmal pro Tag. Nach 7 Tagen kannst du die Runde abschließen und tiefer gehen.</p>" . mxew_kap_karte( $i ) . '</div></div>';
+			. mxew_rc_html( 'r' . (int) $i . '_1', mxew_rc_limit( $i ), 'r', $i, 1, '', 'Die Runde mit Cognitus starten', false, 'tag', in_array( (int) $i, mxew_zaehler_frei_ids(), true ) ? (int) $i : 0 ) . '<button type="button" data-tg="' . (int) $i . '" style="display:none"></button>' . mxew_zaehler_html( $i ) . '<div class="mxew-pr" data-prw="' . (int) $i . '" style="display:none"><b>Meisterprobe</b><p>Das ist die letzte Runde dieser Stufe. Bevor du sie abschließt: Schreib auf, wie sich das im echten Alltag gezeigt hat, nicht in der Übung. Welche Situation war es, was hast du bemerkt, was hast du getan? Cognitus liest es und sagt dir, ob es trägt.</p><textarea data-pr="' . (int) $i . '" maxlength="2000" placeholder="Meine Situation aus dem Alltag …"></textarea></div>' . "<button type=\"button\" class=\"mxew-b s\" data-rd=\"" . (int) $i . "\">Runde abschließen</button><p class=\"mxew-hn\" data-hn=\"" . (int) $i . "\"></p><p class=\"mxew-hn\">Mit „Tag abschließen“ im Gespräch zählst du einen Praxis-Tag, einmal pro Tag. Nach 7 Tagen kannst du die Runde abschließen und tiefer gehen.</p>" . mxew_kap_karte( $i ) . '</div></div>';
 	}
 	foreach ( $alk as $ai => $at ) {
 		$m = '" data-d="' . (int) $ai . '">'; $p1 = strpos( $h, $m ); if ( false === $p1 ) { continue; }
@@ -943,7 +945,7 @@ add_action( 'wp_ajax_mxew_chat', function () {
 	foreach ( array_slice( $v, -30 ) as $x ) { $msgs[] = array( 'role' => 'u' === $x['r'] ? 'user' : 'assistant', 'content' => (string) $x['t'] ); }
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	$msgs[] = array( 'role' => 'user', 'content' => $q );
-	$zid = 'w' === $typ ? 1000 + $wt : ( 'r' === $typ ? $ri : 0 );
+	$zid = ( 'r' === $typ && mxew_zaehler_gueltig( $ri ) ) ? $ri : 0;
 	$info = ( $hr >= 0 && $hr <= 23 ? 'Es ist jetzt etwa ' . $hr . ' Uhr bei {{NAME}}.' : '' ) . ( $zid ? ' Zähler heute: ' . mxew_zaehler_heute( $zid, $gd ) . ' (Stand jetzt, unter dem Gespräch).' : '' );
 	if ( 'm' === $typ ) {
 		$mm8 = mxew_meister()[ $wt ]; $sys = mxew_system( 'f', mxew_state(), $q ) . "\n\nMEISTERRUNDE, ÜBUNG „" . $mm8[0] . "“. " . $mm8[2] . mxew_rc_ablauf( $cnt + 1, $lim, 'aus' );
