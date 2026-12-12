@@ -259,6 +259,9 @@ update_user_meta( 1, 'mxew_s', $svs ); $GLOBALS['MXT_ADMIN'] = false;
 // Rechts nur die gewählte Runde (1.798.1)
 $h = mxew_html();
 pruefe( false !== strpos( $h, '.mxew-rn{display:none' ) && false !== strpos( $h, '.mxew-rn.zeig{display:block}' ) && false !== strpos( $h, 'function zz(i)' ) && false !== strpos( $h, 'D.sel[b.dataset.wr]=+b.dataset.gr' ), 'Rechts wird nur die im Menü gewählte Runde gezeigt' );
+
+// Lektionen im Menü sind vorausgeklappt, damit die Runden sichtbar sind (1.798.2)
+$h = mxew_html(); pruefe( substr_count( $h, '<details class="mxew-sp' ) === substr_count( $h, '<details class="mxew-sp' ) && 0 === preg_match( '/<details class="mxew-sp[^"]*">/', $h ), 'Lektionen im Menü sind vorausgeklappt' );
 // Sperre der Stufen bis zur Startwoche (Admin immer frei)
 $GLOBALS['MXT_ADMIN'] = false; $sv = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array();
 update_user_meta( 1, 'mxew_s', array() ); pruefe( ! mxew_start_ok(), 'ohne Startwoche: Stufen gesperrt (Nicht-Admin)' );
