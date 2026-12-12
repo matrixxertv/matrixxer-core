@@ -195,6 +195,12 @@ update_user_meta( 1, 'mxew_s', $sv ?: array() );
 $rn = mxew_runden(); $ok = true; foreach ( array( 14, 11, 12 ) as $i ) { foreach ( array( 2, 3 ) as $k ) { if ( ! isset( $rn[ $i ][ $k ] ) || '' === $rn[ $i ][ $k ][3] ) { $ok = false; } } }
 pruefe( $ok, 'Herz-Anker, Welt als Simulation und Alles loslassen haben Runde 2 und 3' );
 
+// Seit 1.791.0: Runden für alle Kernstufen
+$rn = mxew_runden(); $ok = true; foreach ( range( 5, 19 ) as $i ) { foreach ( array( 2, 3 ) as $k ) { if ( ! isset( $rn[ $i ][ $k ] ) || 4 !== count( $rn[ $i ][ $k ] ) || '' === $rn[ $i ][ $k ][3] || '' === $rn[ $i ][ $k ][1] ) { $ok = false; } } }
+pruefe( $ok, 'alle 15 Kernstufen haben Runde 2 und 3 mit Titel, Hinweis, Text und Übung' );
+$ok = true; foreach ( $rn as $i => $d ) { foreach ( $d as $k => $y ) { if ( false !== stripos( implode( ' ', $y ), 'ärztlich' ) ) { $ok = false; } } }
+pruefe( $ok, 'keine Arzt-Hinweise in den Runden' );
+
 // Sperre der Stufen bis zur Startwoche (Admin immer frei)
 $GLOBALS['MXT_ADMIN'] = false; $sv = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array();
 update_user_meta( 1, 'mxew_s', array() ); pruefe( ! mxew_start_ok(), 'ohne Startwoche: Stufen gesperrt (Nicht-Admin)' );
