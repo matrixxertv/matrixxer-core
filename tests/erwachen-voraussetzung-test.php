@@ -262,6 +262,12 @@ pruefe( false !== strpos( $h, '.mxew-rn{display:none' ) && false !== strpos( $h,
 
 // Menü: nur die aktuelle Lektion aufgeklappt, bessere Erkennbarkeit (1.798.3)
 $h = mxew_html(); pruefe( 1 === preg_match_all( '/<details class="mxew-sp[^"]*" open>/', $h ) && 1 === preg_match_all( '/<details class="mxew-kp[^"]*"[^>]* open>/', $h ), 'Menü: nur die aktuelle Lektion und ihr Kapitel sind aufgeklappt' );
+
+// Gesperrte Lektionen zeigen nur Überschrift und Hinweis, auch für Admin (1.799.0)
+$GLOBALS['MXT_ADMIN'] = true; $svq = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array(); $svkq = $GLOBALS['MXT_META'][1]['mxew_k'] ?? array(); update_user_meta( 1, 'mxew_k', array() ); update_user_meta( 1, 'mxew_s', array( 20 => array( 'r' => 1, 'd' => array() ) ) ); $h = mxew_html(); update_user_meta( 1, 'mxew_s', $svq ); update_user_meta( 1, 'mxew_k', $svkq );
+pruefe( 1 === preg_match( '/mxew-d alk" data-d="16">/', $h ) && 1 === preg_match( '/mxew-d[^"]*" data-d="5">/', $h ) && 0 === preg_match( '/mxew-d alk" data-d="5">/', $h ), 'Admin: gesperrte Lektion mit Banner, freie ohne' );
+pruefe( false !== strpos( $h, 'mxew-d.rlk>.mxew-c>*:not(h3):not(.mxew-rn){display:none}' ) && false !== strpos( $h, 'pn.classList.toggle("rlk",k>s.r+1)' ), 'Gesperrte Runde blendet Knöpfe aus' );
+$GLOBALS['MXT_ADMIN'] = false;
 // Sperre der Stufen bis zur Startwoche (Admin immer frei)
 $GLOBALS['MXT_ADMIN'] = false; $sv = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array();
 update_user_meta( 1, 'mxew_s', array() ); pruefe( ! mxew_start_ok(), 'ohne Startwoche: Stufen gesperrt (Nicht-Admin)' );
@@ -279,7 +285,7 @@ pruefe( mxew_stufe_frei( 5 ) && mxew_stufe_frei( 6 ), 'Kapitel 1 offen nach Star
 pruefe( ! mxew_stufe_frei( 7 ), 'Kapitel 2 gesperrt ohne Kapitel 1' );
 pruefe( 3 === mxew_soll_runden( 5 ) && 1 === mxew_soll_runden( 21 ), 'Soll-Runden: Kernstufe 3, sonst 1' );
 update_user_meta( 1, 'mxew_s', $fertig( array( 5, 6 ) ) ); pruefe( ! mxew_stufe_frei( 7 ), 'Stufen fertig, aber ohne Gespräch noch gesperrt' );
-$h = mxew_html(); pruefe( false !== strpos( $h, 'Dieses Kapitel öffnet, sobald du das Kapitel' ) && false !== strpos( $h, 'data-kg="1"' ), 'Sperrhinweis und Gesprächskarte im HTML' );
+$h = mxew_html(); pruefe( false !== strpos( $h, 'Öffnet nach Abschluss des Kapitels' ) && false !== strpos( $h, 'data-kg="1"' ), 'Sperrhinweis und Gesprächskarte im HTML' );
 $r = ew( 'chat', array( 'msg' => 'Hallo', 'k' => '7' ) ); pruefe( $r && ! $r['success'], 'Gespräch in gesperrtem Kapitel verweigert' );
 $r = ew( 'save', array( 'i' => 7, 'act' => 'tag', 'date' => '2026-12-11', 'off' => 0 ) ); pruefe( $r && ! $r['success'], 'Praxis-Tag in gesperrtem Kapitel verweigert' );
 $r = ew( 'kap', array( 'n' => 1, 'a1' => str_repeat( 'a', 40 ), 'a2' => str_repeat( 'b', 40 ), 'a3' => '' ) ); pruefe( $r && ! $r['success'], 'Gespräch braucht alle drei Antworten' );
