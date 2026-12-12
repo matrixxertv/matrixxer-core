@@ -300,6 +300,23 @@ $GLOBALS['MXT_ADMIN'] = false;
 $h = mxew_html(); pruefe( false !== strpos( $h, '.mxew-w0>.mxew-hn{color:#e8edff' ), 'Startwoche: Hinweiszeile in heller Schrift' );
 
 $h = mxew_html(); pruefe( false !== strpos( $h, '.mxew-w0>.mxew-hn .mxew-b.s{color:#e8edff}' ) && false === strpos( $h, '.mxew-w0>.mxew-hn .mxew-b{color:#1a1405}' ), 'Startwoche: Admin-Knopf in heller Schrift (1.800.4)' );
+
+// Heute geübt erst nach einem Gespräch mit Cognitus am selben Tag (1.801.0)
+$svA = get_user_meta( 1, 'mxew_s', true ); $svW = get_user_meta( 1, 'mxew_w0', true ); $svC = get_user_meta( 1, 'mxew_cd', true ); $svS = get_user_meta( 1, 'mxdz_s', true );
+$GLOBALS['MXT_ADMIN'] = false; update_user_meta( 1, 'mxew_cd', array() ); update_user_meta( 1, 'mxew_s', array( 20 => array( 'r' => 1, 'd' => array() ) ) );
+$wd = array(); foreach ( mxew_woche0() as $wi => $wx ) { $wd[ $wi ] = '2026-11-01'; } update_user_meta( 1, 'mxew_w0', $wd );
+$r = ew( 'save', array( 'i' => 5, 'act' => 'tag', 'date' => gmdate( 'Y-m-d' ), 'off' => 0 ) );
+pruefe( $r && ! $r['success'] && false !== strpos( (string) $r['data'], 'Gespräch' ), 'Heute geübt ohne Gespräch geht nicht: ' . json_encode( $r ) );
+$GLOBALS['MXT_ANTWORTEN'] = array( 'Antwort.' ); $r = ew( 'chat', array( 'msg' => 'Los geht es.', 'k' => '5', 'date' => gmdate( 'Y-m-d' ) ) );
+pruefe( $r && $r['success'] && ! empty( mxew_get( 'mxew_cd' )[5][ gmdate( 'Y-m-d' ) ] ), 'Gespräch merkt sich den Tag' );
+update_user_meta( 1, 'mxew_cd', array( 5 => array( gmdate( 'Y-m-d', time() - 86400 ) => 1 ) ) );
+$r = ew( 'save', array( 'i' => 5, 'act' => 'tag', 'date' => gmdate( 'Y-m-d' ), 'off' => 0 ) );
+pruefe( $r && ! $r['success'] && false !== strpos( (string) $r['data'], 'Gespräch' ), 'Gespräch von gestern zählt nicht für heute' );
+update_user_meta( 1, 'mxew_cd', array( 5 => array( gmdate( 'Y-m-d' ) => 1 ) ) );
+$r = ew( 'save', array( 'i' => 5, 'act' => 'tag', 'date' => gmdate( 'Y-m-d' ), 'off' => 0 ) );
+pruefe( $r && $r['success'], 'Heute geübt geht nach dem Gespräch vom selben Tag: ' . json_encode( $r ) );
+$h = mxew_html(); pruefe( false !== strpos( $h, 'wird frei, nachdem du heute die Runde mit Cognitus gestartet' ) && false !== strpos( $h, 'D.cd[' ) , 'Hinweis und Sperre im Kurs vorhanden' );
+update_user_meta( 1, 'mxew_s', $svA ); update_user_meta( 1, 'mxew_w0', $svW ); update_user_meta( 1, 'mxew_cd', $svC ); update_user_meta( 1, 'mxdz_s', $svS );
 // Sperre der Stufen bis zur Startwoche (Admin immer frei)
 $GLOBALS['MXT_ADMIN'] = false; $sv = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array();
 update_user_meta( 1, 'mxew_s', array() ); pruefe( ! mxew_start_ok(), 'ohne Startwoche: Stufen gesperrt (Nicht-Admin)' );
