@@ -210,13 +210,30 @@ pruefe( $ok8, 'Alle acht Pirscher-Stufen mit Text, Übung und Frage' );
 pruefe( false !== strpos( $stp[48][1], 'Härte' ) && false !== strpos( $stp[51][1], 'Albernheit' ), 'Warnungen der Lehre stehen in den Texten' );
 pruefe( mxew_kap_von( 47 ) === $pi && mxew_kap_von( 37 ) === $pi + 1, 'Kapitel-Nummern verschoben' );
 // Kapitel Aufmerksamkeit schulen und Herkunfts-Schilder (1.794.0)
-$o = mxew_ordnung(); $ai = -1; foreach ( $o as $n => $k ) { if ( 55 === (int) $k[1][0] ) { $ai = $n; } }
-pruefe( $ai > 0 && array( 55, 56, 57, 58, 59, 60 ) === $o[ $ai ][1] && 10 === end( $o[ $ai - 1 ][1] ) && 14 === $o[ $ai + 1 ][1][0], 'Aufmerksamkeit schulen steht nach Beobachten und erkennen, vor dem Herz-Anker' );
-$stp = mxew_stufen(); $ok6 = true; foreach ( range( 55, 60 ) as $q ) { if ( ! isset( $stp[ $q ] ) || '' === trim( $stp[ $q ][2] ) || '' === trim( $stp[ $q ][3] ) ) { $ok6 = false; } }
+$o = mxew_ordnung(); $ai = -1; foreach ( $o as $n => $k ) { if ( in_array( 55, $k[1], true ) ) { $ai = $n; } }
+pruefe( $ai > 0 && array( 61, 55, 56, 57, 58, 59, 60 ) === $o[ $ai ][1] && 10 === end( $o[ $ai - 1 ][1] ) && 14 === $o[ $ai + 1 ][1][0], 'Aufmerksamkeit schulen steht nach Beobachten und erkennen, vor dem Herz-Anker' );
+$stp = mxew_stufen(); $ok6 = true; foreach ( range( 55, 61 ) as $q ) { if ( ! isset( $stp[ $q ] ) || '' === trim( $stp[ $q ][2] ) || '' === trim( $stp[ $q ][3] ) ) { $ok6 = false; } }
 pruefe( $ok6, 'Alle sechs Stufen der Aufmerksamkeit mit Übung und Frage' );
 pruefe( 'Bardon-nah' === mxew_herkunft( 56 ) && 'Castaneda-nah' === mxew_herkunft( 33 ) && 'Castaneda-nah' === mxew_herkunft( 48 ) && 'Matrixxer (eigen)' === mxew_herkunft( 5 ) && 'Matrixxer (eigen)' === mxew_herkunft( 22 ), 'Herkunfts-Schilder je Stufe' );
 $GLOBALS['MXT_ADMIN'] = true; $h = mxew_html(); $GLOBALS['MXT_ADMIN'] = false;
 pruefe( false !== strpos( $h, 'class="mxew-hk"' ) && false !== strpos( $h, 'Bardon-nah' ) && false !== strpos( $h, 'Castaneda-nah' ), 'Schilder im HTML' );
+// Gedankenkontrolle mit drei Runden und Störungszähler (1.795.0)
+$o = mxew_ordnung(); $ai = -1; foreach ( $o as $n => $k ) { if ( 61 === (int) $k[1][0] ) { $ai = $n; } }
+pruefe( $ai > 0 && array( 61, 55, 56, 57, 58, 59, 60 ) === $o[ $ai ][1], 'Gedankenkontrolle ist die erste Stufe von Aufmerksamkeit schulen' );
+pruefe( 3 === mxew_soll_runden( 61 ) && 'Bardon-nah' === mxew_herkunft( 61 ), 'Gedankenkontrolle: drei Runden, Bardon-nah' );
+$rr = mxew_runden(); pruefe( isset( $rr[61][2], $rr[61][3] ) && false !== stripos( $rr[61][3][3], 'Stopp' ), 'Runde 2 und 3 der Gedankenkontrolle vorhanden' );
+$GLOBALS['MXT_ADMIN'] = false; $zz = array(); for ( $q = 1; $q <= 10; $q++ ) { $zz[ $q ] = array( 'r' => 1, 'd' => array() ); } update_user_meta( 1, 'mxdz_s', $zz );
+$svz2 = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array(); $svk2 = $GLOBALS['MXT_META'][1]['mxew_k'] ?? array(); $svc = $GLOBALS['MXT_META'][1]['mxew_z'] ?? array();
+$S = array( 20 => array( 'r' => 1, 'd' => array() ) ); foreach ( array( 5, 6, 7, 8, 9, 10 ) as $q ) { $S[ $q ] = array( 'r' => mxew_soll_runden( $q ), 'd' => array() ); } update_user_meta( 1, 'mxew_s', $S ); update_user_meta( 1, 'mxew_k', array( 1 => array( 'ok' => 1 ), 2 => array( 'ok' => 1 ) ) ); update_user_meta( 1, 'mxew_z', array() );
+$r = ew( 'save', array( 'i' => 61, 'act' => 'zaehl', 'date' => '2026-12-12', 'dl' => 1 ) ); pruefe( $r && $r['success'] && 1 === $r['data']['2026-12-12'], 'Zähler zählt +1' );
+$r = ew( 'save', array( 'i' => 61, 'act' => 'zaehl', 'date' => '2026-12-12', 'dl' => 1 ) ); $r = ew( 'save', array( 'i' => 61, 'act' => 'zaehl', 'date' => '2026-12-12', 'dl' => -1 ) ); pruefe( $r && 1 === $r['data']['2026-12-12'], 'Zähler zählt zurück' );
+$r = ew( 'save', array( 'i' => 61, 'act' => 'zaehl', 'date' => '2026-12-12', 'dl' => -1 ) ); $r = ew( 'save', array( 'i' => 61, 'act' => 'zaehl', 'date' => '2026-12-12', 'dl' => -1 ) ); pruefe( $r && 0 === $r['data']['2026-12-12'], 'Zähler geht nicht unter null' );
+$r = ew( 'save', array( 'i' => 5, 'act' => 'zaehl', 'date' => '2026-12-12', 'dl' => 1 ) ); pruefe( $r && ! $r['success'], 'Zähler nur bei Stufen mit Zähler' );
+$r = ew( 'save', array( 'i' => 61, 'act' => 'zaehl', 'date' => 'x', 'dl' => 1 ) ); pruefe( $r && ! $r['success'], 'Zähler prüft das Datum' );
+update_user_meta( 1, 'mxew_z', array( 61 => array( '2026-12-11' => 9, '2026-12-12' => 4 ) ) ); $GLOBALS['MXT_ANTWORTEN'] = array( 'A.' ); ew( 'chat', array( 'msg' => 'Hallo', 'k' => '61' ) ); $sys = (string) end( $GLOBALS['MXT_SYSTEM'] );
+pruefe( false !== strpos( $sys, 'STÖRUNGSZÄHLER' ) && false !== strpos( $sys, '2026-12-11: 9' ) && false !== strpos( $sys, 'GEDANKENKONTROLLE' ), 'Prompt kennt Zähler und Gedankenkontrolle' );
+$GLOBALS['MXT_ADMIN'] = true; $h = mxew_html(); pruefe( false !== strpos( $h, 'data-zz="61"' ) && false !== strpos( $h, 'data-zz="55"' ) && false === strpos( $h, 'data-zz="5"' ), 'Zähler-Karte nur bei Gedankenkontrolle und Aufmerksamkeits-Stufen' );
+update_user_meta( 1, 'mxew_s', $svz2 ); update_user_meta( 1, 'mxew_k', $svk2 ); update_user_meta( 1, 'mxew_z', $svc ); $GLOBALS['MXT_ADMIN'] = false;
 // Sperre der Stufen bis zur Startwoche (Admin immer frei)
 $GLOBALS['MXT_ADMIN'] = false; $sv = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array();
 update_user_meta( 1, 'mxew_s', array() ); pruefe( ! mxew_start_ok(), 'ohne Startwoche: Stufen gesperrt (Nicht-Admin)' );
