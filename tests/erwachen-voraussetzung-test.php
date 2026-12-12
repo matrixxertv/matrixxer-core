@@ -293,6 +293,9 @@ update_user_meta( 1, 'mxew_w0', $svw ); update_user_meta( 1, 'mxew_s', $svs2 ); 
 $GLOBALS['MXT_ADMIN'] = true; $h = mxew_html();
 pruefe( false !== strpos( $h, 'data-w0adm="1"' ) && false !== strpos( $h, 'V=0,K=' ) && false !== strpos( $h, 'e.style.display=(V||dn' ), 'Startwoche: Admin-Knopf, Anzeige zunächst wie bei Teilnehmern' );
 $GLOBALS['MXT_ADMIN'] = false;
+
+// Startwoche: Zwischenschrift hell auf dunklem Grund (1.800.2)
+$h = mxew_html(); pruefe( false !== strpos( $h, '.mxew-w0>.mxew-hn{color:#e8edff' ), 'Startwoche: Hinweiszeile in heller Schrift' );
 // Sperre der Stufen bis zur Startwoche (Admin immer frei)
 $GLOBALS['MXT_ADMIN'] = false; $sv = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array();
 update_user_meta( 1, 'mxew_s', array() ); pruefe( ! mxew_start_ok(), 'ohne Startwoche: Stufen gesperrt (Nicht-Admin)' );
