@@ -482,6 +482,34 @@ add_action( 'wp_ajax_mxew_wicht', function () {
 	$a = mxew_get( 'mxew_wicht' ); $a[ $dt . ' ' . $hm ] = array( 'v' => $v, 's' => $s ); ksort( $a ); $a = array_slice( $a, -200, 200, true );
 	update_user_meta( get_current_user_id(), 'mxew_wicht', $a ); wp_send_json_success( array( 'zeilen' => mxew_wicht_auswertung() ) );
 } );
+/** Seit 1.807.0: Die Meisterrunde (Runde 4). Acht Gespräche mit Cognitus, in eigenen Worten, jederzeit wiederholbar. */
+function mxew_meister() {
+	return array(
+		1 => array( 'Rückschau auf deinen Weg', 'Du schaust auf alles zurück, was du gegangen bist.', 'Führe {{NAME}} durch eine Rückschau: Was hat sich seit der Startwoche verändert? Welche Stufe hat am meisten bewegt, welche war am zähesten, und was ist geblieben, auch wenn niemand hinsieht? Frage immer nur eines auf einmal und halte am Ende in drei Sätzen fest, was du in ihrem Weg siehst.' ),
+		2 => array( 'Der Prüfstand für den Alltag', 'Du prüfst, ob es im echten Leben trägt.', 'Gehe mit {{NAME}} drei echte Alltagssituationen durch, die sie gerade fordern (Streit, Druck, Müdigkeit, Menschen). Für jede: Was geschah, was hat sie bemerkt, was hat getragen, wo war sie wieder im alten Muster? Keine Bewertung, nur genaues Hinsehen. Am Ende benennst du, worin sie schon sicher ist und was noch wackelt.' ),
+		3 => array( 'Deine Widerstandskarte', 'Du siehst, wo du immer wieder aussteigst.', 'Erarbeite mit {{NAME}} ihre persönliche Widerstandskarte: Wann steigt sie aus (Zeiten, Orte, Gefühle, Menschen), was sagt sie sich dann, und was würde sie tun, wenn der Widerstand da ist und sie trotzdem bleibt? Am Ende fasst du die Karte in einer kurzen Liste zusammen, die sie mitnehmen kann.' ),
+		4 => array( 'Der Ich-freie Tag', 'Ein Tag, an dem du zuschaust statt zu bewerten.', 'Führe {{NAME}} durch die Übung Ich-freier Tag: Sie nimmt sich einen Tag vor, in dem sie Handlungen so beschreibt, als sähe sie einer fremden Person zu („sie geht, sie ärgert sich“), ohne „ich“ in der Beobachtung. Erkläre die Übung kurz, hilf ihr, den Tag und drei Anker dafür zu wählen, und werte danach mit ihr aus, was sich verändert hat.' ),
+		5 => array( 'Der Impuls-Stau', 'Du hältst Impulse an, bevor du ihnen folgst.', 'Führe {{NAME}} durch die Übung Impuls-Stau: Sie bemerkt Impulse (zum Handy greifen, antworten, essen, widersprechen) und lässt sie bewusst einen Moment stehen, ohne zu handeln und ohne zu unterdrücken. Erkläre den Unterschied zwischen Stau und Verdrängen, wähle mit ihr drei Impulse für den Tag und werte danach aus, was sie bemerkt hat.' ),
+		6 => array( 'Die Blindprobe', 'Du beschreibst eine Szene, ohne zu deuten.', 'Führe {{NAME}} durch die Blindprobe: Sie beschreibt eine echte Szene so nüchtern wie eine Kamera, ohne Deutung, ohne Gefühl, ohne Absicht anderer. Du zeigst ihr freundlich, wo Deutung hineingerutscht ist, und lässt sie die Szene noch einmal neu beschreiben. Halte am Ende fest, was ihr aufgefallen ist.' ),
+		7 => array( 'Die Gegenprobe', 'Du drehst eine feste Überzeugung einen Tag lang um.', 'Führe {{NAME}} durch die Gegenprobe: Sie wählt eine feste Überzeugung über sich oder andere, dreht sie für einen Tag bewusst um und beobachtet, was im Alltag dagegen oder dafür spricht. Hilf ihr, die Überzeugung genau zu formulieren, und werte danach mit ihr aus, was sich gezeigt hat. Du entscheidest nicht, was stimmt, du fragst nach ihrer Beobachtung.' ),
+		8 => array( 'Die Staffel', 'Du reichst die Übungen durch den Tag weiter.', 'Führe {{NAME}} durch die Staffel: Sie wählt drei Übungen aus ihrem bisherigen Weg und reiht sie an drei Zeitpunkten des Tages aneinander, sodass eine die nächste übergibt. Hilf ihr, die Übungen und Zeitpunkte zu wählen, mach es kleiner, wenn es zu viel wird, und werte am Ende aus, wo die Kette gehalten hat und wo sie gerissen ist.' ),
+	);
+}
+/** Meisterrunde offen: alle Kapitel mit Pflicht ganz geschafft (Admin immer). */
+function mxew_meister_frei() {
+	if ( empty( $GLOBALS['mxew_oa'] ) && current_user_can( 'manage_options' ) ) { return true; }
+	foreach ( mxew_ordnung() as $n => $k ) { if ( $n >= 1 && mxew_kap_pflicht( $n ) && ! mxew_kap_durch( $n ) ) { return false; } }
+	return true;
+}
+function mxew_meister_frei_echt() { $GLOBALS['mxew_oa'] = true; $r = mxew_meister_frei(); $GLOBALS['mxew_oa'] = false; return $r; }
+function mxew_meister_html() {
+	$h = '<div class="mxew-d" data-d="m4"><div class="mxew-c"><h3>Runde 4: Die Meisterrunde</h3><p>Die Meisterrunde fragt nicht, ob du eine Übung kannst, sondern ob das Beobachten, das Loslassen und die Gelassenheit im echten Leben tragen. Such dir eine Übung aus. Du kannst jede an anderen Tagen wieder machen.</p>';
+	foreach ( mxew_meister() as $i => $m ) {
+		$h .= '<details class="mxew-e mxew-mm"><summary><b>' . (int) $i . '. ' . esc_html( $m[0] ) . '</b> <small>' . esc_html( $m[1] ) . '</small></summary>'
+			. mxew_rc_html( 'm' . (int) $i, 15, 'a', 0, 0, 'Ich möchte die Meister-Übung „' . $m[0] . '“ machen. Führ mich bitte hindurch.', 'Die Übung mit Cognitus starten', false, 'meister' ) . '</details>';
+	}
+	return $h . '</div></div>';
+}
 function mxew_runden() {
 	return array(
 		61 => array(
@@ -582,7 +610,7 @@ function mxew_woche0() {
 function mxew_rc_limit( $id ) { $kv = mxew_kap_von( (int) $id ); return ( 20 !== (int) $id && $kv >= 8 ) ? 15 : 10; }
 /** Gesprächsfeld direkt in der Runde bzw. am Tag der Startwoche: Verlauf, Start, Nachrichten, Tag abschließen. */
 function mxew_rc_html( $key, $lim, $kind, $ref, $n, $open, $startlabel, $done = false, $mode = 'tag' ) {
-	$erkl = 'tag' === $mode ? 'So läuft es: Cognitus führt dich durch den Tag, mit bis zu ' . (int) $lim . ' Nachrichten von dir. Nach 3 eigenen Nachrichten erscheint „Tag abschließen“. Erst damit gilt der Tag als geschafft. Danach bleibt das Gespräch hier zum Nachlesen stehen.' : ( 'aus' === $mode ? 'So läuft es: Cognitus wertet mit dir die Woche aus, mit bis zu ' . (int) $lim . ' Nachrichten von dir pro Tag. Das Gespräch bleibt hier zum Nachlesen gespeichert.' : 'So läuft es: Cognitus bespricht die Idee mit dir, mit bis zu ' . (int) $lim . ' Nachrichten von dir pro Tag. Das Gespräch bleibt hier zum Nachlesen gespeichert.' );
+	$erkl = 'tag' === $mode ? 'So läuft es: Cognitus führt dich durch den Tag, mit bis zu ' . (int) $lim . ' Nachrichten von dir. Nach 3 eigenen Nachrichten erscheint „Tag abschließen“. Erst damit gilt der Tag als geschafft. Danach bleibt das Gespräch hier zum Nachlesen stehen.' : ( 'meister' === $mode ? 'So läuft es: Cognitus führt dich durch diese Meister-Übung, mit bis zu ' . (int) $lim . ' Nachrichten von dir pro Tag. Du kannst sie an anderen Tagen wiederholen, das Gespräch bleibt hier zum Nachlesen gespeichert.' : ( 'aus' === $mode ? 'So läuft es: Cognitus wertet mit dir die Woche aus, mit bis zu ' . (int) $lim . ' Nachrichten von dir pro Tag. Das Gespräch bleibt hier zum Nachlesen gespeichert.' : 'So läuft es: Cognitus bespricht die Idee mit dir, mit bis zu ' . (int) $lim . ' Nachrichten von dir pro Tag. Das Gespräch bleibt hier zum Nachlesen gespeichert.' ) );
 	return '<div class="mxew-rc" data-rc="' . esc_attr( $key ) . '" data-lim="' . (int) $lim . '" data-kind="' . esc_attr( $kind ) . '" data-ref="' . (int) $ref . '" data-n="' . (int) $n . '" data-mode="' . esc_attr( $mode ) . '" data-open="' . esc_attr( $open ) . '" data-done="' . ( $done ? 1 : 0 ) . '" data-heute="0">'
 		. '<div class="mxew-rcv" data-rcv></div>'
 		. '<p class="mxew-hn mxew-rch" data-rch>' . esc_html( $erkl ) . '</p>'
@@ -706,7 +734,8 @@ function mxew_html() {
 		}
 		$h .= '</details>';
 	}
-	$h .= '<button type="button" data-w="m4" class="mxew-m4"><em>4</em><span class="t">🔒 Runde 4: Meisterrunde</span><small>öffnet am Ende</small></button>';
+	$mf = mxew_meister_frei(); $mfe = mxew_meister_frei_echt();
+	$h .= '<button type="button" data-w="m4" class="mxew-m4"><em>4</em><span class="t">' . ( $mfe ? '' : '🔒 ' ) . 'Runde 4: Meisterrunde</span><small>' . ( $mfe ? 'offen' : 'öffnet am Ende' ) . '</small></button>';
 	$h .= '</div><div><button type="button" class="mxew-b s mxew-back" data-back="1">← Alle Stufen</button>';
 	$alk = array();
 	foreach ( $st as $i => $x ) {
@@ -734,7 +763,9 @@ function mxew_html() {
 		$p2 = strpos( $h, '</h3>', $p1 ); if ( false === $p2 ) { continue; }
 		$h = substr( $h, 0, $p1 ) . ' alk' . substr( $h, $p1, $p2 - $p1 + 5 ) . '<p class="mxew-lkh">🔒 ' . esc_html( $at ) . ' <button type="button" data-auf2="1">Als Admin ansehen</button></p>' . substr( $h, $p2 + 5 );
 	}
-	$h .= '<div class="mxew-d" data-d="m4"><div class="mxew-c"><h3>🔒 Runde 4: Die Meisterrunde</h3><p><b>Öffnet nach Abschluss aller Kapitel mit allen Runden.</b></p><p><b>Warum erst dann?</b> Die Meisterrunde baut auf allem auf, was du vorher gelernt hast. Sie fragt nicht mehr, ob du eine Übung kannst, sondern ob das Beobachten, das Loslassen und die Gelassenheit im echten Leben tragen, auch wenn niemand hinsieht und es unbequem wird. Wer sie zu früh beginnt, übt auf wackligem Grund und wird nur enttäuscht. Darum bleibt sie zu, bis der ganze Weg einmal gegangen ist.</p><p><b>Was dich dort erwartet:</b> eine Rückschau auf deinen Weg, ein Prüfstand für den Alltag, deine persönliche Widerstandskarte und fünf anspruchsvolle Übungen: der Ich-freie Tag, der Impuls-Stau, die Blindprobe, die Gegenprobe und die Staffel. Du kannst sie später immer wieder gehen.</p></div></div></div></div></div>';
+	if ( $mf ) { $h .= mxew_meister_html() . '</div></div></div>'; } else {
+		$h .= '<div class="mxew-d" data-d="m4"><div class="mxew-c"><h3>🔒 Runde 4: Die Meisterrunde</h3><p><b>Öffnet nach Abschluss aller Kapitel mit allen Runden.</b></p><p><b>Warum erst dann?</b> Die Meisterrunde baut auf allem auf, was du vorher gelernt hast. Sie fragt nicht mehr, ob du eine Übung kannst, sondern ob das Beobachten, das Loslassen und die Gelassenheit im echten Leben tragen, auch wenn niemand hinsieht und es unbequem wird. Wer sie zu früh beginnt, übt auf wackligem Grund und wird nur enttäuscht. Darum bleibt sie zu, bis der ganze Weg einmal gegangen ist.</p><p><b>Was dich dort erwartet:</b> eine Rückschau auf deinen Weg, ein Prüfstand für den Alltag, deine persönliche Widerstandskarte und fünf anspruchsvolle Übungen: der Ich-freie Tag, der Impuls-Stau, die Blindprobe, die Gegenprobe und die Staffel. Du kannst sie später immer wieder gehen.</p></div></div></div></div></div>';
+	}
 	// Erkenntnisse
 	$h .= '<div class="mxew-p" data-p="erk"><div class="mxew-c"><h3>Meine Erkenntnisse</h3><p>Schreib auf, was du in jeder Stufe erkannt hast, auch kleine Dinge. Es wird beim Verlassen des Feldes gespeichert. Cognitus liest deine Erkenntnisse im Gespräch mit, fragt nach, was seither geblieben ist, und hilft dir, daraus einen Satz zu machen.</p></div>';
 	foreach ( $st as $i => $x ) { $h .= '<div class="mxew-e"><b>' . mxew_nr( $i ) . '. ' . esc_html( $x[0] ) . '</b><textarea class="mxew-nt" data-nt="' . (int) $i . '" maxlength="1500" placeholder="Was habe ich hier erkannt?">' . esc_textarea( (string) ( $note[ $i ] ?? '' ) ) . '</textarea><small></small><button type="button" class="mxew-b s" data-go="weg:' . (int) $i . '">Zur Stufe im Kurs</button></div>'; }
@@ -852,13 +883,18 @@ add_action( 'wp_ajax_mxew_chat', function () {
 	check_ajax_referer( 'mxew' ); if ( ! mxew_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); } if ( ! mxew_frei() ) { wp_send_json_error( 'Erwachen öffnet nach dem Dissoziations-Kurs.' ); }
 	if ( ! function_exists( 'mxw_claude' ) ) { wp_send_json_error( 'Die KI-Verbindung ist nicht aktiv (Modul Wissens-Assistent).' ); }
 	$kr = sanitize_key( wp_unslash( $_POST['k'] ?? '' ) ); $k = $kr; $typ = ''; $ri = 0; $rn = 0; $wt = 0; $adm = current_user_can( 'manage_options' );
-	if ( 'wa' === $kr ) { $typ = 'a'; }
+	if ( preg_match( '/^m([1-8])$/', $kr, $mm ) ) { $typ = 'm'; $wt = (int) $mm[1]; }
+	elseif ( 'wa' === $kr ) { $typ = 'a'; }
 	elseif ( preg_match( '/^w(\d+)$/', $kr, $mm ) ) { $typ = 'w'; $wt = (int) $mm[1]; }
 	elseif ( preg_match( '/^r(\d+)_(\d+)$/', $kr, $mm ) ) { $typ = 'r'; $ri = (int) $mm[1]; $rn = (int) $mm[2]; }
 	if ( '' === $typ ) { wp_send_json_error( 'Dieses Gespräch gibt es nicht mehr.' ); }
 	$gd = sanitize_text_field( wp_unslash( $_POST['date'] ?? '' ) ); $gok = (bool) preg_match( '/^\d{4}-\d{2}-\d{2}$/', $gd );
 	$lim = 0; $lese = false; $mode = 'a' === $typ ? 'aus' : 'tag';
-	if ( 'a' === $typ ) {
+	if ( 'm' === $typ ) {
+		if ( ! $gok ) { wp_send_json_error( 'Ungültiges Datum.' ); }
+		if ( ! mxew_meister_frei() ) { wp_send_json_error( 'Die Meisterrunde öffnet, wenn alle Kapitel ganz geschafft sind.' ); }
+		$lim = 15; $mode = 'meister';
+	} elseif ( 'a' === $typ ) {
 		if ( ! $gok ) { wp_send_json_error( 'Ungültiges Datum.' ); }
 		$w = mxew_woche0(); $wd = mxew_get( 'mxew_w0' );
 		if ( ! $adm ) { foreach ( $w as $wk => $wx ) { if ( '' !== $wx[2] && ! isset( $wd[ $wk ] ) ) { wp_send_json_error( 'Die Auswertung öffnet, wenn alle sieben Tage geschafft sind.' ); } } }
@@ -892,7 +928,9 @@ add_action( 'wp_ajax_mxew_chat', function () {
 	foreach ( array_slice( $v, -30 ) as $x ) { $msgs[] = array( 'role' => 'u' === $x['r'] ? 'user' : 'assistant', 'content' => (string) $x['t'] ); }
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	$msgs[] = array( 'role' => 'user', 'content' => $q );
-	if ( 'a' === $typ ) {
+	if ( 'm' === $typ ) {
+		$mm8 = mxew_meister()[ $wt ]; $sys = mxew_system( 'f', mxew_state(), $q ) . "\n\nMEISTERRUNDE, ÜBUNG „" . $mm8[0] . "“. " . $mm8[2] . mxew_rc_ablauf( $cnt + 1, $lim, 'aus' );
+	} elseif ( 'a' === $typ ) {
 		$wl = ''; foreach ( $w as $wk => $wx ) { if ( '' !== $wx[2] ) { $wl .= 'Tag ' . $wk . ' (' . $wx[0] . '): ' . $wx[2] . "\n"; } }
 		$sys = mxew_system( 'f', mxew_state(), $q ) . "\n\nDIES IST DIE AUSWERTUNG DER STARTWOCHE. Die sieben Tage waren:\n" . $wl . 'Hilf ihr, die Woche anzuschauen: Was ist ihr aufgefallen, was hat sich verändert, was war schwer, was ist geblieben? Frage immer nur eines auf einmal. Am Ende sagst du ihr in zwei, drei Sätzen, was du in ihrer Woche siehst, und wie es mit den Stufen weitergeht.' . mxew_rc_ablauf( $cnt + 1, $lim, 'aus' );
 	} elseif ( 'w' === $typ ) { $sys = mxew_system( 'f', mxew_state(), $q ) . "\n\nHEUTE IST TAG " . $wt . ' DER STARTWOCHE: ' . $w[ $wt ][0] . '. Die Entdeckung des Tages: ' . $w[ $wt ][1] . ' Merksatz: ' . $w[ $wt ][2] . mxew_rc_ablauf( $cnt + 1, $lim ); }

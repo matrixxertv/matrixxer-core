@@ -388,5 +388,16 @@ $GLOBALS['MXT_ADMIN'] = true; update_user_meta( 1, 'mxew_s', array() ); update_u
 pruefe( mxew_stufe_frei( 40 ) && mxew_kap_frei( 8 ), 'Admin ist bei der Kapitel-Sperre immer frei' );
 update_user_meta( 1, 'mxew_s', $sv ); update_user_meta( 1, 'mxew_k', $svk ); update_user_meta( 1, 'mxdz_s', $svz ); $GLOBALS['MXT_ADMIN'] = false;
 
+
+// Meisterrunde (1.807.0)
+$GLOBALS['MXT_ADMIN'] = true; $hm = mxew_html();
+pruefe( false !== strpos( $hm, 'data-rc="m1"' ) && false !== strpos( $hm, 'data-rc="m8"' ) && false !== strpos( $hm, 'Der Ich-freie Tag' ) && false !== strpos( $hm, 'Die Staffel' ), 'Meisterrunde: acht Übungen mit eigenem Gespräch' );
+$GLOBALS['MXT_ANTWORTEN'] = array( 'Los.' ); $rm = ew( 'chat', array( 'msg' => 'Ich möchte starten.', 'k' => 'm4', 'date' => gmdate( 'Y-m-d' ) ) ); pruefe( $rm && $rm['success'], 'Meisterrunde: Gespräch läuft (Admin)' );
+pruefe( false !== strpos( (string) end( $GLOBALS['MXT_SYSTEM'] ), 'Ich-freie Tag' ) && ! empty( mxew_get( 'mxew_chat' )['m4'] ), 'Meisterrunde: Prompt der Übung, Gespräch gespeichert' );
+$GLOBALS['MXT_ADMIN'] = false; update_user_meta( 1, 'mxew_k', array() ); update_user_meta( 1, 'mxew_s', array( 20 => array( 'r' => 1, 'd' => array() ) ) );
+pruefe( ! mxew_meister_frei(), 'Meisterrunde bleibt zu, solange Kapitel offen sind' );
+$rm = ew( 'chat', array( 'msg' => 'Hallo', 'k' => 'm1', 'date' => gmdate( 'Y-m-d' ) ) ); pruefe( $rm && ! $rm['success'], 'Meisterrunde: Gespräch für Teilnehmer gesperrt' );
+$GLOBALS['MXT_ADMIN'] = true;
+
 if ( $fehler ) { echo "FEHLER (" . count( $fehler ) . " von $zahl):\n - " . implode( "\n - ", $fehler ) . "\n"; exit( 1 ); }
 echo "ALLES OK (Erwachen Voraussetzung, $zahl Prüfungen)\n";
