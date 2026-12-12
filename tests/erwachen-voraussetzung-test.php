@@ -176,6 +176,21 @@ $st = mxew_stufen(); $h = mxew_html();
 pruefe( isset( $st[45], $st[46] ) && '' === $st[45][2] && '' === $st[46][2] && mxew_nr( 45 ) === mxew_nr( 19 ) + 1, 'Weiterführend: zwei Lesestufen ohne Übung am Schluss' );
 $seg = substr( $h, strpos( $h, 'data-d="45"' ), strpos( $h, 'data-d="46"' ) - strpos( $h, 'data-d="45"' ) ); pruefe( false !== strpos( $h, 'nur zum Lesen' ) && false === strpos( $seg, 'Deine Übung' ) && false === strpos( $seg, 'Heute geübt' ) && false !== strpos( $seg, 'data-go="sp:45"' ), 'Lesestufen zeigen keine Übung und keine Praxis-Tage' );
 pruefe( false !== strpos( $st[46][1], 'kein Versprechen' ) && false === stripos( $st[46][1], 'ärztlich' ), 'Körper-Idee als Sichtweise, kein Versprechen' );
+// Seit 1.789.0: Runde 2 und 3 pro Stufe, sichtbar und gesperrt
+$rn = mxew_runden(); $ok = true; foreach ( range( 5, 10 ) as $i ) { foreach ( array( 2, 3 ) as $k ) { if ( ! isset( $rn[ $i ][ $k ] ) || 4 !== count( $rn[ $i ][ $k ] ) || '' === $rn[ $i ][ $k ][3] ) { $ok = false; } } }
+pruefe( $ok, 'Stufen 5 bis 10 haben Runde 2 und 3 mit Titel, Hinweis, Text und Übung' );
+$GLOBALS['MXT_ADMIN'] = false; $sv = get_user_meta( 1, 'mxew_s', true ); $s5 = mxew_stufen()[5];
+update_user_meta( 1, 'mxew_s', array( 5 => array( 'r' => 0, 'd' => array() ) ) ); $h = mxew_runden_html( 5, $s5 );
+pruefe( false !== strpos( $h, 'data-i="5" data-rn="1"' ) && false === strpos( $h, 'lock" data-i="5" data-rn="1"' ), 'Runde 1 ist offen' );
+pruefe( false !== strpos( $h, 'lock" data-i="5" data-rn="2"' ) && false !== strpos( $h, 'lock" data-i="5" data-rn="3"' ) && false !== strpos( $h, 'Öffnet, wenn du Runde 1 abgeschlossen hast' ), 'Runde 2 und 3 sind sichtbar, aber gesperrt' );
+update_user_meta( 1, 'mxew_s', array( 5 => array( 'r' => 1, 'd' => array() ) ) ); $h = mxew_runden_html( 5, $s5 );
+pruefe( false === strpos( $h, 'lock" data-i="5" data-rn="2"' ) && false !== strpos( $h, 'lock" data-i="5" data-rn="3"' ), 'nach Runde 1 öffnet Runde 2, Runde 3 bleibt gesperrt' );
+$GLOBALS['MXT_ADMIN'] = true; update_user_meta( 1, 'mxew_s', array() ); $h = mxew_runden_html( 5, $s5 ); pruefe( false === strpos( $h, 'lock"' ), 'Admin sieht alle Runden offen' );
+pruefe( '' === mxew_runde_prompt( 5, 1 ) && false !== strpos( mxew_runde_prompt( 5, 2 ), 'Den Beobachter beobachten' ) && false !== strpos( mxew_runde_prompt( 5, 9 ), 'Ohne Beobachter' ), 'Cognitus kennt die Runde der Stufe' );
+pruefe( false !== strpos( mxew_html(), 'Jeder fängt vorne an' ), 'Start erklärt: jeder beginnt am Anfang' );
+pruefe( false !== strpos( mxew_runden_html( 12, mxew_stufen()[12] ), 'Deine Übung' ) && false === strpos( mxew_runden_html( 12, mxew_stufen()[12] ), 'data-rn' ), 'Stufen ohne Runden-Texte bleiben unverändert' );
+update_user_meta( 1, 'mxew_s', $sv ?: array() );
+
 // Sperre der Stufen bis zur Startwoche (Admin immer frei)
 $GLOBALS['MXT_ADMIN'] = false; $sv = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array();
 update_user_meta( 1, 'mxew_s', array() ); pruefe( ! mxew_start_ok(), 'ohne Startwoche: Stufen gesperrt (Nicht-Admin)' );
