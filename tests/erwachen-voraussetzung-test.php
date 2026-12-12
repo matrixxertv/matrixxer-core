@@ -188,7 +188,7 @@ pruefe( false === strpos( $h, 'lock" data-i="5" data-rn="2"' ) && false !== strp
 $GLOBALS['MXT_ADMIN'] = true; update_user_meta( 1, 'mxew_s', array() ); $h = mxew_runden_html( 5, $s5 ); pruefe( false === strpos( $h, 'lock"' ), 'Admin sieht alle Runden offen' );
 pruefe( '' === mxew_runde_prompt( 5, 1 ) && false !== strpos( mxew_runde_prompt( 5, 2 ), 'Den Beobachter beobachten' ) && false !== strpos( mxew_runde_prompt( 5, 9 ), 'Ohne Beobachter' ), 'Cognitus kennt die Runde der Stufe' );
 pruefe( false !== strpos( mxew_html(), 'Jeder fängt vorne an' ), 'Start erklärt: jeder beginnt am Anfang' );
-pruefe( false !== strpos( mxew_runden_html( 12, mxew_stufen()[12] ), 'Deine Übung' ) && false === strpos( mxew_runden_html( 12, mxew_stufen()[12] ), 'data-rn' ), 'Stufen ohne Runden-Texte bleiben unverändert' );
+pruefe( false !== strpos( mxew_runden_html( 33, mxew_stufen()[33] ), 'Deine Übung' ) && false === strpos( mxew_runden_html( 33, mxew_stufen()[33] ), 'data-rn' ), 'Stufen ohne Runden-Texte bleiben unverändert' );
 update_user_meta( 1, 'mxew_s', $sv ?: array() );
 
 // Seit 1.790.0: Runden für Herz-Anker, Welt als Simulation und Alles loslassen
