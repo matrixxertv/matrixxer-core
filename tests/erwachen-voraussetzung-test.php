@@ -167,7 +167,7 @@ $st = mxew_stufen(); $ok = true; foreach ( range( 33, 36 ) as $i ) { if ( ! isse
 pruefe( $ok && mxew_nr( 33 ) === mxew_nr( 32 ) + 1 && false !== strpos( $st[34][2], 'zehn gewöhnliche Handlungen' ), 'Kapitel Der Tod als Ratgeber mit vier Stufen nach der Selbstwichtigkeit' );
 // Seit 1.786.0: Kapitel Das Nicht-Tun und das Anhalten der Welt
 $st = mxew_stufen(); $ok = true; foreach ( range( 37, 40 ) as $i ) { if ( ! isset( $st[ $i ] ) || false === strpos( $st[ $i ][3], 'Antworte' ) || '' === mxew_einsteiger_html( $i ) ) { $ok = false; } }
-pruefe( $ok && mxew_nr( 37 ) === mxew_nr( 36 ) + 1 && false !== strpos( $st[38][1], 'Stufe 1)' ), 'Kapitel Das Nicht-Tun mit vier Stufen nach dem Tod als Ratgeber, Verweis auf die Startwoche' );
+pruefe( $ok && mxew_nr( 37 ) === mxew_nr( 54 ) + 1 && mxew_nr( 47 ) === mxew_nr( 36 ) + 1 && false !== strpos( $st[38][1], 'Stufe 1)' ), 'Kapitel Das Nicht-Tun mit vier Stufen nach dem Pirscher-Kapitel, das auf den Tod als Ratgeber folgt, Verweis auf die Startwoche' );
 // Seit 1.787.0: Kapitel Der Krieger (mit Nicht mehr nähren und Stabil bleiben)
 $st = mxew_stufen(); $ok = true; foreach ( range( 41, 44 ) as $i ) { if ( ! isset( $st[ $i ] ) || false === strpos( $st[ $i ][3], 'Antworte' ) || '' === mxew_einsteiger_html( $i ) ) { $ok = false; } }
 pruefe( $ok && mxew_nr( 41 ) === mxew_nr( 18 ) + 1 && mxew_nr( 19 ) === mxew_nr( 44 ) + 1 && count( mxew_stufen() ) - 2 === mxew_nr( 19 ), 'Kapitel Der Krieger: Nicht mehr nähren, vier neue Stufen, am Ende Stabil bleiben' );
@@ -201,6 +201,13 @@ pruefe( $ok, 'alle 15 Kernstufen haben Runde 2 und 3 mit Titel, Hinweis, Text un
 $ok = true; foreach ( $rn as $i => $d ) { foreach ( $d as $k => $y ) { if ( false !== stripos( implode( ' ', $y ), 'ärztlich' ) ) { $ok = false; } } }
 pruefe( $ok, 'keine Arzt-Hinweise in den Runden' );
 
+// Pirscher-Kapitel (1.793.0)
+$o = mxew_ordnung(); $pi = -1; foreach ( $o as $n => $k ) { if ( 47 === (int) $k[1][0] ) { $pi = $n; } }
+pruefe( $pi > 0 && array( 47, 48, 49, 50, 51, 52, 53, 54 ) === $o[ $pi ][1] && 33 === $o[ $pi - 1 ][1][0] && 37 === $o[ $pi + 1 ][1][0], 'Pirscher-Kapitel steht nach dem Tod-Kapitel und vor dem Nicht-Tun' );
+$stp = mxew_stufen(); $ok8 = true; foreach ( range( 47, 54 ) as $q ) { if ( ! isset( $stp[ $q ] ) || count( $stp[ $q ] ) < 4 || '' === trim( $stp[ $q ][3] ) ) { $ok8 = false; } }
+pruefe( $ok8, 'Alle acht Pirscher-Stufen mit Text, Übung und Frage' );
+pruefe( false !== strpos( $stp[48][1], 'Härte' ) && false !== strpos( $stp[51][1], 'Albernheit' ), 'Warnungen der Lehre stehen in den Texten' );
+pruefe( mxew_kap_von( 47 ) === $pi && mxew_kap_von( 37 ) === $pi + 1, 'Kapitel-Nummern verschoben' );
 // Sperre der Stufen bis zur Startwoche (Admin immer frei)
 $GLOBALS['MXT_ADMIN'] = false; $sv = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array();
 update_user_meta( 1, 'mxew_s', array() ); pruefe( ! mxew_start_ok(), 'ohne Startwoche: Stufen gesperrt (Nicht-Admin)' );
