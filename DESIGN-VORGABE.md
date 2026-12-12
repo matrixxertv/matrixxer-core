@@ -312,3 +312,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.729.1: Portal-Startseite: Knopf heißt jetzt „Freies Gespräch mit Alma/Luna/Cognitus“.
 - 1.730.0: Seelenportal-Menü: jede der 6 Kacheln erklärt sich mit 3 kurzen Punkten.
 - 1.730.1: Seelenportal-Karte am Computer breit (bis 1000 px) mit kompakten Kacheln, damit nicht gescrollt werden muss; am Handy ohne Erklärpunkte.
+- 1.813.2: Mentor Portal: die Zeile „⏳ Jede Nachricht kostet etwa 1 bis 3 Cent deiner Gesprächszeit“ (und die gleichartigen Zeilen bei Analyse und Traumdeutung) ist überall ausgeblendet, ein neuer Hinweis folgt.
