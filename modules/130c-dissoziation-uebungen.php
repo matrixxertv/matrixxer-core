@@ -163,7 +163,7 @@ function mxdu_detail( $e, $stufen ) {
 	$h .= '<div class="mxdu-act"><button type="button" class="mxdz-b" data-uli="' . esc_attr( $e['id'] ) . '">Als geübt eintragen</button>';
 	if ( $e['zur'] ) { $h .= '<button type="button" class="mxdz-b s" data-zur="1">Zurückholen starten</button>'; }
 	if ( $e['stufe'] > 0 ) { $h .= '<button type="button" class="mxdz-b s" data-go="weg:' . (int) $e['stufe'] . '">Zu Stufe ' . (int) $e['stufe'] . ' im Lehrplan</button>'; }
-	$h .= '<button type="button" class="mxdz-b s" data-go="sp:' . ( $e['stufe'] > 0 ? (int) $e['stufe'] : 'f' ) . '">Mit Cognitus darüber sprechen</button></div><p class="mxdu-hn" data-uldone="' . esc_attr( $e['id'] ) . '"></p></div></div>';
+	$h .= '<button type="button" class="mxdz-b s" data-go="sp:' . ( $e['stufe'] > 0 ? (int) $e['stufe'] : 'f' ) . '">Die Runde mit Cognitus starten</button></div><p class="mxdu-hn" data-uldone="' . esc_attr( $e['id'] ) . '"></p></div></div>';
 	return $h;
 }
 function mxdu_tool_html( $tool ) {

@@ -139,7 +139,7 @@ function mxdz_html() {
 		if ( ! mxdz_offen( $i, $S ) ) { $h .= '<div class="mxdz-d' . ( $i === $next ? ' an' : '' ) . '" data-d="' . (int) $i . '"><div class="mxdz-c"><h3>🔒 Stufe ' . (int) $i . ': ' . esc_html( $x[0] ) . '</h3><p>' . esc_html( $x[1] ) . '</p><div class="ub"><b>Gesperrt</b>Diese Stufe öffnet sich, sobald du Stufe ' . ( (int) $i - 1 ) . ' abgeschlossen hast. Übung und Gespräch mit Cognitus kommen danach.</div></div></div>'; continue; }
 		$h .= '<div class="mxdz-d' . ( $i === $next ? ' an' : '' ) . '" data-d="' . (int) $i . '"><div class="mxdz-c"><h3>Stufe ' . (int) $i . ': ' . esc_html( $x[0] ) . '</h3><p>' . esc_html( $x[1] ) . '</p><div class="ub"><b>Deine Übung</b>' . esc_html( $x[2] ) . '</div>'
 			. '<div class="mxdz-rd"><b data-rt="' . (int) $i . '"></b><span>Praxis-Tage dieser Runde</span><div class="mxdz-dots" data-dt="' . (int) $i . '"></div></div>'
-			. '<button type="button" class="mxdz-b" data-go="sp:' . (int) $i . '">Mit Cognitus darüber sprechen</button><button type="button" class="mxdz-b s" data-tg="' . (int) $i . '">Heute geübt</button><button type="button" class="mxdz-b s" data-rd="' . (int) $i . '">Runde abschließen</button><p class="mxdz-hn" data-hn="' . (int) $i . '"></p></div></div>';
+			. '<button type="button" class="mxdz-b" data-go="sp:' . (int) $i . '">Die Runde mit Cognitus starten</button><button type="button" class="mxdz-b s" data-tg="' . (int) $i . '">Heute geübt</button><button type="button" class="mxdz-b s" data-rd="' . (int) $i . '">Runde abschließen</button><p class="mxdz-hn" data-hn="' . (int) $i . '"></p></div></div>';
 	}
 	$h .= '</div></div></div>';
 	// Übungen
