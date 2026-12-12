@@ -109,8 +109,9 @@ pruefe( false === stripos( implode( ' ', array_map( function ( $x ) { return $x[
 // Seit 1.778.0: vier Vorlektionen, Umzug der alten Nummern
 pruefe( 'Startwoche' === mxew_stufen()[20][0] && 1 === mxew_nr( 20 ) && 'Das Ich beobachten' === mxew_stufen()[5][0] && 2 === mxew_nr( 5 ), 'Startwoche ist Stufe 1, Das Ich beobachten Stufe 2' );
 pruefe( false !== strpos( mxew_stufen()[5][1], 'Du sitzt nicht in deinem Kopf, du bemerkst ihn.' ) && false !== strpos( mxew_stufen()[5][3], 'Fangen wir klein an' ), 'Das Ich beobachten unverändert' );
-pruefe( 'Der Herz-Anker' === array_values( mxew_stufen() )[ 7 ][0] && 8 === mxew_nr( 14 ) && mxew_nr( 11 ) > mxew_nr( 32 ), 'Herz-Anker (Nr. 8) steht vor Persönlicher Geschichte und Welt' );
-pruefe( false !== strpos( mxew_stufen()[15][1], 'Stufe ' . mxew_nr( 12 ) . ' (Alles loslassen)' ) && false !== strpos( mxew_stufen()[15][1], 'Stufe 8 (Herz-Anker)' ), 'Verweise nutzen die neuen Nummern' );
+$dn = mxew_nr( 14 ) - 8; // Verschiebung durch später eingefügte Kapitel vor dem Herz-Anker
+pruefe( 'Der Herz-Anker' === array_values( mxew_stufen() )[ 7 + $dn ][0] && 8 + $dn === mxew_nr( 14 ) && mxew_nr( 11 ) > mxew_nr( 32 ), 'Herz-Anker (Nr. 8) steht vor Persönlicher Geschichte und Welt' );
+pruefe( false !== strpos( mxew_stufen()[15][1], 'Stufe ' . mxew_nr( 12 ) . ' (Alles loslassen)' ) && false !== strpos( mxew_stufen()[15][1], 'Stufe ' . ( 8 + $dn ) . ' (Herz-Anker)' ), 'Verweise nutzen die neuen Nummern' );
 pruefe( false !== strpos( mxew_stufen()[6][2], 'Telefonat' ), 'Rolle am Telefon steckt in Rollen und Masken' );
 // Umzug: ein Nutzer mit alter Nummerierung
 $GLOBALS['MXT_META'][7] = array( 'mxew_s' => array( 1 => array( 'r' => 2, 'd' => array() ), 3 => array( 'r' => 1, 'd' => array() ) ), 'mxew_note' => array( 1 => 'alt eins' ), 'mxew_chat' => array( 'f' => array( array( 'r' => 'u', 't' => 'x' ) ), 2 => array( array( 'r' => 'u', 't' => 'y' ) ) ), 'mxdz_tl' => array( 'ew1' => 5, 'dz1' => 9 ) );
@@ -142,15 +143,15 @@ pruefe( false !== strpos( $h, 'data-sp="alle"' ) && false !== strpos( $h, 'id="m
 // Seit 1.783.0: Kapitel Löschen der persönlichen Geschichte mit Rekapitulation in Runden
 $st = mxew_stufen(); $ok = true; foreach ( range( 21, 27 ) as $i ) { if ( ! isset( $st[ $i ] ) || false === strpos( $st[ $i ][3], 'Antworte' ) || '' === mxew_einsteiger_html( $i ) ) { $ok = false; } }
 pruefe( $ok, 'sieben neue Stufen mit Frage, Antwortart und Einsteiger-Erklärung' );
-pruefe( 9 === mxew_nr( 21 ) && 15 === mxew_nr( 27 ) && 9 === mxew_nr( 21 ) && mxew_nr( 27 ) - mxew_nr( 21 ) === 6, 'neues Kapitel steht nach dem Herz-Anker (Nr. 9 bis 15)' );
+pruefe( 9 + $dn === mxew_nr( 21 ) && 15 + $dn === mxew_nr( 27 ) && mxew_nr( 27 ) - mxew_nr( 21 ) === 6, 'neues Kapitel steht nach dem Herz-Anker (Nr. 9 bis 15)' );
 pruefe( false !== strpos( $st[23][1], 'Zehn Minuten reichen nie' ) && false !== strpos( $st[23][1], 'vier bis sechs Sekunden' ) && false !== strpos( $st[26][1], 'ohne Atem' ), 'Rekapitulation: Methode, keine Zeitgrenze, volle Form' );
-pruefe( false !== strpos( $st[25][1], 'Stufe 8)' ) && false === stripos( implode( ' ', array_map( function ( $i ) use ( $st ) { return $st[ $i ][1] . $st[ $i ][2]; }, range( 21, 27 ) ) ), 'ärztlich' ), 'Verweis auf den Herz-Anker, keine Arzt-Hinweise' );
+pruefe( false !== strpos( $st[25][1], 'Stufe ' . ( 8 + $dn ) . ')' ) && false === stripos( implode( ' ', array_map( function ( $i ) use ( $st ) { return $st[ $i ][1] . $st[ $i ][2]; }, range( 21, 27 ) ) ), 'ärztlich' ), 'Verweis auf den Herz-Anker, keine Arzt-Hinweise' );
 $GLOBALS['MXT_ANTWORTEN'] = array( 'A.' ); ew( 'chat', array( 'msg' => 'Hallo', 'k' => '23' ) ); $sys = (string) end( $GLOBALS['MXT_SYSTEM'] );
-pruefe( false !== strpos( $sys, 'REKAPITULATION (Stufen 11 bis 14' ) && false !== strpos( $sys, 'Aktuell ist Stufe 11' ), 'Prompt kennt die Rekapitulation' );
+pruefe( false !== strpos( $sys, 'REKAPITULATION (Stufen ' . ( 11 + $dn ) . ' bis ' . ( 14 + $dn ) ) && false !== strpos( $sys, 'Aktuell ist Stufe ' . ( 11 + $dn ) ), 'Prompt kennt die Rekapitulation' );
 
 // Seit 1.784.0: Kapitel Verlust der Selbstwichtigkeit mit Wichtigkeits-Messung
 $st = mxew_stufen(); $ok = true; foreach ( range( 28, 32 ) as $i ) { if ( ! isset( $st[ $i ] ) || false === strpos( $st[ $i ][3], 'Antworte' ) || '' === mxew_einsteiger_html( $i ) ) { $ok = false; } }
-pruefe( $ok && 16 === mxew_nr( 28 ) && 20 === mxew_nr( 32 ), 'fünf Stufen zur Selbstwichtigkeit (Nr. 16 bis 20) mit Frage und Einsteiger-Erklärung' );
+pruefe( $ok && 16 + $dn === mxew_nr( 28 ) && 20 + $dn === mxew_nr( 32 ), 'fünf Stufen zur Selbstwichtigkeit (Nr. 16 bis 20) mit Frage und Einsteiger-Erklärung' );
 pruefe( false !== strpos( $st[26][2], 'drei Durchgängen' ), 'Rekapitulation Runde 4: Rollenwechsel in drei Durchgängen' );
 $dt = gmdate( 'Y-m-d' ); $h = mxew_html(); pruefe( false !== strpos( $h, 'data-wicht="1"' ), 'Messung erscheint in der Stufe' );
 update_user_meta( 1, 'mxew_wicht', array() ); $o = mxew_wicht_auswertung(); pruefe( false !== strpos( $o[0], 'Noch keine' ), 'Auswertung ohne Einträge' );
@@ -160,7 +161,7 @@ $z = implode( ' ', mxew_wicht_auswertung() ); pruefe( false !== strpos( $z, '3 E
 $r = ew( 'wicht', array( 'v' => 5, 's' => 'quatsch', 'date' => $dt, 'hm' => '10:00', 'off' => 0 ) ); pruefe( $r && ! $r['success'], 'unbekannte Situation wird abgelehnt' );
 $r = ew( 'wicht', array( 'v' => 5, 's' => 'allein', 'date' => '2001-01-01', 'hm' => '10:00', 'off' => 0 ) ); pruefe( $r && ! $r['success'], 'falsches Datum bei der Messung wird abgelehnt' );
 $GLOBALS['MXT_ANTWORTEN'] = array( 'A.' ); ew( 'chat', array( 'msg' => 'Hallo', 'k' => 'f' ) ); $sys = (string) end( $GLOBALS['MXT_SYSTEM'] );
-pruefe( false !== strpos( $sys, 'WICHTIGKEITS-MESSUNG von' ) && false !== strpos( $sys, 'SELBSTWICHTIGKEIT (Stufen 16 bis 20' ), 'Prompt kennt Messung und Selbstwichtigkeit' );
+pruefe( false !== strpos( $sys, 'WICHTIGKEITS-MESSUNG von' ) && false !== strpos( $sys, 'SELBSTWICHTIGKEIT (Stufen ' . ( 16 + $dn ) . ' bis ' . ( 20 + $dn ) ), 'Prompt kennt Messung und Selbstwichtigkeit' );
 
 // Seit 1.785.0: Kapitel Der Tod als Ratgeber
 $st = mxew_stufen(); $ok = true; foreach ( range( 33, 36 ) as $i ) { if ( ! isset( $st[ $i ] ) || false === strpos( $st[ $i ][3], 'Antworte' ) || '' === mxew_einsteiger_html( $i ) ) { $ok = false; } }
@@ -208,6 +209,14 @@ $stp = mxew_stufen(); $ok8 = true; foreach ( range( 47, 54 ) as $q ) { if ( ! is
 pruefe( $ok8, 'Alle acht Pirscher-Stufen mit Text, Übung und Frage' );
 pruefe( false !== strpos( $stp[48][1], 'Härte' ) && false !== strpos( $stp[51][1], 'Albernheit' ), 'Warnungen der Lehre stehen in den Texten' );
 pruefe( mxew_kap_von( 47 ) === $pi && mxew_kap_von( 37 ) === $pi + 1, 'Kapitel-Nummern verschoben' );
+// Kapitel Aufmerksamkeit schulen und Herkunfts-Schilder (1.794.0)
+$o = mxew_ordnung(); $ai = -1; foreach ( $o as $n => $k ) { if ( 55 === (int) $k[1][0] ) { $ai = $n; } }
+pruefe( $ai > 0 && array( 55, 56, 57, 58, 59, 60 ) === $o[ $ai ][1] && 10 === end( $o[ $ai - 1 ][1] ) && 14 === $o[ $ai + 1 ][1][0], 'Aufmerksamkeit schulen steht nach Beobachten und erkennen, vor dem Herz-Anker' );
+$stp = mxew_stufen(); $ok6 = true; foreach ( range( 55, 60 ) as $q ) { if ( ! isset( $stp[ $q ] ) || '' === trim( $stp[ $q ][2] ) || '' === trim( $stp[ $q ][3] ) ) { $ok6 = false; } }
+pruefe( $ok6, 'Alle sechs Stufen der Aufmerksamkeit mit Übung und Frage' );
+pruefe( 'Bardon-nah' === mxew_herkunft( 56 ) && 'Castaneda-nah' === mxew_herkunft( 33 ) && 'Castaneda-nah' === mxew_herkunft( 48 ) && 'Matrixxer (eigen)' === mxew_herkunft( 5 ) && 'Matrixxer (eigen)' === mxew_herkunft( 22 ), 'Herkunfts-Schilder je Stufe' );
+$GLOBALS['MXT_ADMIN'] = true; $h = mxew_html(); $GLOBALS['MXT_ADMIN'] = false;
+pruefe( false !== strpos( $h, 'class="mxew-hk"' ) && false !== strpos( $h, 'Bardon-nah' ) && false !== strpos( $h, 'Castaneda-nah' ), 'Schilder im HTML' );
 // Sperre der Stufen bis zur Startwoche (Admin immer frei)
 $GLOBALS['MXT_ADMIN'] = false; $sv = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array();
 update_user_meta( 1, 'mxew_s', array() ); pruefe( ! mxew_start_ok(), 'ohne Startwoche: Stufen gesperrt (Nicht-Admin)' );
