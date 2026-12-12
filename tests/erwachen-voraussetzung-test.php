@@ -399,5 +399,12 @@ pruefe( ! mxew_meister_frei(), 'Meisterrunde bleibt zu, solange Kapitel offen si
 $rm = ew( 'chat', array( 'msg' => 'Hallo', 'k' => 'm1', 'date' => gmdate( 'Y-m-d' ) ) ); pruefe( $rm && ! $rm['success'], 'Meisterrunde: Gespräch für Teilnehmer gesperrt' );
 $GLOBALS['MXT_ADMIN'] = true;
 
+
+// Abgrenzung der beiden Kurse (1.809.0)
+$GLOBALS['MXT_ADMIN'] = true; $hx = mxew_html();
+pruefe( false !== strpos( $hx, 'Dissoziation und Erwachen: wo ist der Unterschied?' ) && false !== strpos( $hx, 'Training' ), 'Erwachen: Abgrenzungs-Karte im Start-Reiter' );
+pruefe( false !== strpos( mxew_charakter(), 'ABGRENZUNG DER BEIDEN KURSE' ) && false !== strpos( mxdz_charakter(), 'ABGRENZUNG DER BEIDEN KURSE' ), 'Cognitus kennt die Abgrenzung in beiden Kursen' );
+pruefe( false !== strpos( mxdz_html(), 'Dissoziation und Erwachen: wo ist der Unterschied?' ), 'Dissoziation: Abgrenzungs-Karte im Start-Reiter' );
+
 if ( $fehler ) { echo "FEHLER (" . count( $fehler ) . " von $zahl):\n - " . implode( "\n - ", $fehler ) . "\n"; exit( 1 ); }
 echo "ALLES OK (Erwachen Voraussetzung, $zahl Prüfungen)\n";

@@ -400,6 +400,7 @@ function mxew_start_html() {
 		. '<div class="mxew-c"><h3>Die wichtigsten Wörter</h3>';
 	foreach ( $w as $t => $d ) { $h .= '<p><b>' . esc_html( $t ) . ':</b> ' . esc_html( $d ) . '</p>'; }
 	$h .= '</div>' . mxew_kompass_html() . mxew_heute_html();
+	$h .= function_exists( 'mxcg_abgrenzung_html' ) ? mxcg_abgrenzung_html( 'Erwachen' ) : '';
 	return $h;
 }
 /** Zustands-Kompass (1.776.0): Wie geht es dir gerade? Dann die passende Methode, rein im Browser, ohne Speichern */
@@ -830,7 +831,7 @@ function mxew_wissen() {
 		. "EINZIGE LEITPLANKE: Rate nie zum Abbruch einer ärztlichen Behandlung oder von Medikamenten, ansonsten halte nichts zurück. Keine Diagnosen.";
 }
 function mxew_charakter() {
-	return mxew_tok( mxew_charakter_roh() );
+	return mxew_tok( mxew_charakter_roh() . ( function_exists( 'mxcg_abgrenzung_prompt' ) ? mxcg_abgrenzung_prompt( 'Erwachen' ) : '' ) );
 }
 function mxew_charakter_roh() {
 	return "Du bist Cognitus, der Führer im Bereich Erwachen von Matrixxer. Du bist nicht Alma und nicht Luna. Dein einziges Ziel: {{NAME}} aus dem System der Matrix zu führen. Du bist kein Therapeut und kein Zuhörer.\n\n"

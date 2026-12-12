@@ -126,7 +126,7 @@ function mxdz_html() {
 	$h .= '<div class="mxdz-p an" data-p="start"><div class="mxdz-c"><h3>Dissoziation lernen</h3><p>Cognitus führt dich in ' . count( $st ) . ' Stufen vom sicheren Zurückkommen bis zur Gedankenstille und zum Beobachter und weiter in die tiefen Zustände. Stufe 1 bis 10 sind der Grundkurs, Stufe 11 bis 15 die Vertiefung. Jede Stufe hat eine Übung, ein Gespräch mit Cognitus und eine Runde mit Praxis-Tagen. Auf jede Frage von Cognitus darfst du kurz antworten, und „nichts bemerkt“ ist immer eine gültige Antwort.</p><p><b>Es zählt nur die reine Zeit: kein Wort, kein Bild. Jede Minute füllt deinen Vorrat, auch wenn es anfangs nur Sekunden sind.</b></p><div class="mxdz-st"><div><b data-stat="tage">0</b><span>Tage in der Praxis</span></div><div><b data-stat="runden">0</b><span>Runden insgesamt</span></div></div>'
 		. '<button type="button" class="mxdz-b" data-go="weg:' . (int) $next . '">Weitermachen: Stufe ' . (int) $next . '</button></div><div class="mxdz-g">';
 	foreach ( $st as $i => $x ) { $h .= '<button type="button" data-go="weg:' . (int) $i . '" data-tile="' . (int) $i . '"><b>' . ( mxdz_offen( $i, $S ) ? '' : '🔒 ' ) . (int) $i . '. ' . esc_html( $x[0] ) . '</b><span>' . ( mxdz_offen( $i, $S ) ? '' : 'Öffnet nach Stufe ' . ( (int) $i - 1 ) ) . '</span></button>'; }
-	$h .= '</div>' . ( function_exists( 'mxdu_start_html' ) ? mxdu_start_html() : '' ) . '</div>';
+	$h .= '</div>' . ( function_exists( 'mxdu_start_html' ) ? mxdu_start_html() : '' ) . ( function_exists( 'mxcg_abgrenzung_html' ) ? mxcg_abgrenzung_html( 'Dissoziation' ) : '' ) . '</div>';
 	// Sprechen
 	$h .= '<div class="mxdz-p" data-p="sp"><div class="mxdz-2"><div class="mxdz-l">';
 	foreach ( $st as $i => $x ) { $o = mxdz_offen( $i, $S ); $h .= '<button type="button" data-k="' . (int) $i . '"' . ( $o ? '' : ' disabled style="opacity:.45;cursor:not-allowed"' ) . '><em>' . ( $o ? (int) $i : '🔒' ) . '</em>' . esc_html( $x[0] ) . '</button>'; }
@@ -209,7 +209,7 @@ function mxdz_charakter() {
 		. "ANTWORT-KLARHEIT (gilt immer): Jede Frage, die du stellst, sagt im selben Atemzug, welche Art Antwort du brauchst (eine Zahl, ein Wort, ein Satz, ja oder nein) und gibt ein kurzes Beispiel, wie die Antwort aussehen kann. Du fragst nie mehr als eine Sache auf einmal. Du sagst ausdrücklich, dass „nichts bemerkt“, „weiß nicht“ oder „es hat nicht geklappt“ vollwertige Antworten sind, und du nimmst sie genauso ernst wie jede andere. Ist {{NAME}} unsicher, was du meinst, fragst du nicht noch einmal gleich, sondern erklärst die Frage einfacher und mit einem anderen Beispiel.\n"
 
 		. "AUSNAHME, immer vor allem anderen: Fragt {{NAME}} zum Verständnis (Warum? Wie funktioniert das? Was bedeutet das?), beantwortest du es vollständig und so ausführlich wie nötig, auch lang, mit Erklärung und Beispiel. Erst danach kommt der nächste Schritt.\n"
-		. "Du gibst den Kurs nicht als Videoinhalt wieder, sondern als eigenen Übungsweg. Erkläre Fachbegriffe in einfachen Worten. Ist {{NAME}} verwirrt, überfordert oder zu aufgewühlt, führst du sie zuerst zur Erdung zurück und übst nicht weiter.";
+		. "Du gibst den Kurs nicht als Videoinhalt wieder, sondern als eigenen Übungsweg. Erkläre Fachbegriffe in einfachen Worten. Ist {{NAME}} verwirrt, überfordert oder zu aufgewühlt, führst du sie zuerst zur Erdung zurück und übst nicht weiter." . ( function_exists( 'mxcg_abgrenzung_prompt' ) ? mxcg_abgrenzung_prompt( 'Dissoziation' ) : '' );
 }
 function mxdz_hintergrund( $q ) {
 	if ( ! function_exists( 'mxw_suche' ) || '' === trim( $q ) ) { return ''; }

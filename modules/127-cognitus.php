@@ -5,6 +5,26 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  * Thema: das Ich als etwas erkennen, das man nicht ist, und die Welt als Simulation erkennen. Seit 1.731.0 offen für alle, die das Mentor Portal gekauft haben.
  */
 function mxcg_ok() { return is_user_logged_in() && ! ( function_exists( 'mxp_bald' ) && mxp_bald( 'dissoziation' ) ) && ( current_user_can( 'manage_options' ) || ( function_exists( 'mxp_ok' ) && mxp_ok() ) ); } // seit 1.731.0: offen für alle mit Mentor Portal (Kauf), nicht mehr nur für die Leitung
+
+/** Seit 1.809.0: Wie sich die beiden Kurse mit Cognitus voneinander abgrenzen (Start-Reiter und Prompt). */
+function mxcg_abgrenzung_text() {
+	return array(
+		'Dissoziation' => 'Du lernst, die Gedanken anzuhalten und den Beobachter zu erleben.',
+		'Erwachen' => 'Du lernst, dich selbst und die Welt als Erzählung zu erkennen und das im Alltag zu leben.',
+		'Zusammen' => 'Dissoziation ist das Training: Du hältst die Gedanken bewusst an, wie ein Muskel, den du übst. Erwachen ist die Anwendung: Du lässt los und kämpfst nicht mehr, auch nicht gegen Gedanken. Erst trainierst du, dann wendest du an. Darum öffnet Erwachen nach dem Dissoziations-Kurs.',
+	);
+}
+function mxcg_abgrenzung_html( $kurs ) {
+	$t = mxcg_abgrenzung_text(); $eig = $t[ $kurs ] ?? ''; $andere = 'Dissoziation' === $kurs ? 'Erwachen' : 'Dissoziation';
+	return '<div class="mxcg-ab" style="margin:12px 0;padding:12px;border-radius:12px;border:1px solid #3a4778;background:rgba(255,255,255,.04)"><b style="display:block;margin:0 0 6px">Dissoziation und Erwachen: wo ist der Unterschied?</b>'
+		. '<p style="margin:0 0 6px"><b>Dieser Kurs (' . esc_html( $kurs ) . '):</b> ' . esc_html( $eig ) . '</p>'
+		. '<p style="margin:0 0 6px"><b>Der andere Kurs (' . esc_html( $andere ) . '):</b> ' . esc_html( $t[ $andere ] ) . '</p>'
+		. '<p style="margin:0">' . esc_html( $t['Zusammen'] ) . '</p></div>';
+}
+function mxcg_abgrenzung_prompt( $kurs ) {
+	$t = mxcg_abgrenzung_text();
+	return "\n\nABGRENZUNG DER BEIDEN KURSE (gilt immer, wenn {{NAME}} nach dem Unterschied fragt oder dich ein scheinbarer Widerspruch verwirrt): Dissoziation: " . $t['Dissoziation'] . ' Erwachen: ' . $t['Erwachen'] . ' ' . $t['Zusammen'] . ' Fragt {{NAME}}, warum hier Gedanken angehalten werden und dort nicht gekämpft wird (oder umgekehrt), erkläre es genau so: das eine ist Training, das andere Anwendung. Du bist gerade im Kurs ' . $kurs . '.';
+}
 // Seit 1.745.0: Begrüßung wie im Einzelunterricht (was heute dran ist, was gelehrt wird, wie es abläuft), kommt aus dem Lehrplan und kostet kein Gesprächsguthaben
 function mxcg_vorname() { $n = function_exists( 'mxkt_anrede' ) ? mxkt_anrede() : ''; return ( '' !== $n && 'du' !== $n ) ? $n : ''; }
 function mxcg_hallo( $i, $n9, $x, $schritte ) {
