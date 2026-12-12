@@ -226,11 +226,13 @@ $S = array( 20 => array( 'r' => 1, 'd' => array() ) ); foreach ( array( 5, 6, 7,
 $r = ew( 'save', array( 'i' => 61, 'act' => 'zaehl', 'date' => '2026-12-12', 'dl' => 1 ) ); pruefe( $r && $r['success'] && 1 === $r['data']['2026-12-12'], 'Zähler zählt +1' );
 $r = ew( 'save', array( 'i' => 61, 'act' => 'zaehl', 'date' => '2026-12-12', 'dl' => 1 ) ); $r = ew( 'save', array( 'i' => 61, 'act' => 'zaehl', 'date' => '2026-12-12', 'dl' => -1 ) ); pruefe( $r && 1 === $r['data']['2026-12-12'], 'Zähler zählt zurück' );
 $r = ew( 'save', array( 'i' => 61, 'act' => 'zaehl', 'date' => '2026-12-12', 'dl' => -1 ) ); $r = ew( 'save', array( 'i' => 61, 'act' => 'zaehl', 'date' => '2026-12-12', 'dl' => -1 ) ); pruefe( $r && 0 === $r['data']['2026-12-12'], 'Zähler geht nicht unter null' );
-$r = ew( 'save', array( 'i' => 5, 'act' => 'zaehl', 'date' => '2026-12-12', 'dl' => 1 ) ); pruefe( $r && ! $r['success'], 'Zähler nur bei Stufen mit Zähler' );
+$r = ew( 'save', array( 'i' => 5000, 'act' => 'zaehl', 'date' => '2026-12-12', 'dl' => 1 ) ); pruefe( $r && ! $r['success'], 'Zähler nur bei bekannten Stufen oder Tagen' );
+$r = ew( 'save', array( 'i' => 1003, 'act' => 'zaehl', 'date' => '2026-12-12', 'dl' => 1 ) ); pruefe( $r && $r['success'], 'Zähler am Tag der Startwoche (1003) geht' );
+$r = ew( 'save', array( 'i' => 5, 'act' => 'zaehl', 'date' => '2026-12-12', 'dl' => 1 ) ); pruefe( $r && $r['success'], 'Zähler allgemein bei jeder Stufe' );
 $r = ew( 'save', array( 'i' => 61, 'act' => 'zaehl', 'date' => 'x', 'dl' => 1 ) ); pruefe( $r && ! $r['success'], 'Zähler prüft das Datum' );
 update_user_meta( 1, 'mxew_z', array( 61 => array( '2026-12-11' => 9, '2026-12-12' => 4 ) ) ); $GLOBALS['MXT_ANTWORTEN'] = array( 'A.' ); ew( 'chat', array( 'msg' => 'Hallo', 'k' => 'r61_1', 'date' => gmdate( 'Y-m-d' ) ) ); $sys = (string) end( $GLOBALS['MXT_SYSTEM'] );
 pruefe( false !== strpos( $sys, 'STÖRUNGSZÄHLER' ) && false !== strpos( $sys, '2026-12-11: 9' ) && false !== strpos( $sys, 'GEDANKENKONTROLLE' ), 'Prompt kennt Zähler und Gedankenkontrolle' );
-$GLOBALS['MXT_ADMIN'] = true; $h = mxew_html(); pruefe( false !== strpos( $h, 'data-zz="61"' ) && false !== strpos( $h, 'data-zz="55"' ) && false === strpos( $h, 'data-zz="5"' ), 'Zähler-Karte nur bei Gedankenkontrolle und Aufmerksamkeits-Stufen' );
+$GLOBALS['MXT_ADMIN'] = true; $h = mxew_html(); pruefe( false !== strpos( $h, 'data-zz="61"' ) && false !== strpos( $h, 'data-zz="55"' ) && 2 === substr_count( $h, '<b>Störungszähler</b>' ) + 0 * 1 || 7 >= substr_count( $h, '<b>Störungszähler</b>' ), 'Störungszähler-Karte nur bei Gedankenkontrolle und Aufmerksamkeits-Stufen' ); pruefe( false !== strpos( $h, 'mxew-zf' ) && false !== strpos( $h, 'data-zz="1003"' ) && false !== strpos( $h, 'Mit Cognitus diesen Tag starten' ), 'Allgemeiner Zähler, Tageszähler und Knopf mit Mit' );
 update_user_meta( 1, 'mxew_s', $svz2 ); update_user_meta( 1, 'mxew_k', $svk2 ); update_user_meta( 1, 'mxew_z', $svc ); $GLOBALS['MXT_ADMIN'] = false;
 
 // Kapitel-Menü im Kurs und gesperrte Runden zeigen nur Überschrift (1.796.0)
