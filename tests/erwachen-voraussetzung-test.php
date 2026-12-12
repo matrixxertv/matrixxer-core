@@ -191,6 +191,10 @@ pruefe( false !== strpos( mxew_html(), 'Jeder fängt vorne an' ), 'Start erklär
 pruefe( false !== strpos( mxew_runden_html( 12, mxew_stufen()[12] ), 'Deine Übung' ) && false === strpos( mxew_runden_html( 12, mxew_stufen()[12] ), 'data-rn' ), 'Stufen ohne Runden-Texte bleiben unverändert' );
 update_user_meta( 1, 'mxew_s', $sv ?: array() );
 
+// Seit 1.790.0: Runden für Herz-Anker, Welt als Simulation und Alles loslassen
+$rn = mxew_runden(); $ok = true; foreach ( array( 14, 11, 12 ) as $i ) { foreach ( array( 2, 3 ) as $k ) { if ( ! isset( $rn[ $i ][ $k ] ) || '' === $rn[ $i ][ $k ][3] ) { $ok = false; } } }
+pruefe( $ok, 'Herz-Anker, Welt als Simulation und Alles loslassen haben Runde 2 und 3' );
+
 // Sperre der Stufen bis zur Startwoche (Admin immer frei)
 $GLOBALS['MXT_ADMIN'] = false; $sv = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array();
 update_user_meta( 1, 'mxew_s', array() ); pruefe( ! mxew_start_ok(), 'ohne Startwoche: Stufen gesperrt (Nicht-Admin)' );
