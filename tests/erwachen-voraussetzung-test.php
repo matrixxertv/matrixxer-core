@@ -208,5 +208,45 @@ update_user_meta( 1, 'mxew_s', array( 20 => array( 'r' => 1, 'd' => array() ) ) 
 $GLOBALS['MXT_ADMIN'] = true; update_user_meta( 1, 'mxew_s', array() ); pruefe( mxew_start_ok(), 'Admin ist immer frei' );
 update_user_meta( 1, 'mxew_s', $sv );
 
+// Kapitel-Sperre, Meisterprobe, Bereitschaftsgespräch (1.792.0)
+$GLOBALS['MXT_ADMIN'] = false; $svz = $GLOBALS['MXT_META'][1]['mxdz_s'] ?? array(); $zz = array(); for ( $q = 1; $q <= 10; $q++ ) { $zz[ $q ] = array( 'r' => 1, 'd' => array() ); } update_user_meta( 1, 'mxdz_s', $zz );
+$sv = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array(); $svk = $GLOBALS['MXT_META'][1]['mxew_k'] ?? array();
+$fertig = function ( $ids ) { $S = array( 20 => array( 'r' => 1, 'd' => array() ) ); foreach ( $ids as $i ) { $S[ $i ] = array( 'r' => mxew_soll_runden( $i ), 'd' => array() ); } return $S; };
+update_user_meta( 1, 'mxew_k', array() ); update_user_meta( 1, 'mxew_s', $fertig( array() ) );
+pruefe( mxew_kap_von( 5 ) === 1 && mxew_kap_von( 7 ) === 2, 'Kapitel-Nummern' );
+pruefe( mxew_stufe_frei( 5 ) && mxew_stufe_frei( 6 ), 'Kapitel 1 offen nach Startwoche' );
+pruefe( ! mxew_stufe_frei( 7 ), 'Kapitel 2 gesperrt ohne Kapitel 1' );
+pruefe( 3 === mxew_soll_runden( 5 ) && 1 === mxew_soll_runden( 21 ), 'Soll-Runden: Kernstufe 3, sonst 1' );
+update_user_meta( 1, 'mxew_s', $fertig( array( 5, 6 ) ) ); pruefe( ! mxew_stufe_frei( 7 ), 'Stufen fertig, aber ohne Gespräch noch gesperrt' );
+$h = mxew_html(); pruefe( false !== strpos( $h, 'Dieses Kapitel öffnet, sobald du das Kapitel' ) && false !== strpos( $h, 'data-kg="1"' ), 'Sperrhinweis und Gesprächskarte im HTML' );
+$r = ew( 'chat', array( 'msg' => 'Hallo', 'k' => '7' ) ); pruefe( $r && ! $r['success'], 'Gespräch in gesperrtem Kapitel verweigert' );
+$r = ew( 'save', array( 'i' => 7, 'act' => 'tag', 'date' => '2026-12-11', 'off' => 0 ) ); pruefe( $r && ! $r['success'], 'Praxis-Tag in gesperrtem Kapitel verweigert' );
+$r = ew( 'kap', array( 'n' => 1, 'a1' => str_repeat( 'a', 40 ), 'a2' => str_repeat( 'b', 40 ), 'a3' => '' ) ); pruefe( $r && ! $r['success'], 'Gespräch braucht alle drei Antworten' );
+$A = array( 'n' => 1, 'a1' => str_repeat( 'Ich habe gemerkt. ', 3 ), 'a2' => str_repeat( 'Ich hänge noch. ', 3 ), 'a3' => str_repeat( 'Es trägt meist. ', 3 ) );
+$GLOBALS['MXT_ANTWORTEN'] = array( "VERTIEFEN\nÜb noch eine Woche das Bemerken." ); $r = ew( 'kap', $A );
+pruefe( $r && $r['success'] && false === $r['data']['ok'] && false !== strpos( $r['data']['m'], 'Woche' ) && ! mxew_stufe_frei( 7 ), 'VERTIEFEN: bleibt gesperrt, Hinweis kommt' );
+$r = ew( 'kap', $A ); pruefe( $r && ! $r['success'] && false !== strpos( $r['data'], 'Tag' ), 'Wartezeit von einer Woche nach VERTIEFEN' );
+update_user_meta( 1, 'mxew_k', array() );
+$GLOBALS['MXT_ANTWORTEN'] = array( "BEREIT\nSchön, geh weiter." ); $r = ew( 'kap', $A );
+pruefe( $r && $r['success'] && true === $r['data']['ok'] && mxew_stufe_frei( 7 ), 'BEREIT: nächstes Kapitel offen' );
+update_user_meta( 1, 'mxew_s', $fertig( array( 5 ) ) ); $r = ew( 'kap', array_merge( $A, array( 'n' => 1 ) ) ); pruefe( $r && $r['success'] && true === $r['data']['ok'], 'bereits geschafft bleibt geschafft' );
+update_user_meta( 1, 'mxew_k', array() ); $GLOBALS['MXT_ANTWORTEN'] = array( 'BEREIT' ); $r = ew( 'kap', $A ); pruefe( $r && ! $r['success'], 'Gespräch erst, wenn alle Stufen durch sind' );
+// Bestehender Fortschritt bleibt gültig
+$S = $fertig( array() ); $S[7] = array( 'r' => 1, 'd' => array() ); update_user_meta( 1, 'mxew_s', $S ); update_user_meta( 1, 'mxew_k', array() );
+pruefe( mxew_stufe_frei( 7 ), 'Bestehender Fortschritt in Kapitel 2 bleibt offen' );
+// Meisterprobe bei der letzten Runde
+$S = $fertig( array() ); $S[5] = array( 'r' => 2, 'd' => array_map( function ( $n ) { return '2026-12-0' . $n; }, range( 1, 7 ) ) ); update_user_meta( 1, 'mxew_s', $S ); update_user_meta( 1, 'mxew_k', array() );
+$r = ew( 'save', array( 'i' => 5, 'act' => 'runde' ) ); pruefe( $r && ! $r['success'], 'letzte Runde ohne Meisterprobe verweigert' );
+$GLOBALS['MXT_ANTWORTEN'] = array( "NOCH_NICHT\nEs fehlt eine echte Situation." ); $r = ew( 'save', array( 'i' => 5, 'act' => 'runde', 'probe' => str_repeat( 'Allgemeine Theorie ohne Situation. ', 3 ) ) );
+pruefe( $r && ! $r['success'] && false !== strpos( $r['data'], 'Noch nicht ganz' ) && 2 === mxew_state()[5]['r'], 'Probe NOCH_NICHT: Runde bleibt' );
+$GLOBALS['MXT_ANTWORTEN'] = array( "BESTANDEN\nGut." ); $r = ew( 'save', array( 'i' => 5, 'act' => 'runde', 'probe' => str_repeat( 'Im Streit mit meinem Chef habe ich es bemerkt. ', 2 ) ) );
+pruefe( $r && $r['success'] && 3 === mxew_state()[5]['r'], 'Probe BESTANDEN: Runde 3 abgeschlossen' );
+$S[5] = array( 'r' => 0, 'd' => array_map( function ( $n ) { return '2026-12-0' . $n; }, range( 1, 7 ) ) ); update_user_meta( 1, 'mxew_s', $S );
+$r = ew( 'save', array( 'i' => 5, 'act' => 'runde' ) ); pruefe( $r && $r['success'], 'Runde 1 ohne Meisterprobe' );
+// Admin bleibt frei
+$GLOBALS['MXT_ADMIN'] = true; update_user_meta( 1, 'mxew_s', array() ); update_user_meta( 1, 'mxew_k', array() );
+pruefe( mxew_stufe_frei( 40 ) && mxew_kap_frei( 8 ), 'Admin ist bei der Kapitel-Sperre immer frei' );
+update_user_meta( 1, 'mxew_s', $sv ); update_user_meta( 1, 'mxew_k', $svk ); update_user_meta( 1, 'mxdz_s', $svz ); $GLOBALS['MXT_ADMIN'] = false;
+
 if ( $fehler ) { echo "FEHLER (" . count( $fehler ) . " von $zahl):\n - " . implode( "\n - ", $fehler ) . "\n"; exit( 1 ); }
 echo "ALLES OK (Erwachen Voraussetzung, $zahl Prüfungen)\n";

@@ -233,6 +233,44 @@ function mxew_start_ok() {
 	if ( current_user_can( 'manage_options' ) ) { return true; }
 	$sd = mxew_get( 'mxew_s' ); return isset( $sd[20]['r'] ) && (int) $sd[20]['r'] >= 1;
 }
+/** Kapitel-Sperre (1.792.0): Nummer des Kapitels (Position in mxew_ordnung) zu einer Stufe, -1 wenn unbekannt. */
+function mxew_kap_von( $id ) { foreach ( mxew_ordnung() as $n => $k ) { if ( in_array( (int) $id, $k[1], true ) ) { return (int) $n; } } return -1; }
+/** Runden, bis eine Stufe als durchlaufen gilt: 3 bei den Kernstufen mit Vertiefungsrunden, sonst 1. */
+function mxew_soll_runden( $id ) { return isset( mxew_runden()[ (int) $id ] ) ? 3 : 1; }
+/** Stufen mit Meisterprobe beim Abschluss der letzten Runde (nicht Startwoche, nicht Nur-Lesen). */
+function mxew_hat_probe( $id ) { return ! in_array( (int) $id, array( 20, 45, 46 ), true ); }
+/** Kapitel mit Sperre und Bereitschaftsgespräch: alle außer Startwoche und Nur-Lesen-Kapitel. */
+function mxew_kap_pflicht( $n ) { $o = mxew_ordnung(); return $n >= 1 && isset( $o[ $n ] ) && ! in_array( 45, $o[ $n ][1], true ); }
+function mxew_kap_stufen_fertig( $n, $S = null ) {
+	$o = mxew_ordnung(); if ( ! isset( $o[ $n ] ) ) { return false; } if ( null === $S ) { $S = mxew_state(); }
+	foreach ( $o[ $n ][1] as $i ) { if ( ! isset( $S[ $i ] ) || (int) $S[ $i ]['r'] < mxew_soll_runden( $i ) ) { return false; } }
+	return true;
+}
+function mxew_kap_ok( $n ) { $k = mxew_get( 'mxew_k' ); return ! empty( $k[ $n ]['ok'] ); }
+/** Kapitel bestanden: alle Stufen mit allen Runden und das Bereitschaftsgespräch (Admin immer). */
+function mxew_kap_durch( $n ) {
+	if ( current_user_can( 'manage_options' ) || ! mxew_kap_pflicht( $n ) ) { return true; }
+	return mxew_kap_stufen_fertig( $n ) && mxew_kap_ok( $n );
+}
+/** Darf man in dieses Kapitel? Bereits begonnener Fortschritt bleibt gültig. */
+function mxew_kap_frei( $n ) {
+	if ( current_user_can( 'manage_options' ) || ! mxew_kap_pflicht( $n ) || $n <= 1 ) { return true; }
+	$o = mxew_ordnung(); $S = mxew_state();
+	foreach ( $o[ $n ][1] as $i ) { if ( isset( $S[ $i ] ) && ( $S[ $i ]['r'] > 0 || $S[ $i ]['d'] ) ) { return true; } }
+	return mxew_kap_durch( $n - 1 );
+}
+function mxew_stufe_frei( $id ) {
+	if ( 20 === (int) $id ) { return true; }
+	return mxew_start_ok() && mxew_kap_frei( mxew_kap_von( $id ) );
+}
+/** Bereitschaftsgespräch-Karte am Ende der letzten Stufe eines Kapitels. */
+function mxew_kap_karte( $i ) {
+	$n = mxew_kap_von( $i ); $o = mxew_ordnung(); if ( ! mxew_kap_pflicht( $n ) || (int) end( $o[ $n ][1] ) !== (int) $i ) { return ''; }
+	$q = array( 'Beschreib eine konkrete Beobachtung aus den letzten Tagen zu diesem Kapitel: Was hast du genau bemerkt, in welcher Situation?', 'Wo hängst du noch oder wo ist es dir nicht gelungen? Es darf ehrlich sein, genau das hilft.', 'Wie stabil ist es in deinem Alltag, auch an einem stressigen oder müden Tag?' );
+	$h = '<div class="mxew-kg" data-kg="' . (int) $n . '"><h4>Bereitschaftsgespräch: ' . esc_html( $o[ $n ][0] ) . '</h4><p data-kgs></p><div data-kgf style="display:none"><p>Cognitus stellt dir drei Fragen zu deiner eigenen Erfahrung. Antworte mit eigenen Worten und ehrlich. Es gibt kein Durchfallen und keine Punkte: Das Ergebnis ist „bereit“ oder „noch eine Woche vertiefen“, mit einem Hinweis.</p>';
+	foreach ( $q as $k => $t ) { $h .= '<label>' . ( $k + 1 ) . '. ' . esc_html( $t ) . '<textarea data-kga="' . ( $k + 1 ) . '" maxlength="1500"></textarea></label>'; }
+	return $h . '<button type="button" class="mxew-b" data-kgb="' . (int) $n . '">Gespräch abschicken</button></div><p class="mxew-hn" data-kgm></p></div>';
+}
 function mxew_tor_html() {
 	$v = mxew_vor(); $n = 0; foreach ( $v as $x ) { if ( $x[1] ) { ++$n; } }
 	$u = esc_url( plugins_url( 'img/cognitus.jpg', MXC_FILE ) );
@@ -473,8 +511,9 @@ function mxew_html() {
 	$next = 1; $mr = 9999; foreach ( $st as $i => $x ) { if ( $S[ $i ]['r'] < $mr ) { $mr = $S[ $i ]['r']; $next = $i; } }
 	$u = esc_url( plugins_url( 'img/cognitus.jpg', MXC_FILE ) ); $n = wp_create_nonce( 'mxew' ); $aj = admin_url( 'admin-ajax.php' );
 	$begr = 'Willkommen' . ( '' !== mxcg_vorname() ? ', ' . mxcg_vorname() : '' ) . '. Ich bin Cognitus. Hier schauen wir gemeinsam darauf, wer du nicht bist: nicht deine Gedanken, nicht deine Rolle, nicht die Geschichte, die du dir erzählst. Und wir schauen auf das, was das alles bemerkt. Das ist dein Einzelunterricht in ' . count( $st ) . ' Stufen. Als Nächstes dran: Stufe ' . mxew_nr( $next ) . ', ' . $st[ $next ][0] . '. Was beschäftigt dich gerade, oder soll ich dir zeigen, wo wir anfangen können?';
-	$js = array( 'aj' => $aj, 'n' => $n, 'chat' => (object) $chat, 'S' => (object) $S, 'T' => MXEW_TAGE, 'begr' => $begr, 'op' => array(), 'hi' => array(), 'titel' => array(), 'nr' => array(), 'adm' => current_user_can( 'manage_options' ) );
-	foreach ( $st as $i => $x ) { $js['op'][ $i ] = $x[3]; $js['hi'][ $i ] = mxcg_hallo( mxew_nr( $i ), count( $st ), $x, false ); $js['titel'][ $i ] = $x[0]; $js['nr'][ $i ] = mxew_nr( $i ); }
+	$js = array( 'aj' => $aj, 'n' => $n, 'chat' => (object) $chat, 'S' => (object) $S, 'T' => MXEW_TAGE, 'begr' => $begr, 'op' => array(), 'hi' => array(), 'titel' => array(), 'nr' => array(), 'adm' => current_user_can( 'manage_options' ), 'need' => array(), 'kap' => array() );
+	foreach ( mxew_ordnung() as $kn => $kk ) { if ( mxew_kap_pflicht( $kn ) ) { $js['kap'][ $kn ] = array( 'st' => $kk[1], 'ok' => mxew_kap_ok( $kn ) ? 1 : 0 ); } }
+	foreach ( $st as $i => $x ) { $js['need'][ $i ] = mxew_soll_runden( $i ); $js['op'][ $i ] = $x[3]; $js['hi'][ $i ] = mxcg_hallo( mxew_nr( $i ), count( $st ), $x, false ); $js['titel'][ $i ] = $x[0]; $js['nr'][ $i ] = mxew_nr( $i ); }
 	$h = '<style>'
 		. '.mxew{box-sizing:border-box;margin:0 0 16px;padding:14px;border-radius:22px;background:#0b0818;border:1.5px solid #8aa0d8;box-shadow:0 0 24px rgba(138,160,216,.22);color:#fff;text-align:left}.mxew *{box-sizing:border-box}'
 		. '.mxew-k{display:flex;align-items:center;gap:12px;margin:0 0 12px}.mxew-av{flex:none;display:block;width:64px;height:64px;border-radius:50%;border:2px solid #cfd9ff;background:url(' . $u . ') center 25%/cover;box-shadow:0 0 18px rgba(170,190,255,.7)}.mxew-k small{display:block;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#bcc9f5}.mxew-k h2{margin:2px 0 0;font-size:1.4rem;line-height:1.15;color:#fff}.mxew-k p{margin:2px 0 0;font-size:.92rem;color:#d9b95f}'
@@ -487,7 +526,7 @@ function mxew_html() {
 		. '.mxew-st{display:flex;gap:10px;margin:10px 0}.mxew-st div{flex:1;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #bcc9f5;text-align:center}.mxew-st b{display:block;font-size:1.5rem;color:#2b3a86}.mxew-st span{font-size:.8rem;color:#3b4fa0}.mxew-rd{margin:10px 0 4px}.mxew-rd b{display:inline-block;margin:0 8px 4px 0;padding:3px 10px;border-radius:99px;background:#2b3a86;color:#fff;font-size:.85rem}.mxew-rd span{font-size:.85rem;color:#3b4fa0}.mxew-dots{display:flex;gap:6px;margin:6px 0 4px}.mxew-dots i{flex:1;height:10px;border-radius:99px;background:#fff;border:1px solid #8aa0d8}.mxew-dots i.on{background:#d9b95f;border-color:#d9b95f}.mxew-hn{margin:8px 0 0!important;font-size:.85rem;color:#3b4fa0}.mxew-b[disabled]{opacity:.45;cursor:default}.mxew-pr{height:10px;border-radius:99px;background:#120c2e;border:1px solid #3a4778;overflow:hidden;margin:8px 0 4px}.mxew-pr i{display:block;height:100%;background:linear-gradient(90deg,#8aa0d8,#d9b95f)}'
 		. '.mxew-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mxew-g button{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:14px;border:1px solid #3a4778;background:linear-gradient(180deg,#171030,#0b0818);color:#fff;font:inherit;text-align:left;cursor:pointer}.mxew-g button b{font-size:.98rem;color:#fff}.mxew-g button span{font-size:.8rem;color:#bcc9f5}.mxew-g button.ok{border-color:#7fb98a}.mxew-g button.ok span{color:#9fe0ad}'
 		. '.mxew-sub{display:flex;gap:8px;margin:0 0 10px}.mxew-sub button{flex:1 1 0;padding:8px 10px;border-radius:12px;border:1px solid #3a4778;background:#120c2e;color:#e8edff;font:inherit;font-weight:700;font-size:.88rem;cursor:pointer}.mxew-sub button.an{background:#d9b95f;border-color:#d9b95f;color:#1a1405}.mxew-al.mxew-l{flex-direction:column;overflow:visible}.mxew-al.mxew-l button{flex:1 1 auto}.mxew-al small{margin-left:auto;color:#bcc9f5;font-size:.72rem;white-space:nowrap}.mxew-av2{max-height:62vh}.mxew-al.mxew-l{margin:0 0 10px}.mxew-ctx{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;margin:0 0 10px;border-radius:12px;background:#e8edff;color:#1a1740}.mxew-ctx span{font-weight:600}.mxew-2{display:grid;grid-template-columns:260px minmax(0,1fr);gap:12px;align-items:start}.mxew-l{display:flex;flex-direction:column;gap:6px}.mxew-l button{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid #3a4778;background:linear-gradient(180deg,#171030,#0b0818);color:#fff;font:inherit;font-weight:700;text-align:left;cursor:pointer}.mxew-l button.an{border-color:#d9b95f;box-shadow:0 0 14px rgba(217,185,95,.3)}.mxew-l button em{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.78rem;background:#120c2e;border:1px solid #8aa0d8;color:#e8edff}.mxew-l button.ok em{background:#7fb98a;border-color:#7fb98a;color:#0b2a16}'
-		. '.mxew-d{display:none}.mxew-d.an{display:block}'
+		. '.mxew-d{display:none}.mxew-d.an{display:block}.mxew-pr,.mxew-kg{margin:12px 0 4px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid #bcc9f5;color:#1a1740}.mxew-pr textarea,.mxew-kg textarea{display:block;width:100%;min-height:84px;margin:6px 0 10px;padding:9px 11px;border-radius:10px;border:1px solid #bcc9f5;font:inherit;box-sizing:border-box}.mxew-kg h4{margin:0 0 6px;color:#2b3a86}.mxew-kg label{display:block;font-weight:700;font-size:.92rem}'
 		. '.mxew-m{display:flex;flex-direction:column;gap:10px;max-height:58vh;min-height:180px;overflow:auto;padding:4px 2px 8px}.mxew-r{display:flex;gap:10px;align-items:flex-start}.mxew-r.u{justify-content:flex-end}.mxew-r .mxew-av{width:40px;height:40px}.mxew-x{max-width:min(86%,660px);padding:10px 13px;border-radius:16px;font-size:1.02rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.mxew-x.a{background:#e8edff;color:#1a1740;border-bottom-left-radius:4px}.mxew-x.a b{display:block;margin:0 0 3px;font-size:.82rem;color:#3b4fa0}.mxew-x.u{background:#5b34d1;color:#fff;border-bottom-right-radius:4px}'
 		. '.mxew-in{display:flex!important;flex-direction:row!important;align-items:stretch!important;gap:8px;margin:10px 0 0;width:100%}.mxew-in textarea{background:#120c2e!important;color:#fff!important;-webkit-text-fill-color:#fff!important;caret-color:#fff!important;text-indent:0!important;padding:10px 12px!important;opacity:1!important;flex:1 1 0!important;min-width:0!important;width:auto!important;min-height:64px!important;height:64px;font-size:16px!important;line-height:1.35;resize:none}.mxew-in button{flex:0 0 auto!important;width:auto!important;min-width:84px!important;height:64px!important;padding:0 14px!important;font-size:15px!important;line-height:1!important;margin:0!important}.mxew-in textarea,.mxew-nt{flex:1;min-height:52px;padding:10px 12px;border-radius:14px;border:1px solid #8aa0d8;background:#120c2e;color:#fff;font:inherit;width:100%}.mxew-in button{flex:none;padding:0 18px;border-radius:14px;border:0;background:#d9b95f;color:#1a1405;font-weight:800;cursor:pointer}.mxew-neu{margin:8px 0 0;background:none;border:0;color:#bcc9f5;text-decoration:underline;cursor:pointer;font:inherit;font-size:.85rem}'
 		. '.mxew-e{padding:12px;border-radius:14px;border:1px solid #3a4778;background:linear-gradient(180deg,#171030,#0b0818);margin:0 0 10px}.mxew-e b{display:block;margin:0 0 6px;color:#fff}.mxew-e small{display:block;margin:4px 0 0;color:#9fb0e8;font-size:.78rem}'
@@ -505,12 +544,17 @@ function mxew_html() {
 	$h .= '<div class="mxew-p" data-p="sp"><div class="mxew-2"><div class="mxew-l mxew-lm"><button type="button" class="an" data-sp="g"><em>✦</em>Freies Gespräch</button><button type="button" data-sp="alle"><em>☰</em>Alle Gespräche</button></div><div><div data-spp="g"><div class="mxew-ctx" id="mxew-ctx" style="display:none"><span></span><button type="button" class="mxew-b s" data-k="f">Zum freien Gespräch</button></div><div class="mxew-m" id="mxew-m"></div><div class="mxew-in"><textarea id="mxew-t" maxlength="2000" placeholder="Schreib Cognitus …"></textarea><button type="button" id="mxew-s">Senden</button></div><button type="button" class="mxew-neu" id="mxew-n">Neues Gespräch beginnen</button></div><div data-spp="alle" style="display:none"><div class="mxew-l mxew-al" id="mxew-al"></div><div class="mxew-m mxew-av2" id="mxew-av2"></div><button type="button" class="mxew-b" id="mxew-aw" style="display:none">Hier weitermachen</button></div></div></div></div>';
 	// Weg
 	$h .= '<div class="mxew-p" data-p="weg">' . ( function_exists( 'mxlp_liste_html' ) ? mxlp_liste_html( 'erwachen' ) : '' ) . '</div><div class="mxew-p" data-p="kurs"><div class="mxew-2"><div class="mxew-l">';
-	foreach ( $st as $i => $x ) { $h .= '<button type="button" data-w="' . (int) $i . '" class="' . ( $i === $next ? 'an' : '' ) . '"><em>' . mxew_nr( $i ) . '</em><span class="t">' . esc_html( $x[0] ) . '</span><small data-ws="' . (int) $i . '"></small></button>'; }
+	foreach ( $st as $i => $x ) { $h .= '<button type="button" data-w="' . (int) $i . '" class="' . ( $i === $next ? 'an' : '' ) . '"><em>' . mxew_nr( $i ) . '</em><span class="t">' . ( mxew_stufe_frei( $i ) ? '' : '🔒 ' ) . esc_html( $x[0] ) . '</span><small data-ws="' . (int) $i . '"></small></button>'; }
 	$h .= '</div><div><button type="button" class="mxew-b s mxew-back" data-back="1">← Alle Stufen</button>';
 	$sperre = ! mxew_start_ok();
 	foreach ( $st as $i => $x ) {
 		if ( $sperre && 20 !== (int) $i ) {
 			$h .= '<div class="mxew-d' . ( $i === $next ? ' an' : '' ) . '" data-d="' . (int) $i . '"><div class="mxew-c"><h3>Stufe ' . mxew_nr( $i ) . ': ' . esc_html( $x[0] ) . '</h3><p>Diese Stufe öffnet, sobald du die Startwoche gemacht hast (Stufe 1: sieben Tage, jeden Tag eine kleine Übung). So kommst du gut vorbereitet an.</p><div style="display:none"><b data-rt="' . (int) $i . '"></b><div data-dt="' . (int) $i . '"></div><button type="button" data-tg="' . (int) $i . '"></button><button type="button" data-rd="' . (int) $i . '"></button><p data-hn="' . (int) $i . '"></p></div></div></div>';
+			continue;
+		}
+		if ( ! mxew_stufe_frei( $i ) ) {
+			$vn = mxew_kap_von( $i ) - 1; $vo = mxew_ordnung(); $vt = isset( $vo[ $vn ] ) ? $vo[ $vn ][0] : '';
+			$h .= '<div class="mxew-d' . ( $i === $next ? ' an' : '' ) . '" data-d="' . (int) $i . '"><div class="mxew-c"><h3>🔒 Stufe ' . mxew_nr( $i ) . ': ' . esc_html( $x[0] ) . '</h3><p>Dieses Kapitel öffnet, sobald du das Kapitel „' . esc_html( $vt ) . '“ ganz geschafft hast: alle Stufen mit allen Runden, jeweils eine Meisterprobe aus dem echten Alltag und am Ende das Bereitschaftsgespräch mit Cognitus. Es gibt keine Eile: Wer das Frühere trägt, kommt im Späteren leichter an.</p><div style="display:none"><b data-rt="' . (int) $i . '"></b><div data-dt="' . (int) $i . '"></div><button type="button" data-tg="' . (int) $i . '"></button><button type="button" data-rd="' . (int) $i . '"></button><p data-hn="' . (int) $i . '"></p></div></div></div>';
 			continue;
 		}
 		if ( 20 === (int) $i ) {
@@ -524,7 +568,7 @@ function mxew_html() {
 		}
 		$h .= '<div class="mxew-d' . ( $i === $next ? ' an' : '' ) . '" data-d="' . (int) $i . '"><div class="mxew-c"><h3>Stufe ' . mxew_nr( $i ) . ': ' . esc_html( $x[0] ) . '</h3>' . mxew_runden_html( $i, $x ) . ( isset( mxew_runden()[ $i ] ) ? '' : mxew_einsteiger_html( $i ) ) . ( 29 === (int) $i ? mxew_wicht_html() : '' )
 			. '<div class="mxew-rd"><b data-rt="' . (int) $i . '"></b><span>Praxis-Tage dieser Runde</span><div class="mxew-dots" data-dt="' . (int) $i . '"></div></div>'
-			. '<button type="button" class="mxew-b" data-go="sp:' . (int) $i . '">Mit Cognitus darüber sprechen</button><button type="button" class="mxew-b s" data-tg="' . (int) $i . '">Heute geübt</button><button type="button" class="mxew-b s" data-rd="' . (int) $i . '">Runde abschließen</button><p class="mxew-hn" data-hn="' . (int) $i . '"></p><p class="mxew-hn">„Heute geübt“ zählt einen Praxis-Tag und geht einmal pro Tag. Nach 7 Tagen kannst du die Runde abschließen und tiefer gehen.</p></div></div>';
+			. '<button type="button" class="mxew-b" data-go="sp:' . (int) $i . '">Mit Cognitus darüber sprechen</button><button type="button" class="mxew-b s" data-tg="' . (int) $i . '">Heute geübt</button><div class="mxew-pr" data-prw="' . (int) $i . '" style="display:none"><b>Meisterprobe</b><p>Das ist die letzte Runde dieser Stufe. Bevor du sie abschließt: Schreib auf, wie sich das im echten Alltag gezeigt hat, nicht in der Übung. Welche Situation war es, was hast du bemerkt, was hast du getan? Cognitus liest es und sagt dir, ob es trägt.</p><textarea data-pr="' . (int) $i . '" maxlength="2000" placeholder="Meine Situation aus dem Alltag …"></textarea></div>' . "<button type=\"button\" class=\"mxew-b s\" data-rd=\"" . (int) $i . "\">Runde abschließen</button><p class=\"mxew-hn\" data-hn=\"" . (int) $i . "\"></p><p class=\"mxew-hn\">„Heute geübt“ zählt einen Praxis-Tag und geht einmal pro Tag. Nach 7 Tagen kannst du die Runde abschließen und tiefer gehen.</p>" . mxew_kap_karte( $i ) . '</div></div>';
 	}
 	$h .= '</div></div></div>';
 	// Erkenntnisse
@@ -542,10 +586,11 @@ function mxew_html() {
 		. '$$("[data-go]").forEach(function(b){b.addEventListener("click",function(){var g=b.dataset.go.split(":");if(g[0]==="weg"){weg(g[1],true);tab("kurs")}else{show(g[1]);sub("g");tab("sp")}R.scrollIntoView({behavior:"smooth",block:"start"})})});'
 		. '$$("[data-w0auswerten]").forEach(function(b){b.addEventListener("click",function(){setTimeout(function(){T.value="Ich habe die Startwoche gemacht. Was fällt dir auf, und wo geht es weiter?";send()},50)})});$$("[data-w]").forEach(function(b){b.addEventListener("click",function(){weg(b.dataset.w,true)})});$$("[data-k]").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.k)})});$$("[data-sp]").forEach(function(b){b.addEventListener("click",function(){sub(b.dataset.sp)})});'
 		. 'function ymd(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}'
-		. 'function rend(i){var s=D.S[i],n=s.d.length,ok=n>=D.T,t=s.d.indexOf(ymd())>=0;var q=function(x){return R.querySelector(x)};q("[data-rt=\""+i+"\"]").textContent="Runde "+(s.r+1);var dt=q("[data-dt=\""+i+"\"]");dt.innerHTML="";for(var k=0;k<D.T;k++){var e=document.createElement("i");if(k<n)e.className="on";dt.appendChild(e)}var tg=q("[data-tg=\""+i+"\"]");tg.disabled=t;tg.textContent=t?"✓ Heute geübt":"Heute geübt";var rd=q("[data-rd=\""+i+"\"]");rd.disabled=!ok;q("[data-hn=\""+i+"\"]").textContent=ok?"Du hast genug Tage geübt. Wenn es sich rund anfühlt, schließ die Runde ab und geh tiefer.":"Noch "+(D.T-n)+" Tage Praxis, bis die nächste Runde öffnet.";var tl=q("[data-tile=\""+i+"\"] span");tl.textContent="Runde "+(s.r+1)+" · "+n+"/"+D.T+" Tage";var ws=q("[data-ws=\""+i+"\"]");if(ws)ws.textContent="Runde "+(s.r+1)+" · "+n+"/"+D.T+" Tage";q("[data-w=\""+i+"\"]").classList.toggle("ok",ok);R.querySelectorAll("[data-rn][data-i=\""+i+"\"]").forEach(function(b){var k=+b.getAttribute("data-rn");b.classList.toggle("lock",!D.adm&&s.r<k-1);b.classList.toggle("fertig",s.r>=k);b.classList.toggle("jetzt",Math.min(s.r+1,3)===k)});var dd={},ru=0;for(var j in D.S){D.S[j].d.forEach(function(x){dd[x]=1});ru+=D.S[j].r}q("[data-stat=tage]").textContent=Object.keys(dd).length;q("[data-stat=runden]").textContent=ru}'
-		. 'for(var z in D.S)rend(z);'
+		. 'function rend(i){var s=D.S[i],n=s.d.length,ok=n>=D.T,t=s.d.indexOf(ymd())>=0;var q=function(x){return R.querySelector(x)};q("[data-rt=\""+i+"\"]").textContent="Runde "+(s.r+1);var dt=q("[data-dt=\""+i+"\"]");dt.innerHTML="";for(var k=0;k<D.T;k++){var e=document.createElement("i");if(k<n)e.className="on";dt.appendChild(e)}var tg=q("[data-tg=\""+i+"\"]");tg.disabled=t;tg.textContent=t?"✓ Heute geübt":"Heute geübt";var rd=q("[data-rd=\""+i+"\"]");rd.disabled=!ok;var pw=q("[data-prw=\""+i+"\"]");if(pw)pw.style.display=(!D.adm&&D.need[i]&&s.r+1===D.need[i]&&D.need[i]>0&&[20,45,46].indexOf(+i)<0)?"":"none";q("[data-hn=\""+i+"\"]").textContent=ok?"Du hast genug Tage geübt. Wenn es sich rund anfühlt, schließ die Runde ab und geh tiefer.":"Noch "+(D.T-n)+" Tage Praxis, bis die nächste Runde öffnet.";var tl=q("[data-tile=\""+i+"\"] span");tl.textContent="Runde "+(s.r+1)+" · "+n+"/"+D.T+" Tage";var ws=q("[data-ws=\""+i+"\"]");if(ws)ws.textContent="Runde "+(s.r+1)+" · "+n+"/"+D.T+" Tage";q("[data-w=\""+i+"\"]").classList.toggle("ok",ok);R.querySelectorAll("[data-rn][data-i=\""+i+"\"]").forEach(function(b){var k=+b.getAttribute("data-rn");b.classList.toggle("lock",!D.adm&&s.r<k-1);b.classList.toggle("fertig",s.r>=k);b.classList.toggle("jetzt",Math.min(s.r+1,3)===k)});var dd={},ru=0;for(var j in D.S){D.S[j].d.forEach(function(x){dd[x]=1});ru+=D.S[j].r}q("[data-stat=tage]").textContent=Object.keys(dd).length;q("[data-stat=runden]").textContent=ru}'
+		. 'function kgr(){$$("[data-kg]").forEach(function(c){var n=c.dataset.kg,k=D.kap[n];if(!k)return;var all=k.st.every(function(i){return D.S[i]&&D.S[i].r>=D.need[i]}),s=c.querySelector("[data-kgs]"),f=c.querySelector("[data-kgf]");if(k.ok){s.textContent="✓ Dieses Kapitel ist geschafft. Das nächste ist offen.";f.style.display="none"}else if(all||D.adm){s.textContent="Alle Stufen sind durchlaufen. Zum Abschluss das Gespräch mit Cognitus:";f.style.display=""}else{s.textContent="Öffnet, sobald alle Stufen dieses Kapitels mit allen Runden durchlaufen sind.";f.style.display="none"}})}'
+		. 'for(var z in D.S)rend(z);kgr();$$("[data-kgb]").forEach(function(b){b.addEventListener("click",function(){var n=b.dataset.kgb,c=b.closest("[data-kg]"),m=c.querySelector("[data-kgm]"),o={n:n};for(var a=1;a<=3;a++)o["a"+a]=c.querySelector("[data-kga=\""+a+"\"]").value;b.disabled=true;m.textContent="Cognitus liest …";post("mxew_kap",o).then(function(j){b.disabled=false;if(j&&j.success){m.textContent=j.data.m;if(j.data.ok){D.kap[n].ok=1;kgr();alert("Kapitel geschafft. Das nächste öffnet nach dem Neuladen der Seite.")}}else m.textContent=j&&j.data?j.data:"Das hat nicht geklappt."}).catch(function(){b.disabled=false;m.textContent="Keine Verbindung. Bitte noch einmal."})})});'
 		. '$$("[data-tg]").forEach(function(b){b.addEventListener("click",function(){var i=b.dataset.tg;if(b.disabled)return;if(!confirm("Hast du heute wirklich geübt? Das zählt als dein Praxis-Tag und geht nur einmal pro Tag."))return;post("mxew_save",{i:i,act:"tag",date:ymd(),off:-new Date().getTimezoneOffset()}).then(function(j){if(j&&j.success){D.S[i]=j.data;rend(i)}})})});'
-		. '$$("[data-rd]").forEach(function(b){b.addEventListener("click",function(){var i=b.dataset.rd;if(!confirm("Runde abschließen? Du gehst danach in die nächste, tiefere Runde dieser Stufe."))return;post("mxew_save",{i:i,act:"runde"}).then(function(j){if(j&&j.success){D.S[i]=j.data;rend(i);delete D.chat[i];if(K==i)show(i)}})})});'
+		. '$$("[data-rd]").forEach(function(b){b.addEventListener("click",function(){var i=b.dataset.rd;if(!confirm("Runde abschließen? Du gehst danach in die nächste, tiefere Runde dieser Stufe."))return;var pr=R.querySelector("[data-pr=\""+i+"\"]"),pw=R.querySelector("[data-prw=\""+i+"\"]"),o={i:i,act:"runde"};if(pr&&pw&&pw.style.display!=="none")o.probe=pr.value;b.disabled=true;post("mxew_save",o).then(function(j){if(j&&j.success){D.S[i]=j.data;if(pr)pr.value="";rend(i);kgr();delete D.chat[i];if(K==i)show(i)}else{b.disabled=false;alert(j&&j.data?j.data:"Das hat nicht geklappt.")}}).catch(function(){b.disabled=false;alert("Keine Verbindung. Bitte noch einmal.")})})});'
 		. '$$("[data-nt]").forEach(function(a){a.addEventListener("blur",function(){var s=a.parentNode.querySelector("small");post("mxew_save",{i:a.dataset.nt,note:a.value}).then(function(j){s.textContent=j&&j.success?"Gespeichert":"Das hat nicht geklappt."})})});'
 		. 'function send(){var q=T.value.trim();if(busy||!q)return;busy=true;S.disabled=true;$$(".mxew-ch").forEach(function(e){e.parentNode.removeChild(e)});row("u",q);T.value="";var w=row("a","…");post("mxew_chat",{msg:q,k:K}).then(function(j){var a=j&&j.success?j.data.a:"Das hat leider nicht geklappt: "+(j&&j.data?j.data:"");w.lastChild.textContent=a;if(j&&j.success){D.chat[K]=D.chat[K]||[];D.chat[K].push({r:"u",t:q},{r:"a",t:a})}busy=false;S.disabled=false;chips();M.scrollTop=M.scrollHeight}).catch(function(){w.lastChild.textContent="Keine Verbindung. Bitte noch einmal.";busy=false;S.disabled=false})}'
 		. 'S.addEventListener("click",send);T.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&window.matchMedia("(hover:hover)").matches){e.preventDefault();send()}});'
@@ -625,6 +670,7 @@ add_action( 'wp_ajax_mxew_chat', function () {
 	if ( ! function_exists( 'mxw_claude' ) ) { wp_send_json_error( 'Die KI-Verbindung ist nicht aktiv (Modul Wissens-Assistent).' ); }
 	$k = sanitize_key( wp_unslash( $_POST['k'] ?? 'f' ) ); if ( 'f' !== $k && ! isset( mxew_stufen()[ (int) $k ] ) ) { $k = 'f'; }
 	if ( 'f' !== $k && 20 !== (int) $k && ! mxew_start_ok() ) { wp_send_json_error( 'Diese Stufe öffnet, sobald die Startwoche gemacht ist.' ); }
+	if ( 'f' !== $k && ! mxew_stufe_frei( (int) $k ) ) { wp_send_json_error( 'Dieses Kapitel öffnet, wenn das Kapitel davor ganz geschafft ist.' ); }
 	$q = mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['msg'] ?? '' ) ) ), 0, 2000 ); if ( '' === $q ) { wp_send_json_error( 'Schreib bitte etwas.' ); }
 	$all = mxew_get( 'mxew_chat' ); $v = isset( $all[ $k ] ) && is_array( $all[ $k ] ) ? $all[ $k ] : array(); $msgs = array();
 	foreach ( array_slice( $v, -20 ) as $x ) { $msgs[] = array( 'role' => 'u' === $x['r'] ? 'user' : 'assistant', 'content' => (string) $x['t'] ); }
@@ -635,6 +681,37 @@ add_action( 'wp_ajax_mxew_chat', function () {
 	update_user_meta( get_current_user_id(), 'mxew_chat', $all );
 	wp_send_json_success( array( 'a' => $r[1] ) );
 } );
+/** Meisterprobe: Cognitus prüft, ob der Bericht eine echte Alltagssituation beschreibt. Leer = bestanden, sonst die Rückmeldung. */
+function mxew_probe_pruefen( $i, $text ) {
+	if ( ! function_exists( 'mxw_claude' ) ) { return ''; }
+	$st = mxew_stufen(); $x = $st[ $i ] ?? array( '', '', '', '' );
+	$sys = mxew_charakter() . "\n\nDu prüfst die MEISTERPROBE der Stufe „" . $x[0] . "“ (Runde " . mxew_soll_runden( $i ) . "). Worum es in der Stufe geht: " . $x[1] . "\nDie Person hat einen Bericht aus ihrem echten Alltag geschrieben. Entscheide streng, aber freundlich: Beschreibt der Bericht eine konkrete Situation außerhalb der Übung, in der sie das Gelernte wirklich bemerkt oder angewendet hat (was geschah, was hat sie bemerkt, was hat sie getan)? Bloße Theorie, allgemeine Sätze, Wiederholung der Übungstexte oder reine Wünsche zählen nicht. Es geht um ihre eigene Erfahrung, nicht um perfektes Gelingen; auch ein ehrliches „ich bin hängengeblieben und habe es bemerkt“ ist gültig. Gib kein Urteil über die Person und keine Punkte.\nAntworte NUR im Format: erste Zeile genau BESTANDEN oder NOCH_NICHT; ab der zweiten Zeile 1 bis 3 Sätze Rückmeldung in der Du-Form, bei NOCH_NICHT mit einem konkreten Hinweis, was im Bericht noch fehlt.";
+	$r = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => $text ) ), 500, 'dissoziation' );
+	if ( empty( $r[0] ) ) { return 'Cognitus ist gerade nicht erreichbar. Bitte versuch es gleich noch einmal.'; }
+	$t = trim( (string) $r[1] ); $ok = 0 === stripos( $t, 'BESTANDEN' ); $fb = trim( preg_replace( '/^\s*(BESTANDEN|NOCH_NICHT)\s*/iu', '', $t ) );
+	if ( $ok ) { $pb = mxew_get( 'mxew_probe' ); $pb[ $i ] = array( 't' => $text, 'd' => gmdate( 'Y-m-d' ) ); update_user_meta( get_current_user_id(), 'mxew_probe', $pb ); return ''; }
+	return 'Noch nicht ganz. ' . $fb;
+}
+add_action( 'wp_ajax_mxew_kap', function () {
+	check_ajax_referer( 'mxew' ); if ( ! mxew_ok() || ! mxew_frei() || ! mxew_start_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
+	$n = (int) ( $_POST['n'] ?? 0 ); $o = mxew_ordnung();
+	if ( ! mxew_kap_pflicht( $n ) ) { wp_send_json_error( 'Unbekanntes Kapitel.' ); }
+	$adm = current_user_can( 'manage_options' ); $K = mxew_get( 'mxew_k' ); $kv = isset( $K[ $n ] ) && is_array( $K[ $n ] ) ? $K[ $n ] : array();
+	if ( ! mxew_kap_frei( $n ) ) { wp_send_json_error( 'Dieses Kapitel ist noch nicht offen.' ); }
+	if ( ! empty( $kv['ok'] ) ) { wp_send_json_success( array( 'ok' => true, 'm' => 'Dieses Kapitel hast du schon geschafft.' ) ); }
+	if ( ! $adm && ! mxew_kap_stufen_fertig( $n ) ) { wp_send_json_error( 'Erst alle Stufen dieses Kapitels mit allen Runden abschließen.' ); }
+	if ( ! $adm && ! empty( $kv['t'] ) && time() - (int) $kv['t'] < 7 * DAY_IN_SECONDS ) { $rest = (int) ceil( ( 7 * DAY_IN_SECONDS - ( time() - (int) $kv['t'] ) ) / DAY_IN_SECONDS ); wp_send_json_error( 'Cognitus hat dir eine Woche zum Vertiefen empfohlen. Noch ' . $rest . ' ' . ( 1 === $rest ? 'Tag' : 'Tage' ) . ', dann kannst du das Gespräch noch einmal führen.' ); }
+	$a = array(); for ( $q = 1; $q <= 3; $q++ ) { $a[ $q ] = mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST[ 'a' . $q ] ?? '' ) ) ), 0, 1500 ); if ( mb_strlen( $a[ $q ] ) < 30 ) { wp_send_json_error( 'Bitte beantworte alle drei Fragen mit ein paar Sätzen aus deiner eigenen Erfahrung.' ); } }
+	if ( ! function_exists( 'mxw_claude' ) ) { wp_send_json_error( 'Die KI-Verbindung ist nicht aktiv (Modul Wissens-Assistent).' ); }
+	$kn = $o[ $n ][0];
+	$sys = mxew_charakter() . "\n\nDu führst das BEREITSCHAFTSGESPRÄCH am Ende des Kapitels „" . $kn . "“. Die Person hat drei Fragen zu ihrer eigenen Erfahrung beantwortet (1: eine konkrete Beobachtung aus den letzten Tagen, 2: wo sie noch hängt, 3: wie stabil das im Alltag ist, auch an schweren Tagen). Entscheide, ob sie bereit für das nächste Kapitel ist. Bereit heißt: sie berichtet eigene, konkrete Beobachtungen statt auswendig gelernter Theorie, sie benennt ehrlich, wo es noch hakt, und es trägt im Alltag. Perfektion ist nicht nötig. Es ist keine Prüfung mit Durchfallen und keine Punktevergabe; niemand wird bewertet, es geht um Ehrlichkeit mit sich selbst. Das Ergebnis beruht auf ihren Angaben.\nAntworte NUR im Format: erste Zeile genau BEREIT oder VERTIEFEN; ab der zweiten Zeile 2 bis 4 warme Sätze in der Du-Form. Bei VERTIEFEN: nenne einen konkreten Hinweis, was sie noch eine Woche üben soll, und dass sie danach gern wiederkommt.";
+	$msg = "Frage 1 (konkrete Beobachtung):\n" . $a[1] . "\n\nFrage 2 (wo ich noch hänge):\n" . $a[2] . "\n\nFrage 3 (wie stabil im Alltag):\n" . $a[3];
+	$r = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => $msg ) ), 600, 'dissoziation' ); if ( empty( $r[0] ) ) { wp_send_json_error( 'Cognitus ist gerade nicht erreichbar. Bitte versuch es gleich noch einmal.' ); }
+	$t = trim( (string) $r[1] ); $ok = 0 === stripos( $t, 'BEREIT' ); $fb = trim( preg_replace( '/^\s*(BEREIT|VERTIEFEN)\s*/iu', '', $t ) );
+	$K[ $n ] = $ok ? array( 'ok' => 1, 'd' => gmdate( 'Y-m-d' ) ) : array( 't' => time() );
+	update_user_meta( get_current_user_id(), 'mxew_k', $K );
+	wp_send_json_success( array( 'ok' => $ok, 'm' => $fb ) );
+} );
 add_action( 'wp_ajax_mxew_neu', function () {
 	check_ajax_referer( 'mxew' ); if ( ! mxew_ok() || ! mxew_frei() ) { wp_send_json_error( 'Kein Zugriff.' ); }
 	$k = sanitize_key( wp_unslash( $_POST['k'] ?? 'f' ) ); $all = mxew_get( 'mxew_chat' ); unset( $all[ $k ] ); update_user_meta( get_current_user_id(), 'mxew_chat', $all ); wp_send_json_success();
@@ -644,6 +721,7 @@ add_action( 'wp_ajax_mxew_save', function () {
 	$i = (int) ( $_POST['i'] ?? 0 ); if ( ! isset( mxew_stufen()[ $i ] ) ) { wp_send_json_error( 'Unbekannte Stufe.' ); }
 	$S = mxew_state(); $act = sanitize_key( wp_unslash( $_POST['act'] ?? '' ) );
 	if ( in_array( $act, array( 'tag', 'runde' ), true ) && 20 !== $i && ! mxew_start_ok() ) { wp_send_json_error( 'Diese Stufe öffnet, sobald die Startwoche gemacht ist.' ); }
+	if ( in_array( $act, array( 'tag', 'runde' ), true ) && ! mxew_stufe_frei( $i ) ) { wp_send_json_error( 'Dieses Kapitel öffnet, wenn das Kapitel davor ganz geschafft ist.' ); }
 	if ( 'tag' === $act ) {
 		$dt = ''; $fe = function_exists( 'mxdz_tag_pruefen' ) ? mxdz_tag_pruefen( 'ew', $i, $S, $dt ) : ''; if ( '' !== $fe ) { wp_send_json_error( $fe ); }
 		if ( '' === $dt ) { $dt = sanitize_text_field( wp_unslash( $_POST['date'] ?? '' ) ); }
@@ -651,6 +729,11 @@ add_action( 'wp_ajax_mxew_save', function () {
 		if ( ! in_array( $dt, $S[ $i ]['d'], true ) ) { $S[ $i ]['d'][] = $dt; }
 	} elseif ( 'runde' === $act ) {
 		if ( count( $S[ $i ]['d'] ) < MXEW_TAGE ) { wp_send_json_error( 'Noch nicht genug Praxis-Tage.' ); }
+		if ( mxew_hat_probe( $i ) && $S[ $i ]['r'] + 1 === mxew_soll_runden( $i ) && ! current_user_can( 'manage_options' ) ) {
+			$pt = mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['probe'] ?? '' ) ) ), 0, 2000 );
+			if ( mb_strlen( $pt ) < 60 ) { wp_send_json_error( 'Für die Meisterprobe brauche ich deinen Bericht aus dem echten Alltag, mindestens ein paar Sätze.' ); }
+			$pf = mxew_probe_pruefen( $i, $pt ); if ( '' !== $pf ) { wp_send_json_error( $pf ); }
+		}
 		++$S[ $i ]['r']; $S[ $i ]['d'] = array();
 	}
 	if ( in_array( $act, array( 'tag', 'runde' ), true ) ) { update_user_meta( get_current_user_id(), 'mxew_s', $S ); wp_send_json_success( $S[ $i ] ); }
