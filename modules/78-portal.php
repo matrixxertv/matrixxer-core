@@ -1445,16 +1445,3 @@ add_filter( 'mxco_tabs', function ( $t ) {
 	unset( $t['uebung'], $t['portal'] );
 	return $t;
 }, 1001 );
-
-// Einmalig (13.12.2026, 1.814.5): die ursprüngliche Beschreibung des Mentor Portals (Produkt 39562) aus der Sicherung _mxmp_beschreibung_alt wiederherstellen. Danach wird dieser Block wieder entfernt.
-add_action( 'init', function () {
-	if ( get_option( 'mxmp_beschreibung_zurueck2' ) ) { return; }
-	$id  = mxp_produkt_woo();
-	$p   = get_post( $id );
-	$alt = (string) get_post_meta( $id, '_mxmp_beschreibung_alt', true );
-	if ( ! $p || 'product' !== $p->post_type || strlen( $alt ) < 2000 ) { return; }
-	kses_remove_filters();
-	$r = wp_update_post( array( 'ID' => $id, 'post_content' => wp_slash( $alt ) ), true );
-	kses_init_filters();
-	if ( ! is_wp_error( $r ) ) { update_option( 'mxmp_beschreibung_zurueck2', time(), false ); }
-}, 41 );
