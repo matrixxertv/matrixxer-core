@@ -89,7 +89,7 @@ JS;
 	. '#mxyp.mxyp-line .mxyp-b.mp{background:linear-gradient(180deg,#b9a2ff,#8a63f0)!important;color:#fff!important;box-shadow:0 0 16px rgba(167,139,250,.45),0 3px 10px rgba(0,0,0,.45)}'
 	. '#mxyp.mxyp-line .mxyp-b:hover{filter:brightness(1.1);color:inherit}'
 	. '#masthead,#ast-desktop-header{overflow:visible!important}'
-	. '#mxyp.mxyp-line{transition:opacity .15s}#ast-desktop-header:has(.main-header-menu .menu-item:is(:hover,:focus-within) > .sub-menu) #mxyp.mxyp-line{opacity:0;pointer-events:none}'
+	. '#mxyp.mxyp-line{transition:opacity .15s}#ast-desktop-header:has(.main-header-menu .menu-item:hover > .sub-menu) #mxyp.mxyp-line{opacity:0;pointer-events:none}'
 	. '}'
 	. '#mxyp .mxyp-yt{display:none!important}'
 	. 'a.mxapb-x{display:none!important}'
