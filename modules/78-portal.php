@@ -1445,3 +1445,21 @@ add_filter( 'mxco_tabs', function ( $t ) {
 	unset( $t['uebung'], $t['portal'] );
 	return $t;
 }, 1001 );
+
+// Einmalig (13.12.2026, 1.814.0): neue, kürzere Produktbeschreibung fürs Mentor Portal (WooCommerce-Produkt 39562) einsetzen.
+// Die bisherige Beschreibung bleibt gesichert im Feld _mxmp_beschreibung_alt dieses Produkts (zum Zurückholen).
+add_action( 'init', function () {
+	if ( get_option( 'mxmp_beschreibung_v1' ) ) { return; }
+	$id = mxp_produkt_woo();
+	$p  = get_post( $id );
+	$f  = dirname( __DIR__ ) . '/data/mentor-portal-beschreibung.html';
+	if ( ! $p || 'product' !== $p->post_type || ! is_readable( $f ) ) { return; }
+	$neu = (string) file_get_contents( $f );
+	if ( strlen( $neu ) < 2000 || false === strpos( $neu, 'class="mxh' ) ) { return; }
+	if ( '' === (string) get_post_meta( $id, '_mxmp_beschreibung_alt', true ) ) { update_post_meta( $id, '_mxmp_beschreibung_alt', wp_slash( $p->post_content ) ); }
+	// Ohne angemeldeten Admin würde WordPress style und details herausfiltern: Filter kurz aus
+	kses_remove_filters();
+	$r = wp_update_post( array( 'ID' => $id, 'post_content' => wp_slash( $neu ) ), true );
+	kses_init_filters();
+	if ( ! is_wp_error( $r ) ) { update_option( 'mxmp_beschreibung_v1', time(), false ); }
+}, 40 );
