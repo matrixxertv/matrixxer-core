@@ -24,10 +24,10 @@ add_filter( 'nav_menu_css_class', function ( $c, $item, $args = null, $depth = 0
 }, 20, 4 );
 add_action( 'wp_head', function () {
 	echo '<style id="mxzp-css">'
-	. 'li.mxzp-li{background:none!important;border:0!important;box-shadow:none!important}'
+	. 'li.mxzp-li{background:none!important;border:0!important;box-shadow:none!important;display:flex!important;align-items:center;align-self:center;margin:0 0 0 18px!important;padding:0!important}'
 	. '.mxzp{display:inline-flex;flex-direction:column;align-items:stretch;line-height:1;white-space:nowrap}'
-	. '.mxzp-s{display:flex;flex-direction:column;align-items:stretch;gap:6px;white-space:nowrap;font:700 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif}'
-	. '.mxzp-s a{display:block;padding:8px 22px;border-radius:999px;text-align:center;text-decoration:none!important;color:#f1dfa0!important;border:1px solid rgba(233,207,134,.75);background:rgba(233,207,134,.1)}'
+	. '.mxzp-s{display:flex;flex-direction:column;align-items:stretch;gap:5px;white-space:nowrap;font:700 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif}'
+	. '.mxzp-s a{display:block;min-width:128px;padding:5px 14px;border-radius:999px;text-align:center;text-decoration:none!important;color:#f1dfa0!important;border:1px solid rgba(233,207,134,.75);background:rgba(233,207,134,.1)}'
 	. '.mxzp-s a:after{content:" \\203A";opacity:.8}'
 	. '.mxzp-s a.mp{color:#e6c8ff!important;border-color:rgba(217,168,255,.85);background:rgba(190,120,255,.14)}'
 	. '.mxzp-s a:hover{background:rgba(233,207,134,.28);color:#fff!important}.mxzp-s a.mp:hover{background:rgba(190,120,255,.35)}'
