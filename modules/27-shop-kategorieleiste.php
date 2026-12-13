@@ -80,7 +80,6 @@ add_action( 'woocommerce_before_single_product', function () {
 		. 'html body.single-product:has(.mxh) div.product div.summary.entry-summary{display:block!important;order:2!important;float:none!important;width:calc(100% - 24px)!important;max-width:1176px!important;align-self:center!important;margin:0 auto 24px!important;padding:24px 28px!important;box-sizing:border-box!important;background:#fff!important;border:1px solid #e4e0f2!important;border-radius:20px!important;color:#14112b!important}'
 		. 'html body.single-product:has(.mxh) div.product div.summary .product_title,html body.single-product:has(.mxh) div.product div.summary p.price,html body.single-product:has(.mxh) div.product div.summary .woocommerce-product-rating,html body.single-product:has(.mxh) div.product div.summary .woocommerce-product-details__short-description,html body.single-product:has(.mxh) div.product div.summary .product_meta{display:none!important}'
 		. 'html body.single-product:has(.mxh) .ast-single-entry-banner{display:none!important}'
-		. 'html body.single-product:has(.mxh) div.product>.related.products,html body.single-product:has(.mxh) div.product>.upsells.products{order:5!important;width:calc(100% - 24px)!important;max-width:1176px!important;align-self:center!important;margin:0 auto 24px!important}'
 		. 'html body.single-product:has(.mxh) div.product .mxsf-hint{order:3!important;display:block!important;width:calc(100% - 24px)!important;max-width:1176px!important;align-self:center!important;box-sizing:border-box!important;margin:0 auto 24px!important;padding:16px 28px!important;background:#fff!important;border:1px solid #e4e0f2!important;border-radius:20px!important;color:#14112b!important;text-align:center}'
 		. 'html body.single-product:has(.mxh) div.product .mxsf-hint a{color:#8f2323!important;font-weight:700}'
 		. '.mxsb-sec{margin-top:22px;padding-top:18px;border-top:1px solid #e4e0f2;clear:both}.mxsb-aff>div{margin-top:0!important}.mxsb-hint{margin:0;font-size:.9rem;line-height:1.6;color:#4d4a63}.mxsb-hint a{color:#8f2323;font-weight:700}</style>';
@@ -222,10 +221,3 @@ add_filter( 'posts_clauses', function ( $c, $q ) {
 	$c['orderby'] = "$neu DESC, CASE WHEN $neu THEN {$wpdb->posts}.post_date_gmt END DESC" . ( '' !== trim( (string) $c['orderby'] ) ? ', ' . $c['orderby'] : '' );
 	return $c;
 }, 30, 2 );
-
-// Sprungmarke "#kaufen": Die Knöpfe "Mentor Portal sichern" in der Produktbeschreibung springen zur Bestell-Karte (nur Seiten im neuen Design)
-add_action( 'woocommerce_single_product_summary', function () {
-	global $post;
-	if ( ! $post || false === strpos( (string) $post->post_content, 'class="mxh' ) ) return;
-	echo '<span id="kaufen" style="display:block;height:0;scroll-margin-top:90px"></span>';
-}, 1 );

@@ -321,3 +321,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.814.0: Neue, kürzere Produktbeschreibung fürs Mentor Portal (Produkt 39562) wird einmalig eingesetzt; die alte bleibt im Produktfeld _mxmp_beschreibung_alt gesichert.
 - 1.814.1: Automatisches Einsetzen der Mentor-Portal-Beschreibung wieder entfernt (wird von Hand in WooCommerce eingefügt).
 - 1.814.2: Produktseiten im neuen Design: die Standard-Liste Ähnliche Produkte steht jetzt ganz unten, nicht mehr über der Beschreibung.
+- 1.814.3: Änderungen an der Mentor-Portal-Produktseite zurückgenommen (Sprungmarke, Ähnliche Produkte unten); die ursprüngliche Beschreibung wird einmalig aus der Sicherung wiederhergestellt.
