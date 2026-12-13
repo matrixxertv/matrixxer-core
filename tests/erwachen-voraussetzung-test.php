@@ -209,7 +209,7 @@ pruefe( false !== strpos( $stp[48][1], 'Härte' ) && false !== strpos( $stp[51][
 pruefe( mxew_kap_von( 47 ) === $pi && mxew_kap_von( 37 ) === $pi + 1, 'Kapitel-Nummern verschoben' );
 // Kapitel Aufmerksamkeit schulen und Herkunfts-Schilder (1.794.0)
 $o = mxew_ordnung(); $ai = -1; foreach ( $o as $n => $k ) { if ( in_array( 55, $k[1], true ) ) { $ai = $n; } }
-pruefe( $ai > 0 && array( 61, 55 ) === $o[ $ai ][1] && array( 56, 57, 58, 59, 60 ) === $o[ $ai + 1 ][1] && 6 === end( $o[ $ai - 1 ][1] ) && 7 === $o[ $ai + 2 ][1][0], 'Fundament 1 und 2 stehen nach Das Ich erkennen, vor Beobachten und erkennen' );
+pruefe( $ai > 0 && array( 61, 55 ) === $o[ $ai ][1] && array( 56, 57, 58, 59, 60 ) === $o[ $ai + 1 ][1] && 6 === end( $o[ $ai - 1 ][1] ) && 14 === $o[ $ai + 2 ][1][0] && 7 === $o[ $ai + 3 ][1][0], 'Fundament 1 und 2 stehen nach Das Ich erkennen, dann Herz-Anker, dann Beobachten und erkennen' );
 $stp = mxew_stufen(); $ok6 = true; foreach ( range( 55, 61 ) as $q ) { if ( ! isset( $stp[ $q ] ) || '' === trim( $stp[ $q ][2] ) || '' === trim( $stp[ $q ][3] ) ) { $ok6 = false; } }
 pruefe( $ok6, 'Alle sechs Stufen der Aufmerksamkeit mit Übung und Frage' );
 pruefe( 'Bardon-nah' === mxew_herkunft( 56 ) && 'Castaneda-nah' === mxew_herkunft( 33 ) && 'Castaneda-nah' === mxew_herkunft( 48 ) && 'Matrixxer (eigen)' === mxew_herkunft( 5 ) && 'Matrixxer (eigen)' === mxew_herkunft( 22 ), 'Herkunfts-Schilder je Stufe' );
@@ -352,7 +352,7 @@ $GLOBALS['MXT_ADMIN'] = false; $svz = $GLOBALS['MXT_META'][1]['mxdz_s'] ?? array
 $sv = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array(); $svk = $GLOBALS['MXT_META'][1]['mxew_k'] ?? array();
 $fertig = function ( $ids ) { $S = array( 20 => array( 'r' => 1, 'd' => array() ) ); foreach ( $ids as $i ) { $S[ $i ] = array( 'r' => mxew_soll_runden( $i ), 'd' => array() ); } return $S; };
 update_user_meta( 1, 'mxew_k', array() ); update_user_meta( 1, 'mxew_s', $fertig( array() ) );
-pruefe( mxew_kap_von( 5 ) === 1 && mxew_kap_von( 7 ) === 4 && mxew_kap_von( 61 ) === 2, 'Kapitel-Nummern' );
+pruefe( mxew_kap_von( 5 ) === 1 && mxew_kap_von( 7 ) === 5 && mxew_kap_von( 14 ) === 4 && mxew_kap_von( 61 ) === 2, 'Kapitel-Nummern' );
 pruefe( mxew_stufe_frei( 5 ) && ! mxew_stufe_frei( 6 ), 'Kapitel 1 offen nach Startwoche, aber nur die erste Stufe (1.805.0)' );
 pruefe( false !== strpos( mxew_sperr_hinweis( 6 ), 'ganz geschafft' ), 'Hinweis nennt die Stufe davor' );
 update_user_meta( 1, 'mxew_s', $fertig( array( 5 ) ) ); pruefe( mxew_stufe_frei( 6 ), 'Nächste Stufe öffnet, wenn die davor ganz geschafft ist' );

@@ -11,9 +11,8 @@ function mxzp_ist_punkt( $item, $depth = 0 ) {
 	return 1 === preg_match( '/^\s*base\s*camp\s*$/i', wp_strip_all_tags( (string) $item->title ) );
 }
 function mxzp_html() {
-	$bc = function_exists( 'mxco_url' ) ? mxco_url() : home_url( '/community/' );
-	$mp = function_exists( 'mxp_url' ) ? mxp_url() : $bc;
-	return '<span class="mxzp"><span class="mxzp-s"><a href="' . esc_url( $bc ) . '">BaseCamp</a><a class="mp" href="' . esc_url( $mp ) . '">Mentor Portal</a></span></span>';
+	// Seit 1.818.0 stehen BaseCamp und Mentor Portal oben im Kopf (neben den Social-Icons), nicht mehr im Menü.
+	return '';
 }
 add_filter( 'walker_nav_menu_start_el', function ( $out, $item, $depth = 0 ) {
 	return mxzp_ist_punkt( $item, $depth ) ? mxzp_html() : $out;
@@ -24,7 +23,7 @@ add_filter( 'nav_menu_css_class', function ( $c, $item, $args = null, $depth = 0
 }, 20, 4 );
 add_action( 'wp_head', function () {
 	echo '<style id="mxzp-css">'
-	. 'li.mxzp-li{background:none!important;border:0!important;border-left:1px solid rgba(233,207,134,.28)!important;box-shadow:none!important;display:flex!important;align-items:center;align-self:center;margin:0 0 0 22px!important;padding:0 0 0 22px!important}@media(max-width:921px){li.mxzp-li{border-left:0!important;margin:10px 0 0!important;padding:0!important}.mxzp,.mxzp-s{width:100%}.mxzp-s a{flex:1 1 0;text-align:center}}'
+	. 'li.mxzp-li{display:none!important}li.mxzp-li-alt{background:none!important;border:0!important;border-left:1px solid rgba(233,207,134,.28)!important;box-shadow:none!important;display:flex!important;align-items:center;align-self:center;margin:0 0 0 22px!important;padding:0 0 0 22px!important}@media(max-width:921px){li.mxzp-li{border-left:0!important;margin:10px 0 0!important;padding:0!important}.mxzp,.mxzp-s{width:100%}.mxzp-s a{flex:1 1 0;text-align:center}}'
 	. '.mxzp{display:inline-flex;flex-direction:column;align-items:stretch;line-height:1;white-space:nowrap}'
 	. '.mxzp-s{display:flex;flex-direction:row;align-items:center;gap:10px;white-space:nowrap;font:700 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif}'
 	. '.mxzp-s a{display:block;min-width:0;padding:8px 18px;border-radius:999px;text-align:center;text-decoration:none!important;color:#f1dfa0!important;border:1px solid rgba(233,207,134,.75);background:rgba(233,207,134,.1)}'
