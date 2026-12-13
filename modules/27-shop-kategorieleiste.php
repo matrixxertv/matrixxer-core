@@ -221,3 +221,10 @@ add_filter( 'posts_clauses', function ( $c, $q ) {
 	$c['orderby'] = "$neu DESC, CASE WHEN $neu THEN {$wpdb->posts}.post_date_gmt END DESC" . ( '' !== trim( (string) $c['orderby'] ) ? ', ' . $c['orderby'] : '' );
 	return $c;
 }, 30, 2 );
+
+// Sprungmarke "#kaufen": Die Knöpfe "Mentor Portal sichern" in der Produktbeschreibung springen zur Bestell-Karte (nur Seiten im neuen Design)
+add_action( 'woocommerce_single_product_summary', function () {
+	global $post;
+	if ( ! $post || false === strpos( (string) $post->post_content, 'class="mxh' ) ) return;
+	echo '<span id="kaufen" style="display:block;height:0;scroll-margin-top:90px"></span>';
+}, 1 );

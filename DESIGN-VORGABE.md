@@ -317,3 +317,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.813.4: Produktseiten am Handy-Browser: Shop-Leiste (Zurück zum Shop, Essenzen, Transmissionen, Kurse, Coaching, Kostenlos) füllt die Reihen gleichmäßig statt ausgefranst.
 - 1.813.5: Shop-Leiste am Handy als festes Raster: alle Knöpfe gleich groß, 2 pro Reihe, Zurück zum Shop und ein einzelner letzter Knopf über die ganze Breite.
 - 1.813.6: Shop-Leiste auf Produktseiten am Handy: eine Reihe, links Zurück zum Shop, rechts ein Auswahlmenü mit Shop Übersicht und allen Bereichen (am Computer unverändert).
+- 1.813.7: Produktseiten im neuen Design haben die Sprungmarke #kaufen an der Bestell-Karte (für die Knöpfe in der neuen Mentor-Portal-Beschreibung).
