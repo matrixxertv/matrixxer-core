@@ -209,7 +209,7 @@ pruefe( false !== strpos( $stp[48][1], 'Härte' ) && false !== strpos( $stp[51][
 pruefe( mxew_kap_von( 47 ) === $pi && mxew_kap_von( 37 ) === $pi + 1, 'Kapitel-Nummern verschoben' );
 // Kapitel Aufmerksamkeit schulen und Herkunfts-Schilder (1.794.0)
 $o = mxew_ordnung(); $ai = -1; foreach ( $o as $n => $k ) { if ( in_array( 55, $k[1], true ) ) { $ai = $n; } }
-pruefe( $ai > 0 && array( 61, 55 ) === $o[ $ai ][1] && array( 56, 57, 58, 59, 60 ) === $o[ $ai + 1 ][1] && 6 === end( $o[ $ai - 1 ][1] ) && 14 === $o[ $ai + 2 ][1][0] && 7 === $o[ $ai + 3 ][1][0], 'Fundament 1 und 2 stehen nach Das Ich erkennen, dann Herz-Anker, dann Beobachten und erkennen' );
+pruefe( $ai > 0 && array( 61, 55, 62 ) === $o[ $ai ][1] && array( 56, 57, 58, 59, 60 ) === $o[ $ai + 1 ][1] && 6 === end( $o[ $ai - 1 ][1] ) && 14 === $o[ $ai + 2 ][1][0] && 7 === $o[ $ai + 3 ][1][0], 'Fundament 1 und 2 stehen nach Das Ich erkennen, dann Herz-Anker, dann Beobachten und erkennen' );
 $stp = mxew_stufen(); $ok6 = true; foreach ( range( 55, 61 ) as $q ) { if ( ! isset( $stp[ $q ] ) || '' === trim( $stp[ $q ][2] ) || '' === trim( $stp[ $q ][3] ) ) { $ok6 = false; } }
 pruefe( $ok6, 'Alle sechs Stufen der Aufmerksamkeit mit Übung und Frage' );
 pruefe( 'Bardon-nah' === mxew_herkunft( 56 ) && 'Castaneda-nah' === mxew_herkunft( 33 ) && 'Castaneda-nah' === mxew_herkunft( 48 ) && 'Matrixxer (eigen)' === mxew_herkunft( 5 ) && 'Matrixxer (eigen)' === mxew_herkunft( 22 ), 'Herkunfts-Schilder je Stufe' );
@@ -217,7 +217,7 @@ $GLOBALS['MXT_ADMIN'] = true; $h = mxew_html(); $GLOBALS['MXT_ADMIN'] = false;
 pruefe( false !== strpos( $h, 'class="mxew-hk"' ) && false !== strpos( $h, 'Bardon-nah' ) && false !== strpos( $h, 'Castaneda-nah' ), 'Schilder im HTML' );
 // Gedankenkontrolle mit drei Runden und Störungszähler (1.795.0)
 $o = mxew_ordnung(); $ai = -1; foreach ( $o as $n => $k ) { if ( 61 === (int) $k[1][0] ) { $ai = $n; } }
-pruefe( $ai > 0 && array( 61, 55 ) === $o[ $ai ][1], 'Gedankenkontrolle ist die erste Stufe von Fundament 1' );
+pruefe( $ai > 0 && array( 61, 55, 62 ) === $o[ $ai ][1], 'Gedankenkontrolle ist die erste Stufe von Fundament 1' );
 pruefe( 3 === mxew_soll_runden( 61 ) && 'Bardon-nah' === mxew_herkunft( 61 ), 'Gedankenkontrolle: drei Runden, Bardon-nah' );
 $rr = mxew_runden(); pruefe( isset( $rr[61][2], $rr[61][3] ) && false !== stripos( $rr[61][3][3], 'Stopp' ), 'Runde 2 und 3 der Gedankenkontrolle vorhanden' );
 $GLOBALS['MXT_ADMIN'] = false; $zz = array(); for ( $q = 1; $q <= 10; $q++ ) { $zz[ $q ] = array( 'r' => 1, 'd' => array() ); } update_user_meta( 1, 'mxdz_s', $zz );
