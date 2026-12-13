@@ -32,11 +32,14 @@ add_action( 'wp_head', function () {
 }, 120 );
 
 /**
- * Seit 1.820.0: Menüleiste neu geordnet (nur Anzeige, die Menüpunkte selbst bleiben in WordPress unverändert):
- * - Sprach-Flaggen bleiben an ihrem Platz und stehen nur untereinander (Verschieben neben „Konto“ ging schief, zurückgenommen in 1.820.1).
+ * Seit 1.822.0: Menüleiste (nur Anzeige, die Menüpunkte selbst bleiben in WordPress unverändert):
  * - „SHOP“ steht direkt hinter „Kurse“.
  * - „FLUX“ wird als „Channeling“ mit kleiner Zeile „mit FLUX“ gezeigt (Desktop und Handy). Heißt der Punkt in WordPress
  *   schon „Channeling“, bleibt der Name, und nur die kleine Zeile kommt dazu. Die Links bleiben unverändert.
+ * - BaseCamp (links, gold) und Mentor Portal (rechts, lila) sitzen als Schilder auf der Linie zwischen Kopf und Menüleiste,
+ *   wie im BaseCamp-Menü. Am Handy bleibt alles wie vorher.
+ * - APP-Knopf: ein einziger, edler Knopf mit Goldrand, Handy-Symbol und sanft wanderndem Lichtschein.
+ * - Sprach-Flaggen stehen eng untereinander an ihrem Platz.
  */
 add_action( 'wp_footer', function () {
 	$js = <<<'JS'
@@ -53,36 +56,50 @@ function fluxen(){items().forEach(function(a){
 function shop(){document.querySelectorAll("#masthead ul").forEach(function(ul){
  var k=null,sh=null;[].slice.call(ul.children).forEach(function(li){var a=li.querySelector(":scope > a");if(!a)return;var t=txt(a).toLowerCase();if(t==="kurse")k=li;if(t==="shop")sh=li});
  if(k&&sh&&k.nextElementSibling!==sh)k.parentNode.insertBefore(sh,k.nextSibling)})}
-function appknopf(){[].slice.call(document.querySelectorAll("#masthead a")).forEach(function(a){if(txt(a).toLowerCase()==="app")a.classList.add("mxapp")})}
-function sicht(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0}
-function knoepfe(){
- var p=document.getElementById("mxyp");if(!p)return;window.__mxypLock=true;
- if(window.matchMedia("(max-width:921px)").matches)return;
- var ul=document.querySelector("#ast-desktop-header .main-header-menu");if(!ul)return;
- var li=document.querySelector(".mxyp-li");
- if(!li){li=document.createElement("li");li.className="menu-item mxyp-li"}
- function oben(){var d=document.querySelector("#ast-desktop-header .site-header-above-section-right");if(!d)return;
-  p.style.cssText="display:inline-flex;margin:0;max-width:480px;position:static";d.appendChild(p);if(li.parentNode)li.parentNode.removeChild(li)}
- if(p.parentNode!==li){li.appendChild(p);ul.appendChild(li)}
- p.style.cssText="display:inline-flex;margin:0;max-width:none;position:static;background:none";p.style.removeProperty("display");p.style.display="inline-flex";
- var ko=[].slice.call(document.querySelectorAll("#ast-desktop-header a")).filter(function(a){return !ul.contains(a)&&txt(a).toLowerCase()==="konto"&&sicht(a)});
- var r=li.getBoundingClientRect(),eng=ko.some(function(a){return r.right>a.getBoundingClientRect().left-14})||ul.getBoundingClientRect().height>110;
- if(eng)oben()}
-function go(){fluxen();shop();appknopf();knoepfe()}
+function appknopf(){var first=null;[].slice.call(document.querySelectorAll("#masthead a")).forEach(function(a){
+ if(txt(a).toLowerCase()!=="app")return;
+ if(!first){first=a;a.classList.add("mxapb")}else if(!a.classList.contains("mxapb")){a.classList.add("mxapb-x")}})}
+function schilder(){
+ var p=document.getElementById("mxyp");if(!p)return;
+ if(window.matchMedia("(max-width:921px)").matches){p.classList.remove("mxyp-line");return}
+ var root=document.querySelector("#ast-desktop-header"),bar=root&&root.querySelector(".ast-primary-header-bar");if(!root||!bar)return;
+ window.__mxypLock=true;
+ if(p.parentNode!==root)root.appendChild(p);
+ p.style.cssText="";p.classList.add("mxyp-line");p.style.display="block";
+ p.style.setProperty("--mxl",(bar.getBoundingClientRect().top-root.getBoundingClientRect().top)+"px")}
+function go(){fluxen();shop();appknopf();schilder()}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
-window.addEventListener("resize",function(){clearTimeout(window.__mxfl);window.__mxfl=setTimeout(go,250)});
+window.addEventListener("load",function(){schilder()});
+window.addEventListener("resize",function(){clearTimeout(window.__mxfl);window.__mxfl=setTimeout(go,200)});
 })();
 JS;
 	echo '<style id="mxfl-css">'
 	. '.mxcn-a{position:relative!important}'
 	. '.mxcn-s{position:absolute;left:0;right:0;bottom:-9px;text-align:center;white-space:nowrap;font-size:11px;font-weight:600;letter-spacing:.04em;line-height:1;color:#d9bd78;text-transform:none;pointer-events:none}'
-	. '@media(min-width:922px){#masthead :is(div,span,ul,nav):has(> a[aria-label="German"]):has(> a[aria-label="English"]),#masthead :is(div,ul):has(> li > a[aria-label="German"]){display:flex!important;flex-direction:column!important;align-items:center;justify-content:center!important;gap:5px!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important}#masthead a[aria-label="German"],#masthead a[aria-label="English"]{display:block!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;line-height:0!important}}'
+	. '@media(min-width:922px){'
+	. '#masthead :is(div,span,ul,nav):has(> a[aria-label="German"]):has(> a[aria-label="English"]),#masthead :is(div,ul):has(> li > a[aria-label="German"]){display:flex!important;flex-direction:column!important;align-items:center;justify-content:center!important;gap:5px!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important}'
+	. '#masthead li:has(> a[aria-label="German"]),#masthead li:has(> a[aria-label="English"]){height:auto!important;min-height:0!important;margin:0!important;padding:0!important;line-height:0!important}'
+	. '#masthead a[aria-label="German"],#masthead a[aria-label="English"]{display:block!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;line-height:0!important}'
+	. '#ast-desktop-header{position:relative}'
+	. '#ast-desktop-header .ast-primary-header-bar{position:relative}'
+	. '#ast-desktop-header .ast-primary-header-bar:before{content:"";position:absolute;left:0;right:0;top:0;height:2px;pointer-events:none;background:linear-gradient(90deg,rgba(233,207,134,.95),rgba(233,207,134,.35) 42%,rgba(167,139,250,.4) 58%,rgba(167,139,250,.95))}'
+	. '#mxyp.mxyp-line{display:block!important;position:static!important;height:0;margin:0!important;padding:0!important;border:0!important;background:none!important;max-width:none!important}'
+	. '#mxyp.mxyp-line .mxyp-b{position:absolute;z-index:6;top:var(--mxl,0px);transform:translateY(-50%);padding:7px 18px;border:0!important;font-size:13px;font-weight:800;letter-spacing:.01em;box-shadow:0 3px 12px rgba(0,0,0,.45)}'
+	. '#mxyp.mxyp-line .mxyp-b:first-child{left:56px;background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;box-shadow:0 0 16px rgba(233,207,134,.35),0 3px 10px rgba(0,0,0,.45)}'
+	. '#mxyp.mxyp-line .mxyp-b.mp{right:56px;background:linear-gradient(180deg,#b9a2ff,#8a63f0)!important;color:#fff!important;box-shadow:0 0 16px rgba(167,139,250,.45),0 3px 10px rgba(0,0,0,.45)}'
+	. '#mxyp.mxyp-line .mxyp-b:hover{filter:brightness(1.1);color:inherit}'
+	. '}'
 	. '#mxyp .mxyp-yt{display:none!important}'
-	. '.mxyp-li{display:flex!important;align-items:center;margin:0 0 0 26px!important;padding:0!important;list-style:none}'
-	. '.mxyp-li #mxyp.mxyp{margin:0!important}.mxyp-li #mxyp .mxyp-b{padding:7px 15px;font-size:13px}'
-	. 'a.mxapp{display:inline-flex!important;align-items:center;gap:8px;padding:9px 20px!important;border-radius:999px!important;background:rgba(233,207,134,.10)!important;background-image:none!important;color:#f1dfa0!important;border:1px solid rgba(233,207,134,.75)!important;box-shadow:0 0 16px rgba(233,207,134,.22)!important;font-weight:700!important;letter-spacing:.04em;text-decoration:none!important;transition:background .2s,box-shadow .2s}'
-	. 'a.mxapp:before{content:"";width:13px;height:18px;flex:0 0 auto;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 13 18%27 fill=%27none%27 stroke=%27%23f1dfa0%27 stroke-width=%271.6%27%3E%3Crect x=%271%27 y=%271%27 width=%2711%27 height=%2716%27 rx=%272.4%27/%3E%3Cpath d=%27M5 14.4h3%27 stroke-linecap=%27round%27/%3E%3C/svg%3E") center/contain no-repeat}'
-	. 'a.mxapp:hover{background:rgba(233,207,134,.2)!important;box-shadow:0 0 22px rgba(233,207,134,.4)!important;color:#fff!important}'
+	. 'a.mxapb-x{display:none!important}'
+	. 'a.mxapb{position:relative;overflow:hidden;display:inline-flex!important;align-items:center;gap:9px;padding:9px 22px!important;border:1.5px solid transparent!important;border-radius:999px!important;'
+	. 'background:linear-gradient(#120c35,#0c0824) padding-box,linear-gradient(135deg,#f6e7b0,#a8741a 48%,#f6e7b0) border-box!important;color:#f3dfa0!important;font-weight:800!important;letter-spacing:.08em;text-decoration:none!important;box-shadow:0 0 18px rgba(233,207,134,.25)!important;animation:mxapbg 3.2s ease-in-out infinite}'
+	. 'a.mxapb>*{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;color:inherit!important;font:inherit!important;border-radius:0!important;letter-spacing:inherit}'
+	. 'a.mxapb:before{content:"";width:13px;height:18px;flex:0 0 auto;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 13 18%27 fill=%27none%27 stroke=%27%23f3dfa0%27 stroke-width=%271.6%27%3E%3Crect x=%271%27 y=%271%27 width=%2711%27 height=%2716%27 rx=%272.4%27/%3E%3Cpath d=%27M5 14.4h3%27 stroke-linecap=%27round%27/%3E%3C/svg%3E") center/contain no-repeat}'
+	. 'a.mxapb:after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,236,170,.55),transparent);transform:skewX(-18deg);animation:mxapbs 3.2s ease-in-out infinite;pointer-events:none}'
+	. 'a.mxapb:hover{color:#fff!important}'
+	. '@keyframes mxapbs{0%,55%{left:-60%}100%{left:130%}}'
+	. '@keyframes mxapbg{0%,100%{box-shadow:0 0 14px rgba(233,207,134,.22)}50%{box-shadow:0 0 26px rgba(233,207,134,.5)}}'
+	. '@media(prefers-reduced-motion:reduce){a.mxapb,a.mxapb:after{animation:none}}'
 	. '</style><script>' . $js . '</script>';
 }, 120 );
 
