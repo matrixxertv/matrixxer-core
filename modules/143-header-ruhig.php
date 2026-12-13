@@ -39,3 +39,11 @@ add_action( 'wp_footer', function () {
 	echo '<style id="mxfl-css">@media(min-width:922px){li.mxfl-li{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:7px;margin:0 18px 0 0!important;padding:0 18px 0 0!important;border-right:1px solid rgba(255,255,255,.18);list-style:none}li.mxfl-li a{display:block;line-height:0;padding:0!important;margin:0!important}li.mxfl-li img,li.mxfl-li svg{width:24px;height:auto;display:block}}</style>'
 	. '<script>(function(){function go(){if(!window.matchMedia("(min-width:922px)").matches)return;var ul=document.querySelector("#ast-desktop-header .main-header-menu");if(!ul||ul.querySelector(".mxfl-li"))return;var de=document.querySelector("#ast-desktop-header a[aria-label=\"German\"]"),en=document.querySelector("#ast-desktop-header a[aria-label=\"English\"]");if(!de||!en)return;var li=document.createElement("li");li.className="mxfl-li";var o1=de.parentNode,o2=en.parentNode;li.appendChild(en);li.appendChild(de);ul.insertBefore(li,ul.firstChild);[o1,o2].forEach(function(o){var p=o,n=0;while(p&&p!==ul&&n<3&&!p.querySelector("a,img,svg,button,input")){var q=p.parentNode;p.style.display="none";p=q;n++}})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();window.addEventListener("resize",function(){clearTimeout(window.__mxfl);window.__mxfl=setTimeout(go,250)})})();</script>';
 }, 120 );
+
+/**
+ * Seit 1.819.1: Die Aufklapp-Menüs der Website (Essenzen, Wissen, Über uns) lagen in BaseCamp / Mentor Portal
+ * hinter der goldenen Menüleiste. Die Kopfzeile liegt jetzt über dem Seiteninhalt, aber unter den Pop-ups der App.
+ */
+add_action( 'wp_head', function () {
+	echo '<style id="mxhz-css">#masthead{position:relative;z-index:100000}#masthead .sub-menu,#masthead .ast-desktop .main-header-menu .sub-menu{z-index:100001}</style>';
+}, 121 );
