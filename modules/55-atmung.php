@@ -383,9 +383,9 @@ function mxat_html( $uid ) {
 		. '<p class="mxk-small"><b>Wozu ist das?</b> ' . esc_html( mxat_prog()['stufen'][3] ) . '</p><p class="mxk-small mxat-warn">&#127807; Der Atem wird angehalten. Wird dir schwindelig oder unwohl, hör bitte auf und atme ruhig normal weiter.</p></div></div>';
 	$gruppen = array(
 		array( '&#9889; Schnell wirken', 'Sofort ruhiger oder wacher', '#fdf0f3', '#f3c9d3', '#c23a5a', array( 'sofort', 'aktiv' ) ),
-		array( '&#127807; Beruhigen', 'Zum Runterkommen und Loslassen', '#eaf6f1', '#bfe3d3', '#1f8a5b', array( 'zwerch', 's46', 's483', 'box', 'wechsel' ) ),
+		array( '&#127807; Beruhigen', 'Zum Runterkommen und Loslassen', '#eaf6f1', '#bfe3d3', '#1f8a5b', array( 'zwerch', 's46', 's483', 'wechsel' ) ),
 		array( '&#127769; Einschlafen', 'Zur Ruhe kommen und gut schlafen', '#eeeafb', '#d3c9f0', '#5b34d1', array( 'e478', 'summen' ) ),
-		array( '&#128737;&#65039; Stressresilienz', 'Ruhig bleiben und schnell wieder herunterfahren', '#fff3e3', '#f3d9b0', '#c9731a', array( 'herz', 'resi' ) ),
+		array( '&#128737;&#65039; Stressresilienz', 'Ruhig bleiben und schnell wieder herunterfahren', '#fff3e3', '#f3d9b0', '#c9731a', array( 'herz', 'box', 'resi' ) ),
 		array( '&#128168; CO2-Toleranz und Atempause', 'Atem anhalten und CO2 besser vertragen', '#eaf0ff', '#c5d4f7', '#3a5bd0', array( 's48', 'stufen', 'co2' ) ),
 	);
 	foreach ( $gruppen as $g ) {
