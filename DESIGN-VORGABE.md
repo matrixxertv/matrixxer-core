@@ -319,3 +319,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.813.6: Shop-Leiste auf Produktseiten am Handy: eine Reihe, links Zurück zum Shop, rechts ein Auswahlmenü mit Shop Übersicht und allen Bereichen (am Computer unverändert).
 - 1.813.7: Produktseiten im neuen Design haben die Sprungmarke #kaufen an der Bestell-Karte (für die Knöpfe in der neuen Mentor-Portal-Beschreibung).
 - 1.814.0: Neue, kürzere Produktbeschreibung fürs Mentor Portal (Produkt 39562) wird einmalig eingesetzt; die alte bleibt im Produktfeld _mxmp_beschreibung_alt gesichert.
+- 1.814.1: Automatisches Einsetzen der Mentor-Portal-Beschreibung wieder entfernt (wird von Hand in WooCommerce eingefügt).
