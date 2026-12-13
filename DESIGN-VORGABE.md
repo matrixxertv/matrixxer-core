@@ -323,3 +323,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.814.2: Produktseiten im neuen Design: die Standard-Liste Ähnliche Produkte steht jetzt ganz unten, nicht mehr über der Beschreibung.
 - 1.814.3: Änderungen an der Mentor-Portal-Produktseite zurückgenommen (Sprungmarke, Ähnliche Produkte unten); die ursprüngliche Beschreibung wird einmalig aus der Sicherung wiederhergestellt.
 - 1.814.4: Das automatische Wiederherstellen der Mentor-Portal-Beschreibung ist wieder entfernt; im Plugin steht keine Produktbeschreibung mehr.
+- 1.814.5: Die ursprüngliche Mentor-Portal-Beschreibung wird noch einmal aus der Sicherung wiederhergestellt (danach wird der Schritt wieder entfernt).
