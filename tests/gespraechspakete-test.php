@@ -130,4 +130,8 @@ p( 3 === count( $t3 ) && false !== strpos( $t3[0], 'Dein Name ist Alma' ) && fal
 p( false !== strpos( $t3[1], '[DATEN]' ) && false !== strpos( $t3[2], '[FLEX]' ) && false !== strpos( $t3[2], '[THEMA]' ), 'Blöcke B und C falsch gefüllt' );
 p( mxtf_system( '', false ) === implode( '', $t3 ), 'mxtf_system liefert nicht mehr alles' );
 
+$st = file_get_contents( __DIR__ . '/../modules/60-community-statistik.php' );
+p( false === strpos( $st, 'Admin: Nutzungen' ) && false === strpos( $st, 'meistgeöffnete Beiträge' ) && false === strpos( $st, 'Neue Teilnehmer pro Woche' ), 'Statistik: Admin-Spalten, Blog-Top und Wochenlisten sind raus' );
+p( false !== strpos( $st, "\$add( 'Academy'" ) && false !== strpos( $st, "'Kostenlose Angebote'" ) && false !== strpos( $st, "\$d['bindung']" ) && false !== strpos( $st, "'Zyklus: Marke" ), 'Statistik: Academy, Kostenlose Angebote, Bindung und Zyklus sind drin' );
+p( false !== strpos( $ad, "mxp_kosten_html() . ( function_exists( 'mxlz_html' )" ), 'Ladezeit steht bei den KI-Kosten' );
 echo $f ? "FEHLER (" . count( $f ) . " von $z):\n - " . implode( "\n - ", $f ) . "\n" : "ALLES OK ($z Prüfungen, Gesprächspakete)\n"; exit( $f ? 1 : 0 );

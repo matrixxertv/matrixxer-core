@@ -225,7 +225,7 @@ function mxap_html( $uid, $teil = '' ) {
 	elseif ( 'empfehlung' === $b && function_exists( 'mxem_admin_html' ) ) { $inh .= mxem_admin_html(); }
 	elseif ( 'neuwort' === $b && function_exists( 'mxtp_admin_html' ) ) { $inh .= mxtp_admin_html( $n ); }
 	elseif ( 'gefuehle' === $b && function_exists( 'mxgf_admin_html' ) ) { $inh .= mxgf_admin_html( $n ); }
-	elseif ( 'kosten' === $b && function_exists( 'mxp_kosten_html' ) ) { $inh .= mxp_css() . mxp_kosten_html(); }
+	elseif ( 'kosten' === $b && function_exists( 'mxp_kosten_html' ) ) { $inh .= mxp_css() . mxp_kosten_html() . ( function_exists( 'mxlz_html' ) ? mxlz_html() : '' ); }
 	elseif ( 'zeit' === $b && function_exists( 'mxgp_admin_html' ) ) { $inh .= ( function_exists( 'mxp_css' ) ? mxp_css() : '' ) . mxgp_admin_html(); }
 	elseif ( 'zeitk' === $b && function_exists( 'mxgp_kunden_html' ) ) { $inh .= ( function_exists( 'mxp_css' ) ? mxp_css() : '' ) . mxgp_kunden_html(); }
 	elseif ( 'stat' === $b ) { $inh .= mxap_stat(); }
