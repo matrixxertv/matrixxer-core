@@ -362,13 +362,9 @@ function mxfrei_regale_html( $uid, $d = null, $akt = null ) {
 	$ak = is_array( $akt ) ? (string) ( $akt['k'] ?? '' ) : ''; $at = is_array( $akt ) && 'seminar' !== $ak ? (string) ( $akt['teil'] ?? '' ) : '';
 	$an = function ( $k, $te = '' ) use ( $ak, $at ) { return $ak === $k && $at === $te ? ' an' : ''; };
 	$mk = function ( $t, $k, $te = '' ) use ( $an ) { return str_replace( 'class="mxen-nt"', 'class="mxen-nt' . $an( $k, $te ) . '"', $t ); };
-	// 1. Weiter ansehen
-	if ( count( $d['weiter'] ) >= 2 ) {
-		$x = ''; foreach ( $d['weiter'] as $w ) { $x .= mxfrei_nt( $w['href'], esc_html( $w['titel'] ), $w['sub'], '&#9654;', 'weiter', '' ); }
-		$h .= mxfrei_regal( 'mxen-wei', $f['weiter'], 'Weiter ansehen', '', '<div class="mxen-nl">' . $x . '</div>' );
-	}
 	// 2. Mediathek: Seminar, Kongress, Interviews, Zoom, Frequenzen
 	$s = $d['ang']['seminar']; $x = '';
+	if ( $d['weiter'] ) { $w = $d['weiter'][0]; $x .= mxfrei_nt( $w['href'], 'Weiter ansehen', $w['titel'], '&#9654;', 'weiter', '' ); } // gehört in den Bereich Mediathek, spart Platz
 	$sy = array( 'seminar' => '&#127891;', 'kongress' => '&#127908;', 'interviews' => '&#128172;', 'zoom' => '&#127909;', 'frequenzen' => '&#127925;' );
 	if ( $d['sem'] ) {
 		$x .= $mk( mxfrei_nt( mxfrei_bc_url( 'seminar', $d['sem']['next'] ), esc_html( $s[2] ), (int) $d['sem']['n'] . ' von ' . (int) $d['sem']['tot'] . ' erledigt', $sy['seminar'], 'seminar' ), 'seminar' );
@@ -473,13 +469,13 @@ function mxfrei_css() {
 .mxen-sk{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 10px;margin:0 0 10px;font-size:13px;line-height:1.3;color:#3d3766}.mxen-sk b{font-weight:800}
 .mxen-sk .mxen-rs{all:unset;box-sizing:border-box;cursor:pointer;flex:none;min-height:32px;padding:4px 12px;border:1.5px solid var(--f);border-radius:999px;color:#14112b;font-size:12.5px;font-weight:700;-webkit-tap-highlight-color:transparent}
 .mxen{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}.mxen>#mxen-r{order:0;min-width:0}.mxen>.mxen-bu{order:1;margin:0;min-width:0}
-.mxen-nl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.mxen-rg{margin:0 0 10px}.mxen-ri{padding:9px}
-.mxen a.mxen-nt{display:flex;align-items:center;gap:9px;min-height:48px;padding:6px 9px;border-radius:12px;background:#fffdf8;border:1px solid #af8e3f;color:#1a1530!important;text-decoration:none!important;-webkit-tap-highlight-color:transparent}
-.mxen-nt i{flex:none;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:17px;line-height:1;background:#f3ecdc}
+.mxen-nl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.mxen-rg{margin:0 0 8px}.mxen-ri{padding:7px}
+.mxen a.mxen-nt{display:flex;align-items:center;gap:8px;min-height:42px;padding:4px 8px;border-radius:12px;background:#fffdf8;border:1px solid #af8e3f;color:#1a1530!important;text-decoration:none!important;-webkit-tap-highlight-color:transparent}
+.mxen-nt i{flex:none;width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:17px;line-height:1;background:#f3ecdc}
 .mxen-nt span{min-width:0}.mxen-nt b{display:block;font-size:13.5px;line-height:1.2;color:#1a1530;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mxen-nt small{display:none;font-size:12px;line-height:1.25;color:#4a4630;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mxen a.mxen-nt.an{background:linear-gradient(180deg,#ebd38f,#d1ab56);border-color:#6b5217}
 .mxen button.mxen-rs2{all:unset;box-sizing:border-box;cursor:pointer;grid-column:1/-1;min-height:32px;padding:4px 12px;border:1px dashed #af8e3f;border-radius:10px;color:#1a1530;font-size:12.5px;font-weight:700;text-align:center;-webkit-tap-highlight-color:transparent}.mxen button.mxen-rs2:disabled{opacity:.6}
-@media(min-width:900px){.mxen{grid-template-columns:290px minmax(0,1fr)}.mxen>#mxen-r{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;scrollbar-width:thin}.mxen-nl{grid-template-columns:1fr}.mxen-nt small{display:block}}
+@media(min-width:900px){.mxen{grid-template-columns:290px minmax(0,1fr)}.mxen>#mxen-r{position:static}.mxen-nl{grid-template-columns:1fr}.mxen-nt small{display:block}}
 .mxen [hidden]{display:none!important}
 CSS
 	. '</style>';
