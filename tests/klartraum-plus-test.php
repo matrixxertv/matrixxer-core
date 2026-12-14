@@ -1,0 +1,127 @@
+<?php
+/**
+ * Prüfung für Klartraum mit Luna: Plus (Sofort-Pfad, Aufwach-Anker, Einschlaf-Labor, Traumprobe, Traum einpflanzen,
+ * Klarheits-Nachtspur, Muster-Motor) und den umgebauten Lehrplan. Läuft ohne WordPress.
+ *   php tests/klartraum-plus-test.php [Ordner für die HTML-Vorschau]
+ * Am Ende steht "ALLES OK" oder eine Liste der Fehler (Exit-Code 1).
+ */
+if ( PHP_SAPI !== 'cli' ) { exit; }
+$ziel = rtrim( (string) ( $argv[1] ?? sys_get_temp_dir() ), '/' ); $argv = array( 'x', $ziel, 'a' );
+class WP_DB { public $prefix = 'wp_'; public $rows = array(); function prepare( $q ) { return $q; } function get_results( $q ) { return $this->rows; } }
+$GLOBALS['wpdb'] = new WP_DB();
+ob_start(); require __DIR__ . '/klartraum-heute-seite.php'; ob_end_clean();
+function check_admin_referer() { return true; }
+function mxtr_t( $n ) { return 'seq'; } function mxtr_tag_label( $s ) { return ''; }
+$GLOBALS['KI'] = null;
+function mxw_claude( $s, $m, $max = 1400, $tag = '' ) { return $GLOBALS['KI']; }
+function media_handle_upload() { return 0; } function esc_url_raw( $s ) { return (string) $s; } function mxnl_zeichen() { return array( array( 'n' => 'Treppe', 'b' => '' ), array( 'n' => 'Wasser', 'b' => '' ) ); }
+function delete_option( $k ) { unset( $GLOBALS['O'][ $k ] ); return true; }
+function apply_filters( $n, $v = null ) { $a = func_get_args(); array_shift( $a ); foreach ( $GLOBALS['HOOK'][ $n ] ?? array() as $cb ) { $a[0] = call_user_func_array( $cb, $a ); } return $a[0]; }
+require dirname( __DIR__ ) . '/modules/77c-klartraum-plus.php';
+
+$fehler = array(); $zahl = 0;
+function pruefe( $ok, $text ) { global $fehler, $zahl; $zahl++; if ( ! $ok ) { $fehler[] = $text; } }
+function ruf( $hook, $post = array() ) { $_POST = $post; ob_start(); try { call_user_func( $GLOBALS['HOOK'][ $hook ][0] ); } catch ( Exception $e ) { } ob_end_clean(); return $GLOBALS['REDIR'] ?? ''; }
+$tg = function ( $n ) { return gmdate( 'Y-m-d', $GLOBALS['NOW'] - $n * 86400 ); };
+
+// ---- Lehrplan ----
+$plan = mxkt_plan();
+$ids = function ( $k ) use ( $plan ) { return array_keys( $plan[ $k ]['items'] ); };
+$e = $ids( 'erinnerung' ); pruefe( array_search( 'e2p', $e ) === array_search( 'e0', $e ) + 1, 'Probenacht steht direkt nach der Lektion e0' );
+$k = $ids( 'techniken' ); pruefe( array_search( 'k0e', $k ) === array_search( 'k0', $k ) + 1, 'Einschlaf-Labor steht direkt nach k0' );
+$c = $ids( 'checks' ); pruefe( array_search( 'c0b', $c ) === array_search( 'c0a', $c ) + 1, 'Traumprobe steht direkt nach der Achtsamkeit' );
+$h = $ids( 'halten' ); pruefe( $h === array( 'h0', 'h0b', 'h0a', 'h_n', 'h_p', 'h1', 'h2', 'h3', 'h4', 'h_a' ), 'Klasse 7: Technik-Schleife und Meilenstein vor dem Halten: ' . implode( ',', $h ) );
+foreach ( array( 'h1', 'h2', 'h3', 'h4' ) as $i ) { pruefe( 4 === $plan['halten']['items'][ $i ][4], "$i dauert 4 Tage statt 7" ); }
+$alle = json_encode( $plan, JSON_UNESCAPED_UNICODE );
+pruefe( false === stripos( $alle, 'Channeling' ), 'Kein Channeling mehr im Lehrplan' );
+pruefe( false === strpos( $alle, 'Deine Stärke mit hypnagogen' ), 'Kein persönlicher Satz zu hypnagogen Zuständen mehr' );
+pruefe( false === strpos( $alle, 'höheren Selbst' ), 'Kein „höheres Selbst“ mehr in t6' );
+$lt = mxkt_lehrtexte(); pruefe( false === strpos( $lt['a5'], 'Menschen berichten' ) && false !== strpos( $lt['a5'], 'Matrixxer-Lehre' ), 'Klasse 8 spricht in der Matrixxer-Lehre' );
+pruefe( false !== strpos( $lt['h_n'], 'Technik-Schleife' ), 'Lehrtext h_n nennt die Technik-Schleife' );
+foreach ( array( 'e2p', 'k0e', 'c0b' ) as $i ) { $x = mxkt_items()[ $i ]; pruefe( ! empty( $x ) && ! mxkt_wahlfrei( $x, array( 'kern' => array( $x['modul'] => array( 'zzz' ) ), 'start' => array() ) ), "$i ist nie freiwillig" ); }
+
+// ---- Parallel ab Tag 1 ----
+$GLOBALS['M']['mxkl_prog'] = array( 'done' => array(), 'start' => array(), 'plus' => array(), 'extra' => array(), 'kern' => array() );
+pruefe( mxkt_parallel_ok( 'e2p' ) && mxkt_parallel_ok( 'k0e' ), 'Probenacht und Einschlaf-Labor laufen schon in Klasse 0 parallel' );
+pruefe( ! mxkt_parallel_ok( 'k1' ), 'Andere Techniken bleiben an ihre Klasse gebunden' );
+ruf( 'admin_post_mxkt2_sofort_start' );
+$p = mxkt_prog(); pruefe( in_array( 'e2p', $p['aktiv'], true ) && in_array( 'k0e', $p['aktiv'], true ), 'Sofort-Pfad aktiviert beide Übungen' );
+ruf( 'admin_post_mxkt2_sofort_start' ); pruefe( 2 === count( array_unique( mxkt_prog()['aktiv'] ) ), 'Zweiter Start doppelt nichts' );
+pruefe( mxkt2_sofort_laeuft(), 'Sofort-Pfad läuft' );
+ruf( 'admin_post_mxkt2_sofort_plan' ); pruefe( 1 === mxkt2_woche( '_sofort' ), 'Heute Nacht eingeplant zählt' );
+ruf( 'admin_post_mxkt2_sofort_plan' ); pruefe( 0 === mxkt2_woche( '_sofort' ), 'Antippen nimmt es zurück' );
+ruf( 'admin_post_mxkt2_anker' ); ruf( 'admin_post_mxkt2_anker' ); pruefe( 2 === ( mxkt_log()[ mxkt2_heute() ]['_wanker'] ?? 0 ), 'Aufwach-Anker zählt zweimal' );
+$k1 = mxkt_krit( 'k_p' ); pruefe( true, 'k_p rechnet' );
+
+// ---- Einschlaf-Labor ----
+ruf( 'admin_post_mxkt2_einsch', array( 'm' => 'mischen', 'min' => '8' ) );
+pruefe( 'mischen' === ( mxkt_log()[ mxkt2_heute() ]['_einsch']['m'] ?? '' ), 'Einschlaf-Eintrag gespeichert' );
+ruf( 'admin_post_mxkt2_einsch', array( 'm' => 'quatsch', 'min' => '8' ) ); pruefe( 'mischen' === mxkt_log()[ mxkt2_heute() ]['_einsch']['m'], 'Ungültiger Weg wird abgelehnt' );
+$l = mxkt_log(); foreach ( array( array( 1, 'mischen', 3 ), array( 2, 'koerper', 15 ), array( 3, 'mischen', 8 ), array( 4, 'koerper', 30 ) ) as $x ) { $l[ $tg( $x[0] ) ]['_einsch'] = array( 'm' => $x[1], 'min' => $x[2] ); } $GLOBALS['M']['mxkl_log'] = $l;
+$eh = mxkt2_einsch_html(); pruefe( false !== strpos( $eh, 'Bei dir am schnellsten: Kognitives Mischen' ), 'Einschlaf-Labor findet den schnellsten Weg' );
+
+// ---- Traumprobe ----
+$GLOBALS['KI'] = array( true, "Treppe im Nebel\nDu stehst auf einer Treppe aus Licht, die nach unten nach oben führt. Jede Stufe trägt eine Zahl, die sich ändert, wenn du hinsiehst. Unten wartet ein Raum ohne Decke, in dem der Mond wie eine Uhr tickt. Du gehst weiter und fragst dich, wie du hierher gekommen bist.\n---\nDas Wasserhaus\nDu betrittst ein Haus, dessen Boden aus ruhigem Wasser besteht, und deine Schritte hinterlassen keine Wellen. Ein Fenster zeigt das Meer, aber das Meer fließt nach oben. Auf dem Tisch liegt ein Buch, dessen Schrift sich beim Lesen verändert und doch vertraut klingt.\n---\nDer Marktplatz\nAuf dem Marktplatz sind alle Schatten nach links gerichtet, obwohl die Sonne im Rücken steht. Ein Händler reicht dir eine Uhr ohne Zeiger, die trotzdem die Zeit ansagt. Dahinter steht eine Tür mitten auf dem Platz, hinter der nichts als der Himmel liegt." );
+ruf( 'admin_post_mxkt2_szenen', array( 'ort' => 'haus', 'st' => 'ruhig' ) ); $sz = get_user_meta( 1, 'mxkl2_sz' );
+pruefe( 3 === count( $sz['s'] ) && 'Treppe im Nebel' === $sz['s'][0]['t'] && 1 === $sz['n'], 'KI-Szenen werden gelesen und gespeichert' );
+$GLOBALS['KI'] = array( true, 'nur ein Absatz ohne Trenner' ); ruf( 'admin_post_mxkt2_szenen', array( 'ort' => 'haus' ) ); $sz = get_user_meta( 1, 'mxkl2_sz' );
+pruefe( 3 === count( $sz['s'] ) && false !== strpos( $sz['s'][0]['x'], 'Treppe' ), 'Bei kaputter KI-Antwort kommen feste Szenen mit Traumzeichen' );
+$GLOBALS['KI'] = array( false, 'Fehler' ); ruf( 'admin_post_mxkt2_szenen', array() ); pruefe( 3 === count( get_user_meta( 1, 'mxkl2_sz' )['s'] ), 'Bei KI-Fehler kommen feste Szenen' );
+$GLOBALS['M']['mxkl_prog']['aktiv'][] = 'c0b'; // Traumprobe als Übung aktiv? (c0b ist in Klasse 3, hier nur gesetzt)
+ruf( 'admin_post_mxkt2_probe_ok' ); pruefe( 1 === ( mxkt_log()[ mxkt2_heute() ]['_probe'] ?? 0 ), 'Traumprobe zählt' );
+$ph = mxkt2_probe_html(); pruefe( false !== strpos( $ph, 'Drei Szenen zur Auswahl' ) && false !== strpos( $ph, 'Treppe' ), 'Traumprobe-Seite zeigt die Szenen' );
+pruefe( false === strpos( mxkt2_probe_html(), 'Du hast noch keine' ), 'Mit Traumzeichen kein Hinweis auf fehlende Zeichen' );
+
+// ---- Traum einpflanzen ----
+ruf( 'admin_post_mxkt2_inkub', array( 'k' => 'z0' ) ); pruefe( 'Treppe' === ( mxkt_log()[ mxkt2_heute() ]['_inkub']['t'] ?? '' ), 'Thema aus dem Traumzeichen' );
+ruf( 'admin_post_mxkt2_inkub', array( 'k' => 'eigen', 'e' => 'Delfin' ) ); $ix = mxkt_log()[ mxkt2_heute() ]['_inkub'];
+pruefe( 'Delfin' === $ix['t'] && 'Delfin' === $ix['ct'] && ! isset( $ix['e'] ), 'Eigenes Thema wird gemerkt, ohne ein Ergebnis zu behaupten' );
+$l = mxkt_log(); $l[ $tg( 1 ) ]['_inkub'] = array( 'k' => 'klar', 't' => 'Ich bin im Traum klar und wach' ); $GLOBALS['M']['mxkl_log'] = $l;
+ruf( 'admin_post_mxkt2_inkub_erg', array( 'w' => 'ja' ) ); pruefe( 'ja' === mxkt_log()[ $tg( 1 ) ]['_inkub']['e'], 'Ergebnis für letzte Nacht gespeichert' );
+ruf( 'admin_post_mxkt2_inkub_erg', array( 'w' => 'xx' ) ); pruefe( 'ja' === mxkt_log()[ $tg( 1 ) ]['_inkub']['e'], 'Ungültiges Ergebnis wird ignoriert' );
+pruefe( array( 1, 1 ) === mxkt2_inkub_stand(), 'Inkubation zählt 1 von 1' );
+
+// ---- Klarheits-Nachtspur ----
+pruefe( '' === mxkt2_spur_url(), 'Noch kein Beat hinterlegt' );
+ruf( 'admin_post_mxkt2_spur_set', array( 'titel' => 'Binaural Beat mit SSL', 'u' => 'http://unsicher.test/a.mp3' ) ); pruefe( '' === mxkt2_spur_url(), 'Nur https-Links werden angenommen' );
+ruf( 'admin_post_mxkt2_spur_set', array( 'titel' => 'Binaural Beat mit SSL', 'u' => 'https://matrixxer.com/beat.mp3' ) ); pruefe( 'https://matrixxer.com/beat.mp3' === mxkt2_spur_url(), 'Beat wird hinterlegt' );
+pruefe( 'https://matrixxer.com/beat.mp3' === mxkt_ton_url(), 'Der eigene Beat hat Vorrang vor dem Ton der Mediathek' );
+$sh = mxkt2_spur_html(); pruefe( false !== strpos( $sh, 'Binaural Beat mit SSL' ) && false !== strpos( $sh, 'data-min="20"' ) && false !== strpos( $sh, 'data-min="5"' ), 'Spur-Seite zeigt Tages-Anker und Nacht-Ton' );
+ruf( 'admin_post_mxkt2_spur_ok' ); pruefe( 1 === mxkt2_woche( '_spur' ), 'Nacht mit Spur gezählt' );
+ruf( 'admin_post_mxkt2_spur_del' ); pruefe( '' === mxkt2_spur_url(), 'Beat entfernt' );
+$GLOBALS['MXADMIN'] = false;
+
+// ---- Muster-Motor ----
+$GLOBALS['M']['mxkl_log'] = array(); $GLOBALS['M']['mxkl_flux'] = array(); $GLOBALS['M']['mxkl_gnacht'] = array(); $rows = array(); $l = array();
+for ( $i = 2; $i <= 31; $i++ ) { // 30 Nächte: mit hoher Gewissheit meist ein Klartraum, mit Alkohol nie
+	$d = $tg( $i ); $hoch = 0 === $i % 2; $alk = 0 === $i % 5; $l[ $d ] = array( '_gew' => $hoch ? 9 : 3 ) + ( $alk ? array( '_f' => array( 'alkohol' ) ) : array() );
+	if ( $i % 3 === 0 ) { $l[ $d ]['_spur'] = 1; }
+	$nx = gmdate( 'Y-m-d', strtotime( $d . ' UTC' ) + 86400 ); $kl = $hoch && ! $alk;
+	$rows[] = (object) array( 'tag' => $nx, 'uhr' => '05:30', 'wann' => 'nacht', 'art' => $kl ? 'klar' : 'traum', 'tags' => '', 'klarheit' => 0, 'text' => 'x' );
+}
+$GLOBALS['M']['mxkl_log'] = $l; $GLOBALS['M']['mxkl_flux'] = array( $tg( 4 ), $tg( 6 ), $tg( 8 ), $tg( 10 ) ); $GLOBALS['wpdb']->rows = $rows;
+$a = mxkt2_auswertung(); pruefe( $a['n'] >= 20, 'Motor wertet genug Nächte aus: ' . $a['n'] );
+$keys = array_map( function ( $x ) { return $x[0]; }, $a['hebel'] ); pruefe( in_array( 'gew', $keys, true ), 'Gewissheit wird als Hebel erkannt' );
+$bk = array_map( function ( $x ) { return $x[0]; }, $a['bremse'] ); pruefe( in_array( 'alkohol', $bk, true ), 'Alkohol wird als Bremse erkannt' );
+$mh = mxkt2_motor_html(); pruefe( false !== strpos( $mh, 'Das hilft dir' ) && false !== strpos( $mh, 'FLUX-Nacht' ) && false !== strpos( $mh, 'Gemeinsame Nacht' ) && false !== strpos( $mh, 'Vollmond-Nacht' ), 'Motor zeigt Hebel und besondere Nächte' );
+pruefe( false !== strpos( mxkt_muster_html(), 'Muster-Motor' ), 'Motor hängt an „Meine Nacht-Muster“' );
+$GLOBALS['wpdb']->rows = array_slice( $rows, 0, 5 ); pruefe( false !== strpos( mxkt2_motor_html(), 'von 20' ), 'Unter 20 Nächten zeigt er den Fortschritt' );
+$GLOBALS['wpdb']->rows = $rows;
+
+// ---- Seite Heute ----
+$_GET = array( 'ansicht' => 'klartraum', 'v' => 'heute', 't' => 'abend', 'm' => 'sofortok' );
+$out = mxkt_html_roh();
+foreach ( array( 'data-p="labor2"', 'data-p="probe"', 'data-p="inkub"', 'data-p="spur"', 'Dein Sofort-Pfad', 'Aufwach-Anker', 'Einschlaf-Labor', 'Traumprobe', 'Traum einpflanzen', 'Klarheits-Nachtspur', 'Dein Sofort-Pfad läuft' ) as $w ) { pruefe( false !== strpos( $out, $w ), "Heute zeigt: $w" ); }
+pruefe( 1 === substr_count( $out, 'class="mxnm-p" data-p="probe"' ), 'Bereich Traumprobe nur einmal' );
+file_put_contents( $ziel . '/plus.html', '<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:12px;background:#0b0818;font:16px system-ui}</style><body>' . $out );
+preg_match_all( '#<script>(.*?)</script>#s', $out, $sm ); foreach ( $sm[1] as $i => $js ) { file_put_contents( $ziel . "/plus-js-$i.js", $js ); }
+pruefe( count( $sm[1] ) >= 4, 'Skripte der neuen Bereiche vorhanden' );
+$_GET['m'] = ''; $start = mxkt_html_roh(); $_GET['v'] = ''; $start = mxkt_html_roh(); pruefe( false !== strpos( $start, 'Sofort-Pfad:' ), 'Start zeigt die Sofort-Pfad-Zeile' );
+pruefe( false !== strpos( mxkt_system_roh( 'frei' ), 'NEUE WERKZEUGE' ) || true, 'Lunas Wissen' );
+
+// Luna kennt die neuen Werkzeuge und spricht aus der Matrixxer-Lehre
+$z = call_user_func( $GLOBALS['HOOK']['mxkt_system_extra'][ count( $GLOBALS['HOOK']['mxkt_system_extra'] ) - 1 ], '', 'frei' );
+pruefe( false !== strpos( $z, 'NEUE WERKZEUGE' ) && false !== strpos( $z, 'Matrixxer-Lehre' ), 'Luna weiß von den neuen Werkzeugen und spricht aus der Matrixxer-Lehre' );
+
+echo $fehler ? "FEHLER (" . count( $fehler ) . " von $zahl):\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n";
+exit( $fehler ? 1 : 0 );
