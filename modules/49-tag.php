@@ -572,6 +572,49 @@ function mxtg_admin_page() {
 	echo '</div>';
 }
 
+// Admin-Bereich (Matrixxer-Admin am Handy): Inhalte, Challenges
+function mxtg_admin_html( $n ) {
+	$l = mxtg_ch_liste(); $z = function_exists( 'mxz_liste' ) ? (array) mxz_liste() : array();
+	$opt = function ( $sel ) use ( $z ) { $o = ''; foreach ( $z as $c ) { $o .= '<option value="' . esc_attr( $c['slug'] ) . '"' . selected( $sel, $c['slug'], false ) . '>' . esc_html( trim( ( $c['icon'] ?? '' ) . ' ' . $c['titel'] ) ) . '</option>'; } return $o; };
+	$ak = mxtg_ch_aktuell(); $nx = mxtg_ch_aktuell( 1 );
+	$h = '<div class="mxk-card"><h3>🤝 Wochenchallenges</h3><p class="mxk-small" style="margin:0">Jede Woche (Montag bis Sonntag) zählt das ganze BaseCamp gemeinsam auf ein Ziel. Die Challenges wechseln der Reihe nach. Die Challenge steht direkt im passenden Zähler auf der Startseite.</p>'
+		. ( $ak ? '<p style="margin:10px 0 0"><b>Diese Woche:</b> ' . esc_html( $ak['titel'] ) . ' (Ziel ' . (int) $ak['ziel'] . ' ' . esc_html( $ak['einheit'] ) . ')</p>' : '' )
+		. ( $nx ? '<p style="margin:4px 0 0"><b>Nächste Woche:</b> ' . esc_html( $nx['titel'] ) . '</p>' : '' ) . '</div>';
+	$st = 'width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #c9c2e6;font-size:16px';
+	$h .= mxap_form_kopf( 'chad', 0, $n );
+	$i = 0;
+	foreach ( $l as $c ) {
+		$h .= '<details class="mxk-card" style="padding:0 14px"' . ( $ak && $ak['titel'] === $c['titel'] ? ' open' : '' ) . '><summary style="cursor:pointer;font-weight:800;font-size:16px;min-height:44px;display:flex;align-items:center">' . ( $i + 1 ) . '. ' . esc_html( $c['titel'] ) . '</summary>'
+			. '<p><label class="mxk-small">Name</label><input type="text" name="t[]" maxlength="60" value="' . esc_attr( $c['titel'] ) . '" style="' . $st . '"></p>'
+			. '<p><label class="mxk-small">Zähler</label><select name="z[]" style="' . $st . '">' . $opt( $c['z'] ) . '</select></p>'
+			. '<p><label class="mxk-small">Ziel (Anzahl für alle zusammen)</label><input type="number" min="1" name="g[]" value="' . (int) $c['ziel'] . '" style="' . $st . '"></p>'
+			. '<p><label class="mxk-small">Einheit (z. B. bewusste Momente)</label><input type="text" name="e[]" maxlength="40" value="' . esc_attr( $c['einheit'] ) . '" style="' . $st . '"></p>'
+			. '<p><label><input type="checkbox" name="d[' . $i . ']" value="1"> Diese Challenge entfernen</label></p></details>';
+		$i++;
+	}
+	$h .= '<details class="mxk-card" style="padding:0 14px"><summary style="cursor:pointer;font-weight:800;font-size:16px;min-height:44px;display:flex;align-items:center">+ Neue Challenge</summary>'
+		. '<p><label class="mxk-small">Name</label><input type="text" name="t[]" maxlength="60" placeholder="z. B. Gemeinsam wach" style="' . $st . '"></p>'
+		. '<p><label class="mxk-small">Zähler</label><select name="z[]" style="' . $st . '">' . $opt( '' ) . '</select></p>'
+		. '<p><label class="mxk-small">Ziel</label><input type="number" min="1" name="g[]" placeholder="150" style="' . $st . '"></p>'
+		. '<p><label class="mxk-small">Einheit</label><input type="text" name="e[]" maxlength="40" placeholder="Reality Checks" style="' . $st . '"></p></details>'
+		. '<button type="submit" class="mxap-btn" style="margin:0 0 14px">Speichern</button><p class="mxk-small">Ändert sich die Anzahl der Challenges, wechselt die Reihenfolge der kommenden Wochen. Die laufende Woche bleibt gespeichert, solange ihr Zähler und Name gleich bleiben.</p></form>';
+	return $h;
+}
+function mxtg_admin_speichern( $P ) {
+	$t = array_values( (array) ( $P['t'] ?? array() ) ); $z = array_values( (array) ( $P['z'] ?? array() ) ); $g = array_values( (array) ( $P['g'] ?? array() ) ); $e = array_values( (array) ( $P['e'] ?? array() ) ); $d = (array) ( $P['d'] ?? array() );
+	$o = array(); $neu = 0;
+	foreach ( $t as $i => $titel ) {
+		if ( isset( $d[ $i ] ) ) { continue; }
+		$titel = trim( str_replace( array( '|', "\n", "\r" ), ' ', sanitize_text_field( (string) $titel ) ) ); $zk = sanitize_key( (string) ( $z[ $i ] ?? '' ) ); $ziel = (int) ( $g[ $i ] ?? 0 ); $ein = trim( str_replace( array( '|', "\n", "\r" ), ' ', sanitize_text_field( (string) ( $e[ $i ] ?? '' ) ) ) );
+		if ( '' === $titel || '' === $zk || $ziel < 1 ) { continue; }
+		if ( function_exists( 'mxz_c' ) && ! mxz_c( $zk ) ) { continue; }
+		$o[] = $titel . ' | ' . $zk . ' | ' . $ziel . ' | ' . $ein;
+	}
+	if ( ! $o ) { return 'Es muss mindestens eine Challenge bleiben, nichts gespeichert.'; }
+	update_option( 'mxtg_challenges', implode( "\n", $o ), false );
+	if ( function_exists( 'mxtg_ch_cache_leeren' ) ) { mxtg_ch_cache_leeren(); }
+	return 'Gespeichert: ' . count( $o ) . ' Challenges.';
+}
 // Beim Zaehlen den Zwischenspeicher der Challenge leeren, damit der Stand sofort stimmt
 function mxtg_ch_cache_leeren() {
 	foreach ( array( 0, -1 ) as $v ) { foreach ( mxtg_ch_liste() as $c ) { $st = mxtg_woche_start( $v ); delete_transient( 'mxtg_ch_' . md5( $c['z'] . $st ) ); } }

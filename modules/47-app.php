@@ -515,7 +515,6 @@ function mxa_zk_streifen( $uid, $da = true, $v = 'n' ) {
 	$z = mxa_zk_zeilen( $uid, true );
 	if ( '' === $z || false === strpos( $z, 'mxn-zw' ) ) { return ''; }
 	$z = str_replace( array( '<div class="mxn-zs">', '<!--CHZ-->' ), array( '<div class="mxzs mxzs-' . $v . '" aria-label="Deine Zähler">', '' ), $z );
-	$z = str_replace( array( '>Reality Check', '>Bewusst geworden', '>Intention für die Nacht', '>Tragender Satz' ), array( '>Reality', '>Bewusst', '>Intention', '>Satz' ), $z ); // in der kleinen Reihe nur ein Wort
 	$c = 'html body .mxa.mxn .mxzs';
 	$css = '<style>' . $c . '{display:flex!important;flex-wrap:nowrap!important;justify-content:center;gap:5px;order:2;grid-column:1/-1!important;grid-row:auto!important;width:100%;box-sizing:border-box;margin:2px 0 0!important;padding:0!important;background:none!important;border:0!important}'
 	. $c . ' .mxn-zw{position:relative!important;display:block!important;flex:0 1 104px;min-width:0;box-sizing:border-box;border-radius:12px;background:linear-gradient(180deg,#f8f2e4,#eee5cf)!important;border:1px solid #af8e3f!important;box-shadow:0 2px 8px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.7)!important;overflow:hidden}'
@@ -526,9 +525,12 @@ function mxa_zk_streifen( $uid, $da = true, $v = 'n' ) {
 	. $c . ' a.mxn-z>span{order:2;font-size:.64rem!important;line-height:1.15!important;font-weight:700;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important;text-align:center!important;overflow-wrap:anywhere}'
 	. $c . ' .mxn-pl{position:absolute!important;right:3px!important;top:3px!important;left:auto!important;width:17px!important;height:17px!important;line-height:16px!important;font-size:13px!important;border-radius:50%;background:linear-gradient(180deg,#ebd38f,#d1ab56);color:#2a1c00;text-align:center;font-style:normal;font-weight:800;z-index:3;pointer-events:none}'
 	. $c . ' .mxn-zf,' . $c . ' .mxn-zf form{position:absolute!important;inset:0!important;margin:0!important}' . $c . ' .mxn-zf button{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0!important;cursor:pointer;border-radius:0!important}'
-	. '@media(max-width:699px){' . $c . ' .mxn-zw{flex:1 1 0;max-width:20%}' . $c . ' a.mxn-z{min-height:46px!important;padding:3px 2px!important}' . $c . ' a.mxn-z>span{font-size:.58rem!important}}'
+	. '@media(max-width:699px){' . $c . ' .mxn-zw{flex:1 1 0;max-width:20%}' . $c . ' a.mxn-z{min-height:62px!important;padding:5px 2px!important}' . $c . ' a.mxn-z>span{font-size:.58rem!important}' . $c . ' .mxn-ci u{font-size:.5rem!important}}'
+	. $c . ' .mxn-zw a.mxn-z{height:100%!important}' . $c . ' a.mxn-z>span{word-break:normal!important;overflow-wrap:break-word!important}'
+	. $c . ' .mxn-ci{display:block;width:100%;margin-top:5px;font-style:normal;text-align:center}' . $c . ' .mxn-ci i{display:block;position:relative;height:5px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden;margin:0 4px 3px}' . $c . ' .mxn-ci i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:calc(var(--p)*1%);background:linear-gradient(90deg,#ebd38f,#d1ab56)}'
+	. $c . ' .mxn-zw .mxn-ci u{display:block;text-decoration:none!important;font-size:.58rem;line-height:1.2;font-weight:800;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}'
 	. $c . '.mxzs-i{order:-4}' . $c . '.mxzs-o{display:none!important}'
-	. '@media(min-width:1000px){' . $c . '.mxzs-i .mxn-zw{flex:1 1 0;max-width:none}' . $c . '.mxzs-i a.mxn-z{min-height:56px!important}' . $c . '.mxzs-i a.mxn-z b{font-size:1.2rem!important}' . $c . '.mxzs-i a.mxn-z>span{font-size:.72rem!important}}'
+	. '@media(min-width:1000px){' . $c . '.mxzs-i .mxn-zw{flex:1 1 0;max-width:none}' . $c . '.mxzs-i a.mxn-z{min-height:68px!important}' . $c . '.mxzs-i a.mxn-z b{font-size:1.2rem!important}' . $c . '.mxzs-i a.mxn-z>span{font-size:.72rem!important}}'
 	. '</style>';
 	return ( 'i' === $v ? '' : $css ) . $z;
 }
@@ -676,11 +678,18 @@ function mxa_zk_zeilen( $uid, $sub = false ) {
 	if ( function_exists( 'mxz_liste' ) ) {
 		$h = '<div class="mxn-zs">';
 		$zl = array_intersect_key( mxz_liste(), array_flip( mxz_karte_slugs() ) ); $ec = null; // seit 1.833.0 nur Reality Check, Bewusst geworden, Dankbarkeit (plus Intention und tragender Satz unten)
+		$chx = null; // laufende Wochenchallenge: ihr Zähler zeigt Stand und Resttage selbst
+		if ( $sub && function_exists( 'mxtg_ch_aktuell' ) && function_exists( 'mxtg_ch_stand' ) && ( $cc = mxtg_ch_aktuell() ) && ( $cs = mxtg_ch_stand( $cc, $uid ) ) ) {
+			$cr = max( 0, (int) round( ( strtotime( $cc['ende'] . ' 23:59:59 UTC' ) - strtotime( current_time( 'Y-m-d H:i:s' ) . ' UTC' ) ) / DAY_IN_SECONDS ) );
+			$chx = array( (string) $cc['z'], (int) min( 100, $cs['pct'] ), (int) $cs['summe'] . ' von ' . (int) $cc['ziel'], 1 === $cr ? 'noch 1 Tag' : 'noch ' . $cr . ' Tage' );
+		}
 		foreach ( $zl as $c ) {
 			if ( isset( $aus[ (string) $c['slug'] ] ) ) { continue; } // in den Einstellungen ausgeblendet
+			$chi = ''; $chk = '';
+			if ( $chx && $chx[0] === (string) $c['slug'] ) { $chk = ' mxn-hc'; $chi = '<em class="mxn-ci"><i style="--p:' . $chx[1] . '"></i><u>&#129309; Challenge</u><u>' . esc_html( $chx[2] ) . '</u><u>' . esc_html( $chx[3] ) . '</u></em>'; }
 			$s = mxz_stand( $uid, $c ); $url = 'atem' === $c['slug'] ? mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'atem' ) ) : mxz_url( $c );
 			$kl = 'minuten' === $c['art'] ? 'Min' : (string) $s['klein']; $z = $c['slug']; $tp = 'tipp' === $c['art'];
-			$h .= '<div class="mxn-zw' . ( ! empty( $c['eigen'] ) ? ' mxn-ei' : '' ) . '"><a class="mxn-z"' . ( '' !== $url ? ' href="' . esc_url( $url ) . '"' : '' ) . '><b><span data-mxz="' . esc_attr( $z ) . ':heute">' . esc_html( $s['heute_txt'] ) . '</span>' . ( '' !== $kl ? ' <small data-mxz="' . esc_attr( $z ) . ':klein">' . esc_html( $kl ) . '</small>' : '' ) . '</b><span>' . esc_html( $c['titel'] ) . '</span></a>';
+			$h .= '<div class="mxn-zw' . ( ! empty( $c['eigen'] ) ? ' mxn-ei' : '' ) . $chk . '"><a class="mxn-z"' . ( '' !== $url ? ' href="' . esc_url( $url ) . '"' : '' ) . '><b><span data-mxz="' . esc_attr( $z ) . ':heute">' . esc_html( $s['heute_txt'] ) . '</span>' . ( '' !== $kl ? ' <small data-mxz="' . esc_attr( $z ) . ':klein">' . esc_html( $kl ) . '</small>' : '' ) . '</b><span>' . esc_html( $c['titel'] ) . '</span>' . $chi . '</a>';
 			if ( ! empty( $c['eigen'] ) ) { $h .= '<a class="mxn-ed" href="' . esc_url( mxco_url( array( 'ansicht' => 'eigen' ) ) ) . '" aria-label="Eigenen Zähler ändern">&#9998;</a>'; }
 			if ( $tp && function_exists( 'mxz_form' ) ) { $h .= '<div class="mxn-zf">' . mxz_form( 'mxz_plus', $c, '+ 1', '', array( 'art' => 'a', 'zurueck' => home_url( add_query_arg( null, null ) ) ) ) . '</div><i class="mxn-pl">+</i>'; } else { $h .= '<i class="mxn-pl">&rsaquo;</i>'; }
 			$h .= '</div>';

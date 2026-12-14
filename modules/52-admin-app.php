@@ -183,6 +183,9 @@ add_action( 'init', function () {
 	if ( ( 'gfzu' === $akt || 'gfneu' === $akt ) && function_exists( 'mxgf_admin_speichern' ) ) {
 		mxap_melde( $uid, mxgf_admin_speichern( $akt, $P ) ); wp_safe_redirect( mxap_url( array( 'bereich' => 'gefuehle' ) ) ); exit;
 	}
+	if ( 'chad' === $akt && function_exists( 'mxtg_admin_speichern' ) ) {
+		mxap_melde( $uid, mxtg_admin_speichern( $P ) ); wp_safe_redirect( mxap_url( array( 'bereich' => 'challenge' ) ) ); exit;
+	}
 	if ( 'upd' === $akt && function_exists( 'mxc_upd_install' ) ) {
 		list( $ok, $txt ) = mxc_upd_install(); mxap_melde( $uid, ( $ok ? '' : 'Achtung: ' ) . $txt );
 		wp_safe_redirect( mxap_url() ); exit;
@@ -225,6 +228,7 @@ function mxap_html( $uid, $teil = '' ) {
 	elseif ( 'empfehlung' === $b && function_exists( 'mxem_admin_html' ) ) { $inh .= mxem_admin_html(); }
 	elseif ( 'neuwort' === $b && function_exists( 'mxtp_admin_html' ) ) { $inh .= mxtp_admin_html( $n ); }
 	elseif ( 'gefuehle' === $b && function_exists( 'mxgf_admin_html' ) ) { $inh .= mxgf_admin_html( $n ); }
+	elseif ( 'challenge' === $b && function_exists( 'mxtg_admin_html' ) ) { $inh .= mxtg_admin_html( $n ); }
 	elseif ( 'kosten' === $b && function_exists( 'mxp_kosten_html' ) ) { $inh .= mxp_css() . mxp_kosten_html() . ( function_exists( 'mxlz_html' ) ? mxlz_html() : '' ); }
 	elseif ( 'zeit' === $b && function_exists( 'mxgp_admin_html' ) ) { $inh .= ( function_exists( 'mxp_css' ) ? mxp_css() : '' ) . mxgp_admin_html(); }
 	elseif ( 'zeitk' === $b && function_exists( 'mxgp_kunden_html' ) ) { $inh .= ( function_exists( 'mxp_css' ) ? mxp_css() : '' ) . mxgp_kunden_html(); }
@@ -241,13 +245,13 @@ function mxap_html( $uid, $teil = '' ) {
 				. mxap_form_kopf( 'upd', 0, $n ) . '<button type="submit" class="mxap-btn" style="margin:0">' . ( $neu ? 'Jetzt aktualisieren' : 'Nach Updates suchen' ) . '</button></form><details class="mxap-ul"><summary>Mein Update-Link</summary><p class="mxk-small" style="margin:8px 0 0">Nur für dich, nicht weitergeben:<br><input type="text" readonly value="' . esc_attr( mxap_upd_link() ) . '" onclick="this.select()" style="width:100%;box-sizing:border-box;font-size:13px;padding:8px;border:1px solid #d9d2f2;border-radius:10px"></p></details></div>';
 		}
 	// Vier Bereiche statt acht Kacheln; die einzelnen Seiten sind Reiter im jeweiligen Bereich
-	$tn = array( 'flux' => 'FLUX-Fragen', 'woche' => 'Wochenfragen', 'support' => 'Support', 'neuwort' => 'Neue Wörter', 'meldung' => 'Meldungen', 'privat' => 'Privatsphäre', 'yt' => 'YouTube', 'empfehlung' => 'Produkte', 'gefuehle' => 'Gefühle', 'stat' => 'Statistik', 'statmp' => 'Mentor Portal', 'kosten' => 'KI-Kosten', 'zeit' => 'Gesprächszeit', 'zeitk' => 'Gesprächszeit', 'best' => 'Bestellungen', 'zug' => 'Zugänge' );
-	$da = array( 'flux' => true, 'woche' => true, 'support' => true, 'neuwort' => function_exists( 'mxtp_admin_html' ), 'meldung' => function_exists( 'mxmd_admin_liste' ), 'privat' => function_exists( 'mxpv_html' ), 'yt' => function_exists( 'mxyb_open_count' ), 'empfehlung' => function_exists( 'mxem_admin_html' ), 'gefuehle' => function_exists( 'mxgf_admin_html' ), 'stat' => function_exists( 'mxcs_daten' ), 'statmp' => function_exists( 'mxcs_mentor_html' ),
+	$tn = array( 'flux' => 'FLUX-Fragen', 'woche' => 'Wochenfragen', 'support' => 'Support', 'neuwort' => 'Neue Wörter', 'meldung' => 'Meldungen', 'privat' => 'Privatsphäre', 'yt' => 'YouTube', 'empfehlung' => 'Produkte', 'gefuehle' => 'Gefühle', 'challenge' => 'Challenges', 'stat' => 'Statistik', 'statmp' => 'Mentor Portal', 'kosten' => 'KI-Kosten', 'zeit' => 'Gesprächszeit', 'zeitk' => 'Gesprächszeit', 'best' => 'Bestellungen', 'zug' => 'Zugänge' );
+	$da = array( 'flux' => true, 'woche' => true, 'support' => true, 'neuwort' => function_exists( 'mxtp_admin_html' ), 'meldung' => function_exists( 'mxmd_admin_liste' ), 'privat' => function_exists( 'mxpv_html' ), 'yt' => function_exists( 'mxyb_open_count' ), 'empfehlung' => function_exists( 'mxem_admin_html' ), 'gefuehle' => function_exists( 'mxgf_admin_html' ), 'challenge' => function_exists( 'mxtg_admin_html' ), 'stat' => function_exists( 'mxcs_daten' ), 'statmp' => function_exists( 'mxcs_mentor_html' ),
 		'kosten' => function_exists( 'mxp_kosten_html' ), 'zeit' => function_exists( 'mxgp_admin_html' ), 'zeitk' => function_exists( 'mxgp_kunden_html' ), 'best' => function_exists( 'wc_get_orders' ), 'zug' => function_exists( 'mxk_grant' ) );
 	$bz = array( 'flux' => 'flux', 'woche' => 'woche', 'support' => 'support', 'neuwort' => 'neuwort', 'meldung' => 'meldung', 'yt' => 'ytblog' );
 	$gr = array(
 		array( '📬', 'Posteingang', 'FLUX, Wochenfragen, Support, Meldungen, Privatsphäre, neue Wörter', array( 'flux', 'woche', 'support', 'meldung', 'privat', 'neuwort' ), '#b5543f', '#fbf1ee' ),
-		array( '📝', 'Inhalte', 'YouTube-Beiträge, Produkte, Gefühle', array( 'yt', 'empfehlung', 'gefuehle' ), '#2f7f7a', '#eef7f6' ),
+		array( '📝', 'Inhalte', 'YouTube-Beiträge, Produkte, Gefühle, Challenges', array( 'yt', 'empfehlung', 'gefuehle', 'challenge' ), '#2f7f7a', '#eef7f6' ),
 		array( '📊', 'Zahlen', 'Statistik, Mentor Portal und KI-Kosten', array( 'stat', 'statmp', 'kosten', 'zeit' ), '#3f6fb5', '#eef3fa' ),
 		array( '🔑', 'Kunden', 'Bestellungen, Zugänge und Gesprächszeit', array( 'best', 'zug', 'zeitk' ), '#9a7414', '#fbf6e8' ),
 	);
