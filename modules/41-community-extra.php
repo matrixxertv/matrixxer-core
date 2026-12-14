@@ -303,13 +303,12 @@ function mxcb_fq_html( $uid ) {
 	$q = get_posts( array( 'post_type' => 'mx_flux_woche', 'post_status' => 'publish', 'numberposts' => 400, 'orderby' => 'date', 'order' => 'DESC', 'meta_query' => array( array( 'key' => 'mxcb_fq_pub', 'value' => '1' ), array( 'key' => 'mxcb_fq_hide', 'compare' => 'NOT EXISTS' ) ) ) );
 	if ( $q ) {
 		$gr = array();
-		foreach ( $q as $p ) { $gr[ get_the_date( 'o-W', $p ) ][] = $p; }
-		$in = '<p class="mxfq-intro">Tippe auf eine Woche, um die Fragen und Antworten zu lesen.</p><div class="mxcb-wk">';
+		foreach ( $q as $p ) { $gr[ get_the_date( 'Y-m', $p ) ][] = $p; }
+		$in = '<p class="mxfq-intro">Tippe auf einen Monat, um die Fragen und Antworten zu lesen.</p><div class="mxcb-wk">';
 		$erste = true;
 		foreach ( $gr as $key => $ps ) {
-			list( $jj, $ww ) = array_map( 'intval', explode( '-', $key ) );
-			$von = ( new DateTime() )->setISODate( $jj, $ww, 1 ); $bis = ( new DateTime() )->setISODate( $jj, $ww, 7 );
-			$in .= '<details class="mxcb-wkk"' . ( $erste ? ' open' : '' ) . '><summary><span><b>Woche ' . $ww . '</b> <small>' . esc_html( $jj ) . ' · ' . esc_html( wp_date( 'j.n.', $von->getTimestamp() ) . ' bis ' . wp_date( 'j.n.', $bis->getTimestamp() ) ) . '</small></span><em>' . count( $ps ) . ( 1 === count( $ps ) ? ' Frage' : ' Fragen' ) . '</em></summary>';
+			$mt = wp_date( 'F Y', strtotime( $key . '-01 12:00:00' ) );
+			$in .= '<details class="mxcb-wkk"' . ( $erste ? ' open' : '' ) . '><summary><span><b>' . esc_html( $mt ) . '</b></span><em>' . count( $ps ) . ( 1 === count( $ps ) ? ' Frage' : ' Fragen' ) . '</em></summary>';
 			foreach ( $ps as $p ) {
 				$in .= '<div class="mxfq-q mxcb-fq"><div class="mxfq-pills"><span class="mxfq-p">👤 ' . esc_html( mxcb_fq_wer( $p ) ) . '</span><span class="mxfq-p">' . esc_html( get_the_date( 'j. F Y', $p ) ) . '</span></div><p class="mxfq-fq mxcb-fqq"><b>' . esc_html( $p->post_title ) . '</b></p>' . ( mxcb_fq_beantwortet( $p->ID ) ? mxcb_fq_antwort_html( $p->ID ) : '<p class="mxfq-wait">⏳ Wartet auf die Antwort von FLUX.</p>' ) . '</div>';
 			}

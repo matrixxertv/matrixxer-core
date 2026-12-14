@@ -115,7 +115,7 @@ body.mxum-bc{--rc:#4cc3ff}body.mxum-mp{--rc:#b388ff}
 .mxum.bc .mxum-i,.mxum.bc .mxum-i:hover,.mxum.bc .mxum-i:focus{--c:#4cc3ff!important;background:linear-gradient(160deg,rgba(76,195,255,.24),rgba(8,14,42,.88))!important;border-color:#7fd8ff!important;box-shadow:0 0 12px rgba(76,195,255,.55),inset 0 1px 0 rgba(255,255,255,.35)!important}
 .mxum.mp .mxum-i,.mxum.mp .mxum-i:hover,.mxum.mp .mxum-i:focus{--c:#b388ff!important;background:linear-gradient(160deg,rgba(179,136,255,.26),rgba(14,8,42,.88))!important;border-color:#cdb0ff!important;box-shadow:0 0 12px rgba(179,136,255,.6),inset 0 1px 0 rgba(255,255,255,.35)!important}
 .mxum.bc .mxum-i[data-mxum-open="mp"],.mxum.bc .mxum-i[data-mxum-open="mp"]:hover,.mxum.bc .mxum-i[data-mxum-open="mp"]:focus{--c:#b388ff!important;background:linear-gradient(160deg,rgba(179,136,255,.26),rgba(14,8,42,.88))!important;border-color:#cdb0ff!important;box-shadow:0 0 12px rgba(179,136,255,.6),inset 0 1px 0 rgba(255,255,255,.35)!important}
-.mxum.mp .mxum-i[data-mxum-open="bc"],.mxum.mp .mxum-i[data-mxum-open="bc"]:hover,.mxum.mp .mxum-i[data-mxum-open="bc"]:focus{--c:#4cc3ff!important;background:linear-gradient(160deg,rgba(76,195,255,.24),rgba(8,14,42,.88))!important;border-color:#7fd8ff!important;box-shadow:0 0 12px rgba(76,195,255,.55),inset 0 1px 0 rgba(255,255,255,.35)!important}
+.mxum.mp .mxum-i[data-mxum-open="atlas"],.mxum.mp .mxum-i[data-mxum-open="atlas"]:hover,.mxum.mp .mxum-i[data-mxum-open="atlas"]:focus{--c:#4cc3ff!important;background:linear-gradient(160deg,rgba(76,195,255,.24),rgba(8,14,42,.88))!important;border-color:#7fd8ff!important;box-shadow:0 0 12px rgba(76,195,255,.55),inset 0 1px 0 rgba(255,255,255,.35)!important}
 /* Pilotseite Selbsterkenntnis: ruhig, in der Farbe der Welt (BaseCamp blau, Mentor Portal lila) */
 .mxbn .mxbn-pane{--gl:76,195,255;--g1:46,150,230;--g2:28,95,175;--bg:14,18,32}body.mxum-mp .mxbn .mxbn-pane{--gl:179,136,255;--g1:140,100,240;--g2:90,55,190;--bg:15,10,34}
 .mxbn .mxbn-pane .mxbn-eh{background:rgba(var(--bg),.94)!important;border:1.5px solid rgb(var(--gl))!important;box-shadow:0 0 0 1px rgba(var(--gl),.3),0 0 20px rgba(var(--gl),.6),0 0 60px rgba(var(--gl),.25),inset 0 1px 0 rgba(255,255,255,.35)!important}
@@ -288,7 +288,7 @@ function mxum_html( $uid ) {
 		$zp .= '<button type="button" class="mxum-i mxum-g' . $ring( 'lab' ) . '" style="--c:#8cc96a" data-labor="1" aria-haspopup="dialog"><i aria-hidden="true">&#128300;</i><span>Labor</span></button>';
 		$zp .= '<a class="mxum-i mxum-g" style="--c:#f0c862" href="' . esc_url( function_exists( 'mxco_tabs_liste' ) && isset( mxco_tabs_liste()['atmen'][1] ) ? mxco_tabs_liste()['atmen'][1] : mxco_url( array( 'ansicht' => 'atmen' ) ) ) . '"><i aria-hidden="true">&#127788;</i><span>Relax</span></a>';
 		$zp .= '<button type="button" class="mxum-i mxum-g' . $ring( 'tools' ) . '" style="--c:#d98aa8" data-mxum-open="tools" aria-haspopup="dialog"><i aria-hidden="true">&#129520;</i><span>Tools</span></button>';
-		$zp .= '<button type="button" class="mxum-i mxum-g' . ( in_array( $gr, array( 'bc', 'talk' ), true ) ? ' on" aria-current="page' : '' ) . '" style="--c:#e58b7b" data-mxum-open="bc" aria-haspopup="dialog"><i aria-hidden="true">&#127957;&#65039;</i><span>BaseCamp</span></button>';
+		$zp .= '<button type="button" class="mxum-i mxum-g' . ( in_array( $gr, array( 'bc', 'talk' ), true ) ? ' on" aria-current="page' : '' ) . '" style="--c:#e58b7b" data-mxum-open="atlas" aria-haspopup="dialog"><i aria-hidden="true">&#128506;&#65039;</i><span>Atlas</span></button>';
 		$zp .= '<button type="button" class="mxum-i mxum-m' . $ring( 'mp' ) . '" style="--c:#a78bfa" data-mxum-open="mp" aria-haspopup="dialog" title="Alma, Luna, Astralreisen, Dissoziation"><i class="mxum-sv" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.1 2.1"/><path d="M12 6.6l1.5 3.9 3.9 1.5-3.9 1.5-1.5 3.9-1.5-3.9-3.9-1.5 3.9-1.5z"/></svg></i><span>Stargates</span></button>';
 		$zp .= '<button type="button" class="mxum-i mxum-m" style="--c:#a78bfa" data-mxum-open="mp2" aria-haspopup="dialog" title="Deep Dive, Matrixxer AI Mind, Traumdeutung, Ruhepol, Auswertung"><i class="mxum-sv" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M4.2 21V11.2a7.8 7.8 0 0 1 15.6 0V21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M2.5 21.2h19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M12 8.2l1.35 3.45 3.45 1.35-3.45 1.35L12 17.8l-1.35-3.45L7.2 13l3.45-1.35z"/></svg></i><span>Seelenportal</span></button>';
 		$n += 7;
@@ -300,25 +300,22 @@ function mxum_html( $uid ) {
 	// --- BaseCamp
 	$t = function_exists( 'mxco_tabs_liste' ) ? (array) mxco_tabs_liste() : array();
 	$u = function ( $k, $fa ) use ( $t ) { return isset( $t[ $k ][1] ) ? $t[ $k ][1] : $fa; };
-	$bc = array( array( '&#128197;', '52 Wochen', 'Dein Jahr, Schritt für Schritt', $u( 'woche', mxco_url( array( 'ansicht' => 'woche' ) ) ) ) );
-	$bc[] = array( '&#128172;', 'Talk', 'Austausch und Beiträge', mxco_url( array( 'ansicht' => 'lesen' ) ) );
-	if ( function_exists( 'mxtg_karte' ) && function_exists( 'mxtg_heute' ) && mxtg_karte( mxtg_heute() ) ) { $bc[] = array( '&#128302;', 'Tageskarte', 'Dein Impuls für heute', add_query_arg( 'mxkarte', '1', mxco_url( array( 'ansicht' => 'entdecken' ) ) ) ); }
-	$bc[] = array( '&#128302;', 'Frage an FLUX', 'Frage der Woche, allgemein zu Themen', $u( 'flux', mxco_url( array( 'ansicht' => 'flux' ) ) ) );
-	$bc[] = array( '&#128506;&#65039;', 'Atlas', ( ( ! function_exists( 'mxps_academy_bc' ) || mxps_academy_bc() ) ? 'Academy, ' : '' ) . 'FLUX, Light Reset, Mediathek', '#', 'open' => 'atlas' );
-	if ( ( ! function_exists( 'mxps_academy_bc' ) || mxps_academy_bc() ) ) { $bc[] = array( '&#127891;', 'Academy', 'Astralreisen, Dissoziation, Luzides Träumen, Hypnagoge Zustände', function_exists( 'mxacd_url' ) ? mxacd_url() : mxco_url( array( 'ansicht' => 'academy' ) ) ); }
-	// --- Atlas: die Academy und alles aus Entdecken (wie das Atlas-Fenster der App)
+	// seit 1.832.0: BaseCamp-Fenster entfällt, der Atlas ist der Menüpunkt und enthält alles (52 Wochen, Talk, Tageskarte, Frage an FLUX, Academy, Entdecken)
+	$at = array( array( '&#128197;', '52 Wochen', 'Dein Jahr, Schritt für Schritt', $u( 'woche', mxco_url( array( 'ansicht' => 'woche' ) ) ) ) );
+	$at[] = array( '&#128172;', 'Talk', 'Austausch und Beiträge', mxco_url( array( 'ansicht' => 'lesen' ) ) );
+	if ( function_exists( 'mxtg_karte' ) && function_exists( 'mxtg_heute' ) && mxtg_karte( mxtg_heute() ) ) { $at[] = array( '&#128302;', 'Tageskarte', 'Dein Impuls für heute', add_query_arg( 'mxkarte', '1', mxco_url( array( 'ansicht' => 'entdecken' ) ) ) ); }
+	$at[] = array( '&#128302;', 'Frage an FLUX', 'Frage der Woche, allgemein zu Themen', $u( 'flux', mxco_url( array( 'ansicht' => 'flux' ) ) ) );
 	$en = mxco_url( array( 'ansicht' => 'entdecken' ) );
-	$at = ( ! function_exists( 'mxps_academy_bc' ) || mxps_academy_bc() ) ? array( array( '&#127891;', 'Academy', 'Astralreisen, Dissoziation, Luzides Träumen, Hypnagoge Zustände', function_exists( 'mxacd_url' ) ? mxacd_url() : mxco_url( array( 'ansicht' => 'academy' ) ) ) ) : array();
-	if ( function_exists( 'mxfrei_alle' ) ) { foreach ( (array) mxfrei_alle( $uid ) as $x ) { $at[] = array( $x[0], $x[1], $x[2], '#' === $x[4] ? $en : $x[4] ); } }
-	else { $at[] = array( '&#128301;', 'Entdecken', 'FLUX, Tageskarte, Light Reset, ChangeNow, Mediathek', $en ); }
+	if ( ( ! function_exists( 'mxps_academy_bc' ) || mxps_academy_bc() ) ) { $at[] = array( '&#127891;', 'Academy', 'Astralreisen, Dissoziation, Luzides Träumen, Hypnagoge Zustände', function_exists( 'mxacd_url' ) ? mxacd_url() : mxco_url( array( 'ansicht' => 'academy' ) ) ); }
+	if ( function_exists( 'mxfrei_alle' ) ) { foreach ( (array) mxfrei_alle( $uid ) as $x ) { if ( in_array( $x[1], array( 'FLUX', 'Tageskarte' ), true ) ) { continue; } $at[] = array( $x[0], $x[1], $x[2], '#' === $x[4] ? $en : $x[4] ); } }
+	else { $at[] = array( '&#128301;', 'Entdecken', 'Light Reset, ChangeNow, Mediathek', $en ); }
 	// --- Tools
 	$tl = array( array( '&#128293;', 'Meine Woche', 'Serie, aktive Tage, was auffällt', function_exists( 'mxfn_ziel' ) ? mxfn_ziel( 'tag' ) : mxco_url( array( 'ansicht' => 'bereich' ) ) ) );
 	$tl[] = array( '&#128200;', 'Mein Fortschritt', 'Punkte, Level und Auswertungen', function_exists( 'mxfn_url' ) ? mxfn_url() : mxco_url( array( 'ansicht' => 'bereich' ) ) );
 	if ( function_exists( 'mxfv_kachel_link' ) ) { $tl[] = array( '&#128270;', 'Finden &amp; Verstehen', 'Suche über alles, was du aufgeschrieben hast', mxfv_kachel_link() ); }
 	$tl[] = array( '&#9881;&#65039;', 'Konto &amp; Settings', 'Dein Konto und alle Einstellungen', mxco_url( array( 'ansicht' => 'einstellungen' ) ) );
 	$h = mxum_css() . $zp
-		. mxum_karte( 'bc', '&#127957;&#65039;', 'BaseCamp', '#4cc3ff', '#04202f', $bc )
-		. mxum_karte( 'atlas', '&#128506;&#65039;', 'Atlas', '#4cc3ff', '#04202f', $at, 'bc' )
+		. mxum_karte( 'atlas', '&#128506;&#65039;', 'Atlas', '#4cc3ff', '#04202f', $at )
 		. mxum_karte( 'tools', '&#129520;', 'Tools', '#4cc3ff', '#04202f', $tl )
 		. ( $mp ? mxum_karte( 'mp', '&#129517;', 'Stargates', '#b388ff', '#1f1150', $mp_a ) . mxum_karte( 'mp2', '&#10024;', 'Seelenportal', '#b388ff', '#1f1150', $mp_b ) : '' )
 		. '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".mxum-nl,.mxum-nr");if(!a)return;var w=a.classList.contains("mxum-nr")?"m":"b";try{document.cookie="mxn_welt="+w+";path=/;max-age=31536000;SameSite=Lax";sessionStorage.setItem("mxn_v",w)}catch(x){}},true)</script>'
