@@ -562,9 +562,8 @@ function mxa_zk_extra_alle( $uid ) {
 			if ( $an ) { $h['int'] = array( 'int', 'Intention für die Nacht', 0, 0, '', mxco_url( array( 'ansicht' => 'nachtlabor' ) ), 'Intention setzen' ); }
 		}
 		if ( ! isset( $h['satz'] ) && function_exists( 'mxen_satz_eigen' ) && (int) $uid === (int) get_current_user_id() ) {
-			$an = true;
-			if ( function_exists( 'mxht_items_roh' ) && function_exists( 'mxht_wahl' ) && function_exists( 'mxht_sichtbar' ) ) { $w = mxht_wahl( $uid ); $an = false; foreach ( mxht_items_roh( $uid ) as $x ) { if ( 'g_satz' === (string) ( $x['sid'] ?? '' ) && mxht_sichtbar( $x, $w ) ) { $an = true; } } }
-			if ( $an && '' === (string) mxen_satz_eigen() ) { $h['satz'] = array( 'satz', 'Tragender Satz', 0, 0, '', function_exists( 'mxen_u' ) ? mxen_u() : mxco_url(), 'Satz wählen' ); }
+			$an = true; if ( function_exists( 'mxht_wahl' ) ) { $w = mxht_wahl( $uid ); if ( isset( $w['g_satz'] ) && ! $w['g_satz'] ) { $an = false; } } // ohne Satz gibt es den Punkt g_satz nicht, ausgeblendet nur bei ausdrücklichem Aus
+			if ( $an && '' === (string) mxen_satz_eigen() ) { $h['satz'] = array( 'satz', 'Tragender Satz', 0, 0, '', function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'heute', 's' => 'satz' ) ) : mxco_url(), 'Satz wählen' ); }
 		}
 	} catch ( \Throwable $e ) { return array_values( $h ); }
 	return array_values( $h );
