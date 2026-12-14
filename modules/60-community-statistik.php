@@ -253,7 +253,7 @@ function mxcs_daten() {
 		$v = maybe_unserialize( $r->meta_value ); if ( ! is_array( $v ) || empty( $v['text'] ) ) { continue; } $uid = (int) $r->user_id; $t = (int) ( $v['ts'] ?? 0 ); $ka[] = $uid;
 		if ( $t >= $ts7 ) { $k7[] = $uid; } if ( $t >= $ts30 ) { $k30[] = $uid; }
 	}
-	$add( 'KI-Analyse und Nutzung', 'KI-Analyse erstellt', array( $k7, $k30, $ka, true ), false );
+	$add( 'Mentor Portal', 'Meine Analyse: KI-Analyse erstellt', array( $k7, $k30, $ka, true ), false );
 
 	// 9. Zähler (ohne Meditation und Atmen, die stehen bei Relax)
 	if ( function_exists( 'mxz_t' ) && function_exists( 'mxz_liste' ) ) {
@@ -317,7 +317,7 @@ function mxcs_html( $d, $neu_url ) {
 		foreach ( $top as $i => $t ) { $h .= '<tr style="border-top:1px solid #f6eee6"><td style="padding:9px 14px;font-size:14px;color:#14112b"><b>' . ( $i + 1 ) . '.</b> ' . esc_html( $t[0] ) . ' <small style="color:#6b6585">· ' . esc_html( $t[1] ) . '</small></td><td style="text-align:center;padding:7px 4px;font-size:15px;font-weight:700;color:#14112b">' . (int) $t[2] . '</td><td style="text-align:center;padding:7px 4px;font-size:14px;color:#14112b">' . (int) $t[3] . '</td><td style="text-align:center;padding:7px 4px;font-size:14px;color:#14112b">' . (int) $t[4] . '</td></tr>'; }
 		$h .= '</tbody></table></details>';
 	}
-	$f = mxcs_farben(); $mp_teil = array( 'Mentor Portal', 'KI-Analyse und Nutzung' ); // Seit 1.826.0: diese beiden stehen im Reiter Mentor Portal
+	$f = mxcs_farben(); $mp_teil = array( 'Mentor Portal' ); // Seit 1.826.0: steht im Reiter Mentor Portal
 	foreach ( $d['bereiche'] as $bn => $zeilen ) {
 		if ( in_array( $bn, $mp_teil, true ) ) { continue; }
 		$h .= mxcs_bereich_html( $bn, $zeilen, $f );
@@ -357,7 +357,7 @@ function mxlz_html() {
 	}
 	return $h . '</tbody></table></details>';
 }
-// Seit 1.826.0: Statistik Reiter "Mentor Portal": Käufer, Gesprächszeit-Verbrauch und die Nutzung aller Bereiche des Mentor Portals
+// Seit 1.826.0: Statistik Reiter "Mentor Portal": Käufer und die Nutzung aller Bereiche des Mentor Portals
 function mxcs_mentor_html( $d, $neu_url ) {
 	$h = '<div class="mxk-card" style="background:#fff;border:2px solid #0f766e;border-top-width:8px"><h3 style="margin:0 0 4px">Mentor-Portal-Statistik</h3><p class="mxk-small" style="margin:0"><a href="' . esc_url( $neu_url ) . '">Jetzt neu berechnen</a></p></div>';
 	$kauf = 0;
@@ -369,8 +369,7 @@ function mxcs_mentor_html( $d, $neu_url ) {
 	foreach ( $k as $x ) { $h .= '<div style="flex:1 1 150px;background:#fff;border:1px solid #dcdcde;border-radius:12px;padding:12px 14px"><b style="display:block;font-size:26px;color:#0f766e">' . esc_html( number_format_i18n( $x[0] ) ) . '</b><span style="font-size:13px;color:#50575e">' . esc_html( $x[1] ) . '</span></div>'; }
 	$h .= '</div>';
 	$f = mxcs_farben();
-	foreach ( array( 'Mentor Portal', 'KI-Analyse und Nutzung' ) as $bn ) { if ( ! empty( $d['bereiche'][ $bn ] ) ) { $h .= mxcs_bereich_html( $bn, $d['bereiche'][ $bn ], $f ); } }
-	if ( function_exists( 'mxp_bud_verbrauch_html' ) ) { $v = mxp_bud_verbrauch_html(); if ( '' !== $v ) { $h .= ( function_exists( 'mxp_css' ) ? mxp_css() : '' ) . '<div class="mxk-card" style="border:2px solid #3f6fb5;border-top-width:8px"><h3 style="margin-top:0">📊 Gesprächszeit: Verbrauch diesen Monat</h3>' . $v . '</div>'; } }
+	if ( ! empty( $d['bereiche']['Mentor Portal'] ) ) { $h .= mxcs_bereich_html( 'Mentor Portal', $d['bereiche']['Mentor Portal'], $f ); }
 	return $h;
 }
 function mxcs_daten_cache( $neu = false ) {
