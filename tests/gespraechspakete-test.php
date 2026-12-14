@@ -132,6 +132,6 @@ p( mxtf_system( '', false ) === implode( '', $t3 ), 'mxtf_system liefert nicht m
 
 $st = file_get_contents( __DIR__ . '/../modules/60-community-statistik.php' );
 p( false === strpos( $st, 'Admin: Nutzungen' ) && false === strpos( $st, 'meistgeöffnete Beiträge' ) && false === strpos( $st, 'Neue Teilnehmer pro Woche' ), 'Statistik: Admin-Spalten, Blog-Top und Wochenlisten sind raus' );
-p( false !== strpos( $st, "\$add( 'Academy'" ) && false !== strpos( $st, "'Kostenlose Angebote'" ) && false !== strpos( $st, "\$d['bindung']" ) && false !== strpos( $st, "'Zyklus: Marke" ), 'Statistik: Academy, Kostenlose Angebote, Bindung und Zyklus sind drin' );
+p( false !== strpos( $st, "\$add( 'Academy'" ) && false !== strpos( $st, "'Kostenlose Angebote'" ) && false !== strpos( $st, "'Weitere Bereiche'" ) && false === strpos( $st, "\$d['bindung']" ) && false !== strpos( $st, "'Zyklus: Marke" ), 'Statistik: Academy, Kostenlose Angebote, Bindung und Zyklus sind drin' );
 p( false !== strpos( $ad, "mxp_kosten_html() . ( function_exists( 'mxlz_html' )" ), 'Ladezeit steht bei den KI-Kosten' );
 echo $f ? "FEHLER (" . count( $f ) . " von $z):\n - " . implode( "\n - ", $f ) . "\n" : "ALLES OK ($z Prüfungen, Gesprächspakete)\n"; exit( $f ? 1 : 0 );

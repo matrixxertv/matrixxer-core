@@ -72,7 +72,7 @@ function mxcs_blog_daten() {
 	$tit = get_option( 'mxcs_blog_titel', array() ); $tit = is_array( $tit ) ? $tit : array(); $top = array();
 	foreach ( $art as $aid => $s ) { $top[] = array( $tit[ $aid ] ?? ( 'Beitrag ' . $aid ), count( $s['7'] ?? array() ), count( $s['30'] ?? array() ), count( $s['a'] ) ); }
 	usort( $top, function ( $a, $b ) { return array( $b[3], $b[2], $b[1] ) <=> array( $a[3], $a[2], $a[1] ); } );
-	$zl = mxcs_zeile( 'Blog-Beitrag in der App geöffnet (Zählung ab Update 1.144.0)', $z, $adm );
+	$zl = mxcs_zeile( 'Blog: Beitrag in der App geöffnet', $z, $adm );
 	return array( $zl[0], array_slice( $top, 0, 10 ) );
 }
 
@@ -151,7 +151,7 @@ function mxcs_daten() {
 	$kurz = function ( $a ) { return function ( $k, $x ) use ( $a ) { return is_array( $x ) && in_array( $x['k'] ?? '', $a, true ); }; };
 
 	// 1. 52-Wochen-Programm
-	$add( '52-Wochen-Programm', 'Aufgabe eingetragen (Wochen-Journal)', function_exists( 'mxco_t' ) ? mxcs_tab( mxco_t( 'eintrag' ), 'datum', " AND text<>''" ) : $leer );
+	$add( '52-Wochen-Programm', '52-Wochen-Programm: Aufgabe eingetragen', function_exists( 'mxco_t' ) ? mxcs_tab( mxco_t( 'eintrag' ), 'datum', " AND text<>''" ) : $leer );
 
 	// 2. Beobachter
 	$add( 'Beobachter', 'Aspekte', mxcs_meta( 'mxbo_e', 'mxcs_ts_feld', $kurz( array( 'a' ) ) ) );
@@ -198,16 +198,18 @@ function mxcs_daten() {
 	$add( 'Relax', 'Geführte Meditation', array( $g7, $g30, $gal, true ) );
 
 	// Entdecken: kostenlose Angebote geöffnet (Meta 'mxfrei_zuletzt')
-	$add( 'Kostenlose Angebote', 'Kostenloses Angebot geöffnet', mxcs_meta( 'mxfrei_zuletzt', function ( $k, $x ) { return is_array( $x ) ? (int) ( $x['t'] ?? 0 ) : 0; }, function ( $k, $x ) { return is_array( $x ) && ! empty( $x['t'] ); } ) );
+	foreach ( array( 'lightreset' => 'Light Reset angesehen', 'changenow' => 'ChangeNow angesehen', 'med:interviews' => 'Interviews angesehen', 'med:kongress' => 'Kongress angesehen', 'seminar' => 'Matrix-Kurs (kostenlos) angesehen' ) as $fk => $fn ) {
+		$add( 'Kostenlose Angebote', $fn, mxcs_meta( 'mxfrei_zuletzt', function ( $k, $x ) { return is_array( $x ) ? (int) ( $x['t'] ?? 0 ) : 0; }, function ( $k, $x ) use ( $fk ) { return (string) $k === $fk && is_array( $x ) && ! empty( $x['t'] ); } ) );
+	}
 
 	// 6. Austausch und Fragen an FLUX
 	$ax = array( array(), array(), array() );
 	foreach ( array( array( 'mxax_t', 'post', ' AND geloescht IS NULL' ), array( 'mxax_t', 'antw', ' AND geloescht IS NULL' ), array( 'mxco_t', 'antwort', '' ) ) as $q ) {
 		if ( ! function_exists( $q[0] ) ) { continue; } $r = mxcs_tab( $q[0]( $q[1] ), 'datum', $q[2] ); for ( $i = 0; $i < 3; $i++ ) { $ax[ $i ] = array_merge( $ax[ $i ], $r[ $i ] ); }
 	}
-	$add( 'Austausch und FLUX', 'Beitrag geschrieben oder geantwortet (zusammen)', $ax );
+	$add( 'Austausch und FLUX', 'Austausch: Beitrag geschrieben oder geantwortet', $ax );
 	$a7 = gmdate( 'Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS ); $a30 = gmdate( 'Y-m-d H:i:s', time() - 30 * DAY_IN_SECONDS );
-	$add( 'Austausch und FLUX', 'Frage an FLUX gestellt', array(
+	$add( 'Austausch und FLUX', 'FLUX: Frage gestellt', array(
 		mxcs_ids( "SELECT post_author FROM {$wpdb->posts} WHERE post_type='mx_flux_woche' AND post_date_gmt >= '$a7'" ),
 		mxcs_ids( "SELECT post_author FROM {$wpdb->posts} WHERE post_type='mx_flux_woche' AND post_date_gmt >= '$a30'" ),
 		mxcs_ids( "SELECT post_author FROM {$wpdb->posts} WHERE post_type='mx_flux_woche' AND post_author>0" ),
@@ -234,10 +236,7 @@ function mxcs_daten() {
 
 	// Schnelleintrag (seit 1.528.0): modules/120-schnelleintrag.php (Meta 'mxqe_l' = alle Schnelleinträge, 'mxqe_e' = eigene Karten)
 	if ( function_exists( 'mxqe_arten' ) ) {
-		$add( 'Schnelleintrag', 'Schnelleintrag festgehalten (alle Arten)', mxcs_meta( 'mxqe_l', 'mxcs_ts_feld', function ( $k, $x ) { return is_array( $x ) && ! empty( $x['a'] ); } ) );
-		$add( 'Schnelleintrag', 'Schnelleintrag ergänzt oder abgehakt', mxcs_meta( 'mxqe_l', 'mxcs_ts_feld', function ( $k, $x ) { return is_array( $x ) && ! empty( $x['st'] ); } ) );
-		$add( 'Schnelleintrag', 'Wahrnehmungen & Erkenntnisse (Karte in Medialität)', mxcs_meta( 'mxqe_e', 'mxcs_ts_feld', function ( $k, $x ) { return is_array( $x ) && in_array( (string) ( $x['k'] ?? '' ), array( 'erk', 'wahr', 'syn' ), true ); } ) );
-		$add( 'Schnelleintrag', 'Meine Erfolge (Karte im Logbuch)', mxcs_meta( 'mxqe_e', 'mxcs_ts_feld', function ( $k, $x ) { return is_array( $x ) && 'erf' === (string) ( $x['k'] ?? '' ); } ) );
+		$add( 'Schnelleintrag', 'Schnelleintrag festgehalten', mxcs_meta( 'mxqe_l', 'mxcs_ts_feld', function ( $k, $x ) { return is_array( $x ) && ! empty( $x['a'] ); } ) );
 	}
 
 	// Mentor Portal: wer hat zuletzt wann mit der jeweiligen KI gesprochen (Zeitpunkt der letzten Antwort je Person und Bereich)
@@ -275,15 +274,14 @@ function mxcs_daten() {
 	if ( function_exists( 'mxz_t' ) && function_exists( 'mxz_liste' ) ) {
 		foreach ( mxz_liste() as $c ) {
 			if ( in_array( $c['slug'], array( 'meditation', 'atem' ), true ) ) { continue; }
-			$add( 'Zähler', $c['titel'], mxcs_tab( mxz_t(), 'zeit', $wpdb->prepare( ' AND zaehler=%s', $c['slug'] ) ) );
+			$add( 'Zähler', 'Zähler: ' . $c['titel'], mxcs_tab( mxz_t(), 'zeit', $wpdb->prepare( ' AND zaehler=%s', $c['slug'] ) ) );
 		}
 	}
 	list( $bz, $d['blog_top'] ) = mxcs_blog_daten(); $B['Blog'][] = $bz;
+	// Eine gemeinsame Tabelle für die kleinen Bereiche, in dieser Reihenfolge
+	$S = array(); foreach ( array( 'Blog', 'Zähler', 'Schnelleintrag', 'Austausch und FLUX', 'Kostenlose Angebote', '52-Wochen-Programm' ) as $sg ) { foreach ( (array) ( $B[ $sg ] ?? array() ) as $sz ) { $S[] = $sz; } unset( $B[ $sg ] ); }
+	if ( $S ) { $B['Weitere Bereiche'] = $S; }
 	$d['bereiche'] = $B;
-	// Bindung: von denen, die schon mindestens 7 bzw. 30 Tage dabei sind (Start des BaseCamps), wie viele waren zuletzt noch aktiv
-	$u7 = array_flip( array_unique( $akt7 ) ); $u30 = array_flip( array_unique( $akt30 ) ); $bi = array( 7 => array( 0, 0 ), 30 => array( 0, 0 ) );
-	foreach ( $start as $uid3 => $ts3 ) { foreach ( array( 7, 30 ) as $tg3 ) { if ( $ts3 > 0 && $ts3 <= time() - $tg3 * DAY_IN_SECONDS ) { $bi[ $tg3 ][1]++; if ( isset( ( 7 === $tg3 ? $u7 : $u30 )[ $uid3 ] ) ) { $bi[ $tg3 ][0]++; } } } }
-	$d['bindung'] = $bi;
 	$d['aktiv7'] = count( array_unique( $akt7 ) ); $d['aktiv30'] = count( array_unique( $akt30 ) );
 	$d['admin_aktiv7'] = count( array_unique( $akt7a ) ); $d['admin_aktiv30'] = count( array_unique( $akt30a ) );
 	return $d;
@@ -293,7 +291,7 @@ function mxcs_farben() {
 	return array(
 		'52-Wochen-Programm' => array( '#2f6fd1', '#e8f0fc' ), 'Beobachter' => array( '#7c4dff', '#f0eaff' ), 'Logbuch' => array( '#b8891c', '#fbf3df' ),
 		'Nachtlabor' => array( '#26307a', '#e6e8f7' ), 'Medialität' => array( '#0f8a6a', '#e0f5ee' ), 'Schnelleintrag' => array( '#b8860b', '#fdf6df' ), 'Relax' => array( '#1f8fb5', '#e3f4fa' ), 'Austausch und FLUX' => array( '#1a7f37', '#e4f4e8' ),
-		'KI-Analyse und Nutzung' => array( '#d9710f', '#fdeedd' ), 'Zähler' => array( '#55677a', '#eaeef2' ), 'Academy' => array( '#6a4c93', '#efe9f6' ), 'Kostenlose Angebote' => array( '#a14f8c', '#f8e9f3' ), 'Blog' => array( '#b4234a', '#fde8ee' ), 'Mentor Portal' => array( '#0f766e', '#e3f4f2' ),
+		'KI-Analyse und Nutzung' => array( '#d9710f', '#fdeedd' ), 'Zähler' => array( '#55677a', '#eaeef2' ), 'Academy' => array( '#6a4c93', '#efe9f6' ), 'Weitere Bereiche' => array( '#55677a', '#eaeef2' ), 'Kostenlose Angebote' => array( '#a14f8c', '#f8e9f3' ), 'Blog' => array( '#b4234a', '#fde8ee' ), 'Mentor Portal' => array( '#0f766e', '#e3f4f2' ),
 	);
 }
 // Gemeinsame Darstellung für den Admin-Bereich und die Admin-App
@@ -317,10 +315,9 @@ function mxcs_html( $d, $neu_url ) {
 	$p = function ( $a, $b ) { return $b ? round( 100 * $a / $b ) . ' %' : '–'; };
 	$h = '<div class="mxk-card" style="background:#fff"><h3 style="margin:0 0 4px">BaseCamp-Statistik</h3><p class="mxk-small" style="margin:0"><a href="' . esc_url( $neu_url ) . '">Jetzt neu berechnen</a></p></div>';
 	if ( ! empty( $d['community_seit'] ) ) { $tg = max( 0, (int) floor( ( time() - (int) $d['community_seit'] ) / DAY_IN_SECONDS ) ); $h .= '<div style="margin:12px 0 0;padding:10px 14px;border-radius:12px;background:#ece6ff;border:1px solid #b9a6f5;color:#2a1f5c;font-size:15px">🚀 <b>BaseCamp gestartet am ' . esc_html( wp_date( 'j. F Y', (int) $d['community_seit'] ) ) . '</b> (erster Eintrag eines Mitglieds, seit ' . (int) $tg . ' ' . ( 1 === $tg ? 'Tag' : 'Tagen' ) . ')</div>'; }
-	$k = array( array( $d['konten'], 'Mitglieder-Konten (ohne Admins)' ), array( $d['gestartet'], 'haben das BaseCamp gestartet (' . $p( $d['gestartet'], $d['konten'] ) . ')' ), array( $d['aktiv30'], 'aktiv in den letzten 30 Tagen (' . $p( $d['aktiv30'], $d['gestartet'] ) . ' der Gestarteten)' ), array( $d['aktiv7'], 'aktiv in den letzten 7 Tagen (' . $p( $d['aktiv7'], $d['gestartet'] ) . ')' ) );
-	foreach ( (array) ( $d['bindung'] ?? array() ) as $tg => $bx ) { if ( (int) $bx[1] > 0 ) { $k[] = array( (int) $bx[0], 'von ' . (int) $bx[1] . ', die seit mindestens ' . (int) $tg . ' Tagen dabei sind, waren in den letzten ' . (int) $tg . ' Tagen aktiv (' . $p( $bx[0], $bx[1] ) . ')' ); } }
-	$h .= '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">';
-	foreach ( $k as $x ) { $h .= '<div style="flex:1 1 150px;background:#fff;border:1px solid #dcdcde;border-radius:12px;padding:12px 14px"><b style="display:block;font-size:26px;color:#2a1f5c">' . esc_html( number_format_i18n( $x[0] ) ) . '</b><span style="font-size:13px;color:#50575e">' . esc_html( $x[1] ) . '</span></div>'; }
+	$k = array( array( $d['konten'], 'Konten (ohne Admins)' ), array( $d['gestartet'], 'gestartet (' . $p( $d['gestartet'], $d['konten'] ) . ')' ), array( $d['aktiv30'], 'aktiv 30 Tage (' . $p( $d['aktiv30'], $d['gestartet'] ) . ')' ), array( $d['aktiv7'], 'aktiv 7 Tage (' . $p( $d['aktiv7'], $d['gestartet'] ) . ')' ) );
+	$h .= '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0;max-width:900px">';
+	foreach ( $k as $x ) { $h .= '<div style="background:#fff;border:1px solid #dcdcde;border-radius:12px;padding:10px 8px;text-align:center"><b style="display:block;font-size:24px;color:#2a1f5c">' . esc_html( number_format_i18n( $x[0] ) ) . '</b><span style="font-size:12px;line-height:1.3;color:#50575e">' . esc_html( $x[1] ) . '</span></div>'; }
 	$h .= '</div>';
 	if ( ! empty( $d['anmeldungen'] ) ) {
 		$an = $d['anmeldungen']; $mx = max( 1, max( $an ) ); $sum = array_sum( $an ); $dies = (int) end( $an ); $vor = count( $an ) > 1 ? (int) array_values( $an )[ count( $an ) - 2 ] : 0;
