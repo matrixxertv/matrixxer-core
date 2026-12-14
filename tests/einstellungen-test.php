@@ -123,14 +123,14 @@ p( false !== strpos( $h, 'class="mxse-dl"' ) && false !== strpos( $es = file_get
 p( false !== strpos( $h, 'Traumtagebuch am Morgen' ), 'E-Mails: Traum-Erinnerung fehlt' );
 p( false === strpos( $h, 'Heute für dich' ) && false !== strpos( $h, '<b>Mein Tag</b>' ), '„Heute für dich“ muss „Mein Tag“ heißen' );
 preg_match( '#<section class="mxse-g"[^>]*0e8aa8.*?</section>#s', $h, $m ); p( 4 === preg_match_all( '#class="mxse-k( br)?"#', $m[0] ?? '' ), 'Mein Konto braucht 4 Kacheln (gerade Zahl)' );
-p( false !== strpos( $h, 'href="/abmelden"' ) && false !== strpos( $h, 'Wirklich abmelden?' ) && false === strpos( $h, '<a class="mxse-k' ) && 1 === substr_count( $h, '<button type="button" class="mxse-aus" data-k="abmelden"' ) && false !== strpos( $h, '<div class="mxse-p" data-k="abmelden"' ), 'Abmelden: eigene Zeile, öffnet Rückfrage-Karte mit Abmelde-Link' );
+p( false === strpos( $h, 'data-k="abmelden"' ) && false === strpos( $h, 'Wirklich abmelden?' ) && false === strpos( $h, '<a class="mxse-k' ), 'Abmelden steht nicht mehr in den Einstellungen (gibt es im Konto)' );
 p( false !== strpos( $h, 'name="mxid_art" value="hilfe"' ), 'Hilfe: Formular fehlt' );
 p( 1 === substr_count( $h, '<a class="mxse-start"' ) && 1 === substr_count( $h, 'willkommen=1' ) && strpos( $h, 'mxse-start' ) < strpos( $h, '<section class="mxse-g"' ) && false === strpos( $h, 'Einrichtung starten' ) && false === strpos( $h, 'class="mxse-start mxse-adm"' ) && false === strpos( $h, 'data-k="admin"' ), '„Schnell einrichten“ muss genau einmal ganz oben stehen (ohne Admin für Mitglieder)' );
-preg_match( '#<section class="mxse-g"[^>]*0e8aa8.*?</section>#s', $h, $mk ); p( false !== strpos( $mk[0] ?? '', 'class="mxse-aus" data-k="abmelden"' ), 'Abmelden muss unten im Bereich Mein Konto stehen' );
+p( false === strpos( $h, '<button type="button" class="mxse-aus"' ), 'Kein Abmelden-Knopf mehr im Bereich Mein Konto' );
 p( 1 === substr_count( $h, 'class="mxse-k br"' ) && 1 === preg_match( '#class="mxse-k br" data-k="teilen"#', $h ), 'BaseCamp hat fünf Kacheln: nur die letzte (Was andere sehen) ist breit' );
 // jede Kachel hat genau eine Karte
 preg_match_all( '#<button type="button" class="mxse-k[^"]*" data-k="([a-z]+)"#', $h, $kb ); preg_match_all( '#<div class="mxse-p[^"]*" data-k="([a-z]+)"#', $h, $kp );
-p( array_merge( $kb[1], array( 'abmelden' ) ) === $kp[1] && count( $kb[1] ) === count( array_unique( $kb[1] ) ), 'Kacheln und Karten passen nicht zusammen' );
+p( $kb[1] === $kp[1] && count( $kb[1] ) === count( array_unique( $kb[1] ) ), 'Kacheln und Karten passen nicht zusammen' );
 p( array( 'konto', 'mail', 'daten', 'hilfe', 'heute', 'zaehler', 'logbuch', 'nachtlabor', 'teilen' ) === $kb[1], 'Reihenfolge der Kacheln stimmt nicht: ' . implode( ',', $kb[1] ) );
 // alte Links landen in der richtigen Karte
 $h2 = $seite( 'basecamp', array( 'k' => 'traeume' ) ); p( false !== strpos( $h2, 'data-auf="nachtlabor"' ) && false === strpos( $h2, 'Wecker-Plan' ), 'Alter Link k=traeume öffnet das Nachtlabor nicht beim Abschnitt Träume' );
@@ -166,7 +166,7 @@ $h = $seite( 'admin' );
 p( 3 === substr_count( $h, '<section class="mxse-g"' ) && false === strpos( $h, 'class="mxse-start mxse-adm"' ) && 1 === preg_match( '#<section class="mxse-g mxse-gad" data-tab="ad" data-erste="admin" style.*?<div class="mxap-g">.*?Posteingang.*?Zahlen.*?</section>#s', $h ) && 1 === preg_match( '#<div class="mxse-tabs"[^>]*><button type="button" data-tab="ad" class="on"[^>]*>Admin</button><button type="button" data-tab="bc" class=""#', $h ) && 2 === substr_count( $h, '<section class="mxse-g" data-tab="bc" hidden' ), 'Admin: eigener Reiter ganz vorne und schon gewählt, die Bereichs-Kacheln stehen links im Reiter' );
 p( 1 === preg_match( '#</div><div class="mxse-st" data-tab="bc" hidden><a class="mxse-start"#', $h ), 'Admin: Schnell einrichten steht im Reiter BaseCamp (unter den Reitern, beim Öffnen verborgen)' );
 $h2 = $seite( 'admin', array( 'k' => 'mail' ) ); p( false !== strpos( $h2, 'data-tab="bc" class="on"' ) && false !== strpos( $h2, '<section class="mxse-g mxse-gad" data-tab="ad" data-erste="admin" hidden' ), 'Admin: ein Link auf eine andere Karte öffnet deren Reiter' );
-preg_match( '#<div class="mxse-p" data-k="admin".*?(?=<div class="mxse-p)#s', $h, $ak ); p( false !== strpos( $ak[0] ?? '', 'id="mxap-panel"' ) && false === strpos( $ak[0] ?? '', 'mxap-gk' ) && false === strpos( $h, 'ansicht=admin' ), 'Admin: der Inhalt öffnet als Karte (ohne die Kacheln, die stehen links), nicht als eigene Seite' );
+preg_match( '#<div class="mxse-p" data-k="admin".*?(?=<div class="mxse-p|\z)#s', $h, $ak ); p( false !== strpos( $ak[0] ?? '', 'id="mxap-panel"' ) && false === strpos( $ak[0] ?? '', 'mxap-gk' ) && false === strpos( $h, 'ansicht=admin' ), 'Admin: der Inhalt öffnet als Karte (ohne die Kacheln, die stehen links), nicht als eigene Seite' );
 $h = $seite( 'admin', array( 'k' => 'admin', 'bereich' => 'stat' ) ); p( false !== strpos( $h, 'data-auf="admin"' ), 'Link k=admin öffnet die Admin-Karte nicht' );
 
 // 5) Rücksprünge der Formulare und Hilfe-Kennzeichnung

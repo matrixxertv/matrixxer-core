@@ -625,7 +625,7 @@ function mxse_html( $uid ) {
 			$ps .= '<div class="mxse-p' . ( in_array( $q['k'], array( 'admin', 'konto', 'daten' ), true ) ? '' : ' sw' ) . '" data-k="' . esc_attr( $q['k'] ) . '" data-t="' . esc_attr( $q['i'] . ' ' . $q['t'] ) . '" data-c="' . esc_attr( $f[0] ) . '" data-p="' . esc_attr( $f[1] ) . '" hidden>' . $q['h'] . '</div>';
 		}
 		// Abmelden steht unten im Bereich „Mein Konto“, als eigene Zeile mit Nachfrage
-		$ab = 'konto' === $bk ? '<button type="button" class="mxse-aus" data-k="abmelden" aria-haspopup="dialog"><span class="i" aria-hidden="true">🚪</span><b>Abmelden</b><span class="mxse-ch" aria-hidden="true">›</span></button>' : '';
+		$ab = ''; // Abmelden gibt es im Konto (Mein Konto), nicht mehr hier
 		$tab = 'portal' === $bk ? 'mp' : 'bc';
 		$gs .= '<section class="mxse-g" data-tab="' . $tab . '"' . ( $zwei && $tab !== $rt ? ' hidden' : '' ) . ' style="--c:' . $f[0] . ';--p:' . $f[1] . '"><header><b>' . esc_html( $x[0] ) . '</b><small>' . esc_html( $x[1] ) . '</small></header><div class="mxse-ks">' . $ks . '</div>' . $ab . '</section>';
 	}
@@ -635,7 +635,6 @@ function mxse_html( $uid ) {
 	if ( $adm ) { $ps .= '<div class="mxse-p" data-k="admin" data-t="🛠 Admin" data-c="' . esc_attr( $fd[0] ) . '" data-p="' . esc_attr( $fd[1] ) . '" hidden>' . mxap_html( $uid, 'karte' ) . '</div>'; } // öffnet als Karte (am Desktop rechts), nicht als eigene Seite
 	$su = function_exists( 'mxa_start_url' ) ? mxa_start_url() : ( function_exists( 'mxco_url' ) ? mxco_url() : home_url( '/community/' ) ); $fs = $F['start']; $fa = $F['aus'];
 	$start = '<a class="mxse-start" style="--c:' . $fs[0] . ';--p:' . $fs[1] . '" href="' . esc_url( add_query_arg( 'willkommen', 1, $su ) ) . '"><span class="i" aria-hidden="true">✨</span><span><b>Schnell einrichten</b><small>Ein paar einfache Fragen, und alles stellt sich passend für dich ein</small></span><span class="mxse-ch" aria-hidden="true">›</span></a>';
-	$ps .= '<div class="mxse-p" data-k="abmelden" data-t="🚪 Abmelden" data-c="' . esc_attr( $fa[0] ) . '" data-p="' . esc_attr( $fa[1] ) . '" hidden>' . mxse_abmelden() . '</div>';
 	return ( function_exists( 'mxfn_boot' ) ? mxfn_boot( $uid ) : '' ) . mxse_css() . '<div class="mxse-w" id="mxse-w" data-auf="' . esc_attr( $auf ) . '" data-ok="' . ( isset( $_GET['gespeichert'] ) ? '1' : '' ) . '" data-ajax="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-n="' . esc_attr( wp_create_nonce( 'mxse_laden' ) ) . '">'
 		. '<h2 class="mxse-h">⚙️ Konto &amp; Einstellungen</h2><p class="mxse-l">Tippe eine Kachel an. Schalter speichern sofort.</p>'
 		. '<div class="mxse-2"><div class="mxse-li">' . $tabs . '<div class="mxse-st" data-tab="bc"' . ( $zwei && 'bc' !== $rt ? ' hidden' : '' ) . '>' . $start . '</div><div class="mxse-gs">' . ( $adm ? '<section class="mxse-g mxse-gad" data-tab="ad" data-erste="admin"' . ( 'ad' !== $rt ? ' hidden' : '' ) . ' style="--c:' . $fd[0] . ';--p:' . $fd[1] . '"><header><b>Admin</b><small>Nur für dich sichtbar</small></header><div class="mxse-ada">' . $admin . '</div></section>' : '' ) . $gs . '</div></div>'
