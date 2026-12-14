@@ -92,7 +92,7 @@ p( false === strpos( $h, 'Erinnerungs-Mail bekommen' ) && false !== strpos( $h, 
 preg_match( '#<div class="mxse-p" data-k="daten".*?(?=<div class="mxse-p)#s', $h, $md ); $md = $md[0] ?? '';
 p( false !== strpos( $md, 'value="mxds_export"' ) && false !== strpos( $md, 'value="mxtb_export"' ) && false === strpos( $md, 'data-s="traeume"' ) && false !== strpos( $md, '/konto/delete-account/' ), 'Meine Daten: alles laden, Logbuch und Konto löschen müssen da sein, Träume nicht mehr' );
 preg_match( '#<div class="mxse-p sw" data-k="nachtlabor".*?(?=<div class="mxse-p)#s', $h, $mn ); $mn = $mn[0] ?? '';
-p( false !== strpos( $mn, 'data-s="wecker" open' ) && false !== strpos( $mn, 'data-s="traeume"' ) && false !== strpos( $mn, 'Als Tabelle (CSV)' ) && false !== strpos( $h, '<small>Wecker und Import Träume</small>' ), 'Nachtlabor: Wecker-Plan und Träume (Import, Export) müssen in einer Karte stehen' );
+p( false === strpos( $mn, 'Wecker' ) && false !== strpos( $mn, 'Als Tabelle (CSV)' ) && false !== strpos( $mn, 'Als Tabelle (CSV)' ) && false !== strpos( $h, '<small>Träume einfügen &amp; herunterladen</small>' ), 'Nachtlabor: nur noch Träume (Import, Export), kein Wecker-Plan' );
 p( false === strpos( $md, 'mxds_mails_aus' ) && false === strpos( $md, 'abmelden' ), 'Meine Daten: Mails ausschalten und Abmelden gehören nicht mehr hierher' );
 preg_match( '#<div class="mxse-p sw" data-k="mail".*?(?=<div class="mxse-p)#s', $h, $mm ); p( false !== strpos( $mm[0] ?? '', 'value="mxds_mails_aus"' ), 'E-Mails: „Alle Mails ausschalten“ fehlt' );
 // Was andere sehen: „Was habe ich geteilt?“ ist zugeklappt, die Voreinstellungen darüber bleiben offen
@@ -133,7 +133,7 @@ preg_match_all( '#<button type="button" class="mxse-k[^"]*" data-k="([a-z]+)"#',
 p( array_merge( $kb[1], array( 'abmelden' ) ) === $kp[1] && count( $kb[1] ) === count( array_unique( $kb[1] ) ), 'Kacheln und Karten passen nicht zusammen' );
 p( array( 'konto', 'mail', 'daten', 'hilfe', 'heute', 'zaehler', 'logbuch', 'nachtlabor', 'teilen' ) === $kb[1], 'Reihenfolge der Kacheln stimmt nicht: ' . implode( ',', $kb[1] ) );
 // alte Links landen in der richtigen Karte
-$h2 = $seite( 'basecamp', array( 'k' => 'traeume' ) ); p( false !== strpos( $h2, 'data-auf="nachtlabor"' ) && false !== strpos( $h2, 'data-s="traeume" open' ) && false === strpos( $h2, 'data-s="wecker" open' ), 'Alter Link k=traeume öffnet das Nachtlabor nicht beim Abschnitt Träume' );
+$h2 = $seite( 'basecamp', array( 'k' => 'traeume' ) ); p( false !== strpos( $h2, 'data-auf="nachtlabor"' ) && false === strpos( $h2, 'Wecker-Plan' ), 'Alter Link k=traeume öffnet das Nachtlabor nicht beim Abschnitt Träume' );
 $h2 = $seite( 'basecamp', array( 'k' => 'relax', 'gespeichert' => 1 ) ); p( false !== strpos( $h2, 'data-auf="zaehler"' ) && false === strpos( $h2, 'data-zt="ziele"' ) && false !== strpos( $h2, '<div class="mxse-zp" data-zt="karte">' ), 'Alter Link k=relax öffnet die Kachel Zähler nicht' );
 // Ausgeblendeter Zähler: Schalter aus, Stand auf der Kachel stimmt
 update_user_meta( 1, 'mxa_zk_aus', array( 'atem' ) ); $h2 = $seite( 'basecamp', array( 'k' => 'zaehler' ) ); p( false !== strpos( $h2, '<small class="st">3 von 4 angezeigt</small>' ) && 3 === substr_count( $h2, 'name="action" value="mxse_zk"><input type="hidden" name="w"' ) - 1 + 0 || false !== strpos( $h2, '3 von 4 angezeigt' ), 'Zähler: ausgeblendeter Zähler zählt im Stand nicht mit' ); delete_user_meta( 1, 'mxa_zk_aus' );

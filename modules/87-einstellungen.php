@@ -554,12 +554,9 @@ function mxse_satz( $uid ) {
 }
 // Die Bereiche mit ihren Kacheln. Jede Kachel: k, i (Symbol), t (Titel), s (Zeile), h (Inhalt der Karte) oder u (Link)
 function mxse_bereiche( $uid, $auf = '', $s = '' ) {
-	$nl = function_exists( 'mxfz_nachtlabor_einst' ) ? (string) mxfz_nachtlabor_einst( $uid ) : ''; $tr = (string) mxse_traeume( $uid );
-	// Nachtlabor: Wecker-Plan und darunter Träume einfügen und herunterladen (Import und Export)
-	if ( '' !== $tr ) {
-		$nb = function ( $key, $i, $t, $z, $in, $offen ) { return '<details class="mxse-d" data-s="' . $key . '"' . ( $offen ? ' open' : '' ) . '><summary><span class="i">' . $i . '</span><span><b>' . esc_html( $t ) . '</b><small>' . esc_html( $z ) . '</small></span></summary><div class="mxse-di">' . $in . '</div></details>'; };
-		$nl = ( '' !== $nl ? $nb( 'wecker', '⏰', 'Wecker-Plan', 'Deine Bettzeit', $nl, 'traeume' !== $s || 'nachtlabor' !== $auf ) : '' ) . $nb( 'traeume', '📥', 'Träume einfügen & herunterladen', 'Import aus Datei oder Text, Export als Datei', $tr, '' === $nl || ( 'traeume' === $s && 'nachtlabor' === $auf ) );
-	}
+	$tr = (string) mxse_traeume( $uid );
+	// Nachtlabor: nur noch Träume einfügen und herunterladen (Import und Export). Den Wecker-Plan stellt man seit 1.840.0 im Nachtlabor selbst ein.
+	$nl = $tr;
 	$rl = function_exists( 'mxfz_relax_einst' ) ? str_replace( '<h3 style="margin-top:0">🎯 Tagesziele der Zähler</h3><p class="mxk-small" style="margin:0 0 10px">Tippe ein Ziel an, es wird sofort gespeichert.</p>', '', (string) mxfz_relax_einst( $uid, mxse_url( array( 'k' => 'zaehler', 's' => 'ziele', 'gespeichert' => 1 ) ) ) ) : '';
 	$ht = function_exists( 'mxht_einst_html' ) ? str_replace( array( 'in deiner Liste „Heute für dich“', ' Mit Haken steht es in der Liste, ohne Haken nicht. Punkte mit „neu“ sind erstmal aus. Alles, wo du etwas eintragen oder anklicken kannst, lässt sich hier wählen.' ), array( 'in „Mein Tag“', ' Schalter an = steht in der Liste. „neu“ ist erstmal aus.' ), (string) mxht_einst_html( $uid ) ) : '';
 	// Mein Tag: die Liste (nur Schalter, speichert sofort) und der tragende Satz. Die Tagesziele stehen seit 1.496.0 in der Kachel „Zähler“.
@@ -588,7 +585,7 @@ function mxse_bereiche( $uid, $auf = '', $s = '' ) {
 			array( 'k' => 'heute', 'i' => '☀️', 't' => 'Mein Tag', 's' => 'Deine Liste für jeden Tag', 'h' => $ht ),
 			array( 'k' => 'zaehler', 'i' => '🔢', 't' => 'Zähler', 's' => 'Anzeige, Mein Tag, Logbuch, Ziele', 'h' => $zh ),
 			array( 'k' => 'logbuch', 'i' => '📓', 't' => 'Logbuch', 's' => 'Bausteine, Praxis, Zyklus', 'h' => (string) mxse_logbuch() ),
-			array( 'k' => 'nachtlabor', 'i' => '🌙', 't' => 'Nachtlabor', 's' => 'Wecker und Import Träume', 'h' => $nl ),
+			array( 'k' => 'nachtlabor', 'i' => '🌙', 't' => 'Nachtlabor', 's' => 'Träume einfügen & herunterladen', 'h' => $nl ),
 			array( 'k' => 'teilen', 'i' => '🔒', 't' => 'Was andere sehen', 's' => 'Teilen und Privatsphäre', 'h' => mxse_teilen( $uid ) ),
 		) ),
 		'portal' => array( 'Mentor Portal', 'Deine KI-Begleiter', array(
