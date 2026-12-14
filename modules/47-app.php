@@ -552,6 +552,23 @@ function mxa_zk_extra( $uid ) {
 	} catch ( \Throwable $e ) { return $o; }
 	return $o;
 }
+// Nur für die Zähler-Karte: Intention und tragender Satz stehen immer da, wenn der Schalter an ist. Fehlt der Eintrag, kommt ein Hinweis zum Eintragen (Text leer, 6. Wert = Link)
+function mxa_zk_extra_alle( $uid ) {
+	$o = (array) mxa_zk_extra( $uid ); $h = array();
+	foreach ( $o as $x ) { $h[ $x[0] ] = $x; }
+	try {
+		if ( ! isset( $h['int'] ) && function_exists( 'mxmr_intention' ) && function_exists( 'mxmr_iw_heute' ) ) {
+			$an = true; if ( function_exists( 'mxci_zeilen' ) ) { $z = (array) mxci_zeilen( $uid ); if ( isset( $z['intention'] ) && ! $z['intention'] ) { $an = false; } }
+			if ( $an ) { $h['int'] = array( 'int', 'Intention für die Nacht', 0, 0, '', mxco_url( array( 'ansicht' => 'nachtlabor' ) ), 'Intention setzen' ); }
+		}
+		if ( ! isset( $h['satz'] ) && function_exists( 'mxen_satz_eigen' ) && (int) $uid === (int) get_current_user_id() ) {
+			$an = true;
+			if ( function_exists( 'mxht_items_roh' ) && function_exists( 'mxht_wahl' ) && function_exists( 'mxht_sichtbar' ) ) { $w = mxht_wahl( $uid ); $an = false; foreach ( mxht_items_roh( $uid ) as $x ) { if ( 'g_satz' === (string) ( $x['sid'] ?? '' ) && mxht_sichtbar( $x, $w ) ) { $an = true; } } }
+			if ( $an && '' === (string) mxen_satz_eigen() ) { $h['satz'] = array( 'satz', 'Tragender Satz', 0, 0, '', function_exists( 'mxen_u' ) ? mxen_u() : mxco_url(), 'Satz wählen' ); }
+		}
+	} catch ( \Throwable $e ) { return array_values( $h ); }
+	return array_values( $h );
+}
 add_action( 'wp_ajax_mxa_zx', function () {
 	check_ajax_referer( 'mxa_zx', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
 	$k = sanitize_key( wp_unslash( $_POST['k'] ?? '' ) );
@@ -585,8 +602,9 @@ function mxa_zk_zeilen( $uid, $sub = false ) {
 			if ( $tp && function_exists( 'mxz_form' ) ) { $h .= '<div class="mxn-zf">' . mxz_form( 'mxz_plus', $c, '+ 1', '', array( 'art' => 'a', 'zurueck' => home_url( add_query_arg( null, null ) ) ) ) . '</div><i class="mxn-pl">+</i>'; } else { $h .= '<i class="mxn-pl">&rsaquo;</i>'; }
 			$h .= '</div>';
 		}
-		foreach ( mxa_zk_extra( $uid ) as $xz ) { // Intention für die Nacht und tragender Satz: nur wenn gewählt und eingetragen
+		foreach ( mxa_zk_extra_alle( $uid ) as $xz ) { // Intention und tragender Satz: immer bei Schalter an, ohne Eintrag mit Hinweis
 			if ( isset( $aus[ 'x_' . $xz[0] ] ) ) { continue; }
+			if ( ! empty( $xz[5] ) ) { $h .= '<div class="mxn-zw mxn-xz"><a class="mxn-z" href="' . esc_url( $xz[5] ) . '"><b><span>–</span></b><span>' . esc_html( $xz[1] ) . '<em class="mxn-xt">' . esc_html( $xz[6] ) . '</em></span></a><i class="mxn-pl">&rsaquo;</i></div>'; continue; }
 			$h .= '<div class="mxn-zw mxn-xz" title="' . esc_attr( $xz[4] ) . '"><a class="mxn-z"><b><span data-mxzx="' . esc_attr( $xz[0] ) . '">' . (int) $xz[2] . '</span>' . ( $xz[3] ? ' <small>/ ' . (int) $xz[3] . '</small>' : '' ) . '</b><span>' . esc_html( $xz[1] ) . ( '' !== trim( (string) $xz[4] ) ? '<em class="mxn-xt">„' . esc_html( trim( (string) $xz[4] ) ) . '“</em>' : '' ) . '</span></a><div class="mxn-zf"><button type="button" data-mxzx-plus="' . esc_attr( $xz[0] ) . '" data-n="' . esc_attr( wp_create_nonce( 'mxa_zx' ) ) . '" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" aria-label="' . esc_attr( $xz[1] ) . ', plus 1">+ 1</button></div><i class="mxn-pl">+</i></div>';
 		}
 		$h .= '<!--CHZ-->';
