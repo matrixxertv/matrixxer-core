@@ -381,7 +381,6 @@ function mxfrei_regale_html( $uid, $d = null, $akt = null ) {
 	$x = '';
 	foreach ( array( 'lightreset' => '&#10024;', 'changenow' => '&#127873;' ) as $k => $sym ) { $a = $d['ang'][ $k ]; $x .= $mk( mxfrei_nt( $a[4] ? mxfrei_bc_url( $k ) : $a[5], esc_html( $a[2] ), $a[3], $sym, $a[4] ? $k : '' ), $k ); }
 	if ( function_exists( 'mxco_url' ) && function_exists( 'mxcb_fq_html' ) ) { $x .= $mk( mxfrei_nt( mxfrei_bc_url( 'flux' ), 'Frage an FLUX', 'Jede Woche eine Frage', '&#128302;', 'flux' ), 'flux' ); }
-	if ( function_exists( 'mxtg_karte' ) && function_exists( 'mxtg_heute' ) && function_exists( 'mxht_karte_btn' ) && mxtg_karte( mxtg_heute() ) ) { $x .= mxfrei_nt( '#', 'Tageskarte', 'Impuls für heute', '&#127183;', '', '', ' data-clk="#mxht-kb"' ); }
 	$h .= mxfrei_regal( 'mxen-ges', $f['flux'], 'Geschenke von FLUX', '', '<div class="mxen-nl">' . $x . '</div>' );
 	// 4. Funktionen: BaseCamp und Mentor Portal, der Inhalt steht rechts
 	if ( function_exists( 'mxnw_funktionen_liste' ) ) {
