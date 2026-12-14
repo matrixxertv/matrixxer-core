@@ -449,6 +449,22 @@ function mxz_statistik_html( $uid ) {
 	}
 	return $h;
 }
+// Zeit-Leiste (seit 1.839.0): Heute, 7 Tage, 30 Tage, Gesamt in einer schmalen Reihe, für Meditation, Atmen und Geführt
+function mxz_min_text( $m ) { $m = max( 0, (int) $m ); return $m < 60 ? $m . ' Min.' : floor( $m / 60 ) . ':' . str_pad( (string) ( $m % 60 ), 2, '0', STR_PAD_LEFT ) . ' Std.'; }
+function mxz_leiste_werte( $uid, $quelle ) {
+	$heute = function_exists( 'mxco_heute' ) ? mxco_heute( $uid ) : current_time( 'Y-m-d' ); $t7 = gmdate( 'Y-m-d', strtotime( $heute . ' 12:00:00' ) - 6 * DAY_IN_SECONDS ); $t30 = gmdate( 'Y-m-d', strtotime( $heute . ' 12:00:00' ) - 29 * DAY_IN_SECONDS );
+	$w = array( 'h' => 0, 'w' => 0, 'm' => 0, 'g' => 0 );
+	if ( 'gefuehrt' === $quelle ) { $tage = get_user_meta( $uid, 'mxg_min', true ); $tage = is_array( $tage ) ? $tage : array(); }
+	else { $tage = array(); global $wpdb; foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT tag, SUM(wert) n FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler=%s AND art='a' GROUP BY tag", $uid, $quelle ) ) as $r ) { $tage[ $r->tag ] = (int) $r->n; } }
+	foreach ( $tage as $d => $n ) { $n = (int) $n; $w['g'] += $n; if ( $d >= $t30 && $d <= $heute ) { $w['m'] += $n; } if ( $d >= $t7 && $d <= $heute ) { $w['w'] += $n; } if ( $d === $heute ) { $w['h'] += $n; } }
+	return $w;
+}
+function mxz_leiste_html( $uid, $quelle, $name ) {
+	$w = mxz_leiste_werte( $uid, $quelle ); $c = '';
+	foreach ( array( array( 'h', 'Heute' ), array( 'w', '7 Tage' ), array( 'm', '30 Tage' ), array( 'g', 'Gesamt' ) ) as $x ) { $c .= '<span><b>' . esc_html( mxz_min_text( $w[ $x[0] ] ) ) . '</b><small>' . esc_html( $x[1] ) . '</small></span>'; }
+	return '<style>.mxz-lst{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}.mxz-lst>span{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 4px;border-radius:12px;background:color-mix(in srgb,var(--c,#2f8f6b) 10%,#fff);border:1px solid color-mix(in srgb,var(--c,#2f8f6b) 30%,#fff);text-align:center}.mxz-lst b{font-size:15px;line-height:1.2;color:#14112b!important;font-weight:800}.mxz-lst small{font-size:11.5px;line-height:1.2;color:#4a4566!important}@media(max-width:380px){.mxz-lst b{font-size:13.5px}}</style>'
+		. '<div class="mxz-lst" role="group" aria-label="' . esc_attr( $name ) . '">' . $c . '</div>';
+}
 // Relax: Erklärkachel links, Bild-Karten rechts (Meditation, Hypnose, Geführt, Atmen und breit Ruhepol); der gewählte Bereich öffnet darunter im Rahmen seiner Farbe
 function mxrx_bereiche() {
 	return array(
@@ -541,10 +557,10 @@ function mxz_uebersicht( $uid ) {
 	if ( function_exists( 'mxat_html' ) ) { $tabs['atem'] = '🌬 Atmen'; }
 	if ( function_exists( 'mxst_sichtbar' ) && mxst_sichtbar() ) { $tabs['stress'] = '🧘 Ruhepol'; }
 	if ( ! isset( $tabs[ $z ] ) ) { $z = 'meditation'; }
-	$GLOBALS['mxrx_aktiv'] = 1; $in = array( 'meditation' => mxz_detail( $uid, $liste['meditation'], true ) ); unset( $GLOBALS['mxrx_aktiv'] );
+	$GLOBALS['mxrx_aktiv'] = 1; $in = array( 'meditation' => mxz_leiste_html( $uid, 'meditation', 'Meditationszeit in Minuten' ) . mxz_detail( $uid, $liste['meditation'], true ) ); unset( $GLOBALS['mxrx_aktiv'] );
 	if ( isset( $tabs['entspannen'] ) ) { $in['entspannen'] = '<p class="mxk-small" style="margin:0 0 10px">Die Zeit, die du hier entspannst (ab einer Minute), zählt auch zu deiner Meditationszeit.</p>' . mxnl_entspannen_html(); }
-	if ( isset( $tabs['gefuehrt'] ) ) { $in['gefuehrt'] = mxz_gefuehrt_html(); }
-	if ( isset( $tabs['atem'] ) ) { $in['atem'] = mxat_html( $uid ); }
+	if ( isset( $tabs['gefuehrt'] ) ) { $in['gefuehrt'] = mxz_leiste_html( $uid, 'gefuehrt', 'Hörzeit der geführten Meditationen' ) . mxz_gefuehrt_html(); }
+	if ( isset( $tabs['atem'] ) ) { $in['atem'] = mxz_leiste_html( $uid, 'atem', 'Atemzeit in Minuten' ) . mxat_html( $uid ); }
 	if ( isset( $tabs['stress'] ) ) { $in['stress'] = mxst_html( $uid ) . ( function_exists( 'mxfn_ek' ) ? mxfn_ek( $uid, 'ruhepol' ) : '' ); } // Ruhepol: die Auswertung aus Mein Fortschritt öffnet hier als Karte
 	return mxz_css_js() . mxrx_html( $tabs, $in, $z ) . ( function_exists( 'mxem_karte' ) ? mxem_karte( 'relax' ) : '' );
 }

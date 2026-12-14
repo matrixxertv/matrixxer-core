@@ -1349,16 +1349,14 @@ function mxtb_pr_auto_alle() {
 	$o = array( 'meditation' => array( '🧘', 'Meditieren', array( 'meditieren', 'meditation' ) ), 'atem' => array( '🌬', 'Atmen', array( 'atmen',
 		'atemübung', 'atemübungen' ) ), 'reality' => array( '👁', 'Reality Check', array( 'reality check', 'reality checks' ) ), 'bewusst' => array( '🌟',
 		'Bewusst werden', array( 'bewusst werden', 'bewusst geworden' ) ), 'dankbarkeit' => array( '🙏', 'Dankbarkeit', array( 'dankbarkeit' ) ) );
-	// Seit 1.497.0 lassen sich alle Zähler der Zähler-Karte wählen: der eigene Zähler (wenn er nicht selbst eine tägliche Praxis ist),
-	// Intention für die Nacht, tragender Satz, Aspektwechsel und Reality Switch
-	if ( function_exists( 'mxz_eigen_c' ) ) { $e = mxz_eigen_c( get_current_user_id() ); if ( $e && empty( $e['pr'] ) ) { $o['eigen'] = array( (string) $e['icon'], (string) $e['titel'], array( mb_strtolower( (string) $e['titel'] ) ) ); } }
+	// Seit 1.839.0 keine Auswahl mehr: die Daily-Karte zeigt automatisch Meditation, Atmen und die Zähler, die in der Zähler-Karte an sind (Reality Check, Bewusst, Dankbarkeit, Intention, Tragender Satz)
 	if ( function_exists( 'mxmr_iw_alle' ) ) { $o['x_int'] = array( '🎯', 'Intention für die Nacht', array() ); }
 	if ( function_exists( 'mxen_satz_ziel' ) ) { $o['x_satz'] = array( '🌟', 'Tragender Satz', array() ); }
-	if ( function_exists( 'mxbo_alle' ) && function_exists( 'mxbo_zaehlen' ) ) { $o['bo_a'] = array( '🎭', 'Aspektwechsel', array() ); $o['bo_s'] = array( '🔀', 'Reality Switch', array() ); }
 	return $o;
 }
 function mxtb_pr_auto( $s ) {
-	$a = isset( $s['auto'] ) && is_array( $s['auto'] ) ? $s['auto'] : array( 'meditation', 'atem' );
+	$aus = function_exists( 'mxa_zk_aus' ) ? (array) mxa_zk_aus( get_current_user_id() ) : array(); $a = array( 'meditation', 'atem' );
+	foreach ( array( 'reality', 'bewusst', 'dankbarkeit', 'x_int', 'x_satz' ) as $k ) { if ( ! isset( $aus[ $k ] ) ) { $a[] = $k; } }
 	return array_values( array_intersect( array_keys( mxtb_pr_auto_alle() ), $a ) );
 }
 function mxtb_pr_auto_werte( $s, $d ) {
@@ -1379,9 +1377,8 @@ function mxtb_pr_auto_werte( $s, $d ) {
 		$su = mxz_summen( $uid, $sl, 'a', $d );
 		$n = (int) ( $su[ $d ] ?? 0 );
 		$g = (int) mxz_ziel( $uid, $c );
-		if ( $g < 1 && 'meditation' !== $sl ) {
-			$g = 1;
-		}
+		if ( 'minuten' === $c['art'] ) { $g = 0; } // Meditation und Atmen: kein Tagesziel, der Haken kommt ab einer Minute
+		elseif ( $g < 1 ) { $g = 1; }
 		$a = mxtb_pr_auto_alle()[ $sl ];
 		$o[ $sl ] = array( 'name' => $a[1], 'icon' => $a[0], 'n' => $n, 'g' => $g, 'min' => 'minuten' === $c['art'] );
 	}
@@ -1414,7 +1411,7 @@ function mxtb_praxis_html( $f, $s, $liste, $d = '' ) {
 	}
 	return $o . '</div><details class="mxtb-det"><summary>＋ Neu hinzufügen</summary>' . mxtb_anderes_html( 'an_pr_tun' )
 		. '</details><p class="mxk-small" style="margin:6px 0 0"><a href="' . esc_url( mxtb_url( array( 'v' => 'einst' ) ) )
-		. '">Abhaken oder zählen einstellen</a></p>';
+		. '">Eigene Einträge bearbeiten</a></p>';
 }
 // Nahrungsergänzungen: pro Einnahmezeit eine kleine Karte mit kompakten Pillen, „alle“ hakt die ganze Zeit ab; im Titel steht, wie viele genommen wurden
 function mxtb_mittel_zaehl( $f, $s ) {
@@ -1875,7 +1872,7 @@ add_action( 'admin_post_mxtb_einst', function () {
 	// Aus Konto & Einstellungen, Kachel Zähler: nur die eigenen Einträge, alles andere (Bausteine, Zyklus …) bleibt unberührt
 	if ( ! empty( $_POST['nur_praxis'] ) ) {
 		$s = mxtb_praxis_speichern( $s, $bs, mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $s ) ); mxtb_set_save( $s );
-		wp_safe_redirect( function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'zaehler', 's' => 'logbuch', 'gespeichert' => 1 ) ) : mxtb_url() ); exit;
+		wp_safe_redirect( function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'logbuch', 'gespeichert' => 1 ) ) : mxtb_url() ); exit;
 	}
 	$gew = array_map( 'sanitize_key', (array) ( $_POST['an'] ?? array() ) );
 	foreach ( array_keys( $bs ) as $bid ) { if ( in_array( $bid, $gew, true ) ) { $an[] = $bid; } }
@@ -1998,13 +1995,8 @@ function mxtb_einstellungen() {
 	}
 	$kach = array( array( 'k' => 'bausteine', 'i' => '🧩', 't' => 'Bausteine', 's' => 'Was in deinem Eintrag erscheint', 'h' => $i
 		. '</div>' ) ); // Logbuch-Einstellungen als Kacheln
-	if ( in_array( 'praxis', $s['an'], true ) && empty( $GLOBALS['mxtb_einst_zurueck'] ) ) { // in Konto & Einstellungen steht das in der Kachel „Zähler“
-		$i = '<input type="hidden" name="auto_set" value="1"><p class="mxk-small"><b>Aus den Zählern</b> (automatisch abgehakt)</p><div class="mxtb-chk">';
-		foreach ( mxtb_pr_auto_alle() as $sl => $a ) {
-			$i .= '<label class="mxtb-pk"><input type="checkbox" name="auto[]" value="' . esc_attr( $sl ) . '"' . ( in_array( $sl, mxtb_pr_auto( $s ),
-				true ) ? ' checked' : '' ) . '><span>' . $a[0] . ' ' . esc_html( $a[1] ) . '</span></label>';
-		}
-		$i .= '</div><p class="mxk-small" style="margin-top:14px"><b>Eigene Einträge</b> (Ziel leer = abhaken, Zahl = hochzählen)</p><input type="hidden" name="pr_set" value="1">';
+	if ( in_array( 'praxis', $s['an'], true ) ) { // eigene Einträge der Daily-Karte (seit 1.839.0 auch in Konto & Einstellungen hier, nicht mehr bei den Zählern)
+		$i = '<p class="mxk-small"><b>Eigene Einträge</b> (Ziel leer = abhaken, Zahl = hochzählen)</p><input type="hidden" name="pr_set" value="1">';
 		foreach ( mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $s ) as $nm ) {
 			$g = (int) ( $s['prx'][ $nm ] ?? 0 );
 			$kk = mxtb_pr_key( $nm );

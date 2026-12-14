@@ -118,15 +118,6 @@ add_action( 'admin_post_mxse_zk_tag', function () {
 	}
 	mxse_zk_zurueck( 'tag' );
 } );
-// Reiter Logbuch: ob der Zähler in der Daily-Karte im Logbuch steht (hakt sich von selbst ab)
-add_action( 'admin_post_mxse_zk_lb', function () {
-	if ( ! is_user_logged_in() ) { wp_die( 'Bitte melde dich an.' ); } check_admin_referer( 'mxse_zk' ); $w = mxse_zk_w();
-	if ( function_exists( 'mxtb_pr_auto_alle' ) && function_exists( 'mxtb_ok' ) && mxtb_ok() && isset( mxtb_pr_auto_alle()[ $w ] ) ) {
-		$s = mxtb_set(); $a = array_fill_keys( mxtb_pr_auto( $s ), 1 ); if ( empty( $_POST['an'] ) ) { unset( $a[ $w ] ); } else { $a[ $w ] = 1; }
-		$s['auto'] = array_values( array_intersect( array_keys( mxtb_pr_auto_alle() ), array_keys( $a ) ) ); mxtb_set_save( $s );
-	}
-	mxse_zk_zurueck( 'logbuch' );
-} );
 // Reiter Tagesziele: die Zähler, die ihr Ziel nicht über die Zähler-Tabelle speichern (eigener Zähler, Intention, tragender Satz, Aspektwechsel, Reality Switch)
 function mxse_zk_ziel_wahl( $k ) { return in_array( $k, array( 'bo_a', 'bo_s' ), true ) ? array( 0, 1, 2, 3, 5, 10 ) : ( 'eigen' === $k ? array( 1, 2, 3, 5, 8, 10, 15, 20, 30 ) : array( 3, 5, 10, 15, 20, 30 ) ); }
 function mxse_zk_ziel( $uid, $k ) {
@@ -179,33 +170,11 @@ function mxse_zaehler( $uid, $rl = '', $s = '' ) {
 	// 1. Zähler-Karte
 	$z = ''; foreach ( $sicht as $k => $t ) { $z .= mxse_zk_zeile( 'mxse_zk', $k, $t, ! isset( $aus[ $k ] ) ); }
 	$GLOBALS['mxse_zk_stand'] = array( count( $sicht ) - count( array_intersect_key( $aus, $sicht ) ), count( $sicht ) );
-	$r = array( 'karte' => array( 'Zähler-Karte', $karte( 'Schalter an = der Zähler steht in deiner Zähler-Karte. Jeder Zähler hat das Tagesziel 10. Ausgeblendete Zähler behalten ihre Zahlen.', $z ) ) );
+	$r = array( 'karte' => array( 'Zähler-Karte', $karte( 'Schalter an = der Zähler steht in deiner Zähler-Karte und in der Daily-Karte im Logbuch. Jeder Zähler hat das Tagesziel 10. Ausgeblendete Zähler behalten ihre Zahlen.', $z ) ) );
 	// (Der Reiter „Mein Tag“ entfällt seit 1.541.2: die Zähler stehen unten in „Mein Tag“ in der Zähler-Leiste, gesteuert über den Reiter „Zähler-Karte“.)
-	// 3. Logbuch: Daily-Karte
-	if ( function_exists( 'mxtb_ok' ) && mxtb_ok() && function_exists( 'mxtb_pr_auto_alle' ) && function_exists( 'mxtb_set' ) ) {
-		$st = mxtb_set();
-		if ( ! mxtb_ein( 'praxis', $st ) ) { $lb = '<p class="mxk-small" style="margin:0">Die Daily-Karte im Logbuch ist ausgeschaltet. Schalte in der Kachel „Logbuch“ den Baustein „Tägliche Praxis“ an, dann kannst du hier wählen, welche Zähler dort stehen.</p>'; }
-		else {
-			$al = mxtb_pr_auto_alle(); $an = array_fill_keys( mxtb_pr_auto( $st ), 1 ); $z = '';
-			foreach ( $alle as $k => $t ) { $z .= mxse_zk_zeile( 'mxse_zk_lb', $k, $t, isset( $al[ $k ] ) ? isset( $an[ $k ] ) : null, isset( $al[ $k ] ) ? '' : ( 'eigen' === $k ? 'Steht schon als eigener Eintrag in der Daily-Karte' : 'Gibt es im Logbuch nicht' ) ); }
-			$lb = $karte( 'Schalter an = der Zähler steht in der Daily-Karte im Logbuch und hakt sich von selbst ab, sobald das Tagesziel erreicht ist.', $z );
-			// Eigene Einträge der Daily-Karte (früher Logbuch, „Tägliche Praxis“)
-			$bs = mxtb_bausteine(); $ei = '';
-			foreach ( mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $st ) as $nm ) {
-				$g = (int) ( $st['prx'][ $nm ] ?? 0 ); $kk = mxtb_pr_key( $nm );
-				$ei .= '<div class="mxse-er"><input type="text" name="prn[' . esc_attr( $kk ) . ']" maxlength="40" value="' . esc_attr( $nm ) . '" aria-label="Name"><input type="number" name="prg[' . esc_attr( $kk ) . ']" min="2" max="99" value="' . ( $g >= 2 ? $g : '' ) . '" placeholder="Ziel" aria-label="Ziel pro Tag"><label class="mxse-del" title="Löschen"><input type="checkbox" name="prd[' . esc_attr( $kk ) . ']" value="1"><span>🗑</span></label></div>';
-			}
-			$lb .= '<h4 class="mxse-zh">Eigene Einträge</h4><p class="mxk-small" style="margin:0 0 10px">Deine eigenen täglichen Punkte, zum Beispiel Dehnen oder Powermoves. Ohne Zahl hakst du den Punkt ab. Mit Zahl (ab 2) zählst du hoch, bis das Ziel erreicht ist.</p>'
-				. '<form method="post" class="mxse-zef" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtb_einst"><input type="hidden" name="nur_praxis" value="1">' . wp_nonce_field( 'mxtb', '_wpnonce', true, false ) . $ei
-				. '<div class="mxse-er"><input type="text" name="prneu" maxlength="200" placeholder="＋ Neu, mehrere mit Komma (z. B. Dehnen, Powermoves)" aria-label="Neuer Eintrag"></div><p style="margin:10px 0 0"><button class="mxk-btn">Speichern</button></p></form>';
-		}
-		$r['logbuch'] = array( 'Logbuch', $lb );
-	}
-	// 4. Ziele für Meditation und Atmen (seit 1.833.0 sind alle anderen Tagesziele fest auf 10)
-	if ( '' !== $rl ) { $r['ziele'] = array( 'Meditation & Atmen', '<p class="mxk-small" style="margin:0 0 10px">Wie lange am Tag. Wähle ein Ziel, es wird sofort gespeichert.</p>' . $rl ); }
-	$auf = isset( $r[ $s ] ) ? $s : 'karte'; $tb = ''; $pn = '';
-	foreach ( $r as $k => $x ) { $on = $k === $auf; $tb .= '<button type="button" data-zt="' . $k . '" class="' . ( $on ? 'on' : '' ) . '" aria-pressed="' . ( $on ? 'true' : 'false' ) . '">' . esc_html( $x[0] ) . '</button>'; $pn .= '<div class="mxse-zp" data-zt="' . $k . '"' . ( $on ? '' : ' hidden' ) . '>' . $x[1] . '</div>'; }
-	return '<div class="mxse-zt" role="group" aria-label="Bereich der Zähler">' . $tb . '</div>' . $pn;
+	// Seit 1.839.0 gibt es nur noch die Zähler-Karte: die Daily-Karte im Logbuch zeigt automatisch, was erledigt ist, und Meditation, Atmen und Geführt haben ihre Zeit-Leiste im jeweiligen Bereich.
+	$pn = '<div class="mxse-zp" data-zt="karte">' . $r['karte'][1] . '</div>';
+	return $pn;
 }
 function mxse_mails( $uid ) {
 	$h = function_exists( 'mxa_bereich_mails_html' ) ? mxa_bereich_mails_html( $uid ) : ''; $z = array();
@@ -533,7 +502,7 @@ function mxse_traeume( $uid ) {
 function mxse_farben() { return array( 'start' => array( '#2f8f6b', '#edf7f2' ), 'konto' => array( '#0e8aa8', '#eef7fa' ), 'basecamp' => array( '#d2694c', '#fbf2ee' ), 'portal' => array( '#7c5cff', '#f3efff' ), 'admin' => array( '#64748b', '#f1f4f7' ), 'aus' => array( '#8a6d3b', '#f8f4ec' ) ); }
 // Frühere Kachel-Namen (Links aus anderen Bereichen und gespeicherte Rücksprünge) auf die neuen Karten umleiten: array( Karte, Abschnitt )
 function mxse_alias( $k, $s = '' ) {
-	$a = array( 'analyse' => array( 'ki', 'ana' ), 'lebensbild' => array( 'ki', 'lb' ), 'ruhepol' => array( 'ki', 'ana' ), 'relax' => array( 'zaehler', 'ziele' ), 'traeume' => array( 'nachtlabor', 'traeume' ) );
+	$a = array( 'analyse' => array( 'ki', 'ana' ), 'lebensbild' => array( 'ki', 'lb' ), 'ruhepol' => array( 'ki', 'ana' ), 'relax' => array( 'zaehler', 'karte' ), 'traeume' => array( 'nachtlabor', 'traeume' ) );
 	return isset( $a[ $k ] ) ? $a[ $k ] : array( $k, $s );
 }
 // Aktueller Stand je Kachel (eine kurze Zeile), damit man nicht jede Karte öffnen muss

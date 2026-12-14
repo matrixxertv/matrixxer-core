@@ -515,6 +515,8 @@ add_action( 'wp_ajax_mxnl_ent', function () {
 	// welche gefuehrte Meditation (nur Zaehlung fuer die Statistik)
 	$gk = isset( $_POST['k'] ) ? sanitize_key( wp_unslash( $_POST['k'] ) ) : '';
 	if ( '' !== $gk && function_exists( 'mxz_gefuehrt_liste' ) && isset( mxz_gefuehrt_liste()[ $gk ] ) ) { $gn = get_user_meta( $u, 'mxg_nutz', true ); $gn = is_array( $gn ) ? $gn : array(); $gl = isset( $gn[ $gk ] ) && is_array( $gn[ $gk ] ) ? $gn[ $gk ] : array(); $gl[] = time(); $gn[ $gk ] = array_slice( $gl, -60 ); update_user_meta( $u, 'mxg_nutz', $gn ); }
+	// Hörzeit der geführten Meditationen je Tag (für die Zeit-Leiste im Bereich Geführt, zählt ab 1.839.0)
+	if ( '' !== $gk && function_exists( 'mxz_gefuehrt_liste' ) && isset( mxz_gefuehrt_liste()[ $gk ] ) ) { $gm = get_user_meta( $u, 'mxg_min', true ); $gm = is_array( $gm ) ? $gm : array(); $gm[ $t ] = (int) ( $gm[ $t ] ?? 0 ) + max( 1, min( 240, (int) ( $_POST['min'] ?? 1 ) ) ); krsort( $gm ); update_user_meta( $u, 'mxg_min', array_slice( $gm, 0, 800, true ) ); }
 	// zaehlt auch als Meditationszeit
 	if ( function_exists( 'mxz_t' ) ) { global $wpdb; $min = max( 1, min( 240, (int) ( $_POST['min'] ?? 1 ) ) ); $wpdb->insert( mxz_t(), array( 'user_id' => $u, 'zaehler' => 'meditation', 'tag' => $t, 'zeit' => current_time( 'mysql' ), 'art' => 'a', 'wert' => $min ) ); delete_transient( 'mxz_g_meditation_' . $t ); }
 	wp_send_json_success();
