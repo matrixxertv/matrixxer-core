@@ -21,7 +21,7 @@ function mxkt2_start_form( $aktion, $t, $inner, $knopf, $cls = 'mxnm-b' ) {
 }
 function mxkt2_zurueck( $t, $m ) { mxkt_zurueck( array( 'v' => 'heute', 't' => $t, 'm' => $m ) ); }
 function mxkt2_msgs() {
-	return array( 'sofortok' => '✓ Dein Sofort-Pfad läuft. Probenacht und Einschlaf-Labor stehen jetzt unter „Tagsüber“.', 'planok' => '✓ Eingetragen. Gute Nacht und viel Freude beim Üben.', 'ankok2' => '✓ Aufwach-Anker gezählt.', 'einsok' => '✓ Gespeichert. Das Einschlaf-Labor wertet es aus.', 'szok' => '✓ Luna hat deine drei Szenen geschrieben.', 'szfest' => '✓ Drei Szenen sind bereit (diesmal die festen Szenen mit deinen Zeichen).', 'probeok' => '✓ Traumprobe gezählt. Genau so trainierst du den Check im Traum.', 'inkok' => '✓ Dein Thema für heute Nacht steht.', 'inkerg' => '✓ Danke, das zählt für deine Auswertung.', 'spurok' => '✓ Eingetragen.', 'klangok' => '✓ Gespeichert. Dieser Klang läuft jetzt in der Klarheits-Nachtspur als Anker und in der Nacht.', );
+	return array( 'sofortok' => '✓ Dein Sofort-Pfad läuft. Probenacht und Einschlaf-Labor stehen jetzt unter „Tagsüber“.', 'planok' => '✓ Eingetragen. Gute Nacht und viel Freude beim Üben.', 'ankok2' => '✓ Aufwach-Anker gezählt.', 'einsok' => '✓ Gespeichert. Das Einschlaf-Labor wertet es aus.', 'szok' => '✓ Luna hat deine drei Szenen geschrieben.', 'szfest' => '✓ Drei Szenen sind bereit (diesmal die festen Szenen mit deinen Zeichen).', 'pgok' => '✓ Deine Sitzung ist bereit. Setz dich bequem hin und geh hinein.', 'pgfest' => '✓ Deine Sitzung ist bereit (diesmal eine feste Szene).', 'pgdone' => '✓ Sitzung gezählt. Schreib gern deinen nächsten Traum ins Traumtagebuch.', 'pgfertig' => '✓ Alle 12 Sitzungen geschafft. Das ist stark.', 'pgneu' => '✓ Das Programm beginnt von vorn.', 'probeok' => '✓ Traumprobe gezählt. Genau so trainierst du den Check im Traum.', 'inkok' => '✓ Dein Thema für heute Nacht steht.', 'inkerg' => '✓ Danke, das zählt für deine Auswertung.', 'spurok' => '✓ Eingetragen.', 'klangok' => '✓ Gespeichert. Dieser Klang läuft jetzt in der Klarheits-Nachtspur als Anker und in der Nacht.', );
 }
 function mxkt2_meldung() { return ''; } // die Meldungen zeigt Heute oben an (über mxkt2_msgs)
 
@@ -124,10 +124,10 @@ function mxkt2_szenen_fest( $z ) {
 	);
 }
 function mxkt2_szenen_laden() { $m = get_user_meta( get_current_user_id(), 'mxkl2_sz', true ); $m = is_array( $m ) ? $m : array(); return $m; }
-function mxkt2_probe_html() {
+function mxkt2_probe_frei_html() {
 	$m = mxkt2_szenen_laden(); $s = (array) ( $m['s'] ?? array() ); $n = mxkt2_woche( '_probe' ); $zn = mxkt2_zeichen_namen(); $nm = esc_html( mxkt_name() );
-	$h = '<h3>🎭 Traumprobe</h3><p class="mxnm-k">Im Wachleben ist der Check oft zu „normal“. In einer kleinen Studie (Radboud-Universität, 39 Personen, vier Wochen) übten Menschen den Check in traumartigen VR-Szenen. Sie hatten danach mehr Klartraum-Erfahrung als die Gruppe ohne Training. Gegenüber einem klassischen Training war der Unterschied nicht sicher. Es ist ein vielversprechender Ansatz, kein Beweis.' . $nm . ' schreibt dir deshalb kurze Szenen mit Unmöglichem. Du gehst hinein, machst mitten drin den Check und prüfst, was nicht stimmt. Ziel: 2 Mal pro Woche, 5 Minuten.</p>' . mxkt2_meldung();
-	$h .= '<span class="mk2-pt">' . esc_html( mxkt2_punkte( $n, 2 ) ) . ' ' . (int) $n . ' von 2 Proben in den letzten 7 Tagen</span>';
+	$h = '<p class="mxnm-k">Eine einzelne Szene üben, wann immer du magst: Du wählst ein Traumzeichen oder tippst eins ein, und ' . $nm . ' schreibt dir drei kurze Szenen mit Unmöglichem. Du gehst hinein, machst mitten drin den Check und prüfst, was nicht stimmt. Ziel: 5 Minuten, gern mehrmals pro Woche.</p>' . mxkt2_meldung();
+	$h .= '<span class="mk2-pt">' . esc_html( mxkt2_punkte( $n, 3 ) ) . ' ' . (int) $n . ' von 3 Proben in den letzten 7 Tagen</span>';
 	if ( ! $s ) { $s = mxkt2_szenen_fest( $zn ); $fest = true; } else { $fest = false; }
 	$h .= '<div class="mk2-k" id="mk2-pr" data-s="' . esc_attr( wp_json_encode( array_values( $s ) ) ) . '"><b>Drei Szenen zur Auswahl</b><div class="mk2-wa">';
 	foreach ( array_values( $s ) as $i => $x ) { $h .= '<button type="button" class="mxnm-b zwei" data-i="' . (int) $i . '">' . esc_html( $x['t'] ) . '</button>'; }
@@ -148,6 +148,107 @@ R.querySelectorAll(".mk2-wa button[data-i]").forEach(function(b){b.addEventListe
 V.addEventListener("click",function(){if(!window.speechSynthesis||cur<0)return;if(speechSynthesis.speaking){stop();return}var u=new SpeechSynthesisUtterance(S[cur].x);u.lang="de-DE";u.rate=.8;u.volume=.7;u.onend=function(){V.textContent=V.getAttribute("data-t")};V.textContent="⏹ Stopp";speechSynthesis.speak(u)});
 G.addEventListener("click",function(){stop();C.style.display="block";var n=5;T.textContent=n;ti=setInterval(function(){n--;if(n<=0){clearInterval(ti);ti=null;T.textContent="Jetzt";try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}else T.textContent=n},1000)});
 if(!window.speechSynthesis)V.style.display="none"})();</script>';
+}
+
+// ---------------------------------------------------------------------------
+// 4b. Traumprobe-Programm: vier Wochen, 12 Sitzungen, angelehnt an die VR-Studie (Radboud-Universität, 2021)
+// Woche 1 und 2: ein Café, das in jeder Sitzung ein Stück verrückter wird. Woche 3 und 4: wechselnde, vielschichtigere Szenen.
+// ---------------------------------------------------------------------------
+function mxkt2_prog_laden() { $m = get_user_meta( get_current_user_id(), 'mxkl2_prog', true ); $m = is_array( $m ) ? $m : array(); $m['done'] = array_values( (array) ( $m['done'] ?? array() ) ); return $m; }
+function mxkt2_prog_speichern( $m ) { update_user_meta( get_current_user_id(), 'mxkl2_prog', $m ); }
+function mxkt2_prog_orte() { return array( 'Ein großer Bahnhof mit vielen Gleisen', 'Eine endlose Bibliothek', 'Ein Schiff auf ruhiger See', 'Ein Markt in einer fremden Stadt', 'Ein Hochhaus mit vielen Stockwerken', 'Ein Garten mit Glashäusern' ); }
+function mxkt2_prog_veraend() {
+	return array( 'Die Wanduhr tickt, und du bemerkst erst nach einer Weile, dass sich der Sekundenzeiger langsam rückwärts dreht.', 'Die Uhr über der Tür hat plötzlich dreizehn Zahlen, und alle Zeiger laufen rückwärts.', 'Mehrere Gäste sitzen ganz still da und starren dich an, ohne ein einziges Mal zu blinzeln.', 'Als du dich umdrehst, hat sich ein Gast verändert: Er sitzt steif und glatt da, ohne Gesicht, wie eine Schaufensterpuppe.', 'Eine Tasse löst sich von deinem Tablett und schwebt langsam nach oben, als ließe die Schwerkraft nach.', 'Der Tee in deiner Kanne fließt als dünner Strahl aufwärts bis zur Decke.', 'Die Schrift auf der Speisekarte verändert sich, während du sie liest, und alle Gäste sind jetzt Puppen, die sich leise zu dir drehen.', 'Du gehst fast schwebend, und die Fenster zeigen plötzlich ein stilles Meer statt der Straße.' );
+}
+function mxkt2_prog_fest( $n, $stufe, $zn ) {
+	$z = '' !== ( $zn[0] ?? '' ) ? $zn[0] : 'ein Gegenstand aus deinem Alltag';
+	$b = array(
+		array( 'Die Tür zum Café', 'Du öffnest eine schwere Holztür. Warme Luft schlägt dir entgegen, es riecht nach Kaffee, Zimt und frischem Gebäck. Hinter der Theke blitzt Messing, an den Fenstern liegt mildes Winterlicht. Du bindest dir eine Schürze um: Heute bist du hier die Bedienung. Spür den rauen Stoff unter deinen Fingern.' ),
+		array( 'Der Tresen', 'Auf dem Tresen stehen Tassen in Reihen, jede mit einem feinen Dampffaden. Du nimmst ein Tablett und spürst sein Gewicht und das kühle Metall. Ein Zettel liegt bereit mit der ersten Bestellung, die Handschrift ist rund und ordentlich. Irgendwo klirrt leise ein Löffel.' ),
+		array( 'Die ersten Gäste', 'Am Fenster sitzt ein Paar, ein älterer Herr liest Zeitung, Studierende teilen sich einen langen Tisch. Stimmengemurmel füllt den Raum wie warmes Wasser. Du trägst das Tablett durch die Reihen, vorbei an Stuhlbeinen, Taschen und einem schlafenden Hund unter einem Tisch.' ),
+		array( 'Der Kuchen', 'Du stellst Tee und Kuchen ab: Puderzucker, ein Hauch von Zitrone, ein einzelner Krümel auf dem dunklen Holz. Jemand sagt leise Danke. Du merkst, wie ruhig und gleichmäßig du atmest, und du schaust dich in Ruhe um, so wie du dich in einem vertrauten Raum umsiehst.' ),
+		array( 'Das Fenster', 'Du stellst dich ans Fenster. Draußen geht jemand mit einem Schirm vorbei, Tropfen laufen am Glas hinunter. Dein Spiegelbild liegt blass über der Straße. Du siehst genauer hin: Wie sieht dein eigenes Gesicht dort aus? Und die Straße dahinter?' ),
+		array( 'Die Küche', 'Eine Schwingtür führt in die Küche: Dampf, Metall, ein Radio, das leise läuft. Ein Koch wendet etwas in der Pfanne und nickt dir zu. Du holst eine Kanne Tee und spürst die Wärme durch das Porzellan in deine Hände ziehen.' ),
+		array( 'Der Hinterraum', 'Du trägst die Kanne in einen kleinen Nebenraum mit Samtsesseln und gedämpftem Licht. Auf einem Regal stehen Bücher und eine Kerze. Alles wirkt vertraut und doch ein wenig anders als vorhin. Du gehst langsam, schaust nach oben, nach unten, zur Seite.' ),
+		array( 'Die Bestellung', 'Eine Frau winkt dich heran und bestellt etwas, das du zuerst nicht verstehst. Du beugst dich vor, hörst genauer hin, und ihre Stimme klingt wie durch Wasser. Du notierst die Bestellung und siehst auf deine eigene Hand: Wie viele Finger zählst du, und sieht sie so aus wie immer?' ),
+		array( 'Der große Tisch', 'Am großen Tisch in der Mitte sind inzwischen alle Plätze besetzt. Du stellst Tassen ab, eine nach der anderen, und schaust dabei in die Gesichter. Du erinnerst dich nicht mehr genau, wie du heute hierhergekommen bist. Du denkst darüber nach und lässt die Frage in dir arbeiten.' ),
+		array( 'Das Gepäck', 'Neben der Tür steht ein Gepäckstück, das dir seltsam bekannt vorkommt. Es erinnert dich an ' . $z . '. Du trittst näher, berührst es und prüfst, ob sich die Berührung echt anfühlt, kühl, rau, schwer.' ),
+		array( 'Die Treppe', 'Hinter dem Tresen führt eine Wendeltreppe nach oben, die du bisher nie bemerkt hast. Du stellst den Fuß auf die erste Stufe und gehst langsam hinauf, Hand am Geländer. Du zählst die Stufen mit und achtest darauf, ob die Zahl stimmt.' ),
+		array( 'Der Moment der Frage', 'Oben bleibst du stehen. Von hier siehst du das ganze Café, die Tische, die Gäste, die Uhr, das Licht. Du atmest ruhig und stellst dir mit voller Aufmerksamkeit eine einzige Frage: Träume ich gerade? Du hältst dir die Nase zu und atmest einen Moment durch sie ein, und du achtest auf alles, was nicht stimmt.' ),
+	);
+	$v = mxkt2_prog_veraend(); $akt = $n <= 6 ? max( 1, $stufe ) : 8; $anz = $n <= 8 ? $n : 8;
+	return $b; // Aufbereitung in mxkt2_prog_stationen_fest
+}
+function mxkt2_prog_stationen_fest( $n, $zn ) {
+	$b = mxkt2_prog_fest( $n, $n, $zn ); $v = mxkt2_prog_veraend(); $akt = $n <= 6 ? $n : 8; $cnt = (int) ( mxkt2_prog_laden()['dauer'] ?? 30 ) >= 45 ? 12 : 8; $o = array();
+	for ( $i = 0; $i < $cnt; $i++ ) { $o[] = $b[ (int) floor( $i * 12 / $cnt ) ]; }
+	$ab = (int) ceil( $cnt / 3 ); foreach ( $o as $i => $s ) { $j = $i - $ab; if ( $j >= 0 && $j < $akt && isset( $v[ $j ] ) ) { $o[ $i ][1] .= ' ' . $v[ $j ]; } }
+	$r = array(); foreach ( $o as $s ) { $r[] = array( 't' => $s[0], 'x' => $s[1] ); } return $r;
+}
+function mxkt2_prog_stationen( $n, $dauer, $zn ) {
+	$cnt = $dauer >= 45 ? 12 : 8; $st = array();
+	if ( function_exists( 'mxw_claude' ) ) {
+		if ( $n <= 6 ) {
+			$v = mxkt2_prog_veraend(); $akt = array_slice( $v, 0, $n );
+			$aufg = 'Schauplatz: ein warmes, belebtes Café (wie eine Uni-Mensa), die Leserin ist die Bedienung und trägt Essen und Getränke zu den Gästen. Die ersten Stationen sind ruhig und völlig alltäglich. Ab etwa dem ersten Drittel werden nach und nach diese Veränderungen eingebaut, jede in einer anderen Station, so dass es von Station zu Station seltsamer wird, und zwar so, dass man sie nur bemerkt, wenn man genau hinsieht, nicht laut angekündigt: ' . implode( ' | ', $akt ) . '. In den letzten Stationen darf es deutlich bizarr sein.';
+		} else {
+			$o = mxkt2_prog_orte(); $ort = $o[ ( $n - 7 ) % count( $o ) ];
+			$aufg = 'Schauplatz: ' . $ort . '. Die Leserin hat eine kleine Aufgabe (zum Beispiel etwas überbringen, jemanden finden, einen Weg gehen). Der Ort ist abwechslungsreich, mit vielen Details, und es gibt mehrere seltsame, traumartige Ereignisse (Uhren, Schwerkraft, wechselnde Gesichter, Schrift, die sich verändert, Räume, die nicht zueinander passen, Menschen, die zu Puppen werden), die sich steigern. Es ist die Sitzung ' . $n . ' von 12, also darf es anspruchsvoller und vielschichtiger sein als in den Wochen davor.';
+		}
+		$sys = 'Du bist ' . mxkt_name() . ', eine warme Klartraum-Lehrerin. Du schreibst eine geführte Vorstellungsübung auf Deutsch in der Du-Form und Gegenwart. Sie besteht aus genau ' . $cnt . ' Stationen mit je 90 bis 120 Wörtern. Schreibe so bildhaft wie möglich und mit allen Sinnen: Licht, Farben, Geräusche, Gerüche, Temperatur, Gewicht in den Händen, Berührungen. Die Szene soll sich anfühlen wie ein Traum, den man selbst erlebt. ' . $aufg . ' Löse nichts auf, erkläre nichts, fordere nicht zu einem Check auf (das macht die App), keine Gewalt, keine Angst, kein Horror. Format: Jede Station beginnt mit einer Titelzeile aus 2 bis 4 Wörtern, danach der Text. Trenne die Stationen mit einer Zeile, die nur aus --- besteht. Kein weiterer Text.';
+		$u = 'Traumzeichen der Schülerin, wenn passend einmal beiläufig einbauen: ' . ( $zn ? implode( '; ', array_slice( $zn, 0, 3 ) ) : 'keine' );
+		$r = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => $u ) ), 4200, 'klartraum' );
+		if ( $r && ! empty( $r[0] ) ) {
+			foreach ( preg_split( '/^\s*---\s*$/mu', (string) $r[1] ) as $blk ) { $z = preg_split( '/\R/u', trim( $blk ), 2 ); $t = trim( (string) ( $z[0] ?? '' ), " \t#*" ); $x = trim( (string) ( $z[1] ?? '' ) ); if ( '' !== $t && mb_strlen( $x ) > 120 ) { $st[] = array( 't' => mb_substr( sanitize_text_field( $t ), 0, 60 ), 'x' => mb_substr( sanitize_textarea_field( $x ), 0, 1200 ) ); } }
+			if ( count( $st ) >= $cnt - 1 && count( $st ) <= $cnt + 1 ) { return array( $st, true ); }
+		}
+	}
+	return array( mxkt2_prog_stationen_fest( $n, $zn ), false );
+}
+function mxkt2_prog_html() {
+	$m = mxkt2_prog_laden(); $nd = count( $m['done'] ); $n = min( 12, $nd + 1 ); $fertig = $nd >= 12; $sz = (array) ( $m['sz'] ?? array() ); $nm = esc_html( mxkt_name() );
+	$wo = (int) ceil( min( 12, max( 1, $n ) ) / 3 ); $zn = mxkt2_zeichen_namen();
+	$h = '<h3>🎭 Traumprobe-Programm</h3><div class="mk2-k"><b>Die Studie dahinter</b><span class="mxnm-k">Forschende der Radboud-Universität (Niederlande) wollten wissen, ob der Check „Träume ich?“ besser wirkt, wenn man ihn in traumartigen Situationen übt. Im Alltag ist alles zu normal, im Traum dagegen ist vieles seltsam. 39 Menschen mit wenig Klartraum-Erfahrung bildeten drei Gruppen mit je 13 Personen: Virtual Reality, klassisches Klartraum-Training und eine Gruppe ohne Training. Vorher gab es eine Woche ohne Training als Vergleichswert. Die VR-Gruppe machte vier Wochen lang <b>drei Sitzungen pro Woche à 45 Minuten</b> mit einem VR-Headset. In <b>Woche 1 und 2</b> spielte sie immer dasselbe Café-Szenario: Man bedient Gäste, und die Welt wird nach und nach seltsamer. Uhren laufen rückwärts, Gäste starren oder werden zu Schaufensterpuppen, die Schwerkraft fällt aus. Die Veränderungen geschahen außerhalb des Blickfelds und fielen nur auf, wenn man genau hinsah. In <b>Woche 3 und 4</b> kamen schwierigere, optisch abwechslungsreichere Spiele. Beide Trainingsgruppen fragten sich außerdem <b>5 bis 10 Mal am Tag „Träume ich?“</b>, auch in bizarren Situationen, und protokollierten es mit dem Handy (im Schnitt rund 8 Mal). Alle führten ein <b>tägliches Traumtagebuch</b>. Ergebnis: Die VR-Gruppe hatte danach mehr Klartraum-Erfahrung als die Gruppe ohne Training, und die drei im Schlaflabor per Augensignal bestätigten Klarträume gab es nur in der VR-Gruppe. Gegenüber dem klassischen Training war der Unterschied aber nicht sicher. Es war eine kleine Studie, und es ist offen, ob die Inhalte oder ein traumähnlicher Zustand nach den Sitzungen wirkten. Ein vielversprechender Ansatz, kein Beweis.</span></div>'
+		. '<div class="mk2-k"><b>So machen wir es hier</b><span class="mxnm-k">Wir haben kein VR-Headset. ' . $nm . ' führt dich stattdessen durch dieselbe Art von Szenen in deiner Vorstellung: ' . $nm . ' beschreibt, du gehst hinein, siehst dich um und machst den Check. Der Aufbau folgt der Studie: 12 Sitzungen, 3 pro Woche (gern öfter), 30 oder 45 Minuten. <b>Woche 1 und 2:</b> dasselbe Café, in jeder Sitzung etwas verrückter. <b>Woche 3 und 4:</b> wechselnde, vielschichtigere Schauplätze. Dazu der tägliche Reality-Check mit Zähler und das Traumtagebuch weiter unten.</span></div>';
+	$h .= '<span class="mk2-pt">' . esc_html( mxkt2_punkte( $nd, 12 ) ) . ' ' . (int) $nd . ' von 12 Sitzungen' . ( $fertig ? ' · geschafft' : ' · als Nächstes Woche ' . (int) $wo . ', Sitzung ' . (int) $n ) . '</span>';
+	if ( $fertig ) {
+		$h .= '<div class="mk2-k"><b>✓ Programm geschafft</b><span class="mxnm-k">Du hast alle 12 Sitzungen gemacht. Du kannst weiterüben: Die Sitzungen bleiben abwechslungsreich.</span>' . mxkt2_start_form( 'mxkt2_prog_neustart', 'probe', '', 'Noch einmal von vorn beginnen', 'mxnm-b zwei' ) . '</div>';
+	}
+	if ( ! empty( $sz['st'] ) && (int) ( $sz['n'] ?? 0 ) === $n && ! $fertig ) {
+		$cnt = count( $sz['st'] ); $sek = (int) round( (int) $sz['dauer'] * 60 / max( 1, $cnt ) );
+		$h .= '<div class="mk2-k" id="mk2-pg" data-s="' . esc_attr( wp_json_encode( array_values( $sz['st'] ) ) ) . '" data-sek="' . (int) $sek . '"><b>Sitzung ' . (int) $n . ' von 12 · ' . ( $n <= 6 ? 'das Café' : 'wechselnde Szenen' ) . '</b><span class="mxnm-k">Setz oder leg dich bequem hin. Schließ die Augen oder lies in Ruhe und geh in Gedanken hinein, als wärst du wirklich dort.</span><div class="mk2-bx" id="mk2-pgt"></div><span class="mk2-pt" id="mk2-pgz"></span>'
+			. '<div class="mk2-wa"><button type="button" class="mxnm-b zwei" id="mk2-pgv" data-t="🔊 Vorlesen">🔊 Vorlesen</button><button type="button" class="mxnm-b" id="mk2-pgw">Weiter</button></div>'
+			. '<div id="mk2-pgf" style="display:none">' . mxkt2_start_form( 'mxkt2_prog_ok', 'probe', '', '✓ Sitzung abschließen' ) . '</div></div>';
+	} elseif ( ! $fertig ) {
+		$h .= '<div class="mk2-k"><b>Sitzung ' . (int) $n . ' von 12 starten</b><span class="mxnm-k">' . ( $n <= 6 ? 'Heute geht es ins Café. Es wird in jeder Sitzung ein Stück seltsamer.' : 'Heute wartet ein neuer Schauplatz.' ) . ' ' . $nm . ' schreibt die Szene frisch für dich' . ( $zn ? ' und baut dein Traumzeichen beiläufig ein' : '' ) . '. Das dauert einen Moment.</span>'
+			. mxkt2_start_form( 'mxkt2_prog_neu', 'probe', '<label class="mxnm-k" for="mk2-pd">Wie lange?</label><select id="mk2-pd" name="dauer"><option value="30">30 Minuten (8 Stationen)</option><option value="45" selected>45 Minuten (12 Stationen, wie in der Studie)</option></select>', '🎭 Sitzung ' . (int) $n . ' beginnen' ) . '</div>';
+	}
+	// Reality-Check mit Zähler und Traumtagebuch direkt darunter
+	$zk = function_exists( 'mxnl_zaehler_karte' ) ? mxnl_zaehler_karte( 'reality', '🔍' ) : '';
+	$h .= '<div class="mk2-k"><b>🔍 Der tägliche Check: 5 bis 10 Mal am Tag</b><span class="mxnm-k">Wie in der Studie: Frag dich mehrmals am Tag ernsthaft „Träume ich?“, besonders in seltsamen Momenten. Hände ansehen, Nase zuhalten und atmen, Schrift zweimal lesen. Tippe jedes Mal auf den Zähler.</span>' . ( '' !== $zk ? $zk : '' ) . '</div>';
+	$h .= '<details class="mk2-k"><summary><b>📓 Traumtagebuch: Traum von letzter Nacht eintragen</b></summary><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="mk2-f"><input type="hidden" name="action" value="mxkt_nacht_traum"><input type="hidden" name="art" value="traum">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false )
+		. '<label class="mxnm-k" for="mk2-tt">Titel (ein Wort oder Bild)</label><input type="text" id="mk2-tt" name="titel" maxlength="60" autocomplete="off"><label class="mxnm-k" for="mk2-tx" style="display:block;margin-top:8px">Dein Traum, auch nur Fetzen oder Gefühle</label><textarea id="mk2-tx" name="t" rows="4" style="width:100%"></textarea><button class="mxnm-b">Im Traumtagebuch speichern</button></form></details>';
+	$h .= '<script>(function(){var R=document.getElementById("mk2-pg");if(!R||R.getAttribute("data-i"))return;R.setAttribute("data-i","1");var S=JSON.parse(R.getAttribute("data-s")),E=parseInt(R.getAttribute("data-sek"),10)||200,X=document.getElementById("mk2-pgt"),Z=document.getElementById("mk2-pgz"),W=document.getElementById("mk2-pgw"),V=document.getElementById("mk2-pgv"),F=document.getElementById("mk2-pgf"),i=0,ti=null,r=0;
+function mm(s){return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}function stop(){try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}V.textContent=V.getAttribute("data-t")}
+function zeig(){stop();if(ti){clearInterval(ti);ti=null}X.textContent=S[i].t+"\n\n"+S[i].x+"\n\n🔍 Halte kurz inne und sieh genau hin: Was stimmt hier nicht? Frag dich ernsthaft: Träume ich? Mach den Check (Nase zuhalten, atmen, Hände ansehen). Dann geh langsam weiter in der Szene.";r=E;Z.textContent="Station "+(i+1)+" von "+S.length+" · Bleib etwa "+mm(r)+" in der Szene";W.style.display=i>=S.length-1?"none":"block";F.style.display=i>=S.length-1?"block":"none";ti=setInterval(function(){r--;if(r<=0){clearInterval(ti);ti=null;Z.textContent="Station "+(i+1)+" von "+S.length+" · Du kannst weitergehen";try{if(navigator.vibrate)navigator.vibrate(200)}catch(e){}}else Z.textContent="Station "+(i+1)+" von "+S.length+" · Bleib etwa "+mm(r)+" in der Szene"},1000)}
+W.addEventListener("click",function(){if(i<S.length-1){i++;zeig()}});V.addEventListener("click",function(){if(!window.speechSynthesis)return;if(speechSynthesis.speaking){stop();return}var u=new SpeechSynthesisUtterance(S[i].x);u.lang="de-DE";u.rate=.8;u.volume=.7;u.onend=function(){V.textContent=V.getAttribute("data-t")};V.textContent="⏹ Stopp";speechSynthesis.speak(u)});
+if(!window.speechSynthesis)V.style.display="none";zeig()})();</script>';
+	return $h;
+}
+add_action( 'admin_post_mxkt2_prog_neu', function () {
+	mxkt_post_ok(); $m = mxkt2_prog_laden(); $n = min( 12, count( $m['done'] ) + 1 ); $dauer = 45 === (int) ( $_POST['dauer'] ?? 45 ) ? 45 : 30; $m['dauer'] = $dauer;
+	mxkt2_prog_speichern( $m ); list( $st, $ki ) = mxkt2_prog_stationen( $n, $dauer, mxkt2_zeichen_namen() );
+	$m['sz'] = array( 'n' => $n, 'dauer' => $dauer, 'st' => $st ); mxkt2_prog_speichern( $m ); mxkt2_zurueck( 'probe', $ki ? 'pgok' : 'pgfest' );
+} );
+add_action( 'admin_post_mxkt2_prog_ok', function () {
+	mxkt_post_ok(); $m = mxkt2_prog_laden(); if ( ! empty( $m['sz']['st'] ) && count( $m['done'] ) < 12 ) { $m['done'][] = array( 'd' => mxkt2_heute(), 'n' => (int) $m['sz']['n'] ); }
+	$m['sz'] = array(); mxkt2_prog_speichern( $m ); $d = mxkt2_heute(); $l = mxkt_log(); mxkt2_setzen( '_probe', (int) ( $l[ $d ]['_probe'] ?? 0 ) + 1 );
+	$a = mxkt_aktive(); if ( isset( $a['c0b'] ) ) { $l = mxkt_log(); $l[ $d ]['c0b'] = array_merge( (array) ( $l[ $d ]['c0b'] ?? array() ), array( 'g' => 'ja' ) ); mxkt_log_save( $l ); }
+	mxkt2_zurueck( 'probe', count( $m['done'] ) >= 12 ? 'pgfertig' : 'pgdone' );
+} );
+add_action( 'admin_post_mxkt2_prog_neustart', function () { mxkt_post_ok(); $m = mxkt2_prog_laden(); $m['done'] = array(); $m['sz'] = array(); mxkt2_prog_speichern( $m ); mxkt2_zurueck( 'probe', 'pgneu' ); } );
+function mxkt2_probe_html() {
+	return mxkt2_prog_html() . '<details class="mk2-k"><summary><b>🎭 Einzelne Szene üben (frei, mit deinen Traumzeichen)</b></summary>' . mxkt2_probe_frei_html() . '</details>';
 }
 add_action( 'admin_post_mxkt2_szenen', function () {
 	mxkt_post_ok(); $uid = get_current_user_id(); $m = mxkt2_szenen_laden(); $d = mxkt2_heute(); $n = ( $m['d'] ?? '' ) === $d ? (int) ( $m['n'] ?? 0 ) : 0;
@@ -350,7 +451,7 @@ function mxkt2_nav() {
 	list( $en ) = mxkt2_einsch_stand(); list( $in, $ij ) = mxkt2_inkub_stand();
 	return array(
 		array( 'labor2', '🌀', 'Einschlaf-Labor', $en ? $en . ' Einträge' : 'Schneller einschlafen' ),
-		array( 'probe', '🎭', 'Traumprobe', mxkt2_woche( '_probe' ) . ' von 2 diese Woche' ),
+		array( 'probe', '🎭', 'Traumprobe', mxkt2_woche( '_probe' ) . ' von 3 diese Woche' ),
 		array( 'inkub', '🌠', 'Traum einpflanzen', $in ? $ij . ' von ' . $in . ' aufgetaucht' : 'Thema an der Schwelle' ),
 		array( 'spur', '🎼', 'Klarheits-Nachtspur', ( 1 === mxkt2_woche( '_spur' ) ? '1 Nacht' : mxkt2_woche( '_spur' ) . ' Nächte' ) . ' diese Woche' ),
 		array( 'beats', '🎧', 'Binaurale Beats', 'Zwei Klänge in voller Länge' ),

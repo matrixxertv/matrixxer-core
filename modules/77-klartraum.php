@@ -1667,7 +1667,7 @@ function mxkt_heute_html() {
 	$fl = mxkt_flux_html(); $ad = mxkt_nacht_admin_html(); $gn = mxkt_gemeinsam_html();
 	list( , , $fgew ) = mxkt_flux_woche(); $gmit = mxkt_gemeinsam_mit( $uid, mxkt_gemeinsam_tag() );
 	$sg = array( array( 'tag', '☀️', '1 · Tagsüber', 'Übungen abhaken' ), array( 'abend', '🌙', '1 · Abend', 'Satz und Wecker' ), array( 'nacht', '👁', '2 · Nachts wach', 'Notiz, Timer, Technik' ), array( 'morgen', '☀️', '3 · Morgen', 'Traum festhalten' ) );
-	$sp = array( array( 'reise', '🎧', 'Einschlafreise', 'immer da' ), array( 'flux', '🔮', 'FLUX-Nacht', '' !== $fgew ? '✓ ' . mxkt_flux_tagname( $fgew ) : 'Woche noch frei' ), array( 'gn', '🌌', 'Gemeinsame Nacht', 'Fr auf Sa' . ( $gmit ? ' · ✓ dabei' : '' ) ) );
+	$sp = array( array( 'flux', '🔮', 'FLUX-Nacht', '' !== $fgew ? '✓ ' . mxkt_flux_tagname( $fgew ) : 'Woche noch frei' ), array( 'gn', '🌌', 'Gemeinsame Nacht', 'Fr auf Sa' . ( $gmit ? ' · ✓ dabei' : '' ) ) );
 	if ( function_exists( 'mxkt2_nav' ) ) { $sp = array_merge( $sp, mxkt2_nav() ); }
 	$nv = '<nav class="mxnm-nv" role="tablist"><p class="mxnm-nl">Dein Tag in 4 Schritten</p><div class="mxnm-ns">'; foreach ( $sg as $i => $x ) { $nv .= '<button type="button" data-p="' . $x[0] . '"><i>' . ( $i + 1 ) . '</i><span><b>' . esc_html( preg_replace( '/^\d · /', '', $x[2] ) ) . '</b><small>' . esc_html( $x[3] ) . '</small></span></button>'; } $nv .= '</div>';
 	$nv .= '<p class="mxnm-nl">Immer verfügbar</p><div class="mxnm-nx">'; foreach ( $sp as $x ) { $nv .= '<button type="button" data-p="' . $x[0] . '"><u>' . $x[1] . '</u><span><b>' . esc_html( $x[2] ) . '</b><small>' . esc_html( $x[3] ) . '</small></span></button>'; } $nv .= '</div></nav>';
@@ -1687,8 +1687,6 @@ function mxkt_heute_html() {
 	$h .= '<div><h3>⏰ Wecker-Plan</h3><label for="mxnm-bett" class="mxnm-k">Ich gehe ins Bett um</label><select id="mxnm-bett">' . $o . '</select>'
 		. '<div id="mxnm-wz" style="margin-top:10px"></div>' . ( ( $tf = mxkt_traumfenster() ) && $tf['best'] ? '<p class="mxnm-k">⏰ Dein persönliches Traumfenster: <b>' . esc_html( mxkt_uhr_text( $tf['best'] ) ) . ' Uhr</b>. Wecker etwa ' . esc_html( mxkt_uhr_text( $tf['best'] - 15 ) ) . ' Uhr.</p>' : '' ) . '<button type="button" class="mxnm-b zwei" id="mxnm-ics" style="margin-top:8px">📅 Wecker-Plan in meinen Kalender (.ics)</button><p class="mxnm-k">Wach-zurück-ins-Bett: Wecker etwa 5 bis 6 Stunden nach dem Einschlafen. Stell ihn leise und sanft. Es reicht, es 2 bis 3 Nächte pro Woche zu machen, am besten vor einem freien Morgen.</p>'
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin-top:12px"><input type="hidden" name="action" value="mxkt_mail_h">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false ) . '<label for="mxnm-mh2" class="mxnm-k">Morgens per E-Mail erinnern (zur Ortszeit deines Geräts)</label><select id="mxnm-mh2" name="h">' . $mo . '</select><button class="mxnm-b zwei">Speichern</button></form></div></div></div>';
-	// Einschlafreise
-	$h .= '<div class="mxnm-p" data-p="reise"><h3>🎧 Einschlafreise</h3><p class="mxnm-k">Immer verfügbar, auch mitten in der Nacht.</p>' . ( function_exists( 'mxat_html' ) && function_exists( 'mxco_url' ) ? '<a class="mxnm-b zwei" href="' . esc_url( mxco_url( array( 'ansicht' => 'atmen' ) ) ) . '">🌬 Zum Einschlafen: ruhig atmen</a>' : '' ) . mxkt_audio_html( array( 'frei' ), '🎧 Einschlafreisen' ) . '</div>';
 	$h .= '<div class="mxnm-p" data-p="gn"><h3>🌌 Gemeinsame Nacht</h3>' . $gn . '</div>';
 	$h .= '<div class="mxnm-p" data-p="flux">' . $fl . '</div>';
 	if ( function_exists( 'mxkt2_panels' ) ) { $h .= mxkt2_panels(); }
@@ -1820,7 +1818,7 @@ add_action( 'admin_post_mxkt_audio_add', function () {
 	}
 	if ( '' === $u ) { $u = esc_url_raw( wp_unslash( $_POST['u'] ?? '' ) ); }
 	if ( '' !== $u ) { $a = mxkt_audio_liste(); $a[] = array( 't' => '' !== $t ? mb_substr( $t, 0, 80 ) : 'Einschlafreise', 'u' => $u, 'k' => $k ); update_option( 'mxkt_audio', array_values( $a ), false ); }
-	mxkt_zurueck( array( 'v' => 'heute', 'm' => '' !== $u ? 'audiook' : 'audioleer', 't' => 'reise' ) );
+	mxkt_zurueck( array( 'v' => 'heute', 'm' => '' !== $u ? 'audiook' : 'audioleer', 't' => 'nacht' ) );
 } );
 add_action( 'admin_post_mxkt_audio_del', function () {
 	mxkt_post_ok(); if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Kein Zugriff.' ); }
