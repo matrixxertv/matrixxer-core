@@ -13,8 +13,9 @@ ob_start(); require __DIR__ . '/klartraum-heute-seite.php'; ob_end_clean();
 function check_admin_referer() { return true; }
 function mxtr_t( $n ) { return 'seq'; } function mxtr_tag_label( $s ) { return ''; }
 $GLOBALS['KI'] = null;
+@unlink( "/tmp/kup/Gehirnkicker_LuziderTraum_SSL.mp3" );
 function mxw_claude( $s, $m, $max = 1400, $tag = '' ) { return $GLOBALS['KI']; }
-function media_handle_upload() { return 0; } function esc_url_raw( $s ) { return (string) $s; } function mxnl_zeichen() { return array( array( 'n' => 'Treppe', 'b' => '' ), array( 'n' => 'Wasser', 'b' => '' ) ); }
+function wp_upload_dir() { return array( 'basedir' => '/tmp/kup', 'baseurl' => 'https://matrixxer.com/wp-content/uploads' ); } function set_url_scheme( $u ) { return $u; } function media_handle_upload() { return 0; } function esc_url_raw( $s ) { return (string) $s; } function mxnl_zeichen() { return array( array( 'n' => 'Treppe', 'b' => '' ), array( 'n' => 'Wasser', 'b' => '' ) ); }
 function delete_option( $k ) { unset( $GLOBALS['O'][ $k ] ); return true; }
 function apply_filters( $n, $v = null ) { $a = func_get_args(); array_shift( $a ); foreach ( $GLOBALS['HOOK'][ $n ] ?? array() as $cb ) { $a[0] = call_user_func_array( $cb, $a ); } return $a[0]; }
 require dirname( __DIR__ ) . '/modules/77c-klartraum-plus.php';
@@ -82,18 +83,16 @@ ruf( 'admin_post_mxkt2_inkub_erg', array( 'w' => 'xx' ) ); pruefe( 'ja' === mxkt
 pruefe( array( 1, 1 ) === mxkt2_inkub_stand(), 'Inkubation zählt 1 von 1' );
 
 // ---- Klarheits-Nachtspur ----
-pruefe( 'https://gehirnkicker.de/Gehirnkicker_Klartraeumen-320kb.mp3' === mxkt2_spur_url() && 1 === count( mxkt2_klaenge() ), 'Ohne eigenen Beat gibt es nur die Frequenz aus der Mediathek' );
-ruf( 'admin_post_mxkt2_spur_set', array( 'titel' => 'Binaural Beat mit SSL', 'u' => 'http://unsicher.test/a.mp3' ) ); pruefe( 1 === count( mxkt2_klaenge() ), 'Nur https-Links werden angenommen' );
-ruf( 'admin_post_mxkt2_spur_set', array( 'titel' => 'Binaural Beat mit SSL', 'u' => 'https://matrixxer.com/beat.mp3' ) ); pruefe( 'https://matrixxer.com/beat.mp3' === mxkt2_spur_url(), 'Beat wird hinterlegt' );
-pruefe( 'https://matrixxer.com/beat.mp3' === mxkt_ton_url(), 'Der Beat mit SSL ist die Voreinstellung' );
-pruefe( 2 === count( mxkt2_klaenge() ), 'Zwei Klänge zum Testen' );
-$sh0 = mxkt2_klang_wahl_html(); pruefe( 2 === substr_count( $sh0, 'class="mxhz-ton"' ) && false !== strpos( $sh0, 'Zwei Klänge zum Testen' ) && false !== strpos( $sh0, '<select' ), 'Beide Klänge als Test-Player mit Auswahl' );
+pruefe( 'https://gehirnkicker.de/Gehirnkicker_Klartraeumen-320kb.mp3' === mxkt2_spur_url() && 1 === count( mxkt2_klaenge() ), 'Liegt die SSL-Datei nicht auf dem Server, gibt es nur die Frequenz aus der Mediathek' );
+@mkdir( '/tmp/kup' ); file_put_contents( '/tmp/kup/Gehirnkicker_LuziderTraum_SSL.mp3', 'x' );
+pruefe( 'https://matrixxer.com/wp-content/uploads/Gehirnkicker_LuziderTraum_SSL.mp3' === mxkt2_spur_url() && 2 === count( mxkt2_klaenge() ), 'Liegt die Datei im Uploads-Ordner, ist der Beat mit SSL die Voreinstellung' );
+pruefe( 'https://matrixxer.com/wp-content/uploads/Gehirnkicker_LuziderTraum_SSL.mp3' === mxkt_ton_url(), 'Die Nachtspur nutzt den gewählten Klang' );
+$bh = mxkt2_beats_html(); pruefe( 2 === substr_count( $bh, '<audio controls' ) && false === strpos( $bh, 'data-min' ) && false !== strpos( $bh, '<select' ) && false !== strpos( $bh, 'voller Länge' ), 'Binaurale Beats: beide Klänge als volle Player mit Auswahl' );
 ruf( 'admin_post_mxkt2_klang', array( 'klang' => 'freq' ) ); pruefe( 'https://gehirnkicker.de/Gehirnkicker_Klartraeumen-320kb.mp3' === mxkt_ton_url(), 'Wahl der Frequenz wird gespeichert und genutzt' );
 ruf( 'admin_post_mxkt2_klang', array( 'klang' => 'quatsch' ) ); pruefe( 'https://gehirnkicker.de/Gehirnkicker_Klartraeumen-320kb.mp3' === mxkt_ton_url(), 'Ungültige Wahl wird ignoriert' );
-ruf( 'admin_post_mxkt2_klang', array( 'klang' => 'ssl' ) ); pruefe( 'https://matrixxer.com/beat.mp3' === mxkt_ton_url(), 'Zurück zum Beat mit SSL' );
-$sh = mxkt2_spur_html(); pruefe( false !== strpos( $sh, 'Unsere Empfehlung: von Anfang an immer' ) && false !== strpos( $sh, 'Binaural Beat mit SSL' ) && false !== strpos( $sh, 'data-min="20"' ) && false !== strpos( $sh, 'data-min="5"' ), 'Spur-Seite zeigt Tages-Anker und Nacht-Ton' );
+ruf( 'admin_post_mxkt2_klang', array( 'klang' => 'ssl' ) ); pruefe( 'https://matrixxer.com/wp-content/uploads/Gehirnkicker_LuziderTraum_SSL.mp3' === mxkt_ton_url(), 'Zurück zum Beat mit SSL' );
+$sh = mxkt2_spur_html(); pruefe( false !== strpos( $sh, 'Unsere Empfehlung: von Anfang an immer' ) && false !== strpos( $sh, 'data-min="20"' ) && false !== strpos( $sh, 'data-min="5"' ) && false === strpos( $sh, 'Zwei Klänge zum Testen' ) && false === strpos( $sh, 'Nur für dich' ), 'Nachtspur ist eine Technik für sich, ohne Klang-Test und ohne Admin-Formular' );
 ruf( 'admin_post_mxkt2_spur_ok' ); pruefe( 1 === mxkt2_woche( '_spur' ), 'Nacht mit Spur gezählt' );
-ruf( 'admin_post_mxkt2_spur_del' ); pruefe( 1 === count( mxkt2_klaenge() ), 'Beat entfernt, die Mediathek-Frequenz bleibt' );
 $GLOBALS['MXADMIN'] = false;
 
 // ---- Muster-Motor ----
@@ -116,7 +115,7 @@ $GLOBALS['wpdb']->rows = $rows;
 // ---- Seite Heute ----
 $_GET = array( 'ansicht' => 'klartraum', 'v' => 'heute', 't' => 'abend', 'm' => 'sofortok' );
 $out = mxkt_html_roh();
-foreach ( array( 'data-p="labor2"', 'data-p="probe"', 'data-p="inkub"', 'data-p="spur"', 'Dein Sofort-Pfad', 'Aufwach-Anker', 'Einschlaf-Labor', 'Traumprobe', 'Traum einpflanzen', 'Klarheits-Nachtspur', 'Dein Sofort-Pfad läuft' ) as $w ) { pruefe( false !== strpos( $out, $w ), "Heute zeigt: $w" ); }
+foreach ( array( 'data-p="labor2"', 'data-p="probe"', 'data-p="inkub"', 'data-p="spur"', 'data-p="beats"', 'Dein Sofort-Pfad', 'Aufwach-Anker', 'Einschlaf-Labor', 'Traumprobe', 'Traum einpflanzen', 'Klarheits-Nachtspur', 'Dein Sofort-Pfad läuft' ) as $w ) { pruefe( false !== strpos( $out, $w ), "Heute zeigt: $w" ); }
 pruefe( 1 === substr_count( $out, 'class="mxnm-p" data-p="probe"' ), 'Bereich Traumprobe nur einmal' );
 file_put_contents( $ziel . '/plus.html', '<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:12px;background:#0b0818;font:16px system-ui}</style><body>' . $out );
 preg_match_all( '#<script>(.*?)</script>#s', $out, $sm ); foreach ( $sm[1] as $i => $js ) { file_put_contents( $ziel . "/plus-js-$i.js", $js ); }
