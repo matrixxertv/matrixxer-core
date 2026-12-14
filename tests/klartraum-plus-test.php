@@ -86,7 +86,7 @@ pruefe( '' === mxkt2_spur_url(), 'Noch kein Beat hinterlegt' );
 ruf( 'admin_post_mxkt2_spur_set', array( 'titel' => 'Binaural Beat mit SSL', 'u' => 'http://unsicher.test/a.mp3' ) ); pruefe( '' === mxkt2_spur_url(), 'Nur https-Links werden angenommen' );
 ruf( 'admin_post_mxkt2_spur_set', array( 'titel' => 'Binaural Beat mit SSL', 'u' => 'https://matrixxer.com/beat.mp3' ) ); pruefe( 'https://matrixxer.com/beat.mp3' === mxkt2_spur_url(), 'Beat wird hinterlegt' );
 pruefe( 'https://matrixxer.com/beat.mp3' === mxkt_ton_url(), 'Der eigene Beat hat Vorrang vor dem Ton der Mediathek' );
-$sh = mxkt2_spur_html(); pruefe( false !== strpos( $sh, 'Binaural Beat mit SSL' ) && false !== strpos( $sh, 'data-min="20"' ) && false !== strpos( $sh, 'data-min="5"' ), 'Spur-Seite zeigt Tages-Anker und Nacht-Ton' );
+$sh = mxkt2_spur_html(); pruefe( false !== strpos( $sh, 'Unsere Empfehlung: von Anfang an immer' ) && false !== strpos( $sh, 'Binaural Beat mit SSL' ) && false !== strpos( $sh, 'data-min="20"' ) && false !== strpos( $sh, 'data-min="5"' ), 'Spur-Seite zeigt Tages-Anker und Nacht-Ton' );
 ruf( 'admin_post_mxkt2_spur_ok' ); pruefe( 1 === mxkt2_woche( '_spur' ), 'Nacht mit Spur gezählt' );
 ruf( 'admin_post_mxkt2_spur_del' ); pruefe( '' === mxkt2_spur_url(), 'Beat entfernt' );
 $GLOBALS['MXADMIN'] = false;
