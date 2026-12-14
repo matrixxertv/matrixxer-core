@@ -454,8 +454,13 @@ function mxa_ch_anker( $chd ) {
 	return '<a class="mxt-ch" data-mxfn="challenge"' . ( '' !== $chd['u'] ? ' href="' . esc_url( $chd['u'] ) . '"' : '' ) . ' style="--p:' . (int) $chd['p'] . '"><span class="rg"><span>' . (int) $chd['p'] . '%</span></span><span class="tx"><small>&#129309; Wochenchallenge</small><b>' . esc_html( $chd['tt'] ) . '</b>' . ( preg_match( '/^\d+ von \d+/', $chd['t1'], $mz ) ? '<u class="zn">' . esc_html( $mz[0] ) . '</u>' : '' ) . ( preg_match( '/noch \d+ von 7 Tagen?/', $chd['t0'], $m1 ) ? '<u class="rt">' . esc_html( $m1[0] ) . '</u>' : '' ) . '</span><span class="st">' . ( preg_match( '/^\d+ von \d+/', $chd['t1'], $m0 ) ? '<b>' . esc_html( $m0[0] ) . '</b>' : '' ) . '<br>' . preg_replace( '/ &middot; Dein Beitrag.*$/', '', $chd['t2'] ) . '</span></a>';
 }
 // Drei Kacheln in einer Zeile (Frage an FLUX, Tageskarte, Talk)
-function mxa_top3_kacheln( $uid, $kl ) {
+function mxa_top3_kacheln( $uid, $kl, $chd = array() ) {
 	$t = array();
+	$cht = '';
+	if ( ! empty( $chd ) ) {
+		$cz = preg_match( '/^\d+ von \d+/', $chd['t1'], $cm ) ? $cm[0] : '';
+		$cht = '<a class="mxt3-k mxt3-ct dkmi" data-mxfn="challenge"' . ( '' !== $chd['u'] ? ' href="' . esc_url( $chd['u'] ) . '"' : '' ) . ' style="--p:' . (int) $chd['p'] . '"><span class="rg"><span>' . (int) $chd['p'] . '%</span></span><b>Challenge</b><small>' . esc_html( $cz ) . '</small></a>';
+	}
 	if ( function_exists( 'mxfrei_alle' ) ) {
 		foreach ( mxfrei_alle( $uid ) as $ea ) {
 			if ( 'FLUX' === $ea[1] ) { $t[0] = array( '<i>' . $ea[0] . '</i>', 'Frage an FLUX', 'Frage der Woche', $ea[4], $ea[5] ); }
@@ -464,8 +469,8 @@ function mxa_top3_kacheln( $uid, $kl ) {
 	}
 	$tu = function_exists( 'mxco_tabs_liste' ) && isset( mxco_tabs_liste()['lesen'][1] ) ? mxco_tabs_liste()['lesen'][1] : ( function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'lesen' ) ) : '' );
 	if ( '' !== $tu ) { $t[2] = array( '<i>&#128214;</i>', 'Talk', 'Beiträge &amp; Gespräche', $tu, '' ); }
-	if ( ! $t ) { return ''; }
-	ksort( $t ); $x = '';
+	if ( ! $t && '' === $cht ) { return ''; }
+	ksort( $t ); $x = $cht;
 	foreach ( $t as $k ) { $x .= '<a class="mxt3-k dkmi" href="' . esc_url( $k[3] ) . '"' . $k[4] . '>' . $k[0] . '<b>' . $k[1] . '</b><small>' . $k[2] . '</small></a>'; }
 	return '<div class="mxt3 ' . $kl . '" aria-label="Schnellzugriff">' . $x . '</div>';
 }
@@ -488,13 +493,18 @@ function mxa_top3( $uid, $zk = true, $chd = array() ) {
 	. $r . ' .st b{display:block!important;font-size:.98rem!important;font-weight:800!important;color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}'
 	. $r . '.mxt3c-o{order:1}' . $r . '.mxt3c-i{display:none!important}'
 	. '@media(min-width:1000px){' . $r . '.mxt3c-o{display:none!important}' . $r . '.mxt3c-i{display:flex!important}html body .mxa.mxn .mxt3 a.mxt3-k{min-height:84px}html body .mxa.mxn .mxt3 a.mxt3-k b{font-size:1rem}html body .mxa.mxn .mxt3 a.mxt3-k small{font-size:.74rem}'
-	. 'html body .mxa.mxn.mxn-t .mxt-r{grid-column:2!important;grid-row:2/span 4!important;align-self:start!important}html body .mxa.mxn.mxn-t .mxo-w{grid-row:2/span 4!important;margin-top:78px!important}}@media(max-width:999px){html body .mxa.mxn.mxn-t .mxo-w{margin-bottom:29px!important}}'
+	. 'html body .mxa.mxn.mxn-t .mxt-r{grid-column:2!important;grid-row:2/span 4!important;align-self:start!important}html body .mxa.mxn.mxn-t .mxo-w{grid-row:2/span 4!important;margin-top:0!important;position:relative!important;top:78px!important}}@media(max-width:999px){html body .mxa.mxn.mxn-t .mxo-w{margin-bottom:29px!important}}'
+	. $c . ' a.mxt3-k.mxt3-ct{background:linear-gradient(180deg,#f8f2e4,#eee5cf)!important;border:1px solid #af8e3f!important;box-shadow:0 2px 8px rgba(0,0,0,.25)!important}'
+	. $c . ' a.mxt3-ct .rg{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:conic-gradient(#b98f2e calc(var(--p)*1%),rgba(0,0,0,.14) 0)}'
+	. $c . ' a.mxt3-ct .rg span{display:flex;align-items:center;justify-content:center;width:27px;height:27px;border-radius:50%;background:#f8f2e4;color:#6b5217;-webkit-text-fill-color:#6b5217;font-size:.55rem;font-weight:800}'
+	. $c . ' a.mxt3-ct b{color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}' . $c . ' a.mxt3-ct small{color:#6b5217!important;-webkit-text-fill-color:#6b5217!important}'
+	. '@media(max-width:999px){' . $c . ' a.mxt3-k{padding:6px 2px;min-height:78px}' . $c . ' a.mxt3-k b{font-size:.68rem;white-space:normal}' . $c . ' a.mxt3-k small{font-size:.56rem}' . $c . ' a.mxt3-k i{font-size:1.35rem}}'
 	. '</style>';
-	return $css . str_replace( 'class="mxt-ch"', 'class="mxt-ch mxt3c mxt3c-o"', mxa_ch_anker( $chd ) ) . mxa_top3_kacheln( $uid, 'mxt3-o' ) . ( $zk ? mxa_zk_streifen( $uid, true, 'o' ) : '' );
+	return $css . mxa_top3_kacheln( $uid, 'mxt3-o', $chd ) . ( $zk ? mxa_zk_streifen( $uid, true, 'o' ) : '' );
 }
 // Innerhalb der rechten Spalte, ganz oben: Handy Zähler, Computer die drei Kacheln; dazu immer die Challenge als cremefarbene Zeile
 function mxa_rechts_oben( $uid, $chd, $zk ) {
-	return mxa_top3_kacheln( $uid, 'mxt3-i' ) . ( $zk ? mxa_zk_streifen( $uid, true, 'i' ) : '' ) . str_replace( 'class="mxt-ch"', 'class="mxt-ch mxt3c mxt3c-i"', mxa_ch_anker( $chd ) );
+	return mxa_top3_kacheln( $uid, 'mxt3-i', $chd ) . ( $zk ? mxa_zk_streifen( $uid, true, 'i' ) : '' );
 }
 // Die Zähler direkt auf der Startseite: eine Reihe kleiner Kacheln unter dem Orbit (ein bis fünf, mittig), jede mit Zahl und Plus
 function mxa_zk_streifen( $uid, $da = true, $v = 'n' ) {
