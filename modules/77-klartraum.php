@@ -1664,7 +1664,7 @@ function mxkt_heute_html() {
 	$mh = (int) get_user_meta( $uid, 'mxkl_mail_h', true ); $mo = '<option value="0"' . ( $mh ? '' : ' selected' ) . '>Keine Erinnerung</option>'; for ( $i = 5; $i <= 10; $i++ ) { $mo .= '<option value="' . $i . '"' . ( $mh === $i ? ' selected' : '' ) . '>' . $i . ':00 Uhr</option>'; }
 	$tk = mxkt_nacht_techniken();
 	$h = mxkt_nacht_css() . mxkt_heute_css() . '<div class="mxnm mxnm-ohnejs" id="mxnm">';
-	$fl = mxkt_flux_html(); $ad = mxkt_nacht_admin_html(); $gn = mxkt_gemeinsam_html();
+	$fl = mxkt_flux_html(); $gn = mxkt_gemeinsam_html();
 	list( , , $fgew ) = mxkt_flux_woche(); $gmit = mxkt_gemeinsam_mit( $uid, mxkt_gemeinsam_tag() );
 	$sg = array( array( 'tag', '☀️', '1 · Tagsüber', 'Übungen abhaken' ), array( 'abend', '🌙', '1 · Abend', 'Satz und Wecker' ), array( 'nacht', '👁', '2 · Nachts wach', 'Notiz, Timer, Technik' ), array( 'morgen', '☀️', '3 · Morgen', 'Traum festhalten' ) );
 	$sp = array( array( 'flux', '🔮', 'FLUX-Nacht', '' !== $fgew ? '✓ ' . mxkt_flux_tagname( $fgew ) : 'Woche noch frei' ), array( 'gn', '🌌', 'Gemeinsame Nacht', 'Fr auf Sa' . ( $gmit ? ' · ✓ dabei' : '' ) ) );
@@ -1709,7 +1709,6 @@ function mxkt_heute_html() {
 		. ( mxkt_flux_gestern() ? '<label for="mxnm-fx" class="mxnm-k" style="display:block;margin-top:10px">🔮 FLUX-Nacht: Symbole, Bilder, Gefühle oder Botschaften (freiwillig)</label><textarea id="mxnm-fx" name="flux" style="min-height:110px"></textarea>' : '' ) . '<label for="mxnm-art" class="mxnm-k" style="display:block;margin-top:10px">Was war es?</label><select id="mxnm-art" name="art"><option value="traum">Traum</option><option value="praeluzid">Präluzid (ich ahnte, dass ich träume)</option><option value="klar">Klartraum</option><option value="hypno">Hypnagoger Zustand</option><option value="nichts">Nichts erinnert</option></select>'
 		. mxkt_morgen_felder_html() . '<button class="mxnm-b">Im Traumprotokoll speichern</button></form></div></div></div>';
 	$h .= '</div></div>';
-	if ( '' !== $ad ) { $h .= '<details class="mxnm-d"><summary>⚙ Nur für dich: Einschlafreisen und FLUX-Text</summary>' . str_replace( array( '<details class="mxnm-ad"><summary>⚙ Nur für dich: Einschlafreisen und FLUX-Nacht</summary>', '</details>' ), array( '<div class="mxnm-ad">', '</div>' ), $ad ) . '</details>'; }
 	$js = array( 'tk' => array_map( function ( $t ) { return array( 'n' => $t[0], 'u' => $t[1], 's' => array_map( function ( $s ) { return $s[0]; }, $t[2] ), 'p' => array_map( function ( $s ) { return (int) $s[1]; }, $t[2] ) ); }, $tk ), 'bett' => $bett, 'ajax' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'mxnn' ), 'nt' => wp_create_nonce( 'mxkt_tiefer' ) );
 	$h .= '</div><script>(function(){var D=' . wp_json_encode( $js ) . ',R=document.getElementById("mxnm");if(!R||R.getAttribute("data-i"))return;R.setAttribute("data-i","1");R.classList.remove("mxnm-ohnejs");
 function q(s){return R.querySelector(s)}function qa(s){return R.querySelectorAll(s)}function z(n){return(n<10?"0":"")+n}
@@ -1803,7 +1802,7 @@ function mxkt_audio_liste() { $a = get_option( 'mxkt_audio', array() ); return i
 function mxkt_audio_arten() { return array( 'frei' => 'Einschlafreise (allgemein)', 'mild' => 'MILD', 'ssild' => 'SSILD', 'wild' => 'WILD', 'flux' => 'FLUX-Nacht' ); }
 function mxkt_audio_html( $arten = array(), $titel = '🎧 Einschlafreisen' ) {
 	$l = array(); foreach ( mxkt_audio_liste() as $i => $x ) { if ( ! $arten || in_array( $x['k'], $arten, true ) ) { $l[ $i ] = $x; } }
-	$adm = current_user_can( 'manage_options' ); if ( ! $l ) { return $adm && 'flux' !== ( $arten[0] ?? '' ) ? '<p class="mxnm-k">🎧 Noch keine Einschlafreise. Lade sie unter „Nur für dich“ hoch.</p>' : ''; }
+	$adm = current_user_can( 'manage_options' ); if ( ! $l ) { return ''; }
 	$h = '<p class="mxnm-k" style="margin-top:14px">' . esc_html( $titel ) . '</p>';
 	foreach ( $l as $i => $x ) { $h .= '<div style="margin:8px 0"><b style="font-size:18px;color:#f6e6b4">' . esc_html( $x['t'] ) . '</b> <span class="mxnm-k">' . esc_html( mxkt_audio_arten()[ $x['k'] ] ?? '' ) . '</span><audio controls preload="none" style="width:100%;margin-top:6px" src="' . esc_url( $x['u'] ) . '"></audio></div>'; }
 	return $h;
