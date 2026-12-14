@@ -598,6 +598,13 @@ html body .mxen.mxen #mxen-ges .mxen-rh,html body .mxen.mxen #mxen-med .mxen-rh{
 html body .mxen.mxen #mxen-ges .mxen-rh h3{color:#1a1200!important;-webkit-text-fill-color:#1a1200!important}
 html body .mxen.mxen #mxen-ges{background:#f3ecdc!important}
 html body .mxen.mxen #mxen-ges a.mxen-c,html body .mxen.mxen .mxen-rg a.mxen-c{background:#fffdf8!important;border:1px solid #af8e3f!important}
+/* 1.847.0 Entdecken: links kleine Kacheln nach Bereichen, rechts der Inhalt */
+html body .mxen.mxen a.mxen-nt{background:#fffdf8!important;border:1px solid #af8e3f!important;color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}
+html body .mxen.mxen a.mxen-nt b,html body .mxen.mxen a.mxen-nt small{color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}
+html body .mxen.mxen a.mxen-nt i{background:#f3ecdc!important;color:#1a1530!important}
+html body .mxen.mxen a.mxen-nt.an{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;border-color:#6b5217!important}
+html body .mxen.mxen button.mxen-rs2{background:#f3ecdc!important;color:#1a1530!important;-webkit-text-fill-color:#1a1530!important;border:1px dashed #af8e3f!important}
+html body .mxen.mxen .mxen-ri{background:#f3ecdc!important}
 /* 1.573.29 Frage an FLUX + Funktionen & Neues: Schwarz/Gold, Inhalt in Sand */
 html body .mxfq.mxfq .mxfq-kopf{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.3)!important}
 html body .mxfq.mxfq .mxfq-kopf h3{color:#ebd38f!important}

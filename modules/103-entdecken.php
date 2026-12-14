@@ -245,6 +245,11 @@ function mxfrei_buehne( $uid, $q ) {
 	$key = (string) ( $q['a'] ?? '' ); $lek = (int) ( $q['l'] ?? 0 ); $teil = (string) ( $q['teil'] ?? '' );
 	if ( '' === $key || ! $uid ) { return null; }
 	if ( function_exists( 'mxcs_ans_log' ) && ( 'mediathek' !== $key || '' !== $teil ) ) { mxcs_ans_log( $uid, 'frei:' . ( 'mediathek' === $key ? 'med:' . sanitize_key( $teil ) : sanitize_key( $key ) ) ); } // Statistik: Angebot angesehen
+	if ( 'funktionen' === $key ) {
+		if ( ! function_exists( 'mxnw_funktionen_liste' ) ) { return null; }
+		$t = 'm' === $teil ? 'm' : 'b';
+		return array( 'k' => 'funktionen', 't' => 'm' === $t ? 'Mentor Portal' : 'BaseCamp', 's' => 'Alle Funktionen', 'h' => ( function_exists( 'mxnw_css' ) ? mxnw_css() : '' ) . mxnw_funktionen_liste( false, $t ), 'u' => add_query_arg( 'teil', $t, mxfrei_bc_url( 'funktionen' ) ), 'teil' => $t, 'f' => '#b98f2e', 'p' => '#fbf5e4' );
+	}
 	$farbe = mxfrei_farbe_fuer( $key ); $b = null;
 	if ( 'flux' === $key ) {
 		$x = apply_filters( 'mxco_ansicht', null, 'flux', $uid );
@@ -260,7 +265,7 @@ function mxfrei_buehne( $uid, $q ) {
 			$wort = array( 'Video', 'Videos' );
 			if ( $lek && 'mx_lektion' === get_post_type( $lek ) && 'mediathek' === mxfrei_key_fuer( $lek ) ) { $teil = mxfrei_teil_von( $lek ); }
 			elseif ( 'frequenzen' === $teil && function_exists( 'mxfq_html' ) && ( ! function_exists( 'mxfq_aktiv' ) || mxfq_aktiv() || current_user_can( 'manage_options' ) ) ) {
-				$b = array( 'k' => $key, 't' => $nm['frequenzen'][0], 's' => 'Mediathek', 'h' => mxfq_html( $uid ), 'u' => add_query_arg( 'teil', 'frequenzen', mxfrei_bc_url( 'mediathek' ) ) );
+				$b = array( 'k' => $key, 't' => $nm['frequenzen'][0], 's' => 'Mediathek', 'h' => mxfq_html( $uid ), 'u' => add_query_arg( 'teil', 'frequenzen', mxfrei_bc_url( 'mediathek' ) ), 'teil' => 'frequenzen' );
 			} elseif ( isset( $nm[ $teil ] ) && 'frequenzen' !== $teil ) { $lek = 0; }
 			else { return null; }
 			if ( ! $b ) {
@@ -348,49 +353,45 @@ function mxfrei_zeile( $href, $titel, $sub, $bild, $fb, $attr = ' data-b="1"', $
 	return '<a class="mxen-wt" href="' . esc_url( $href ) . '"' . $attr . '><span class="mxen-wi"' . ( $fb ? ' style="background-image:url(' . esc_url( $fb ) . ')"' : '' ) . '>' . ( $bild ? '<img src="' . esc_url( $bild ) . '" alt="" loading="lazy" onerror="this.remove()">' : '' ) . $symbol . '</span><span class="mxen-wx"><b>' . $titel . '</b><small>' . esc_html( $sub ) . '</small></span></a>';
 }
 
-// Die Regale: Weiter ansehen, Seminar, Geschenke von FLUX, Mediathek, Funktionen & Neues
-function mxfrei_regale_html( $uid, $d = null ) {
+// Die linke Spalte: kleine Kacheln nach Bereichen (Weiter ansehen, Mediathek, Geschenke von FLUX, Funktionen); rechts steht der Inhalt
+function mxfrei_nt( $href, $titel, $sub, $sym, $k = '', $te = '', $o = '' ) {
+	return '<a class="mxen-nt" href="' . esc_url( $href ) . '"' . ( '' !== $k ? ' data-b="1" data-k="' . esc_attr( $k ) . '" data-te="' . esc_attr( $te ) . '"' : '' ) . $o . '><i>' . $sym . '</i><span><b>' . $titel . '</b>' . ( '' !== (string) $sub ? '<small>' . esc_html( $sub ) . '</small>' : '' ) . '</span></a>';
+}
+function mxfrei_regale_html( $uid, $d = null, $akt = null ) {
 	$d = $d ?: mxfrei_daten( $uid ); $f = mxfrei_farben(); $h = '';
-	// 1. Weiter ansehen: schmale Leiste ohne großen Rahmen (nur eine Abkürzung)
+	$ak = is_array( $akt ) ? (string) ( $akt['k'] ?? '' ) : ''; $at = is_array( $akt ) && 'seminar' !== $ak ? (string) ( $akt['teil'] ?? '' ) : '';
+	$an = function ( $k, $te = '' ) use ( $ak, $at ) { return $ak === $k && $at === $te ? ' an' : ''; };
+	$mk = function ( $t, $k, $te = '' ) use ( $an ) { return str_replace( 'class="mxen-nt"', 'class="mxen-nt' . $an( $k, $te ) . '"', $t ); };
+	// 1. Weiter ansehen
 	if ( count( $d['weiter'] ) >= 2 ) {
-		$x = ''; foreach ( $d['weiter'] as $w ) { $x .= mxfrei_zeile( $w['href'], esc_html( $w['titel'] ), $w['sub'], $w['bild'], $w['fb'] ); }
-		$h .= '<div class="mxen-wl" id="mxen-wei"><b>Weiter ansehen</b><div class="mxen-wg">' . $x . '</div></div>';
+		$x = ''; foreach ( $d['weiter'] as $w ) { $x .= mxfrei_nt( $w['href'], esc_html( $w['titel'] ), $w['sub'], '&#9654;', 'weiter', '' ); }
+		$h .= mxfrei_regal( 'mxen-wei', $f['weiter'], 'Weiter ansehen', '', '<div class="mxen-nl">' . $x . '</div>' );
 	}
-	// 2. Mediathek: Seminar, Kongress, Interviews, Zoom und Frequenzen als Reiter, immer nur eine Videoreihe sichtbar
-	$s = $d['ang']['seminar']; $ch = ''; $x = ''; $akt = 'seminar';
+	// 2. Mediathek: Seminar, Kongress, Interviews, Zoom, Frequenzen
+	$s = $d['ang']['seminar']; $x = '';
+	$sy = array( 'seminar' => '&#127891;', 'kongress' => '&#127908;', 'interviews' => '&#128172;', 'zoom' => '&#127909;', 'frequenzen' => '&#127925;' );
 	if ( $d['sem'] ) {
-		$cs = ''; foreach ( $d['sem']['L'] as $i => $l ) { $cs .= mxfrei_karte( mxfrei_bc_url( 'seminar', $l['id'] ), esc_html( $l['title'] ), '', mxfrei_thumb( $l['id'] ), mxfrei_bild( 'seminar' ), array( 'nr' => $i + 1, 'done' => in_array( $l['id'], $d['sem']['done'], true ), 'play' => 1, 'lid' => $l['id'] ) ); }
-		$ch .= '<button type="button" class="mxen-ch an" data-t="seminar">Seminar <i>' . count( $d['sem']['L'] ) . '</i></button>';
-		$x .= '<div class="mxen-sk" data-t="seminar"><span><b>' . esc_html( $s[2] ) . '</b> · ' . (int) $d['sem']['n'] . ' von ' . (int) $d['sem']['tot'] . ' erledigt</span>'
-			. ( ! empty( $d['sem']['start'] ) ? '<button type="button" class="mxen-rs" data-reset="seminar" data-frage="Seminar neu beginnen? Dein Fortschritt wird zurückgesetzt, alle Lektionen sind wieder offen.">&#8634; Neu beginnen</button>' : '' ) . '</div>'
-			. '<div class="mxen-rw" data-t="seminar">' . $cs . '</div>';
+		$x .= $mk( mxfrei_nt( mxfrei_bc_url( 'seminar', $d['sem']['next'] ), esc_html( $s[2] ), (int) $d['sem']['n'] . ' von ' . (int) $d['sem']['tot'] . ' erledigt', $sy['seminar'], 'seminar' ), 'seminar' );
+		if ( ! empty( $d['sem']['start'] ) ) { $x .= '<button type="button" class="mxen-rs2" data-reset="seminar" data-frage="Seminar neu beginnen? Dein Fortschritt wird zurückgesetzt, alle Lektionen sind wieder offen.">&#8634; Seminar neu beginnen</button>'; }
 	} else {
-		$ch .= '<button type="button" class="mxen-ch an" data-t="seminar">Seminar</button>';
-		$x .= '<div class="mxen-rw" data-t="seminar">' . mxfrei_karte( $s[4] ? mxfrei_bc_url( 'seminar' ) : $s[5], esc_html( $s[2] ), $s[3], '', mxfrei_bild( 'seminar' ), array( 'play' => 1, 'ext' => ! $s[4] ) ) . '</div>';
+		$x .= mxfrei_nt( $s[4] ? mxfrei_bc_url( 'seminar' ) : $s[5], esc_html( $s[2] ), 'Seminar', $sy['seminar'], $s[4] ? 'seminar' : '' );
 	}
 	foreach ( (array) $d['med'] as $sl => $t ) {
-		$ch .= '<button type="button" class="mxen-ch" data-t="' . esc_attr( $sl ) . '">' . esc_html( $t['name'] ) . ( $t['L'] ? ' <i>' . count( $t['L'] ) . '</i>' : '' ) . '</button>';
-		$x .= '<div class="mxen-rw" data-t="' . esc_attr( $sl ) . '" hidden>';
-		if ( $t['L'] ) { foreach ( $t['L'] as $i => $l ) { $x .= mxfrei_karte( mxfrei_bc_url( 'mediathek', $l['id'] ), esc_html( $l['title'] ), '', mxfrei_thumb( $l['id'] ), mxfrei_bild( $sl ), array( 'done' => in_array( $l['id'], $d['meddone'], true ), 'play' => 1, 'lid' => $l['id'] ) ); } }
-		else { $x .= mxfrei_karte( add_query_arg( 'teil', $sl, mxfrei_bc_url( 'mediathek' ) ), 'Unsere Lieblingsfrequenzen', $t['sub'], '', mxfrei_bild( $sl ), array( 'play' => 1 ) ); }
-		$x .= '</div>';
+		$x .= $mk( mxfrei_nt( add_query_arg( 'teil', $sl, mxfrei_bc_url( 'mediathek' ) ), esc_html( $t['name'] ), $t['L'] ? count( $t['L'] ) . ' Videos' : 'Frequenzen', $sy[ $sl ] ?? '&#127916;', 'mediathek', $sl ), 'mediathek', $sl );
 	}
-	if ( ! $d['med'] && ! $d['ang']['mediathek'][4] ) {
-		$a = $d['ang']['mediathek'];
-		$ch .= '<button type="button" class="mxen-ch" data-t="mediathek">' . esc_html( $a[2] ) . '</button>';
-		$x .= '<div class="mxen-rw" data-t="mediathek" hidden>' . mxfrei_karte( $a[5], esc_html( $a[2] ), $a[3], '', mxfrei_bild( 'kongress' ), array( 'ext' => 1 ) ) . '</div>';
-	}
-	$h .= mxfrei_regal( 'mxen-med', $f['mediathek'], 'Mediathek', '', '<div class="mxen-chs">' . $ch . '</div>' . $x, true );
-	// 3. Geschenke von FLUX: vier Bild-Karten in einer Reihe, eigener Rahmen in Grün-Türkis
+	if ( ! $d['med'] && ! $d['ang']['mediathek'][4] ) { $a = $d['ang']['mediathek']; $x .= mxfrei_nt( $a[5], esc_html( $a[2] ), $a[3], '&#127916;' ); }
+	$h .= mxfrei_regal( 'mxen-med', $f['mediathek'], 'Mediathek', '', '<div class="mxen-nl">' . $x . '</div>' );
+	// 3. Geschenke von FLUX
 	$x = '';
-	foreach ( array( 'lightreset', 'changenow' ) as $k ) { $a = $d['ang'][ $k ]; $x .= mxfrei_karte( $a[4] ? mxfrei_bc_url( $k ) : $a[5], esc_html( $a[2] ), $a[3], '', mxfrei_bild( $k ), array( 'ext' => ! $a[4] ) ); }
-	if ( function_exists( 'mxco_url' ) && function_exists( 'mxcb_fq_html' ) ) { $x .= mxfrei_karte( mxfrei_bc_url( 'flux' ), 'Frage an FLUX', 'Jede Woche eine Frage', '', mxfrei_bild( 'flux' ) ); }
-	if ( function_exists( 'mxtg_karte' ) && function_exists( 'mxtg_heute' ) && function_exists( 'mxht_karte_btn' ) && mxtg_karte( mxtg_heute() ) ) { $x .= mxfrei_karte( '#', 'Tageskarte', 'Dein Impuls für heute', '', mxfrei_bild( 'tageskarte' ), array( 'clk' => '#mxht-kb' ) ); }
-	$h .= mxfrei_regal( 'mxen-ges', $f['flux'], 'Geschenke von FLUX', '', '<div class="mxen-g4">' . $x . '</div>' );
-	// Funktionen & Neues
-	if ( function_exists( 'mxnw_kachel' ) ) {
-		$x = mxfrei_zeile( '#', 'Funktionen', 'Was es im BaseCamp und im Mentor Portal alles gibt', '', '', ' data-clk="#mxnw-f"', '<i>&#129517;</i>' );
-		$h .= mxfrei_regal( 'mxen-neu', $f['neu'], 'Funktionen', '', '<div class="mxen-wg">' . $x . '</div>' );
+	foreach ( array( 'lightreset' => '&#10024;', 'changenow' => '&#127873;' ) as $k => $sym ) { $a = $d['ang'][ $k ]; $x .= $mk( mxfrei_nt( $a[4] ? mxfrei_bc_url( $k ) : $a[5], esc_html( $a[2] ), $a[3], $sym, $a[4] ? $k : '' ), $k ); }
+	if ( function_exists( 'mxco_url' ) && function_exists( 'mxcb_fq_html' ) ) { $x .= $mk( mxfrei_nt( mxfrei_bc_url( 'flux' ), 'Frage an FLUX', 'Jede Woche eine Frage', '&#128302;', 'flux' ), 'flux' ); }
+	if ( function_exists( 'mxtg_karte' ) && function_exists( 'mxtg_heute' ) && function_exists( 'mxht_karte_btn' ) && mxtg_karte( mxtg_heute() ) ) { $x .= mxfrei_nt( '#', 'Tageskarte', 'Impuls für heute', '&#127183;', '', '', ' data-clk="#mxht-kb"' ); }
+	$h .= mxfrei_regal( 'mxen-ges', $f['flux'], 'Geschenke von FLUX', '', '<div class="mxen-nl">' . $x . '</div>' );
+	// 4. Funktionen: BaseCamp und Mentor Portal, der Inhalt steht rechts
+	if ( function_exists( 'mxnw_funktionen_liste' ) ) {
+		$x = $mk( mxfrei_nt( add_query_arg( 'teil', 'b', mxfrei_bc_url( 'funktionen' ) ), 'BaseCamp', 'Alle Funktionen', '&#127957;', 'funktionen', 'b' ), 'funktionen', 'b' )
+			. $mk( mxfrei_nt( add_query_arg( 'teil', 'm', mxfrei_bc_url( 'funktionen' ) ), 'Mentor Portal', 'Alle Funktionen', '&#127756;', 'funktionen', 'm' ), 'funktionen', 'm' );
+		$h .= mxfrei_regal( 'mxen-neu', $f['neu'], 'Funktionen', '', '<div class="mxen-nl">' . $x . '</div>' );
 	}
 	return $h;
 }
@@ -398,7 +399,7 @@ function mxfrei_regale_html( $uid, $d = null ) {
 // Startbild der Bühne (solange nichts geöffnet ist): Erklärung links, rechts das Bild zum Weitermachen
 function mxfrei_poster_html( $uid, $d = null ) {
 	$d = $d ?: mxfrei_daten( $uid ); $w = $d['weiter'] ? $d['weiter'][0] : null;
-	$h = '<div class="mxen-pt"><h2>Entdecken</h2><p>Seminar, Geschenke von FLUX und Mediathek. Alles öffnet direkt hier oben.</p>';
+	$h = '<div class="mxen-pt"><h2>Entdecken</h2><p>Seminar, Mediathek, Geschenke von FLUX und alle Funktionen. Wähle einen Bereich, der Inhalt öffnet direkt hier.</p>';
 	if ( $w ) { $h .= '<a class="mxen-btn" data-b="1" href="' . esc_url( $w['href'] ) . '">&#9654; ' . esc_html( $w['btn'] ) . '</a><span class="mxen-pz"><b>' . esc_html( $w['titel'] ) . '</b> · ' . esc_html( $w['sub'] ) . '</span>'; }
 	$h .= '</div>';
 	if ( $w ) { $h .= '<a class="mxen-pi" data-b="1" href="' . esc_url( $w['href'] ) . '" aria-label="' . esc_attr( $w['btn'] ) . '"' . ( $w['fb'] ? ' style="background-image:url(' . esc_url( $w['fb'] ) . ')"' : '' ) . '>' . ( $w['bild'] ? '<img src="' . esc_url( $w['bild'] ) . '" alt="" onerror="this.remove()">' : '' ) . '<i>&#9654;</i></a>'; }
@@ -420,7 +421,7 @@ function mxfrei_css() {
 .mxen-pi{position:relative;display:block;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#d9d2ff center/cover no-repeat}
 .mxen-pi>img,.mxen-ci>img,.mxen-wi>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .mxen-pi i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.93);color:#5b47c9;font-style:normal;font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center;padding-left:5px}
-@media(min-width:800px){.mxen-po{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:26px;padding:22px 22px 22px 28px}.mxen-po h2{font-size:32px!important}.mxen-po p{font-size:16px}}
+@media(min-width:1300px){.mxen-po{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:26px;padding:22px 22px 22px 28px}.mxen-po h2{font-size:32px!important}.mxen-po p{font-size:16px}}
 .mxen-kopf{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px 9px 16px;background:var(--f,#6f5fd0);color:#fff}
 .mxen-kopf b{display:block;font-size:16.5px;line-height:1.25;color:#fff}.mxen-kopf span{display:block;font-size:12.5px;line-height:1.3;color:#fff}
 .mxen button.mxen-x{all:unset;box-sizing:border-box;flex:none;cursor:pointer;min-height:38px;padding:8px 14px;border-radius:999px;background:#fff;color:#14112b;font-weight:800;font-size:13.5px;line-height:1.2;white-space:nowrap;-webkit-tap-highlight-color:transparent}
@@ -471,6 +472,14 @@ function mxfrei_css() {
 .mxen-rg{margin:0 0 22px}
 .mxen-sk{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 10px;margin:0 0 10px;font-size:13px;line-height:1.3;color:#3d3766}.mxen-sk b{font-weight:800}
 .mxen-sk .mxen-rs{all:unset;box-sizing:border-box;cursor:pointer;flex:none;min-height:32px;padding:4px 12px;border:1.5px solid var(--f);border-radius:999px;color:#14112b;font-size:12.5px;font-weight:700;-webkit-tap-highlight-color:transparent}
+.mxen{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}.mxen>#mxen-r{order:0;min-width:0}.mxen>.mxen-bu{order:1;margin:0;min-width:0}
+.mxen-nl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.mxen-rg{margin:0 0 10px}.mxen-ri{padding:9px}
+.mxen a.mxen-nt{display:flex;align-items:center;gap:9px;min-height:48px;padding:6px 9px;border-radius:12px;background:#fffdf8;border:1px solid #af8e3f;color:#1a1530!important;text-decoration:none!important;-webkit-tap-highlight-color:transparent}
+.mxen-nt i{flex:none;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:17px;line-height:1;background:#f3ecdc}
+.mxen-nt span{min-width:0}.mxen-nt b{display:block;font-size:13.5px;line-height:1.2;color:#1a1530;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mxen-nt small{display:none;font-size:12px;line-height:1.25;color:#4a4630;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mxen a.mxen-nt.an{background:linear-gradient(180deg,#ebd38f,#d1ab56);border-color:#6b5217}
+.mxen button.mxen-rs2{all:unset;box-sizing:border-box;cursor:pointer;grid-column:1/-1;min-height:32px;padding:4px 12px;border:1px dashed #af8e3f;border-radius:10px;color:#1a1530;font-size:12.5px;font-weight:700;text-align:center;-webkit-tap-highlight-color:transparent}.mxen button.mxen-rs2:disabled{opacity:.6}
+@media(min-width:900px){.mxen{grid-template-columns:290px minmax(0,1fr)}.mxen>#mxen-r{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;scrollbar-width:thin}.mxen-nl{grid-template-columns:1fr}.mxen-nt small{display:block}}
 .mxen [hidden]{display:none!important}
 CSS
 	. '</style>';
@@ -482,6 +491,7 @@ function mxfrei_js() {
   if(window.mxenInit)return;window.mxenInit=1;
   var W=document.getElementById("mxen");if(!W||!window.fetch||!window.history||!history.pushState)return;
   var BU=document.getElementById("mxen-bu"),PO=document.getElementById("mxen-po"),OF=document.getElementById("mxen-of"),B=document.getElementById("mxen-b"),T=document.getElementById("mxen-t"),S=document.getElementById("mxen-s"),R=document.getElementById("mxen-r");
+  var akt=null;function markieren(b){akt=b||null;var k=b?b.k:"",te=b&&b.k!=="seminar"?(b.teil||""):"";R.querySelectorAll("[data-k]").forEach(function(a){a.classList.toggle("an",!!b&&a.getAttribute("data-k")===k&&(a.getAttribute("data-te")||"")===te)})}
   var BASIS=new URL(W.getAttribute("data-u"),location.href),offen=!OF.hidden,gepusht=false,y0=0,teil="",lauf=0,jetzt=offen?location.href:"";
   function istEnt(u){return u.origin===BASIS.origin&&u.pathname===BASIS.pathname&&u.searchParams.get("ansicht")==="entdecken"}
   function mitMxb(href,voll){var u=new URL(href,location.href);u.hash="";u.searchParams.set("mxb","1");if(voll)u.searchParams.set("mxr","1");return u.toString()}
@@ -494,14 +504,14 @@ function mxfrei_js() {
   }
   function zeig(b,auto,meld){
     BU.style.setProperty("--f",b.f);BU.style.setProperty("--p",b.p);T.textContent=b.t;S.textContent=b.s;
-    fuell((meld?'<p class="mxen-meld">'+meld+"</p>":"")+b.h,auto);PO.hidden=true;OF.hidden=false;offen=true;if(b.teil)setTeil(b.teil);
+    markieren(b);fuell((meld?'<p class="mxen-meld">'+meld+"</p>":"")+b.h,auto);PO.hidden=true;OF.hidden=false;offen=true;if(b.teil)setTeil(b.teil);
   }
   function regale(j){
-    if(j&&typeof j.r==="string"){R.innerHTML=j.r;if(teil)setTeil(teil);pfeile();bilder(0)}
+    if(j&&typeof j.r==="string"){R.innerHTML=j.r;markieren(akt);if(teil)setTeil(teil);pfeile();bilder(0)}
     if(j&&typeof j.p==="string")PO.innerHTML=j.p;
   }
   function zuUI(){
-    lauf++;B.innerHTML="";OF.hidden=true;PO.hidden=false;offen=false;jetzt="";BU.style.removeProperty("--f");BU.style.removeProperty("--p");
+    lauf++;markieren(null);B.innerHTML="";OF.hidden=true;PO.hidden=false;offen=false;jetzt="";BU.style.removeProperty("--f");BU.style.removeProperty("--p");
     try{window.scrollTo(0,y0)}catch(e){}
     fetch(mitMxb(BASIS.toString(),true),{credentials:"same-origin"}).then(function(r){return r.json()}).then(regale).catch(function(){});
   }
@@ -601,7 +611,7 @@ function mxfrei_html( $uid = 0, $b = null ) {
 	$h .= '<section class="mxen-bu" id="mxen-bu"' . ( $b ? ' style="--f:' . esc_attr( $b['f'] ) . ';--p:' . esc_attr( $b['p'] ) . '"' : '' ) . '><div class="mxen-po" id="mxen-po"' . ( $b ? ' hidden' : '' ) . '>' . mxfrei_poster_html( $uid, $d ) . '</div>'
 		. '<div class="mxen-of" id="mxen-of"' . ( $b ? '' : ' hidden' ) . '><div class="mxen-kopf"><div><b id="mxen-t">' . esc_html( $b ? $b['t'] : '' ) . '</b><span id="mxen-s">' . esc_html( $b ? $b['s'] : '' ) . '</span></div><button type="button" class="mxen-x">&#10005; Schließen</button></div>'
 		. '<div class="mxen-b mxk" id="mxen-b">' . ( $b ? $b['h'] : '' ) . '</div></div></section>';
-	$h .= '<div id="mxen-r">' . mxfrei_regale_html( $uid, $d ) . '</div></div>';
+	$h .= '<div id="mxen-r">' . mxfrei_regale_html( $uid, $d, $b ) . '</div></div>';
 	// Tageskarte und Funktionen & Neues öffnen ihre Fenster auch hier
 	if ( function_exists( 'mxht_karte_btn' ) ) { $h .= '<div hidden>' . mxht_karte_btn( $uid ) . '</div>'; }
 	if ( function_exists( 'mxnw_kachel' ) ) { $nk = mxnw_kachel(); $h .= '<div hidden>' . $nk[0] . '</div>' . $nk[1]; }
