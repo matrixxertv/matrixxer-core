@@ -390,7 +390,7 @@ function mxtb_eintraege_laden( $uid ) {
 	}
 	ksort( $e ); return $e;
 }
-function mxtb_eintraege_save( $e ) { ksort( $e ); update_user_meta( get_current_user_id(), 'mxtb_e', $e ); mxtb_cache_leer( get_current_user_id() ); }
+function mxtb_eintraege_save( $e ) { ksort( $e ); update_user_meta( get_current_user_id(), 'mxtb_e', $e ); mxtb_cache_leer( get_current_user_id() ); if ( function_exists( 'mxtg_ch_ereignis' ) ) { mxtg_ch_ereignis( get_current_user_id(), 'logbuch' ); } }
 // Tagebuch-Einträge eines Tages: tx (alle Texte zusammen, für Verlauf, Statistik, Export), alma/luna (irgendein Eintrag geteilt) werden aus der Liste txl abgeleitet
 function mxtb_tx_sync( &$x ) {
 	$l = array(); foreach ( (array) ( $x['txl'] ?? array() ) as $en ) { if ( is_array( $en ) && '' !== trim( (string) ( $en['tx'] ?? '' ) ) ) { $l[] = $en; } }

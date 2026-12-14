@@ -482,11 +482,48 @@ add_action( 'init', function () {
 	$n = preg_replace( array( '/^(.*\|\s*meditation\s*\|\s*)600(\s*(\|.*)?)$/mi', '/^(.*\|\s*atem\s*\|\s*)600(\s*(\|.*)?)$/mi', '/^(.*\|\s*dankbarkeit\s*\|\s*)200(\s*(\|.*)?)$/mi' ), array( '${1}100${2}', '${1}250${2}', '${1}300${2}' ), $txt );
 	if ( $n !== $txt ) { update_option( 'mxtg_challenges', $n, false ); }
 }, 13 );
+// Weitere Quellen für Challenges (neben den Zählern): vordefiniert, damit die Karte immer gleich gut aussieht.
+// Je Quelle: Name, Symbol, Einheit, Ziel-Seite und eine Zählfunktion ( Mitglied oder 0 für alle, Starttag, Endtag ) => Anzahl
+function mxtg_ch_quellen() {
+	static $q = null; if ( null !== $q ) { return $q; }
+	$traum = function ( $arten ) {
+		return function ( $uid, $a, $b ) use ( $arten ) {
+			if ( ! function_exists( 'mxtr_t' ) ) { return 0; } global $wpdb;
+			$w = $arten ? ' AND art IN (\'' . implode( "','", array_map( 'esc_sql', $arten ) ) . '\')' : " AND art<>'nichts'";
+			return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxtr_t( 'eintrag' ) . ' WHERE tag>=%s AND tag<=%s' . $w . ( $uid ? ' AND user_id=%d' : '' ), $uid ? array( $a, $b, $uid ) : array( $a, $b ) ) );
+		};
+	};
+	$ereignis = function ( $key ) {
+		return function ( $uid, $a, $b ) use ( $key ) {
+			if ( ! function_exists( 'mxz_t' ) ) { return 0; } global $wpdb;
+			return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COALESCE(SUM(wert),0) FROM ' . mxz_t() . " WHERE zaehler=%s AND art='a' AND tag>=%s AND tag<=%s" . ( $uid ? ' AND user_id=%d' : '' ), $uid ? array( 'q_' . $key, $a, $b, $uid ) : array( 'q_' . $key, $a, $b ) ) );
+		};
+	};
+	$nl = function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'nachtlabor' ) ) : '';
+	$q = array(
+		'traum'     => array( 'name' => 'Erinnerte Träume', 'icon' => '🌙', 'einheit' => 'erinnerte Träume', 'url' => $nl, 'n' => $traum( array() ) ),
+		'klartraum' => array( 'name' => 'Klarträume', 'icon' => '✨', 'einheit' => 'Klarträume', 'url' => $nl, 'n' => $traum( array( 'klar' ) ) ),
+		'astral'    => array( 'name' => 'Astralreisen', 'icon' => '🚀', 'einheit' => 'Astralreisen', 'url' => $nl, 'n' => $traum( array( 'astral' ) ) ),
+		'talk'      => array( 'name' => 'Talk-Beiträge und Antworten', 'icon' => '💬', 'einheit' => 'Beiträge und Antworten', 'url' => function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'lesen' ) ) : '', 'n' => function ( $uid, $a, $b ) {
+			if ( ! function_exists( 'mxax_t' ) ) { return 0; } global $wpdb; $n = 0;
+			foreach ( array( 'post', 'antw' ) as $t ) { $n += (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxax_t( $t ) . ' WHERE geloescht IS NULL AND DATE(datum)>=%s AND DATE(datum)<=%s' . ( $uid ? ' AND user_id=%d' : '' ), $uid ? array( $a, $b, $uid ) : array( $a, $b ) ) ); }
+			return $n; } ),
+		'logbuch'   => array( 'name' => 'Logbuch-Tage', 'icon' => '📓', 'einheit' => 'Logbuch-Einträge', 'url' => function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'privat' ) ) : '', 'n' => $ereignis( 'logbuch' ) ),
+	);
+	return $q;
+}
+function mxtg_ch_quelle( $k ) { $q = mxtg_ch_quellen(); return $q[ $k ] ?? null; }
+// Ereignis für eine Quelle festhalten (höchstens einmal pro Tag und Person)
+function mxtg_ch_ereignis( $uid, $key ) {
+	if ( ! $uid || ! function_exists( 'mxz_t' ) ) { return; } global $wpdb; $tag = current_time( 'Y-m-d' ); $z = 'q_' . sanitize_key( $key );
+	if ( $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxz_t() . ' WHERE user_id=%d AND zaehler=%s AND tag=%s LIMIT 1', $uid, $z, $tag ) ) ) { return; }
+	$wpdb->insert( mxz_t(), array( 'user_id' => $uid, 'zaehler' => $z, 'tag' => $tag, 'zeit' => current_time( 'mysql' ), 'art' => 'a', 'wert' => 1 ) );
+}
 function mxtg_ch_liste() {
 	$txt = trim( (string) get_option( 'mxtg_challenges', '' ) ); if ( '' === $txt ) { $txt = mxtg_ch_standard(); } $o = array();
 	foreach ( preg_split( '/\r?\n/', $txt ) as $z ) {
 		$p = array_map( 'trim', explode( '|', $z ) ); if ( count( $p ) < 3 || '' === $p[0] ) { continue; }
-		if ( function_exists( 'mxz_c' ) && ! mxz_c( sanitize_key( $p[1] ) ) ) { continue; }
+		if ( function_exists( 'mxz_c' ) && ! mxz_c( sanitize_key( $p[1] ) ) && ! mxtg_ch_quelle( sanitize_key( $p[1] ) ) ) { continue; }
 		$o[] = array( 'titel' => $p[0], 'z' => sanitize_key( $p[1] ), 'ziel' => max( 1, (int) $p[2] ), 'einheit' => $p[3] ?? '' );
 	}
 	return $o;
@@ -522,6 +559,12 @@ function mxtg_ch_aktuell( $versatz = 0 ) {
 }
 function mxtg_ch_zeitraum( $c ) { return wp_date( 'j.n.', strtotime( $c['start'] . ' 12:00:00 UTC' ) ) . ' bis ' . wp_date( 'j.n.Y', strtotime( $c['ende'] . ' 12:00:00 UTC' ) ); }
 function mxtg_ch_stand( $c, $uid ) {
+	if ( $qq = mxtg_ch_quelle( $c['z'] ) ) {
+		$key = 'mxtg_ch_' . md5( $c['z'] . $c['start'] ); $g = get_transient( $key );
+		if ( false === $g ) { $g = array( (int) $qq['n']( 0, $c['start'], $c['ende'] ), 0 ); set_transient( $key, $g, $c['ende'] < gmdate( 'Y-m-d', current_time( 'timestamp' ) ) ? HOUR_IN_SECONDS : 20 ); }
+		$mein = (int) $qq['n']( (int) $uid, $c['start'], $c['ende'] );
+		return array( 'summe' => $g[0], 'mitglieder' => $g[1], 'mein' => $mein, 'pct' => min( 100, (int) round( 100 * $g[0] / max( 1, $c['ziel'] ) ) ) );
+	}
 	if ( ! function_exists( 'mxz_t' ) ) { return null; }
 	$key = 'mxtg_ch_' . md5( $c['z'] . $c['start'] ); $g = get_transient( $key );
 	if ( false === $g ) {
@@ -575,7 +618,7 @@ function mxtg_admin_page() {
 // Admin-Bereich (Matrixxer-Admin am Handy): Inhalte, Challenges
 function mxtg_admin_html( $n ) {
 	$l = mxtg_ch_liste(); $z = function_exists( 'mxz_liste' ) ? (array) mxz_liste() : array();
-	$opt = function ( $sel ) use ( $z ) { $o = ''; foreach ( $z as $c ) { $o .= '<option value="' . esc_attr( $c['slug'] ) . '"' . selected( $sel, $c['slug'], false ) . '>' . esc_html( trim( ( $c['icon'] ?? '' ) . ' ' . $c['titel'] ) ) . '</option>'; } return $o; };
+	$opt = function ( $sel ) use ( $z ) { $o = '<optgroup label="Zähler">'; foreach ( $z as $c ) { $o .= '<option value="' . esc_attr( $c['slug'] ) . '"' . selected( $sel, $c['slug'], false ) . '>' . esc_html( trim( ( $c['icon'] ?? '' ) . ' ' . $c['titel'] ) ) . '</option>'; } $o .= '</optgroup><optgroup label="Weitere Bereiche">'; foreach ( mxtg_ch_quellen() as $k => $q ) { $o .= '<option value="' . esc_attr( $k ) . '"' . selected( $sel, $k, false ) . '>' . esc_html( $q['icon'] . ' ' . $q['name'] ) . '</option>'; } return $o . '</optgroup>'; };
 	$ak = mxtg_ch_aktuell(); $nx = mxtg_ch_aktuell( 1 );
 	$h = '<div class="mxk-card"><h3>🤝 Wochenchallenges</h3><p class="mxk-small" style="margin:0">Jede Woche (Montag bis Sonntag) zählt das ganze BaseCamp gemeinsam auf ein Ziel. Die Challenges wechseln der Reihe nach. Die Challenge steht direkt im passenden Zähler auf der Startseite.</p>'
 		. ( $ak ? '<p style="margin:10px 0 0"><b>Diese Woche:</b> ' . esc_html( $ak['titel'] ) . ' (Ziel ' . (int) $ak['ziel'] . ' ' . esc_html( $ak['einheit'] ) . ')</p>' : '' )
@@ -607,7 +650,7 @@ function mxtg_admin_speichern( $P ) {
 		if ( isset( $d[ $i ] ) ) { continue; }
 		$titel = trim( str_replace( array( '|', "\n", "\r" ), ' ', sanitize_text_field( (string) $titel ) ) ); $zk = sanitize_key( (string) ( $z[ $i ] ?? '' ) ); $ziel = (int) ( $g[ $i ] ?? 0 ); $ein = trim( str_replace( array( '|', "\n", "\r" ), ' ', sanitize_text_field( (string) ( $e[ $i ] ?? '' ) ) ) );
 		if ( '' === $titel || '' === $zk || $ziel < 1 ) { continue; }
-		if ( function_exists( 'mxz_c' ) && ! mxz_c( $zk ) ) { continue; }
+		if ( function_exists( 'mxz_c' ) && ! mxz_c( $zk ) && ! mxtg_ch_quelle( $zk ) ) { continue; }
 		$o[] = $titel . ' | ' . $zk . ' | ' . $ziel . ' | ' . $ein;
 	}
 	if ( ! $o ) { return 'Es muss mindestens eine Challenge bleiben, nichts gespeichert.'; }
