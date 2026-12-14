@@ -347,7 +347,7 @@ function mxdd_html( $uid ) {
 	if ( function_exists( 'mxst_voll' ) && function_exists( 'mxst_html' ) && mxst_voll() ) {
 		$tabs = '<div class="mxdd-tabs"><button type="button" class="on" data-t="d">☀️ Daily ToDo</button><button type="button" data-t="r">🧘 Ruhepol</button></div>';
 	}
-	return mxdd_css() . mxdd_kompakt_css() . '<div class="mxdd-w">' . $tabs . '<div class="mxdd"' . $wurzel . '>' . $top . $h . $zkh . $ft . '</div><div class="mxdd-rp" hidden></div></div>' . mxdd_js() . mxdd_stationen_js() . ( '' !== $tabs ? mxdd_tabs_js() : '' );
+	return mxdd_css() . mxdd_kompakt_css() . '<div class="mxdd-w">' . $tabs . '<div class="mxdd"' . $wurzel . '>' . $top . $h . $zkh . (string) apply_filters( 'mxdd_unten', '', $uid ) . $ft . '</div><div class="mxdd-rp" hidden></div></div>' . mxdd_js() . mxdd_stationen_js() . ( '' !== $tabs ? mxdd_tabs_js() : '' );
 }
 // Seit 1.534.0: die Zähler als kompakte Kacheln unten in „Mein Tag“, direkt zum Antippen (gleiche Auswahl wie die Zähler-Karte oben; ausgeblendete Zähler fehlen auch hier).
 function mxdd_zaehler_html( $uid ) {
