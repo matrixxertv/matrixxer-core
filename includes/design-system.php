@@ -1833,6 +1833,6 @@ add_action( 'wp_head', function () {
 		. 'html body:is(.mxum-w,.mxum-an,body) .mxse-w.mxse-w.mxse-w .mxse-shb.mxse-shb>.mxse-p:not([data-k=admin]):not([data-k=abmelden]) .mxse-d.mxse-d[open]{background:#e6dfcc!important;border:2px solid #b08f3c!important;box-shadow:0 2px 10px rgba(80,60,10,.18)!important;padding:0 12px 4px!important}'
 		. 'html body:is(.mxum-w,.mxum-an,body) .mxse-w.mxse-w.mxse-w .mxse-shb.mxse-shb>.mxse-p:not([data-k=admin]):not([data-k=abmelden]) .mxse-d.mxse-d[open]>summary{border-bottom:1px solid rgba(175,142,63,.6)!important;margin:0 -12px 8px!important;padding-left:12px!important;background:rgba(255,255,255,.35)!important}'
 		. 'html body:is(.mxum-w,.mxum-an,body) .mxse-w.mxse-w.mxse-w .mxse-shb.mxse-shb>.mxse-p:not([data-k=admin]):not([data-k=abmelden]) .mxse-d.mxse-d:first-child{border-top:1px solid rgba(175,142,63,.55)!important}'
-		. '@media(min-width:1000px){html body:is(.mxum-w,.mxum-an,body) .mxse-w.mxse-w.mxse-w:has(.mxse-tabs button.on[data-tab=mp]) .mxse-2>.mxse-ov{min-height:880px!important}}'
+		. '@media(min-width:1000px){html body:is(.mxum-w,.mxum-an,body) .mxse-w.mxse-w.mxse-w:has(.mxse-tabs button.on:is([data-tab=mp],[data-tab=ad])) .mxse-2>.mxse-ov{min-height:880px!important}}'
 		. '</style>';
 }, 200 );
