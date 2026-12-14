@@ -588,6 +588,16 @@ html body .mxen.mxen #mxen-med .mxen-sk,html body .mxen.mxen #mxen-med .mxen-sk 
 html body .mxen.mxen #mxen-med .mxen-sk .mxen-rs{border-color:#b98f2e!important;color:#6b5217!important}
 html body .mxen.mxen #mxen-med a.mxen-c,html body .mxen.mxen #mxen-ges a.mxen-c{background:#fffdf8!important}
 html body .mxen.mxen #mxen-ges a.mxen-c{background:#f9fffd!important}
+/* 1.846.1 Entdecken: alle Regale mit goldenem Rand, goldene Überschriftenleiste, keine blauen/türkisen Töne */
+html body .mxen.mxen .mxen-rg{background:#f3ecdc!important;border:2px solid #af8e3f!important;box-shadow:0 0 8px rgba(222,200,146,.35)!important}
+html body .mxen.mxen .mxen-rg .mxen-rh{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;border-bottom:1px solid #af8e3f!important}
+html body .mxen.mxen .mxen-rg .mxen-rh h3,html body .mxen.mxen .mxen-rg .mxen-rh em,html body .mxen.mxen .mxen-rg .mxen-rh h3 i{color:#1a1200!important;-webkit-text-fill-color:#1a1200!important}
+html body .mxen.mxen .mxen-rg .mxen-rh .mxen-rs{border-color:#6b5217!important;color:#1a1200!important;-webkit-text-fill-color:#1a1200!important}
+html body .mxen.mxen #mxen-ges,html body .mxen.mxen #mxen-med{border:2px solid #af8e3f!important;border-top:2px solid #af8e3f!important;box-shadow:0 0 8px rgba(222,200,146,.35)!important}
+html body .mxen.mxen #mxen-ges .mxen-rh,html body .mxen.mxen #mxen-med .mxen-rh{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;border-bottom:1px solid #af8e3f!important}
+html body .mxen.mxen #mxen-ges .mxen-rh h3{color:#1a1200!important;-webkit-text-fill-color:#1a1200!important}
+html body .mxen.mxen #mxen-ges{background:#f3ecdc!important}
+html body .mxen.mxen #mxen-ges a.mxen-c,html body .mxen.mxen .mxen-rg a.mxen-c{background:#fffdf8!important;border:1px solid #af8e3f!important}
 /* 1.573.29 Frage an FLUX + Funktionen & Neues: Schwarz/Gold, Inhalt in Sand */
 html body .mxfq.mxfq .mxfq-kopf{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.3)!important}
 html body .mxfq.mxfq .mxfq-kopf h3{color:#ebd38f!important}
