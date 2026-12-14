@@ -562,6 +562,8 @@ add_action( 'wp_ajax_mxa_zx', function () {
 // Welche Zähler die Person ausgeblendet hat (Konto & Einstellungen, Zähler). Schlüssel: Kürzel des Zählers, x_int, x_satz, bo_a (Aspektwechsel), bo_s (Reality Switch)
 function mxa_zk_aus( $uid ) { $m = get_user_meta( $uid, 'mxa_zk_aus', true ); return is_array( $m ) ? array_fill_keys( array_map( 'strval', $m ), 1 ) : array(); }
 // Alle Zähler, die in der Zähler-Karte stehen können: Schlüssel => Name
+// Die Zähler, die man in den Einstellungen ein- und ausblendet (seit 1.833.0: nur noch diese fünf)
+function mxa_zk_sichtbar( $uid ) { $o = array(); $l = function_exists( 'mxz_liste' ) ? mxz_liste() : array(); foreach ( function_exists( 'mxz_karte_slugs' ) ? mxz_karte_slugs() : array() as $k ) { if ( isset( $l[ $k ] ) ) { $o[ $k ] = trim( (string) ( $l[ $k ]['icon'] ?? '' ) . ' ' . (string) $l[ $k ]['titel'] ); } } $a = mxa_zk_alle( $uid ); foreach ( array( 'x_int', 'x_satz' ) as $k ) { if ( isset( $a[ $k ] ) ) { $o[ $k ] = $a[ $k ]; } } return $o; }
 function mxa_zk_alle( $uid ) {
 	$o = array();
 	if ( function_exists( 'mxz_liste' ) ) { foreach ( (array) mxz_liste() as $c ) { $o[ (string) $c['slug'] ] = trim( (string) ( $c['icon'] ?? '' ) . ' ' . (string) $c['titel'] ); } $ec = function_exists( 'mxz_eigen_c' ) ? mxz_eigen_c( $uid ) : null; if ( $ec ) { $o['eigen'] = trim( (string) ( $ec['icon'] ?? '' ) . ' ' . (string) $ec['titel'] ); } }
@@ -573,7 +575,7 @@ function mxa_zk_zeilen( $uid, $sub = false ) {
 	$zsh = ''; $aus = mxa_zk_aus( $uid );
 	if ( function_exists( 'mxz_liste' ) ) {
 		$h = '<div class="mxn-zs">';
-		$zl = mxz_liste(); $ec = function_exists( 'mxz_eigen_c' ) ? mxz_eigen_c( $uid ) : null; if ( $ec ) { $zl['eigen'] = $ec; }
+		$zl = array_intersect_key( mxz_liste(), array_flip( mxz_karte_slugs() ) ); $ec = null; // seit 1.833.0 nur Reality Check, Bewusst geworden, Dankbarkeit (plus Intention und tragender Satz unten)
 		foreach ( $zl as $c ) {
 			if ( isset( $aus[ (string) $c['slug'] ] ) ) { continue; } // in den Einstellungen ausgeblendet
 			$s = mxz_stand( $uid, $c ); $url = 'atem' === $c['slug'] ? mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'atem' ) ) : mxz_url( $c );
@@ -586,12 +588,6 @@ function mxa_zk_zeilen( $uid, $sub = false ) {
 		foreach ( mxa_zk_extra( $uid ) as $xz ) { // Intention für die Nacht und tragender Satz: nur wenn gewählt und eingetragen
 			if ( isset( $aus[ 'x_' . $xz[0] ] ) ) { continue; }
 			$h .= '<div class="mxn-zw mxn-xz" title="' . esc_attr( $xz[4] ) . '"><a class="mxn-z"><b><span data-mxzx="' . esc_attr( $xz[0] ) . '">' . (int) $xz[2] . '</span>' . ( $xz[3] ? ' <small>/ ' . (int) $xz[3] . '</small>' : '' ) . '</b><span>' . esc_html( $xz[1] ) . ( '' !== trim( (string) $xz[4] ) ? '<em class="mxn-xt">„' . esc_html( trim( (string) $xz[4] ) ) . '“</em>' : '' ) . '</span></a><div class="mxn-zf"><button type="button" data-mxzx-plus="' . esc_attr( $xz[0] ) . '" data-n="' . esc_attr( wp_create_nonce( 'mxa_zx' ) ) . '" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" aria-label="' . esc_attr( $xz[1] ) . ', plus 1">+ 1</button></div><i class="mxn-pl">+</i></div>';
-		}
-		if ( ! $ec && function_exists( 'mxz_eigen_c' ) ) { $h .= '<div class="mxn-zw mxn-eg"><a class="mxn-z" href="' . esc_url( mxco_url( array( 'ansicht' => 'eigen' ) ) ) . '"><b>+</b><span>Eigener Zähler</span></a><i class="mxn-pl">&rsaquo;</i></div>'; }
-		if ( function_exists( 'mxbo_uebersicht_html' ) && ! ( isset( $aus['bo_a'] ) && isset( $aus['bo_s'] ) ) ) {
-			$bo = (string) mxbo_uebersicht_html( $uid, 'spalte' );
-			foreach ( array( 'bo_a' => 'a', 'bo_s' => 's' ) as $ak => $bk ) { if ( isset( $aus[ $ak ] ) ) { $bo = (string) preg_replace( '#<div class="mxbo-mt"[^>]*\\sdata-k="' . $bk . '"[^>]*>.*?</div>#s', '', $bo, 1 ); } }
-			$h .= '<div class="mxn-bo">' . $bo . '</div>';
 		}
 		$h .= '<!--CHZ-->';
 		// Nur in der geöffneten Zähler-Karte sichtbar: Link zu den Einstellungen der Zähler

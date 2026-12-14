@@ -127,7 +127,9 @@ function mxz_eigen_html( $uid ) {
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'eigen' === $ans && $uid ? mxz_eigen_html( $uid ) : $x; }, 10, 3 );
 function mxz_ziele( $art ) { return 'minuten' === $art ? array( 0, 5, 10, 15, 20, 30, 45, 60 ) : ( 'tipp' === $art ? array( 5, 10, 15, 20, 30 ) : array() ); }
 function mxz_ziel_wahl( $c ) { $l = mxz_ziele( $c['art'] ); if ( 'meditation' !== $c['slug'] ) { $l = array_values( array_diff( $l, array( 0 ) ) ); } return $l; }
-function mxz_ziel( $uid, $c ) { if ( ! empty( $c['eigen'] ) ) { return (int) $c['ziel']; } $z = (int) get_user_meta( $uid, 'mxz_ziel_' . $c['slug'], true ); $ok = mxz_ziel_wahl( $c ); if ( 'meditation' === $c['slug'] ) { return $z > 0 && in_array( $z, $ok, true ) ? $z : 0; } return $ok && in_array( $z, $ok, true ) ? $z : ( 'dankbarkeit' === $c['slug'] ? 10 : max( 1, (int) $c['ziel'] ) ); }
+// seit 1.833.0: nur drei Zähler zum Antippen (Zähler-Karte, Leiste, Mein Tag), alle mit festem Tagesziel 10
+function mxz_karte_slugs() { return array( 'reality', 'bewusst', 'dankbarkeit' ); }
+function mxz_ziel( $uid, $c ) { if ( ! empty( $c['eigen'] ) ) { return (int) $c['ziel']; } if ( in_array( $c['slug'], mxz_karte_slugs(), true ) ) { return 10; } $z = (int) get_user_meta( $uid, 'mxz_ziel_' . $c['slug'], true ); $ok = mxz_ziel_wahl( $c ); if ( 'meditation' === $c['slug'] ) { return $z > 0 && in_array( $z, $ok, true ) ? $z : 0; } return $ok && in_array( $z, $ok, true ) ? $z : ( 'dankbarkeit' === $c['slug'] ? 10 : max( 1, (int) $c['ziel'] ) ); }
 function mxz_dank_eintrag() {
 	foreach ( mxz_standard() as $c ) { if ( 'dankbarkeit' === $c['slug'] ) { return $c; } }
 	return null;
@@ -345,8 +347,7 @@ function mxz_url( $c ) {
 	return '';
 }
 function mxz_strip_html( $uid, $nurplus = false ) {
-	$liste = mxz_liste(); if ( ! $liste ) { return ''; }
-	$ec = mxz_eigen_c( $uid ); if ( $ec ) { $liste['eigen'] = $ec; } // der persönliche Zähler gehört dazu
+	$liste = array_intersect_key( mxz_liste(), array_flip( mxz_karte_slugs() ) ); if ( ! $liste ) { return ''; }
 	$css = '';
 	if ( $nurplus ) {
 		$css = '<style>.mxz-strip.mxz-slim{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px!important;margin:0 0 10px!important}.mxz-slim .mxz-mini{min-height:0!important;border-radius:12px!important}.mxz-slim .mxz-mini a.mxz-ml{padding:6px 2px 4px!important;flex-direction:row!important;flex-wrap:wrap;gap:2px 5px;justify-content:center!important}.mxz-slim .mxz-mi{font-size:14px!important}.mxz-slim .mxz-mz{font-size:16px!important;margin:0!important}.mxz-slim .mxz-mk{display:none!important}.mxz-slim .mxz-mn{flex-basis:100%;font-size:10px!important;margin:0!important;text-align:center}.mxz-slim .mxz-mini form button{height:24px!important;font-size:12px!important}.mxz-slim .mxz-nl{padding-bottom:0}@media(max-width:860px){.mxz-strip.mxz-slim{grid-template-columns:repeat(3,minmax(0,1fr))!important}.mxz-slim .mxz-nl{display:none!important}.mxz-slim .mxz-mn{display:none!important}.mxz-slim .mxz-mini a.mxz-ml{padding:4px 2px!important}.mxz-slim .mxz-mz{font-size:18px!important}.mxz-slim .mxz-mi{font-size:18px!important}.mxz-slim .mxz-mini a.mxz-ml{padding:8px 2px 6px!important}.mxz-slim .mxz-mini form button{height:46px!important;font-size:18px!important}.mxz-strip.mxz-slim{gap:8px!important}}</style>';

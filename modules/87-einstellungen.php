@@ -174,12 +174,12 @@ add_action( 'wp_ajax_mxse_zk_karte', function () {
 } );
 // Die Karte mit ihren drei Reitern; $rl = die Tagesziele der Zähler aus der Zähler-Tabelle (fertiges HTML), $s = welcher Reiter offen ist
 function mxse_zaehler( $uid, $rl = '', $s = '' ) {
-	if ( ! function_exists( 'mxa_zk_alle' ) ) { return ''; } $alle = mxa_zk_alle( $uid ); if ( ! $alle ) { return ''; } $aus = mxa_zk_aus( $uid );
+	if ( ! function_exists( 'mxa_zk_alle' ) ) { return ''; } $alle = mxa_zk_alle( $uid ); if ( ! $alle ) { return ''; } $aus = mxa_zk_aus( $uid ); $sicht = function_exists( 'mxa_zk_sichtbar' ) ? mxa_zk_sichtbar( $uid ) : $alle;
 	$karte = function ( $p, $z ) { return '<p class="mxk-small" style="margin:0 0 10px">' . esc_html( $p ) . '</p><div class="mxk-card mxse-mz">' . $z . '</div>'; };
 	// 1. Zähler-Karte
-	$z = ''; foreach ( $alle as $k => $t ) { $z .= mxse_zk_zeile( 'mxse_zk', $k, $t, ! isset( $aus[ $k ] ) ); }
-	$GLOBALS['mxse_zk_stand'] = array( count( $alle ) - count( array_intersect_key( $aus, $alle ) ), count( $alle ) );
-	$r = array( 'karte' => array( 'Zähler-Karte', $karte( 'Schalter an = der Zähler steht in deiner Zähler-Karte. Ausgeblendete Zähler behalten ihre Zahlen.', $z ) ) );
+	$z = ''; foreach ( $sicht as $k => $t ) { $z .= mxse_zk_zeile( 'mxse_zk', $k, $t, ! isset( $aus[ $k ] ) ); }
+	$GLOBALS['mxse_zk_stand'] = array( count( $sicht ) - count( array_intersect_key( $aus, $sicht ) ), count( $sicht ) );
+	$r = array( 'karte' => array( 'Zähler-Karte', $karte( 'Schalter an = der Zähler steht in deiner Zähler-Karte. Jeder Zähler hat das Tagesziel 10. Ausgeblendete Zähler behalten ihre Zahlen.', $z ) ) );
 	// (Der Reiter „Mein Tag“ entfällt seit 1.541.2: die Zähler stehen unten in „Mein Tag“ in der Zähler-Leiste, gesteuert über den Reiter „Zähler-Karte“.)
 	// 3. Logbuch: Daily-Karte
 	if ( function_exists( 'mxtb_ok' ) && mxtb_ok() && function_exists( 'mxtb_pr_auto_alle' ) && function_exists( 'mxtb_set' ) ) {
@@ -201,19 +201,8 @@ function mxse_zaehler( $uid, $rl = '', $s = '' ) {
 		}
 		$r['logbuch'] = array( 'Logbuch', $lb );
 	}
-	// 4. Tagesziele: alle Zähler
-	$zf = '';
-	foreach ( $alle as $k => $t ) {
-		$akt = mxse_zk_ziel( $uid, $k ); if ( null === $akt ) { continue; } $wahl = mxse_zk_ziel_wahl( $k ); if ( ! in_array( $akt, $wahl, true ) ) { $wahl[] = $akt; sort( $wahl ); }
-		$opt = ''; foreach ( $wahl as $zz ) { $opt .= '<option value="' . (int) $zz . '"' . ( (int) $zz === $akt ? ' selected' : '' ) . '>' . ( $zz ? (int) $zz : 'Kein Ziel' ) . '</option>'; }
-		$zf .= '<form method="post" class="mxfz-zf" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxse_zk_ziel"><input type="hidden" name="w" value="' . esc_attr( $k ) . '">' . wp_nonce_field( 'mxse_zk', '_wpnonce', true, false ) . '<label><span>' . esc_html( $t ) . '</span><select name="ziel" aria-label="Tagesziel ' . esc_attr( wp_strip_all_tags( $t ) ) . '">' . $opt . '</select></label></form>';
-	}
-	if ( '' !== $rl || '' !== $zf ) {
-		if ( '' !== $rl ) { $p = strrpos( $rl, '</div>' ); $zi = false === $p ? $rl . $zf : substr( $rl, 0, $p ) . $zf . substr( $rl, $p ); }
-		else { $zi = '<style>.mxfz-zf{margin:0 0 8px}.mxfz-zf label{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:#fbf2ee;border:1px solid #ecd3c9;font-weight:600}.mxfz-zf select{min-width:110px;min-height:42px;font-size:16px;border-radius:10px}</style><div class="mxk-card">' . $zf . '</div>'; }
-		$r['ziele'] = array( 'Tagesziele', '<p class="mxk-small" style="margin:0 0 10px">Wie oft oder wie lange am Tag. Wähle ein Ziel, es wird sofort gespeichert.</p>' . $zi
-			. '<style>.mxse-zp .mxfz-zf{margin:0 0 8px}.mxse-zp .mxfz-zf label{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:#fbf2ee;border:1px solid #ecd3c9;font-weight:600}.mxse-zp .mxfz-zf select{min-width:110px;min-height:42px;font-size:16px;border-radius:10px}</style>' );
-	}
+	// 4. Ziele für Meditation und Atmen (seit 1.833.0 sind alle anderen Tagesziele fest auf 10)
+	if ( '' !== $rl ) { $r['ziele'] = array( 'Meditation & Atmen', '<p class="mxk-small" style="margin:0 0 10px">Wie lange am Tag. Wähle ein Ziel, es wird sofort gespeichert.</p>' . $rl ); }
 	$auf = isset( $r[ $s ] ) ? $s : 'karte'; $tb = ''; $pn = '';
 	foreach ( $r as $k => $x ) { $on = $k === $auf; $tb .= '<button type="button" data-zt="' . $k . '" class="' . ( $on ? 'on' : '' ) . '" aria-pressed="' . ( $on ? 'true' : 'false' ) . '">' . esc_html( $x[0] ) . '</button>'; $pn .= '<div class="mxse-zp" data-zt="' . $k . '"' . ( $on ? '' : ' hidden' ) . '>' . $x[1] . '</div>'; }
 	return '<div class="mxse-zt" role="group" aria-label="Bereich der Zähler">' . $tb . '</div>' . $pn;
