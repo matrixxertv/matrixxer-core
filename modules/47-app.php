@@ -472,13 +472,13 @@ function mxa_top3_kacheln( $uid, $kl, $chd = array() ) {
 	if ( ! $t && '' === $cht ) { return ''; }
 	ksort( $t ); $x = $cht;
 	foreach ( $t as $k ) { $x .= '<a class="mxt3-k dkmi" href="' . esc_url( $k[3] ) . '"' . $k[4] . '>' . $k[0] . '<b>' . $k[1] . '</b><small>' . $k[2] . '</small></a>'; }
-	return '<div class="mxt3 ' . $kl . '" aria-label="Schnellzugriff">' . $x . '</div>';
+	return '<div class="mxt3 ' . $kl . '" aria-label="Schnellzugriff"><p class="mxt3-h">Heute für dich</p>' . $x . '</div>';
 }
 // Außerhalb der rechten Spalte: am Handy ganz oben die drei Kacheln, am Computer links über dem Orbit die Zähler
 function mxa_top3( $uid, $zk = true, $chd = array() ) {
 	$c = 'html body .mxa.mxn .mxt3';
 	$r = 'html body .mxa.mxn.mxn-t a.mxt-ch.mxt3c';
-	$css = '<style>' . $c . '{display:flex;flex-wrap:nowrap;gap:6px;width:100%;box-sizing:border-box;margin:2px 0 4px}'
+	$css = '<style>' . $c . '{display:flex;flex-wrap:wrap;gap:6px;width:100%;box-sizing:border-box;margin:2px 0 4px}'
 	. $c . '.mxt3-o{display:none!important}' . $c . '.mxt3-i{display:flex;order:-3}'
 	. $c . ' a.mxt3-k{flex:1 1 0;min-width:0;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:74px;padding:6px 4px;box-sizing:border-box;border-radius:14px;text-align:center;text-decoration:none!important;background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.3)!important;color:#fff!important}'
 	. $c . ' a.mxt3-k i{font-style:normal;font-size:1.5rem;line-height:1}' . $c . ' a.mxt3-k b{font-size:.84rem;line-height:1.15;color:#f1ede4!important;-webkit-text-fill-color:#f1ede4!important;white-space:nowrap}'
@@ -500,6 +500,7 @@ function mxa_top3( $uid, $zk = true, $chd = array() ) {
 	. $c . ' a.mxt3-ct em{font-style:normal;font-weight:800;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:#8a6a1f;-webkit-text-fill-color:#8a6a1f;line-height:1.1}'
 	. $c . ' a.mxt3-ct b{overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;white-space:normal;color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}' . $c . ' a.mxt3-ct small{color:#6b5217!important;-webkit-text-fill-color:#6b5217!important}'
 	. '@media(max-width:999px){' . $c . ' a.mxt3-k{padding:6px 2px;min-height:78px}' . $c . ' a.mxt3-k b{font-size:.68rem;white-space:normal}' . $c . ' a.mxt3-k small{font-size:.56rem}' . $c . ' a.mxt3-k i{font-size:1.35rem}}'
+	. $c . ' p.mxt3-h{flex:0 0 100%;margin:0;padding:7px 12px;border-radius:10px;box-sizing:border-box;background:linear-gradient(180deg,#ebd38f,#d1ab56);color:#1a1200;-webkit-text-fill-color:#1a1200;font-size:.8rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1.2}'
 	. 'html body .mxa.mxn.mxn-t .mxt-r div.mxn-dock .dkg2 p.dkh{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#1a1200!important;-webkit-text-fill-color:#1a1200!important}'
 	. '</style>';
 	return $css . mxa_top3_kacheln( $uid, 'mxt3-o', $chd ) . ( $zk ? mxa_zk_streifen( $uid, true, 'o' ) : '' );
