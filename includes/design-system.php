@@ -1297,7 +1297,7 @@ html body .mxdd.mxdd .mxdd-top b,html body .mxdd.mxdd .mxdd-top>b{color:#ebd38f!
 html body .mxdd.mxdd .mxdd-n{color:#ebd38f!important}
 html body .mxdd.mxdd .mxdd-top .mxdd-pz.mxdd-pz{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid #dec892!important;color:#f1ede4!important;box-shadow:none!important}
 html body .mxdd.mxdd .mxdd-top .mxdd-pz.mxdd-pz.on{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border-color:#af8e3f!important}
-html body .mxdd.mxdd .mxdd-pzi{color:#d6cdb4!important}
+html body .mxdd.mxdd .mxdd-pzi{color:#1a1530!important;-webkit-text-fill-color:#1a1530!important;font-weight:600}
 html body .mxdd.mxdd .mxdd-fertig{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
 html body .mxdd.mxdd .mxdd-next{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;box-shadow:none!important}
 html body .mxdd.mxdd .mxdd-next small,html body .mxdd.mxdd .mxdd-next span{color:#2a1c00!important}
