@@ -273,6 +273,8 @@ function mxcs_daten() {
 	$add( 'Kostenlose Angebote', 'Kongress angesehen', $ver( array( mxcs_ans_lesen( 'frei:med:kongress' ), $fz( 'med:kongress' ) ) ) );
 	$add( 'Kostenlose Angebote', 'Matrix-Kurs (kostenlos) angesehen', $ver( array( mxcs_ans_lesen( 'frei:seminar' ), $fz( 'seminar' ) ) ) );
 
+	$add( 'Kostenlose Angebote', 'Tageskarte aufgedeckt', mxcs_meta( 'mxtg_d', 'mxcs_ts_tag', function ( $k, $x ) { return is_array( $x ) && ! empty( $x['k'] ); } ) );
+
 	// 52-Wochen-Programm
 	$add( '52-Wochen-Programm', '52-Wochen-Programm: Aufgabe eingetragen', function_exists( 'mxco_t' ) ? mxcs_tab( mxco_t( 'eintrag' ), 'datum', " AND text<>''" ) : $leer );
 

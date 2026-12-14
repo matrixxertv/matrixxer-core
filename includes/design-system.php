@@ -570,6 +570,16 @@ html body .mxen.mxen .mxen-ls{background:#ece6d6!important;border:1px solid rgba
 html body .mxen.mxen .mxen-nb{background:#e2dac6!important;border:1px solid rgba(175,142,63,.55)!important;color:#1a1530!important}
 html body .mxen.mxen .mxen-nb.mxen-pr{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
 html body .mxen.mxen .mxen-meld{background:#e2dac6!important;border-color:rgba(175,142,63,.55)!important;color:#1a1530!important}
+/* 1.829.0 Entdecken: zwei klar getrennte Bereiche, Mediathek in Gold, Geschenke von FLUX in Grün-Türkis, Weiter ansehen als schmale Leiste */
+html body .mxen.mxen .mxen-wl>b{color:#ebd38f!important}
+html body .mxen.mxen .mxen-sk{color:#f1ede4!important}
+html body .mxen.mxen .mxen-sk b{color:#ebd38f!important}
+html body .mxen.mxen .mxen-sk .mxen-rs{border-color:#dec892!important;color:#ebd38f!important}
+html body .mxen.mxen #mxen-med{border-top:6px solid #dec892!important}
+html body .mxen.mxen #mxen-ges{border:1px solid #6fd0c4!important;border-top:6px solid #6fd0c4!important;box-shadow:0 0 8px rgba(111,208,196,.3)!important}
+html body .mxen.mxen #mxen-ges .mxen-rh{border-bottom-color:rgba(111,208,196,.4)!important}
+html body .mxen.mxen #mxen-ges .mxen-rh h3{color:#9fe5da!important}
+html body .mxen.mxen #mxen-ges a.mxen-c{border-color:rgba(111,208,196,.6)!important}
 /* 1.573.29 Frage an FLUX + Funktionen & Neues: Schwarz/Gold, Inhalt in Sand */
 html body .mxfq.mxfq .mxfq-kopf{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.3)!important}
 html body .mxfq.mxfq .mxfq-kopf h3{color:#ebd38f!important}
