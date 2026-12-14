@@ -449,6 +449,28 @@ function mxa_willkommen_html( $uid ) {
 		. '<a class="go" href="' . esc_url( add_query_arg( 'mxw', 1, $st ) ) . '">Los geht&rsquo;s</a><a class="sp" href="' . esc_url( add_query_arg( 'mxw', 2, $st ) ) . '">Später</a></div></div>';
 }
 // Zähler: auf der Startseite steht nur eine schmale Leiste mit großem Plus; sie öffnet eine Karte, in der jeder Zähler eine breite Zeile mit großem Plus-Knopf ist
+// Ganz oben auf der Startseite: drei Kacheln in einer Zeile (Frage an FLUX, Tageskarte, Talk)
+function mxa_top3( $uid ) {
+	$t = array();
+	if ( function_exists( 'mxfrei_alle' ) ) {
+		foreach ( mxfrei_alle( $uid ) as $ea ) {
+			if ( 'FLUX' === $ea[1] ) { $t[0] = array( '<i>' . $ea[0] . '</i>', 'Frage an FLUX', 'Frage der Woche', $ea[4], $ea[5] ); }
+			elseif ( 'Tageskarte' === $ea[1] ) { $t[1] = array( '<i>&#127183;</i>', 'Tageskarte', 'Impuls für heute', $ea[4], $ea[5] ); }
+		}
+	}
+	$tu = function_exists( 'mxco_tabs_liste' ) && isset( mxco_tabs_liste()['lesen'][1] ) ? mxco_tabs_liste()['lesen'][1] : ( function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'lesen' ) ) : '' );
+	if ( '' !== $tu ) { $t[2] = array( '<i>&#128214;</i>', 'Talk', 'Beiträge &amp; Gespräche', $tu, '' ); }
+	if ( ! $t ) { return ''; }
+	ksort( $t ); $x = '';
+	foreach ( $t as $k ) { $x .= '<a class="mxt3-i dkmi" href="' . esc_url( $k[3] ) . '"' . $k[4] . '>' . $k[0] . '<b>' . $k[1] . '</b><small>' . $k[2] . '</small></a>'; }
+	$c = 'html body .mxa.mxn .mxt3';
+	return '<style>' . $c . '{display:flex!important;flex-wrap:nowrap!important;gap:6px;order:1;grid-column:1/-1;width:100%;box-sizing:border-box;margin:2px 0 4px!important}'
+	. $c . ' a.mxt3-i{flex:1 1 0;min-width:0;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:74px;padding:6px 4px;box-sizing:border-box;border-radius:14px;text-align:center;text-decoration:none!important;background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.3)!important;color:#fff!important}'
+	. $c . ' a.mxt3-i i{font-style:normal;font-size:1.5rem;line-height:1}' . $c . ' a.mxt3-i b{font-size:.84rem;line-height:1.15;color:#f1ede4!important;-webkit-text-fill-color:#f1ede4!important;white-space:nowrap}'
+	. $c . ' a.mxt3-i small{font-size:.64rem;line-height:1.15;font-weight:600;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}'
+	. '@media(min-width:1000px){html body .mxa.mxn.mxn-t .mxt3{grid-column:2!important;grid-row:2!important;align-self:start}html body .mxa.mxn .mxt3 a.mxt3-i{min-height:84px}html body .mxa.mxn .mxt3 a.mxt3-i b{font-size:1rem}html body .mxa.mxn .mxt3 a.mxt3-i small{font-size:.74rem}}'
+	. '</style><div class="mxt3" aria-label="Schnellzugriff">' . $x . '</div>';
+}
 // Die Zähler direkt auf der Startseite: eine Reihe kleiner Kacheln unter dem Orbit (ein bis fünf, mittig), jede mit Zahl und Plus
 function mxa_zk_streifen( $uid, $da = true ) {
 	if ( ! $da || ! function_exists( 'mxa_zk_zeilen' ) ) { return ''; }
@@ -693,7 +715,7 @@ function mxa_start_neu( $uid ) {
 		// Seit 1.493.0: schmale Zeile für Tageskarte und Frage an FLUX direkt im Atlas (dieselben Ziele wie im Fenster „Entdecken“)
 		$dkm = '';
 		if ( function_exists( 'mxfrei_alle' ) ) { foreach ( mxfrei_alle( $uid ) as $ea ) { if ( 'Tageskarte' === $ea[1] ) { $dkm .= '<a class="dkmi" href="' . esc_url( $ea[4] ) . '"' . $ea[5] . '><i>&#127183;</i><span><b>Tageskarte</b><small>Impuls für heute</small></span></a>'; } elseif ( 'FLUX' === $ea[1] ) { $dkm .= '<a class="dkmi" href="' . esc_url( $ea[4] ) . '"' . $ea[5] . '><i>' . $ea[0] . '</i><span><b>Frage an FLUX</b><small>Deine Frage der Woche</small></span></a>'; } } }
-		if ( '' !== $dkm ) { $dk .= '<div class="dkm">' . $dkm . '</div>'; }
+		if ( false && '' !== $dkm ) { $dk .= '<div class="dkm">' . $dkm . '</div>'; }
 		$dk .= '</div><div class="dkg dkg2"><p class="dkh">Werkzeuge &amp; Einstellungen</p>';
 		if ( function_exists( 'mxfn_ek_zeile' ) ) { $mwz = mxfn_ek_zeile( $uid, 'tag' ); if ( '' !== $mwz[1] ) { $nd++; $dk .= $kt( 'Meine Woche', function_exists( 'mxfn_ziel' ) ? mxfn_ziel( 'tag' ) : '#', '&#128293;', trim( str_replace( '🔥', '', $mwz[0] ) ) . ' ' . $mwz[1], '#f0a04b', ' data-mxfn="tag"' ); } }
 		if ( isset( $tl['Austausch & Beiträge'] ) ) { $nd++; $dk .= $kt( 'Talk &amp; Austausch', $tl['Austausch & Beiträge']['u'], esc_html( $tl['Austausch & Beiträge']['i'] ), 'Beiträge &amp; Gespräche', '#6aa7ff' ); }
@@ -734,6 +756,7 @@ function mxa_start_neu( $uid ) {
 	}
 	// Handy-Browser: Jonathans Blog bleibt unten sichtbar; in der App gibt es ihn über die untere Leiste
 	if ( false && ! mxa_ist_app() && function_exists( 'mxa_blog_panel' ) ) { $bp = mxa_blog_panel(); if ( '' !== $bp ) { $h .= '<style>body.mxapp .mxn-blog{display:none!important}.mxn-blog{margin-top:4px}.mxa.mxn .mxn-blog .mxa-bp{background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.16)!important;padding:12px!important;border-radius:18px!important}.mxa.mxn .mxn-blog .mxa-bt{font-size:1.1rem!important}.mxa.mxn .mxn-blog .mxa-bs{display:none!important}.mxa.mxn .mxn-blog .mxa-bp a.mxa-ba,.mxa.mxn .mxn-blog .mxa-bp .mxa-b1 a.mxa-ba,.mxa.mxn .mxn-blog .mxa-bp .mxa-blog a.mxa-ba{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important;min-height:0!important;gap:8px;border-radius:14px!important}.mxa.mxn .mxn-blog .mxa-bp .mxa-blog a.mxa-ba{flex:0 0 200px!important}.mxa.mxn .mxn-blog .mxa-bp span.mxa-bz,.mxa.mxn .mxn-blog .mxa-bp .mxa-b1 span.mxa-bz{padding:10px 12px 2px!important;font-size:15px!important;color:#f3efff!important}.mxa.mxn .mxn-blog .mxa-bp span.mxa-bl,.mxa.mxn .mxn-blog .mxa-bp .mxa-b1 span.mxa-bl{padding:0 12px 10px!important;font-size:13px!important;color:#f0c862!important}.mxa.mxn .mxn-blog .mxa-bp a.mxa-bal{padding:10px!important;min-height:0!important;font-size:14px!important}.mxa.mxn .mxn-blog .mxa-bp .mxa-blog a.mxa-ba span{color:inherit!important}.mxa.mxn .mxn-blog .mxa-bp .mxa-blog a.mxa-ba span.mxa-bz{color:#f3efff!important}.mxa.mxn .mxn-blog .mxa-bp .mxa-blog a.mxa-ba span.mxa-bl{color:#f0c862!important}</style><div class="mxn-blog">' . mxa_blog_css2() . mxa_entdecken_css() . $bp . '</div>'; } }
+	$h .= mxa_top3( $uid );
 	$h .= mxa_zk_streifen( $uid, '' !== $zsh );
 	$h = str_replace( '<!--MXCH-->', '', $h );
 	return $h . ( function_exists( 'mxan_karte' ) ? mxan_karte() : '' ) . '</div>' . '<script>(function(){var w=document.querySelector(".mxn .mxo-inf");if(!w||w.getAttribute("data-j"))return;w.setAttribute("data-j","1");var p=w.querySelector(".mxo-lem"),e=w.querySelector(".mxo-e2"),d1=w.querySelector(".mxo-d1"),d2=w.querySelector(".mxo-d2");if(!p||!e||!p.getTotalLength)return;var L=p.getTotalLength();function pt(){var q=p.getPointAtLength(((Date.now()/14000)%1)*L);var m=p.transform.baseVal.consolidate();var x=q.x,y=q.y;if(m){var k=m.matrix;var X=k.a*x+k.c*y+k.e,Y=k.b*x+k.d*y+k.f;x=X;y=Y}d1.setAttribute("cx",x);d1.setAttribute("cy",y);var a=((Date.now()/30000)%1)*6.2832;d2.setAttribute("cx",62+44.6*Math.cos(a));d2.setAttribute("cy",50+36*Math.sin(a));requestAnimationFrame(pt)}pt()})();</script>';
