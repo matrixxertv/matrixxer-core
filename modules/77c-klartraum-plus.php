@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 if ( ! function_exists( 'mxkt_ok' ) ) { return; }
 
 // Übungen, die ab Tag 1 parallel laufen dürfen, egal in welcher Klasse man ist
-function mxkt2_sofort_ids() { return array( 'e2p', 'k0e' ); }
+function mxkt2_sofort_ids() { return array( 'e2p', 'k0e', 'k0s', 'k0b' ); }
 function mxkt2_heute() { return current_time( 'Y-m-d' ); }
 function mxkt2_tag( $n ) { return wp_date( 'Y-m-d', strtotime( mxkt2_heute() . ' 12:00' ) + $n * DAY_IN_SECONDS ); }
 function mxkt2_setzen( $feld, $wert, $d = '' ) { $d = '' !== $d ? $d : mxkt2_heute(); $l = mxkt_log(); if ( null === $wert ) { unset( $l[ $d ][ $feld ] ); if ( isset( $l[ $d ] ) && ! $l[ $d ] ) { unset( $l[ $d ] ); } } else { $l[ $d ][ $feld ] = $wert; } mxkt_log_save( $l ); }
@@ -242,28 +242,33 @@ add_action( 'admin_post_mxkt2_klang', function () {
 } );
 function mxkt2_beats_html() {
 	$k = mxkt2_klaenge(); $w = mxkt2_klang_key();
-	$h = '<h3>🎧 Binaurale Beats</h3><p class="mxnm-k">Zwei Klänge für Klarträume, jeweils in voller Länge. Am besten mit Stereo-Kopfhörern, leise und in Ruhe, nicht beim Autofahren. Hör beide an und bleib bei dem, der sich für dich ruhiger und klarer anfühlt.</p>' . mxkt2_meldung();
+	$h = '<h3>🎧 Binaurale Beats</h3><p class="mxnm-k">Zwei Klänge für Klarträume, jeweils in voller Länge. Du brauchst <b>Stereo-Kopfhörer</b> (nachts kleine Ohrstöpsel, bequem und nicht drückend), sonst wirkt der Beat nicht. Hör beide an und bleib bei dem, der sich für dich ruhiger und klarer anfühlt.</p>' . mxkt2_meldung();
+	$h .= '<div class="mk2-k"><b>⏰ Wann nutzen?</b><ul class="mk2-sl" style="margin:6px 0 0 18px"><li><b>Vor dem Schlafen:</b> beim Zähneputzen oder im Bett 15 bis 20 Minuten hören und zur Ruhe kommen.</li><li><b>Zum Einschlafen:</b> im Bett mit Kopfhörern starten und dabei einschlafen. Das ist auch ein guter vierter Weg im Einschlaf-Labor.</li><li><b>Die ganze Nacht:</b> auf Wiederholung stellen, sehr leise, so dass du ihn gerade noch hörst.</li><li><b>Tagsüber:</b> 5 bis 20 Minuten als Anker für die Klarheits-Nachtspur.</li></ul></div>';
 	if ( ! $k ) { return $h . '<p class="mxnm-k">Die Klänge werden bald hier freigeschaltet.</p>'; }
 	foreach ( $k as $key => $x ) {
-		$h .= '<div class="mk2-k"><b>' . esc_html( $x[0] ) . ( $key === $w ? ' · aktuell für die Nachtspur' : '' ) . '</b><span class="mxnm-k">' . esc_html( $x[2] ) . '</span><audio controls preload="none" style="width:100%;margin-top:6px" src="' . esc_url( $x[1] ) . '"></audio></div>';
+		$h .= '<div class="mk2-k"><b>' . esc_html( $x[0] ) . ( $key === $w ? ' · aktuell für die Nachtspur' : '' ) . '</b><span class="mxnm-k">' . esc_html( $x[2] ) . ' <b class="mk2-len" data-fest="' . ( 'ssl' === $key ? '65' : '' ) . '">Länge: ' . ( 'ssl' === $key ? 'etwa 65 Minuten' : 'wird geladen …' ) . '</b></span>'
+			. '<audio class="mk2-au" controls preload="metadata" loop style="width:100%;margin-top:6px" src="' . esc_url( $x[1] ) . '"></audio>'
+			. '<label class="mxnm-k" style="display:block;margin-top:6px"><input type="checkbox" class="mk2-lp" checked> Auf Wiederholung (läuft die ganze Nacht)</label></div>';
 	}
 	if ( count( $k ) > 1 ) {
 		$o = ''; foreach ( $k as $key => $x ) { $o .= '<option value="' . esc_attr( $key ) . '"' . ( $key === $w ? ' selected' : '' ) . '>' . esc_html( $x[0] ) . '</option>'; }
 		$h .= '<div class="mk2-k">' . mxkt2_start_form( 'mxkt2_klang', 'beats', '<label class="mxnm-k" for="mk2-kl">Diesen Klang nutze ich für die Klarheits-Nachtspur (Anker und Nacht)</label><select id="mk2-kl" name="klang">' . $o . '</select>', 'Auswahl speichern', 'mxnm-b' ) . '</div>';
 	}
+	$h .= '<script>(function(){[].forEach.call(document.querySelectorAll(".mk2-au"),function(a){var c=a.parentNode,l=c.querySelector(".mk2-lp"),t=c.querySelector(".mk2-len");if(l)l.addEventListener("change",function(){a.loop=l.checked});a.addEventListener("loadedmetadata",function(){if(t&&isFinite(a.duration)&&a.duration>0)t.textContent="Länge: "+Math.round(a.duration/60)+" Minuten"})});})();</script>';
 	return $h;
 }
 function mxkt2_spur_titel() { $k = mxkt2_klaenge(); $w = mxkt2_klang_key(); return '' !== $w ? $k[ $w ][0] : 'Binaural Beat mit SSL'; }
 function mxkt2_spur_html() {
 	$n = mxkt2_woche( '_spur' ); $l = mxkt_log(); $heute = ! empty( $l[ mxkt2_heute() ]['_spur'] );
+	$hd = function ( $nr, $t, $u ) { return '<h4 style="font-size:1.15em;font-weight:800;margin:14px 0 4px">' . $nr . ' · ' . esc_html( $t ) . '</h4><p class="mxnm-k" style="margin:0 0 6px">' . $u . '</p>'; };
 	$h = '<h3>🎼 Klarheits-Nachtspur</h3><p class="mxnm-k">Eine Technik für sich: Du verbindest einen Klang tagsüber mit dem Gefühl „Ich bin klar und wach“. Nachts, im zweiten Fenster, spielt er leise und erinnert dein Gehirn an dieses Gefühl. In einer kleinen Studie (Konkoly u. a., 2024) gab es mit diesem Prinzip fast dreimal so viele Klarträume pro Woche. Die Ergebnisse sind noch vorläufig, und die Nachtspur ist ein Übungsweg, kein Beweis.</p>' . mxkt2_meldung();
-	$h .= '<div class="mk2-k"><b>⭐ Unsere Empfehlung: von Anfang an immer</b><span class="mxnm-k">Nutze die Nachtspur ab dem ersten Tag, nicht erst in einer späteren Klasse. Je öfter der Klang mit „Ich bin klar und wach“ verbunden wird, desto besser kann er nachts wirken. Täglich 5 Minuten als Anker, in jeder Probenacht leise im zweiten Fenster.</span></div>';
-	if ( '' === mxkt_ton_url() ) { $h .= '<p class="mxnm-k">Der Klang wird bald hier freigeschaltet.</p>'; }
-	else {
-		$h .= '<div class="mk2-k"><b>So geht es</b><ol class="mk2-sl" style="margin:6px 0 6px 18px"><li><b>Tagsüber verankern.</b> Kopfhörer auf, Klang 5 Minuten laufen lassen und dabei das Gefühl halten: „Ich bin klar, ich bin wach.“ An 3 bis 5 Tagen, gern mehrmals am Tag.</li><li><b>Nachts im zweiten Fenster.</b> Beim Wach-zurück-ins-Bett den Klang <b>ganz leise</b> starten. Er schaltet sich nach 20 Minuten selbst ab. Wenn er dich weckt, ist er zu laut: leiser stellen oder weglassen.</li><li><b>Morgens eintragen,</b> wie die Nacht war. Der Muster-Motor vergleicht Nächte mit und ohne Spur.</li></ol><span class="mxnm-k">Du brauchst Stereo-Kopfhörer oder kleine Ohrstöpsel, nachts bequem und nicht drückend. Welcher Klang läuft, wählst du im Bereich <a href="' . esc_url( mxkt_heute_url( 'beats' ) ) . '" style="color:inherit">Binaurale Beats</a> (jetzt: ' . esc_html( mxkt2_spur_titel() ) . ').</span></div>';
-		$h .= mxkt_ton_html( 'tag' ) . mxkt_ton_html( 'nacht' );
-		$h .= '<div class="mk2-k"><span class="mk2-pt">' . (int) $n . ' Nächte mit Spur in den letzten 7 Tagen</span>' . mxkt2_form( 'mxkt2_spur_ok', array( 't' => 'spur' ), $heute ? '✓ Heute Nacht mit Spur (antippen zum Zurücknehmen)' : 'Heute Nacht mit Spur', $heute ? 'mxnm-b' : 'mxnm-b zwei' ) . '</div>';
-	}
+	$h .= '<div class="mk2-k"><b>⭐ Unsere Empfehlung: von Anfang an immer</b><span class="mxnm-k">Nutze die Nachtspur ab dem ersten Tag, nicht erst in einer späteren Klasse. Je öfter der Klang mit „Ich bin klar und wach“ verbunden wird, desto besser kann er nachts wirken.</span></div>';
+	if ( '' === mxkt_ton_url() ) { return $h . '<p class="mxnm-k">Der Klang wird bald hier freigeschaltet.</p>'; }
+	$h .= $hd( '1', 'Tagsüber nutzen und verankern', 'Kopfhörer auf, 5 Minuten hören und dabei das Gefühl halten: „Ich bin klar, ich bin wach.“ An 3 bis 5 Tagen, gern mehrmals am Tag.' ) . mxkt_ton_html( 'tag' );
+	$h .= $hd( '2', 'Nachts im zweiten Fenster hören', 'Beim Wach-zurück-ins-Bett den Klang leise starten, so dass du ihn gerade noch hörst. Er schaltet sich nach 20 Minuten selbst ab. Wenn er dich weckt, ist er zu laut. Alternativ läuft er in den Binauralen Beats auf Wiederholung die ganze Nacht.' ) . mxkt_ton_html( 'nacht' );
+	$h .= $hd( '3', 'Eintragen: abends, bevor du schlafen gehst', 'Tippe hier, wenn du den Klang diese Nacht nutzt. Am Morgen trägst du deinen Traum wie gewohnt ein. Der Muster-Motor vergleicht dann Nächte mit und ohne Klang.' );
+	$h .= '<div class="mk2-k"><span class="mk2-pt">' . (int) $n . ' ' . ( 1 === (int) $n ? 'Nacht' : 'Nächte' ) . ' mit Klang in den letzten 7 Tagen</span>' . mxkt2_form( 'mxkt2_spur_ok', array( 't' => 'spur' ), $heute ? '✓ Heute Nacht höre ich den Klang (antippen zum Zurücknehmen)' : 'Heute Nacht höre ich den Klang', $heute ? 'mxnm-b' : 'mxnm-b zwei' ) . '</div>';
+	$h .= '<p class="mxnm-k">Welcher Klang läuft, wählst du unter <a href="' . esc_url( mxkt_heute_url( 'beats' ) ) . '" style="color:inherit"><b>Binaurale Beats</b></a> (jetzt: ' . esc_html( mxkt2_spur_titel() ) . ').</p>';
 	return $h;
 }
 add_action( 'admin_post_mxkt2_spur_ok', function () { mxkt_post_ok(); $l = mxkt_log(); mxkt2_setzen( '_spur', empty( $l[ mxkt2_heute() ]['_spur'] ) ? 1 : null ); mxkt2_zurueck( 'spur', 'spurok' ); } );
@@ -354,7 +359,7 @@ function mxkt2_nav() {
 		array( 'labor2', '🌀', 'Einschlaf-Labor', $en ? $en . ' Einträge' : 'Schneller einschlafen' ),
 		array( 'probe', '🎭', 'Traumprobe', mxkt2_woche( '_probe' ) . ' von 2 diese Woche' ),
 		array( 'inkub', '🌠', 'Traum einpflanzen', $in ? $ij . ' von ' . $in . ' aufgetaucht' : 'Thema an der Schwelle' ),
-		array( 'spur', '🎼', 'Klarheits-Nachtspur', mxkt2_woche( '_spur' ) . ' Nächte diese Woche' ),
+		array( 'spur', '🎼', 'Klarheits-Nachtspur', ( 1 === mxkt2_woche( '_spur' ) ? '1 Nacht' : mxkt2_woche( '_spur' ) . ' Nächte' ) . ' diese Woche' ),
 		array( 'beats', '🎧', 'Binaurale Beats', 'Zwei Klänge in voller Länge' ),
 	);
 }

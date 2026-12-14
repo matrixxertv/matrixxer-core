@@ -99,6 +99,8 @@ function mxkt_plan() {
 		'techniken' => array( 'titel' => 'Klasse 5: Klartraum-Techniken', 'ziel' => 'Jede Technik einige Nächte testen und deine wirksamste finden.', 'items' => array(
 			'k0' => $L( 'Techniken im Überblick', 'Luna erklärt, was hinter den Techniken steckt: DILD (aus dem Traum heraus klar werden) und WILD (aus dem Wachsein direkt in den Traum), warum die zweite Nachthälfte und Wach-zurück-ins-Bett so viel bringen, und wie du die Nächte planst (nicht jede Nacht unterbrechen, am besten vor freien Morgen). Er schaut auf dein Blockaden-Profil und sagt, womit ihr anfangt.' ),
 			'k0e' => $T( 'technik', 'Einschlaf-Labor: schnell wieder einschlafen', 'Nach dem Wach-zurück-ins-Bett musst du schnell wieder einschlafen, sonst bringt die beste Technik nichts (in einer großen Studie hatten die, die in unter 10 Minuten schliefen, deutlich öfter Klarträume). Im Einschlaf-Labor unter Heute übst du drei Wege: kognitives Mischen, Körperreise und ruhiges Atmen. Teste jeden an mindestens zwei Abenden und trage ein, wie lange du gebraucht hast. Das Labor zeigt dir, welcher Weg bei dir am schnellsten wirkt. Du kannst damit schon jetzt starten, es läuft nebenher. Viele schlafen mit dem leisen Klarheits-Klang (Binaural Beat, Kopfhörer) schneller ein, probiere ihn unter Heute → Binaurale Beats als vierten Weg aus.', 6 ),
+			'k0s' => $T( 'technik', 'Klarheits-Nachtspur: ein Klang als Anker', 'Du verbindest einen Klang tagsüber mit dem Gefühl „Ich bin klar und wach“ und spielst ihn nachts im zweiten Fenster ganz leise ab. So erinnert er dein Gehirn im Schlaf an dieses Gefühl. In einer kleinen Studie gab es mit diesem Prinzip fast dreimal so viele Klarträume (die Ergebnisse sind noch vorläufig). So geht es: 1. Tagsüber 5 Minuten mit Kopfhörern hören und das Gefühl halten. 2. Nachts beim Wach-zurück-ins-Bett leise starten, er schaltet sich nach 20 Minuten selbst ab. 3. Abends eintragen, dass du ihn diese Nacht nutzt. Du findest sie unter Heute → Klarheits-Nachtspur. Sie läuft ab sofort neben allen anderen Übungen, egal in welcher Klasse du bist.', 7 ),
+			'k0b' => $T( 'technik', 'Binaurale Beats: vor dem Schlafen und zum Einschlafen', 'Binaurale Beats sind zwei leicht verschiedene Töne links und rechts, die dein Gehirn zu einem Rhythmus verbindet. Du brauchst Stereo-Kopfhörer. Höre vor dem Schlafen 15 bis 20 Minuten oder schlafe damit ein, nachts auf Wiederholung ganz leise. Unter Heute → Binaurale Beats findest du zwei Klänge in voller Länge (einen binauralen Beat und die Klartraum-Frequenz). Teste beide und bleib bei dem, der dir besser tut. Auch diese Übung läuft ab sofort nebenher.', 7 ),
 			'k1' => $T( 'technik', 'MILD', 'Beim Einschlafen (oder nach nächtlichem Aufwachen): den letzten Traum innerlich nachspielen, an einer seltsamen Stelle erkennen „Ich träume“, und den Satz sagen: „Beim nächsten Traum erkenne ich, dass ich träume.“ Mit Gefühl wiederholen, bis du einschläfst.', 4 ),
 			'k2' => $T( 'technik', 'Wach-zurück-ins-Bett mit MILD', 'Wecker auf etwa 5 bis 6 Stunden, 15 bis 30 Minuten wach bleiben (lesen über Klarträume, Traumprotokoll), dann mit MILD wieder einschlafen. Worauf achten: wach genug werden, aber nicht so wach, dass du nicht mehr einschläfst.', 4 ),
 			'k3' => $T( 'technik', 'SSILD (Sinneszyklen)', 'Nach dem Wach-zurück-ins-Bett: Aufmerksamkeit im Wechsel je einige Sekunden auf Sehen (dunkle Lider), Hören (Geräusche, Rauschen), Fühlen (Körper, Gewicht). 4 bis 6 schnelle Runden, dann einige langsame, dann loslassen und einschlafen. Kaum Anstrengung, für viele die überraschend wirksamste Technik.', 4 ),
@@ -181,7 +183,7 @@ function mxkt_kern_arten() { return array( 'checks' => 'check', 'techniken' => '
 function mxkt_wahlfrei( $it, $p = null ) {
 	$p = $p ?? mxkt_prog(); $k = $p['kern'][ $it['modul'] ] ?? array();
 	if ( ! $k || 'training' !== $it['typ'] || ! empty( $it['eigen'] ) || ( mxkt_kern_arten()[ $it['modul'] ] ?? '' ) !== $it['art'] ) { return false; }
-	return ! in_array( $it['id'], $k, true ) && ! isset( $p['start'][ $it['id'] ] ) && ! in_array( $it['id'], array( 'c0a', 'c0b', 'k0e' ), true );
+	return ! in_array( $it['id'], $k, true ) && ! isset( $p['start'][ $it['id'] ] ) && ! in_array( $it['id'], array( 'c0a', 'c0b', 'k0e', 'k0s', 'k0b' ), true );
 }
 function mxkt_aktuell() { $p = mxkt_prog(); foreach ( mxkt_items() as $id => $it ) { if ( ! isset( $p['done'][ $id ] ) && ! mxkt_wahlfrei( $it, $p ) ) { return $it; } } return null; }
 // Parallele Übungen: Zusätzlich zur aktuellen Übung kannst du weitere Übungen aus DERSELBEN Klasse gleichzeitig üben
@@ -401,7 +403,7 @@ function mxkt_krit( $id ) {
 		$z[] = array( $n >= 3, 'Auslöser-Übungen abgeschlossen: ' . $n . ' von mindestens 3' );
 		$z[] = array( $sa >= 1, 'Eigener Satz festgehalten (Erkenntnisse und Sätze): ' . $sa . ' von mindestens 1' );
 	} elseif ( 'k_p' === $id ) {
-		$n = count( array_diff( $echt( 'technik' ), array( 'e2p', 'k0e' ) ) ); $z[] = array( $n >= 3, 'Techniken getestet und ausgewertet: ' . $n . ' von mindestens 3' );
+		$n = count( array_diff( $echt( 'technik' ), array( 'e2p', 'k0e', 'k0s', 'k0b' ) ) ); $z[] = array( $n >= 3, 'Techniken getestet und ausgewertet: ' . $n . ' von mindestens 3' );
 	} elseif ( 'p_p' === $id ) {
 		$n = 0; foreach ( array( 'p2', 'p3', 'p4', 'p5' ) as $i ) { foreach ( mxkt_item_log( $i ) as $x ) { if ( in_array( $x['g'] ?? '', array( 'ja', 'eingeschl' ), true ) ) { $n++; } } }
 		$z[] = array( $n >= 6, 'Nächte, in denen du dein Protokoll angewendet hast: ' . $n . ' von mindestens 6' );
@@ -2199,7 +2201,7 @@ function mxkt_ton_html( $modus ) {
 			. '<audio preload="none" src="' . esc_url( $u ) . '"></audio><button type="button" class="mxnm-b zwei ton" data-t="▶ Ton starten (5 Min.)">▶ Ton starten (5 Min.)</button>'
 			. mxkt_form( 'mxkt_anker', array(), '✓ Anker gesetzt (' . $n . ' diese Woche)', 'mxnm-b' ) . '</div>';
 	}
-	return '<div class="mxhz-ton" data-min="20" data-vol="0.12"><b>🔈 Dein Klarheits-Ton</b><p class="mxnm-k">Im zweiten Fenster ganz leise (20 Minuten), wenn du ihn tagsüber als Anker geübt hast. Er schaltet sich selbst ab.</p><audio preload="none" src="' . esc_url( $u ) . '"></audio><button type="button" class="mxnm-b zwei ton" data-t="🔈 Ton leise starten">🔈 Ton leise starten</button></div>';
+	return '<div class="mxhz-ton" data-min="20" data-vol="0.3"><b>🔈 Dein Klarheits-Ton</b><p class="mxnm-k">Im zweiten Fenster leise, so dass du ihn gerade noch hörst (20 Minuten), wenn du ihn tagsüber als Anker geübt hast. Er schaltet sich selbst ab.</p><audio preload="none" src="' . esc_url( $u ) . '"></audio><button type="button" class="mxnm-b zwei ton" data-t="🔈 Ton leise starten">🔈 Ton leise starten</button></div>';
 }
 
 // ---- Schritt 5b (1.650.0): Gemeinsames Zielsymbol und Mondphasen-Nächte ----

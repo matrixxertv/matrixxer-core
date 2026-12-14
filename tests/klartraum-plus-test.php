@@ -30,6 +30,7 @@ $plan = mxkt_plan();
 $ids = function ( $k ) use ( $plan ) { return array_keys( $plan[ $k ]['items'] ); };
 $e = $ids( 'erinnerung' ); pruefe( array_search( 'e2p', $e ) === array_search( 'e0', $e ) + 1, 'Probenacht steht direkt nach der Lektion e0' );
 $k = $ids( 'techniken' ); pruefe( array_search( 'k0e', $k ) === array_search( 'k0', $k ) + 1, 'Einschlaf-Labor steht direkt nach k0' );
+pruefe( array_search( 'k0s', $k ) === array_search( 'k0e', $k ) + 1 && array_search( 'k0b', $k ) === array_search( 'k0s', $k ) + 1, 'Nachtspur und Binaurale Beats stehen als Techniken nach dem Einschlaf-Labor' );
 $c = $ids( 'checks' ); pruefe( array_search( 'c0b', $c ) === array_search( 'c0a', $c ) + 1, 'Traumprobe steht direkt nach der Achtsamkeit' );
 $h = $ids( 'halten' ); pruefe( $h === array( 'h0', 'h0b', 'h0a', 'h_n', 'h_p', 'h1', 'h2', 'h3', 'h4', 'h_a' ), 'Klasse 7: Technik-Schleife und Meilenstein vor dem Halten: ' . implode( ',', $h ) );
 foreach ( array( 'h1', 'h2', 'h3', 'h4' ) as $i ) { pruefe( 4 === $plan['halten']['items'][ $i ][4], "$i dauert 4 Tage statt 7" ); }
@@ -47,7 +48,7 @@ pruefe( mxkt_parallel_ok( 'e2p' ) && mxkt_parallel_ok( 'k0e' ), 'Probenacht und 
 pruefe( ! mxkt_parallel_ok( 'k1' ), 'Andere Techniken bleiben an ihre Klasse gebunden' );
 ruf( 'admin_post_mxkt2_sofort_start' );
 $p = mxkt_prog(); pruefe( in_array( 'e2p', $p['aktiv'], true ) && in_array( 'k0e', $p['aktiv'], true ), 'Sofort-Pfad aktiviert beide Übungen' );
-ruf( 'admin_post_mxkt2_sofort_start' ); pruefe( 2 === count( array_unique( mxkt_prog()['aktiv'] ) ), 'Zweiter Start doppelt nichts' );
+ruf( 'admin_post_mxkt2_sofort_start' ); pruefe( 4 === count( array_unique( mxkt_prog()['aktiv'] ) ), 'Zweiter Start doppelt nichts' );
 pruefe( mxkt2_sofort_laeuft(), 'Sofort-Pfad läuft' );
 ruf( 'admin_post_mxkt2_sofort_plan' ); pruefe( 1 === mxkt2_woche( '_sofort' ), 'Heute Nacht eingeplant zählt' );
 ruf( 'admin_post_mxkt2_sofort_plan' ); pruefe( 0 === mxkt2_woche( '_sofort' ), 'Antippen nimmt es zurück' );
@@ -87,11 +88,11 @@ pruefe( 'https://gehirnkicker.de/Gehirnkicker_Klartraeumen-320kb.mp3' === mxkt2_
 @mkdir( '/tmp/kup' ); file_put_contents( '/tmp/kup/Gehirnkicker_LuziderTraum_SSL.mp3', 'x' );
 pruefe( 'https://matrixxer.com/wp-content/uploads/Gehirnkicker_LuziderTraum_SSL.mp3' === mxkt2_spur_url() && 2 === count( mxkt2_klaenge() ), 'Liegt die Datei im Uploads-Ordner, ist der Beat mit SSL die Voreinstellung' );
 pruefe( 'https://matrixxer.com/wp-content/uploads/Gehirnkicker_LuziderTraum_SSL.mp3' === mxkt_ton_url(), 'Die Nachtspur nutzt den gewählten Klang' );
-$bh = mxkt2_beats_html(); pruefe( 2 === substr_count( $bh, '<audio controls' ) && false === strpos( $bh, 'data-min' ) && false !== strpos( $bh, '<select' ) && false !== strpos( $bh, 'voller Länge' ), 'Binaurale Beats: beide Klänge als volle Player mit Auswahl' );
+$bh = mxkt2_beats_html(); pruefe( 2 === substr_count( $bh, 'class="mk2-au" controls' ) && false === strpos( $bh, 'data-min' ) && false !== strpos( $bh, '<select' ) && false !== strpos( $bh, 'voller Länge' ) && false !== strpos( $bh, 'Wann nutzen' ) && 2 === substr_count( $bh, 'class="mk2-lp" checked' ) && false !== strpos( $bh, 'Stereo-Kopfhörer' ), 'Binaurale Beats: Wann nutzen, Länge, Wiederholung, Kopfhörer, beide Klänge in voller Länge mit Auswahl' );
 ruf( 'admin_post_mxkt2_klang', array( 'klang' => 'freq' ) ); pruefe( 'https://gehirnkicker.de/Gehirnkicker_Klartraeumen-320kb.mp3' === mxkt_ton_url(), 'Wahl der Frequenz wird gespeichert und genutzt' );
 ruf( 'admin_post_mxkt2_klang', array( 'klang' => 'quatsch' ) ); pruefe( 'https://gehirnkicker.de/Gehirnkicker_Klartraeumen-320kb.mp3' === mxkt_ton_url(), 'Ungültige Wahl wird ignoriert' );
 ruf( 'admin_post_mxkt2_klang', array( 'klang' => 'ssl' ) ); pruefe( 'https://matrixxer.com/wp-content/uploads/Gehirnkicker_LuziderTraum_SSL.mp3' === mxkt_ton_url(), 'Zurück zum Beat mit SSL' );
-$sh = mxkt2_spur_html(); pruefe( false !== strpos( $sh, 'Unsere Empfehlung: von Anfang an immer' ) && false !== strpos( $sh, 'data-min="20"' ) && false !== strpos( $sh, 'data-min="5"' ) && false === strpos( $sh, 'Zwei Klänge zum Testen' ) && false === strpos( $sh, 'Nur für dich' ), 'Nachtspur ist eine Technik für sich, ohne Klang-Test und ohne Admin-Formular' );
+$sh = mxkt2_spur_html(); pruefe( false !== strpos( $sh, 'Unsere Empfehlung: von Anfang an immer' ) && false !== strpos( $sh, 'data-min="20"' ) && false !== strpos( $sh, 'data-min="5"' ) && false === strpos( $sh, 'Zwei Klänge zum Testen' ) && false === strpos( $sh, 'Nur für dich' ) && false !== strpos( $sh, 'Tagsüber nutzen und verankern' ) && false !== strpos( $sh, 'Nachts im zweiten Fenster hören' ) && false !== strpos( $sh, 'abends, bevor du schlafen gehst' ) && false === strpos( $sh, 'Stereo-Kopfhörer oder kleine' ), 'Nachtspur ist eine Technik für sich, ohne Klang-Test und ohne Admin-Formular' );
 ruf( 'admin_post_mxkt2_spur_ok' ); pruefe( 1 === mxkt2_woche( '_spur' ), 'Nacht mit Spur gezählt' );
 $GLOBALS['MXADMIN'] = false;
 
