@@ -459,7 +459,7 @@ function mxa_top3_kacheln( $uid, $kl, $chd = array() ) {
 	$cht = '';
 	if ( ! empty( $chd ) ) {
 		$cr = preg_match( '/noch (\d+) von 7 Tagen?/', $chd['t0'], $cm ) ? ( 1 === (int) $cm[1] ? 'noch 1 Tag' : 'noch ' . (int) $cm[1] . ' Tage' ) : ( preg_match( '/^\d+ von \d+/', $chd['t1'], $cm ) ? $cm[0] : '' );
-		$cht = '<a class="mxt3-k mxt3-ct dkmi" data-mxfn="challenge"' . ( '' !== $chd['u'] ? ' href="' . esc_url( $chd['u'] ) . '"' : '' ) . ' style="--p:' . (int) $chd['p'] . '"><span class="rg"><span>' . (int) $chd['p'] . '%</span></span><b>' . esc_html( $chd['tt'] ) . '</b><small>' . esc_html( $cr ) . '</small></a>';
+		$cht = '<a class="mxt3-k mxt3-ct dkmi" data-mxfn="challenge"' . ( '' !== $chd['u'] ? ' href="' . esc_url( $chd['u'] ) . '"' : '' ) . ' style="--p:' . (int) $chd['p'] . '"><span class="rg"><span>' . (int) $chd['p'] . '%</span></span><em>Challenge</em><b>' . esc_html( $chd['tt'] ) . '</b><small>' . esc_html( $cr ) . '</small></a>';
 	}
 	if ( function_exists( 'mxfrei_alle' ) ) {
 		foreach ( mxfrei_alle( $uid ) as $ea ) {
@@ -497,7 +497,8 @@ function mxa_top3( $uid, $zk = true, $chd = array() ) {
 	. $c . ' a.mxt3-k.mxt3-ct{background:linear-gradient(180deg,#f8f2e4,#eee5cf)!important;border:1px solid #af8e3f!important;box-shadow:0 2px 8px rgba(0,0,0,.25)!important}'
 	. $c . ' a.mxt3-ct .rg{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:conic-gradient(#b98f2e calc(var(--p)*1%),rgba(0,0,0,.14) 0)}'
 	. $c . ' a.mxt3-ct .rg span{display:flex;align-items:center;justify-content:center;width:27px;height:27px;border-radius:50%;background:#f8f2e4;color:#6b5217;-webkit-text-fill-color:#6b5217;font-size:.55rem;font-weight:800}'
-	. $c . ' a.mxt3-ct b{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}' . $c . ' a.mxt3-ct small{color:#6b5217!important;-webkit-text-fill-color:#6b5217!important}'
+	. $c . ' a.mxt3-ct em{font-style:normal;font-weight:800;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:#8a6a1f;-webkit-text-fill-color:#8a6a1f;line-height:1.1}
+	. $c . ' a.mxt3-ct b{overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;white-space:normal;color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}' . $c . ' a.mxt3-ct small{color:#6b5217!important;-webkit-text-fill-color:#6b5217!important}'
 	. '@media(max-width:999px){' . $c . ' a.mxt3-k{padding:6px 2px;min-height:78px}' . $c . ' a.mxt3-k b{font-size:.68rem;white-space:normal}' . $c . ' a.mxt3-k small{font-size:.56rem}' . $c . ' a.mxt3-k i{font-size:1.35rem}}'
 	. 'html body .mxa.mxn.mxn-t .mxt-r div.mxn-dock .dkg2 p.dkh{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#1a1200!important;-webkit-text-fill-color:#1a1200!important}'
 	. '</style>';
@@ -517,7 +518,7 @@ function mxa_zk_streifen( $uid, $da = true, $v = 'n' ) {
 	$c = 'html body .mxa.mxn .mxzs';
 	$css = '<style>' . $c . '{display:flex!important;flex-wrap:nowrap!important;justify-content:center;gap:5px;order:2;grid-column:1/-1!important;grid-row:auto!important;width:100%;box-sizing:border-box;margin:2px 0 0!important;padding:0!important;background:none!important;border:0!important}'
 	. $c . ' .mxn-zw{position:relative!important;display:block!important;flex:0 1 104px;min-width:0;box-sizing:border-box;border-radius:12px;background:linear-gradient(180deg,#f8f2e4,#eee5cf)!important;border:1px solid #af8e3f!important;box-shadow:0 2px 8px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.7)!important;overflow:hidden}'
-	. $c . ' .mxn-zw,' . $c . ' .mxn-zw a.mxn-z{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;border-color:#af8e3f!important}' . $c . ' .mxn-zw *{color:#1a1200!important;-webkit-text-fill-color:#1a1200!important}'
+	. $c . ' .mxn-zw,' . $c . ' .mxn-zw a.mxn-z{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;border-color:#af8e3f!important}' . $c . ' .mxn-zw *{color:#000!important;-webkit-text-fill-color:#000!important;font-weight:800!important}'
 	. $c . ' .mxn-zw.mxn-chw,' . $c . ' .mxn-zw.mxn-kt,' . $c . ' .mxn-zlink,' . $c . ' .mxn-xt,' . $c . ' a.mxn-ed{display:none!important}'
 	. $c . ' a.mxn-z{position:static!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;min-height:46px!important;height:auto!important;box-sizing:border-box!important;padding:4px 3px 3px!important;background:none!important;border:0!important;text-align:center!important;text-decoration:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important}'
 	. $c . ' a.mxn-z b{order:1;font-size:1.05rem!important;line-height:1.1!important;font-weight:800;color:#1a1530!important;-webkit-text-fill-color:#1a1530!important;white-space:nowrap}' . $c . ' a.mxn-z b small{font-size:.62rem!important;opacity:.8;color:#6b5217!important;-webkit-text-fill-color:#6b5217!important}'
