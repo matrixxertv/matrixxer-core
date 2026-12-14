@@ -232,16 +232,17 @@ function mxcs_daten() {
 	}
 
 	// Mentor Portal: wer hat zuletzt wann mit der jeweiligen KI gesprochen (Zeitpunkt der letzten Antwort je Person und Bereich)
+	// Seit 1.826.0: jeder Bereich, der schon KI-Antworten protokolliert hat (nicht mehr nur vier feste); Hintergrund-Helfer für alle Nutzer bleiben draußen
 	if ( function_exists( 'mxp_tags' ) ) {
-		$mp = mxp_tags(); $lc = array();
+		$mp = mxp_tags(); $lc = array(); $aus = array( 'admin', 'trigger', 'lebensmittel', 'tippfeld', 'aspekte' );
 		foreach ( mxcs_rows( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxp_lc'" ) as $r ) {
 			$v = maybe_unserialize( $r->meta_value ); if ( ! is_array( $v ) ) { continue; }
-			foreach ( array( 'wandel', 'klartraum', 'durchlauf', 'wissen' ) as $tg ) { if ( ! empty( $v[ $tg ][0] ) ) { $lc[ $tg ][ (int) $r->user_id ] = (int) $v[ $tg ][0]; } }
+			foreach ( $v as $tg => $x ) { if ( in_array( (string) $tg, $aus, true ) ) { continue; } if ( ! empty( $x[0] ) ) { $lc[ (string) $tg ][ (int) $r->user_id ] = (int) $x[0]; } }
 		}
-		foreach ( array( 'wandel', 'klartraum', 'durchlauf', 'wissen' ) as $tg ) {
+		foreach ( array_unique( array_merge( array( 'wandel', 'klartraum', 'durchlauf', 'wissen' ), array_keys( $lc ) ) ) as $tg ) {
 			$l7 = array(); $l30 = array(); $la = array();
 			foreach ( (array) ( $lc[ $tg ] ?? array() ) as $uid2 => $ts ) { $la[] = $uid2; if ( $ts >= $ts7 ) { $l7[] = $uid2; } if ( $ts >= $ts30 ) { $l30[] = $uid2; } }
-			$add( 'Mentor Portal', ( $mp[ $tg ] ?? $tg ) . ': mit der KI gesprochen', array( $l7, $l30, $la, true ), false );
+			$add( 'Mentor Portal', ( $mp[ $tg ] ?? ucfirst( $tg ) ) . ': mit der KI gesprochen', array( $l7, $l30, $la, true ), false );
 		}
 	}
 
@@ -276,6 +277,23 @@ function mxcs_farben() {
 	);
 }
 // Gemeinsame Darstellung für den Admin-Bereich und die Admin-App
+function mxcs_bereich_html( $bn, $zeilen, $f ) {
+	$h = '';
+	$c = $f[ $bn ] ?? array( '#555', '#eee' );
+	$h .= '<details style="margin:0 0 12px;border:2px solid ' . $c[0] . ';border-radius:14px;overflow:hidden;background:#fff;max-width:900px"><summary style="background:' . $c[0] . ';padding:12px 16px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center"><b style="color:#fff!important;font-size:17px">' . esc_html( $bn ) . '</b><span style="color:#fff!important;font-size:13px">' . count( $zeilen ) . ' ▾</span></summary>'
+		. '<table style="width:100%;border-collapse:collapse"><thead><tr style="background:' . $c[1] . '"><th rowspan="2" style="text-align:left;padding:8px 14px;font-size:13px;color:#14112b">Was</th><th colspan="3" style="padding:6px 4px 0;font-size:12px;color:#14112b">Mitglieder: Personen (Nutzungen)</th><th colspan="3" style="padding:6px 4px 0;font-size:12px;color:#3f4700;background:#e3ec7a;border-left:3px solid #8a9a00">Admin: Nutzungen</th></tr>'
+		. '<tr style="background:' . $c[1] . '"><th style="padding:2px 4px 8px;font-size:12px;width:52px;color:#14112b">7 Tage</th><th style="padding:2px 4px 8px;font-size:12px;width:52px;color:#14112b">30 Tage</th><th style="padding:2px 4px 8px;font-size:12px;width:62px;color:#14112b">gesamt</th><th style="padding:2px 4px 8px;font-size:12px;width:44px;color:#3f4700;background:#e3ec7a;border-left:3px solid #8a9a00">7 T.</th><th style="padding:2px 4px 8px;font-size:12px;width:44px;color:#3f4700;background:#e3ec7a">30 T.</th><th style="padding:2px 4px 8px;font-size:12px;width:52px;color:#3f4700;background:#e3ec7a">ges.</th></tr></thead><tbody>';
+	foreach ( $zeilen as $z ) {
+		$h .= '<tr style="border-top:1px solid ' . $c[1] . '"><td style="padding:9px 14px;font-size:14px;color:#14112b">' . esc_html( $z[0] ) . '</td>';
+		for ( $i = 1; $i <= 6; $i++ ) {
+			$ad = $i > 3; $v = $z[ $i ] ?? null; $n = ! $ad ? ( $z[ $i + 6 ] ?? null ) : null;
+			$h .= '<td style="text-align:center;padding:7px 4px;font-size:' . ( $ad ? '14' : '15' ) . 'px;font-weight:' . ( 3 === $i || 6 === $i ? '700' : '500' ) . ';color:' . ( $ad ? '#3f4700' : '#14112b' ) . ( $ad ? ';background:#f1f6b8' : '' ) . ( 4 === $i ? ';border-left:3px solid #8a9a00' : '' ) . '">' . ( null === $v ? '–' : (int) $v ) . ( null !== $n && null !== $v ? '<br><span style="font-size:11px;font-weight:400;color:#6b6b80">(' . (int) $n . '×)</span>' : '' ) . '</td>';
+		}
+		$h .= '</tr>';
+	}
+	$h .= '</tbody></table></details>';
+	return $h;
+}
 function mxcs_html( $d, $neu_url ) {
 	$p = function ( $a, $b ) { return $b ? round( 100 * $a / $b ) . ' %' : '–'; };
 	$h = '<div class="mxk-card" style="background:#fff"><h3 style="margin:0 0 4px">BaseCamp-Statistik</h3><p class="mxk-small" style="margin:0"><a href="' . esc_url( $neu_url ) . '">Jetzt neu berechnen</a></p></div>';
@@ -299,21 +317,10 @@ function mxcs_html( $d, $neu_url ) {
 		foreach ( $top as $i => $t ) { $h .= '<tr style="border-top:1px solid #f6eee6"><td style="padding:9px 14px;font-size:14px;color:#14112b"><b>' . ( $i + 1 ) . '.</b> ' . esc_html( $t[0] ) . ' <small style="color:#6b6585">· ' . esc_html( $t[1] ) . '</small></td><td style="text-align:center;padding:7px 4px;font-size:15px;font-weight:700;color:#14112b">' . (int) $t[2] . '</td><td style="text-align:center;padding:7px 4px;font-size:14px;color:#14112b">' . (int) $t[3] . '</td><td style="text-align:center;padding:7px 4px;font-size:14px;color:#14112b">' . (int) $t[4] . '</td></tr>'; }
 		$h .= '</tbody></table></details>';
 	}
-	$f = mxcs_farben();
+	$f = mxcs_farben(); $mp_teil = array( 'Mentor Portal', 'KI-Analyse und Nutzung' ); // Seit 1.826.0: diese beiden stehen im Reiter Mentor Portal
 	foreach ( $d['bereiche'] as $bn => $zeilen ) {
-		$c = $f[ $bn ] ?? array( '#555', '#eee' );
-		$h .= '<details style="margin:0 0 12px;border:2px solid ' . $c[0] . ';border-radius:14px;overflow:hidden;background:#fff;max-width:900px"><summary style="background:' . $c[0] . ';padding:12px 16px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center"><b style="color:#fff!important;font-size:17px">' . esc_html( $bn ) . '</b><span style="color:#fff!important;font-size:13px">' . count( $zeilen ) . ' ▾</span></summary>'
-			. '<table style="width:100%;border-collapse:collapse"><thead><tr style="background:' . $c[1] . '"><th rowspan="2" style="text-align:left;padding:8px 14px;font-size:13px;color:#14112b">Was</th><th colspan="3" style="padding:6px 4px 0;font-size:12px;color:#14112b">Mitglieder: Personen (Nutzungen)</th><th colspan="3" style="padding:6px 4px 0;font-size:12px;color:#3f4700;background:#e3ec7a;border-left:3px solid #8a9a00">Admin: Nutzungen</th></tr>'
-			. '<tr style="background:' . $c[1] . '"><th style="padding:2px 4px 8px;font-size:12px;width:52px;color:#14112b">7 Tage</th><th style="padding:2px 4px 8px;font-size:12px;width:52px;color:#14112b">30 Tage</th><th style="padding:2px 4px 8px;font-size:12px;width:62px;color:#14112b">gesamt</th><th style="padding:2px 4px 8px;font-size:12px;width:44px;color:#3f4700;background:#e3ec7a;border-left:3px solid #8a9a00">7 T.</th><th style="padding:2px 4px 8px;font-size:12px;width:44px;color:#3f4700;background:#e3ec7a">30 T.</th><th style="padding:2px 4px 8px;font-size:12px;width:52px;color:#3f4700;background:#e3ec7a">ges.</th></tr></thead><tbody>';
-		foreach ( $zeilen as $z ) {
-			$h .= '<tr style="border-top:1px solid ' . $c[1] . '"><td style="padding:9px 14px;font-size:14px;color:#14112b">' . esc_html( $z[0] ) . '</td>';
-			for ( $i = 1; $i <= 6; $i++ ) {
-				$ad = $i > 3; $v = $z[ $i ] ?? null; $n = ! $ad ? ( $z[ $i + 6 ] ?? null ) : null;
-				$h .= '<td style="text-align:center;padding:7px 4px;font-size:' . ( $ad ? '14' : '15' ) . 'px;font-weight:' . ( 3 === $i || 6 === $i ? '700' : '500' ) . ';color:' . ( $ad ? '#3f4700' : '#14112b' ) . ( $ad ? ';background:#f1f6b8' : '' ) . ( 4 === $i ? ';border-left:3px solid #8a9a00' : '' ) . '">' . ( null === $v ? '–' : (int) $v ) . ( null !== $n && null !== $v ? '<br><span style="font-size:11px;font-weight:400;color:#6b6b80">(' . (int) $n . '×)</span>' : '' ) . '</td>';
-			}
-			$h .= '</tr>';
-		}
-		$h .= '</tbody></table></details>';
+		if ( in_array( $bn, $mp_teil, true ) ) { continue; }
+		$h .= mxcs_bereich_html( $bn, $zeilen, $f );
 	}
 	if ( ! empty( $d['blog_top'] ) ) {
 		$h .= '<details style="margin:0 0 12px;border:2px solid #b4234a;border-radius:14px;overflow:hidden;background:#fff;max-width:900px"><summary style="background:#b4234a;padding:12px 16px;cursor:pointer;list-style:none"><b style="color:#fff!important;font-size:17px">Blog: meistgeöffnete Beiträge (Personen, ohne Admins)</b></summary><table style="width:100%;border-collapse:collapse"><thead><tr style="background:#fde8ee"><th style="text-align:left;padding:8px 14px;font-size:13px;color:#14112b">Beitrag</th><th style="padding:8px 6px;font-size:13px;width:70px;color:#14112b">7 Tage</th><th style="padding:8px 6px;font-size:13px;width:70px;color:#14112b">30 Tage</th><th style="padding:8px 10px;font-size:13px;width:90px;color:#14112b">insgesamt</th></tr></thead><tbody>';
@@ -366,6 +373,22 @@ function mxlz_html() {
 	}
 	return $h . '</tbody></table></details>';
 }
+// Seit 1.826.0: Statistik Reiter "Mentor Portal": Käufer, Gesprächszeit-Verbrauch und die Nutzung aller Bereiche des Mentor Portals
+function mxcs_mentor_html( $d, $neu_url ) {
+	$h = '<div class="mxk-card" style="background:#fff;border:2px solid #0f766e;border-top-width:8px"><h3 style="margin:0 0 4px">Mentor-Portal-Statistik</h3><p class="mxk-small" style="margin:0"><a href="' . esc_url( $neu_url ) . '">Jetzt neu berechnen</a></p></div>';
+	$kauf = 0;
+	if ( function_exists( 'wc_get_orders' ) && function_exists( 'mxp_produkt_woo' ) ) {
+		try { foreach ( wc_get_orders( array( 'type' => 'shop_order', 'status' => array( 'completed', 'processing' ), 'limit' => 500, 'return' => 'ids' ) ) as $oid ) { $o = wc_get_order( $oid ); if ( ! $o ) { continue; } foreach ( $o->get_items() as $it ) { if ( (int) $it->get_product_id() === (int) mxp_produkt_woo() ) { $kauf++; break; } } } } catch ( \Throwable $e ) { unset( $e ); }
+	}
+	$k = array( array( $kauf, 'Käufer des Mentor Portals' ) );
+	$h .= '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">';
+	foreach ( $k as $x ) { $h .= '<div style="flex:1 1 150px;background:#fff;border:1px solid #dcdcde;border-radius:12px;padding:12px 14px"><b style="display:block;font-size:26px;color:#0f766e">' . esc_html( number_format_i18n( $x[0] ) ) . '</b><span style="font-size:13px;color:#50575e">' . esc_html( $x[1] ) . '</span></div>'; }
+	$h .= '</div>';
+	$f = mxcs_farben();
+	foreach ( array( 'Mentor Portal', 'KI-Analyse und Nutzung' ) as $bn ) { if ( ! empty( $d['bereiche'][ $bn ] ) ) { $h .= mxcs_bereich_html( $bn, $d['bereiche'][ $bn ], $f ); } }
+	if ( function_exists( 'mxp_bud_verbrauch_html' ) ) { $v = mxp_bud_verbrauch_html(); if ( '' !== $v ) { $h .= ( function_exists( 'mxp_css' ) ? mxp_css() : '' ) . '<div class="mxk-card" style="border:2px solid #3f6fb5;border-top-width:8px"><h3 style="margin-top:0">📊 Gesprächszeit: Verbrauch diesen Monat</h3>' . $v . '</div>'; } }
+	return $h;
+}
 function mxcs_daten_cache( $neu = false ) {
 	$d = get_transient( 'mxcs_cache7' );
 	if ( $neu || ! is_array( $d ) ) { $d = mxcs_daten(); set_transient( 'mxcs_cache7', $d, 10 * MINUTE_IN_SECONDS ); }
@@ -374,5 +397,5 @@ function mxcs_daten_cache( $neu = false ) {
 function mxcs_seite() {
 	if ( ! current_user_can( 'manage_options' ) ) { return; }
 	$d = mxcs_daten_cache( ! empty( $_GET['neu'] ) );
-	echo '<div class="wrap">' . mxcs_html( $d, add_query_arg( 'neu', 1 ) ) . '</div>';
+	echo '<div class="wrap">' . mxcs_html( $d, add_query_arg( 'neu', 1 ) ) . mxcs_mentor_html( $d, add_query_arg( 'neu', 1 ) ) . '</div>';
 }

@@ -108,7 +108,9 @@ p( false !== strpos( $ad, "array( 'best', 'zug', 'zeitk' )" ) && false !== strpo
 $gp = file_get_contents( dirname( __DIR__ ) . '/modules/121-gespraechspakete.php' ); $ka = substr( $gp, strpos( $gp, 'function mxgp_kunden_html' ), strpos( $gp, 'function mxgp_admin_html' ) - strpos( $gp, 'function mxgp_kunden_html' ) ); $zz = substr( $gp, strpos( $gp, 'function mxgp_admin_html' ) );
 p( false !== strpos( $ka, 'Von Hand gutschreiben' ) && false !== strpos( $ka, 'mxgp_kaeufer_html()' ) && false !== strpos( $ka, 'mxgp_zusatz_html()' ), 'Kunden-Reiter Gesprächszeit unvollständig' );
 p( false === strpos( $gp, '<details class="mxap-ul"><summary>Käufer' ) && false === strpos( $zz, 'Von Hand gutschreiben' ) && false === strpos( $zz, 'mxgp_kaeufer_html()' ), 'Käufer oder Von Hand stehen noch zugeklappt oder doppelt bei Zahlen' );
-p( false !== strpos( $ad, "'zeit' => 'Gesprächszeit'" ) && false !== strpos( $ad, "array( 'stat', 'kosten', 'zeit' )" ) && false !== strpos( $ad, "'zeit' === \$b" ), 'Reiter Gesprächszeit fehlt im Admin' );
+$stt = file_get_contents( dirname( __DIR__ ) . '/modules/60-community-statistik.php' );
+p( false !== strpos( $ad, "'statmp' === \$b" ) && false !== strpos( $ad, "'statmp' => 'Mentor Portal'" ) && false !== strpos( $stt, 'function mxcs_mentor_html' ) && false !== strpos( $stt, '$mp_teil' ), 'Statistik: Reiter Mentor Portal fehlt' );
+p( false !== strpos( $ad, "'zeit' => 'Gesprächszeit'" ) && false !== strpos( $ad, "array( 'stat', 'statmp', 'kosten', 'zeit' )" ) && false !== strpos( $ad, "'zeit' === \$b" ), 'Reiter Gesprächszeit fehlt im Admin' );
 p( false === strpos( $po, 'name="cap[' ) && false !== strpos( $po, '$capalt[ $k ]' ) && false === strpos( $po, 'name="usd"' ), 'alte Budget-Felder je Bereich sind noch da oder ihre Werte gehen verloren' );
 p( false !== strpos( $kt, 'function mxkt_system_teile' ) && false !== strpos( $kt, 'mxw_claude( array( $lt3,' ), 'Luna sendet nicht in drei Blöcken' );
 
