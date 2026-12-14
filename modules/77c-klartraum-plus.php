@@ -185,25 +185,22 @@ function mxkt2_prog_stationen_fest( $n, $zn ) {
 	$ab = (int) ceil( $cnt / 3 ); foreach ( $o as $i => $s ) { $j = $i - $ab; if ( $j >= 0 && $j < $akt && isset( $v[ $j ] ) ) { $o[ $i ][1] .= ' ' . $v[ $j ]; } }
 	$r = array(); foreach ( $o as $s ) { $r[] = array( 't' => $s[0], 'x' => $s[1] ); } return $r;
 }
+function mxkt2_prog_chunk( $n, $dauer, $zn, $von, $bis, $bisher ) {
+	if ( ! function_exists( 'mxw_claude' ) || $bis <= $von ) { return false; }
+	$cnt = $dauer >= 45 ? 12 : 8; $ab = (int) ceil( $cnt / 3 ); $v = mxkt2_prog_veraend(); $akt = $n <= 6 ? $n : 8; $zeilen = '';
+	for ( $i = $von; $i < $bis; $i++ ) { $j = $i - $ab; $ev = ( $j >= 0 && $j < $akt && isset( $v[ $j ] ) ) ? $v[ $j ] : ''; $zeilen .= 'Station ' . ( $i + 1 ) . ': ' . ( '' !== $ev ? 'baue beiläufig diese Veränderung ein (nur für Aufmerksame, passe sie dem Ort an, nicht laut angekündigt): ' . $ev : 'ruhig und völlig alltäglich' ) . "\n"; }
+	if ( $n <= 6 ) { $ort = 'Schauplatz: ein warmes, belebtes Café (wie eine Uni-Mensa). Die Leserin ist die Bedienung und trägt Essen und Getränke zu den Gästen.'; }
+	else { $o = mxkt2_prog_orte(); $ort = 'Schauplatz: ' . $o[ ( $n - 7 ) % count( $o ) ] . '. Die Leserin hat eine kleine Aufgabe (zum Beispiel etwas überbringen, jemanden finden, einem Weg folgen). Es ist Sitzung ' . $n . ' von 12, also darf es vielschichtiger und anspruchsvoller sein als in den Wochen davor.'; }
+	$sys = 'Du bist ' . mxkt_name() . ', eine warme Klartraum-Lehrerin. Du schreibst eine geführte Vorstellungsübung auf Deutsch in der Du-Form und Gegenwart. Die ganze Übung hat ' . $cnt . ' Stationen. Schreibe jetzt NUR die Stationen ' . ( $von + 1 ) . ' bis ' . $bis . ', jeweils 90 bis 120 Wörter. Schreibe so bildhaft wie möglich und mit allen Sinnen: Licht, Farben, Geräusche, Gerüche, Temperatur, Gewicht in den Händen, Berührungen. Es soll sich anfühlen wie ein Traum, den man selbst erlebt. ' . $ort . ' Vorgaben je Station: ' . "\n" . $zeilen . 'Löse nichts auf, erkläre nichts, fordere nicht zu einem Check auf (das macht die App), keine Gewalt, keine Angst, kein Horror. Format: Jede Station beginnt mit einer Titelzeile aus 2 bis 4 Wörtern, danach der Text. Trenne die Stationen mit einer Zeile, die nur aus --- besteht. Kein weiterer Text.';
+	$u = ( $bisher ? 'Bisher geschrieben (setze nahtlos fort, wiederhole nichts): ' . implode( ' / ', array_map( function ( $x ) { return $x['t']; }, $bisher ) ) . '. Letzte Station endete so: ' . mb_substr( (string) end( $bisher )['x'], -350 ) . "\n" : '' ) . 'Traumzeichen der Schülerin, wenn passend einmal beiläufig einbauen: ' . ( $zn ? implode( '; ', array_slice( $zn, 0, 3 ) ) : 'keine' );
+	$r = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => $u ) ), 1800, 'klartraum' ); $st = array();
+	if ( $r && ! empty( $r[0] ) ) { foreach ( preg_split( '/^\s*---\s*$/mu', (string) $r[1] ) as $blk ) { $z = preg_split( '/\R/u', trim( $blk ), 2 ); $t = trim( (string) ( $z[0] ?? '' ), " \t#*" ); $x = trim( (string) ( $z[1] ?? '' ) ); if ( '' !== $t && mb_strlen( $x ) > 120 ) { $st[] = array( 't' => mb_substr( sanitize_text_field( $t ), 0, 60 ), 'x' => mb_substr( sanitize_textarea_field( $x ), 0, 1200 ) ); } } }
+	return count( $st ) >= $bis - $von ? array_slice( $st, 0, $bis - $von ) : false;
+}
 function mxkt2_prog_stationen( $n, $dauer, $zn ) {
-	$cnt = $dauer >= 45 ? 12 : 8; $st = array();
-	if ( function_exists( 'mxw_claude' ) ) {
-		if ( $n <= 6 ) {
-			$v = mxkt2_prog_veraend(); $akt = array_slice( $v, 0, $n );
-			$aufg = 'Schauplatz: ein warmes, belebtes Café (wie eine Uni-Mensa), die Leserin ist die Bedienung und trägt Essen und Getränke zu den Gästen. Die ersten Stationen sind ruhig und völlig alltäglich. Ab etwa dem ersten Drittel werden nach und nach diese Veränderungen eingebaut, jede in einer anderen Station, so dass es von Station zu Station seltsamer wird, und zwar so, dass man sie nur bemerkt, wenn man genau hinsieht, nicht laut angekündigt: ' . implode( ' | ', $akt ) . '. In den letzten Stationen darf es deutlich bizarr sein.';
-		} else {
-			$o = mxkt2_prog_orte(); $ort = $o[ ( $n - 7 ) % count( $o ) ];
-			$aufg = 'Schauplatz: ' . $ort . '. Die Leserin hat eine kleine Aufgabe (zum Beispiel etwas überbringen, jemanden finden, einen Weg gehen). Der Ort ist abwechslungsreich, mit vielen Details, und es gibt mehrere seltsame, traumartige Ereignisse (Uhren, Schwerkraft, wechselnde Gesichter, Schrift, die sich verändert, Räume, die nicht zueinander passen, Menschen, die zu Puppen werden), die sich steigern. Es ist die Sitzung ' . $n . ' von 12, also darf es anspruchsvoller und vielschichtiger sein als in den Wochen davor.';
-		}
-		$sys = 'Du bist ' . mxkt_name() . ', eine warme Klartraum-Lehrerin. Du schreibst eine geführte Vorstellungsübung auf Deutsch in der Du-Form und Gegenwart. Sie besteht aus genau ' . $cnt . ' Stationen mit je 90 bis 120 Wörtern. Schreibe so bildhaft wie möglich und mit allen Sinnen: Licht, Farben, Geräusche, Gerüche, Temperatur, Gewicht in den Händen, Berührungen. Die Szene soll sich anfühlen wie ein Traum, den man selbst erlebt. ' . $aufg . ' Löse nichts auf, erkläre nichts, fordere nicht zu einem Check auf (das macht die App), keine Gewalt, keine Angst, kein Horror. Format: Jede Station beginnt mit einer Titelzeile aus 2 bis 4 Wörtern, danach der Text. Trenne die Stationen mit einer Zeile, die nur aus --- besteht. Kein weiterer Text.';
-		$u = 'Traumzeichen der Schülerin, wenn passend einmal beiläufig einbauen: ' . ( $zn ? implode( '; ', array_slice( $zn, 0, 3 ) ) : 'keine' );
-		$r = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => $u ) ), 4200, 'klartraum' );
-		if ( $r && ! empty( $r[0] ) ) {
-			foreach ( preg_split( '/^\s*---\s*$/mu', (string) $r[1] ) as $blk ) { $z = preg_split( '/\R/u', trim( $blk ), 2 ); $t = trim( (string) ( $z[0] ?? '' ), " \t#*" ); $x = trim( (string) ( $z[1] ?? '' ) ); if ( '' !== $t && mb_strlen( $x ) > 120 ) { $st[] = array( 't' => mb_substr( sanitize_text_field( $t ), 0, 60 ), 'x' => mb_substr( sanitize_textarea_field( $x ), 0, 1200 ) ); } }
-			if ( count( $st ) >= $cnt - 1 && count( $st ) <= $cnt + 1 ) { return array( $st, true ); }
-		}
-	}
-	return array( mxkt2_prog_stationen_fest( $n, $zn ), false );
+	$cnt = $dauer >= 45 ? 12 : 8; $st = array(); @set_time_limit( 180 );
+	for ( $von = 0; $von < $cnt; $von += 4 ) { $c = mxkt2_prog_chunk( $n, $dauer, $zn, $von, min( $cnt, $von + 4 ), $st ); if ( ! $c ) { return array( mxkt2_prog_stationen_fest( $n, $zn ), false ); } $st = array_merge( $st, $c ); }
+	return array( $st, true );
 }
 function mxkt2_prog_html() {
 	$m = mxkt2_prog_laden(); $nd = count( $m['done'] ); $n = min( 12, $nd + 1 ); $fertig = $nd >= 12; $sz = (array) ( $m['sz'] ?? array() ); $nm = esc_html( mxkt_name() );
@@ -220,12 +217,13 @@ function mxkt2_prog_html() {
 			. '<div class="mk2-wa"><button type="button" class="mxnm-b zwei" id="mk2-pgv" data-t="🔊 Vorlesen">🔊 Vorlesen</button><button type="button" class="mxnm-b" id="mk2-pgw">Weiter</button></div>'
 			. '<div id="mk2-pgf" style="display:none">' . mxkt2_start_form( 'mxkt2_prog_ok', 'probe', '', '✓ Sitzung abschließen' ) . '</div></div>';
 	} elseif ( ! $fertig ) {
-		$h .= '<div class="mk2-k"><b>Sitzung ' . (int) $n . ' von 12 starten</b><span class="mxnm-k">' . ( $n <= 6 ? 'Heute geht es ins Café. Es wird in jeder Sitzung ein Stück seltsamer.' : 'Heute wartet ein neuer Schauplatz.' ) . ' ' . $nm . ' schreibt die Szene frisch für dich' . ( $zn ? ' und baut dein Traumzeichen beiläufig ein' : '' ) . '. Das dauert einen Moment.</span>'
-			. mxkt2_start_form( 'mxkt2_prog_neu', 'probe', '<label class="mxnm-k" for="mk2-pd">Wie lange?</label><select id="mk2-pd" name="dauer"><option value="30">30 Minuten (8 Stationen)</option><option value="45" selected>45 Minuten (12 Stationen, wie in der Studie)</option></select>', '🎭 Sitzung ' . (int) $n . ' beginnen' ) . '</div>';
+		$h .= '<div class="mk2-k" id="mk2-pn" data-a="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-n="' . esc_attr( wp_create_nonce( 'mxkt' ) ) . '" data-u="' . esc_url( mxkt_heute_url( 'probe', array( 'm' => 'pgok' ) ) ) . '"><b>Sitzung ' . (int) $n . ' von 12 starten</b><span class="mxnm-k">' . ( $n <= 6 ? 'Heute geht es ins Café. Es wird in jeder Sitzung ein Stück seltsamer.' : 'Heute wartet ein neuer Schauplatz.' ) . ' ' . $nm . ' schreibt die Szene frisch für dich' . ( $zn ? ' und baut dein Traumzeichen beiläufig ein' : '' ) . '. Das dauert etwa eine Minute.</span>'
+			. mxkt2_start_form( 'mxkt2_prog_neu', 'probe', '<label class="mxnm-k" for="mk2-pd">Wie lange?</label><select id="mk2-pd" name="dauer"><option value="30">30 Minuten (8 Stationen)</option><option value="45" selected>45 Minuten (12 Stationen, wie in der Studie)</option></select>', '🎭 Sitzung ' . (int) $n . ' beginnen' ) . '<span class="mxnm-k mk2-st" aria-live="polite"></span></div>'
+			. '<script>(function(){var B=document.getElementById("mk2-pn");if(!B||B.getAttribute("data-i"))return;B.setAttribute("data-i","1");var f=B.querySelector("form"),b=f.querySelector("button"),sel=f.querySelector("select"),st=B.querySelector(".mk2-st");f.addEventListener("submit",function(e){e.preventDefault();var d=sel?sel.value:"45",cnt=d==="45"?12:8,tl=Math.ceil(cnt/4),k=0;b.disabled=true;function nx(){st.textContent="Luna schreibt deine Sitzung … Teil "+(k+1)+" von "+tl+". Bitte noch nicht schließen.";var fd=new FormData();fd.append("action","mxkt2_prog_teil");fd.append("n",B.getAttribute("data-n"));fd.append("teil",k);fd.append("dauer",d);fetch(B.getAttribute("data-a"),{method:"POST",body:fd,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)throw 0;if(j.fertig){st.textContent="Fertig, einen Moment …";location.href=B.getAttribute("data-u")}else{k++;nx()}}).catch(function(){st.textContent="Das hat nicht geklappt. Bitte tippe noch einmal auf den Knopf.";b.disabled=false})}nx()})})();</script>';
 	}
 	// Reality-Check mit Zähler und Traumtagebuch direkt darunter
-	$zk = function_exists( 'mxnl_zaehler_karte' ) ? mxnl_zaehler_karte( 'reality', '🔍' ) : '';
-	$h .= '<div class="mk2-k"><b>🔍 Der tägliche Check: 5 bis 10 Mal am Tag</b><span class="mxnm-k">Wie in der Studie: Frag dich mehrmals am Tag ernsthaft „Träume ich?“, besonders in seltsamen Momenten. Hände ansehen, Nase zuhalten und atmen, Schrift zweimal lesen. Tippe jedes Mal auf den Zähler.</span>' . ( '' !== $zk ? $zk : '' ) . '</div>';
+	$zk = ''; if ( function_exists( 'mxz_c' ) && function_exists( 'mxz_stand' ) && function_exists( 'mxz_form' ) ) { $c = mxz_c( 'reality' ); if ( $c ) { $sd = mxz_stand( get_current_user_id(), $c ); $zk = '<span class="mk2-pt">Heute: ' . esc_html( $sd['heute_txt'] ) . ' · Ziel: 5 bis 10 Mal</span>' . mxz_form( 'mxz_plus', $c, $c['knopf'], 'mxnm-b', array( 'art' => 'a', 'zurueck' => home_url( add_query_arg( null, null ) ) ) ); } }
+	$h .= '<div class="mk2-k"><b>🔍 Der tägliche Reality-Check: 5 bis 10 Mal am Tag</b><span class="mxnm-k">So geht er genau, jedes Mal in dieser Reihenfolge:</span><ol class="mk2-sl" style="margin:6px 0 6px 18px"><li><b>Innehalten und ernsthaft fragen:</b> „Träume ich gerade?“ Nicht nur aufsagen, sondern wirklich prüfen.</li><li><b>Nase zuhalten:</b> Halte dir Nase und Mund zu und versuche einzuatmen. Im Traum geht es trotzdem.</li><li><b>Hände ansehen:</b> Zähle die Finger und schau, ob Form und Haut so aussehen wie immer.</li><li><b>Schrift oder Uhr zweimal lesen:</b> Verändert sie sich?</li><li><b>Fragen:</b> „Wie bin ich hierher gekommen?“ Dann tippst du auf den Zähler.</li></ol><span class="mxnm-k">Mach ihn besonders in seltsamen Momenten, so wie in der Studie.</span>' . $zk . '</div>';
 	$h .= '<details class="mk2-k"><summary><b>📓 Traumtagebuch: Traum von letzter Nacht eintragen</b></summary><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="mk2-f"><input type="hidden" name="action" value="mxkt_nacht_traum"><input type="hidden" name="art" value="traum">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false )
 		. '<label class="mxnm-k" for="mk2-tt">Titel (ein Wort oder Bild)</label><input type="text" id="mk2-tt" name="titel" maxlength="60" autocomplete="off"><label class="mxnm-k" for="mk2-tx" style="display:block;margin-top:8px">Dein Traum, auch nur Fetzen oder Gefühle</label><textarea id="mk2-tx" name="t" rows="4" style="width:100%"></textarea><button class="mxnm-b">Im Traumtagebuch speichern</button></form></details>';
 	$h .= '<script>(function(){var R=document.getElementById("mk2-pg");if(!R||R.getAttribute("data-i"))return;R.setAttribute("data-i","1");var S=JSON.parse(R.getAttribute("data-s")),E=parseInt(R.getAttribute("data-sek"),10)||200,X=document.getElementById("mk2-pgt"),Z=document.getElementById("mk2-pgz"),W=document.getElementById("mk2-pgw"),V=document.getElementById("mk2-pgv"),F=document.getElementById("mk2-pgf"),i=0,ti=null,r=0;
@@ -239,6 +237,19 @@ add_action( 'admin_post_mxkt2_prog_neu', function () {
 	mxkt_post_ok(); $m = mxkt2_prog_laden(); $n = min( 12, count( $m['done'] ) + 1 ); $dauer = 45 === (int) ( $_POST['dauer'] ?? 45 ) ? 45 : 30; $m['dauer'] = $dauer;
 	mxkt2_prog_speichern( $m ); list( $st, $ki ) = mxkt2_prog_stationen( $n, $dauer, mxkt2_zeichen_namen() );
 	$m['sz'] = array( 'n' => $n, 'dauer' => $dauer, 'st' => $st ); mxkt2_prog_speichern( $m ); mxkt2_zurueck( 'probe', $ki ? 'pgok' : 'pgfest' );
+} );
+add_action( 'wp_ajax_mxkt2_prog_teil', function () {
+	if ( ! function_exists( 'mxkt_ok' ) || ! mxkt_ok() ) { wp_send_json( array( 'ok' => false ) ); }
+	check_ajax_referer( 'mxkt', 'n' ); @set_time_limit( 120 );
+	$teil = max( 0, (int) ( $_POST['teil'] ?? 0 ) ); $dauer = 45 === (int) ( $_POST['dauer'] ?? 45 ) ? 45 : 30; $cnt = $dauer >= 45 ? 12 : 8; $zn = mxkt2_zeichen_namen();
+	$m = mxkt2_prog_laden(); $n = min( 12, count( $m['done'] ) + 1 );
+	if ( 0 === $teil ) { $m['dauer'] = $dauer; $m['bau'] = array( 'n' => $n, 'st' => array() ); $m['sz'] = array(); mxkt2_prog_speichern( $m ); }
+	$bau = (array) ( $m['bau'] ?? array() ); if ( (int) ( $bau['n'] ?? 0 ) !== $n || ! isset( $bau['st'] ) ) { wp_send_json( array( 'ok' => false ) ); }
+	$von = count( $bau['st'] ); $c = $von >= $cnt ? array() : mxkt2_prog_chunk( $n, $dauer, $zn, $von, min( $cnt, $von + 4 ), $bau['st'] );
+	if ( false === $c ) { $m['dauer'] = $dauer; $m['sz'] = array( 'n' => $n, 'dauer' => $dauer, 'st' => mxkt2_prog_stationen_fest( $n, $zn ) ); $m['bau'] = array(); mxkt2_prog_speichern( $m ); wp_send_json( array( 'ok' => true, 'fertig' => true, 'fest' => true ) ); }
+	$bau['st'] = array_merge( $bau['st'], $c );
+	if ( count( $bau['st'] ) >= $cnt ) { $m['sz'] = array( 'n' => $n, 'dauer' => $dauer, 'st' => array_slice( $bau['st'], 0, $cnt ) ); $m['bau'] = array(); mxkt2_prog_speichern( $m ); wp_send_json( array( 'ok' => true, 'fertig' => true ) ); }
+	$m['bau'] = $bau; mxkt2_prog_speichern( $m ); wp_send_json( array( 'ok' => true, 'fertig' => false ) );
 } );
 add_action( 'admin_post_mxkt2_prog_ok', function () {
 	mxkt_post_ok(); $m = mxkt2_prog_laden(); if ( ! empty( $m['sz']['st'] ) && count( $m['done'] ) < 12 ) { $m['done'][] = array( 'd' => mxkt2_heute(), 'n' => (int) $m['sz']['n'] ); }

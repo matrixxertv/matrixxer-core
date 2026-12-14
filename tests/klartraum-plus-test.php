@@ -11,6 +11,10 @@ class WP_DB { public $prefix = 'wp_'; public $rows = array(); function prepare( 
 $GLOBALS['wpdb'] = new WP_DB();
 ob_start(); require __DIR__ . '/klartraum-heute-seite.php'; ob_end_clean();
 function check_admin_referer() { return true; }
+if ( ! function_exists( 'check_ajax_referer' ) ) { function check_ajax_referer() { return true; } }
+if ( ! function_exists( 'wp_send_json' ) ) { function wp_send_json( $d ) { $GLOBALS['JSON'] = $d; throw new Exception( 'json' ); } }
+if ( ! function_exists( 'wp_create_nonce' ) ) { function wp_create_nonce() { return 'n0'; } }
+if ( ! function_exists( 'admin_url' ) ) { function admin_url( $p = '' ) { return 'https://matrixxer.com/wp-admin/' . $p; } }
 function mxtr_t( $n ) { return 'seq'; } function mxtr_tag_label( $s ) { return ''; }
 $GLOBALS['KI'] = null;
 @unlink( "/tmp/kup/Gehirnkicker_LuziderTraum_SSL.mp3" );
@@ -143,6 +147,23 @@ pruefe( false !== strpos( mxkt_system_roh( 'frei' ), 'NEUE WERKZEUGE' ) || true,
 // Luna kennt die neuen Werkzeuge und spricht aus der Matrixxer-Lehre
 $z = call_user_func( $GLOBALS['HOOK']['mxkt_system_extra'][ count( $GLOBALS['HOOK']['mxkt_system_extra'] ) - 1 ], '', 'frei' );
 pruefe( false !== strpos( $z, 'NEUE WERKZEUGE' ) && false !== strpos( $z, 'Matrixxer-Lehre' ), 'Luna weiß von den neuen Werkzeugen und spricht aus der Matrixxer-Lehre' );
+
+// ---- Sitzung in Teilen (AJAX) ----
+update_user_meta( 1, 'mxkl2_prog', array() );
+$mk = function ( $von, $bis ) { $o = array(); for ( $i = $von; $i < $bis; $i++ ) { $o[] = 'Ort ' . ( $i + 1 ) . "\n" . str_repeat( 'Das Licht fällt warm auf die Tische und es riecht nach Kaffee. ', 4 ); } return implode( "\n---\n", $o ); };
+$GLOBALS['KI'] = array( true, $mk( 0, 4 ) ); ruf( 'wp_ajax_mxkt2_prog_teil', array( 'teil' => '0', 'dauer' => '30' ) );
+pruefe( ! empty( $GLOBALS['JSON']['ok'] ) && empty( $GLOBALS['JSON']['fertig'] ), 'Teil 1 ok, noch nicht fertig' );
+$GLOBALS['KI'] = array( true, $mk( 4, 8 ) ); ruf( 'wp_ajax_mxkt2_prog_teil', array( 'teil' => '1', 'dauer' => '30' ) );
+$pg = get_user_meta( 1, 'mxkl2_prog' );
+pruefe( ! empty( $GLOBALS['JSON']['fertig'] ) && 8 === count( $pg['sz']['st'] ), 'Teil 2 macht 8 Stationen fertig' );
+update_user_meta( 1, 'mxkl2_prog', array() );
+$GLOBALS['KI'] = array( false, 'x' ); ruf( 'wp_ajax_mxkt2_prog_teil', array( 'teil' => '0', 'dauer' => '45' ) );
+$pg = get_user_meta( 1, 'mxkl2_prog' );
+pruefe( ! empty( $GLOBALS['JSON']['fertig'] ) && 12 === count( $pg['sz']['st'] ), 'KI-Fehler: feste Sitzung mit 12 Stationen' );
+update_user_meta( 1, 'mxkl2_prog', array() );
+$h = mxkt2_prog_html();
+pruefe( false !== strpos( $h, 'mxkt2_prog_teil' ) && false !== strpos( $h, 'Nase zuhalten' ), 'Startseite: Teile-Skript und Reality-Check-Erklärung' );
+pruefe( false === strpos( $h, 'Präluzid' ), 'Reality-Check ohne Zusatzknöpfe' );
 
 echo $fehler ? "FEHLER (" . count( $fehler ) . " von $zahl):\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n";
 exit( $fehler ? 1 : 0 );
