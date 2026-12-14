@@ -129,6 +129,25 @@ function mxgp_ipn( $event, $product_id, $email, $ds_order_id, $custom = '' ) {
 	return array( 'success' => true, 'user_id' => $uid, 'message' => $neu ? 'Gesprächspaket gutgeschrieben.' : 'Gesprächspaket war schon gutgeschrieben.' );
 }
 
+/**
+ * Seit 1.824.1: Bestellung mit mehreren Produkten (zum Beispiel Mentor Portal plus Gesprächspaket in einem Kauf).
+ * Digistore24 meldet das je nach Einstellung in EINER Meldung: product_id (Hauptprodukt), product_id_2, product_id_3 usw.
+ * Früher wurde nur das Hauptprodukt angesehen, das Gesprächspaket im zweiten Platz blieb unbeachtet (nichts gutgeschrieben).
+ * Rückgabe: array( 'antwort' => null oder fertige Antwort für Digistore24, 'produkt' => Produkt-Nr. für die normale Verarbeitung ).
+ */
+function mxgp_ipn_alle( $event, $product_id, $weitere, $email, $ds_order_id, $custom = '' ) {
+	$event = preg_replace( '/^on_/', '', strtolower( (string) $event ) );
+	$erste = array( 'antwort' => mxgp_ipn( $event, $product_id, $email, $ds_order_id, $custom ), 'produkt' => (string) $product_id );
+	if ( '' !== $event && 'payment' !== $event ) { return $erste; } // Erstattung usw.: wie bisher, geht über die Bestellnummer
+	$alle = array(); foreach ( array_merge( array( (string) $product_id ), (array) $weitere ) as $x ) { $x = preg_replace( '/\D/', '', (string) $x ); if ( '' !== $x ) { $alle[] = $x; } }
+	$pakete = array(); $normale = array();
+	foreach ( $alle as $x ) { if ( mxgp_paket_zu( $x ) ) { $pakete[] = $x; } else { $normale[] = $x; } }
+	if ( ! $pakete ) { return $erste; }
+	$gp = mxgp_ipn( $event, $pakete[0], $email, $ds_order_id, $custom ); // jede Bestellung zählt nur einmal, doppelte Meldungen schaden nicht
+	if ( $normale ) { return array( 'antwort' => null, 'produkt' => $normale[0] ); } // der Rest (Mentor Portal) läuft normal weiter
+	return array( 'antwort' => $gp, 'produkt' => (string) $product_id );
+}
+
 // ---------------------------------------------------------------------------
 // Anzeige für die Person: Knopf in der Gesprächszeit-Leiste, die Pakete öffnen als Karte auf derselben Seite
 // ---------------------------------------------------------------------------

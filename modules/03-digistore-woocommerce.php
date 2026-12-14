@@ -137,7 +137,13 @@ function matrixxer_digistore_create_woo_order( WP_REST_Request $request ) {
 	}
 
 	// Gesprächspakete (Mentor Portal): Zusatz-Gesprächszeit gutschreiben oder bei Erstattung wieder abziehen, ohne WooCommerce-Bestellung
-	if ( function_exists( 'mxgp_ipn' ) ) {
+	// Seit 1.824.1 werden auch weitere Produkte derselben Bestellung (product_id_2, product_id_3 ...) angesehen
+	if ( function_exists( 'mxgp_ipn_alle' ) ) {
+		$weitere = array(); for ( $i = 2; $i <= 9; $i++ ) { $w = sanitize_text_field( (string) $request->get_param( 'product_id_' . $i ) ); if ( '' !== $w ) { $weitere[] = $w; } }
+		$gp = mxgp_ipn_alle( $event, $product_id, $weitere, $email, $ds_order_id, sanitize_text_field( (string) $request->get_param( 'custom' ) ) );
+		if ( is_array( $gp['antwort'] ) ) { return new WP_REST_Response( $gp['antwort'], 200 ); }
+		$product_id = (string) $gp['produkt'];
+	} elseif ( function_exists( 'mxgp_ipn' ) ) {
 		$gp = mxgp_ipn( $event, $product_id, $email, $ds_order_id, sanitize_text_field( (string) $request->get_param( 'custom' ) ) );
 		if ( is_array( $gp ) ) { return new WP_REST_Response( $gp, 200 ); }
 	}

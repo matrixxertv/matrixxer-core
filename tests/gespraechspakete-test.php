@@ -80,6 +80,21 @@ mxgp_ipn( 'refund', '', '', 'B2', '' ); mxgp_ipn( 'payment', '700002', 'kundin@e
 p( nah( mxgp_rest( 1 ), 8.0 ), 'Erstattung doppelt abgezogen oder nach Erstattung erneut gutgeschrieben' );
 p( null === mxgp_ipn( 'refund', '575883', '', 'Z9', '' ), 'fremde Erstattung nicht an die normale Verarbeitung gegeben' );
 
+// 6b. Bestellung mit mehreren Produkten (1.824.1): Mentor Portal als Hauptprodukt, Gesprächspaket auf Platz 2 in EINER Meldung
+$vor = mxgp_rest( 1 );
+$r = mxgp_ipn_alle( 'payment', '575883', array( '700002' ), 'kundin@example.org', 'M1', '' );
+p( null === $r['antwort'] && '575883' === $r['produkt'], 'Mehrfach-Bestellung: Mentor Portal läuft nicht normal weiter' );
+p( nah( mxgp_rest( 1 ), $vor + 9.0 ) || nah( mxgp_rest( 1 ), $vor + 17.0 ), 'Mehrfach-Bestellung: Gesprächspaket auf Platz 2 nicht gutgeschrieben (' . mxgp_rest( 1 ) . ')' );
+$nach = mxgp_rest( 1 );
+mxgp_ipn_alle( 'payment', '575883', array( '700002' ), 'kundin@example.org', 'M1', '' );
+p( nah( mxgp_rest( 1 ), $nach ), 'Mehrfach-Bestellung: doppelte Meldung schreibt zweimal gut' );
+$r = mxgp_ipn_alle( 'payment', '700002', array( '575883' ), 'kundin@example.org', 'M2', '' );
+p( null === $r['antwort'] && '575883' === $r['produkt'], 'Mehrfach-Bestellung: Paket als Hauptprodukt lässt das Portal nicht weiterlaufen' );
+$r = mxgp_ipn_alle( 'payment', '700002', array(), 'kundin@example.org', 'M3', '' );
+p( is_array( $r['antwort'] ), 'Einzelnes Gesprächspaket nicht beantwortet' );
+$r = mxgp_ipn_alle( 'payment', '575883', array(), 'kundin@example.org', 'M4', '' );
+p( null === $r['antwort'] && '575883' === $r['produkt'], 'Nur Mentor Portal: normale Verarbeitung gestört' );
+
 // 7. Anzeige: Prozent statt Dollar, Knopf nur für Paket-Personen
 p( 90 === mxgp_prozent( 9.0, 1 ), 'Prozent-Anzeige falsch' );
 p( '' === mxgp_knopf_html( 80 ), 'Knopf erscheint, obwohl noch viel Gesprächszeit da ist' );
