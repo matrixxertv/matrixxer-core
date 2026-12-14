@@ -723,7 +723,7 @@ function mxse_css() {
 .mxse-p .mxse-dl li button,.mxse-p .mxse-dl li button:hover{width:26px;height:26px;min-height:0;margin:0;padding:0;border-radius:50%!important;border:0!important;background:rgba(20,17,43,.1)!important;color:#14112b!important;font-size:13px;line-height:1;cursor:pointer;box-shadow:none!important}
 .mxse-dl .leer{margin:0 0 8px;font-size:13.5px;color:#5a567a}.mxse-dl .zu{display:flex;gap:8px;align-items:stretch}.mxse-dl .zu input{flex:1 1 auto;min-width:0;height:44px!important;margin:0!important;font-size:16px!important;box-sizing:border-box}.mxse-dl .zu .mxk-btn{flex:none;width:auto;margin:0;min-height:44px}
 @media(min-width:1000px){
-.mxse-2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;align-items:start}
+.mxse-2{display:grid;grid-template-columns:minmax(260px,3fr) minmax(0,9fr);gap:22px;align-items:start}
 .mxse-gs{grid-template-columns:minmax(0,1fr);gap:14px}
 .mxse-ks .mxse-k,.mxse-ks .mxse-k:hover,.mxse-ks .mxse-k:focus{min-height:88px}
 .mxse-ov,.mxse-ov[hidden]{position:sticky;top:70px;inset:auto;top:70px;z-index:1;display:block!important;padding:0;background:none}
