@@ -580,6 +580,14 @@ html body .mxen.mxen #mxen-ges{border:1px solid #6fd0c4!important;border-top:6px
 html body .mxen.mxen #mxen-ges .mxen-rh{border-bottom-color:rgba(111,208,196,.4)!important}
 html body .mxen.mxen #mxen-ges .mxen-rh h3{color:#9fe5da!important}
 html body .mxen.mxen #mxen-ges a.mxen-c{border-color:rgba(111,208,196,.6)!important}
+/* 1.832.0 Entdecken: Kopfleiste dunkel, Inhalt hell (dunkel = Navigation, hell = Inhalt) */
+html body .mxen.mxen #mxen-med{background:#f3ecdc!important;border:1px solid #dec892!important;border-top:6px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.3)!important}
+html body .mxen.mxen #mxen-ges{background:#e6f3f0!important}
+html body .mxen.mxen #mxen-med .mxen-rh,html body .mxen.mxen #mxen-ges .mxen-rh{background:linear-gradient(180deg,#15161c,#08090c)!important}
+html body .mxen.mxen #mxen-med .mxen-sk,html body .mxen.mxen #mxen-med .mxen-sk b{color:#3d3420!important}
+html body .mxen.mxen #mxen-med .mxen-sk .mxen-rs{border-color:#b98f2e!important;color:#6b5217!important}
+html body .mxen.mxen #mxen-med a.mxen-c,html body .mxen.mxen #mxen-ges a.mxen-c{background:#fffdf8!important}
+html body .mxen.mxen #mxen-ges a.mxen-c{background:#f9fffd!important}
 /* 1.573.29 Frage an FLUX + Funktionen & Neues: Schwarz/Gold, Inhalt in Sand */
 html body .mxfq.mxfq .mxfq-kopf{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.3)!important}
 html body .mxfq.mxfq .mxfq-kopf h3{color:#ebd38f!important}
