@@ -500,7 +500,7 @@ function mxa_top3( $uid, $zk = true, $chd = array() ) {
 	. $c . ' a.mxt3-ct em{font-style:normal;font-weight:800;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:#8a6a1f;-webkit-text-fill-color:#8a6a1f;line-height:1.1}'
 	. $c . ' a.mxt3-ct b{overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;white-space:normal;color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}' . $c . ' a.mxt3-ct small{color:#6b5217!important;-webkit-text-fill-color:#6b5217!important}'
 	. '@media(max-width:999px){' . $c . ' a.mxt3-k{padding:6px 2px;min-height:78px}' . $c . ' a.mxt3-k b{font-size:.68rem;white-space:normal}' . $c . ' a.mxt3-k small{font-size:.56rem}' . $c . ' a.mxt3-k i{font-size:1.35rem}}'
-	. $c . ' p.mxt3-h{flex:0 0 100%;margin:0;padding:7px 12px;border-radius:10px;box-sizing:border-box;background:linear-gradient(180deg,#ebd38f,#d1ab56);color:#1a1200;-webkit-text-fill-color:#1a1200;font-size:.8rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1.2}'
+	. $c . ' p.mxt3-h{flex:0 0 100%;margin:0;padding:7px 12px;border-radius:10px;box-sizing:border-box;background:linear-gradient(180deg,#ebd38f,#d1ab56);color:#1a1200;-webkit-text-fill-color:#1a1200;font-size:.8rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1.2}@media(max-width:999px){' . $c . ' p.mxt3-h{display:none!important}}'
 	. 'html body .mxa.mxn.mxn-t .mxt-r div.mxn-dock .dkg2 p.dkh{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#1a1200!important;-webkit-text-fill-color:#1a1200!important}'
 	. '</style>';
 	return $css . mxa_top3_kacheln( $uid, 'mxt3-o', $chd ) . ( $zk ? mxa_zk_streifen( $uid, true, 'o' ) : '' );
