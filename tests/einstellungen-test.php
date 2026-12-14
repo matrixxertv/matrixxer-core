@@ -141,26 +141,25 @@ $h2 = $seite( 'basecamp', array( 'k' => 'konto', 's' => 'pw', 'meld' => 'pw_fals
 
 // 2) BaseCamp-Mitglied, das der KI-Analyse früher etwas freigegeben hat: kann es weiter abwählen
 $GLOBALS['M']['mxan_ok'] = array( 'q' => array( 'traum' ) ); $h = $seite( 'basecamp' );
-p( false !== strpos( $h, 'Was die KI lesen darf' ) && false !== strpos( $h, 'Meine Analyse' ) && false === strpos( $h, 'Alma und Luna' ), 'Wer noch etwas freigegeben hat, muss es abwählen können (nur Analyse)' );
+p( false !== strpos( $h, 'Was die KI von dir lesen darf' ) && false !== strpos( $h, 'Meine Analyse' ) && false === strpos( $h, 'Alma und Luna' ), 'Wer noch etwas freigegeben hat, muss es abwählen können (nur Analyse)' );
 $GLOBALS['M'] = array();
 // Link aus „Meine Analyse“ führt auch ohne Freigabe zur Karte
 $h = $seite( 'basecamp', array( 'k' => 'analyse' ) );
-p( false !== strpos( $h, 'data-auf="ki"' ) && false !== strpos( $h, '<details class="mxse-d" data-s="ana" open>' ), 'Alter Link k=analyse öffnet die Karte nicht' );
+p( false !== strpos( $h, 'data-auf="ki_ana"' ), 'Alter Link k=analyse öffnet die Karte nicht' );
 
 // 3) Mitglied mit Mentor Portal: dritter Bereich mit einer Karte und drei Abschnitten
 $h = $seite( 'portal' );
 p( 3 === substr_count( $h, '<section class="mxse-g"' ) && false !== strpos( $h, '<b>Mentor Portal</b>' ), 'Mentor-Portal-Mitglied: 3 Bereiche erwartet' );
-p( 1 === substr_count( $h, 'data-k="ki" aria-haspopup' ), 'Mentor Portal: genau eine Kachel' );
+p( 1 === substr_count( $h, 'data-k="ki_al" aria-haspopup' ) && 1 === substr_count( $h, 'data-k="ki_lb" aria-haspopup' ) && 1 === substr_count( $h, 'data-k="ki_ana" aria-haspopup' ) && 0 === substr_count( $h, 'data-k="ki" aria-haspopup' ), 'Mentor Portal: eine Kachel je Abschnitt (Menü links, Inhalt rechts)' );
 // Zwei Reiter: BaseCamp (offen) und Mentor Portal; der Bereich Mentor Portal steht nur im zweiten Reiter
 p( 1 === preg_match( '#<div class="mxse-tabs"[^>]*><button type="button" data-tab="bc" class="on"[^>]*>BaseCamp</button><button type="button" data-tab="mp" class=""[^>]*>Mentor Portal</button></div>#', $h ) && 2 === substr_count( $h, '<section class="mxse-g" data-tab="bc" style' ) && 1 === substr_count( $h, '<section class="mxse-g" data-tab="mp" hidden' ), 'Reiter BaseCamp und Mentor Portal: Mentor Portal ist erst im zweiten Reiter sichtbar' );
-$h2 = $seite( 'portal', array( 'k' => 'ki' ) ); p( 1 === substr_count( $h2, '<section class="mxse-g" data-tab="mp" style' ) && 2 === substr_count( $h2, '<section class="mxse-g" data-tab="bc" hidden' ) && false !== strpos( $h2, 'data-tab="mp" class="on"' ), 'Link auf eine Mentor-Portal-Karte öffnet den Reiter Mentor Portal' );
-foreach ( array( 'al', 'lb', 'ana' ) as $s ) { p( false !== strpos( $h, '<details class="mxse-d" data-s="' . $s . '"' ), 'Abschnitt ' . $s . ' fehlt' ); }
-p( false === strpos( $h, '<details class="mxse-d" data-s="al" open' ), 'Ohne Auswahl sind alle Abschnitte zu' );
+$h2 = $seite( 'portal', array( 'k' => 'ki_al' ) ); p( 1 === substr_count( $h2, '<section class="mxse-g" data-tab="mp" style' ) && 2 === substr_count( $h2, '<section class="mxse-g" data-tab="bc" hidden' ) && false !== strpos( $h2, 'data-tab="mp" class="on"' ), 'Link auf eine Mentor-Portal-Karte öffnet den Reiter Mentor Portal' );
+foreach ( array( 'al', 'lb', 'ana' ) as $s ) { p( false !== strpos( $h, '<div class="mxse-p sw" data-k="ki_' . $s . '"' ), 'Abschnitt ' . $s . ' fehlt' ); }
 p( false !== strpos( $h, 'name="alma_traum"' ) && false !== strpos( $h, 'name="luna_trigger"' ), 'Alma/Luna: einzelne Einträge fehlen' );
 $h = $seite( 'portal', array( 'k' => 'lebensbild', 'gespeichert' => 1 ) );
-p( false !== strpos( $h, 'data-auf="ki" data-ok="1"' ) && false !== strpos( $h, 'data-s="lb" open' ), 'Alter Link k=lebensbild landet nicht im richtigen Abschnitt' );
+p( false !== strpos( $h, 'data-auf="ki_lb" data-ok="1"' ), 'Alter Link k=lebensbild landet nicht im richtigen Abschnitt' );
 $h = $seite( 'portal', array( 'k' => 'ki', 's' => 'al' ) );
-p( false !== strpos( $h, 'data-s="al" open' ) && false === strpos( $h, 'data-s="ana" open' ), 'k=ki&s=al öffnet den falschen Abschnitt' );
+p( false !== strpos( $h, 'data-auf="ki_al"' ), 'k=ki&s=al öffnet den falschen Abschnitt' );
 
 // 4) Admin: vier Bereiche
 $h = $seite( 'admin' );
@@ -176,7 +175,7 @@ p( false !== strpos( $an, "'k' => 'ki', 's' => 'al'" ) && false !== strpos( $an,
 p( false !== strpos( $lb, "'k' => 'ki', 's' => 'lb'" ), 'Lebensbild: Rücksprung in die neue Karte fehlt' );
 p( false !== strpos( $es, "'alma' === \$blk ) { wp_safe_redirect( mxse_url( array( 'k' => 'ki', 's' => 'al'" ), 'Alma/Luna: Rücksprung fehlt' );
 p( false !== strpos( $id, "'mxid_art', 'hilfe'" ) && false !== strpos( $id, "'Hilfe: '" ), 'Hilfe-Anfragen werden nicht gekennzeichnet' );
-p( array( 'ki', 'ana' ) === mxse_alias( 'ruhepol' ) && array( 'teilen', '' ) === mxse_alias( 'teilen' ), 'Alias-Zuordnung stimmt nicht' );
+p( array( 'ki_ana', '' ) === mxse_alias( 'ruhepol' ) && array( 'ki_lb', '' ) === mxse_alias( 'ki', 'lb' ) && array( 'teilen', '' ) === mxse_alias( 'teilen' ), 'Alias-Zuordnung stimmt nicht' );
 
 // 6) E-Mail und Passwort ändern: nur mit dem aktuellen Passwort, mit klaren Meldungen, höchstens 5 Fehlversuche
 $tu = function ( $akt, $post ) { $_POST = $post; $GLOBALS['ZIEL'] = ''; $GLOBALS['UPD'] = array(); try { ( function () use ( $akt ) { try { call_user_func( $GLOBALS['H'][ 'admin_post_' . $akt ] ); } catch ( MxseStop $e ) {} } )(); } catch ( Throwable $e ) {} parse_str( (string) parse_url( $GLOBALS['ZIEL'], PHP_URL_QUERY ), $q ); return $q['meld'] ?? ''; };

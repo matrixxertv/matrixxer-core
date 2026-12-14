@@ -1985,7 +1985,7 @@ function mxtb_einstellungen() {
 	$bs = mxtb_bausteine();
 	$act = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtb_einst">'
 		. wp_nonce_field( 'mxtb', '_wpnonce', true, false );
-	$i = '<p class="mxk-small">Was soll in deinem Eintrag erscheinen? Schon Eingetragenes bleibt auch bei „aus“ erhalten.</p><div class="mxtb-chk">';
+	$i = '<p class="mxk-small">Schon Eingetragenes bleibt auch bei „aus“ erhalten.</p><div class="mxtb-chk">';
 	foreach ( $bs as $bid => $b ) {
 		if ( 'trigger' === $bid || 'gefuehle' === $bid || 'mittel' === $bid ) {
 			continue;

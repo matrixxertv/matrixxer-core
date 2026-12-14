@@ -217,7 +217,8 @@ function mxse_ana_frei( $uid ) {
 	return is_array( $e ) && ! empty( $e['q'] );
 }
 // Alles, was eine KI lesen darf, in einer Karte: Alma und Luna, Deep Dive und Traumdeutung, Meine Analyse. $s = Abschnitt, der offen sein soll
-function mxse_ki( $uid, $s = '', $ana = false ) {
+// Seit 1.840.0: jeder Abschnitt ist eine eigene Kachel links (Menü links, Inhalt rechts), nicht mehr ein Aufklapp-Balken
+function mxse_ki_teile( $uid, $ana = false ) {
 	$t = array();
 	$al = ( function_exists( 'mxtr_alma_ok' ) && mxtr_alma_ok() ) || ( function_exists( 'mxtr_luna_ok' ) && mxtr_luna_ok() );
 	if ( $al ) {
@@ -240,9 +241,12 @@ function mxse_ki( $uid, $s = '', $ana = false ) {
 	}
 	if ( function_exists( 'mxlb_ok' ) && mxlb_ok() && function_exists( 'mxlb_einst_html' ) ) { $t['lb'] = array( '🧭', 'Deep Dive und Traumdeutung', 'Kurzer Auszug aus deinen anderen Bereichen', '<div class="mxk-card">' . mxlb_einst_html( $uid ) . '</div>' ); }
 	if ( $ana ) { $t['ana'] = array( '🧠', 'Meine Analyse mit Alma', 'Welche Daten in die Auswertung einfließen', mxan_einst_html( $uid ) ); }
-	if ( ! $t ) { return ''; }
+	return $t;
+}
+function mxse_ki( $uid, $s = '', $ana = false ) {
+	$t = mxse_ki_teile( $uid, $ana ); if ( ! $t ) { return ''; }
 	if ( ! isset( $t[ $s ] ) ) { $s = 1 === count( $t ) ? (string) key( $t ) : ''; }
-	$h = '<p class="mxk-small" style="margin:0 0 10px">Hier legst du für jede KI fest, was sie von dir lesen darf. Ohne Freigabe liest sie nichts. Tippe einen Abschnitt an.</p>';
+	$h = '';
 	foreach ( $t as $k => $x ) {
 		$h .= '<details class="mxse-d" data-s="' . esc_attr( $k ) . '"' . ( $k === $s ? ' open' : '' ) . '><summary><span class="i">' . $x[0] . '</span><span><b>' . esc_html( $x[1] ) . '</b><small>' . esc_html( $x[2] ) . '</small></span></summary><div class="mxse-di">' . $x[3] . '</div></details>';
 	}
@@ -502,7 +506,8 @@ function mxse_traeume( $uid ) {
 function mxse_farben() { return array( 'start' => array( '#2f8f6b', '#edf7f2' ), 'konto' => array( '#0e8aa8', '#eef7fa' ), 'basecamp' => array( '#d2694c', '#fbf2ee' ), 'portal' => array( '#7c5cff', '#f3efff' ), 'admin' => array( '#64748b', '#f1f4f7' ), 'aus' => array( '#8a6d3b', '#f8f4ec' ) ); }
 // Frühere Kachel-Namen (Links aus anderen Bereichen und gespeicherte Rücksprünge) auf die neuen Karten umleiten: array( Karte, Abschnitt )
 function mxse_alias( $k, $s = '' ) {
-	$a = array( 'analyse' => array( 'ki', 'ana' ), 'lebensbild' => array( 'ki', 'lb' ), 'ruhepol' => array( 'ki', 'ana' ), 'relax' => array( 'zaehler', 'karte' ), 'traeume' => array( 'nachtlabor', 'traeume' ) );
+	if ( 'ki' === $k && in_array( $s, array( 'al', 'lb', 'ana' ), true ) ) { return array( 'ki_' . $s, '' ); } // alte Links: eine Kachel je Abschnitt
+	$a = array( 'ki' => array( 'ki_al', '' ), 'analyse' => array( 'ki_ana', '' ), 'lebensbild' => array( 'ki_lb', '' ), 'ruhepol' => array( 'ki_ana', '' ), 'relax' => array( 'zaehler', 'karte' ), 'traeume' => array( 'nachtlabor', 'traeume' ) );
 	return isset( $a[ $k ] ) ? $a[ $k ] : array( $k, $s );
 }
 // Aktueller Stand je Kachel (eine kurze Zeile), damit man nicht jede Karte öffnen muss
@@ -571,7 +576,8 @@ function mxse_bereiche( $uid, $auf = '', $s = '' ) {
 	} elseif ( $sa ) { $ht = $ab( 'satz', '🌟', 'Mein tragender Satz', $sa[0], $sa[1], 'satz' === $s ); }
 	// Zähler: eine Karte mit Reitern (Zähler-Karte, Mein Tag, Logbuch, Tagesziele)
 	$zh = mxse_zaehler( $uid, $rl, 'zaehler' === $auf ? ( 'zeigen' === $s ? 'karte' : $s ) : '' ); if ( '' === $zh ) { $zh = $rl; }
-	$ki = mxse_ki( $uid, $s, mxse_ana_frei( $uid ) || ( 'ki' === $auf && 'ana' === $s && function_exists( 'mxan_ok' ) && mxan_ok() && function_exists( 'mxan_einst_html' ) ) );
+	$kt = mxse_ki_teile( $uid, mxse_ana_frei( $uid ) || ( 'ki_ana' === $auf && function_exists( 'mxan_ok' ) && mxan_ok() && function_exists( 'mxan_einst_html' ) ) ); $kk = array();
+	foreach ( $kt as $k => $x ) { $kk[] = array( 'k' => 'ki_' . $k, 'i' => $x[0], 't' => $x[1], 's' => $x[2], 'h' => $x[3] ); }
 	$lvz = 'Punkte und Abzeichen'; if ( function_exists( 'mxfn_ek_zeile' ) ) { try { $lz = mxfn_ek_zeile( $uid, 'level' ); if ( '' !== $lz[1] ) { $lvz = $lz[1]; } } catch ( \Throwable $e ) { $lvz = 'Punkte und Abzeichen'; } }
 	$b = array(
 		'konto' => array( 'Mein Konto', 'Name, Zugang, E-Mails, Daten und Hilfe', array(
@@ -583,14 +589,12 @@ function mxse_bereiche( $uid, $auf = '', $s = '' ) {
 		) ),
 		'basecamp' => array( 'BaseCamp', 'Passe deine Bereiche an', array(
 			array( 'k' => 'heute', 'i' => '☀️', 't' => 'Mein Tag', 's' => 'Deine Liste für jeden Tag', 'h' => $ht ),
-			array( 'k' => 'zaehler', 'i' => '🔢', 't' => 'Zähler', 's' => 'Anzeige, Mein Tag, Logbuch, Ziele', 'h' => $zh ),
+			array( 'k' => 'zaehler', 'i' => '🔢', 't' => 'Zähler', 's' => 'Welche Zähler du siehst', 'h' => $zh ),
 			array( 'k' => 'logbuch', 'i' => '📓', 't' => 'Logbuch', 's' => 'Bausteine, Praxis, Zyklus', 'h' => (string) mxse_logbuch() ),
 			array( 'k' => 'nachtlabor', 'i' => '🌙', 't' => 'Nachtlabor', 's' => 'Träume einfügen & herunterladen', 'h' => $nl ),
 			array( 'k' => 'teilen', 'i' => '🔒', 't' => 'Was andere sehen', 's' => 'Teilen und Privatsphäre', 'h' => mxse_teilen( $uid ) ),
 		) ),
-		'portal' => array( 'Mentor Portal', 'Deine KI-Begleiter', array(
-			array( 'k' => 'ki', 'i' => '🧠', 't' => 'Was die KI lesen darf', 's' => 'Alma, Luna, Deep Dive, Traumdeutung, Analyse', 'h' => $ki ),
-		) ),
+		'portal' => array( 'Mentor Portal', 'Was die KI von dir lesen darf', $kk ),
 	);
 	$st = mxse_stand( $uid ); // erst jetzt: die Karten oben haben ihre Zahlen schon gezählt
 	foreach ( $b as $bk => $x ) {

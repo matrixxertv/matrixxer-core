@@ -1789,3 +1789,21 @@ add_action( 'wp_head', function () {
 		. 'html body:has(.mxkt) .mxp-bud.mxp-bud.mxp-bud.mxp-bud .ba{background:rgba(255,255,255,.18)!important;height:6px!important;border-radius:6px!important}'
 		. '</style>';
 }, 100 );
+
+// 1.840.0 Konto & Einstellungen: ruhiger. Links nur Kacheln mit einer Überschrift pro Bereich (keine schwarzen Gruppenrahmen), rechts die geöffnete Karte hell mit Gold-Linien statt Balken in Balken. Admin bleibt wie es war.
+add_action( 'wp_head', function () {
+	echo '<style id="mx-einst-ruhig">'
+		. 'html body .mxse-w.mxse-w .mxse-li .mxse-g.mxse-g{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}'
+		. 'html body .mxse-w.mxse-w .mxse-li .mxse-g.mxse-g>header{padding:2px 2px 8px!important;margin:0 0 2px!important;border-bottom:1px solid rgba(236,217,166,.28)!important}'
+		. 'html body .mxse-w.mxse-w .mxse-li .mxse-g.mxse-g .mxse-ks{padding:10px 0 0!important}'
+		. 'html body .mxse-w.mxse-w .mxse-li .mxse-gs{gap:22px!important}'
+		. 'html body .mxse-w.mxse-w .mxse-ov .mxse-sh.mxse-sh .mxse-shb.mxse-shb:has(.mxse-p:not([hidden]):not([data-k=admin]):not([data-k=abmelden])){background:#f1ede4!important}'
+		. 'html body .mxse-w.mxse-w .mxse-shb.mxse-shb>.mxse-p:not([hidden]):not([data-k=admin]):not([data-k=abmelden]){background:#f1ede4!important;border-radius:14px;padding:4px 16px 14px;color:#1a1530!important}'
+		. 'html body .mxse-w.mxse-w .mxse-shb.mxse-shb>.mxse-p:not([data-k=admin]):not([data-k=abmelden]) :is(p,small,.mxk-small,h3,h4,label,b,strong,span,li,td,th,div,summary,em){color:#1a1530!important;opacity:1!important;text-shadow:none!important}'
+		. 'html body .mxse-w.mxse-w .mxse-shb.mxse-shb>.mxse-p:not([data-k=admin]):not([data-k=abmelden]) .mxk-small{color:#4a4566!important}'
+		. 'html body .mxse-w.mxse-w .mxse-shb.mxse-shb>.mxse-p:not([data-k=admin]):not([data-k=abmelden]) :is(.mxk-card,.mxse-c,.mxan-c,.mxse-d){background:transparent!important;border:0!important;border-top:1px solid rgba(175,142,63,.38)!important;border-radius:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}'
+		. 'html body .mxse-w.mxse-w .mxse-shb.mxse-shb>.mxse-p:not([data-k=admin]):not([data-k=abmelden])>:first-child:is(.mxk-card,.mxse-c,.mxan-c,.mxse-d){border-top:0!important}'
+		. 'html body .mxse-w.mxse-w .mxse-shb.mxse-shb>.mxse-p:not([data-k=admin]):not([data-k=abmelden]) .mxse-d>summary{background:transparent!important}'
+		. 'html body .mxse-w.mxse-w .mxse-shb.mxse-shb>.mxse-p:not([data-k=admin]):not([data-k=abmelden]) :is(.mxk-btn,button.mxk-btn,a.mxk-btn) :is(b,span,strong){color:#2a1c00!important}'
+		. '</style>';
+}, 200 );
