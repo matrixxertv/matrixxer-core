@@ -203,7 +203,18 @@ function mxcs_daten() {
 		}
 	}
 
-	// Relax: Ruhepol, irgendetwas gemacht
+	// Relax: Meditation, Atmen, geführte Meditation und Ruhepol (irgendetwas gemacht)
+	if ( function_exists( 'mxz_t' ) ) {
+		$add( 'Relax', 'Meditation (Zähler)', mxcs_tab( mxz_t(), 'zeit', $wpdb->prepare( ' AND zaehler=%s', 'meditation' ) ) );
+		$add( 'Relax', 'Atmen (Zähler)', mxcs_tab( mxz_t(), 'zeit', $wpdb->prepare( ' AND zaehler=%s', 'atem' ) ) );
+	}
+	$gef = mxcs_meta( 'mxg_nutz', function ( $k, $x ) { return 0; }, function ( $k, $x ) { return ! empty( $x ); } ); // je Meditation eine Liste von Zeitstempeln
+	$ts7 = time() - 7 * DAY_IN_SECONDS; $ts30 = time() - 30 * DAY_IN_SECONDS; $g7 = array(); $g30 = array(); $gal = array();
+	foreach ( mxcs_rows( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxg_nutz'" ) as $r ) {
+		$v = maybe_unserialize( $r->meta_value ); if ( ! is_array( $v ) ) { continue; }
+		foreach ( $v as $zs ) { foreach ( (array) $zs as $t ) { $gal[] = (int) $r->user_id; if ( (int) $t >= $ts7 ) { $g7[] = (int) $r->user_id; } if ( (int) $t >= $ts30 ) { $g30[] = (int) $r->user_id; } } }
+	}
+	$add( 'Relax', 'Geführte Meditation', array( $g7, $g30, $gal, true ) );
 	$add( 'Relax', 'Ruhepol: irgendetwas gemacht', $ver( array( $rp['start'], $rp['done'], $rp['pm'], $rp['mom'], $rp['wk'] ) ) );
 
 	// Nachtlabor
@@ -247,8 +258,13 @@ function mxcs_daten() {
 	// Beobachter: irgendetwas genutzt oder eingetragen
 	$add( 'Beobachter', 'Beobachter: etwas genutzt oder eingetragen', $ver( array( $se_asp, $se_wid, $se_sta, $lg['trig'], $se_aar, $se_gla, mxcs_meta( 'mxbo_e', 'mxcs_ts_feld', $nein ), mxcs_meta( 'mxbo_v', 'mxcs_ts_feld', $nein ) ) ) );
 
-	// Medialität: eine Zeile
-	$add( 'Medialität', 'Medialität: Übung oder Eindruck festgehalten', mxcs_meta( 'mxme_e', 'mxcs_ts_feld', function ( $k, $x ) { return is_array( $x ) && isset( $x['b'] ); } ) );
+	// Medialität (seit 1.516.3): Übungen aus modules/117-medialitaet.php (Meta 'mxme_e'), insgesamt, je Bild-Karte und nach Art
+	if ( function_exists( 'mxme_daten' ) ) {
+		$mk = array(); $mn = array(); $md = mxme_daten(); foreach ( (array) ( $md['bereiche'] ?? array() ) as $bk => $bx ) { $mk[ $bk ] = (string) ( $bx['k'] ?? '' ); } foreach ( (array) ( $md['karten'] ?? array() ) as $kk => $kx ) { $mn[ $kk ] = (string) ( $kx[0] ?? $kk ); }
+		$add( 'Medialität', 'Übung festgehalten (alle Lernbereiche)', mxcs_meta( 'mxme_e', 'mxcs_ts_feld', function ( $k, $x ) { return is_array( $x ) && isset( $x['b'] ); } ) );
+		foreach ( $mn as $kk => $name ) { $add( 'Medialität', 'Karte ' . $name, mxcs_meta( 'mxme_e', 'mxcs_ts_feld', function ( $k, $x ) use ( $mk, $kk ) { return is_array( $x ) && ( $mk[ (string) ( $x['b'] ?? '' ) ] ?? '' ) === $kk; } ) ); }
+	}
+
 
 	// Kostenlose Angebote: angesehen (Light Reset und ChangeNow sind Infoseiten, ab Update 1.828.0 gezählt; Mediathek und Matrix-Kurs auch früher über geöffnete Lektionen)
 	$fz = function ( $pk ) { return mxcs_meta( 'mxfrei_zuletzt', function ( $k, $x ) { return is_array( $x ) ? (int) ( $x['t'] ?? 0 ) : 0; }, function ( $k, $x ) use ( $pk ) { return (string) $k === $pk && is_array( $x ) && ! empty( $x['t'] ); } ); };
