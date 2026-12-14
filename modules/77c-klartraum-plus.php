@@ -208,6 +208,11 @@ function mxkt2_spur() { $o = get_option( 'mxkt2_spur', array() ); return is_arra
 // Zwei Klänge zum Testen, für ALLE Nutzerinnen: 1. „Binaural Beat mit SSL“ (im Admin hinterlegt, sonst die mitgelieferte Datei audio/klarheit/ssl.mp3),
 // 2. die Klartraum-Frequenz von Gehirnkicker aus der Mediathek (Entdecken). Jede wählt, welcher es sein soll.
 function mxkt2_spur_mitgeliefert() {
+	// Die volle Fassung liegt auf dem Server im Uploads-Ordner (wp-content/uploads/Gehirnkicker_LuziderTraum_SSL.mp3). Sie wird nur genutzt, wenn die Datei dort wirklich liegt.
+	if ( function_exists( 'wp_upload_dir' ) ) {
+		$up = wp_upload_dir(); $f = 'Gehirnkicker_LuziderTraum_SSL.mp3';
+		if ( ! empty( $up['basedir'] ) && ! empty( $up['baseurl'] ) && file_exists( rtrim( $up['basedir'], '/' ) . '/' . $f ) ) { return rtrim( set_url_scheme( $up['baseurl'], 'https' ), '/' ) . '/' . $f; }
+	}
 	if ( ! defined( 'MXC_DIR' ) || ! function_exists( 'plugins_url' ) ) { return ''; }
 	foreach ( array( 'mp3', 'm4a', 'ogg', 'wav' ) as $e ) { if ( file_exists( MXC_DIR . 'audio/klarheit/ssl.' . $e ) ) { return plugins_url( 'audio/klarheit/ssl.' . $e, MXC_FILE ); } }
 	return '';
