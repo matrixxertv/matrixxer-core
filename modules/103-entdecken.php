@@ -244,6 +244,7 @@ function mxfrei_lektion_html( $uid, $key, $lid, $liste, $wort ) {
 function mxfrei_buehne( $uid, $q ) {
 	$key = (string) ( $q['a'] ?? '' ); $lek = (int) ( $q['l'] ?? 0 ); $teil = (string) ( $q['teil'] ?? '' );
 	if ( '' === $key || ! $uid ) { return null; }
+	if ( function_exists( 'mxcs_ans_log' ) && ( 'mediathek' !== $key || '' !== $teil ) ) { mxcs_ans_log( $uid, 'frei:' . ( 'mediathek' === $key ? 'med:' . sanitize_key( $teil ) : sanitize_key( $key ) ) ); } // Statistik: Angebot angesehen
 	$farbe = mxfrei_farbe_fuer( $key ); $b = null;
 	if ( 'flux' === $key ) {
 		$x = apply_filters( 'mxco_ansicht', null, 'flux', $uid );

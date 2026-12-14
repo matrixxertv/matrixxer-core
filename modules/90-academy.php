@@ -142,6 +142,7 @@ function mxacd_intro_js() {
 function mxacd_html( $uid ) {
 	$bs = mxacd_bereiche(); $er = mxacd_erledigt( $uid );
 	$bk = isset( $_GET['b'] ) ? sanitize_key( wp_unslash( $_GET['b'] ) ) : ''; $id = isset( $_GET['l'] ) ? sanitize_key( wp_unslash( $_GET['l'] ) ) : '';
+	if ( '' !== $bk && isset( $bs[ $bk ] ) && function_exists( 'mxcs_ans_log' ) ) { mxcs_ans_log( $uid, 'acd:' . $bk ); } // Statistik: Kurs angesehen
 	$ges = 0; $fer = 0; $g = '<div class="mxac-g" id="mxac-g">'; $pn = '';
 	foreach ( $bs as $b ) {
 		list( $n, $a ) = mxacd_zaehle( $b, $er ); $ges += $a; $fer += $n; $auf = $b['slug'] === $bk;

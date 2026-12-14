@@ -114,6 +114,47 @@ function mxcs_ruhepol() {
 function mxcs_ts_tag( $k, $x ) { return strtotime( (string) $k . ' 12:00:00' ) ?: 0; }
 function mxcs_ts_feld( $k, $x ) { return is_array( $x ) ? (int) ( $x['ts'] ?? 0 ) : 0; }
 
+// Mehrere Personenlisten (7 Tage, 30 Tage, insgesamt) zu einer zusammenführen: wer irgendetwas davon getan hat
+function mxcs_vereinen( $teile ) {
+	$r = array( array(), array(), array(), false );
+	foreach ( (array) $teile as $z ) { for ( $i = 0; $i < 3; $i++ ) { $r[ $i ] = array_merge( $r[ $i ], (array) ( $z[ $i ] ?? array() ) ); } if ( ! isset( $z[3] ) || $z[3] ) { $r[3] = true; } }
+	return $r;
+}
+// Ansichten mitzählen: Academy-Kurs und kostenlose Angebote geöffnet (user_meta mxcs_ans: Schlüssel => Zeitpunkte, höchstens eine Zählung pro Stunde)
+function mxcs_ans_log( $uid, $key ) {
+	$uid = (int) $uid; $key = substr( (string) $key, 0, 60 ); if ( ! $uid || '' === $key ) { return; }
+	static $schon = array(); if ( ! empty( $schon[ $key ] ) ) { return; } $schon[ $key ] = 1;
+	$m = get_user_meta( $uid, 'mxcs_ans', true ); $m = is_array( $m ) ? $m : array(); $l = isset( $m[ $key ] ) && is_array( $m[ $key ] ) ? $m[ $key ] : array();
+	if ( ! $l || end( $l ) < time() - HOUR_IN_SECONDS ) { $l[] = time(); $m[ $key ] = array_slice( $l, -40 ); update_user_meta( $uid, 'mxcs_ans', $m ); }
+}
+function mxcs_ans_lesen( $key ) {
+	$ts7 = time() - 7 * DAY_IN_SECONDS; $ts30 = time() - 30 * DAY_IN_SECONDS; $a7 = array(); $a30 = array(); $al = array();
+	foreach ( mxcs_rows( $GLOBALS['wpdb']->prepare( "SELECT user_id, meta_value FROM {$GLOBALS['wpdb']->usermeta} WHERE meta_key=%s", 'mxcs_ans' ) ) as $r ) {
+		$v = maybe_unserialize( $r->meta_value ); if ( ! is_array( $v ) || empty( $v[ $key ] ) ) { continue; } $uid = (int) $r->user_id;
+		foreach ( (array) $v[ $key ] as $t ) { $al[] = $uid; if ( (int) $t >= $ts7 ) { $a7[] = $uid; } if ( (int) $t >= $ts30 ) { $a30[] = $uid; } }
+	}
+	return array( $a7, $a30, $al, true );
+}
+// Logbuch in einem Durchgang: wer hat wann was eingetragen (Meta mxtb_e, je Tag ein Eintrag)
+function mxcs_logbuch_scan() {
+	$ts7 = time() - 7 * DAY_IN_SECONDS; $ts30 = time() - 30 * DAY_IN_SECONDS; $r = array();
+	foreach ( array( 'logbuch', 'tb', 'wg', 'zy', 'ern', 'licht', 'frage', 'trig' ) as $k ) { $r[ $k ] = array( array(), array(), array(), true ); }
+	foreach ( mxcs_rows( $GLOBALS['wpdb']->prepare( "SELECT user_id, meta_value FROM {$GLOBALS['wpdb']->usermeta} WHERE meta_key=%s", 'mxtb_e' ) ) as $row ) {
+		$v = maybe_unserialize( $row->meta_value ); if ( ! is_array( $v ) ) { continue; } $uid = (int) $row->user_id;
+		foreach ( $v as $dk => $e ) {
+			if ( ! is_array( $e ) ) { continue; } $t = strtotime( (string) $dk . ' 12:00:00' ) ?: 0; $f = (array) ( $e['f'] ?? array() );
+			$tx = is_string( $e['tx'] ?? null ) ? trim( $e['tx'] ) : ''; $fr = '' !== $tx && 0 === strpos( $tx, '❓ ' ); $tb = '' !== $tx && ! $fr;
+			foreach ( (array) ( $e['txl'] ?? array() ) as $en ) { $x = is_array( $en ) ? trim( (string) ( $en['tx'] ?? '' ) ) : ''; if ( '' === $x ) { continue; } if ( 0 === strpos( $x, '❓ ' ) ) { $fr = true; } else { $tb = true; } }
+			$wg = ! empty( $e['st'] ) || ! empty( $e['en'] ); $zy = false; $ern = false;
+			foreach ( $f as $fk => $fv ) { if ( empty( $fv ) ) { continue; } $fk = (string) $fk; if ( 0 === strpos( $fk, 'zy_' ) ) { $zy = true; } elseif ( 0 === strpos( $fk, 'ern_' ) ) { $ern = true; } if ( 0 === strpos( $fk, 'ko_' ) || 0 === strpos( $fk, 'be_' ) || 0 === strpos( $fk, 'gf_' ) ) { $wg = true; } }
+			$li = '' !== trim( (string) ( $f['da_text'] ?? '' ) ); $tg = ! empty( $e['trig'] );
+			$fl = array( 'logbuch' => $tb || $fr || $wg || $zy || $ern || $li || $tg || ! empty( $f ), 'tb' => $tb, 'wg' => $wg, 'zy' => $zy, 'ern' => $ern, 'licht' => $li, 'frage' => $fr, 'trig' => $tg );
+			foreach ( $fl as $k => $ja ) { if ( ! $ja ) { continue; } $r[ $k ][2][] = $uid; if ( $t >= $ts7 ) { $r[ $k ][0][] = $uid; } if ( $t >= $ts30 ) { $r[ $k ][1][] = $uid; } }
+		}
+	}
+	return $r;
+}
+
 function mxcs_daten() {
 	global $wpdb;
 	$d = array(); $u = count_users(); $adm = mxcs_admin_ids(); $d['konten'] = max( 0, (int) $u['total_users'] - count( $adm ) ); $d['admin_konten'] = count( $adm );
@@ -150,57 +191,75 @@ function mxcs_daten() {
 	$nein = function ( $k, $x ) { return true; };
 	$kurz = function ( $a ) { return function ( $k, $x ) use ( $a ) { return is_array( $x ) && in_array( $x['k'] ?? '', $a, true ); }; };
 
-	// 1. 52-Wochen-Programm
+	// ---- BaseCamp: je Bereich Zeilen nach dem Prinzip "irgendeine Aktion in diesem Bereich zählt" ----
+	$lg = mxcs_logbuch_scan(); $rp = mxcs_ruhepol(); $ver = 'mxcs_vereinen';
+	$ts7 = time() - 7 * DAY_IN_SECONDS; $ts30 = time() - 30 * DAY_IN_SECONDS;
+
+	// Academy: Kurs angesehen (ab Update 1.828.0 gezählt) oder früher eine Lektion abgehakt
+	if ( function_exists( 'mxacd_bereiche' ) ) {
+		foreach ( (array) mxacd_bereiche() as $ak => $ab ) {
+			$sl = (string) ( $ab['slug'] ?? $ak ); $nm = (string) ( $ab['titel'] ?? $ab['name'] ?? ucfirst( $sl ) );
+			$add( 'Academy', 'Kurs ' . $nm . ' angesehen', $ver( array( mxcs_ans_lesen( 'acd:' . $sl ), mxcs_meta( 'mxacd_zeit', function ( $k, $x ) { return (int) $x; }, function ( $k, $x ) use ( $sl ) { return 0 === strpos( (string) $k, $sl . ':' ) && (int) $x > 0; } ) ) ) );
+		}
+	}
+
+	// Relax: Ruhepol, irgendetwas gemacht
+	$add( 'Relax', 'Ruhepol: irgendetwas gemacht', $ver( array( $rp['start'], $rp['done'], $rp['pm'], $rp['mom'], $rp['wk'] ) ) );
+
+	// Nachtlabor
+	$tr_e = function_exists( 'mxtr_t' ) ? mxcs_tab( mxtr_t( 'eintrag' ), 'datum' ) : $leer;
+	$add( 'Nachtlabor', 'Traumjournal: Eintrag', $tr_e );
+	$add( 'Nachtlabor', 'Nachtlabor: irgendetwas gemacht', $ver( array(
+		$tr_e,
+		function_exists( 'mxtr_t' ) ? mxcs_tab( mxtr_t( 'vorsatz' ), 'datum' ) : $leer,
+		mxcs_meta( 'mxnl_tag', 'mxcs_ts_tag', function ( $k, $x ) { return ! empty( $x ); } ),
+		mxcs_meta( 'mxnl_ent', 'mxcs_ts_tag', function ( $k, $x ) { return (int) $x > 0; } ),
+		mxcs_meta( 'mxnl_zeichen', function ( $k, $x ) { return 0; }, function ( $k, $x ) { return is_array( $x ) && '' !== trim( (string) ( $x['n'] ?? '' ) ); } ),
+		mxcs_meta( 'mxnl_rueck', function ( $k, $x ) { return 0; }, function ( $k, $x ) { return ! empty( $x ); } ),
+		mxcs_meta( 'mxnn_w', 'mxcs_ts_tag', function ( $k, $x ) { return true; } ),
+	) ) );
+
+	// Logbuch
+	$licht = array( $lg['licht'] );
+	if ( function_exists( 'mxz_t' ) ) { $licht[] = mxcs_tab( mxz_t(), 'zeit', $wpdb->prepare( ' AND zaehler=%s', 'dankbarkeit' ) ); }
+	$add( 'Logbuch', 'Logbuch genutzt', $lg['logbuch'] );
+	$add( 'Logbuch', 'Mein Tag genutzt', mxcs_meta( 'mxht_man', 'mxcs_ts_tag', function ( $k, $x ) { return ! empty( $x ); } ) );
+	$add( 'Logbuch', 'Tagebuch geschrieben', $lg['tb'] );
+	$add( 'Logbuch', 'Wie geht es mir genutzt', $lg['wg'] );
+	$add( 'Logbuch', 'Zyklus: etwas eingetragen', $ver( array( $lg['zy'], mxcs_meta( 'mxln_zyst', 'mxcs_ts_tag', function ( $k, $x ) { return is_array( $x ); } ) ) ) );
+	$add( 'Logbuch', 'Ernährung: etwas eingetragen', $lg['ern'] );
+	$add( 'Logbuch', 'Lichtblick', $ver( $licht ) );
+	$add( 'Logbuch', 'Frage des Tages beantwortet', $lg['frage'] );
+	$add( 'Logbuch', 'Tragender Satz (erstellt, genutzt, gezählt)', mxcs_meta( 'mxen_satz_v', 'mxcs_ts_tag', function ( $k, $x ) { return (int) $x > 0; } ) );
+
+	// Selbsterkenntnis: je Zeile jede Aktion
+	$se_asp = mxcs_meta( 'mxbo_e', 'mxcs_ts_feld', $kurz( array( 'a' ) ) );
+	$se_wid = mxcs_meta( 'mxbn_ws', 'mxcs_ts_feld', function ( $k, $x ) { return is_array( $x ); } );
+	$se_sta = mxcs_meta( 'mxbo_js', 'mxcs_ts_feld', function ( $k, $x ) { return is_array( $x ); } );
+	$se_aar = mxcs_meta( 'mxbn_p', function ( $k, $x ) { return 0; }, function ( $k, $x ) { return is_array( $x ) && $x; } );
+	$se_gla = mxcs_meta( 'mxbo_gs', 'mxcs_ts_feld', $nein );
+	$add( 'Selbsterkenntnis', 'Aspekte', $se_asp );
+	$add( 'Selbsterkenntnis', 'Widerstände', $se_wid );
+	$add( 'Selbsterkenntnis', 'Startaspekt', $se_sta );
+	$add( 'Selbsterkenntnis', 'Trigger', $lg['trig'] );
+	$add( 'Selbsterkenntnis', 'Aspektarbeit (Rad der Aspekte)', $se_aar );
+	$add( 'Selbsterkenntnis', 'Glaubenssätze', $se_gla );
+	// Beobachter: irgendetwas genutzt oder eingetragen
+	$add( 'Beobachter', 'Beobachter: etwas genutzt oder eingetragen', $ver( array( $se_asp, $se_wid, $se_sta, $lg['trig'], $se_aar, $se_gla, mxcs_meta( 'mxbo_e', 'mxcs_ts_feld', $nein ), mxcs_meta( 'mxbo_v', 'mxcs_ts_feld', $nein ) ) ) );
+
+	// Medialität: eine Zeile
+	$add( 'Medialität', 'Medialität: Übung oder Eindruck festgehalten', mxcs_meta( 'mxme_e', 'mxcs_ts_feld', function ( $k, $x ) { return is_array( $x ) && isset( $x['b'] ); } ) );
+
+	// Kostenlose Angebote: angesehen (Light Reset und ChangeNow sind Infoseiten, ab Update 1.828.0 gezählt; Mediathek und Matrix-Kurs auch früher über geöffnete Lektionen)
+	$fz = function ( $pk ) { return mxcs_meta( 'mxfrei_zuletzt', function ( $k, $x ) { return is_array( $x ) ? (int) ( $x['t'] ?? 0 ) : 0; }, function ( $k, $x ) use ( $pk ) { return (string) $k === $pk && is_array( $x ) && ! empty( $x['t'] ); } ); };
+	$add( 'Kostenlose Angebote', 'Light Reset angesehen', mxcs_ans_lesen( 'frei:lightreset' ) );
+	$add( 'Kostenlose Angebote', 'ChangeNow angesehen', mxcs_ans_lesen( 'frei:changenow' ) );
+	$add( 'Kostenlose Angebote', 'Interviews angesehen', $ver( array( mxcs_ans_lesen( 'frei:med:interviews' ), $fz( 'med:interviews' ) ) ) );
+	$add( 'Kostenlose Angebote', 'Kongress angesehen', $ver( array( mxcs_ans_lesen( 'frei:med:kongress' ), $fz( 'med:kongress' ) ) ) );
+	$add( 'Kostenlose Angebote', 'Matrix-Kurs (kostenlos) angesehen', $ver( array( mxcs_ans_lesen( 'frei:seminar' ), $fz( 'seminar' ) ) ) );
+
+	// 52-Wochen-Programm
 	$add( '52-Wochen-Programm', '52-Wochen-Programm: Aufgabe eingetragen', function_exists( 'mxco_t' ) ? mxcs_tab( mxco_t( 'eintrag' ), 'datum', " AND text<>''" ) : $leer );
-
-	// 2. Beobachter
-	$add( 'Beobachter', 'Aspekte', mxcs_meta( 'mxbo_e', 'mxcs_ts_feld', $kurz( array( 'a' ) ) ) );
-	$add( 'Beobachter', 'Glaubenssätze', mxcs_meta( 'mxbo_gs', 'mxcs_ts_feld', $nein ) );
-	$add( 'Beobachter', 'Versöhnung und Führung', mxcs_meta( 'mxbo_v', 'mxcs_ts_feld', $nein ) );
-	$add( 'Beobachter', 'Reality Switch (mit früheren Brüchen und Sprüngen)', mxcs_meta( 'mxbo_e', 'mxcs_ts_feld', $kurz( array( 'b', 'r', 's' ) ) ) );
-	$add( 'Beobachter', 'Luzid werden im Alltag (Traumzeichen im Alltag)', mxcs_meta( 'mxbo_e', 'mxcs_ts_feld', $kurz( array( 't' ) ) ) );
-	$add( 'Beobachter', 'Trigger', mxcs_meta( 'mxtb_e', 'mxcs_ts_tag', function ( $k, $x ) { return is_array( $x ) && ! empty( $x['trig'] ); } ) );
-	// Widerstände (seit 1.522.0): Karte in der Selbsterkenntnis (Meta 'mxbn_ws')
-	$add( 'Beobachter', 'Widerstand festgehalten', mxcs_meta( 'mxbn_ws', 'mxcs_ts_feld', function ( $k, $x ) { return is_array( $x ) && ! empty( $x['aw'] ); } ) );
-	$add( 'Beobachter', 'Widerstand aufgelöst', mxcs_meta( 'mxbn_ws', 'mxcs_ts_feld', function ( $k, $x ) { return is_array( $x ) && 'geloest' === ( $x['st'] ?? '' ); } ) );
-
-	// 3. Logbuch
-	$add( 'Logbuch', 'Tagebuch (Text eingetragen)', mxcs_meta( 'mxtb_e', 'mxcs_ts_tag', function ( $k, $x ) { return is_array( $x ) && '' !== trim( (string) ( $x['tx'] ?? '' ) ); } ) );
-	$add( 'Logbuch', 'Logbuch allgemein (irgendetwas eingetragen)', mxcs_meta( 'mxtb_e', 'mxcs_ts_tag', function ( $k, $x ) { return is_array( $x ) && ( '' !== trim( (string) ( $x['tx'] ?? '' ) ) || ! empty( $x['f'] ) ); } ) );
-
-	$add( 'Logbuch', 'Zyklus: Marke oder Stimmung eingetragen', mxcs_meta( 'mxln_zyst', 'mxcs_ts_tag', function ( $k, $x ) { return is_array( $x ); } ) );
-
-	// 4. Nachtlabor
-	$add( 'Nachtlabor', 'Mein Tag im Nachtlabor (Häkchen)', mxcs_meta( 'mxnl_tag', 'mxcs_ts_tag', function ( $k, $x ) { return ! empty( $x ); } ) );
-	$add( 'Academy', 'Träume-Grundkurs (mindestens eine Lektion erledigt)', mxcs_meta( 'mxnl_done', function ( $k, $x ) { return 0; }, function ( $k, $x ) { return true; } ) );
-	$add( 'Nachtlabor', 'Entspannen', mxcs_meta( 'mxnl_ent', 'mxcs_ts_tag', function ( $k, $x ) { return (int) $x > 0; } ) );
-	$add( 'Nachtlabor', 'Traumjournal: Einträge', function_exists( 'mxtr_t' ) ? mxcs_tab( mxtr_t( 'eintrag' ), 'datum' ) : $leer );
-	$add( 'Nachtlabor', 'Traumjournal: Intention für die Nacht', function_exists( 'mxtr_t' ) ? mxcs_tab( mxtr_t( 'vorsatz' ), 'datum' ) : $leer );
-	$add( 'Nachtlabor', 'Traumzeichen', mxcs_meta( 'mxnl_zeichen', function ( $k, $x ) { return 0; }, function ( $k, $x ) { return is_array( $x ) && '' !== trim( (string) ( $x['n'] ?? '' ) ); } ) );
-
-	// 5. Relax
-	if ( function_exists( 'mxz_t' ) ) {
-		$add( 'Relax', 'Meditation (Zähler)', mxcs_tab( mxz_t(), 'zeit', $wpdb->prepare( ' AND zaehler=%s', 'meditation' ) ) );
-		$add( 'Relax', 'Atmen (Zähler)', mxcs_tab( mxz_t(), 'zeit', $wpdb->prepare( ' AND zaehler=%s', 'atem' ) ) );
-	}
-	$rp = mxcs_ruhepol();
-	$add( 'Relax', 'Ruhepol: Programm gestartet (Check ausgefüllt)', $rp['start'] );
-	$add( 'Relax', 'Ruhepol: Übung abgehakt', $rp['done'] );
-	$add( 'Relax', 'Ruhepol: Powermove eingetragen', $rp['pm'] );
-	$add( 'Relax', 'Ruhepol: Moment-Check', $rp['mom'] );
-	$add( 'Relax', 'Ruhepol: Wochen-Check', $rp['wk'] );
-	$gef = mxcs_meta( 'mxg_nutz', function ( $k, $x ) { return 0; }, function ( $k, $x ) { return ! empty( $x ); } ); // je Meditation eine Liste von Zeitstempeln
-	$ts7 = time() - 7 * DAY_IN_SECONDS; $ts30 = time() - 30 * DAY_IN_SECONDS; $g7 = array(); $g30 = array(); $gal = array();
-	foreach ( mxcs_rows( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxg_nutz'" ) as $r ) {
-		$v = maybe_unserialize( $r->meta_value ); if ( ! is_array( $v ) ) { continue; }
-		foreach ( $v as $zs ) { foreach ( (array) $zs as $t ) { $gal[] = (int) $r->user_id; if ( (int) $t >= $ts7 ) { $g7[] = (int) $r->user_id; } if ( (int) $t >= $ts30 ) { $g30[] = (int) $r->user_id; } } }
-	}
-	$add( 'Relax', 'Geführte Meditation', array( $g7, $g30, $gal, true ) );
-
-	// Entdecken: kostenlose Angebote geöffnet (Meta 'mxfrei_zuletzt')
-	foreach ( array( 'lightreset' => 'Light Reset angesehen', 'changenow' => 'ChangeNow angesehen', 'med:interviews' => 'Interviews angesehen', 'med:kongress' => 'Kongress angesehen', 'seminar' => 'Matrix-Kurs (kostenlos) angesehen' ) as $fk => $fn ) {
-		$add( 'Kostenlose Angebote', $fn, mxcs_meta( 'mxfrei_zuletzt', function ( $k, $x ) { return is_array( $x ) ? (int) ( $x['t'] ?? 0 ) : 0; }, function ( $k, $x ) use ( $fk ) { return (string) $k === $fk && is_array( $x ) && ! empty( $x['t'] ); } ) );
-	}
 
 	// 6. Austausch und Fragen an FLUX
 	$ax = array( array(), array(), array() );
@@ -214,25 +273,6 @@ function mxcs_daten() {
 		mxcs_ids( "SELECT post_author FROM {$wpdb->posts} WHERE post_type='mx_flux_woche' AND post_date_gmt >= '$a30'" ),
 		mxcs_ids( "SELECT post_author FROM {$wpdb->posts} WHERE post_type='mx_flux_woche' AND post_author>0" ),
 	) );
-
-	$add( 'Nachtlabor', 'Wochenrückblick', mxcs_meta( 'mxnl_rueck', function ( $k, $x ) { return 0; }, function ( $k, $x ) { return ! empty( $x ); } ) );
-	$add( 'Nachtlabor', 'Mein Weg: Wirkung bewertet', mxcs_meta( 'mxnn_w', 'mxcs_ts_tag', function ( $k, $x ) { return true; } ) );
-	$add( 'Logbuch', 'Mein Tag: etwas abgehakt', mxcs_meta( 'mxht_man', 'mxcs_ts_tag', function ( $k, $x ) { return ! empty( $x ); } ) );
-	$add( 'Academy', 'Lektion erledigt (alle Kurse, insgesamt)', mxcs_meta( 'mxacd_done', function ( $k, $x ) { return 0; }, function ( $k, $x ) { return ! empty( $x ); } ) );
-	// Je Kurs: wer hat wann eine Lektion abgehakt (Meta 'mxacd_zeit', Schlüssel 'kurs:lektion' = Zeitpunkt)
-	if ( function_exists( 'mxacd_bereiche' ) ) {
-		foreach ( (array) mxacd_bereiche() as $ak => $ab ) {
-			$sl = (string) ( $ab['slug'] ?? $ak ); $nm = (string) ( $ab['titel'] ?? $ab['name'] ?? ucfirst( $sl ) );
-			$add( 'Academy', 'Kurs ' . $nm . ': Lektion abgehakt', mxcs_meta( 'mxacd_zeit', function ( $k, $x ) { return (int) $x; }, function ( $k, $x ) use ( $sl ) { return 0 === strpos( (string) $k, $sl . ':' ) && (int) $x > 0; } ) );
-		}
-	}
-
-	// Medialität (seit 1.516.3): Übungen aus modules/117-medialitaet.php (Meta 'mxme_e'), insgesamt, je Bild-Karte und nach Art
-	if ( function_exists( 'mxme_daten' ) ) {
-		$mk = array(); $mn = array(); $md = mxme_daten(); foreach ( (array) ( $md['bereiche'] ?? array() ) as $bk => $bx ) { $mk[ $bk ] = (string) ( $bx['k'] ?? '' ); } foreach ( (array) ( $md['karten'] ?? array() ) as $kk => $kx ) { $mn[ $kk ] = (string) ( $kx[0] ?? $kk ); }
-		$add( 'Medialität', 'Übung festgehalten (alle Lernbereiche)', mxcs_meta( 'mxme_e', 'mxcs_ts_feld', function ( $k, $x ) { return is_array( $x ) && isset( $x['b'] ); } ) );
-		foreach ( $mn as $kk => $name ) { $add( 'Medialität', 'Karte ' . $name, mxcs_meta( 'mxme_e', 'mxcs_ts_feld', function ( $k, $x ) use ( $mk, $kk ) { return is_array( $x ) && ( $mk[ (string) ( $x['b'] ?? '' ) ] ?? '' ) === $kk; } ) ); }
-	}
 
 	// Schnelleintrag (seit 1.528.0): modules/120-schnelleintrag.php (Meta 'mxqe_l' = alle Schnelleinträge, 'mxqe_e' = eigene Karten)
 	if ( function_exists( 'mxqe_arten' ) ) {
@@ -289,9 +329,9 @@ function mxcs_daten() {
 
 function mxcs_farben() {
 	return array(
-		'52-Wochen-Programm' => array( '#2f6fd1', '#e8f0fc' ), 'Beobachter' => array( '#7c4dff', '#f0eaff' ), 'Logbuch' => array( '#b8891c', '#fbf3df' ),
+		'52-Wochen-Programm' => array( '#2f6fd1', '#e8f0fc' ), 'Beobachter' => array( '#5b4b9a', '#ece9f6' ), 'Logbuch' => array( '#b8891c', '#fbf3df' ),
 		'Nachtlabor' => array( '#26307a', '#e6e8f7' ), 'Medialität' => array( '#0f8a6a', '#e0f5ee' ), 'Schnelleintrag' => array( '#b8860b', '#fdf6df' ), 'Relax' => array( '#1f8fb5', '#e3f4fa' ), 'Austausch und FLUX' => array( '#1a7f37', '#e4f4e8' ),
-		'KI-Analyse und Nutzung' => array( '#d9710f', '#fdeedd' ), 'Zähler' => array( '#55677a', '#eaeef2' ), 'Academy' => array( '#6a4c93', '#efe9f6' ), 'Weitere Bereiche' => array( '#55677a', '#eaeef2' ), 'Kostenlose Angebote' => array( '#a14f8c', '#f8e9f3' ), 'Blog' => array( '#b4234a', '#fde8ee' ), 'Mentor Portal' => array( '#0f766e', '#e3f4f2' ),
+		'KI-Analyse und Nutzung' => array( '#d9710f', '#fdeedd' ), 'Zähler' => array( '#55677a', '#eaeef2' ), 'Academy' => array( '#6a4c93', '#efe9f6' ), 'Weitere Bereiche' => array( '#55677a', '#eaeef2' ), 'Selbsterkenntnis' => array( '#b0603a', '#f8ebe4' ), 'Kostenlose Angebote' => array( '#a14f8c', '#f8e9f3' ), 'Blog' => array( '#b4234a', '#fde8ee' ), 'Mentor Portal' => array( '#0f766e', '#e3f4f2' ),
 	);
 }
 // Gemeinsame Darstellung für den Admin-Bereich und die Admin-App
@@ -310,6 +350,27 @@ function mxcs_bereich_html( $bn, $zeilen, $f ) {
 	}
 	$h .= '</tbody></table></details>';
 	return $h;
+}
+// Eine lange Tabelle: je Bereich eine farbige Überschrift, darunter die Zeilen (Personen, in Klammern die Nutzungen)
+function mxcs_tabelle_html( $bereiche, $f, $ohne = array() ) {
+	$reihe = array( 'Academy', 'Relax', 'Nachtlabor', 'Logbuch', 'Beobachter', 'Selbsterkenntnis', 'Medialität', 'Weitere Bereiche' );
+	$namen = array_merge( array_intersect( $reihe, array_keys( $bereiche ) ), array_diff( array_keys( $bereiche ), $reihe ) );
+	$h = '<div style="max-width:900px;border:1px solid #dcdcde;border-radius:14px;overflow:hidden;background:#fff;margin:0 0 12px"><table style="width:100%;border-collapse:collapse">'
+		. '<thead><tr style="background:#14112b"><th style="text-align:left;padding:9px 14px;font-size:13px;color:#fff">Was (Personen, Nutzungen)</th><th style="padding:9px 4px;font-size:12px;width:56px;color:#fff">7 Tage</th><th style="padding:9px 4px;font-size:12px;width:56px;color:#fff">30 Tage</th><th style="padding:9px 4px;font-size:12px;width:62px;color:#fff">gesamt</th></tr></thead><tbody>';
+	foreach ( $namen as $bn ) {
+		if ( in_array( $bn, $ohne, true ) || empty( $bereiche[ $bn ] ) ) { continue; }
+		$c = $f[ $bn ] ?? array( '#555', '#eee' );
+		$h .= '<tr><td colspan="4" style="background:' . $c[0] . ';padding:10px 14px;font-size:16px;font-weight:700;color:#fff!important">' . esc_html( $bn ) . '</td></tr>';
+		foreach ( $bereiche[ $bn ] as $z ) {
+			$h .= '<tr style="background:' . $c[1] . '"><td style="padding:9px 14px;font-size:14px;color:#14112b;border-top:1px solid #fff">' . esc_html( $z[0] ) . '</td>';
+			for ( $i = 1; $i <= 3; $i++ ) {
+				$v = $z[ $i ] ?? null; $n = $z[ $i + 6 ] ?? null;
+				$h .= '<td style="text-align:center;padding:7px 4px;font-size:15px;font-weight:' . ( 3 === $i ? '700' : '500' ) . ';color:#14112b;border-top:1px solid #fff">' . ( null === $v ? '–' : (int) $v ) . ( null !== $n && null !== $v ? '<br><span style="font-size:11px;font-weight:400;color:#6b6b80">(' . (int) $n . '×)</span>' : '' ) . '</td>';
+			}
+			$h .= '</tr>';
+		}
+	}
+	return $h . '</tbody></table></div>';
 }
 function mxcs_html( $d, $neu_url ) {
 	$p = function ( $a, $b ) { return $b ? round( 100 * $a / $b ) . ' %' : '–'; };
@@ -334,11 +395,7 @@ function mxcs_html( $d, $neu_url ) {
 		foreach ( $top as $i => $t ) { $h .= '<tr style="border-top:1px solid #f6eee6"><td style="padding:9px 14px;font-size:14px;color:#14112b"><b>' . ( $i + 1 ) . '.</b> ' . esc_html( $t[0] ) . ' <small style="color:#6b6585">· ' . esc_html( $t[1] ) . '</small></td><td style="text-align:center;padding:7px 4px;font-size:15px;font-weight:700;color:#14112b">' . (int) $t[2] . '</td><td style="text-align:center;padding:7px 4px;font-size:14px;color:#14112b">' . (int) $t[3] . '</td><td style="text-align:center;padding:7px 4px;font-size:14px;color:#14112b">' . (int) $t[4] . '</td></tr>'; }
 		$h .= '</tbody></table></details>';
 	}
-	$f = mxcs_farben(); $mp_teil = array( 'Mentor Portal' ); // Seit 1.826.0: steht im Reiter Mentor Portal
-	foreach ( $d['bereiche'] as $bn => $zeilen ) {
-		if ( in_array( $bn, $mp_teil, true ) ) { continue; }
-		$h .= mxcs_bereich_html( $bn, $zeilen, $f );
-	}
+	$f = mxcs_farben(); $h .= mxcs_tabelle_html( $d['bereiche'], $f, array( 'Mentor Portal' ) ); // Mentor Portal steht im eigenen Reiter
 	return $h;
 }
 
