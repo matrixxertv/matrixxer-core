@@ -487,7 +487,7 @@ function mxa_top3( $uid, $zk = true ) {
 	. $r . ' .st{display:block!important;flex:0 0 auto!important;text-align:right!important;font-size:.72rem!important;line-height:1.35!important;color:#6b5a30!important;-webkit-text-fill-color:#6b5a30!important;white-space:nowrap!important}'
 	. $r . ' .st b{display:block!important;font-size:.98rem!important;font-weight:800!important;color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}'
 	. '@media(min-width:1000px){' . $c . '.mxt3-o{display:none!important}' . $c . '.mxt3-i{display:flex}html body .mxa.mxn .mxt3 a.mxt3-k{min-height:84px}html body .mxa.mxn .mxt3 a.mxt3-k b{font-size:1rem}html body .mxa.mxn .mxt3 a.mxt3-k small{font-size:.74rem}'
-	. 'html body .mxa.mxn.mxn-t .mxt-r{grid-column:2!important;grid-row:2/span 4!important;align-self:start!important}}'
+	. 'html body .mxa.mxn.mxn-t .mxt-r{grid-column:2!important;grid-row:2/span 4!important;align-self:start!important}html body .mxa.mxn.mxn-t .mxo-w{grid-row:2/span 4!important;margin-top:16px!important}}'
 	. '</style>';
 	return $css . mxa_top3_kacheln( $uid, 'mxt3-o' ) . ( $zk ? mxa_zk_streifen( $uid, true, 'o' ) : '' );
 }
@@ -512,8 +512,8 @@ function mxa_zk_streifen( $uid, $da = true, $v = 'n' ) {
 	. $c . ' .mxn-pl{position:absolute!important;right:3px!important;top:3px!important;left:auto!important;width:17px!important;height:17px!important;line-height:16px!important;font-size:13px!important;border-radius:50%;background:linear-gradient(180deg,#ebd38f,#d1ab56);color:#2a1c00;text-align:center;font-style:normal;font-weight:800;z-index:3;pointer-events:none}'
 	. $c . ' .mxn-zf,' . $c . ' .mxn-zf form{position:absolute!important;inset:0!important;margin:0!important}' . $c . ' .mxn-zf button{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0!important;cursor:pointer;border-radius:0!important}'
 	. '@media(max-width:699px){' . $c . ' .mxn-zw{flex:1 1 0;max-width:20%}' . $c . ' a.mxn-z{min-height:46px!important;padding:3px 2px!important}' . $c . ' a.mxn-z>span{font-size:.58rem!important}}'
-	. $c . '.mxzs-i{order:-3}' . $c . '.mxzs-o{display:none!important}'
-	. '@media(min-width:1000px){' . $c . '.mxzs-i{display:none!important}' . $c . '.mxzs-o{display:flex!important;grid-column:1!important;grid-row:2!important;align-self:start}}'
+	. $c . '.mxzs-i{order:-4}' . $c . '.mxzs-o{display:none!important}'
+	. '@media(min-width:1000px){' . $c . '.mxzs-i .mxn-zw{flex:1 1 0;max-width:none}' . $c . '.mxzs-i a.mxn-z{min-height:56px!important}' . $c . '.mxzs-i a.mxn-z b{font-size:1.2rem!important}' . $c . '.mxzs-i a.mxn-z>span{font-size:.72rem!important}}'
 	. '</style>';
 	return ( 'i' === $v ? '' : $css ) . $z;
 }
