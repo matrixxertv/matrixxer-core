@@ -322,22 +322,6 @@ function mxcs_html( $d, $neu_url ) {
 		if ( in_array( $bn, $mp_teil, true ) ) { continue; }
 		$h .= mxcs_bereich_html( $bn, $zeilen, $f );
 	}
-	if ( ! empty( $d['blog_top'] ) ) {
-		$h .= '<details style="margin:0 0 12px;border:2px solid #b4234a;border-radius:14px;overflow:hidden;background:#fff;max-width:900px"><summary style="background:#b4234a;padding:12px 16px;cursor:pointer;list-style:none"><b style="color:#fff!important;font-size:17px">Blog: meistgeöffnete Beiträge (Personen, ohne Admins)</b></summary><table style="width:100%;border-collapse:collapse"><thead><tr style="background:#fde8ee"><th style="text-align:left;padding:8px 14px;font-size:13px;color:#14112b">Beitrag</th><th style="padding:8px 6px;font-size:13px;width:70px;color:#14112b">7 Tage</th><th style="padding:8px 6px;font-size:13px;width:70px;color:#14112b">30 Tage</th><th style="padding:8px 10px;font-size:13px;width:90px;color:#14112b">insgesamt</th></tr></thead><tbody>';
-		foreach ( $d['blog_top'] as $z ) { $h .= '<tr style="border-top:1px solid #fde8ee"><td style="padding:9px 14px;font-size:14px;color:#14112b">' . esc_html( $z[0] ) . '</td><td style="text-align:center;padding:9px 6px;color:#14112b">' . (int) $z[1] . '</td><td style="text-align:center;padding:9px 6px;color:#14112b">' . (int) $z[2] . '</td><td style="text-align:center;padding:9px 6px;font-weight:700;color:#14112b">' . (int) $z[3] . '</td></tr>'; }
-		$h .= '</tbody></table></details>';
-	}
-	// Neue Starter pro Woche
-	$wk = array(); for ( $i = 7; $i >= 0; $i-- ) { $wk[ strtotime( 'monday this week', time() - $i * WEEK_IN_SECONDS ) ] = 0; }
-	$keys = array_keys( $wk );
-	foreach ( $d['start'] as $ts ) { foreach ( array_reverse( $keys ) as $kv ) { if ( $ts >= $kv ) { $wk[ $kv ]++; break; } } }
-	$h .= '<details class="mxk-card" style="background:#fff;max-width:900px"><summary style="cursor:pointer;font-weight:700;font-size:17px">Neue Teilnehmer pro Woche</summary><table style="border-collapse:collapse"><thead><tr><th style="text-align:left;padding:4px 18px 4px 0">Woche ab</th><th style="padding:4px 0">Neu gestartet</th></tr></thead><tbody>';
-	foreach ( $wk as $ts => $n ) { $h .= '<tr><td style="padding:3px 18px 3px 0">' . esc_html( date_i18n( 'j.n.Y', $ts ) ) . '</td><td style="text-align:center">' . (int) $n . '</td></tr>'; }
-	$h .= '</tbody></table></details>';
-	$v = array(); foreach ( $d['wochen'] as $n ) { $v[ $n ] = ( $v[ $n ] ?? 0 ) + 1; } ksort( $v );
-	$h .= '<details class="mxk-card" style="background:#fff;max-width:900px"><summary style="cursor:pointer;font-weight:700;font-size:17px">Bei welcher Woche stehen die Teilnehmer?</summary><table style="border-collapse:collapse"><thead><tr><th style="text-align:left;padding:4px 18px 4px 0">Woche</th><th style="padding:4px 0">Personen</th></tr></thead><tbody>';
-	foreach ( $v as $w => $n ) { $h .= '<tr><td style="padding:3px 18px 3px 0">Woche ' . (int) $w . '</td><td style="text-align:center">' . (int) $n . '</td></tr>'; }
-	$h .= '</tbody></table></details>';
 	if ( function_exists( 'mxlz_html' ) ) { $h .= mxlz_html(); }
 	return $h;
 }
