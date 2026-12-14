@@ -242,7 +242,7 @@ function mxgp_kunden_html() {
 	if ( is_array( $of ) && $of ) { $h .= '<p class="mxk-small" style="margin:10px 0;padding:10px;border-radius:10px;background:#fff3e0;color:#8a5a00"><b>Kein Konto gefunden, von Hand gutschreiben:</b> ' . esc_html( implode( ' | ', array_slice( $of, 0, 5 ) ) ) . '</p>'; }
 	$kopf = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxgp_save">' . wp_nonce_field( 'mxgp', 'n', false, false ) . '<input type="hidden" name="_wp_http_referer" value="' . esc_url( $ziel ) . '">';
 	$h .= mxgp_kaeufer_html() . mxgp_zusatz_html();
-	$h .= '<div class="mxk-card" style="border:2px solid #9a7414;border-top-width:8px"><h3 style="margin-top:0">✍️ Von Hand gutschreiben (Test oder Kulanz)</h3>' . $kopf
+	$h .= '<div class="mxk-card" style="border:2px solid #9a7414;border-top-width:8px"><h3 style="margin-top:0">✍️ Von Hand gutschreiben</h3>' . $kopf
 		. '<label style="display:block;margin:6px 0">E-Mail des Kontos <input type="email" name="mail" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #c9c2e8;border-radius:8px;font-size:16px"></label>'
 		. '<label style="display:block;margin:6px 0">Gesprächszeit (US-Dollar) <input type="text" inputmode="decimal" name="hand_usd" style="' . $in . '"></label>'
 		. '<p style="margin:8px 0 0"><button type="submit" name="mxgp_do" value="hand" class="mxk-btn">Gutschreiben</button></p></form></div>';
