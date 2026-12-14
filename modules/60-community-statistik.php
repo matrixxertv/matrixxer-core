@@ -389,8 +389,8 @@ function mxcs_mentor_html( $d, $neu_url ) {
 	return $h;
 }
 function mxcs_daten_cache( $neu = false ) {
-	$d = get_transient( 'mxcs_cache7' );
-	if ( $neu || ! is_array( $d ) ) { $d = mxcs_daten(); set_transient( 'mxcs_cache7', $d, 10 * MINUTE_IN_SECONDS ); }
+	$d = get_transient( 'mxcs_c_' . MXC_VERSION );
+	if ( $neu || ! is_array( $d ) ) { $d = mxcs_daten(); set_transient( 'mxcs_c_' . MXC_VERSION, $d, 10 * MINUTE_IN_SECONDS ); }
 	return $d;
 }
 function mxcs_seite() {
