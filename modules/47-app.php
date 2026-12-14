@@ -470,30 +470,31 @@ function mxa_top3_kacheln( $uid, $kl ) {
 	return '<div class="mxt3 ' . $kl . '" aria-label="Schnellzugriff">' . $x . '</div>';
 }
 // Außerhalb der rechten Spalte: am Handy ganz oben die drei Kacheln, am Computer links über dem Orbit die Zähler
-function mxa_top3( $uid, $zk = true ) {
+function mxa_top3( $uid, $zk = true, $chd = array() ) {
 	$c = 'html body .mxa.mxn .mxt3';
-	$r = 'html body .mxa.mxn .mxt-r a.mxt-ch.mxt3c';
+	$r = 'html body .mxa.mxn.mxn-t a.mxt-ch.mxt3c';
 	$css = '<style>' . $c . '{display:flex;flex-wrap:nowrap;gap:6px;width:100%;box-sizing:border-box;margin:2px 0 4px}'
 	. $c . '.mxt3-o{display:none!important}' . $c . '.mxt3-i{display:flex;order:-3}'
 	. $c . ' a.mxt3-k{flex:1 1 0;min-width:0;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:74px;padding:6px 4px;box-sizing:border-box;border-radius:14px;text-align:center;text-decoration:none!important;background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.3)!important;color:#fff!important}'
 	. $c . ' a.mxt3-k i{font-style:normal;font-size:1.5rem;line-height:1}' . $c . ' a.mxt3-k b{font-size:.84rem;line-height:1.15;color:#f1ede4!important;-webkit-text-fill-color:#f1ede4!important;white-space:nowrap}'
 	. $c . ' a.mxt3-k small{font-size:.64rem;line-height:1.15;font-weight:600;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}'
 	// Challenge: cremefarbene Karte mit goldenem Rand, links Ring, in der Mitte Titel, rechts der Stand
-	. $r . '{order:-2!important;display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;box-sizing:border-box!important;min-height:68px!important;height:auto!important;padding:10px 14px!important;margin:0!important;border-radius:16px!important;background:linear-gradient(180deg,#f8f2e4,#eee5cf)!important;border:1px solid #af8e3f!important;box-shadow:0 2px 10px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.7)!important;text-decoration:none!important}'
+	. $r . '{order:-2;display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;box-sizing:border-box!important;min-height:68px!important;height:auto!important;padding:10px 14px!important;margin:0!important;border-radius:16px!important;background:linear-gradient(180deg,#f8f2e4,#eee5cf)!important;border:1px solid #af8e3f!important;box-shadow:0 2px 10px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.7)!important;text-decoration:none!important}'
 	. $r . ' *{text-decoration:none!important}' . $r . ' .rg{flex:0 0 46px!important;width:46px!important;height:46px!important;background:conic-gradient(#b98f2e calc(var(--p)*1%),rgba(0,0,0,.12) 0)!important}' . $r . ' .rg span{width:37px!important;height:37px!important;background:#f8f2e4!important;color:#6b5217!important;-webkit-text-fill-color:#6b5217!important;font-size:.72rem!important}'
 	. $r . ' .tx{flex:1 1 auto!important;min-width:0!important;gap:2px!important}' . $r . ' .tx u{display:none!important}'
 	. $r . ' .tx small{color:#8a6a1f!important;-webkit-text-fill-color:#8a6a1f!important;white-space:nowrap!important;font-size:.64rem!important;letter-spacing:.08em!important}'
 	. $r . ' .tx b{color:#1a1530!important;-webkit-text-fill-color:#1a1530!important;font-size:1.15rem!important;font-family:Georgia,serif!important;line-height:1.15!important}'
 	. $r . ' .st{display:block!important;flex:0 0 auto!important;text-align:right!important;font-size:.72rem!important;line-height:1.35!important;color:#6b5a30!important;-webkit-text-fill-color:#6b5a30!important;white-space:nowrap!important}'
 	. $r . ' .st b{display:block!important;font-size:.98rem!important;font-weight:800!important;color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}'
-	. '@media(min-width:1000px){html body .mxa.mxn .mxt3 a.mxt3-k{min-height:84px}html body .mxa.mxn .mxt3 a.mxt3-k b{font-size:1rem}html body .mxa.mxn .mxt3 a.mxt3-k small{font-size:.74rem}'
+	. $r . '.mxt3c-o{order:1}' . $r . '.mxt3c-i{display:none!important}'
+	. '@media(min-width:1000px){' . $r . '.mxt3c-o{display:none!important}' . $r . '.mxt3c-i{display:flex!important}html body .mxa.mxn .mxt3 a.mxt3-k{min-height:84px}html body .mxa.mxn .mxt3 a.mxt3-k b{font-size:1rem}html body .mxa.mxn .mxt3 a.mxt3-k small{font-size:.74rem}'
 	. 'html body .mxa.mxn.mxn-t .mxt-r{grid-column:2!important;grid-row:2/span 4!important;align-self:start!important}html body .mxa.mxn.mxn-t .mxo-w{grid-row:2/span 4!important;margin-top:16px!important}}'
 	. '</style>';
-	return $css . mxa_top3_kacheln( $uid, 'mxt3-o' ) . ( $zk ? mxa_zk_streifen( $uid, true, 'o' ) : '' );
+	return $css . str_replace( 'class="mxt-ch"', 'class="mxt-ch mxt3c mxt3c-o"', mxa_ch_anker( $chd ) ) . mxa_top3_kacheln( $uid, 'mxt3-o' ) . ( $zk ? mxa_zk_streifen( $uid, true, 'o' ) : '' );
 }
 // Innerhalb der rechten Spalte, ganz oben: Handy Zähler, Computer die drei Kacheln; dazu immer die Challenge als cremefarbene Zeile
 function mxa_rechts_oben( $uid, $chd, $zk ) {
-	return mxa_top3_kacheln( $uid, 'mxt3-i' ) . ( $zk ? mxa_zk_streifen( $uid, true, 'i' ) : '' ) . str_replace( 'class="mxt-ch"', 'class="mxt-ch mxt3c"', mxa_ch_anker( $chd ) );
+	return mxa_top3_kacheln( $uid, 'mxt3-i' ) . ( $zk ? mxa_zk_streifen( $uid, true, 'i' ) : '' ) . str_replace( 'class="mxt-ch"', 'class="mxt-ch mxt3c mxt3c-i"', mxa_ch_anker( $chd ) );
 }
 // Die Zähler direkt auf der Startseite: eine Reihe kleiner Kacheln unter dem Orbit (ein bis fünf, mittig), jede mit Zahl und Plus
 function mxa_zk_streifen( $uid, $da = true, $v = 'n' ) {
@@ -781,7 +782,7 @@ function mxa_start_neu( $uid ) {
 	}
 	// Handy-Browser: Jonathans Blog bleibt unten sichtbar; in der App gibt es ihn über die untere Leiste
 	if ( false && ! mxa_ist_app() && function_exists( 'mxa_blog_panel' ) ) { $bp = mxa_blog_panel(); if ( '' !== $bp ) { $h .= '<style>body.mxapp .mxn-blog{display:none!important}.mxn-blog{margin-top:4px}.mxa.mxn .mxn-blog .mxa-bp{background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.16)!important;padding:12px!important;border-radius:18px!important}.mxa.mxn .mxn-blog .mxa-bt{font-size:1.1rem!important}.mxa.mxn .mxn-blog .mxa-bs{display:none!important}.mxa.mxn .mxn-blog .mxa-bp a.mxa-ba,.mxa.mxn .mxn-blog .mxa-bp .mxa-b1 a.mxa-ba,.mxa.mxn .mxn-blog .mxa-bp .mxa-blog a.mxa-ba{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important;min-height:0!important;gap:8px;border-radius:14px!important}.mxa.mxn .mxn-blog .mxa-bp .mxa-blog a.mxa-ba{flex:0 0 200px!important}.mxa.mxn .mxn-blog .mxa-bp span.mxa-bz,.mxa.mxn .mxn-blog .mxa-bp .mxa-b1 span.mxa-bz{padding:10px 12px 2px!important;font-size:15px!important;color:#f3efff!important}.mxa.mxn .mxn-blog .mxa-bp span.mxa-bl,.mxa.mxn .mxn-blog .mxa-bp .mxa-b1 span.mxa-bl{padding:0 12px 10px!important;font-size:13px!important;color:#f0c862!important}.mxa.mxn .mxn-blog .mxa-bp a.mxa-bal{padding:10px!important;min-height:0!important;font-size:14px!important}.mxa.mxn .mxn-blog .mxa-bp .mxa-blog a.mxa-ba span{color:inherit!important}.mxa.mxn .mxn-blog .mxa-bp .mxa-blog a.mxa-ba span.mxa-bz{color:#f3efff!important}.mxa.mxn .mxn-blog .mxa-bp .mxa-blog a.mxa-ba span.mxa-bl{color:#f0c862!important}</style><div class="mxn-blog">' . mxa_blog_css2() . mxa_entdecken_css() . $bp . '</div>'; } }
-	if ( $test ) { $h .= mxa_top3( $uid, '' !== $zsh ); } else { $h .= mxa_zk_streifen( $uid, '' !== $zsh, 'n' ); }
+	if ( $test ) { $h .= mxa_top3( $uid, '' !== $zsh, $chd ); } else { $h .= mxa_zk_streifen( $uid, '' !== $zsh, 'n' ); }
 	$h = str_replace( '<!--MXCH-->', '', $h );
 	return $h . ( function_exists( 'mxan_karte' ) ? mxan_karte() : '' ) . '</div>' . '<script>(function(){var w=document.querySelector(".mxn .mxo-inf");if(!w||w.getAttribute("data-j"))return;w.setAttribute("data-j","1");var p=w.querySelector(".mxo-lem"),e=w.querySelector(".mxo-e2"),d1=w.querySelector(".mxo-d1"),d2=w.querySelector(".mxo-d2");if(!p||!e||!p.getTotalLength)return;var L=p.getTotalLength();function pt(){var q=p.getPointAtLength(((Date.now()/14000)%1)*L);var m=p.transform.baseVal.consolidate();var x=q.x,y=q.y;if(m){var k=m.matrix;var X=k.a*x+k.c*y+k.e,Y=k.b*x+k.d*y+k.f;x=X;y=Y}d1.setAttribute("cx",x);d1.setAttribute("cy",y);var a=((Date.now()/30000)%1)*6.2832;d2.setAttribute("cx",62+44.6*Math.cos(a));d2.setAttribute("cy",50+36*Math.sin(a));requestAnimationFrame(pt)}pt()})();</script>';
 }
