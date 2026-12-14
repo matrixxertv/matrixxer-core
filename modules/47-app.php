@@ -454,6 +454,7 @@ function mxa_zk_streifen( $uid, $da = true ) {
 	$z = mxa_zk_zeilen( $uid, true );
 	if ( '' === $z || false === strpos( $z, 'mxn-zw' ) ) { return ''; }
 	$z = str_replace( array( '<div class="mxn-zs">', '<!--CHZ-->' ), array( '<div class="mxzs" aria-label="Deine Zähler">', '' ), $z );
+	$z = str_replace( array( '>Reality Check', '>Bewusst geworden', '>Intention für die Nacht', '>Tragender Satz' ), array( '>Reality', '>Bewusst', '>Intention', '>Satz' ), $z ); // in der kleinen Reihe nur ein Wort
 	$c = 'html body .mxa.mxn .mxzs';
 	$css = '<style>' . $c . '{display:flex!important;flex-wrap:nowrap!important;justify-content:center;gap:5px;order:2;grid-column:1/-1!important;grid-row:auto!important;width:100%;box-sizing:border-box;margin:2px 0 0!important;padding:0!important;background:none!important;border:0!important}'
 	. $c . ' .mxn-zw{position:relative!important;display:block!important;flex:0 1 104px;min-width:0;box-sizing:border-box;border-radius:12px;background:linear-gradient(160deg,rgba(45,212,191,.3),rgba(45,212,191,.12))!important;border:1.5px solid rgba(45,212,191,.8)!important;overflow:hidden}'
