@@ -219,7 +219,7 @@ function mxgp_kaeufer_html() {
 			$z[] = '<div class="mxp-z" style="grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.5fr)"><span>' . esc_html( trim( $o->get_billing_first_name() . ' ' . $o->get_billing_last_name() ) ?: 'Kunde' ) . '<br><small style="opacity:.7">' . esc_html( $o->get_billing_email() ) . '</small></span><span>' . esc_html( $d ? $d->date_i18n( 'j.n.Y' ) : '' ) . '</span><span>' . ( $o->get_meta( '_mxp_fr' ) ? '⭐ 39 €' : '' ) . '</span></div>';
 		}
 	} catch ( \Throwable $e ) { unset( $e ); return ''; }
-	return '<details class="mxap-ul"><summary>Käufer (' . count( $z ) . ')</summary><div class="mxk-card">' . ( $z ? implode( '', $z ) : '<p class="mxk-small">Noch keine Käufer.</p>' ) . '</div></details>';
+	return '<div class="mxk-card" style="border:2px solid #9a7414;border-top-width:8px"><h3 style="margin-top:0">🛒 Käufer (' . count( $z ) . ')</h3>' . ( $z ? implode( '', $z ) : '<p class="mxk-small">Noch keine Käufer.</p>' ) . '</div>';
 }
 // Wer hat zusätzlich Gesprächszeit nachgebucht (Gesprächspaket oder von Hand): je Person Summe und Rest
 function mxgp_zusatz_html() {
@@ -230,7 +230,23 @@ function mxgp_zusatz_html() {
 		$u = get_userdata( $uid );
 		$h .= '<div class="mxp-z" style="grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr) minmax(0,.6fr)"><span>' . esc_html( $u ? $u->display_name : 'Konto ' . $uid ) . '<br><small style="opacity:.7">' . esc_html( $u ? $u->user_email : '' ) . '</small></span><span>' . (int) $x[1] . 'x · ' . esc_html( number_format( $x[0], 2, ',', '.' ) ) . ' $</span><span>Rest ' . esc_html( number_format( mxgp_rest( $uid ), 2, ',', '.' ) ) . ' $</span></div>';
 	}
-	return '<details class="mxap-ul"><summary>Mit zusätzlicher Gesprächszeit (' . count( $w ) . ')</summary><div class="mxk-card">' . ( $h ?: '<p class="mxk-small">Noch niemand.</p>' ) . '</div></details>';
+	return '<div class="mxk-card" style="border:2px solid #9a7414;border-top-width:8px"><h3 style="margin-top:0">💬 Mit zusätzlicher Gesprächszeit (' . count( $w ) . ')</h3>' . ( $h ?: '<p class="mxk-small">Noch niemand.</p>' ) . '</div>';
+}
+// Seit 1.825.0: Käufer, Zusatz-Gesprächszeit und Von-Hand-Gutschreiben stehen im Bereich Kunden (Reiter Gesprächszeit)
+function mxgp_kunden_html() {
+	$ok = sanitize_key( $_GET['mxgp_ok'] ?? '' ); $ziel = remove_query_arg( 'mxgp_ok', ( is_ssl() ? 'https://' : 'http://' ) . ( $_SERVER['HTTP_HOST'] ?? '' ) . ( $_SERVER['REQUEST_URI'] ?? '' ) );
+	$in = 'width:110px;padding:7px 9px;border:1px solid #c9c2e8;border-radius:8px;font-size:16px;text-align:right';
+	$msg = array( 'hand' => '✅ Gutgeschrieben.', 'handfehler' => '⚠️ Nicht gutgeschrieben: E-Mail eines Kontos und Betrag (0,01 bis 200) eintragen.' ); $h = '';
+	if ( isset( $msg[ $ok ] ) ) { $h .= '<p style="margin:8px 0;padding:10px 12px;border-radius:10px;background:' . ( 'handfehler' === $ok ? '#fff3e0;color:#8a5a00' : '#e3f7e9;color:#1c7a3d' ) . ';font-weight:700">' . esc_html( $msg[ $ok ] ) . '</p>'; }
+	$of = get_option( 'mxgp_offen', array() );
+	if ( is_array( $of ) && $of ) { $h .= '<p class="mxk-small" style="margin:10px 0;padding:10px;border-radius:10px;background:#fff3e0;color:#8a5a00"><b>Kein Konto gefunden, von Hand gutschreiben:</b> ' . esc_html( implode( ' | ', array_slice( $of, 0, 5 ) ) ) . '</p>'; }
+	$kopf = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxgp_save">' . wp_nonce_field( 'mxgp', 'n', false, false ) . '<input type="hidden" name="_wp_http_referer" value="' . esc_url( $ziel ) . '">';
+	$h .= mxgp_kaeufer_html() . mxgp_zusatz_html();
+	$h .= '<div class="mxk-card" style="border:2px solid #9a7414;border-top-width:8px"><h3 style="margin-top:0">✍️ Von Hand gutschreiben (Test oder Kulanz)</h3>' . $kopf
+		. '<label style="display:block;margin:6px 0">E-Mail des Kontos <input type="email" name="mail" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #c9c2e8;border-radius:8px;font-size:16px"></label>'
+		. '<label style="display:block;margin:6px 0">Gesprächszeit (US-Dollar) <input type="text" inputmode="decimal" name="hand_usd" style="' . $in . '"></label>'
+		. '<p style="margin:8px 0 0"><button type="submit" name="mxgp_do" value="hand" class="mxk-btn">Gutschreiben</button></p></form></div>';
+	return $h;
 }
 function mxgp_admin_html() {
 	$ok = sanitize_key( $_GET['mxgp_ok'] ?? '' ); $ziel = remove_query_arg( 'mxgp_ok', ( is_ssl() ? 'https://' : 'http://' ) . ( $_SERVER['HTTP_HOST'] ?? '' ) . ( $_SERVER['REQUEST_URI'] ?? '' ) );
@@ -246,8 +262,6 @@ function mxgp_admin_html() {
 		. '<input type="hidden" name="ds" value="' . esc_attr( $p['ds'] ) . '"><input type="hidden" name="preis" value="' . esc_attr( $p['preis'] ) . '">'
 		. $kl( 'Gesprächspaket: Guthaben ($)', '<input type="text" inputmode="decimal" name="usd" value="' . esc_attr( number_format( $p['usd'], 2, ',', '' ) ) . '" style="' . $in . '">' )
 		. '<p style="margin:12px 0 0"><button type="submit" name="mxgp_do" value="save" class="mxk-btn">Speichern</button></p></form>';
-	$of = get_option( 'mxgp_offen', array() );
-	if ( is_array( $of ) && $of ) { $h .= '<p class="mxk-small" style="margin:10px 0;padding:10px;border-radius:10px;background:#fff3e0;color:#8a5a00"><b>Kein Konto gefunden, von Hand gutschreiben:</b> ' . esc_html( implode( ' | ', array_slice( $of, 0, 5 ) ) ) . '</p>'; }
 	$h .= '</div>';
 	// Wer hat wie viel verbraucht, wer hat nachgebucht
 	$liste = function_exists( 'mxp_bud_verbrauch_html' ) ? mxp_bud_verbrauch_html() : '';
@@ -261,12 +275,6 @@ function mxgp_admin_html() {
 		$liste .= '</div>';
 	}
 	if ( '' !== $liste ) { $h .= '<div class="mxk-card" style="border:2px solid #3f6fb5;border-top-width:8px"><h3 style="margin-top:0">📊 Verbrauch</h3>' . $liste . '</div>'; }
-	$h .= mxgp_kaeufer_html() . mxgp_zusatz_html();
-	// Selten gebraucht: zugeklappt
-	$h .= '<details class="mxap-ul"' . ( in_array( $ok, array( 'hand', 'handfehler' ), true ) ? ' open' : '' ) . '><summary>Von Hand gutschreiben (Test oder Kulanz)</summary><div class="mxk-card">' . $kopf
-		. '<label style="display:block;margin:6px 0">E-Mail des Kontos <input type="email" name="mail" style="width:240px;padding:8px 10px;border:1px solid #c9c2e8;border-radius:8px;font-size:16px"></label>'
-		. '<label style="display:block;margin:6px 0">Gesprächszeit (US-Dollar) <input type="text" inputmode="decimal" name="hand_usd" style="' . $in . '"></label>'
-		. '<p style="margin:8px 0 0"><button type="submit" name="mxgp_do" value="hand" class="mxk-btn">Gutschreiben</button></p></form></div></details>';
 	if ( function_exists( 'mxp_bud_admin_html' ) ) { $h .= '<details class="mxap-ul"' . ( isset( $_GET['mxp_ok'] ) ? ' open' : '' ) . '><summary>Weitere Einstellungen</summary>' . mxp_bud_admin_html() . '</details>'; }
 	return $h;
 }

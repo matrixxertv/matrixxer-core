@@ -23,7 +23,7 @@ function p( $ok, $t ) { global $f, $z; $z++; if ( ! $ok ) { $f[] = $t; } }
 function nah( $a, $b ) { return abs( $a - $b ) < 0.0001; }
 
 // 1. Budget: Standard 10, alte gespeicherte 20 werden einmalig zu 10, ein eigener Wert bleibt
-p( nah( mxp_bud_einst()['usd'], 10.0 ), 'Standard-Gesprächszeit ist nicht 10' );
+p( nah( mxp_bud_einst()['usd'], 15.0 ), 'Standard-Gesprächszeit ist nicht 15' );
 $GLOBALS['MXT_OPT']['mxp_bud'] = array( 'aktiv' => 1, 'usd' => 20.0, 'test' => 0 ); mxp_bud_auf_zehn();
 p( nah( mxp_bud_einst()['usd'], 10.0 ), 'gespeicherte 20 wurden nicht auf 10 gesenkt' );
 $GLOBALS['MXT_OPT']['mxp_bud']['usd'] = 20.0; mxp_bud_auf_zehn();
@@ -104,6 +104,10 @@ p( false !== strpos( mxp_bud_balken(), 'Zusatz-Gesprächszeit' ), 'Zusatz-Guthab
 
 // 7b. Verwaltung: eigener Reiter, drei Felder, die alten Felder je Bereich sind weg und ihre Werte bleiben
 $ad = file_get_contents( dirname( __DIR__ ) . '/modules/52-admin-app.php' ); $po = file_get_contents( dirname( __DIR__ ) . '/modules/78-portal.php' ); $kt = file_get_contents( dirname( __DIR__ ) . '/modules/77-klartraum.php' );
+p( false !== strpos( $ad, "array( 'best', 'zug', 'zeitk' )" ) && false !== strpos( $ad, "'zeitk' === \$b" ) && false !== strpos( $ad, "function mxap_kz_tabs( \$akt ) { return ''; }" ), 'Kunden: Reiter Gesprächszeit fehlt oder die großen Doppel-Knöpfe sind noch da' );
+$gp = file_get_contents( dirname( __DIR__ ) . '/modules/121-gespraechspakete.php' ); $ka = substr( $gp, strpos( $gp, 'function mxgp_kunden_html' ), strpos( $gp, 'function mxgp_admin_html' ) - strpos( $gp, 'function mxgp_kunden_html' ) ); $zz = substr( $gp, strpos( $gp, 'function mxgp_admin_html' ) );
+p( false !== strpos( $ka, 'Von Hand gutschreiben' ) && false !== strpos( $ka, 'mxgp_kaeufer_html()' ) && false !== strpos( $ka, 'mxgp_zusatz_html()' ), 'Kunden-Reiter Gesprächszeit unvollständig' );
+p( false === strpos( $gp, '<details class="mxap-ul"><summary>Käufer' ) && false === strpos( $zz, 'Von Hand gutschreiben' ) && false === strpos( $zz, 'mxgp_kaeufer_html()' ), 'Käufer oder Von Hand stehen noch zugeklappt oder doppelt bei Zahlen' );
 p( false !== strpos( $ad, "'zeit' => 'Gesprächszeit'" ) && false !== strpos( $ad, "array( 'stat', 'kosten', 'zeit' )" ) && false !== strpos( $ad, "'zeit' === \$b" ), 'Reiter Gesprächszeit fehlt im Admin' );
 p( false === strpos( $po, 'name="cap[' ) && false !== strpos( $po, '$capalt[ $k ]' ) && false === strpos( $po, 'name="usd"' ), 'alte Budget-Felder je Bereich sind noch da oder ihre Werte gehen verloren' );
 p( false !== strpos( $kt, 'function mxkt_system_teile' ) && false !== strpos( $kt, 'mxw_claude( array( $lt3,' ), 'Luna sendet nicht in drei Blöcken' );

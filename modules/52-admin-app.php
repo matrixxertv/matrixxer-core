@@ -227,6 +227,7 @@ function mxap_html( $uid, $teil = '' ) {
 	elseif ( 'gefuehle' === $b && function_exists( 'mxgf_admin_html' ) ) { $inh .= mxgf_admin_html( $n ); }
 	elseif ( 'kosten' === $b && function_exists( 'mxp_kosten_html' ) ) { $inh .= mxp_css() . mxp_kosten_html(); }
 	elseif ( 'zeit' === $b && function_exists( 'mxgp_admin_html' ) ) { $inh .= ( function_exists( 'mxp_css' ) ? mxp_css() : '' ) . mxgp_admin_html(); }
+	elseif ( 'zeitk' === $b && function_exists( 'mxgp_kunden_html' ) ) { $inh .= ( function_exists( 'mxp_css' ) ? mxp_css() : '' ) . mxgp_kunden_html(); }
 	elseif ( 'stat' === $b ) { $inh .= mxap_stat(); }
 	elseif ( 'analyse' === $b && function_exists( 'mxan_karte_html' ) ) { $inh .= mxan_karte_html( mxap_url( array( 'bereich' => 'analyse' ) ) ); }
 	elseif ( 'best' === $b ) { $inh .= mxap_bestell(); }
@@ -239,15 +240,15 @@ function mxap_html( $uid, $teil = '' ) {
 				. mxap_form_kopf( 'upd', 0, $n ) . '<button type="submit" class="mxap-btn" style="margin:0">' . ( $neu ? 'Jetzt aktualisieren' : 'Nach Updates suchen' ) . '</button></form><details class="mxap-ul"><summary>Mein Update-Link</summary><p class="mxk-small" style="margin:8px 0 0">Nur für dich, nicht weitergeben:<br><input type="text" readonly value="' . esc_attr( mxap_upd_link() ) . '" onclick="this.select()" style="width:100%;box-sizing:border-box;font-size:13px;padding:8px;border:1px solid #d9d2f2;border-radius:10px"></p></details></div>';
 		}
 	// Vier Bereiche statt acht Kacheln; die einzelnen Seiten sind Reiter im jeweiligen Bereich
-	$tn = array( 'flux' => 'FLUX-Fragen', 'woche' => 'Wochenfragen', 'support' => 'Support', 'neuwort' => 'Neue Wörter', 'meldung' => 'Meldungen', 'privat' => 'Privatsphäre', 'yt' => 'YouTube', 'empfehlung' => 'Produkte', 'gefuehle' => 'Gefühle', 'stat' => 'Statistik', 'kosten' => 'KI-Kosten', 'zeit' => 'Gesprächszeit', 'best' => 'Bestellungen', 'zug' => 'Zugänge' );
+	$tn = array( 'flux' => 'FLUX-Fragen', 'woche' => 'Wochenfragen', 'support' => 'Support', 'neuwort' => 'Neue Wörter', 'meldung' => 'Meldungen', 'privat' => 'Privatsphäre', 'yt' => 'YouTube', 'empfehlung' => 'Produkte', 'gefuehle' => 'Gefühle', 'stat' => 'Statistik', 'kosten' => 'KI-Kosten', 'zeit' => 'Gesprächszeit', 'zeitk' => 'Gesprächszeit', 'best' => 'Bestellungen', 'zug' => 'Zugänge' );
 	$da = array( 'flux' => true, 'woche' => true, 'support' => true, 'neuwort' => function_exists( 'mxtp_admin_html' ), 'meldung' => function_exists( 'mxmd_admin_liste' ), 'privat' => function_exists( 'mxpv_html' ), 'yt' => function_exists( 'mxyb_open_count' ), 'empfehlung' => function_exists( 'mxem_admin_html' ), 'gefuehle' => function_exists( 'mxgf_admin_html' ), 'stat' => function_exists( 'mxcs_daten' ),
-		'kosten' => function_exists( 'mxp_kosten_html' ), 'zeit' => function_exists( 'mxgp_admin_html' ), 'best' => function_exists( 'wc_get_orders' ), 'zug' => function_exists( 'mxk_grant' ) );
+		'kosten' => function_exists( 'mxp_kosten_html' ), 'zeit' => function_exists( 'mxgp_admin_html' ), 'zeitk' => function_exists( 'mxgp_kunden_html' ), 'best' => function_exists( 'wc_get_orders' ), 'zug' => function_exists( 'mxk_grant' ) );
 	$bz = array( 'flux' => 'flux', 'woche' => 'woche', 'support' => 'support', 'neuwort' => 'neuwort', 'meldung' => 'meldung', 'yt' => 'ytblog' );
 	$gr = array(
 		array( '📬', 'Posteingang', 'FLUX, Wochenfragen, Support, Meldungen, Privatsphäre, neue Wörter', array( 'flux', 'woche', 'support', 'meldung', 'privat', 'neuwort' ), '#b5543f', '#fbf1ee' ),
 		array( '📝', 'Inhalte', 'YouTube-Beiträge, Produkte, Gefühle', array( 'yt', 'empfehlung', 'gefuehle' ), '#2f7f7a', '#eef7f6' ),
 		array( '📊', 'Zahlen', 'Statistik und KI-Kosten', array( 'stat', 'kosten', 'zeit' ), '#3f6fb5', '#eef3fa' ),
-		array( '🔑', 'Kunden', 'Bestellungen und Zugänge', array( 'best', 'zug' ), '#9a7414', '#fbf6e8' ),
+		array( '🔑', 'Kunden', 'Bestellungen, Zugänge und Gesprächszeit', array( 'best', 'zug', 'zeitk' ), '#9a7414', '#fbf6e8' ),
 	);
 	$kg = ''; $tabs = ''; $cur = '';
 	foreach ( $gr as $g ) {
@@ -292,10 +293,8 @@ function mxap_yt_detail( $id, $n ) {
 		. mxap_form_kopf( 'yt', $id, $n ) . '<button type="submit" class="mxap-btn">Nur als erledigt markieren</button></form>';
 	return $h;
 }
-function mxap_kz_tabs( $akt ) {
-	$t = function ( $k, $txt ) use ( $akt ) { $on = $akt === $k; return '<a data-b="' . $k . '" href="' . esc_url( mxap_url( array( 'bereich' => $k ) ) ) . '" style="flex:1;text-align:center;padding:11px 8px;border-radius:12px;font-weight:700;text-decoration:none;border:1px solid #cdbfff;' . ( $on ? 'background:#6d4aff;color:#fff!important' : 'background:#fff;color:#2a1670!important' ) . '">' . esc_html( $txt ) . '</a>'; };
-	return '<div style="display:flex;gap:8px;margin:0 0 12px">' . ( function_exists( 'wc_get_orders' ) ? $t( 'best', '🧾 Bestellungen' ) : '' ) . ( function_exists( 'mxk_grant' ) ? $t( 'zug', '🔑 Kurszugänge' ) : '' ) . '</div>';
-}
+// Seit 1.825.0 ohne die großen Knöpfe: Bestellungen und Zugänge sind schon Reiter oben im Bereich Kunden
+function mxap_kz_tabs( $akt ) { return ''; }
 function mxap_bestell() {
 	$q = isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : ''; $seite = isset( $_GET['seite'] ) ? max( 1, (int) $_GET['seite'] ) : 1; $pro = 30;
 	$h = mxap_kz_tabs( 'best' ) . '<div class="mxk-card"><h3>Bestellungen</h3><p class="mxk-small" style="margin:0 0 8px">Suche nach Name, E-Mail oder Produkt. Ohne Suche siehst du die neuesten Bestellungen.</p><form method="get" action="' . esc_url( mxap_url() ) . '">';
