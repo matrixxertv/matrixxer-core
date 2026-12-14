@@ -116,7 +116,7 @@ pruefe( false === strpos( $h, 'id="mxen-wei"' ), 'Weiter ansehen erst ab zwei be
 pruefe( 6 === substr_count( $h, $B . '&a=seminar&l=7' ) - 2, 'Seminar: sechs Lektionen direkt als Karten (plus Startbild)' );
 pruefe( false !== strpos( $h, '2 von 6 erledigt' ), 'Seminar: Fortschritt im Regal' );
 pruefe( false !== strpos( $h, 'href="' . $B . '&a=seminar&l=703"' ) && false !== strpos( $h, 'Lektion 3 von 6' ), 'Startbild führt direkt in die nächste offene Lektion' );
-foreach ( array( 'Light Reset', 'ChangeNow', 'Frage an FLUX', 'Tageskarte', 'Binaurale Beats', 'Awakening Kongress', 'Interviews', 'Funktionen', 'Neues' ) as $t ) { pruefe( false !== strpos( $h, $t ), "auf der Seite: $t" ); }
+foreach ( array( 'Light Reset', 'ChangeNow', 'Frage an FLUX', 'Tageskarte', 'Binaurale Beats', 'Awakening Kongress', 'Interviews', 'Funktionen' ) as $t ) { pruefe( false !== strpos( $h, $t ), "auf der Seite: $t" ); }
 pruefe( false === strpos( $h, 'Zoom Meetings' ), 'Mediathek-Bereich ohne Videos wird nicht gezeigt' );
 pruefe( 9 === substr_count( $h, $B . '&a=mediathek&l=8' ), 'Mediathek: alle neun Videos direkt als Karten' );
 pruefe( false !== strpos( $h, 'https://i.ytimg.com/vi/abcdefghi00/mqdefault.jpg' ) && false !== strpos( $h, 'https://i.ytimg.com/vi/ABCDEFGHIJ0/mqdefault.jpg' ), 'Vorschaubilder der Videos' );

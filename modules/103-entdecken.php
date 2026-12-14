@@ -389,9 +389,8 @@ function mxfrei_regale_html( $uid, $d = null ) {
 	$h .= mxfrei_regal( 'mxen-ges', $f['flux'], 'Geschenke von FLUX', '', '<div class="mxen-g4">' . $x . '</div>' );
 	// Funktionen & Neues
 	if ( function_exists( 'mxnw_kachel' ) ) {
-		$neu = function_exists( 'mxnw_ungesehen' ) && mxnw_ungesehen() ? ' <em class="mxen-neu">+1</em>' : '';
-		$x = mxfrei_zeile( '#', 'Funktionen', 'Was es im BaseCamp alles gibt', '', '', ' data-clk="#mxnw-f"', '<i>&#129517;</i>' ) . mxfrei_zeile( '#', 'Neues' . $neu, 'Was zuletzt dazugekommen ist', '', '', ' data-clk="#mxnw-k"', '<i>&#10024;</i>' );
-		$h .= mxfrei_regal( 'mxen-neu', $f['neu'], 'Funktionen & Neues', '', '<div class="mxen-wg">' . $x . '</div>' );
+		$x = mxfrei_zeile( '#', 'Funktionen', 'Was es im BaseCamp und im Mentor Portal alles gibt', '', '', ' data-clk="#mxnw-f"', '<i>&#129517;</i>' );
+		$h .= mxfrei_regal( 'mxen-neu', $f['neu'], 'Funktionen', '', '<div class="mxen-wg">' . $x . '</div>' );
 	}
 	return $h;
 }
@@ -686,7 +685,7 @@ function mxfrei_alle( $uid, $ohne_med = false ) {
 	$t = array();
 	if ( function_exists( 'mxco_url' ) ) { $t['flux'] = array( '🔮', 'FLUX', 'Deine Frage der Woche an FLUX', '#a78bfa', mxfrei_bc_url( 'flux' ), '' ); }
 	if ( function_exists( 'mxtg_karte' ) && function_exists( 'mxtg_heute' ) && mxtg_karte( mxtg_heute() ) ) { $t['karte'] = array( '🔮', 'Tageskarte', 'Dein Impuls für heute', '#f0c862', '#', ' data-clk="#mxht-kb"' ); }
-	if ( function_exists( 'mxnw_kachel' ) ) { $t['neu'] = array( '🧭', 'Funktionen &amp; Neues' . ( function_exists( 'mxnw_ungesehen' ) && mxnw_ungesehen() ? ' <em class="dkb">+1</em>' : '' ), 'Was es gibt und was neu ist', '#5ff0a4', '#', ' data-clk="#mxnw-f"' ); }
+	if ( function_exists( 'mxnw_kachel' ) ) { $t['neu'] = array( '🧭', 'Funktionen', 'Was es gibt', '#5ff0a4', '#', ' data-clk="#mxnw-f"' ); }
 	foreach ( mxfrei_angebote() as $a ) { if ( $ohne_med && 'mediathek' === $a[0] ) { continue; } $t[ $a[0] ] = array( $a[1], esc_html( $a[2] ), $a[3], '#e7d29a', mxfrei_url( $a, $uid ), '' ); }
 	// feste Reihenfolge (zeilenweise von links oben nach rechts unten)
 	$o = array();
