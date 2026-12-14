@@ -392,16 +392,19 @@ function mxcs_tabelle_html( $bereiche, $f, $ohne = array() ) {
 function mxcs_html( $d, $neu_url ) {
 	$p = function ( $a, $b ) { return $b ? round( 100 * $a / $b ) . ' %' : '–'; };
 	$h = '<div class="mxk-card" style="background:#fff"><h3 style="margin:0 0 4px">BaseCamp-Statistik</h3><p class="mxk-small" style="margin:0"><a href="' . esc_url( $neu_url ) . '">Jetzt neu berechnen</a></p></div>';
-	if ( ! empty( $d['community_seit'] ) ) { $tg = max( 0, (int) floor( ( time() - (int) $d['community_seit'] ) / DAY_IN_SECONDS ) ); $h .= '<div style="margin:12px 0 0;padding:10px 14px;border-radius:12px;background:#ece6ff;border:1px solid #b9a6f5;color:#2a1f5c;font-size:15px">🚀 <b>BaseCamp gestartet am ' . esc_html( wp_date( 'j. F Y', (int) $d['community_seit'] ) ) . '</b> (erster Eintrag eines Mitglieds, seit ' . (int) $tg . ' ' . ( 1 === $tg ? 'Tag' : 'Tagen' ) . ')</div>'; }
+	if ( ! empty( $d['community_seit'] ) ) { $tg = max( 0, (int) floor( ( time() - (int) $d['community_seit'] ) / DAY_IN_SECONDS ) ); $h .= '<div style="margin:12px 0 0;padding:8px 14px;border-radius:12px;background:#ece6ff;border:1px solid #b9a6f5;color:#2a1f5c!important;-webkit-text-fill-color:#2a1f5c;font-size:14.5px">🚀 <b>BaseCamp gestartet am ' . esc_html( wp_date( 'j. F Y', (int) $d['community_seit'] ) ) . '</b> <span style="color:#4a3f85!important;-webkit-text-fill-color:#4a3f85;font-size:13.5px">(erster Eintrag eines Mitglieds, seit ' . (int) $tg . ' ' . ( 1 === $tg ? 'Tag' : 'Tagen' ) . ')</span></div>'; }
 	$k = array( array( $d['konten'], 'Konten (ohne Admins)' ), array( $d['gestartet'], 'gestartet (' . $p( $d['gestartet'], $d['konten'] ) . ')' ), array( $d['aktiv30'], 'aktiv 30 Tage (' . $p( $d['aktiv30'], $d['gestartet'] ) . ')' ), array( $d['aktiv7'], 'aktiv 7 Tage (' . $p( $d['aktiv7'], $d['gestartet'] ) . ')' ) );
-	$h .= '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0;max-width:900px">';
-	foreach ( $k as $x ) { $h .= '<div style="background:#fff;border:1px solid #dcdcde;border-radius:12px;padding:10px 8px;text-align:center"><b style="display:block;font-size:24px;color:#2a1f5c">' . esc_html( number_format_i18n( $x[0] ) ) . '</b><span style="font-size:12px;line-height:1.3;color:#50575e">' . esc_html( $x[1] ) . '</span></div>'; }
-	$h .= '</div>';
+	// Alle Zahlen als eine schmale Reihe kleiner Kacheln (Handy: 4 pro Reihe, Neuanmeldungen grün)
 	if ( ! empty( $d['anmeldungen'] ) ) {
-		$an = $d['anmeldungen']; $mx = max( 1, max( $an ) ); $sum = array_sum( $an ); $dies = (int) end( $an ); $vor = count( $an ) > 1 ? (int) array_values( $an )[ count( $an ) - 2 ] : 0;
-		$h .= '<div style="margin:0 0 18px;border:2px solid #1a7f37;border-radius:14px;overflow:hidden;background:#fff;max-width:900px"><div style="background:#1a7f37;padding:10px 16px"><b style="color:#fff!important;font-size:17px">Neuanmeldungen pro Woche</b></div><div style="padding:12px 16px;background:#e4f4e8;display:flex;gap:18px;flex-wrap:wrap"><span><b style="font-size:22px">' . $dies . '</b> <span style="font-size:13px">diese Woche</span></span><span><b style="font-size:22px">' . $vor . '</b> <span style="font-size:13px">letzte Woche</span></span><span><b style="font-size:22px">' . $sum . '</b> <span style="font-size:13px">in 12 Wochen</span></span></div>';
-		$h .= '</div>';
+		$an = $d['anmeldungen']; $vor = count( $an ) > 1 ? (int) array_values( $an )[ count( $an ) - 2 ] : 0;
+		$k[] = array( (int) end( $an ), 'Neu diese Woche', 1 ); $k[] = array( $vor, 'Neu letzte Woche', 1 ); $k[] = array( array_sum( $an ), 'Neu in 12 Wochen', 1 );
 	}
+	$h .= '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(' . ( count( $k ) > 4 ? '92' : '120' ) . 'px,1fr));gap:6px;margin:12px 0 16px;max-width:900px">';
+	foreach ( $k as $x ) {
+		$gr = ! empty( $x[2] );
+		$h .= '<div style="background:' . ( $gr ? '#e4f4e8' : '#fff' ) . ';border:1px solid ' . ( $gr ? '#1a7f37' : '#dcdcde' ) . ';border-radius:10px;padding:7px 4px;text-align:center"><b style="display:block;font-size:19px;line-height:1.2;color:' . ( $gr ? '#14532d' : '#2a1f5c' ) . '!important;-webkit-text-fill-color:' . ( $gr ? '#14532d' : '#2a1f5c' ) . '">' . esc_html( number_format_i18n( $x[0] ) ) . '</b><span style="display:block;font-size:11px;line-height:1.25;color:#50575e!important;-webkit-text-fill-color:#50575e">' . esc_html( $x[1] ) . '</span></div>';
+	}
+	$h .= '</div>';
 	// Top 10: die am meisten genutzten Sachen der letzten 30 Tage (nach Personen, bei Gleichstand nach Nutzungen), nur Mitglieder ohne Admins
 	$top = array();
 	foreach ( $d['bereiche'] as $bn => $zeilen ) { foreach ( $zeilen as $z ) { if ( null === ( $z[2] ?? null ) || (int) $z[2] < 1 ) { continue; } $top[] = array( (string) $z[0], (string) $bn, (int) $z[2], (int) ( $z[8] ?? 0 ), (int) ( $z[1] ?? 0 ), (int) $z[3] ); } }
