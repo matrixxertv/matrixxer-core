@@ -107,14 +107,7 @@ function mxsp_einst() {
 	echo '<p><label><b>E-Mail-Adresse für neue Nachrichten</b><br><input type="email" name="mail" value="' . esc_attr( (string) get_option( 'mxsp_mail', '' ) ) . '" placeholder="' . esc_attr( get_option( 'admin_email' ) ) . '" style="width:340px"></label><br><span class="description">Leer lassen = Admin-E-Mail der Website (' . esc_html( get_option( 'admin_email' ) ) . ').</span></p><p><label><b>Textbausteine für Antworten</b> (eine Zeile pro Baustein: Titel | Text, <code>{name}</code> wird durch den Namen ersetzt)<br><textarea name="bausteine" rows="8" style="width:100%;max-width:700px">' . esc_textarea( mxsp_bausteine_roh() ) . '</textarea></label></p><p><button class="button button-primary">Speichern</button></p></form></div>';
 }
 
-// Ideen-Kasten ganz unten, nur auf der Startseite des BaseCamps (fuehrt zum Support-Formular, Art "Anregung" vorgewaehlt)
-add_filter( 'the_content', function ( $c ) {
-	if ( ! function_exists( 'mxco_is_page' ) || ! mxco_is_page() || ! in_the_loop() || ! is_main_query() || ! is_user_logged_in() ) { return $c; }
-	if ( ! empty( $_GET['ansicht'] ) || ! empty( $_GET['bereich'] ) ) { return $c; } // nur auf der Startseite des BaseCamps, nicht auf den Unterseiten
-	if ( function_exists( 'mxid_box_html' ) ) { return $c . mxid_box_html(); }
-	$u = add_query_arg( 'art', 'anregung', home_url( '/support/' ) );
-	return $c . '<div style="max-width:1040px;margin:26px auto 10px;padding:20px 22px;border-radius:18px;background:#f7f4ff;border:1px solid #cdbfff;color:#14112b;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><b style="font-size:18px;color:#14112b">&#128161; Deine Ideen für die Community</b><br><span style="color:#14112b">Hast du eine Idee für ein neues Feature oder eine Verbesserung? Schreib sie uns, wir lesen alles.</span></div><a href="' . esc_url( $u ) . '" style="display:inline-block;padding:12px 22px;border-radius:12px;background:#6d4aff;color:#fff!important;font-weight:700;text-decoration:none!important">Idee einreichen</a></div>';
-}, 99 );
+// Der Ideen-Kasten unten auf der Startseite ist entfernt (1.848.0, Nicki: nutzt sowieso niemand)
 
 // Footer: Link "Support & Feedback" (Deutsch /support/, Englisch /support-en/) direkt unter dem Datenschutz-Link
 function mxsp_footer( $html ) {
