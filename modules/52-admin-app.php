@@ -183,8 +183,8 @@ add_action( 'init', function () {
 	if ( ( 'gfzu' === $akt || 'gfneu' === $akt ) && function_exists( 'mxgf_admin_speichern' ) ) {
 		mxap_melde( $uid, mxgf_admin_speichern( $akt, $P ) ); wp_safe_redirect( mxap_url( array( 'bereich' => 'gefuehle' ) ) ); exit;
 	}
-	if ( 'chad' === $akt && function_exists( 'mxtg_admin_speichern' ) ) {
-		mxap_melde( $uid, mxtg_admin_speichern( $P ) ); wp_safe_redirect( mxap_url( array( 'bereich' => 'challenge' ) ) ); exit;
+	if ( in_array( $akt, array( 'chad', 'chplan', 'chzufall' ), true ) && function_exists( 'mxtg_admin_speichern' ) ) {
+		mxap_melde( $uid, mxtg_admin_speichern( $P, $akt ) ); wp_safe_redirect( mxap_url( array( 'bereich' => 'challenge' ) ) ); exit;
 	}
 	if ( 'upd' === $akt && function_exists( 'mxc_upd_install' ) ) {
 		list( $ok, $txt ) = mxc_upd_install(); mxap_melde( $uid, ( $ok ? '' : 'Achtung: ' ) . $txt );

@@ -543,6 +543,8 @@ function mxtg_ch_anker() {
 	}
 	return $a;
 }
+function mxtg_ch_key( $c ) { return $c['z'] . '|' . $c['titel']; }
+function mxtg_ch_plan() { $p = get_option( 'mxtg_ch_plan', array() ); return is_array( $p ) ? $p : array(); }
 function mxtg_ch_aktuell( $versatz = 0 ) {
 	$l = mxtg_ch_liste(); if ( ! $l ) { return null; }
 	$start = mxtg_woche_start( $versatz ); $ende = gmdate( 'Y-m-d', strtotime( $start . ' 12:00:00 UTC' ) + 6 * DAY_IN_SECONDS );
@@ -555,6 +557,8 @@ function mxtg_ch_aktuell( $versatz = 0 ) {
 		if ( $idx < 0 ) { $idx += count( $l ); }
 	}
 	if ( ! isset( $l[ $idx ] ) ) { $idx = $idx % count( $l ); }
+	$pl = empty( $GLOBALS['mxtg_ohne_plan'] ) ? mxtg_ch_plan() : array(); // festgelegte Woche: Montag => Schlüssel der Challenge
+	if ( isset( $pl[ $start ] ) ) { foreach ( $l as $i2 => $c2 ) { if ( mxtg_ch_key( $c2 ) === $pl[ $start ] ) { $idx = $i2; break; } } }
 	$c = $l[ $idx ]; $c['start'] = $start; $c['ende'] = $ende; return $c;
 }
 function mxtg_ch_zeitraum( $c ) { return wp_date( 'j.n.', strtotime( $c['start'] . ' 12:00:00 UTC' ) ) . ' bis ' . wp_date( 'j.n.Y', strtotime( $c['ende'] . ' 12:00:00 UTC' ) ); }
@@ -641,9 +645,43 @@ function mxtg_admin_html( $n ) {
 		. '<p><label class="mxk-small">Ziel</label><input type="number" min="1" name="g[]" placeholder="150" style="' . $st . '"></p>'
 		. '<p><label class="mxk-small">Einheit</label><input type="text" name="e[]" maxlength="40" placeholder="Reality Checks" style="' . $st . '"></p></details>'
 		. '<button type="submit" class="mxap-btn" style="margin:0 0 14px">Speichern</button><p class="mxk-small">Ändert sich die Anzahl der Challenges, wechselt die Reihenfolge der kommenden Wochen. Die laufende Woche bleibt gespeichert, solange ihr Zähler und Name gleich bleiben.</p></form>';
+	// Wochenplan: festlegen, wann welche Challenge kommt
+	if ( $l ) {
+		$pl = mxtg_ch_plan(); $wo = '';
+		for ( $v = 0; $v < 26; $v++ ) {
+			$a = mxtg_woche_start( $v ); $b = gmdate( 'Y-m-d', strtotime( $a . ' 12:00:00 UTC' ) + 6 * DAY_IN_SECONDS ); $o = '<option value="">automatisch (' . esc_html( mxtg_ch_aktuell_auto( $v ) ) . ')</option>';
+			foreach ( $l as $c ) { $k = mxtg_ch_key( $c ); $o .= '<option value="' . esc_attr( $k ) . '"' . selected( $pl[ $a ] ?? '', $k, false ) . '>' . esc_html( $c['titel'] ) . '</option>'; }
+			$wo .= '<p style="margin:0 0 8px"><label class="mxk-small">' . esc_html( wp_date( 'j.n.', strtotime( $a . ' 12:00:00 UTC' ) ) . ' bis ' . wp_date( 'j.n.', strtotime( $b . ' 12:00:00 UTC' ) ) ) . ( 0 === $v ? ' (diese Woche)' : '' ) . '</label><input type="hidden" name="w[]" value="' . esc_attr( $a ) . '"><select name="c[]" style="' . $st . '">' . $o . '</select></p>';
+		}
+		$h .= '<div class="mxk-card"><h3>📅 Wochenplan</h3><p class="mxk-small" style="margin:0 0 8px">Lege fest, welche Challenge in welcher Woche kommt. Wochen ohne Auswahl folgen der Reihenfolge.</p>'
+			. mxap_form_kopf( 'chzufall', 0, $n ) . '<p style="margin:0 0 6px"><select name="m" style="' . $st . '"><option value="1">Nächster Monat</option><option value="2">Nächste 2 Monate</option><option value="3" selected>Nächste 3 Monate</option><option value="6">Nächste 6 Monate</option></select></p><button type="submit" class="mxap-btn" style="margin:0 0 6px">🎲 Zufällig füllen</button><p class="mxk-small" style="margin:0">Überschreibt die Auswahl für diese Wochen. Die laufende Woche bleibt, wie sie ist.</p></form></div>'
+			. '<details class="mxk-card" style="padding:0 14px"><summary style="cursor:pointer;font-weight:800;font-size:16px;min-height:44px;display:flex;align-items:center">Wochen einzeln festlegen</summary>' . mxap_form_kopf( 'chplan', 0, $n ) . '<div style="padding-top:6px">' . $wo . '</div><button type="submit" class="mxap-btn" style="margin:0 0 14px">Plan speichern</button></form></details>';
+	}
 	return $h;
 }
-function mxtg_admin_speichern( $P ) {
+// Welche Challenge ohne festgelegten Plan in der Woche läuft (nur Name)
+function mxtg_ch_aktuell_auto( $v ) { $x = mxtg_ch_aktuell_ohne_plan( $v ); return $x ? $x['titel'] : ''; }
+function mxtg_ch_aktuell_ohne_plan( $v ) {
+	$GLOBALS['mxtg_ohne_plan'] = true; $c = mxtg_ch_aktuell( $v ); unset( $GLOBALS['mxtg_ohne_plan'] ); return $c;
+}
+function mxtg_admin_speichern( $P, $akt = 'chad' ) {
+	if ( 'chplan' === $akt ) {
+		$ws = array_values( (array) ( $P['w'] ?? array() ) ); $cs = array_values( (array) ( $P['c'] ?? array() ) ); $keys = array(); foreach ( mxtg_ch_liste() as $c ) { $keys[] = mxtg_ch_key( $c ); }
+		$pl = array(); $heute = mxtg_woche_start( 0 );
+		foreach ( $ws as $i => $w ) { $w = (string) $w; $k = (string) ( $cs[ $i ] ?? '' ); if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $w ) && $w >= $heute && '' !== $k && in_array( $k, $keys, true ) ) { $pl[ $w ] = $k; } }
+		update_option( 'mxtg_ch_plan', $pl, false ); return 'Wochenplan gespeichert (' . count( $pl ) . ' Wochen festgelegt).';
+	}
+	if ( 'chzufall' === $akt ) {
+		$l = mxtg_ch_liste(); if ( ! $l ) { return 'Es gibt noch keine Challenge.'; }
+		$m = max( 1, min( 12, (int) ( $P['m'] ?? 3 ) ) ); $wochen = (int) ceil( $m * 4.35 ); $pl = mxtg_ch_plan(); $heute = mxtg_woche_start( 0 );
+		foreach ( array_keys( $pl ) as $w ) { if ( $w <= $heute ) { unset( $pl[ $w ] ); } }
+		$letzte = ''; $vorrat = array();
+		for ( $v = 1; $v <= $wochen; $v++ ) {
+			if ( ! $vorrat ) { $vorrat = $l; shuffle( $vorrat ); if ( count( $vorrat ) > 1 && mxtg_ch_key( $vorrat[0] ) === $letzte ) { $vorrat[] = array_shift( $vorrat ); } }
+			$c = array_shift( $vorrat ); $letzte = mxtg_ch_key( $c ); $pl[ mxtg_woche_start( $v ) ] = $letzte;
+		}
+		update_option( 'mxtg_ch_plan', $pl, false ); return 'Zufällig gefüllt: die nächsten ' . $wochen . ' Wochen. Jede Challenge kommt reihum, keine zweimal hintereinander.';
+	}
 	$t = array_values( (array) ( $P['t'] ?? array() ) ); $z = array_values( (array) ( $P['z'] ?? array() ) ); $g = array_values( (array) ( $P['g'] ?? array() ) ); $e = array_values( (array) ( $P['e'] ?? array() ) ); $d = (array) ( $P['d'] ?? array() );
 	$o = array(); $neu = 0;
 	foreach ( $t as $i => $titel ) {
