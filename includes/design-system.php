@@ -1822,5 +1822,10 @@ add_action( 'wp_head', function () {
 		. 'html body:is(.mxum-w,.mxum-an,body) .mxse-w.mxse-w.mxse-w .mxse-shb.mxse-shb>.mxse-p:not([data-k=admin]):not([data-k=abmelden])>:first-child:is(.mxk-card,.mxse-c,.mxan-c,.mxse-d){border-top:0!important}'
 		. 'html body:is(.mxum-w,.mxum-an,body) .mxse-w.mxse-w.mxse-w .mxse-shb.mxse-shb>.mxse-p:not([data-k=admin]):not([data-k=abmelden]) .mxse-d>summary{background:transparent!important}'
 		. 'html body:is(.mxum-w,.mxum-an,body) .mxse-w.mxse-w.mxse-w .mxse-shb.mxse-shb>.mxse-p:not([data-k=admin]):not([data-k=abmelden]) :is(.mxk-btn,button.mxk-btn,a.mxk-btn) :is(b,span,strong){color:#2a1c00!important}'
+		. 'html body:is(.mxum-w,.mxum-an,body) .mxse-w.mxse-w.mxse-w .mxse-li .mxse-g.mxse-g.mxse-gad .mxap-g.mxap-g{grid-template-columns:1fr!important;gap:6px!important;margin:8px 0 0!important}'
+		. 'html body:is(.mxum-w,.mxum-an,body) .mxse-w.mxse-w.mxse-w .mxse-li .mxse-g.mxse-g.mxse-gad a.mxap-gk.mxap-gk{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:2px 10px!important;padding:8px 12px!important;border-radius:10px!important;min-height:0!important}'
+		. 'html body:is(.mxum-w,.mxum-an,body) .mxse-w.mxse-w.mxse-w .mxse-li .mxse-g.mxse-g.mxse-gad .mxap-gk i{display:inline-block!important;font-size:18px!important;margin:0!important}'
+		. 'html body:is(.mxum-w,.mxum-an,body) .mxse-w.mxse-w.mxse-w .mxse-li .mxse-g.mxse-g.mxse-gad .mxap-gk b{font-size:15px!important}'
+		. 'html body:is(.mxum-w,.mxum-an,body) .mxse-w.mxse-w.mxse-w .mxse-li .mxse-g.mxse-g.mxse-gad .mxap-gk small{flex:1 1 100%!important;font-size:12px!important;margin-left:28px!important;line-height:1.25!important}'
 		. '</style>';
 }, 200 );
