@@ -82,13 +82,18 @@ ruf( 'admin_post_mxkt2_inkub_erg', array( 'w' => 'xx' ) ); pruefe( 'ja' === mxkt
 pruefe( array( 1, 1 ) === mxkt2_inkub_stand(), 'Inkubation zählt 1 von 1' );
 
 // ---- Klarheits-Nachtspur ----
-pruefe( '' === mxkt2_spur_url(), 'Noch kein Beat hinterlegt' );
-ruf( 'admin_post_mxkt2_spur_set', array( 'titel' => 'Binaural Beat mit SSL', 'u' => 'http://unsicher.test/a.mp3' ) ); pruefe( '' === mxkt2_spur_url(), 'Nur https-Links werden angenommen' );
+pruefe( 'https://gehirnkicker.de/Gehirnkicker_Klartraeumen-320kb.mp3' === mxkt2_spur_url() && 1 === count( mxkt2_klaenge() ), 'Ohne eigenen Beat gibt es nur die Frequenz aus der Mediathek' );
+ruf( 'admin_post_mxkt2_spur_set', array( 'titel' => 'Binaural Beat mit SSL', 'u' => 'http://unsicher.test/a.mp3' ) ); pruefe( 1 === count( mxkt2_klaenge() ), 'Nur https-Links werden angenommen' );
 ruf( 'admin_post_mxkt2_spur_set', array( 'titel' => 'Binaural Beat mit SSL', 'u' => 'https://matrixxer.com/beat.mp3' ) ); pruefe( 'https://matrixxer.com/beat.mp3' === mxkt2_spur_url(), 'Beat wird hinterlegt' );
-pruefe( 'https://matrixxer.com/beat.mp3' === mxkt_ton_url(), 'Der eigene Beat hat Vorrang vor dem Ton der Mediathek' );
+pruefe( 'https://matrixxer.com/beat.mp3' === mxkt_ton_url(), 'Der Beat mit SSL ist die Voreinstellung' );
+pruefe( 2 === count( mxkt2_klaenge() ), 'Zwei Klänge zum Testen' );
+$sh0 = mxkt2_klang_wahl_html(); pruefe( 2 === substr_count( $sh0, 'class="mxhz-ton"' ) && false !== strpos( $sh0, 'Zwei Klänge zum Testen' ) && false !== strpos( $sh0, '<select' ), 'Beide Klänge als Test-Player mit Auswahl' );
+ruf( 'admin_post_mxkt2_klang', array( 'klang' => 'freq' ) ); pruefe( 'https://gehirnkicker.de/Gehirnkicker_Klartraeumen-320kb.mp3' === mxkt_ton_url(), 'Wahl der Frequenz wird gespeichert und genutzt' );
+ruf( 'admin_post_mxkt2_klang', array( 'klang' => 'quatsch' ) ); pruefe( 'https://gehirnkicker.de/Gehirnkicker_Klartraeumen-320kb.mp3' === mxkt_ton_url(), 'Ungültige Wahl wird ignoriert' );
+ruf( 'admin_post_mxkt2_klang', array( 'klang' => 'ssl' ) ); pruefe( 'https://matrixxer.com/beat.mp3' === mxkt_ton_url(), 'Zurück zum Beat mit SSL' );
 $sh = mxkt2_spur_html(); pruefe( false !== strpos( $sh, 'Unsere Empfehlung: von Anfang an immer' ) && false !== strpos( $sh, 'Binaural Beat mit SSL' ) && false !== strpos( $sh, 'data-min="20"' ) && false !== strpos( $sh, 'data-min="5"' ), 'Spur-Seite zeigt Tages-Anker und Nacht-Ton' );
 ruf( 'admin_post_mxkt2_spur_ok' ); pruefe( 1 === mxkt2_woche( '_spur' ), 'Nacht mit Spur gezählt' );
-ruf( 'admin_post_mxkt2_spur_del' ); pruefe( '' === mxkt2_spur_url(), 'Beat entfernt' );
+ruf( 'admin_post_mxkt2_spur_del' ); pruefe( 1 === count( mxkt2_klaenge() ), 'Beat entfernt, die Mediathek-Frequenz bleibt' );
 $GLOBALS['MXADMIN'] = false;
 
 // ---- Muster-Motor ----

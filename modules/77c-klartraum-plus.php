@@ -21,7 +21,7 @@ function mxkt2_start_form( $aktion, $t, $inner, $knopf, $cls = 'mxnm-b' ) {
 }
 function mxkt2_zurueck( $t, $m ) { mxkt_zurueck( array( 'v' => 'heute', 't' => $t, 'm' => $m ) ); }
 function mxkt2_msgs() {
-	return array( 'sofortok' => '✓ Dein Sofort-Pfad läuft. Probenacht und Einschlaf-Labor stehen jetzt unter „Tagsüber“.', 'planok' => '✓ Eingetragen. Gute Nacht und viel Freude beim Üben.', 'ankok2' => '✓ Aufwach-Anker gezählt.', 'einsok' => '✓ Gespeichert. Das Einschlaf-Labor wertet es aus.', 'szok' => '✓ Luna hat deine drei Szenen geschrieben.', 'szfest' => '✓ Drei Szenen sind bereit (diesmal die festen Szenen mit deinen Zeichen).', 'probeok' => '✓ Traumprobe gezählt. Genau so trainierst du den Check im Traum.', 'inkok' => '✓ Dein Thema für heute Nacht steht.', 'inkerg' => '✓ Danke, das zählt für deine Auswertung.', 'spurok' => '✓ Eingetragen.', 'spurset' => '✓ Dein Binaural Beat ist hinterlegt.', 'spurdel' => '✓ Binaural Beat entfernt.', 'spurleer' => 'Bitte eine Audiodatei hochladen oder einen Link (https) einfügen.' );
+	return array( 'sofortok' => '✓ Dein Sofort-Pfad läuft. Probenacht und Einschlaf-Labor stehen jetzt unter „Tagsüber“.', 'planok' => '✓ Eingetragen. Gute Nacht und viel Freude beim Üben.', 'ankok2' => '✓ Aufwach-Anker gezählt.', 'einsok' => '✓ Gespeichert. Das Einschlaf-Labor wertet es aus.', 'szok' => '✓ Luna hat deine drei Szenen geschrieben.', 'szfest' => '✓ Drei Szenen sind bereit (diesmal die festen Szenen mit deinen Zeichen).', 'probeok' => '✓ Traumprobe gezählt. Genau so trainierst du den Check im Traum.', 'inkok' => '✓ Dein Thema für heute Nacht steht.', 'inkerg' => '✓ Danke, das zählt für deine Auswertung.', 'spurok' => '✓ Eingetragen.', 'spurset' => '✓ Dein Binaural Beat ist hinterlegt.', 'spurdel' => '✓ Binaural Beat entfernt.', 'klangok' => '✓ Dein Klang ist gespeichert. Er läuft jetzt als Anker und in der Nacht.', 'spurleer' => 'Bitte eine Audiodatei hochladen oder einen Link (https) einfügen.' );
 }
 function mxkt2_meldung() { return ''; } // die Meldungen zeigt Heute oben an (über mxkt2_msgs)
 
@@ -205,31 +205,64 @@ add_action( 'admin_post_mxkt2_inkub_erg', function () {
 //    (Prinzip der Targeted Lucidity Reactivation: ein Klang, der tagsüber mit dem Gefühl von Klarheit gekoppelt wird)
 // ---------------------------------------------------------------------------
 function mxkt2_spur() { $o = get_option( 'mxkt2_spur', array() ); return is_array( $o ) ? $o + array( 'u' => '', 't' => '' ) : array( 'u' => '', 't' => '' ); }
-// Der Klang gilt für ALLE Nutzerinnen. Reihenfolge: 1. im Admin hinterlegt (Mediathek oder Link), 2. mitgelieferte Datei im Plugin (audio/klarheit/beat.mp3 u. ä.)
+// Zwei Klänge zum Testen, für ALLE Nutzerinnen: 1. „Binaural Beat mit SSL“ (im Admin hinterlegt, sonst die mitgelieferte Datei audio/klarheit/ssl.mp3),
+// 2. die Klartraum-Frequenz von Gehirnkicker aus der Mediathek (Entdecken). Jede wählt, welcher es sein soll.
 function mxkt2_spur_mitgeliefert() {
 	if ( ! defined( 'MXC_DIR' ) || ! function_exists( 'plugins_url' ) ) { return ''; }
-	foreach ( array( 'mp3', 'm4a', 'ogg', 'wav' ) as $e ) { if ( file_exists( MXC_DIR . 'audio/klarheit/beat.' . $e ) ) { return plugins_url( 'audio/klarheit/beat.' . $e, MXC_FILE ); } }
+	foreach ( array( 'mp3', 'm4a', 'ogg', 'wav' ) as $e ) { if ( file_exists( MXC_DIR . 'audio/klarheit/ssl.' . $e ) ) { return plugins_url( 'audio/klarheit/ssl.' . $e, MXC_FILE ); } }
 	return '';
 }
-function mxkt2_spur_url() { $s = mxkt2_spur(); return '' !== $s['u'] ? $s['u'] : mxkt2_spur_mitgeliefert(); }
+function mxkt2_klang_ssl() { $s = mxkt2_spur(); return '' !== $s['u'] ? $s['u'] : mxkt2_spur_mitgeliefert(); }
+function mxkt2_klang_freq() {
+	if ( ! function_exists( 'get_posts' ) ) { return array( '', '' ); }
+	foreach ( (array) get_posts( array( 'post_type' => 'mx_freq', 'post_status' => 'publish', 'numberposts' => 12, 'orderby' => 'date', 'order' => 'ASC', 'meta_key' => 'mxfq_kat', 'meta_value' => 'luzid' ) ) as $x ) {
+		$u = (string) get_post_meta( $x->ID, 'mxfq_link', true ); if ( preg_match( '~^https://[^\s]+\.(mp3|m4a|ogg|wav)(\?.*)?$~i', $u ) ) { return array( $u, (string) ( $x->post_title ?? '' ) ); }
+	}
+	return array( '', '' );
+}
+function mxkt2_klaenge() {
+	$k = array(); $s = mxkt2_spur(); $u = mxkt2_klang_ssl(); $f = mxkt2_klang_freq();
+	if ( '' !== $u ) { $k['ssl'] = array( '' !== $s['t'] ? $s['t'] : 'Binaural Beat mit SSL', $u, 'Ein binauraler Beat, den wir selbst nutzen. Ruhig und gleichmäßig, mit Kopfhörern am besten.' ); }
+	if ( '' !== $f[0] ) { $k['freq'] = array( '' !== $f[1] ? $f[1] : 'Klartraum-Frequenz von Gehirnkicker', $f[0], 'Ein ruhiger Klang aus unserer Mediathek zum Einschlafen und Ausprobieren, am besten mit Kopfhörern.' ); }
+	return $k;
+}
+// Gewählter Klang: eigene Wahl der Nutzerin, sonst der Binaural Beat mit SSL, sonst die Frequenz aus der Mediathek
+function mxkt2_klang_key() {
+	$k = mxkt2_klaenge(); if ( ! $k ) { return ''; } $w = function_exists( 'get_user_meta' ) ? (string) get_user_meta( get_current_user_id(), 'mxkl2_klang', true ) : '';
+	return isset( $k[ $w ] ) ? $w : ( isset( $k['ssl'] ) ? 'ssl' : (string) key( $k ) );
+}
+function mxkt2_spur_url() { $k = mxkt2_klaenge(); $w = mxkt2_klang_key(); return '' !== $w ? $k[ $w ][1] : ''; }
+add_action( 'admin_post_mxkt2_klang', function () {
+	mxkt_post_ok(); $w = sanitize_key( wp_unslash( $_POST['klang'] ?? '' ) ); if ( isset( mxkt2_klaenge()[ $w ] ) ) { update_user_meta( get_current_user_id(), 'mxkl2_klang', $w ); }
+	mxkt2_zurueck( 'spur', 'klangok' );
+} );
+function mxkt2_klang_wahl_html() {
+	$k = mxkt2_klaenge(); if ( count( $k ) < 1 ) { return ''; } $w = mxkt2_klang_key(); $h = '<div class="mk2-k"><b>🎧 Zwei Klänge zum Testen</b><span class="mxnm-k">Hör beide kurz an und bleib bei dem, der sich für dich ruhiger und klarer anfühlt. Du kannst jederzeit wechseln.</span>';
+	foreach ( $k as $key => $x ) { $h .= '<div class="mxhz-ton" data-min="5" data-vol="0.5"><b>' . esc_html( $x[0] ) . '</b><p class="mxnm-k">' . esc_html( $x[2] ) . '</p><audio preload="none" src="' . esc_url( $x[1] ) . '"></audio><button type="button" class="mxnm-b zwei ton" data-t="▶ Zum Testen (5 Min.)">▶ Zum Testen (5 Min.)</button></div>'; }
+	if ( count( $k ) > 1 ) {
+		$o = ''; foreach ( $k as $key => $x ) { $o .= '<option value="' . esc_attr( $key ) . '"' . ( $key === $w ? ' selected' : '' ) . '>' . esc_html( $x[0] ) . '</option>'; }
+		$h .= mxkt2_start_form( 'mxkt2_klang', 'spur', '<label class="mxnm-k" for="mk2-kl">Diesen Klang nutze ich für Anker und Nacht</label><select id="mk2-kl" name="klang">' . $o . '</select>', 'Auswahl speichern', 'mxnm-b' );
+	}
+	return $h . '</div>';
+}
 function mxkt2_spur_mediathek() {
 	if ( ! function_exists( 'get_posts' ) || ! function_exists( 'wp_get_attachment_url' ) ) { return array(); }
 	$r = array(); foreach ( (array) get_posts( array( 'post_type' => 'attachment', 'post_status' => 'inherit', 'post_mime_type' => 'audio', 'numberposts' => 60, 'orderby' => 'date', 'order' => 'DESC' ) ) as $x ) { $u = (string) wp_get_attachment_url( $x->ID ); if ( preg_match( '~^https://~i', $u ) ) { $r[ $u ] = (string) ( $x->post_title ?? basename( $u ) ); } }
 	return $r;
 }
-function mxkt2_spur_titel() { $s = mxkt2_spur(); return '' !== $s['t'] ? $s['t'] : 'Binaural Beat mit SSL'; }
+function mxkt2_spur_titel() { $k = mxkt2_klaenge(); $w = mxkt2_klang_key(); return '' !== $w ? $k[ $w ][0] : 'Binaural Beat mit SSL'; }
 function mxkt2_spur_html() {
 	$s = mxkt2_spur(); $adm = current_user_can( 'manage_options' ); $n = mxkt2_woche( '_spur' ); $mt = ''; if ( $adm ) { foreach ( mxkt2_spur_mediathek() as $mu => $mn ) { $mt .= '<option value="' . esc_attr( $mu ) . '"' . ( $mu === $s['u'] ? ' selected' : '' ) . '>' . esc_html( $mn ) . '</option>'; } } $l = mxkt_log(); $heute = ! empty( $l[ mxkt2_heute() ]['_spur'] );
 	$h = '<h3>🎼 Klarheits-Nachtspur</h3><p class="mxnm-k">Dein Klang, ' . esc_html( mxkt2_spur_titel() ) . ', wird mit dem Gefühl „Ich bin klar und wach“ verbunden. Nachts, im zweiten Fenster, spielt er leise und erinnert dein Gehirn an dieses Gefühl. In einer kleinen Studie (Konkoly u. a., 2024) gab es mit diesem Prinzip fast dreimal so viele Klarträume pro Woche. Die Ergebnisse sind noch vorläufig, und dein Klang ist ein Übungsweg, kein Beweis.</p>' . mxkt2_meldung();
-	$h .= '<div class="mk2-k"><b>⭐ Unsere Empfehlung: von Anfang an immer</b><span class="mxnm-k">Nutze den Klang ab dem ersten Tag, nicht erst in einer späteren Klasse. Je öfter er mit „Ich bin klar und wach“ verbunden wird, desto besser kann er nachts wirken. Täglich 5 Minuten als Anker, in jeder Probenacht leise im zweiten Fenster, und gern auch zum Einschlafen.</span></div>';
+	$h .= '<div class="mk2-k"><b>⭐ Unsere Empfehlung: von Anfang an immer</b><span class="mxnm-k">Nutze einen der beiden Klänge ab dem ersten Tag, nicht erst in einer späteren Klasse. Je öfter er mit „Ich bin klar und wach“ verbunden wird, desto besser kann er nachts wirken. Täglich 5 Minuten als Anker, in jeder Probenacht leise im zweiten Fenster, und gern auch zum Einschlafen.</span></div>';
 	if ( '' === mxkt_ton_url() ) { $h .= '<p class="mxnm-k">' . ( $adm ? 'Noch kein Klang hinterlegt. Wähle unten eine Datei aus deiner Mediathek oder füge einen Link ein.' : 'Der Klang wird bald hier freigeschaltet.' ) . '</p>'; }
 	else {
 		$h .= '<div class="mk2-k"><b>So geht es</b><ol class="mk2-sl" style="margin:6px 0 6px 18px"><li><b>Tagsüber verankern.</b> Kopfhörer auf, Klang 5 Minuten laufen lassen und dabei das Gefühl halten: „Ich bin klar, ich bin wach.“ An 3 bis 5 Tagen, gern mehrmals am Tag.</li><li><b>Nachts im zweiten Fenster.</b> Beim Wach-zurück-ins-Bett den Klang <b>ganz leise</b> starten. Er schaltet sich nach 20 Minuten selbst ab. Wenn er dich weckt, ist er zu laut: leiser stellen oder weglassen.</li><li><b>Morgens eintragen,</b> wie die Nacht war. Der Muster-Motor vergleicht Nächte mit und ohne Spur.</li></ol><span class="mxnm-k">Für den Beat brauchst du Stereo-Kopfhörer oder kleine Ohrstöpsel. Nachts bequem und nicht drückend.</span></div>';
-		$h .= mxkt_ton_html( 'tag' ) . mxkt_ton_html( 'nacht' );
+		$h .= mxkt2_klang_wahl_html() . mxkt_ton_html( 'tag' ) . mxkt_ton_html( 'nacht' );
 		$h .= '<div class="mk2-k"><span class="mk2-pt">' . (int) $n . ' Nächte mit Spur in den letzten 7 Tagen</span>' . mxkt2_form( 'mxkt2_spur_ok', array( 't' => 'spur' ), $heute ? '✓ Heute Nacht mit Spur (antippen zum Zurücknehmen)' : 'Heute Nacht mit Spur', $heute ? 'mxnm-b' : 'mxnm-b zwei' ) . '</div>';
 	}
 	if ( $adm ) {
-		$h .= '<div class="mk2-k"><b>⚙ Nur für dich: Binaural Beat hinterlegen (gilt für alle Nutzerinnen)</b><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxkt2_spur_set"><input type="hidden" name="t" value="spur">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false )
+		$h .= '<div class="mk2-k"><b>⚙ Nur für dich: anderen Binaural Beat hinterlegen (ersetzt den mitgelieferten für alle)</b><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxkt2_spur_set"><input type="hidden" name="t" value="spur">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false )
 			. '<label class="mxnm-k" for="mk2-st1">Titel</label><input type="text" id="mk2-st1" name="titel" maxlength="80" value="' . esc_attr( '' !== $s['t'] ? $s['t'] : 'Binaural Beat mit SSL' ) . '">'
 			. ( $mt ? '<label class="mxnm-k" for="mk2-sm" style="display:block;margin-top:8px">Datei aus deiner Mediathek (Audio)</label><select id="mk2-sm" name="m"><option value="">– nichts gewählt –</option>' . $mt . '</select>' : '<span class="mxnm-k" style="display:block;margin-top:8px">In deiner Mediathek liegt noch keine Audiodatei. Lade sie dort unter Mediathek → Datei hinzufügen hoch, dann erscheint sie hier zur Auswahl.</span>' )
 			. '<label class="mxnm-k" for="mk2-su" style="display:block;margin-top:8px">oder Link zur Datei (https, endet auf .mp3 u. ä.)</label><input type="url" id="mk2-su" name="u" placeholder="https://…" value="' . esc_attr( $s['u'] ) . '"><button class="mxnm-b">Speichern</button></form>'
