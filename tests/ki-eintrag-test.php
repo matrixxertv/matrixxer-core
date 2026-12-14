@@ -35,6 +35,25 @@ function mxtr_arten() { return array( 'traum' => 'Normaler Traum', 'klar' => 'Kl
 
 require __DIR__ . '/../modules/145-ki-eintrag.php';
 
+// Ersatz für Beobachter, Zähler Dankbarkeit und Benutzer-Meta (seit 1.855.0)
+$GLOBALS['M'] = array(); $GLOBALS['RS'] = array();
+function get_user_meta( $u, $k, $s = false ) { return $GLOBALS['M'][ $k ] ?? ''; }
+function update_user_meta( $u, $k, $v ) { $GLOBALS['M'][ $k ] = $v; return true; }
+function wp_timezone() { return new DateTimeZone( 'UTC' ); }
+function mxbo_tag( $ts ) { return gmdate( 'Y-m-d', (int) $ts ); }
+function mxbo_starts( $u ) { $s = $GLOBALS['M']['mxbo_js'] ?? array(); return is_array( $s ) ? $s : array(); }
+function mxbo_alle( $u ) { return $GLOBALS['M']['mxbo_e'] ?? array(); }
+function mxbo_speichern( $u, $e ) { $GLOBALS['M']['mxbo_e'] = array_values( $e ); }
+function mxbo_oa_auto( $u, $w ) { $GLOBALS['OA'][] = $w; return ''; }
+function mxbo_sprung_arten_je() { return array( 's' => array( 'Ort oder Umgebung anders', 'Déjà-vu', 'Anderes' ) ); }
+function mxz_t() { return 'mxz'; }
+class T_Wpdb { public $rows = array();
+	function prepare( $q, ...$a ) { return $q . '|' . implode( '|', $a ); }
+	function get_var( $q ) { $a = explode( '|', $q ); array_shift( $a ); $n = 0; foreach ( $this->rows as $r ) { if ( $r['tag'] === $a[1] && ( ! isset( $a[2] ) || $r['notiz'] === $a[2] ) ) { $n++; } } return $n; }
+	function insert( $t, $r ) { $this->rows[] = $r; return 1; } }
+$wpdb = new T_Wpdb();
+
+
 $fehler = array(); $zahl = 0;
 function pruefe( $ok, $text ) { global $fehler, $zahl; $zahl++; if ( ! $ok ) { $fehler[] = $text; } }
 $h = '2026-12-14';
@@ -102,6 +121,61 @@ pruefe( array( '2026-12-12' ) === $GLOBALS['S']['ov'], 'Eisprung eingetragen' );
 $GLOBALS['S']['an'] = array();
 $r = mxke_anwenden( $n, false, $h );
 pruefe( '' !== $r['fehl'], 'Zyklus ausgeschaltet: Hinweis statt Eintrag' );
+
+
+// ---- 1.855.0: Lichtblicke ins Glas, Startaspekt, Aspektwechsel, Reality Switch, feste Fragen ----
+$g = mxke_sauber( array( 'typ' => 'glas', 'von' => '2026-12-10', 'bis' => '2026-12-12', 'anzahl' => 99 ), $h );
+pruefe( $g && 20 === $g['anzahl'] && '2026-12-12' === $g['bis'], 'Glas: höchstens 20 je Tag, Zeitraum bleibt' );
+pruefe( null === mxke_sauber( array( 'typ' => 'glas', 'von' => '2026-12-10', 'anzahl' => 0 ), $h ), 'Glas ohne Anzahl wird abgelehnt' );
+$wpdb->rows[] = array( 'tag' => '2026-12-10', 'notiz' => 'Sonne' );
+$g = mxke_sauber( array( 'typ' => 'glas', 'von' => '2026-12-10', 'bis' => '2026-12-10', 'anzahl' => 3 ), $h );
+$r = mxke_anwenden( $g, true, $h );
+pruefe( 1 === $r['neu'] && 1 === count( $wpdb->rows ), 'Glas Probelauf schreibt nichts' );
+$r = mxke_anwenden( $g, false, $h );
+pruefe( 1 === $r['neu'] && 3 === count( $wpdb->rows ), 'Glas: ein Tag wird auf drei aufgefüllt (ein Lichtblick war schon da)' );
+$r = mxke_anwenden( $g, false, $h );
+pruefe( 1 === $r['skip'] && 3 === count( $wpdb->rows ), 'Glas doppelt: nichts doppelt' );
+$g = mxke_sauber( array( 'typ' => 'glas', 'von' => '2026-12-10', 'bis' => '2026-12-12', 'anzahl' => 1 ), $h );
+$r = mxke_anwenden( $g, false, $h );
+pruefe( 2 === $r['neu'] && 1 === $r['skip'] && 5 === count( $wpdb->rows ), 'Glas über Zeitraum füllt nur Tage ohne Lichtblick' );
+
+$a = mxke_sauber( array( 'typ' => 'startaspekt', 'von' => '2026-12-10', 'bis' => '2026-12-12', 'text' => 'Der Optimist' ), $h );
+pruefe( $a && 'Der Optimist' === $a['text'], 'Startaspekt gesäubert' );
+pruefe( null === mxke_sauber( array( 'typ' => 'startaspekt', 'von' => '2026-12-10', 'text' => '' ), $h ), 'Startaspekt ohne Aspekt wird abgelehnt' );
+$r = mxke_anwenden( $a, false, $h );
+pruefe( 3 === $r['neu'] && 3 === count( $GLOBALS['M']['mxbo_js'] ), '„Meistens Der Optimist“: alle drei Tage bekommen den Startaspekt' );
+$a2 = mxke_sauber( array( 'typ' => 'startaspekt', 'von' => '2026-12-10', 'bis' => '2026-12-12', 'text' => 'Das Kind' ), $h );
+$r = mxke_anwenden( $a2, false, $h );
+pruefe( 3 === $r['skip'] && 0 === $r['neu'] && 'Der Optimist' === $GLOBALS['M']['mxbo_js'][0]['w'], 'Zeitraum überschreibt vorhandene Startaspekte nicht' );
+$a3 = mxke_sauber( array( 'typ' => 'startaspekt', 'von' => '2026-12-11', 'bis' => '2026-12-11', 'text' => 'Das Kind' ), $h );
+$r = mxke_anwenden( $a3, false, $h );
+$w = array_map( function ( $x ) { return $x['w']; }, $GLOBALS['M']['mxbo_js'] );
+pruefe( 1 === $r['ersetzt'] && 3 === count( $w ) && in_array( 'Das Kind', $w, true ) && 2 === count( array_keys( $w, 'Der Optimist', true ) ), 'Ein einzelner Tag ersetzt den Startaspekt' );
+
+$w1 = mxke_sauber( array( 'typ' => 'aspektwechsel', 'tag' => '2026-12-12', 'text' => 'Der Wütende' ), $h );
+$r = mxke_anwenden( $w1, false, $h );
+pruefe( 1 === $r['neu'] && 'a' === $GLOBALS['M']['mxbo_e'][0]['k'] && 'Der Wütende' === $GLOBALS['M']['mxbo_e'][0]['w'] && array( 'Der Wütende' ) === $GLOBALS['OA'], 'Aspektwechsel im Beobachter eingetragen und dem Oberaspekt zugeordnet' );
+$r = mxke_anwenden( $w1, false, $h );
+pruefe( 1 === $r['skip'] && 1 === count( $GLOBALS['M']['mxbo_e'] ), 'Aspektwechsel doppelt: nichts doppelt' );
+
+$rs = mxke_sauber( array( 'typ' => 'realityswitch', 'tag' => '2026-12-12', 'text' => 'Der Schlüssel lag woanders', 'art' => 'Quatsch' ), $h );
+pruefe( $rs && 'Anderes' === $rs['art'], 'Reality Switch: unbekannte Art wird zu Anderes' );
+$rs['art'] = 'Déjà-vu'; $r = mxke_anwenden( $rs, false, $h );
+$x = $GLOBALS['M']['mxbo_e'][1];
+pruefe( 1 === $r['neu'] && 's' === $x['k'] && 'Déjà-vu' === $x['w'] && 'Der Schlüssel lag woanders' === $x['t'], 'Reality Switch im Beobachter eingetragen' );
+pruefe( null === mxke_sauber( array( 'typ' => 'realityswitch', 'tag' => '2026-12-12', 'text' => 'x' ), $h ), 'Reality Switch ohne Beschreibung wird abgelehnt' );
+
+// Feste Fragen: nur zu Themen, die noch offen sind
+$q = mxke_fragen( array( 'fragen' => array(), 'bezug' => 'in den letzten zwei Wochen' ), array(), 0, array() );
+pruefe( 5 === count( $q ) && false !== strpos( $q[0]['f'], 'in den letzten zwei Wochen' ), 'Ohne Angaben fragt die App alle fünf Themen, mit dem Zeitbezug' );
+$q = mxke_fragen( array( 'abgedeckt' => array( 'traum', 'unsinn' ), 'fragen' => array( array( 'frage' => 'Wann war das?' ) ) ), array( 'lichtblick' => 1 ), 0, array( array( 'typ' => 'startaspekt' ) ) );
+$ks = array_map( function ( $z ) { return $z['k']; }, $q );
+pruefe( array( '', 'aspektwechsel', 'realityswitch' ) === $ks && false !== strpos( $q[1]['f'], 'heute' ), 'Erledigte Themen (abgedeckt, schon gefragt, als Eintrag da) werden nicht noch einmal gefragt' );
+pruefe( array() === mxke_fragen( array(), array(), 2, array() ), 'Ab Runde 2 keine Fragen mehr' );
+pruefe( 'lichtblick' === mxke_thema( 'glas' ) && 'lichtblick' === mxke_thema( 'lichtblick' ) && '' === mxke_thema( 'stimmung' ), 'Zuordnung Art zu Thema' );
+$sy = mxke_system( $h, 0 );
+pruefe( false !== strpos( $sy, 'meistens' ) && false !== strpos( $sy, 'BEREITS EINGETRAGEN' ) && false !== strpos( $sy, 'abgedeckt' ) && false !== strpos( $sy, 'realityswitch' ), 'Systemtext kennt meistens, bereits eingetragen und die neuen Arten' );
+pruefe( false === strpos( mxke_beschr( array( 'typ' => 'intim', 'tage' => array( '2026-12-12' ), 'text' => 'geheim' ) ), 'geheim' ), 'Beschreibung für den nächsten Durchgang nennt bei Intimität nur das Datum' );
 
 // Sichtbarkeit
 $GLOBALS['T_ADMIN'] = false;

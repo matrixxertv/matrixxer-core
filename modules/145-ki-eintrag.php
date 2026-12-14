@@ -8,6 +8,8 @@
  * Gespeichert wird erst nach der Bestätigung, und zwar in den bestehenden Speicherorten (Logbuch, Check-in, Zyklus, Traumjournal, Zähler Dankbarkeit).
  * Zeiträume (Rückblicke) füllen nur Lücken: schon vorhandene Tageseinträge bleiben. Ein einzelner Tag ersetzt den vorhandenen Wert.
  * Der Originaltext wird nicht gespeichert (nur wenn ein Tagebuch-Eintrag entsteht). Erst nur für Admins sichtbar (Option mxke_offen = 1 öffnet es für alle Angemeldeten).
+ * Seit 1.855.0: feste Fragen der App (Lichtblicke, Startaspekt, Aspektwechsel, Reality Switch, Träume), wenn die Person sie nicht erwähnt hat; neue Arten glas (Lichtblicke ohne Text),
+ * startaspekt, aspektwechsel, realityswitch; „meistens“ bei Zeiträumen fragt nach Ausnahmetagen; nach dem Eintragen „Noch etwas ergänzen“ (die Sitzung merkt sich, was schon eingetragen und gefragt ist).
  * Kosten: ein Aufruf mit kleinem Modell, höchstens 4000 Zeichen Eingabe, Tageslimit je Person (Admin 40, andere Option mxke_limit, Standard 5).
  */
 defined( 'ABSPATH' ) || exit;
@@ -25,9 +27,30 @@ function mxke_arten() {
 		'schlaf' => array( '😴', 'Schlafqualität' ), 'beziehung' => array( '💞', 'Beziehung' ), 'lust' => array( '💗', 'Lust' ),
 		'periode_start' => array( '🩸', 'Periode gestartet' ), 'periode_ende' => array( '🩸', 'Periode vorbei' ), 'eisprung' => array( '🌸', 'Eisprung' ),
 		'intim' => array( '💜', 'Intim gewesen' ), 'lichtblick' => array( '✨', 'Lichtblick' ), 'tagebuch' => array( '📓', 'Tagebuch' ),
+		'glas' => array( '🫙', 'Lichtblicke im Glas' ), 'startaspekt' => array( '🌅', 'Startaspekt' ), 'aspektwechsel' => array( '🎭', 'Aspektwechsel' ), 'realityswitch' => array( '🔀', 'Reality Switch' ),
 	);
 }
 function mxke_skala_arten() { return array( 'stimmung', 'energie', 'koerper', 'schlaf', 'beziehung', 'lust' ); }
+// Arten mit Zeitraum (von/bis): die Skalen, Lichtblicke im Glas und der Startaspekt
+function mxke_bereich_arten() { return array_merge( mxke_skala_arten(), array( 'glas', 'startaspekt' ) ); }
+// Die fünf festen Themen, nach denen die App selbst fragt, wenn die Person sie nicht erwähnt hat (%s = Zeitbezug, zum Beispiel „heute“)
+function mxke_fest() {
+	return array(
+		'lichtblick' => 'Gab es Lichtblicke %s? Schreib sie auf oder sag, wie viele es waren.',
+		'startaspekt' => 'Welchen Startaspekt hattest du %s? (der Aspekt, mit dem du in den Tag gestartet bist)',
+		'aspektwechsel' => 'Gab es %s einen Aspektwechsel? (du bist in eine andere Rolle gewechselt) Welchen?',
+		'realityswitch' => 'Gab es %s einen Reality Switch? (etwas war plötzlich anders) Was war anders?',
+		'traum' => 'Hattest du %s Träume? Erzähl sie kurz.',
+	);
+}
+// Zu welchem festen Thema gehört eine Art? (leer = zu keinem)
+function mxke_thema( $typ ) { $m = array( 'lichtblick' => 'lichtblick', 'glas' => 'lichtblick', 'startaspekt' => 'startaspekt', 'aspektwechsel' => 'aspektwechsel', 'realityswitch' => 'realityswitch', 'traum' => 'traum' ); return $m[ $typ ] ?? ''; }
+function mxke_rsarten() { $a = function_exists( 'mxbo_sprung_arten_je' ) ? (array) ( mxbo_sprung_arten_je()['s'] ?? array() ) : array(); return $a ? array_values( $a ) : array( 'Ort oder Umgebung anders', 'Mensch verhält sich fremd', 'Fremder kennt mich', 'Doppelte Szene', 'Unmöglicher Zufall', 'Déjà-vu', 'Anderes' ); }
+// Zeitpunkt (Unix) für einen Tag: heute = jetzt, sonst 12:00 Uhr
+function mxke_ts( $d, $heute ) {
+	if ( $d === $heute ) { return time(); }
+	try { return ( new DateTime( $d . ' 12:00:00', function_exists( 'wp_timezone' ) ? wp_timezone() : new DateTimeZone( 'UTC' ) ) )->getTimestamp(); } catch ( \Throwable $e ) { return strtotime( $d . ' 12:00:00 UTC' ); }
+}
 function mxke_traumarten() {
 	$a = function_exists( 'mxtr_arten' ) ? (array) mxtr_arten() : array( 'traum' => 'Normaler Traum', 'praeluzid' => 'Präluzider Traum', 'klar' => 'Klartraum', 'astral' => 'Astralreise' );
 	unset( $a['nichts'] ); return $a;
@@ -57,6 +80,14 @@ function mxke_sauber( $e, $heute ) {
 	if ( ! is_array( $e ) ) { return null; }
 	$typ = sanitize_key( (string) ( $e['typ'] ?? '' ) ); if ( ! isset( mxke_arten()[ $typ ] ) ) { return null; }
 	$o = array( 'typ' => $typ );
+	if ( in_array( $typ, array( 'glas', 'startaspekt' ), true ) ) {
+		$von = mxke_datum( $e['von'] ?? ( $e['tag'] ?? '' ), $heute ); if ( '' === $von ) { return null; }
+		$bis = mxke_datum( $e['bis'] ?? $von, $heute ); if ( '' === $bis ) { $bis = $von; } if ( $bis < $von ) { $t = $von; $von = $bis; $bis = $t; }
+		if ( $bis > mxke_plus( $von, 59 ) ) { $bis = mxke_plus( $von, 59 ); }
+		if ( 'glas' === $typ ) { $z = (int) ( $e['anzahl'] ?? 0 ); if ( $z < 1 ) { return null; } return $o + array( 'von' => $von, 'bis' => $bis, 'anzahl' => min( 20, $z ) ); }
+		$tx = mxke_text( $e['text'] ?? '', 200 ); if ( strlen( $tx ) < 2 ) { return null; }
+		return $o + array( 'von' => $von, 'bis' => $bis, 'text' => $tx );
+	}
 	if ( in_array( $typ, mxke_skala_arten(), true ) ) {
 		$von = mxke_datum( $e['von'] ?? ( $e['tag'] ?? '' ), $heute ); if ( '' === $von ) { return null; }
 		$bis = mxke_datum( $e['bis'] ?? $von, $heute ); if ( '' === $bis ) { $bis = $von; } if ( $bis < $von ) { $t = $von; $von = $bis; $bis = $t; }
@@ -77,7 +108,12 @@ function mxke_sauber( $e, $heute ) {
 		$a = sanitize_key( (string) ( $e['art'] ?? 'traum' ) ); if ( ! isset( mxke_traumarten()[ $a ] ) ) { $a = 'traum'; }
 		return $o + array( 'wann' => $w, 'art' => $a, 'text' => $tx );
 	}
-	$tx = mxke_text( $e['text'] ?? '', 'lichtblick' === $typ ? 200 : 5000 ); if ( strlen( $tx ) < 2 ) { return null; }
+	if ( 'realityswitch' === $typ ) {
+		$tx = mxke_text( $e['text'] ?? '', 1000 ); if ( strlen( $tx ) < 3 ) { return null; }
+		$a = mxke_len( sanitize_text_field( (string) ( $e['art'] ?? '' ) ), 100 ); if ( ! in_array( $a, mxke_rsarten(), true ) ) { $a = 'Anderes'; }
+		return $o + array( 'art' => $a, 'text' => $tx );
+	}
+	$tx = mxke_text( $e['text'] ?? '', in_array( $typ, array( 'lichtblick', 'aspektwechsel' ), true ) ? 200 : 5000 ); if ( strlen( $tx ) < 2 ) { return null; }
 	return $o + array( 'text' => $tx );
 }
 
@@ -139,6 +175,43 @@ function mxke_anwenden( $n, $trocken, $heute ) {
 		$r['neu']++; if ( ! $trocken ) { mxtr_seq_add( $uid, $n['tag'], array( 'wann' => $n['wann'], 'art' => $n['art'], 'text' => $n['text'] ) ); }
 		return $r;
 	}
+	if ( 'glas' === $typ ) { // Lichtblicke ohne Text ins Glas (Zähler Dankbarkeit): je Tag mindestens so viele, wie die Person nennt
+		if ( ! function_exists( 'mxz_t' ) ) { $r['fehl'] = 'Der Zähler Dankbarkeit ist gerade nicht erreichbar.'; return $r; }
+		global $wpdb; $tage = mxke_tage( $n['von'], $n['bis'] ); $ue = 1 === count( $tage ); $z = (int) $n['anzahl'];
+		foreach ( $tage as $d ) {
+			$da = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler='dankbarkeit' AND tag=%s", $uid, $d ) );
+			if ( $da >= $z || ( ! $ue && $da > 0 ) || $da >= 50 ) { $r['skip']++; continue; }
+			$r['neu']++;
+			if ( ! $trocken ) { for ( $i = $da; $i < $z; $i++ ) { $wpdb->insert( mxz_t(), array( 'user_id' => $uid, 'zaehler' => 'dankbarkeit', 'tag' => $d, 'zeit' => $d . ' ' . ( $d === $heute ? current_time( 'H:i:s' ) : '12:00:00' ), 'art' => 'a', 'wert' => 1, 'notiz' => '' ) ); } }
+		}
+		return $r;
+	}
+	if ( 'startaspekt' === $typ ) { // Aspekt, mit dem der Tag begann (Beobachter); Zeiträume füllen nur Tage ohne Startaspekt
+		if ( ! function_exists( 'mxbo_starts' ) || ! function_exists( 'mxbo_tag' ) ) { $r['fehl'] = 'Der Beobachter ist gerade nicht erreichbar.'; return $r; }
+		$tage = mxke_tage( $n['von'], $n['bis'] ); $ue = 1 === count( $tage ); $s = array_values( array_filter( (array) mxbo_starts( $uid ), 'is_array' ) ); $w = mxke_len( $n['text'], 200 ); $ge = false; $hts = 0;
+		foreach ( $tage as $d ) {
+			$da = false; foreach ( $s as $x ) { if ( mxbo_tag( (int) ( $x['ts'] ?? 0 ) ) === $d ) { $da = true; break; } }
+			if ( $da && ! $ue ) { $r['skip']++; continue; }
+			$ts = mxke_ts( $d, $heute ); $r[ $da ? 'ersetzt' : 'neu' ]++;
+			if ( $da ) { $s = array_values( array_filter( $s, function ( $x ) use ( $d ) { return mxbo_tag( (int) ( $x['ts'] ?? 0 ) ) !== $d; } ) ); }
+			$s[] = array( 'w' => $w, 'ts' => $ts ); $ge = true; if ( $d === $heute ) { $hts = $ts; }
+		}
+		if ( $ge && ! $trocken ) {
+			usort( $s, function ( $a, $b ) { return (int) ( $a['ts'] ?? 0 ) <=> (int) ( $b['ts'] ?? 0 ); } ); update_user_meta( $uid, 'mxbo_js', array_slice( $s, -400 ) );
+			if ( $hts ) { update_user_meta( $uid, 'mxbo_j', array( 'w' => $w, 'ts' => $hts ) ); }
+		}
+		return $r;
+	}
+	if ( in_array( $typ, array( 'aspektwechsel', 'realityswitch' ), true ) ) { // Einträge im Beobachter (Aspektwechsel = k a, Reality Switch = k s)
+		if ( ! function_exists( 'mxbo_alle' ) || ! function_exists( 'mxbo_speichern' ) || ! function_exists( 'mxbo_tag' ) ) { $r['fehl'] = 'Der Beobachter ist gerade nicht erreichbar.'; return $r; }
+		$k = 'aspektwechsel' === $typ ? 'a' : 's'; $e = mxbo_alle( $uid ); $txt = mxke_len( $n['text'], 'a' === $k ? 200 : 1000 ); $heute_n = 0;
+		foreach ( $e as $x ) { if ( is_array( $x ) && mxbo_tag( (int) ( $x['ts'] ?? 0 ) ) === $n['tag'] ) { $heute_n++; if ( ( $x['k'] ?? '' ) === $k && mb_strtolower( trim( (string) ( 'a' === $k ? ( $x['w'] ?? '' ) : ( $x['t'] ?? '' ) ) ) ) === mb_strtolower( $txt ) ) { $r['skip']++; return $r; } } }
+		if ( $heute_n >= 150 ) { $r['fehl'] = 'Für diesen Tag sind es schon genug Einträge im Beobachter.'; return $r; }
+		$r['neu']++; if ( $trocken ) { return $r; }
+		$e[] = array( 'id' => substr( md5( $uid . microtime() . $txt ), 0, 10 ), 'ts' => mxke_ts( $n['tag'], $heute ), 'k' => $k, 'w' => 'a' === $k ? $txt : $n['art'], 't' => 'a' === $k ? '' : $txt, 'o' => '' ); mxbo_speichern( $uid, $e );
+		if ( 'a' === $k && function_exists( 'mxbo_oa_auto' ) ) { try { mxbo_oa_auto( $uid, $txt ); } catch ( \Throwable $t ) {} } // eigener Aspekt: dem Oberaspekt zuordnen, wie im Beobachter
+		return $r;
+	}
 	if ( 'lichtblick' === $typ ) {
 		if ( ! function_exists( 'mxz_t' ) ) { $r['fehl'] = 'Der Zähler Dankbarkeit ist gerade nicht erreichbar.'; return $r; }
 		global $wpdb; $t = mxke_len( $n['text'], 200 );
@@ -157,9 +230,17 @@ function mxke_anwenden( $n, $trocken, $heute ) {
 	}
 	$r['fehl'] = 'Diese Art kenne ich nicht.'; return $r;
 }
+// Kurzbeschreibung eines gespeicherten Eintrags (Datum und, wenn vorhanden, Inhalt), ohne Intimes
+function mxke_beschr( $n ) {
+	$d = isset( $n['von'] ) ? $n['von'] . ( $n['bis'] !== $n['von'] ? ' bis ' . $n['bis'] : '' ) : ( $n['tag'] ?? ( isset( $n['tage'] ) ? implode( ', ', $n['tage'] ) : '' ) );
+	if ( 'intim' === $n['typ'] ) { return $d; }
+	$x = isset( $n['wert'] ) ? ' = ' . $n['wert'] : ( isset( $n['anzahl'] ) ? ' = ' . $n['anzahl'] : '' );
+	$t = in_array( $n['typ'], array( 'startaspekt', 'aspektwechsel', 'lichtblick' ), true ) && ! empty( $n['text'] ) ? ': ' . mxke_len( $n['text'], 60 ) : '';
+	return trim( $d . $x . $t );
+}
 function mxke_info( $n, $r ) {
 	if ( '' !== $r['fehl'] ) { return $r['fehl']; }
-	$tag = in_array( $n['typ'], mxke_skala_arten(), true ); $t = array();
+	$tag = in_array( $n['typ'], mxke_bereich_arten(), true ); $t = array();
 	if ( $r['neu'] ) { $t[] = $tag ? $r['neu'] . ( 1 === $r['neu'] ? ' Tag neu' : ' Tage neu' ) : 'neu'; }
 	if ( $r['ersetzt'] ) { $t[] = $tag ? $r['ersetzt'] . ' ersetzt' : 'ersetzt den vorhandenen Eintrag'; }
 	if ( $r['skip'] ) { $t[] = $tag ? $r['skip'] . ( 1 === $r['skip'] ? ' Tag schon eingetragen (bleibt)' : ' Tage schon eingetragen (bleiben)' ) : 'steht schon drin (bleibt)'; }
@@ -190,21 +271,29 @@ function mxke_system( $heute, $runde ) {
 	return "Du bist der Eintrags-Helfer einer privaten Selbsterkenntnis-App. Eine Person schreibt frei auf, was bei ihr war: Träume, wie es ihr geht, Zyklus, Intimität, Beziehung, Lichtblicke, auch Rückblicke über mehrere Tage. Du ordnest das den Feldern der App zu. Antworte NUR mit einem JSON-Objekt, ohne Text davor oder danach.\n\n"
 		. 'Heute ist ' . mxke_wochentag( $heute ) . ', der ' . $heute . " (Datum auf dem Gerät der Person). Rechne Angaben wie „gestern“, „letzte Woche“, „in den letzten zwei Wochen“, „seit dem letzten Eisprung“ in echte Daten (JJJJ-MM-TT) um. Kein Datum in der Zukunft.\n"
 		. 'ZYKLUS: ' . mxke_zyklus_text( $heute ) . " „Seit dem letzten Eisprung“ beginnt am Eisprung des laufenden Zyklus, wenn er schon war, sonst am Eisprung des Zyklus davor. Ist er nur geschätzt, benutze ihn trotzdem und sag es in „hinweis“. Gibt es kein Datum, frage nach.\n\n"
-		. "FORMAT:\n" . '{"eintraege":[...],"fragen":[{"id":"f1","frage":"..."}],"hinweis":""}' . "\n\n"
+		. "FORMAT:\n" . '{"eintraege":[...],"fragen":[{"id":"f1","frage":"..."}],"hinweis":"","abgedeckt":[],"bezug":""}' . "\n\n"
 		. "ARTEN eines Eintrags (typ und Felder):\n"
 		. "- stimmung, energie, koerper, schlaf, beziehung, lust: {typ, von, bis, wert 1-5, zeit}. Ein Tag: von = bis. zeit = mittag (tagsüber), abend oder beide; nur bei stimmung und energie nötig, sonst beide. wert: 1 sehr schlecht/schwer, 2 mau, 3 okay, 4 gut, 5 sehr gut/wunderbar/harmonisch. koerper = wie fühlt sich der Körper an, schlaf = Schlafqualität, beziehung = wie sich die Beziehung anfühlt (Harmonie, Nähe), lust = Lust auf Sex.\n"
 		. "- traum: {typ, tag, wann (nacht oder mittag), art, text}. tag = Tag des Aufwachens. art = eines von: " . implode( '; ', $ta ) . ". text in den eigenen Worten der Person, nicht deuten, nicht ausschmücken.\n"
 		. "- periode_start, periode_ende, eisprung: {typ, tag}.\n"
 		. "- intim: {typ, tage:[...]} nur die Tage, keine Einzelheiten.\n"
 		. "- lichtblick: {typ, tag, text} ein schöner oder tröstlicher Moment, kurz (höchstens 200 Zeichen), in den Worten der Person.\n"
-		. "- tagebuch: {typ, tag, text} nur für Gedanken oder Erlebnisse, die erkennbar festgehalten werden sollen und in keine andere Art passen.\n\n"
+		. "- tagebuch: {typ, tag, text} nur für Gedanken oder Erlebnisse, die erkennbar festgehalten werden sollen und in keine andere Art passen.\n"
+		. "- glas: {typ, von, bis, anzahl} Lichtblicke OHNE Text, nur die Anzahl je Tag (zum Beispiel „jeden Tag ein Lichtblick“ = anzahl 1; „heute drei Lichtblicke“ = anzahl 3). Nennt die Person einen Lichtblick mit Worten, nimm lichtblick.\n"
+		. "- startaspekt: {typ, von, bis, text} der Aspekt, mit dem der Tag begann, zum Beispiel „Der Optimist“, „Der Müde“, „Das Kind“; ein Tag: von = bis.\n"
+		. "- aspektwechsel: {typ, tag, text} ein Moment, in dem die Person in eine andere Rolle (einen anderen Aspekt) gewechselt ist; text = der Aspekt, zu dem sie gewechselt ist.\n"
+		. '- realityswitch: {typ, tag, text, art} ein Moment, in dem die Realität kurz nicht glatt lief (etwas war plötzlich anders). text = was anders war, in den Worten der Person. art = eine von: ' . implode( '; ', mxke_rsarten() ) . ".\n\n"
 		. "REGELN:\n"
 		. "1. Trage nur ein, was die Person wirklich schreibt. Nichts erfinden, nichts schätzen, keine Zahl aus bloßen Andeutungen ableiten.\n"
 		. "2. Ein Sachverhalt ist ein Eintrag. Ein Rückblick über mehrere Tage ist ein Eintrag mit von und bis, nicht viele Einzeleinträge.\n"
-		. "3. Fehlt für einen Eintrag etwas Wichtiges (Datum eines Traums, wann etwas war, wie stark, ob tagsüber oder abends), stelle eine kurze Rückfrage in „fragen“ (Du-Form, höchstens 4, jede in einem Satz). Trage den Eintrag nur ein, wenn er auch ohne die Antwort stimmt. Ist die Antwort „Weiß ich nicht“, lass genau diesen Teil weg und frage nicht noch einmal.\n"
+		. "3. Fehlt für einen Eintrag etwas Wichtiges (Datum eines Traums, wann etwas war, wie stark, ob tagsüber oder abends), stelle eine kurze Rückfrage in „fragen“ (Du-Form, höchstens 3, jede in einem Satz). Trage den Eintrag nur ein, wenn er auch ohne die Antwort stimmt. Ist die Antwort „Weiß ich nicht“, lass genau diesen Teil weg und frage nicht noch einmal.\n"
 		. "4. Frage nichts, was schon im Text oder in den Antworten steht.\n"
 		. "5. Keine Ratschläge, keine Bewertungen, keine Hinweise auf Ärzte oder Therapie. „hinweis“ ist leer oder ein kurzer Satz zur Einordnung (zum Beispiel dass ein Datum geschätzt ist).\n"
-		. ( $runde >= 2 ? "6. Stelle jetzt KEINE Rückfragen mehr (fragen = []). Trage nur ein, was klar ist.\n" : '' );
+		. "6. Zu Lichtblicken, Startaspekt, Aspektwechsel, Reality Switch und Träumen stellst du KEINE eigenen Rückfragen: Das fragt die App selbst. Trage dazu nur ein, was die Person schreibt oder auf diese Fragen antwortet. Antwortet sie mit „nein“, „keine“ oder „gab es nicht“, trage nichts ein.\n"
+		. "7. „abgedeckt“ ist eine Liste der Themen, zu denen die Person schon etwas geschrieben oder ausdrücklich „keine“ gesagt hat. Erlaubte Werte: lichtblick, startaspekt, aspektwechsel, realityswitch, traum. „bezug“ ist der Zeitbezug in den Worten der Person, kurz und ohne Datum, zum Beispiel „heute“, „gestern“, „in den letzten zwei Wochen“, „seit dem letzten Eisprung“ (höchstens 40 Zeichen; ohne Angabe „heute“).\n"
+		. "8. Schreibt die Person für einen Zeitraum „meistens“, „überwiegend“ oder „fast immer“, trage den Wert für den ganzen Zeitraum ein und frage kurz: „Gab es Tage, an denen es anders war? Welche?“. Nennt die Person Ausnahmetage, teile den Zeitraum in mehrere Einträge, die diese Tage auslassen. Das gilt auch für den Startaspekt.\n"
+		. "9. Steht im Text „BEREITS EINGETRAGEN“, ist das schon gespeichert. Trage es nicht noch einmal ein und frage nicht danach, außer die Person korrigiert es ausdrücklich.\n"
+		. ( $runde >= 2 ? "10. Stelle jetzt KEINE Rückfragen mehr (fragen = []). Trage nur ein, was klar ist.\n" : '' );
 }
 function mxke_json_lesen( $txt ) {
 	$a = strpos( (string) $txt, '{' ); $b = strrpos( (string) $txt, '}' ); if ( false === $a || false === $b || $b <= $a ) { return null; }
@@ -238,6 +327,18 @@ function mxke_limit_ok( $uid ) {
 	$m['n'] = (int) $m['n'] + 1; update_user_meta( $uid, 'mxke_n', $m ); return true;
 }
 
+// Rückfragen: die eigenen der KI (höchstens 3) plus die festen der App zu Themen, die noch nicht erwähnt, eingetragen, gefragt oder gespeichert sind.
+// $cov = bereits abgedeckte Themen (Schlüssel => 1), $e = die eingeordneten Einträge dieses Durchgangs. Ab Runde 2 keine Fragen mehr.
+function mxke_fragen( $j, $cov, $runde, $e ) {
+	$fest = mxke_fest(); $f = array(); if ( $runde >= 2 ) { return $f; }
+	foreach ( (array) ( $j['abgedeckt'] ?? array() ) as $a1 ) { $a1 = sanitize_key( (string) $a1 ); if ( isset( $fest[ $a1 ] ) ) { $cov[ $a1 ] = 1; } }
+	foreach ( $e as $n ) { $th = mxke_thema( $n['typ'] ); if ( '' !== $th ) { $cov[ $th ] = 1; } }
+	foreach ( array_slice( (array) ( $j['fragen'] ?? array() ), 0, 3 ) as $q ) { $t = is_array( $q ) ? mxke_len( sanitize_text_field( (string) ( $q['frage'] ?? '' ) ), 200 ) : ''; if ( '' !== $t ) { $f[] = array( 'f' => $t, 'k' => '' ); } }
+	$bz = mxke_len( sanitize_text_field( (string) ( $j['bezug'] ?? '' ) ), 40 ); if ( '' === $bz ) { $bz = 'heute'; }
+	foreach ( $fest as $k1 => $fmt ) { if ( empty( $cov[ $k1 ] ) ) { $f[] = array( 'f' => sprintf( $fmt, $bz ), 'k' => $k1 ); } }
+	return $f;
+}
+
 add_action( 'wp_ajax_mxke_los', function () {
 	check_ajax_referer( 'mxke', 'n' ); $uid = get_current_user_id();
 	if ( ! $uid || ! mxke_ok() ) { wp_send_json_error( 'Diese Funktion ist gerade nicht verfügbar.' ); }
@@ -250,11 +351,16 @@ add_action( 'wp_ajax_mxke_los', function () {
 	$u = "TEXT DER PERSON:\n" . $text . "\n";
 	$z = array(); foreach ( $aw as $a ) { if ( ! is_array( $a ) ) { continue; } $f = mxke_len( sanitize_text_field( (string) ( $a['f'] ?? '' ) ), 300 ); if ( '' === $f ) { continue; } $z[] = '- Frage: ' . $f . "\n  Antwort: " . ( ! empty( $a['w'] ) || '' === trim( (string) ( $a['a'] ?? '' ) ) ? 'Weiß ich nicht (diesen Teil weglassen, nicht noch einmal fragen)' : mxke_len( sanitize_text_field( (string) $a['a'] ), 300 ) ); }
 	if ( $z ) { $u .= "\nANTWORTEN AUF RÜCKFRAGEN:\n" . implode( "\n", $z ) . "\n"; }
+	$fest = mxke_fest(); $schon = json_decode( (string) wp_unslash( $_POST['schon'] ?? '[]' ), true ); $schon = is_array( $schon ) ? array_slice( $schon, -40 ) : array(); $sl = array(); $cov = array();
+	foreach ( $schon as $s1 ) { if ( ! is_array( $s1 ) ) { continue; } $sl[] = '- ' . mxke_len( sanitize_text_field( (string) ( $s1['z'] ?? '' ) ), 200 ); $th = mxke_thema( sanitize_key( (string) ( $s1['t'] ?? '' ) ) ); if ( '' !== $th ) { $cov[ $th ] = 1; } }
+	if ( $sl ) { $u .= "\nBEREITS EINGETRAGEN (in dieser Sitzung, nicht noch einmal eintragen):\n" . implode( "\n", $sl ) . "\n"; }
+	$gef = json_decode( (string) wp_unslash( $_POST['gefragt'] ?? '[]' ), true ); foreach ( is_array( $gef ) ? $gef : array() as $g1 ) { $g1 = sanitize_key( (string) $g1 ); if ( isset( $fest[ $g1 ] ) ) { $cov[ $g1 ] = 1; } }
+	foreach ( $aw as $a ) { $g1 = is_array( $a ) ? sanitize_key( (string) ( $a['k'] ?? '' ) ) : ''; if ( isset( $fest[ $g1 ] ) ) { $cov[ $g1 ] = 1; } }
 	list( $ok, $r ) = mxke_ki( mxke_system( $heute, $runde ), $u ); if ( ! $ok ) { wp_send_json_error( $r ); }
 	$j = mxke_json_lesen( $r ); if ( ! is_array( $j ) ) { wp_send_json_error( 'Die KI hat keine verwertbare Antwort geliefert. Bitte noch einmal versuchen.' ); }
 	$e = array();
 	foreach ( array_slice( (array) ( $j['eintraege'] ?? array() ), 0, 20 ) as $x ) { $n = mxke_sauber( $x, $heute ); if ( ! $n ) { continue; } try { $n['i'] = mxke_info( $n, mxke_anwenden( $n, true, $heute ) ); } catch ( \Throwable $t ) { $n['i'] = ''; } $e[] = $n; }
-	$f = array(); if ( $runde < 2 ) { foreach ( array_slice( (array) ( $j['fragen'] ?? array() ), 0, 4 ) as $q ) { $t = is_array( $q ) ? mxke_len( sanitize_text_field( (string) ( $q['frage'] ?? '' ) ), 200 ) : ''; if ( '' !== $t ) { $f[] = array( 'f' => $t ); } } }
+	$f = mxke_fragen( $j, $cov, $runde, $e );
 	$h = mxke_len( sanitize_text_field( (string) ( $j['hinweis'] ?? '' ) ), 300 ); if ( ! $e && ! $f && '' === $h ) { $h = 'Dazu konnte ich nichts eintragen. Schreib es gern etwas genauer.'; }
 	wp_send_json_success( array( 'e' => $e, 'f' => $f, 'h' => $h ) );
 } );
@@ -264,15 +370,16 @@ add_action( 'wp_ajax_mxke_speichern', function () {
 	if ( ! $uid || ! mxke_ok() ) { wp_send_json_error( 'Diese Funktion ist gerade nicht verfügbar.' ); }
 	$heute = mxke_heute(); $l = json_decode( (string) wp_unslash( $_POST['e'] ?? '[]' ), true ); $l = is_array( $l ) ? array_slice( $l, 0, 20 ) : array();
 	if ( ! $l ) { wp_send_json_error( 'Es ist nichts zum Eintragen ausgewählt.' ); }
-	$z = array(); $fehl = array();
+	$z = array(); $fehl = array(); $sv = array();
 	foreach ( $l as $x ) {
 		$n = mxke_sauber( $x, $heute ); if ( ! $n ) { $fehl[] = 'Ein Eintrag war nicht vollständig und wurde übersprungen.'; continue; }
 		try { $r = mxke_anwenden( $n, false, $heute ); } catch ( \Throwable $t ) { $fehl[] = mxke_arten()[ $n['typ'] ][1] . ': Das hat nicht geklappt.'; continue; }
 		if ( '' !== $r['fehl'] ) { $fehl[] = mxke_arten()[ $n['typ'] ][1] . ': ' . $r['fehl']; continue; }
 		$z[] = mxke_arten()[ $n['typ'] ][0] . ' ' . mxke_arten()[ $n['typ'] ][1] . ': ' . mxke_info( $n, $r );
+		$sv[] = array( 't' => $n['typ'], 'z' => mxke_arten()[ $n['typ'] ][1] . ' ' . mxke_beschr( $n ) ); // kurze Beschreibung für den nächsten Durchgang („Noch etwas ergänzen“)
 	}
 	if ( function_exists( 'mxcb_pruefe' ) ) { mxcb_pruefe( $uid ); }
-	wp_send_json_success( array( 'z' => $z, 'fehl' => $fehl ) );
+	wp_send_json_success( array( 'z' => $z, 'fehl' => $fehl, 's' => $sv ) );
 } );
 
 // ---------------------------------------------------------------------------
@@ -313,7 +420,7 @@ function mxke_js() {
 (function(){var R=document.getElementById("mxke");if(!R||R.getAttribute("data-b"))return;R.setAttribute("data-b","1");
 var C={};try{C=JSON.parse(R.getAttribute("data-c")||"{}")}catch(e){}
 var ta=R.querySelector(".mxke-ta"),go=R.querySelector(".mxke-go"),out=R.querySelector(".mxke-out"),msg=R.querySelector(".mxke-msg");
-var basis="",runde=0,busy=0,karten=[],fragen=[];
+var basis="",runde=0,busy=0,karten=[],fragen=[],schon=[],gefragt=[];
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function heute(){var d=new Date(),m=d.getMonth()+1,t=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(t<10?"0":"")+t}
 function sag(t,err){msg.hidden=!t;msg.textContent=t||"";msg.className="mxke-msg"+(err?" err":"")}
@@ -328,30 +435,38 @@ var g=el("div","mxke-g"),F={};k.appendChild(g);
 if(C.skala.indexOf(e.typ)>-1){F.von=dat(e.von);F.bis=dat(e.bis);g.appendChild(lab("Von",F.von));g.appendChild(lab("Bis",F.bis));
 F.wert=sel(e.typ==="stimmung"?C.st:C.sk,e.wert);g.appendChild(lab("Wert",F.wert));
 if(e.typ==="stimmung"||e.typ==="energie"){F.zeit=sel([["beide","Tagsüber und abends"],["mittag","Tagsüber"],["abend","Abends"]],e.zeit);g.appendChild(lab("Wann",F.zeit))}}
+else if(e.typ==="glas"||e.typ==="startaspekt"){F.von=dat(e.von);F.bis=dat(e.bis);g.appendChild(lab("Von",F.von));g.appendChild(lab("Bis",F.bis));
+if(e.typ==="glas"){var za=[];for(var q=1;q<=10;q++)za.push([String(q),q+(q===1?" Lichtblick pro Tag":" Lichtblicke pro Tag")]);F.anzahl=sel(za,e.anzahl);g.appendChild(lab("Wie viele",F.anzahl,true))}
+else{F.text=el("input","mxke-in");F.text.type="text";F.text.maxLength=200;F.text.value=e.text||"";g.appendChild(lab("Aspekt",F.text,true))}}
 else if(e.typ==="intim"){F.tage=[];(e.tage||[]).forEach(function(d){var i=dat(d);F.tage.push(i);g.appendChild(lab("Tag",i))})}
 else{F.tag=dat(e.tag);g.appendChild(lab("Tag",F.tag));
 if(e.typ==="traum"){F.wann=sel([["nacht","Nachttraum"],["mittag","Mittagsschlaf"]],e.wann);g.appendChild(lab("Wann",F.wann));F.art=sel(C.traumarten,e.art);g.appendChild(lab("Art",F.art))}
-if(e.text!=null){F.text=el("textarea","mxke-in");F.text.value=e.text;g.appendChild(lab("Text",F.text,true))}}
+if(e.typ==="realityswitch"){F.art=sel(C.rsarten,e.art);g.appendChild(lab("Was war anders?",F.art,true))}
+if(e.typ==="aspektwechsel"){F.text=el("input","mxke-in");F.text.type="text";F.text.maxLength=200;F.text.value=e.text||"";g.appendChild(lab("Gewechselt zu (Aspekt)",F.text,true))}
+else if(e.text!=null){F.text=el("textarea","mxke-in");F.text.value=e.text;g.appendChild(lab(e.typ==="realityswitch"?"Beschreibung":"Text",F.text,true))}}
 if(e.i)k.appendChild(el("p","mxke-i",e.i));
 return{el:k,cb:cb,get:function(){var o={typ:e.typ};for(var n in F){if(!F.hasOwnProperty(n))continue;if(n==="tage")o.tage=F.tage.map(function(i){return i.value}).filter(function(v){return v});else o[n]=F[n].value}return o}}}
 function zeige(d){out.innerHTML="";karten=[];fragen=[];
 if(d.h)out.appendChild(el("p","mxke-h",d.h));
-(d.f||[]).forEach(function(q){var b=el("div","mxke-fr");b.appendChild(el("b","",q.f));var r=el("div","mxke-row"),i=el("input","mxke-in");i.type="text";i.placeholder="Deine Antwort";i.maxLength=300;
+(d.f||[]).forEach(function(q){if(q.k&&gefragt.indexOf(q.k)<0)gefragt.push(q.k);var b=el("div","mxke-fr");b.appendChild(el("b","",q.f));var r=el("div","mxke-row"),i=el("input","mxke-in");i.type="text";i.placeholder="Deine Antwort";i.maxLength=300;
 var w=el("button","mxke-wn","Weiß ich nicht");w.type="button";w.onclick=function(){var on=w.className.indexOf(" on")<0;w.className="mxke-wn"+(on?" on":"");if(on)i.value=""};i.oninput=function(){if(i.value){w.className="mxke-wn"}};
-r.appendChild(i);r.appendChild(w);b.appendChild(r);out.appendChild(b);fragen.push({f:q.f,i:i,w:w})});
+r.appendChild(i);r.appendChild(w);b.appendChild(r);out.appendChild(b);fragen.push({f:q.f,k:q.k||"",i:i,w:w})});
 if(fragen.length){var r2=el("div","mxke-row"),n=el("button","mxke-bt pri","Antworten senden und neu einordnen");n.type="button";n.onclick=neu;r2.appendChild(n);out.appendChild(r2);out.appendChild(el("p","mxke-p","Oder trag unten ein, was schon klar ist."))}
 (d.e||[]).forEach(function(e){var k=karte(e);karten.push(k);out.appendChild(k.el)});
 var r3=el("div","mxke-row");
 if(karten.length){var s=el("button","mxke-bt pri","Eintragen");s.type="button";s.onclick=speichern;r3.appendChild(s)}
 var v=el("button","mxke-bt","Verwerfen");v.type="button";v.onclick=function(){out.innerHTML="";karten=[];fragen=[];sag("")};r3.appendChild(v);out.appendChild(r3)}
 function los(antw){if(busy)return;busy=1;go.disabled=true;sag("Einen Moment, ich sortiere …");
-post({action:"mxke_los",text:basis,runde:runde,antw:JSON.stringify(antw||[])},function(d,err){busy=0;go.disabled=false;if(!d){sag(err||"Das hat nicht geklappt.",1);return}sag("");zeige(d);try{out.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}})}
+post({action:"mxke_los",text:basis,runde:runde,antw:JSON.stringify(antw||[]),schon:JSON.stringify(schon),gefragt:JSON.stringify(gefragt)},function(d,err){busy=0;go.disabled=false;if(!d){sag(err||"Das hat nicht geklappt.",1);return}sag("");zeige(d);try{out.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}})}
 go.onclick=function(){var t=ta.value.replace(/^\s+|\s+$/g,"");if(t.length<3){sag("Bitte schreib zuerst etwas.",1);return}basis=t;runde=0;los([])};
-function neu(){var a=fragen.map(function(q){return{f:q.f,a:q.i.value,w:q.w.className.indexOf(" on")>-1?1:0}});runde++;los(a)}
+function neu(){var a=fragen.map(function(q){return{f:q.f,k:q.k,a:q.i.value,w:q.w.className.indexOf(" on")>-1?1:0}});runde++;los(a)}
 function speichern(){if(busy)return;var L=karten.filter(function(k){return k.cb.checked}).map(function(k){return k.get()});if(!L.length){sag("Wähle zuerst mindestens einen Eintrag aus.",1);return}
 busy=1;sag("Ich trage ein …");post({action:"mxke_speichern",e:JSON.stringify(L)},function(d,err){busy=0;if(!d){sag(err||"Das hat nicht geklappt.",1);return}sag("");
 out.innerHTML="";var b=el("div","mxke-ok");(d.z||[]).forEach(function(t){b.appendChild(el("p","",t))});(d.fehl||[]).forEach(function(t){b.appendChild(el("p","err",t))});
-b.appendChild(el("p","","✓ Eingetragen. Die Kacheln oben siehst du nach dem nächsten Öffnen aktualisiert."));out.appendChild(b);ta.value="";karten=[];fragen=[]})}
+b.appendChild(el("p","","✓ Eingetragen. Die Kacheln oben siehst du nach dem nächsten Öffnen aktualisiert."));out.appendChild(b);
+(d.s||[]).forEach(function(x){schon.push(x)});schon=schon.slice(-40);ta.value="";karten=[];fragen=[];
+var r4=el("div","mxke-row"),m=el("button","mxke-bt pri","Noch etwas ergänzen");m.type="button";m.onclick=function(){out.innerHTML="";ta.placeholder="Was möchtest du noch ergänzen? Ich weiß, was schon eingetragen ist.";ta.focus();try{ta.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}};
+var fe=el("button","mxke-bt","Fertig");fe.type="button";fe.onclick=function(){out.innerHTML="";schon=[];gefragt=[];basis="";ta.placeholder=C.ph;sag("")};r4.appendChild(m);r4.appendChild(fe);out.appendChild(r4)})}
 })();
 JS
 	. '</script>';
@@ -359,7 +474,8 @@ JS
 function mxke_html() {
 	$a = mxke_arten(); $c = array( 'n' => wp_create_nonce( 'mxke' ), 'u' => admin_url( 'admin-ajax.php' ), 'arten' => $a, 'skala' => mxke_skala_arten(),
 		'st' => array( array( '1', '1 · Schwer' ), array( '2', '2 · Mau' ), array( '3', '3 · Okay' ), array( '4', '4 · Gut' ), array( '5', '5 · Super' ) ),
-		'sk' => array( array( '1', '1 · sehr niedrig' ), array( '2', '2 · niedrig' ), array( '3', '3 · mittel' ), array( '4', '4 · gut' ), array( '5', '5 · sehr gut' ) ), 'traumarten' => array() );
+		'sk' => array( array( '1', '1 · sehr niedrig' ), array( '2', '2 · niedrig' ), array( '3', '3 · mittel' ), array( '4', '4 · gut' ), array( '5', '5 · sehr gut' ) ), 'traumarten' => array(), 'rsarten' => array(), 'ph' => 'Was war bei dir los?' );
+	foreach ( mxke_rsarten() as $v ) { $c['rsarten'][] = array( (string) $v, (string) $v ); }
 	foreach ( mxke_traumarten() as $k => $v ) { $c['traumarten'][] = array( (string) $k, wp_strip_all_tags( (string) $v ) ); }
 	return mxke_css() . '<div class="mxke" id="mxke" data-c="' . esc_attr( wp_json_encode( $c ) ) . '"><h5>✍️ Alles eintragen<small>🔒 nur du</small></h5><div class="mxke-b">'
 		. '<p class="mxke-p">Schreib einfach, was war. Träume, wie es dir geht, Zyklus, Lichtblicke, auch Rückblicke wie „die letzten zwei Wochen war es gut“. Du siehst alles vorher und bestätigst.</p>'
