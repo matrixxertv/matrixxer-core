@@ -721,9 +721,9 @@ function mxa_start_neu( $uid ) {
 		$dkm = '';
 		if ( function_exists( 'mxfrei_alle' ) ) { foreach ( mxfrei_alle( $uid ) as $ea ) { if ( 'Tageskarte' === $ea[1] ) { $dkm .= '<a class="dkmi" href="' . esc_url( $ea[4] ) . '"' . $ea[5] . '><i>&#127183;</i><span><b>Tageskarte</b><small>Impuls für heute</small></span></a>'; } elseif ( 'FLUX' === $ea[1] ) { $dkm .= '<a class="dkmi" href="' . esc_url( $ea[4] ) . '"' . $ea[5] . '><i>' . $ea[0] . '</i><span><b>Frage an FLUX</b><small>Deine Frage der Woche</small></span></a>'; } } }
 		if ( false && '' !== $dkm ) { $dk .= '<div class="dkm">' . $dkm . '</div>'; }
-		$dk .= '</div><div class="dkg dkg2"><p class="dkh">Mein Bereich</p>' . $entk;
+		$dk .= '</div><div class="dkg dkg2"><p class="dkh">Entdecken, Settings &amp; mehr</p>' . $entk;
 		if ( function_exists( 'mxfn_ek_zeile' ) ) { $mwz = mxfn_ek_zeile( $uid, 'tag' ); if ( '' !== $mwz[1] ) { $nd++; $dk .= $kt( 'Meine Woche', function_exists( 'mxfn_ziel' ) ? mxfn_ziel( 'tag' ) : '#', '&#128293;', trim( str_replace( '🔥', '', $mwz[0] ) ) . ' ' . $mwz[1], '#f0a04b', ' data-mxfn="tag"' ); } }
-		if ( isset( $tl['Austausch & Beiträge'] ) ) { $nd++; $dk .= $kt( 'Talk &amp; Austausch', $tl['Austausch & Beiträge']['u'], esc_html( $tl['Austausch & Beiträge']['i'] ), 'Beiträge &amp; Gespräche', '#6aa7ff' ); }
+		if ( false && isset( $tl['Austausch & Beiträge'] ) ) { $nd++; $dk .= $kt( 'Talk &amp; Austausch', $tl['Austausch & Beiträge']['u'], esc_html( $tl['Austausch & Beiträge']['i'] ), 'Beiträge &amp; Gespräche', '#6aa7ff' ); }
 		if ( function_exists( 'mxfv_karte' ) ) { $nd++; $dk .= $kt( 'Finden &amp; Verstehen', mxfv_kachel_link(), '&#128270;', 'Archiv &amp; Auswertung', '#c9c4e6', ' data-mxfv="1"' ); $eov .= mxfv_karte(); } // seit 1.555.0: Suche über alles, neben Konto & Settings
 		$nd++; $dk .= $kt( 'Konto &amp; Settings', mxco_url( array( 'ansicht' => 'einstellungen' ) ), '&#9881;&#xFE0E;', 'Profil &amp; Einstellungen', '#c9c4e6' ); $dk .= '</div>';
 	} else {
