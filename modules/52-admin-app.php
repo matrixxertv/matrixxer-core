@@ -408,10 +408,13 @@ function mxap_flux_liste() {
 	$h = '<div class="mxk-card"><h3>20 Fragen an FLUX</h3><p class="mxk-small" style="margin:0">Offen: ' . count( $o ) . '</p></div>';
 	$lg = function_exists( 'mxcb_fq_log' ) ? array_reverse( (array) get_option( 'mxcb_fq_log', array() ) ) : array();
 	if ( $lg ) { $li = ''; foreach ( array_slice( $lg, 0, 12 ) as $e ) { $li .= '<p class="mxk-small" style="margin:4px 0">' . esc_html( ( $e['t'] ?? '' ) . ' · ' . ( $e['w'] ?? '' ) . ( ! empty( $e['q'] ) ? ' · „' . $e['q'] . '“' : '' ) ) . '</p>'; } $h .= '<details class="mxk-card"><summary style="cursor:pointer;font-weight:700">Letzte Sendeversuche</summary><div style="margin-top:8px">' . $li . '</div></details>'; }
+	$hf = '';
 	foreach ( array_merge( $o, $f ) as $p ) {
 		$sent = get_post_meta( $p->ID, '_mxff_sent', true ); $name = (string) get_post_meta( $p->ID, '_mxff_name', true ); $mail = (string) get_post_meta( $p->ID, '_mxff_reply', true );
-		$h .= '<a class="mxap-k" style="margin:0 0 10px" href="' . esc_url( mxap_url( array( 'bereich' => 'flux', 'id' => $p->ID ) ) ) . '"><b>' . esc_html( $name ?: $p->post_title ) . ' <span class="mxap-b' . ( $sent ? ' n' : '' ) . '">' . ( $sent ? 'beantwortet' : 'offen' ) . '</span></b><small>' . esc_html( $mail . ' · ' . get_the_date( 'j. F Y', $p ) ) . '</small></a>';
+		$z = '<a class="mxap-k" style="margin:0 0 10px" href="' . esc_url( mxap_url( array( 'bereich' => 'flux', 'id' => $p->ID ) ) ) . '"><b>' . esc_html( $name ?: $p->post_title ) . ' <span class="mxap-b' . ( $sent ? ' n' : '' ) . '">' . ( $sent ? 'beantwortet' : 'offen' ) . '</span></b><small>' . esc_html( $mail . ' · ' . get_the_date( 'j. F Y', $p ) ) . '</small></a>';
+		if ( $sent ) { $hf .= $z; } else { $h .= $z; }
 	}
+	if ( $hf ) { $h .= '<details class="mxk-card"><summary style="cursor:pointer;font-weight:700">Vergangene (' . count( $f ) . ')</summary><div style="margin-top:12px">' . $hf . '</div></details>'; }
 	return $h ?: '';
 }
 function mxap_flux_detail( $id, $n ) {
@@ -444,7 +447,7 @@ function mxap_woche( $n ) {
 			. mxap_form_kopf( 'woche_del', $p->ID, $n ) . '<button class="mxap-btn zw" style="color:#b42318" onclick="return confirm(\'Diese Frage endgültig löschen? Sie verschwindet auch bei dem Mitglied und lässt sich nicht wiederherstellen.\')">🗑 Frage löschen</button></form></div>';
 		if ( $fertig ) { $hf .= $c; } else { $h .= $c; }
 	}
-	if ( $hf ) { $h .= '<details class="mxk-card" style="background:#e8f6ee;border:1px solid #a8dfc2"><summary style="cursor:pointer;font-weight:700;color:#17652f">✅ Beantwortet (' . count( $f ) . ')</summary><div style="margin-top:12px">' . $hf . '</div></details>'; }
+	if ( $hf ) { $h .= '<details class="mxk-card" style="background:#e8f6ee;border:1px solid #a8dfc2"><summary style="cursor:pointer;font-weight:700;color:#17652f">✅ Vergangene (' . count( $f ) . ')</summary><div style="margin-top:12px">' . $hf . '</div></details>'; }
 	return $h;
 }
 function mxap_support_tabs( $akt ) {
@@ -465,10 +468,13 @@ function mxap_support_liste() {
 	$q = get_posts( array( 'post_type' => 'mx_support', 'post_status' => 'any', 'numberposts' => 80, 'orderby' => 'date', 'order' => 'DESC' ) );
 	$o = array(); $f = array(); foreach ( $q as $p ) { if ( 'beantwortet' === get_post_meta( $p->ID, 'mxsp_status', true ) ) { $f[] = $p; } else { $o[] = $p; } }
 	$h = mxap_support_tabs( 'mails' ) . '<div class="mxk-card"><h3>E-Mails</h3><p class="mxk-small" style="margin:0">Offen: ' . count( $o ) . '</p></div>';
+	$hf = '';
 	foreach ( array_merge( $o, $f ) as $p ) {
 		$fertig = 'beantwortet' === get_post_meta( $p->ID, 'mxsp_status', true );
-		$h .= '<a class="mxap-k" style="margin:0 0 10px" href="' . esc_url( mxap_url( array( 'bereich' => 'support', 'id' => $p->ID ) ) ) . '"><b>' . esc_html( $p->post_title ) . ' <span class="mxap-b' . ( $fertig ? ' n' : '' ) . '">' . ( $fertig ? 'beantwortet' : 'offen' ) . '</span></b><small>' . esc_html( get_post_meta( $p->ID, 'mxsp_name', true ) . ' · ' . get_the_date( 'j. F Y', $p ) ) . '</small></a>';
+		$z = '<a class="mxap-k" style="margin:0 0 10px" href="' . esc_url( mxap_url( array( 'bereich' => 'support', 'id' => $p->ID ) ) ) . '"><b>' . esc_html( $p->post_title ) . ' <span class="mxap-b' . ( $fertig ? ' n' : '' ) . '">' . ( $fertig ? 'beantwortet' : 'offen' ) . '</span></b><small>' . esc_html( get_post_meta( $p->ID, 'mxsp_name', true ) . ' · ' . get_the_date( 'j. F Y', $p ) ) . '</small></a>';
+		if ( $fertig ) { $hf .= $z; } else { $h .= $z; }
 	}
+	if ( $hf ) { $h .= '<details class="mxk-card"><summary style="cursor:pointer;font-weight:700">Vergangene (' . count( $f ) . ')</summary><div style="margin-top:12px">' . $hf . '</div></details>'; }
 	return $h;
 }
 function mxap_support_detail( $id, $n ) {
