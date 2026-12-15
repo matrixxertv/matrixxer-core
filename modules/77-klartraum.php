@@ -524,37 +524,18 @@ function mxkt_reiter( $v ) {
 	}
 	return '<div class="mxkt-gr"><div><small>Mentor Portal</small><h2>🌙 Klartraum mit ' . esc_html( mxkt_name() ) . '</h2></div>' . $chip . '</div>';
 }
-// Reiter „Lehrplan“ (seit 1.862.0): nur die Liste, wie bei Alma, Erwachen und Dissoziation. Klassen, darunter Lektionen, Übungen, Auswertungen und Meilensteine.
+// Reiter „Lehrplan“ (seit 1.862.0, schlicht seit 1.862.1): nur Überschriften und darunter die Titel als Aufzählung, wie im Transformations-Lehrplan
 function mxkt_lehrplan_tab_html() {
-	$p = mxkt_prog(); $items = mxkt_items(); $akt = mxkt_aktuell();
-	$ic = array( 'lektion' => '📖', 'training' => '🏋️', 'auswertung' => '📊', 'pruefung' => '🏆' );
-	$tn = array( 'lektion' => 'Lektion', 'training' => 'Übung', 'auswertung' => 'Auswertung', 'pruefung' => 'Meilenstein' );
-	$z = array( 'lektion' => 0, 'training' => 0, 'auswertung' => 0, 'pruefung' => 0 ); $nk = 0; $fe = 0; $ges = 0; $o = '';
+	$ic = array( 'diagnose' => '🧭', 'grundlagen' => '📚', 'erinnerung' => '📓', 'checks' => '🔍', 'trigger' => '🎯', 'techniken' => '🌀', 'protokoll' => '🗂️', 'halten' => '🌟', 'anwenden' => '🚀', 'besondere' => '✨' );
+	$o = '';
 	foreach ( mxkt_plan() as $mid => $m ) {
-		$nk++; $l = ''; $kf = 0; $ka = 0;
-		foreach ( $items as $id => $it ) {
-			if ( $it['modul'] !== $mid ) { continue; }
-			$typ = isset( $tn[ $it['typ'] ] ) ? $it['typ'] : 'training'; $z[ $typ ]++;
-			$dn = isset( $p['done'][ $id ] ); $ist = $akt && $akt['id'] === $id; $ka++; if ( $dn ) { $kf++; }
-			$l .= '<li class="mxlt-i' . ( $dn ? ' ok' : '' ) . ( $ist ? ' jetzt' : '' ) . '"><span class="mxlt-s" aria-hidden="true">' . ( $dn ? '✓' : ( $ist ? '●' : '○' ) ) . '</span><span class="mxlt-x"><a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $id ) ) ) . '">' . ( $it['eigen'] ? '💡 ' : '' ) . esc_html( $it['titel'] ) . '</a><small>' . $ic[ $typ ] . ' ' . esc_html( $tn[ $typ ] ) . ( $dn ? ' · geschafft' : ( $ist ? ' · jetzt dran' : '' ) ) . '</small></span></li>';
-		}
-		$fe += $kf; $ges += $ka;
-		$o .= '<section class="mxlt-k"><div class="mxlt-h"><span class="mxlt-n">' . (int) $nk . '</span><h4>' . esc_html( preg_replace( '/^Klasse \d+:\s*/u', '', (string) $m['titel'] ) ) . '</h4><em>' . (int) $kf . '/' . (int) $ka . '</em></div><p class="mxlt-z">' . esc_html( (string) $m['ziel'] ) . '</p><ul>' . $l . '</ul></section>';
+		$o .= '<h3>' . ( $ic[ $mid ] ?? '📖' ) . ' ' . esc_html( (string) $m['titel'] ) . '</h3><ul>';
+		foreach ( $m['items'] as $it ) { $o .= '<li>' . esc_html( (string) $it[2] ) . '</li>'; }
+		$o .= '</ul>';
 	}
 	$q = 'html body .mxkt.mxkt.mxkt .mxlt ';
-	$css = '<style>' . $q . '{margin:0 0 14px;color:#1b1530}' . $q . '.mxlt-top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin:0 0 12px;padding:12px 16px;border-radius:16px;border:1px solid #c9a94f;border-top:5px solid #d9b95f;background:#fbf7ec}'
-		. $q . '.mxlt-top h3{margin:0;font-size:1.15rem;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}' . $q . '.mxlt-top span{font-size:.9rem;color:#4b4263!important;-webkit-text-fill-color:#4b4263!important}'
-		. $q . '.mxlt-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;align-items:start}'
-		. $q . '.mxlt-k{padding:12px 14px 12px;border-radius:16px;border:1px solid #d9b95f;border-top:5px solid #d9b95f;background:#fbf6e6;box-sizing:border-box}'
-		. $q . '.mxlt-h{display:flex;align-items:center;gap:10px;padding:0 0 8px;border-bottom:1px solid #e5d49b}' . $q . '.mxlt-h h4{flex:1;margin:0;font-size:1.05rem;line-height:1.25;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}'
-		. $q . '.mxlt-n{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#d9b95f;font-weight:800;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}'
-		. $q . '.mxlt-h em{flex:none;font-style:normal;font-size:.82rem;font-weight:700;color:#6b5a1c!important;-webkit-text-fill-color:#6b5a1c!important}'
-		. $q . '.mxlt-z{margin:8px 0;font-size:.9rem;line-height:1.45;color:#4b4263!important;-webkit-text-fill-color:#4b4263!important}'
-		. $q . 'ul{list-style:none;margin:0;padding:0}' . $q . '.mxlt-i{display:flex;gap:9px;align-items:flex-start;margin:0;padding:7px 8px;border-radius:10px;background:#fff;margin-bottom:5px;border:1px solid #ece2bb}'
-		. $q . '.mxlt-i.jetzt{border-color:#b8932f;background:#fff4cf}' . $q . '.mxlt-s{flex:none;width:20px;text-align:center;font-weight:800;color:#8a7440!important;-webkit-text-fill-color:#8a7440!important}' . $q . '.mxlt-i.ok .mxlt-s{color:#2f7a45!important;-webkit-text-fill-color:#2f7a45!important}'
-		. $q . '.mxlt-x{display:block;min-width:0}' . $q . '.mxlt-x a{font-weight:700;text-decoration:none!important;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}' . $q . '.mxlt-x small{display:block;font-size:.78rem;color:#6b5a1c!important;-webkit-text-fill-color:#6b5a1c!important}'
-		. '@media(max-width:560px){' . $q . '.mxlt-g{grid-template-columns:1fr}}</style>';
-	return $css . '<div class="mxlt"><div class="mxlt-top"><h3>📋 Lehrplan</h3><span>' . (int) $nk . ' Klassen · ' . (int) $z['lektion'] . ' Lektionen · ' . (int) $z['training'] . ' Übungen · ' . (int) $z['auswertung'] . ' Auswertungen · ' . (int) $z['pruefung'] . ' Meilensteine · ' . (int) $fe . ' von ' . (int) $ges . ' geschafft</span></div><div class="mxlt-g">' . $o . '</div></div>';
+	return '<style>' . $q . '{background:#fbf7ec;color:#1b1530;border-radius:16px;padding:18px 22px;margin:0 0 14px;box-sizing:border-box}' . $q . 'h3{margin:18px 0 6px;font-size:1.15rem;line-height:1.3;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}' . $q . 'h3:first-child{margin-top:0}'
+		. $q . 'ul{margin:0;padding:0 0 0 22px;list-style:disc}' . $q . 'li{margin:0 0 6px;font-size:1rem;line-height:1.4;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important;display:list-item}</style><div class="mxlt">' . $o . '</div>';
 }
 
 // Navigation (seit 1.629.0): fünf Felder. Am Desktop direkt unter dem Titel, am Handy fest unten am Bildschirm.
