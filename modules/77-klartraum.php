@@ -549,7 +549,7 @@ function mxkt_dock( $v ) {
 	// seit 1.694.0: fünfter Reiter „Träume deuten“ (Traumdeutung mit Luna)
 	$t = array(
 		array( 'start', '🌙', 'Start', 'Start', array() ),
-		array( 'gespraech', '💬', 'Lehrplan & ' . mxkt_name(), 'Luna', array( 'v' => 'gespraech' ) ),
+		array( 'gespraech', '💬', 'Kurs', 'Kurs', array( 'v' => 'gespraech' ) ),
 		array( 'heute', '☀️', 'Heute', 'Heute', array( 'v' => 'heute' ) ),
 		array( 'lehrplan', '📋', 'Lehrplan', 'Plan', array( 'v' => 'lehrplan' ) ),
 		array( 'notizen', '📌', 'Erkenntnisse', 'Notizen', array( 'v' => 'notizen' ) ),
@@ -633,7 +633,7 @@ function mxkt_flieder_css() {
 		$q . '.mxnm-ns{position:relative;display:flex;flex-direction:column;gap:2px;padding:2px 0}' . $q . '.mxnm-ns::before{content:"";position:absolute;left:19px;top:22px;bottom:22px;width:2px;background:#6b5a30}',
 		$q . '.mxnm-ns button{position:relative;display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:8px 10px;border:0!important;background:transparent!important;border-radius:14px;text-align:left;cursor:pointer;color:#fff!important;box-shadow:none}' . $q . '.mxnm-ns button i{flex:none;width:20px;height:20px;box-sizing:content-box;border-radius:50%;border:2px solid #d9b95f;background:#0b0818;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:.8rem;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important;padding:1px}',
 		$q . '.mxnm-ns button span{display:block}' . $q . '.mxnm-ns button b{display:block;font-size:1rem;color:#fff!important;-webkit-text-fill-color:#fff!important}' . $q . '.mxnm-ns button small{display:block;font-size:.78rem;color:#cdbf94!important;-webkit-text-fill-color:#cdbf94!important}',
-		$q . '.mxnm-ns button.on{background:rgba(217,185,95,.14)!important}' . $q . '.mxnm-ns button.on i{background:#d9b95f;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}' . $q . '.mxnm-ns button.on b{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}',
+		$q . '.mxnm-ns button.on{background:rgba(217,185,95,.14)!important}' . $q . '.mxnm-ns button.fertig i{background:#ebd38f!important;border-color:#ebd38f!important;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}' . $q . '.mxnm-ns button.on i{background:#d9b95f;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}' . $q . '.mxnm-ns button.on b{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}',
 		/* Immer verfügbar: Kacheln */
 		$q . '.mxnm-nx{display:flex;flex-direction:column;gap:6px}' . $q . '.mxnm-nx button{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:9px 12px;border-radius:14px;border:1px solid #6b5a30!important;background:#120c2e!important;text-align:left;cursor:pointer;box-shadow:none;min-height:0}' . $q . '.mxnm-nx button u{flex:none;text-decoration:none;font-size:1.15rem;line-height:1}' . $q . '.mxnm-nx button span{display:block}' . $q . '.mxnm-nx button b{display:block;font-size:.92rem;color:#fff!important;-webkit-text-fill-color:#fff!important}' . $q . '.mxnm-nx button small{display:block;font-size:.76rem;color:#cdbf94!important;-webkit-text-fill-color:#cdbf94!important}' . $q . '.mxnm-nx button.on{background:#d9b95f!important;border-color:#d9b95f!important}' . $q . '.mxnm-nx button.on b,' . $q . '.mxnm-nx button.on small{color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}',
 		$q . '.mxnm-tb.mxnm-sp{grid-template-columns:repeat(3,minmax(0,1fr))!important;margin:-4px 0 12px!important}' . $q . '.mxnm-tb.mxnm-sp button{min-height:0!important;padding:8px 12px!important;flex-direction:row!important;align-items:center!important;flex-wrap:wrap;gap:2px 8px!important;font-size:.9rem!important;border-radius:12px!important}' . $q . '.mxnm-tb.mxnm-sp button small{font-size:.74rem!important}',
@@ -643,7 +643,7 @@ function mxkt_flieder_css() {
 		$q . '.mxnm-sl li{font-size:1rem!important;padding:9px 0!important;line-height:1.4!important}' . $q . '.mxnm-sl li>span{width:26px!important;height:26px!important;font-size:.85rem!important;flex:none}',
 		'@media(min-width:900px){' . $q . '.mxlm{display:none!important}' . $q . '.mxlg-l{display:block!important}' . $q . '.mxlg-r{display:block!important}}',
 		'@media(max-width:899px){' . $q . '.mxlg-l{display:none!important}' . $q . '.mxlm{display:block!important;order:0;margin:0 0 10px}' . $q . '.mxlm-tg{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:12px 14px;border-radius:16px;border:1px solid ' . $r . ';border-top:4px solid #d9b95f;background:#ece6f9;font:inherit;text-align:left;cursor:pointer;box-shadow:none}' . $q . '.mxlm-tg .mxlm-t{flex:1;min-width:0;display:block}' . $q . '.mxlm-tg small{display:block;font-size:.76rem;font-weight:600;color:' . $m . $tx . $m . '!important}' . $q . '.mxlm-tg b{display:block;font-size:1rem;line-height:1.25;color:' . $t . $tx . $t . '!important}' . $q . '.mxlm-tg em{flex:none;font-style:normal;font-size:.78rem;font-weight:700;padding:2px 10px;border-radius:99px;background:#d8cff2;color:' . $a . $tx . $a . '!important}' . $q . '.mxlm-tg i{flex:none;font-style:normal;color:' . $a . $tx . $a . '!important;transition:transform .2s}' . $q . '.mxlm.auf .mxlm-tg i{transform:rotate(180deg)}' . $q . '.mxlm-b{display:none!important;margin:6px 0 0;padding:8px;border-radius:16px;border:1px solid ' . $r . ';background:#ece6f9}' . $q . '.mxlm.auf .mxlm-b{display:block!important}' . $q . '.mxlm-r{display:flex;align-items:center;gap:10px;margin:0 0 6px;padding:10px 12px;border-radius:12px;background:' . $i . ';border:1px solid ' . $r . ';text-decoration:none!important}' . $q . '.mxlm-r.an{border-color:#d9b95f;box-shadow:inset 3px 0 0 #d9b95f}' . $q . '.mxlm-r.zu{opacity:.55}' . $q . '.mxlm-i{flex:none;width:22px;text-align:center}' . $q . '.mxlm-r .mxlm-t{display:block;min-width:0}' . $q . '.mxlm-r b{display:block;font-size:.95rem;line-height:1.25;color:' . $t . $tx . $t . '!important;text-decoration:none!important}' . $q . '.mxlm-r small{display:block;font-size:.78rem;color:' . $m . $tx . $m . '!important}' . $q . '.mxlm-bts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}' . $q . 'a.mxlm-bt{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 10px;border-radius:99px;border:1px solid #b8932f;background:#d9b95f;text-align:center;text-decoration:none!important}' . $q . 'a.mxlm-bt.an{border-color:#ebd38f;background:#ebd38f}' . $q . 'a.mxlm-bt span{font-size:1.05rem;line-height:1}' . $q . 'a.mxlm-bt b{font-size:.88rem;line-height:1.2;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important;text-decoration:none!important}' . $q . 'details.mxlm-k{margin:0 0 6px}' . $q . 'details.mxlm-k>summary{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#d8cff2;cursor:pointer;list-style:none}' . $q . 'details.mxlm-k>summary::-webkit-details-marker{display:none}' . $q . 'details.mxlm-k>summary .mxlm-t{flex:1;min-width:0}' . $q . 'details.mxlm-k>summary b{display:block;font-size:.95rem;color:' . $t . $tx . $t . '!important}' . $q . 'details.mxlm-k>summary small{display:block;font-size:.78rem;color:' . $m . $tx . $m . '!important}' . $q . 'details.mxlm-k>summary em{font-style:normal;font-size:.78rem;font-weight:700;color:' . $a . $tx . $a . '!important}' . $q . 'details.mxlm-k>.mxlm-r{margin:6px 0 0 10px}' . $q . '.mxlg{display:block!important;grid-template-columns:none!important}' . $q . '.mxlm,' . $q . '.mxlm-tg,' . $q . '.mxlm-b{width:100%!important;max-width:none!important;min-width:0;margin-left:0!important;margin-right:0!important;box-sizing:border-box;grid-column:1/-1}' . $q . '.mxlm-tg{display:flex!important}' . $q . '.mxlm:not(.auf) .mxlm-b{display:none!important}' . $q . '.mxlm.auf .mxlm-b{display:block!important}' . $q . '.mxlm.start .mxlm-tg{display:none!important}' . $q . '.mxlm.start .mxlm-b{margin:0}' . $q . '.mxlm.start~.mxlg-r{display:none!important}}',
-		'@media(max-width:899px){' . $q . '.mxnm-md{grid-template-columns:1fr}' . $q . '.mxnm-ns{flex-direction:row;gap:6px}' . $q . '.mxnm-ns::before{display:none}' . $q . '.mxnm-ns button{flex:1;flex-direction:column;gap:4px;padding:8px 4px;text-align:center;border:1px solid #6b5a30!important;background:#120c2e!important}' . $q . '.mxnm-ns button small{display:none}' . $q . '.mxnm-ns button.on{background:#d9b95f!important}' . $q . '.mxnm-ns button.on b{color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}' . $q . '.mxnm-nx{flex-direction:row;gap:6px}' . $q . '.mxnm-nx button{flex:1;flex-direction:column;gap:2px;padding:8px 4px;text-align:center}' . $q . '.mxnm-2{grid-template-columns:1fr}' . $q . '.mxnm-tb.mxnm-sg{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}' . $q . '.mxnm-tb.mxnm-sg button{min-height:0!important;padding:9px 8px!important;font-size:.82rem!important;text-align:center;align-items:center!important}' . $q . '.mxnm-tb.mxnm-sg button small{display:none}' . $q . '.mxlu-pn{display:block}' . $q . '.mxst-d{grid-template-columns:1fr}' . $q . '.mxst-kv{justify-content:flex-start}}',
+		'@media(max-width:899px){' . $q . '.mxnm-md{grid-template-columns:1fr}' . $q . '.mxnm-ns{flex-direction:row;gap:6px}' . $q . '.mxnm-ns::before{display:none}' . $q . '.mxnm-ns button{flex:1;flex-direction:column;gap:4px;padding:8px 4px;text-align:center;border:1px solid #6b5a30!important;background:#120c2e!important}' . $q . '.mxnm-ns button small{display:none}' . $q . '.mxnm-ns button.on{background:#d9b95f!important}' . $q . '.mxnm-ns button.on b{color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}' . $q . '.mxnm-nx{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}' . $q . '.mxnm-nx button{min-width:0;overflow:hidden}' . $q . '.mxnm-nx button b{font-size:.74rem!important;overflow-wrap:anywhere;hyphens:auto}' . $q . '.mxnm-nx button{flex:1;flex-direction:column;gap:2px;padding:8px 4px;text-align:center}' . $q . '.mxnm-2{grid-template-columns:1fr}' . $q . '.mxnm-tb.mxnm-sg{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}' . $q . '.mxnm-tb.mxnm-sg button{min-height:0!important;padding:9px 8px!important;font-size:.82rem!important;text-align:center;align-items:center!important}' . $q . '.mxnm-tb.mxnm-sg button small{display:none}' . $q . '.mxlu-pn{display:block}' . $q . '.mxst-d{grid-template-columns:1fr}' . $q . '.mxst-kv{justify-content:flex-start}}',
 	);
 	return '<style>' . implode( '', $f ) . '</style>';
 }
@@ -1644,7 +1644,7 @@ function mxkt_nacht_traeumen_speichern() {
 	$art = sanitize_key( $_POST['art'] ?? 'traum' ); $ok = array( 'traum', 'praeluzid', 'klar', 'hypno', 'nichts' ); if ( ! in_array( $art, $ok, true ) ) { $art = 'traum'; }
 	$fx = trim( sanitize_textarea_field( wp_unslash( $_POST['flux'] ?? '' ) ) ); if ( '' !== $fx && 'nichts' !== $art ) { $tx .= ( '' !== $tx ? "\n\n" : '' ) . 'FLUX-Nacht (Symbole und Botschaften): ' . $fx; } elseif ( '' !== $fx ) { $tx = 'FLUX-Nacht (Symbole und Botschaften): ' . $fx; $art = 'traum'; }
 	$mx = array(); $roh = isset( $_POST['m'] ) && is_array( $_POST['m'] ) ? $_POST['m'] : array();
-	foreach ( mxkt_aktive() as $id => $it ) { if ( in_array( $it['art'], mxkt_morgenart(), true ) && isset( $roh[ $id ] ) && is_array( $roh[ $id ] ) ) { $x = mxkt_felder_lesen( $it['art'], $roh[ $id ] ); if ( $x ) { $mx[ $id ] = $x; } } }
+	foreach ( mxkt_aktive() as $id => $it ) { if ( in_array( $it['art'], mxkt_morgenart(), true ) && ! mxkt_ticken( $id, $it ) && isset( $roh[ $id ] ) && is_array( $roh[ $id ] ) ) { $x = mxkt_felder_lesen( $it['art'], $roh[ $id ] ); if ( $x ) { $mx[ $id ] = $x; } } }
 	if ( 'nichts' !== $art && '' === $tx && ! $mx ) { mxkt_zurueck( array( 'v' => 'heute', 'm' => 'leer', 't' => $tb ) ); }
 	if ( $mx ) {
 		$d = current_time( 'Y-m-d' ); $l = mxkt_log(); $p = mxkt_prog();
@@ -1686,54 +1686,58 @@ function mxkt_heute_html() {
 	$h = mxkt_nacht_css() . mxkt_heute_css() . '<div class="mxnm mxnm-ohnejs" id="mxnm">';
 	$fl = mxkt_flux_html(); $gn = mxkt_gemeinsam_html();
 	list( , , $fgew ) = mxkt_flux_woche(); $gmit = mxkt_gemeinsam_mit( $uid, mxkt_gemeinsam_tag() );
-	$sg = array( array( 'tag', '☀️', '1 · Tagsüber', 'Übungen abhaken' ), array( 'abend', '🌙', '1 · Abend', 'Satz und Wecker' ), array( 'nacht', '👁', '2 · Nachts wach', 'Notiz, Timer, Technik' ), array( 'morgen', '☀️', '3 · Morgen', 'Traum festhalten' ) );
+	$sg = array( array( 'tag', '☀️', '1 · Tagsüber', 'Übungen abhaken' ), array( 'abend', '🌙', '2 · Abend', 'Satz, Wecker, Einschlafen' ), array( 'nacht', '👁', '3 · Nachts wach', 'Notiz, Timer, Technik' ), array( 'morgen', '☀️', '4 · Morgen', 'Traum festhalten' ) );
 	$sp = array( array( 'flux', '🔮', 'FLUX-Nacht', '' !== $fgew ? '✓ ' . mxkt_flux_tagname( $fgew ) : 'Woche noch frei' ), array( 'gn', '🌌', 'Gemeinsame Nacht', 'Fr auf Sa' . ( $gmit ? ' · ✓ dabei' : '' ) ) );
 	if ( function_exists( 'mxkt2_nav' ) ) { $sp = array_merge( $sp, mxkt2_nav() ); }
-	$nv = '<nav class="mxnm-nv" role="tablist"><p class="mxnm-nl">Dein Tag in 4 Schritten</p><div class="mxnm-ns">'; foreach ( $sg as $i => $x ) { $nv .= '<button type="button" data-p="' . $x[0] . '"><i>' . ( $i + 1 ) . '</i><span><b>' . esc_html( preg_replace( '/^\d · /', '', $x[2] ) ) . '</b><small>' . esc_html( $x[3] ) . '</small></span></button>'; } $nv .= '</div>';
+	$sf = mxkt_schritt_fertig(); $nv = '<nav class="mxnm-nv" role="tablist"><p class="mxnm-nl">Dein Tag in 4 Schritten</p><div class="mxnm-ns">'; foreach ( $sg as $i => $x ) { $nv .= '<button type="button" data-p="' . $x[0] . '"' . ( ! empty( $sf[ $x[0] ] ) ? ' class="fertig"' : '' ) . '><i>' . ( ! empty( $sf[ $x[0] ] ) ? '✓' : ( $i + 1 ) ) . '</i><span><b>' . esc_html( preg_replace( '/^\d · /', '', $x[2] ) ) . '</b><small>' . esc_html( $x[3] ) . '</small></span></button>'; } $nv .= '</div>';
 	$nv .= '<p class="mxnm-nl">Immer verfügbar</p><div class="mxnm-nx">'; foreach ( $sp as $x ) { $nv .= '<button type="button" data-p="' . $x[0] . '"><u>' . $x[1] . '</u><span><b>' . esc_html( $x[2] ) . '</b><small>' . esc_html( $x[3] ) . '</small></span></button>'; } $nv .= '</div></nav>';
 	$mm = array( 'ok' => '✓ Check-in gespeichert.', 'tagok' => '✓ Gespeichert.', 'mini' => '✓ Deine Minute zählt als heute geschafft. Schön, dass du dranbleibst.', 'parallel' => '✓ Gespeichert. Deine Übungen laufen jetzt parallel.', 'uebok' => '✓ Deine Übungen von letzter Nacht sind gespeichert.', 'leer' => 'Bitte schreib etwas auf oder wähle „Nichts erinnert“.', 'ankerok' => '✓ Anker gezählt. Schön.', 'symok' => '✓ Danke, dein Ergebnis zählt für alle.', 'gewok' => '✓ Deine Gewissheit für heute Nacht ist gespeichert.', 'gnok' => '✓ Gespeichert.', 'gnfehler' => 'Das hat nicht geklappt. Bitte versuch es noch einmal.' . ( current_user_can( 'manage_options' ) && isset( $_GET['fe'] ) ? ' Fehler: ' . sanitize_text_field( wp_unslash( $_GET['fe'] ) ) : '' ), 'fluxok' => '✓ Deine FLUX-Nacht ist eingetragen.', 'audiook' => '✓ Gespeichert.', 'audioleer' => 'Es wurde keine Datei oder Adresse angegeben.' ); if ( function_exists( 'mxkt2_msgs' ) ) { $mm += mxkt2_msgs(); } if ( isset( $mm[ $_GET['m'] ?? '' ] ) ) { $h .= '<p class="mxnm-gr">' . esc_html( $mm[ $_GET['m'] ] ) . '</p>'; }
 	if ( 'mailok' === ( $_GET['m'] ?? '' ) ) { $h .= '<p class="mxnm-gr">✓ Erinnerung gespeichert.</p>'; }
 	if ( 'wach' === ( $_GET['m'] ?? '' ) ) { $h .= '<p class="mxnm-gr">✓ Gespeichert. Deine Notiz steht mit Uhrzeit im Traumprotokoll.</p>'; }
 	if ( 'traum' === ( $_GET['m'] ?? '' ) ) { $h .= '<p class="mxnm-gr">✓ Gespeichert. Dein Traum steht jetzt im Traumprotokoll, und ' . esc_html( $nm ) . ' kennt ihn.</p>'; }
 	$h .= '<div class="mxnm-md">' . $nv . '<div class="mxnm-pa">';
-	$h .= '<div class="mxnm-p" data-p="tag">' . mxkt_tag_panel() . mxkt_ton_html( 'tag' ) . mxkt_lock_html() . '</div>';
-	// Heute Nacht
-	$h .= '<div class="mxnm-p" data-p="abend"><div class="mxnm-2"><div><h3>Heute Nacht</h3><p class="mxnm-k">Dein Satz für heute. Sag ihn beim Einschlafen langsam und mit Gewissheit.</p><p class="mxnm-gr">„' . esc_html( $satz ) . '“</p>';
-	if ( $heute ) { $h .= '<p class="mxnm-k">Deine Technik gerade: ' . esc_html( implode( ', ', $heute ) ) . '. Unter „Nachts wach“ führt dich der Ablauf Schritt für Schritt.</p>'; }
-	$h .= ( function_exists( 'mxkt2_sofort_html' ) ? mxkt2_sofort_html() : '' ) . mxkt_gew_form() . mxkt_mond_html();
-	if ( '' !== $mis ) { $h .= '<p class="mxnm-k">🧭 Deine Missionskarte</p><p class="mxnm-gr" style="font-size:21px">' . esc_html( $mis ) . '</p>'; }
-	$h .= '<p class="mxnm-k">Tipp: Helligkeit ganz runter, Nachtmodus an, Stift und Zettel oder dieses Fenster griffbereit.</p></div>';
-	// Wecker
-	$h .= '<div><h3>⏰ Wecker-Plan</h3><label for="mxnm-bett" class="mxnm-k">Ich gehe ins Bett um</label><select id="mxnm-bett">' . $o . '</select>'
+	$h .= '<div class="mxnm-p" data-p="tag">' . mxkt_tag_panel() . '</div>';
+	// Heute Abend
+	$l1 = '<p class="mxnm-k">Sag ihn beim Einschlafen langsam und mit Gewissheit.</p><p class="mxnm-gr">„' . esc_html( $satz ) . '“</p>';
+	if ( $heute ) { $l1 .= '<p class="mxnm-k">Deine Technik gerade: ' . esc_html( implode( ', ', $heute ) ) . '. Unter „Nachts wach“ führt dich der Ablauf Schritt für Schritt.</p>'; }
+	$l1 .= mxkt_gew_form();
+	if ( '' !== $mis ) { $l1 .= '<p class="mxnm-k">🧭 Deine Missionskarte</p><p class="mxnm-gr" style="font-size:21px">' . esc_html( $mis ) . '</p>'; }
+	$l1 .= '<p class="mxnm-k">Tipp: Helligkeit ganz runter, Nachtmodus an, Stift und Zettel oder dieses Fenster griffbereit.</p>';
+	$so = function_exists( 'mxkt2_sofort_html' ) ? mxkt2_sofort_html() : '';
+	$wkin = '<label for="mxnm-bett" class="mxnm-k">Ich gehe ins Bett um</label><select id="mxnm-bett">' . $o . '</select>'
 		. '<div id="mxnm-wz" style="margin-top:10px"></div>' . ( ( $tf = mxkt_traumfenster() ) && $tf['best'] ? '<p class="mxnm-k">⏰ Dein persönliches Traumfenster: <b>' . esc_html( mxkt_uhr_text( $tf['best'] ) ) . ' Uhr</b>. Wecker etwa ' . esc_html( mxkt_uhr_text( $tf['best'] - 15 ) ) . ' Uhr.</p>' : '' ) . '<button type="button" class="mxnm-b zwei" id="mxnm-ics" style="margin-top:8px">📅 Wecker-Plan in meinen Kalender (.ics)</button><p class="mxnm-k">Wach-zurück-ins-Bett: Wecker etwa 5 bis 6 Stunden nach dem Einschlafen. Stell ihn leise und sanft. Es reicht, es 2 bis 3 Nächte pro Woche zu machen, am besten vor einem freien Morgen.</p>'
-		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin-top:12px"><input type="hidden" name="action" value="mxkt_mail_h">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false ) . '<label for="mxnm-mh2" class="mxnm-k">Morgens per E-Mail erinnern (zur Ortszeit deines Geräts)</label><select id="mxnm-mh2" name="h">' . $mo . '</select><button class="mxnm-b zwei">Speichern</button></form></div></div></div>';
+		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin-top:12px"><input type="hidden" name="action" value="mxkt_mail_h">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false ) . '<label for="mxnm-mh2" class="mxnm-k">Morgens per E-Mail erinnern (zur Ortszeit deines Geräts)</label><select id="mxnm-mh2" name="h">' . $mo . '</select><button class="mxnm-b zwei">Speichern</button></form>';
+	$h .= '<div class="mxnm-p" data-p="abend"><h3>🌙 Heute Abend</h3><div class="mxnm-2"><div>' . mxkt_sec( '🌙', 'Dein Satz für heute', $l1 ) . ( '' !== $so ? mxkt_sec( '🚀', 'Dein Plan für die Nacht', $so ) : '' ) . mxkt_ueb_block( 'abend' ) . '</div><div>'
+		. mxkt_sec( '⏰', 'Wecker-Plan', $wkin ) . mxkt_sec( '🌀', 'Zum Einschlafen', mxkt_werkz_nav( array( 'labor2', 'inkub', 'spur', 'beats' ) ) . mxkt_mond_html() ) . '</div></div></div>';
 	$h .= '<div class="mxnm-p" data-p="gn"><h3>🌌 Gemeinsame Nacht</h3>' . $gn . '</div>';
 	$h .= '<div class="mxnm-p" data-p="flux">' . $fl . '</div>';
 	if ( function_exists( 'mxkt2_panels' ) ) { $h .= mxkt2_panels(); }
 	// Nachts
 	$ex = array( 'mild' => 'Einstieg, empfohlen', 'ssild' => 'Sehen, Hören, Fühlen', 'wild' => 'Für Geübte' );
-	$h .= '<div class="mxnm-p" data-p="nacht"><div class="mxnm-2"><div><h3>Aufgewacht? So geht’s.</h3>'
-		. '<p class="mxnm-k"><b>① Aufschreiben</b> was du gerade geträumt hast, auch nur ein Stichwort. Es landet mit Uhrzeit im Traumprotokoll.</p>'
-		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxkt_nacht_traum"><input type="hidden" name="wach" value="1">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false ) . '<input type="hidden" name="uhr" id="mxnm-uhr2" value=""><input type="hidden" name="art" value="traum"><textarea id="mxnm-tw" name="t" class="mxnm-kurz" placeholder="Stichwort, Bild oder Gefühl"></textarea><button class="mxnm-b">Nachts-wach-Notiz speichern</button></form>'
-		. '<button type="button" class="mxnm-b zwei" id="mxnm-dk" style="margin-top:12px">🌑 Nachtmodus (sehr dunkel, Bildschirm bleibt an)</button><p class="mxnm-k" style="margin-top:14px"><b>② 15 Minuten wach bleiben.</b> So ist dein Gehirn wach genug, der Körper aber noch müde.</p><div class="mxnm-cd" id="mxnm-cd">15:00</div><div class="mxnm-tr"><button type="button" class="mxnm-b" id="mxnm-wt">▶ Start</button><button type="button" class="mxnm-b zwei" id="mxnm-wr">↺ Neu</button></div></div>'
-		. '<div><p class="mxnm-k"><b>③ Technik wählen:</b> alle Techniken aus deinem Lehrplan, mit ★ die, die gerade dran sind.</p><div class="mxnm-tkw">';
+	$fo = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxkt_nacht_traum"><input type="hidden" name="wach" value="1">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false ) . '<input type="hidden" name="uhr" id="mxnm-uhr2" value=""><input type="hidden" name="art" value="traum"><textarea id="mxnm-tw" name="t" class="mxnm-kurz" placeholder="Stichwort, Bild oder Gefühl"></textarea><button class="mxnm-b">Nachts-wach-Notiz speichern</button></form>';
+	$n1 = '<p class="mxnm-k">Schreib auf, was du gerade geträumt hast, auch nur ein Stichwort. Es landet mit Uhrzeit im Traumprotokoll.</p>' . $fo . '<button type="button" class="mxnm-b zwei" id="mxnm-dk" style="margin-top:12px">🌑 Nachtmodus (sehr dunkel, Bildschirm bleibt an)</button>';
+	$n2 = '<p class="mxnm-k">So ist dein Gehirn wach genug, der Körper aber noch müde.</p><div class="mxnm-cd" id="mxnm-cd">15:00</div><div class="mxnm-tr"><button type="button" class="mxnm-b" id="mxnm-wt">▶ Start</button><button type="button" class="mxnm-b zwei" id="mxnm-wr">↺ Neu</button></div>';
 	$tm = array( 'k1' => 'mild', 'k2' => 'mild', 'k3' => 'ssild', 'k4' => 'wild', 'k5' => 'fild', 'k6' => 'deild', 'k7' => 'zaehlen', 'k8' => 'tuer', 'k9' => 'mittag', 'k10' => 'haltung', 'b9' => 'doppel' ); $akt = array(); foreach ( array_keys( mxkt_aktive() ) as $aid ) { if ( isset( $tm[ $aid ] ) ) { $akt[ $tm[ $aid ] ] = 1; } }
-	$h .= '<select id="mxnm-tsel" class="mxnm-tsel" aria-label="Technik wählen"><option value="">Technik wählen …</option>'; foreach ( $tk as $key => $t ) { $h .= '<option value="' . esc_attr( $key ) . '">' . ( isset( $akt[ $key ] ) ? '★ ' : '' ) . esc_html( $t[0] . ' · ' . $t[1] ) . ( isset( $akt[ $key ] ) ? ' (dran im Lehrplan)' : '' ) . '</option>'; }
-	$h .= '</select></div><div class="mxnm-tc"><p class="mxnm-tt" id="mxnm-tt"></p><p class="mxnm-pg" id="mxnm-pg"></p><ol class="mxnm-sl" id="mxnm-s"></ol><button type="button" class="mxnm-b zwei" id="mxnm-vl" style="display:none;margin:8px 0">🔊 Vorlesen</button><p class="mxnm-ok" id="mxnm-ok" style="display:none">✓ Geschafft. Jetzt schlaf einfach ein, den Traum schreibst du morgens unter „Morgen“.</p></div><p class="mxnm-k">Tippe einen Schritt an, wenn du ihn gemacht hast. <b>④</b> Danach schlaf einfach ein.</p>'
-		. mxkt_audio_html( array( 'mild', 'ssild', 'wild', 'frei' ), '🎧 Geführt zum Wiedereinschlafen' ) . mxkt_ton_html( 'nacht' ) . ( function_exists( 'mxkt2_anker_html' ) ? mxkt2_anker_html() : '' ) . '</div></div></div>';
+	$n3 = '<p class="mxnm-k">Alle Techniken aus deinem Lehrplan, mit ★ die, die gerade dran sind.</p><div class="mxnm-tkw"><select id="mxnm-tsel" class="mxnm-tsel" aria-label="Technik wählen"><option value="">Technik wählen …</option>'; foreach ( $tk as $key => $t ) { $n3 .= '<option value="' . esc_attr( $key ) . '">' . ( isset( $akt[ $key ] ) ? '★ ' : '' ) . esc_html( $t[0] . ' · ' . $t[1] ) . ( isset( $akt[ $key ] ) ? ' (dran im Lehrplan)' : '' ) . '</option>'; }
+	$n3 .= '</select></div><div class="mxnm-tc"><p class="mxnm-tt" id="mxnm-tt"></p><p class="mxnm-pg" id="mxnm-pg"></p><ol class="mxnm-sl" id="mxnm-s"></ol><button type="button" class="mxnm-b zwei" id="mxnm-vl" style="display:none;margin:8px 0">🔊 Vorlesen</button><p class="mxnm-ok" id="mxnm-ok" style="display:none">✓ Geschafft. Jetzt schlaf einfach ein, den Traum schreibst du morgens unter „Morgen“.</p></div><p class="mxnm-k">Tippe einen Schritt an, wenn du ihn gemacht hast. Danach schlaf einfach ein.</p>' . mxkt_audio_html( array( 'mild', 'ssild', 'wild', 'frei' ), '🎧 Geführt zum Wiedereinschlafen' );
+	$n4 = mxkt_ton_html( 'nacht' ) . ( function_exists( 'mxkt2_anker_html' ) ? mxkt2_anker_html() : '' );
+	$h .= '<div class="mxnm-p" data-p="nacht"><h3>👁 Aufgewacht? So geht’s.</h3><div class="mxnm-2"><div>' . mxkt_sec( '①', 'Aufschreiben', $n1 ) . mxkt_sec( '②', '15 Minuten wach bleiben', $n2 ) . mxkt_ueb_block( 'nacht' ) . '</div><div>' . mxkt_sec( '③', 'Technik wählen', $n3 ) . ( '' !== trim( $n4 ) ? mxkt_sec( '④', 'Klarheit und Anker', $n4 ) : '' ) . '</div></div></div>';
 	// Morgen
-	$h .= '<div class="mxnm-p" data-p="morgen"><div class="mxnm-2"><div><h3>Guten Morgen</h3><p class="mxnm-k">Bleib still liegen, Augen zu, nicht bewegen. Frag dich nur: „Was war gerade?“ und warte 60 Sekunden, ohne zu suchen.</p><div class="mxnm-cd" id="mxnm-cd2">01:00</div><div class="mxnm-tr"><button type="button" class="mxnm-b" id="mxnm-st">▶ Start</button><button type="button" class="mxnm-b zwei" id="mxnm-sr">↺ Neu</button></div></div>'
-		. '<div><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin-top:14px"><input type="hidden" name="action" value="mxkt_nacht_traum">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false ) . '<input type="hidden" name="uhr" id="mxnm-uhr" value="">'
-		. mxkt_interview_html() . '<label for="mxnm-ti" class="mxnm-k">Traumtitel zuerst: ein Wort oder Bild, sofort</label><input type="text" id="mxnm-ti" name="titel" maxlength="60" placeholder="z. B. Treppe, Wasser, Oma" autocomplete="off"><label for="mxnm-t" class="mxnm-k" style="display:block;margin-top:10px">Dein Traum, auch nur Fetzen oder Gefühle</label><textarea id="mxnm-t" name="t" placeholder="Schreib oder sprich einfach los."></textarea>'
+	$m1 = '<p class="mxnm-k">Bleib still liegen, Augen zu, nicht bewegen. Frag dich nur: „Was war gerade?“ und warte 60 Sekunden, ohne zu suchen.</p><div class="mxnm-cd" id="mxnm-cd2">01:00</div><div class="mxnm-tr"><button type="button" class="mxnm-b" id="mxnm-st">▶ Start</button><button type="button" class="mxnm-b zwei" id="mxnm-sr">↺ Neu</button></div>';
+	$m2 = mxkt_interview_html();
+	$m3 = '<label for="mxnm-ti" class="mxnm-k">Traumtitel zuerst: ein Wort oder Bild, sofort</label><input type="text" id="mxnm-ti" name="titel" maxlength="60" placeholder="z. B. Treppe, Wasser, Oma" autocomplete="off"><label for="mxnm-t" class="mxnm-k" style="display:block;margin-top:10px">Dein Traum, auch nur Fetzen oder Gefühle</label><textarea id="mxnm-t" name="t" placeholder="Schreib oder sprich einfach los."></textarea>'
 		. '<button type="button" class="mxnm-b zwei" id="mxnm-mic" style="display:none">🎙 Sprechen</button><p class="mxnm-k" id="mxnm-mh">Tipp: Tippe auf das Mikrofon deiner Tastatur und sprich den Traum einfach hinein.</p>'
-		. ( mxkt_flux_gestern() ? '<label for="mxnm-fx" class="mxnm-k" style="display:block;margin-top:10px">🔮 FLUX-Nacht: Symbole, Bilder, Gefühle oder Botschaften (freiwillig)</label><textarea id="mxnm-fx" name="flux" style="min-height:110px"></textarea>' : '' ) . '<label for="mxnm-art" class="mxnm-k" style="display:block;margin-top:10px">Was war es?</label><select id="mxnm-art" name="art"><option value="traum">Traum</option><option value="praeluzid">Präluzid (ich ahnte, dass ich träume)</option><option value="klar">Klartraum</option><option value="hypno">Hypnagoger Zustand</option><option value="nichts">Nichts erinnert</option></select>'
-		. mxkt_morgen_felder_html() . '<button class="mxnm-b">Im Traumprotokoll speichern</button></form></div></div></div>';
+		. ( mxkt_flux_gestern() ? '<label for="mxnm-fx" class="mxnm-k" style="display:block;margin-top:10px">🔮 FLUX-Nacht: Symbole, Bilder, Gefühle oder Botschaften (freiwillig)</label><textarea id="mxnm-fx" name="flux" style="min-height:110px"></textarea>' : '' ) . '<label for="mxnm-art" class="mxnm-k" style="display:block;margin-top:10px">Was war es?</label><select id="mxnm-art" name="art"><option value="traum">Traum</option><option value="praeluzid">Präluzid (ich ahnte, dass ich träume)</option><option value="klar">Klartraum</option><option value="hypno">Hypnagoger Zustand</option><option value="nichts">Nichts erinnert</option></select>';
+	$mf = mxkt_morgen_felder_html();
+	$h .= '<div class="mxnm-p" data-p="morgen"><h3>☀️ Guten Morgen</h3><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxkt_nacht_traum">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false ) . '<input type="hidden" name="uhr" id="mxnm-uhr" value=""><div class="mxnm-2"><div>'
+		. mxkt_sec( '⏱', '60 Sekunden still', $m1 ) . ( '' !== trim( $m2 ) ? mxkt_sec( '🧠', 'Erinnern mit ' . $nm, $m2 ) : '' ) . mxkt_ueb_block( 'morgen' ) . '</div><div>'
+		. mxkt_sec( '📓', 'Traum festhalten', $m3 ) . ( '' !== $mf ? mxkt_sec( '✅', 'Übungen von letzter Nacht', $mf ) : '' ) . '<button class="mxnm-b">Im Traumprotokoll speichern</button></div></div></form></div>';
 	$h .= '</div></div>';
 	$js = array( 'tk' => array_map( function ( $t ) { return array( 'n' => $t[0], 'u' => $t[1], 's' => array_map( function ( $s ) { return $s[0]; }, $t[2] ), 'p' => array_map( function ( $s ) { return (int) $s[1]; }, $t[2] ) ); }, $tk ), 'bett' => $bett, 'ajax' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'mxnn' ), 'nt' => wp_create_nonce( 'mxkt_tiefer' ) );
 	$h .= '</div><script>(function(){var D=' . wp_json_encode( $js ) . ',R=document.getElementById("mxnm");if(!R||R.getAttribute("data-i"))return;R.setAttribute("data-i","1");R.classList.remove("mxnm-ohnejs");
 function q(s){return R.querySelector(s)}function qa(s){return R.querySelectorAll(s)}function z(n){return(n<10?"0":"")+n}
 function teil(p){qa(".mxnm-p").forEach(function(e){e.classList.toggle("on",e.getAttribute("data-p")===p)});qa(".mxnm-nv button").forEach(function(e){e.classList.toggle("on",e.getAttribute("data-p")===p)})}
-qa(".mxnm-nv button").forEach(function(b){b.addEventListener("click",function(){teil(b.getAttribute("data-p"))})});
+qa(".mxnm-nv button").forEach(function(b){b.addEventListener("click",function(){teil(b.getAttribute("data-p"))})});R.addEventListener("click",function(e){var g=e.target.closest&&e.target.closest("[data-go]");if(!g)return;var t=q(".mxnm-nv button[data-p="+g.getAttribute("data-go")+"]");if(t){e.preventDefault();t.click();var n=q(".mxnm-md");if(n&&n.scrollIntoView)n.scrollIntoView({block:"start"})}});
 var hh=new Date().getHours(),tq="";try{tq=new URLSearchParams(location.search).get("t")||""}catch(e){}if(/^(satz|wecker)$/.test(tq))tq="abend";if(tq==="admin")tq="abend";var ss="";try{ss=sessionStorage.getItem("mxnm_t")||"";sessionStorage.removeItem("mxnm_t")}catch(e){}if(!tq&&ss&&/[?&]m=/.test(location.search))tq=ss;document.addEventListener("submit",function(e){var f=e.target,pn=f.closest&&f.closest(".mxnm-p[data-p=flux],.mxnm-p[data-p=gn]");if(!pn||!window.fetch||!window.DOMParser||f.getAttribute("data-ajax")==="0")return;e.preventDefault();var bt=f.querySelector("button");if(bt)bt.disabled=true;fetch(f.action,{method:"POST",body:new FormData(f),credentials:"same-origin"}).then(function(r){return r.text()}).then(function(t){var d=new DOMParser().parseFromString(t,"text/html"),n=d.querySelector(".mxnm-p[data-p="+pn.getAttribute("data-p")+"]");if(!n)throw 0;pn.innerHTML=n.innerHTML;var m=d.querySelector(".mxnm-gr");if(m){var x=document.createElement("p");x.className="mxnm-gr";x.textContent=m.textContent;pn.insertBefore(x,pn.firstChild);pn.scrollIntoView({block:"start"})}}).catch(function(){var u=new URL(location.href);u.searchParams.set("t",pn.getAttribute("data-p"));location.href=u.toString()})});
 qa(".mxnm-pa form").forEach(function(f){f.addEventListener("submit",function(){var o=q(".mxnm-p.on");try{if(o)sessionStorage.setItem("mxnm_t",o.getAttribute("data-p"))}catch(e){}})});
 if(tq&&!q(".mxnm-p[data-p="+tq+"]"))tq="";var jp=hh>=17||hh<1?"abend":(hh<5?"nacht":(hh<11?"morgen":"tag"));teil(tq?tq:jp);qa(".mxnm-ns button").forEach(function(e){e.classList.toggle("jetzt",e.getAttribute("data-p")===jp)});
@@ -1940,7 +1944,7 @@ add_action( 'admin_post_mxkt_tag_ab', function () {
 		}
 		mxkt_log_save( $l );
 	}
-	mxkt_zurueck( array( 'v' => 'heute', 't' => 'tag', 'm' => 'tagok' ) );
+	$zt = sanitize_key( $_POST['t'] ?? '' ); mxkt_zurueck( array( 'v' => 'heute', 't' => in_array( $zt, array( 'tag', 'abend' ), true ) ? $zt : 'tag', 'm' => 'tagok' ) );
 } );
 
 // Serien-Karte (hell, passend zu den Heute-Flächen)
@@ -1956,43 +1960,105 @@ function mxkt_serie_karte() {
 	return $h . '</div>';
 }
 
-// Panel „Tagsüber“: die Übungen von heute zum Abhaken, Details sind freiwillig
-function mxkt_tag_panel() {
-	$nm = mxkt_name(); $p = mxkt_prog(); $akt = mxkt_aktuell(); $run = mxkt_aktive(); $heute = current_time( 'Y-m-d' ); $lg = (array) ( mxkt_log()[ $heute ] ?? array() );
-	$ci = isset( $_GET['ci'] ) ? sanitize_key( wp_unslash( $_GET['ci'] ) ) : '';
-	$h = '<h3>☀️ Tagsüber</h3><p class="mxnm-k">Hake deine Übungen für heute ab. Ein Tipp genügt, die Details sind freiwillig.</p>' . mxkt_serie_karte();
-	$rows = ''; $nacht = array(); $offen = 0; $fertig = 0;
-	foreach ( $run as $id => $it ) {
-		if ( ! in_array( $it['art'], mxkt_tagesart(), true ) ) { $nacht[ $id ] = $it; continue; }
+// ---- Dein Tag in 4 Schritten (seit 1.863.0): einheitliche Rahmen, Übungen nach Tageszeit ----
+function mxkt_sec( $ic, $t, $inner ) { return '<section class="mk2-sec"><div class="mk2-sh"><span class="mk2-sn">' . $ic . '</span><h4>' . esc_html( $t ) . '</h4></div>' . $inner . '</section>'; }
+// Wann gehört eine Übung hin? tag, abend, nacht oder morgen
+function mxkt_zeit( $id, $it ) {
+	$ab = array( 'e10', 'e8', 'e6', 'k0e', 'k0b', 'k0s', 'k1', 'k7', 'k8', 'e2p', 'p2', 'p3', 'p4', 'p5', 't4', 't5', 't6' );
+	$na = array( 'e5', 'k2', 'k3', 'k4', 'k5', 'k10', 'b9', 'h1', 'h2', 'h3', 'h4', 'b4', 'b10' );
+	$mo = array( 'e1', 'e2', 'e3', 'e4', 'e7', 'e9', 'k6' );
+	if ( in_array( $id, $ab, true ) ) { return 'abend'; }
+	if ( in_array( $id, $na, true ) ) { return 'nacht'; }
+	if ( in_array( $id, $mo, true ) ) { return 'morgen'; }
+	if ( 'k9' === $id || in_array( $it['art'], mxkt_tagesart(), true ) ) { return 'tag'; }
+	return 'erinnerung' === $it['art'] ? 'morgen' : 'nacht';
+}
+// Übungen mit Abhak-Zeile (Tipp: geschafft, teilweise, nicht heute)
+function mxkt_ticken( $id, $it ) { return 'k9' === $id || in_array( $it['art'], mxkt_tagesart(), true ); }
+function mxkt_tick_rows( $zeit ) {
+	$nm = mxkt_name(); $akt = mxkt_aktuell(); $heute = current_time( 'Y-m-d' ); $lg = (array) ( mxkt_log()[ $heute ] ?? array() );
+	$ci = isset( $_GET['ci'] ) ? sanitize_key( wp_unslash( $_GET['ci'] ) ) : ''; $rows = ''; $offen = 0; $fertig = 0;
+	foreach ( mxkt_aktive() as $id => $it ) {
+		if ( ! mxkt_ticken( $id, $it ) || mxkt_zeit( $id, $it ) !== $zeit ) { continue; }
 		$x = $lg[ $id ] ?? null; $g = is_array( $x ) ? (string) ( $x['g'] ?? 'ja' ) : ''; $ok = '' !== $g && 'nein' !== $g;
 		$ok ? $fertig++ : $offen++;
 		$n = count( mxkt_item_log( $id ) ); $soll = max( 1, mxkt_tage_soll( $it ) );
 		$kurz = mb_strlen( $it['text'] ) > 150 ? mb_substr( $it['text'], 0, 150 ) . ' …' : $it['text'];
-		$bt = function ( $w, $lab ) use ( $id, $g ) { return '<button name="w" value="' . $w . '" class="' . ( $g === $w || ( 'ja' === $w && '' !== $g && ! in_array( $g, array( 'teil', 'nein' ), true ) ) ? 'on' : '' ) . '">' . $lab . '</button>'; };
+		$bt = function ( $w, $lab ) use ( $g ) { return '<button name="w" value="' . $w . '" class="' . ( $g === $w || ( 'ja' === $w && '' !== $g && ! in_array( $g, array( 'teil', 'nein' ), true ) ) ? 'on' : '' ) . '">' . $lab . '</button>'; };
 		$rows .= '<div class="mxhz-r' . ( $ok ? ' ok' : '' ) . '"><b class="mxhz-t">' . ( $ok ? '✅ ' : '' ) . esc_html( $it['titel'] ) . '</b><small>Tag ' . (int) min( $soll, $n + ( $ok ? 0 : 1 ) ) . ' von ' . (int) $soll . ' · ' . esc_html( $kurz ) . '</small>'
-			. '<form method="post" class="mxhz-b" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxkt_tag_ab"><input type="hidden" name="id" value="' . esc_attr( $id ) . '">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false ) . $bt( 'ja', '✓ Geschafft' ) . $bt( 'teil', '◐ Teilweise' ) . $bt( 'nein', '✗ Heute nicht' ) . '</form>'
-			. '<p class="mxhz-w"><a href="' . esc_url( mxkt_heute_url( 'tag', $ci === $id ? array() : array( 'ci' => $id ) ) ) . '">' . ( $ci === $id ? 'Details schließen' : 'Details ergänzen (freiwillig)' ) . '</a> · <a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $id ) ) ) . '">Mit ' . esc_html( $nm ) . ' dazu sprechen</a>'
+			. '<form method="post" class="mxhz-b" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxkt_tag_ab"><input type="hidden" name="id" value="' . esc_attr( $id ) . '"><input type="hidden" name="t" value="' . esc_attr( $zeit ) . '">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false ) . $bt( 'ja', '✓ Geschafft' ) . $bt( 'teil', '◐ Teilweise' ) . $bt( 'nein', '✗ Heute nicht' ) . '</form>'
+			. '<p class="mxhz-w"><a href="' . esc_url( mxkt_heute_url( $zeit, $ci === $id ? array() : array( 'ci' => $id ) ) ) . '">' . ( $ci === $id ? 'Details schließen' : 'Details ergänzen (freiwillig)' ) . '</a> · <a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $id ) ) ) . '">Mit ' . esc_html( $nm ) . ' dazu sprechen</a>'
 			. ( ! $akt || $akt['id'] !== $id ? ' ' . mxkt_form( 'mxkt_parallel', array( 'id' => $id, 'was' => 'stop' ), 'Parallel beenden', 'mxhz-lk' ) : '' ) . '</p>'
 			. ( $ci === $id ? mxkt_schritt_html( $it, true ) : '' ) . '</div>';
 	}
-	if ( '' === $rows ) { $rows = '<div class="mxnm-kt"><b>Heute ist tagsüber nichts abzuhaken.</b><span class="mxnm-k">Deine Übungen für die Nacht und den Morgen findest du unter Abend und Morgen.</span></div>'; }
-	else { $h .= '<p class="mxhz-z">' . (int) $fertig . ' von ' . (int) ( $fertig + $offen ) . ' erledigt</p>'; }
-	$h .= $rows;
-	if ( $nacht ) {
-		$l = ''; foreach ( $nacht as $it ) { $l .= '<li>' . esc_html( $it['titel'] ) . '</li>'; }
-		$h .= '<div class="mxnm-kt"><b>🌙 Für Nacht und Morgen</b><ul class="mxhz-ul">' . $l . '</ul><span class="mxnm-k">Das bereitest du am <a href="' . esc_url( mxkt_heute_url( 'abend' ) ) . '">Abend</a> vor und trägst es am <a href="' . esc_url( mxkt_heute_url( 'morgen' ) ) . '">Morgen</a> ein.</span></div>';
+	return array( $rows, $fertig, $offen );
+}
+// Alle anderen Übungen einer Tageszeit als kurze Liste (die ohne Abhak-Zeile, sie werden im Morgen-Formular eingetragen)
+function mxkt_ueb_liste( $zeit ) {
+	$l = '';
+	foreach ( mxkt_aktive() as $id => $it ) {
+		if ( mxkt_ticken( $id, $it ) || mxkt_zeit( $id, $it ) !== $zeit ) { continue; }
+		$kurz = mb_strlen( $it['text'] ) > 130 ? mb_substr( $it['text'], 0, 130 ) . ' …' : $it['text'];
+		$l .= '<li><b>' . esc_html( $it['titel'] ) . '</b><small>' . esc_html( $kurz ) . '</small></li>';
 	}
-	// Zähler und Entspannen direkt auf der Seite (ohne wegzuführen)
-	if ( function_exists( 'mxnl_zaehler_karte' ) ) { $h .= '<div class="mxhz-zk"><b>🔢 Zähler</b>' . mxnl_zaehler_karte( 'reality', '🔍' ) . mxnl_zaehler_karte( 'austritte', '🚪' ) . '</div>'; }
-	if ( function_exists( 'mxnl_entspannen_html' ) ) { $h .= '<details class="mxhz-mo mxhz-en"><summary>🌀 Entspannen (Hypnose zum Üben)</summary>' . mxnl_entspannen_html() . '</details>'; }
-	return $h;
+	return '' === $l ? '' : '<ul class="mxhz-ul mxhz-ul2">' . $l . '</ul>';
+}
+// Abschnitt „Deine Übungen“ für Abend, Nacht oder Morgen
+function mxkt_ueb_block( $zeit ) {
+	$tt = array( 'abend' => 'Deine Übungen für heute Abend', 'nacht' => 'Deine Übungen für die Nacht', 'morgen' => 'Deine Übungen für den Morgen' );
+	list( $rows, $fe, $of ) = mxkt_tick_rows( $zeit ); $li = mxkt_ueb_liste( $zeit );
+	if ( '' === $rows && '' === $li ) { return ''; }
+	$in = '';
+	if ( '' !== $rows ) { $in .= '<p class="mxhz-z">' . (int) $fe . ' von ' . (int) ( $fe + $of ) . ' erledigt</p>' . $rows; }
+	if ( '' !== $li ) { $in .= $li . ( 'morgen' === $zeit ? '<p class="mxnm-k">Trag sie rechts unter „Übungen von letzter Nacht“ ein.</p>' : ( 'nacht' === $zeit ? '<p class="mxnm-k">Wie es lief, trägst du morgens unter „Morgen“ ein.</p>' : '<p class="mxnm-k">Wie es lief, trägst du morgens unter „Morgen“ ein.</p>' ) ); }
+	return mxkt_sec( 'abend' === $zeit ? '🌙' : ( 'nacht' === $zeit ? '👁' : '☀️' ), $tt[ $zeit ], $in );
+}
+// Kachel, die zu einem anderen Bereich der Seite springt
+function mxkt_werkz( $go, $ic, $t, $u ) { return '<button type="button" class="mk2-kt" data-go="' . esc_attr( $go ) . '"><span class="mk2-ki" aria-hidden="true">' . $ic . '</span><span class="mk2-kx"><b>' . esc_html( $t ) . '</b><small>' . esc_html( $u ) . '</small></span></button>'; }
+function mxkt_werkz_nav( $ids ) {
+	if ( ! function_exists( 'mxkt2_nav' ) ) { return ''; } $h = '';
+	foreach ( mxkt2_nav() as $x ) { if ( in_array( $x[0], $ids, true ) ) { $h .= mxkt_werkz( $x[0], $x[1], $x[2], $x[3] ); } }
+	return '' === $h ? '' : '<div class="mk2-ks mk2-ks1">' . $h . '</div>';
+}
+// Welche der vier Schritte sind heute erledigt? (für das ✓ im Menü)
+function mxkt_schritt_fertig() {
+	$d = current_time( 'Y-m-d' ); $lg = (array) ( mxkt_log()[ $d ] ?? array() ); $o = array( 'tag' => false, 'abend' => false, 'nacht' => false, 'morgen' => false );
+	list( , $f1, $o1 ) = mxkt_tick_rows( 'tag' ); $o['tag'] = $f1 > 0 && 0 === $o1;
+	list( , $f2, $o2 ) = mxkt_tick_rows( 'abend' ); $o['abend'] = ( isset( $lg['_gew'] ) || ! empty( $lg['_sofort'] ) ) && 0 === $o2;
+	$o['nacht'] = ! empty( $lg['_wanker'] );
+	foreach ( mxkt_seqs( 2 ) as $x ) { if ( $x['tag'] === $d ) { $o['morgen'] = true; break; } }
+	return $o;
+}
+
+// Panel „Tagsüber“: zwei Spalten, jeder Bereich in einem eigenen Rahmen
+function mxkt_tag_panel() {
+	$nm = mxkt_name();
+	list( $rows, $fertig, $offen ) = mxkt_tick_rows( 'tag' );
+	$in = mxkt_serie_karte();
+	if ( '' === $rows ) { $in .= '<div class="mxnm-kt"><b>Heute ist tagsüber nichts abzuhaken.</b><span class="mxnm-k">Deine Übungen für die Nacht und den Morgen stehen unten, Details findest du unter Abend, Nacht und Morgen.</span></div>'; }
+	else { $in .= '<p class="mxhz-z">' . (int) $fertig . ' von ' . (int) ( $fertig + $offen ) . ' erledigt</p>' . $rows; }
+	$l = mxkt_sec( '✅', 'Heute dran', '<p class="mxnm-k">Hake deine Übungen für heute ab. Ein Tipp genügt, die Details sind freiwillig.</p>' . $in );
+	$zl = '';
+	foreach ( array( 'abend' => '🌙 Abend', 'nacht' => '👁 Nachts wach', 'morgen' => '☀️ Morgen' ) as $z => $lab ) {
+		$li = ''; foreach ( mxkt_aktive() as $id => $it ) { if ( ! mxkt_ticken( $id, $it ) && mxkt_zeit( $id, $it ) === $z ) { $li .= '<li>' . esc_html( $it['titel'] ) . '</li>'; } }
+		foreach ( mxkt_aktive() as $id => $it ) { if ( mxkt_ticken( $id, $it ) && mxkt_zeit( $id, $it ) === $z ) { $li .= '<li>' . esc_html( $it['titel'] ) . '</li>'; } }
+		if ( '' !== $li ) { $zl .= '<p class="mxnm-k"><b>' . $lab . '</b></p><ul class="mxhz-ul">' . $li . '</ul>'; }
+	}
+	if ( '' !== $zl ) { $l .= mxkt_sec( '🌙', 'Für Nacht und Morgen', $zl . '<p class="mxnm-k">Das bereitest du am Abend vor und trägst es am Morgen ein.</p>' ); }
+	$r = '';
+	if ( function_exists( 'mxnl_zaehler_karte' ) ) { $r .= mxkt_sec( '🔍', 'Reality-Check-Zähler', '<p class="mxnm-k">Mehrmals am Tag kurz innehalten, den Check machen und hier zählen.</p><div class="mxhz-zk">' . mxnl_zaehler_karte( 'reality', '🔍' ) . mxnl_zaehler_karte( 'austritte', '🚪' ) . '</div>' ); }
+	$ton = mxkt_ton_html( 'tag' ); if ( '' !== $ton ) { $r .= mxkt_sec( '🔔', 'Klarheit mit Ton', $ton . mxkt_werkz_nav( array( 'spur' ) ) ); }
+	$lk = mxkt_lock_html(); if ( '' !== $lk ) { $r .= mxkt_sec( '📱', 'Erinnerung auf dem Sperrbildschirm', $lk ); }
+	$r .= mxkt_sec( '🎭', 'Traumprobe', '<p class="mxnm-k">Traumartige Szenen mit ' . esc_html( $nm ) . ' üben, darin den Reality-Check.</p>' . mxkt_werkz_nav( array( 'probe' ) ) );
+	if ( function_exists( 'mxnl_entspannen_html' ) ) { $r .= mxkt_sec( '🌀', 'Entspannen', '<details class="mxhz-mo mxhz-en"><summary>Hypnose zum Üben öffnen</summary>' . mxnl_entspannen_html() . '</details>' ); }
+	return '<h3>☀️ Tagsüber</h3><div class="mxnm-2"><div>' . $l . '</div><div>' . $r . '</div></div>';
 }
 
 // Felder der Übungen von letzter Nacht im Morgen-Formular (Technik, Erinnerung, Halten)
 function mxkt_morgen_felder_html() {
-	$run = array(); foreach ( mxkt_aktive() as $id => $it ) { if ( in_array( $it['art'], mxkt_morgenart(), true ) ) { $run[ $id ] = $it; } }
+	$run = array(); foreach ( mxkt_aktive() as $id => $it ) { if ( in_array( $it['art'], mxkt_morgenart(), true ) && ! mxkt_ticken( $id, $it ) ) { $run[ $id ] = $it; } }
 	if ( ! $run ) { return ''; }
-	$lg = (array) ( mxkt_log()[ current_time( 'Y-m-d' ) ] ?? array() ); $h = '<div class="mxhz-mf"><p class="mxnm-k"><b>Deine Übungen von letzter Nacht</b> (nur ein paar Klicks)</p>';
+	$lg = (array) ( mxkt_log()[ current_time( 'Y-m-d' ) ] ?? array() ); $h = '<div class="mxhz-mf"><p class="mxnm-k">Nur ein paar Klicks.</p>';
 	foreach ( $run as $id => $it ) {
 		$x = (array) ( $lg[ $id ] ?? array() );
 		$h .= '<div class="mxhz-ub"><b>' . esc_html( $it['titel'] ) . '</b>';
