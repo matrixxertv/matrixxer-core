@@ -124,20 +124,10 @@ pruefe( '' !== $r['fehl'], 'Zyklus ausgeschaltet: Hinweis statt Eintrag' );
 
 
 // ---- 1.855.0: Lichtblicke ins Glas, Startaspekt, Aspektwechsel, Reality Switch, feste Fragen ----
-$g = mxke_sauber( array( 'typ' => 'glas', 'von' => '2026-12-10', 'bis' => '2026-12-12', 'anzahl' => 99 ), $h );
-pruefe( $g && 20 === $g['anzahl'] && '2026-12-12' === $g['bis'], 'Glas: höchstens 20 je Tag, Zeitraum bleibt' );
-pruefe( null === mxke_sauber( array( 'typ' => 'glas', 'von' => '2026-12-10', 'anzahl' => 0 ), $h ), 'Glas ohne Anzahl wird abgelehnt' );
-$wpdb->rows[] = array( 'tag' => '2026-12-10', 'notiz' => 'Sonne' );
-$g = mxke_sauber( array( 'typ' => 'glas', 'von' => '2026-12-10', 'bis' => '2026-12-10', 'anzahl' => 3 ), $h );
-$r = mxke_anwenden( $g, true, $h );
-pruefe( 1 === $r['neu'] && 1 === count( $wpdb->rows ), 'Glas Probelauf schreibt nichts' );
-$r = mxke_anwenden( $g, false, $h );
-pruefe( 1 === $r['neu'] && 3 === count( $wpdb->rows ), 'Glas: ein Tag wird auf drei aufgefüllt (ein Lichtblick war schon da)' );
-$r = mxke_anwenden( $g, false, $h );
-pruefe( 1 === $r['skip'] && 3 === count( $wpdb->rows ), 'Glas doppelt: nichts doppelt' );
-$g = mxke_sauber( array( 'typ' => 'glas', 'von' => '2026-12-10', 'bis' => '2026-12-12', 'anzahl' => 1 ), $h );
-$r = mxke_anwenden( $g, false, $h );
-pruefe( 2 === $r['neu'] && 1 === $r['skip'] && 5 === count( $wpdb->rows ), 'Glas über Zeitraum füllt nur Tage ohne Lichtblick' );
+pruefe( null === mxke_sauber( array( 'typ' => 'glas', 'von' => '2026-12-10', 'anzahl' => 3 ), $h ), 'Lichtblicke ohne Text (nur Anzahl) gibt es nicht mehr' );
+pruefe( null === mxke_sauber( array( 'typ' => 'lichtblick', 'tag' => '2026-12-10', 'text' => '' ), $h ), 'Lichtblick ohne Text wird abgelehnt' );
+$lb = mxke_sauber( array( 'typ' => 'lichtblick', 'tag' => '2026-12-10', 'text' => 'Die Sonne auf dem Balkon' ), $h );
+pruefe( $lb && 'Die Sonne auf dem Balkon' === $lb['text'], 'Lichtblick mit Text bleibt erhalten' );
 
 $a = mxke_sauber( array( 'typ' => 'startaspekt', 'von' => '2026-12-10', 'bis' => '2026-12-12', 'text' => 'Der Optimist' ), $h );
 pruefe( $a && 'Der Optimist' === $a['text'], 'Startaspekt gesäubert' );
@@ -172,9 +162,10 @@ $q = mxke_fragen( array( 'abgedeckt' => array( 'traum', 'unsinn' ), 'fragen' => 
 $ks = array_map( function ( $z ) { return $z['k']; }, $q );
 pruefe( array( '', 'aspektwechsel', 'realityswitch' ) === $ks && false !== strpos( $q[1]['f'], 'heute' ), 'Erledigte Themen (abgedeckt, schon gefragt, als Eintrag da) werden nicht noch einmal gefragt' );
 pruefe( array() === mxke_fragen( array(), array(), 2, array() ), 'Ab Runde 2 keine Fragen mehr' );
-pruefe( 'lichtblick' === mxke_thema( 'glas' ) && 'lichtblick' === mxke_thema( 'lichtblick' ) && '' === mxke_thema( 'stimmung' ), 'Zuordnung Art zu Thema' );
+pruefe( 'lichtblick' === mxke_thema( 'lichtblick' ) && '' === mxke_thema( 'stimmung' ), 'Zuordnung Art zu Thema' );
 $sy = mxke_system( $h, 0 );
-pruefe( false !== strpos( $sy, 'meistens' ) && false !== strpos( $sy, 'BEREITS EINGETRAGEN' ) && false !== strpos( $sy, 'abgedeckt' ) && false !== strpos( $sy, 'realityswitch' ), 'Systemtext kennt meistens, bereits eingetragen und die neuen Arten' );
+pruefe( false !== strpos( $sy, 'meistens' ) && false !== strpos( $sy, 'BEREITS EINGETRAGEN' ) && false !== strpos( $sy, 'abgedeckt' ) && false !== strpos( $sy, 'realityswitch' ) && false !== strpos( $sy, 'geschaetzt' ) && false !== strpos( $sy, 'seit einigen Tagen' ), 'Systemtext kennt meistens, bereits eingetragen, die neuen Arten und die Schätzung ungenauer Zeiträume' );
+pruefe( false !== strpos( mxke_fest()['lichtblick'], 'jeden in einem Satz' ), 'Feste Frage verlangt Lichtblicke mit Worten' );
 pruefe( false === strpos( mxke_beschr( array( 'typ' => 'intim', 'tage' => array( '2026-12-12' ), 'text' => 'geheim' ) ), 'geheim' ), 'Beschreibung für den nächsten Durchgang nennt bei Intimität nur das Datum' );
 
 // Sichtbarkeit

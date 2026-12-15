@@ -8,7 +8,7 @@
  * Gespeichert wird erst nach der Bestätigung, und zwar in den bestehenden Speicherorten (Logbuch, Check-in, Zyklus, Traumjournal, Zähler Dankbarkeit).
  * Zeiträume (Rückblicke) füllen nur Lücken: schon vorhandene Tageseinträge bleiben. Ein einzelner Tag ersetzt den vorhandenen Wert.
  * Der Originaltext wird nicht gespeichert (nur wenn ein Tagebuch-Eintrag entsteht). Erst nur für Admins sichtbar (Option mxke_offen = 1 öffnet es für alle Angemeldeten).
- * Seit 1.855.0: feste Fragen der App (Lichtblicke, Startaspekt, Aspektwechsel, Reality Switch, Träume), wenn die Person sie nicht erwähnt hat; neue Arten glas (Lichtblicke ohne Text),
+ * Seit 1.855.0 (Lichtblicke immer mit Text, ungenaue Zeiträume wie „seit einigen Tagen“ werden geschätzt und als geschätzt markiert): feste Fragen der App (Lichtblicke, Startaspekt, Aspektwechsel, Reality Switch, Träume), wenn die Person sie nicht erwähnt hat; neue Arten
  * startaspekt, aspektwechsel, realityswitch; „meistens“ bei Zeiträumen fragt nach Ausnahmetagen; nach dem Eintragen „Noch etwas ergänzen“ (die Sitzung merkt sich, was schon eingetragen und gefragt ist).
  * Kosten: ein Aufruf mit kleinem Modell, höchstens 4000 Zeichen Eingabe, Tageslimit je Person (Admin 40, andere Option mxke_limit, Standard 5).
  */
@@ -27,16 +27,16 @@ function mxke_arten() {
 		'schlaf' => array( '😴', 'Schlafqualität' ), 'beziehung' => array( '💞', 'Beziehung' ), 'lust' => array( '💗', 'Lust' ),
 		'periode_start' => array( '🩸', 'Periode gestartet' ), 'periode_ende' => array( '🩸', 'Periode vorbei' ), 'eisprung' => array( '🌸', 'Eisprung' ),
 		'intim' => array( '💜', 'Intim gewesen' ), 'lichtblick' => array( '✨', 'Lichtblick' ), 'tagebuch' => array( '📓', 'Tagebuch' ),
-		'glas' => array( '🫙', 'Lichtblicke im Glas' ), 'startaspekt' => array( '🌅', 'Startaspekt' ), 'aspektwechsel' => array( '🎭', 'Aspektwechsel' ), 'realityswitch' => array( '🔀', 'Reality Switch' ),
+		'startaspekt' => array( '🌅', 'Startaspekt' ), 'aspektwechsel' => array( '🎭', 'Aspektwechsel' ), 'realityswitch' => array( '🔀', 'Reality Switch' ),
 	);
 }
 function mxke_skala_arten() { return array( 'stimmung', 'energie', 'koerper', 'schlaf', 'beziehung', 'lust' ); }
-// Arten mit Zeitraum (von/bis): die Skalen, Lichtblicke im Glas und der Startaspekt
-function mxke_bereich_arten() { return array_merge( mxke_skala_arten(), array( 'glas', 'startaspekt' ) ); }
+// Arten mit Zeitraum (von/bis): die Skalen und der Startaspekt
+function mxke_bereich_arten() { return array_merge( mxke_skala_arten(), array( 'startaspekt' ) ); }
 // Die fünf festen Themen, nach denen die App selbst fragt, wenn die Person sie nicht erwähnt hat (%s = Zeitbezug, zum Beispiel „heute“)
 function mxke_fest() {
 	return array(
-		'lichtblick' => 'Gab es Lichtblicke %s? Schreib sie auf oder sag, wie viele es waren.',
+		'lichtblick' => 'Was waren deine Lichtblicke %s? Schreib jeden in einem Satz, damit du ihn später wiederfindest.',
 		'startaspekt' => 'Welchen Startaspekt hattest du %s? (der Aspekt, mit dem du in den Tag gestartet bist)',
 		'aspektwechsel' => 'Gab es %s einen Aspektwechsel? (du bist in eine andere Rolle gewechselt) Welchen?',
 		'realityswitch' => 'Gab es %s einen Reality Switch? (etwas war plötzlich anders) Was war anders?',
@@ -44,7 +44,7 @@ function mxke_fest() {
 	);
 }
 // Zu welchem festen Thema gehört eine Art? (leer = zu keinem)
-function mxke_thema( $typ ) { $m = array( 'lichtblick' => 'lichtblick', 'glas' => 'lichtblick', 'startaspekt' => 'startaspekt', 'aspektwechsel' => 'aspektwechsel', 'realityswitch' => 'realityswitch', 'traum' => 'traum' ); return $m[ $typ ] ?? ''; }
+function mxke_thema( $typ ) { $m = array( 'lichtblick' => 'lichtblick', 'startaspekt' => 'startaspekt', 'aspektwechsel' => 'aspektwechsel', 'realityswitch' => 'realityswitch', 'traum' => 'traum' ); return $m[ $typ ] ?? ''; }
 function mxke_rsarten() { $a = function_exists( 'mxbo_sprung_arten_je' ) ? (array) ( mxbo_sprung_arten_je()['s'] ?? array() ) : array(); return $a ? array_values( $a ) : array( 'Ort oder Umgebung anders', 'Mensch verhält sich fremd', 'Fremder kennt mich', 'Doppelte Szene', 'Unmöglicher Zufall', 'Déjà-vu', 'Anderes' ); }
 // Zeitpunkt (Unix) für einen Tag: heute = jetzt, sonst 12:00 Uhr
 function mxke_ts( $d, $heute ) {
@@ -80,11 +80,10 @@ function mxke_sauber( $e, $heute ) {
 	if ( ! is_array( $e ) ) { return null; }
 	$typ = sanitize_key( (string) ( $e['typ'] ?? '' ) ); if ( ! isset( mxke_arten()[ $typ ] ) ) { return null; }
 	$o = array( 'typ' => $typ );
-	if ( in_array( $typ, array( 'glas', 'startaspekt' ), true ) ) {
+	if ( 'startaspekt' === $typ ) {
 		$von = mxke_datum( $e['von'] ?? ( $e['tag'] ?? '' ), $heute ); if ( '' === $von ) { return null; }
 		$bis = mxke_datum( $e['bis'] ?? $von, $heute ); if ( '' === $bis ) { $bis = $von; } if ( $bis < $von ) { $t = $von; $von = $bis; $bis = $t; }
 		if ( $bis > mxke_plus( $von, 59 ) ) { $bis = mxke_plus( $von, 59 ); }
-		if ( 'glas' === $typ ) { $z = (int) ( $e['anzahl'] ?? 0 ); if ( $z < 1 ) { return null; } return $o + array( 'von' => $von, 'bis' => $bis, 'anzahl' => min( 20, $z ) ); }
 		$tx = mxke_text( $e['text'] ?? '', 200 ); if ( strlen( $tx ) < 2 ) { return null; }
 		return $o + array( 'von' => $von, 'bis' => $bis, 'text' => $tx );
 	}
@@ -173,17 +172,6 @@ function mxke_anwenden( $n, $trocken, $heute ) {
 		global $wpdb; $da = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND tag=%s AND text=%s', $uid, $n['tag'], $n['text'] ) );
 		if ( $da ) { $r['skip']++; return $r; }
 		$r['neu']++; if ( ! $trocken ) { mxtr_seq_add( $uid, $n['tag'], array( 'wann' => $n['wann'], 'art' => $n['art'], 'text' => $n['text'] ) ); }
-		return $r;
-	}
-	if ( 'glas' === $typ ) { // Lichtblicke ohne Text ins Glas (Zähler Dankbarkeit): je Tag mindestens so viele, wie die Person nennt
-		if ( ! function_exists( 'mxz_t' ) ) { $r['fehl'] = 'Der Zähler Dankbarkeit ist gerade nicht erreichbar.'; return $r; }
-		global $wpdb; $tage = mxke_tage( $n['von'], $n['bis'] ); $ue = 1 === count( $tage ); $z = (int) $n['anzahl'];
-		foreach ( $tage as $d ) {
-			$da = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler='dankbarkeit' AND tag=%s", $uid, $d ) );
-			if ( $da >= $z || ( ! $ue && $da > 0 ) || $da >= 50 ) { $r['skip']++; continue; }
-			$r['neu']++;
-			if ( ! $trocken ) { for ( $i = $da; $i < $z; $i++ ) { $wpdb->insert( mxz_t(), array( 'user_id' => $uid, 'zaehler' => 'dankbarkeit', 'tag' => $d, 'zeit' => $d . ' ' . ( $d === $heute ? current_time( 'H:i:s' ) : '12:00:00' ), 'art' => 'a', 'wert' => 1, 'notiz' => '' ) ); } }
-		}
 		return $r;
 	}
 	if ( 'startaspekt' === $typ ) { // Aspekt, mit dem der Tag begann (Beobachter); Zeiträume füllen nur Tage ohne Startaspekt
@@ -277,23 +265,23 @@ function mxke_system( $heute, $runde ) {
 		. "- traum: {typ, tag, wann (nacht oder mittag), art, text}. tag = Tag des Aufwachens. art = eines von: " . implode( '; ', $ta ) . ". text in den eigenen Worten der Person, nicht deuten, nicht ausschmücken.\n"
 		. "- periode_start, periode_ende, eisprung: {typ, tag}.\n"
 		. "- intim: {typ, tage:[...]} nur die Tage, keine Einzelheiten.\n"
-		. "- lichtblick: {typ, tag, text} ein schöner oder tröstlicher Moment, kurz (höchstens 200 Zeichen), in den Worten der Person.\n"
+		. "- lichtblick: {typ, tag, text} EIN schöner oder tröstlicher Moment, kurz (höchstens 200 Zeichen), in den Worten der Person. Mehrere Lichtblicke sind mehrere Einträge, jeder mit eigenem Text. Nennt die Person nur eine Anzahl oder „ja“ ohne Worte, trage nichts ein und nimm lichtblick NICHT in „abgedeckt“ auf: Die App fragt dann nach den Worten.\n"
 		. "- tagebuch: {typ, tag, text} nur für Gedanken oder Erlebnisse, die erkennbar festgehalten werden sollen und in keine andere Art passen.\n"
-		. "- glas: {typ, von, bis, anzahl} Lichtblicke OHNE Text, nur die Anzahl je Tag (zum Beispiel „jeden Tag ein Lichtblick“ = anzahl 1; „heute drei Lichtblicke“ = anzahl 3). Nennt die Person einen Lichtblick mit Worten, nimm lichtblick.\n"
 		. "- startaspekt: {typ, von, bis, text} der Aspekt, mit dem der Tag begann, zum Beispiel „Der Optimist“, „Der Müde“, „Das Kind“; ein Tag: von = bis.\n"
 		. "- aspektwechsel: {typ, tag, text} ein Moment, in dem die Person in eine andere Rolle (einen anderen Aspekt) gewechselt ist; text = der Aspekt, zu dem sie gewechselt ist.\n"
 		. '- realityswitch: {typ, tag, text, art} ein Moment, in dem die Realität kurz nicht glatt lief (etwas war plötzlich anders). text = was anders war, in den Worten der Person. art = eine von: ' . implode( '; ', mxke_rsarten() ) . ".\n\n"
 		. "REGELN:\n"
-		. "1. Trage nur ein, was die Person wirklich schreibt. Nichts erfinden, nichts schätzen, keine Zahl aus bloßen Andeutungen ableiten.\n"
+		. "1. Trage nur ein, was die Person wirklich schreibt. Nichts erfinden, nichts schätzen, keine Zahl aus bloßen Andeutungen ableiten. Ausnahme: Regel 10 für ungenaue Zeiträume.\n"
 		. "2. Ein Sachverhalt ist ein Eintrag. Ein Rückblick über mehrere Tage ist ein Eintrag mit von und bis, nicht viele Einzeleinträge.\n"
-		. "3. Fehlt für einen Eintrag etwas Wichtiges (Datum eines Traums, wann etwas war, wie stark, ob tagsüber oder abends), stelle eine kurze Rückfrage in „fragen“ (Du-Form, höchstens 3, jede in einem Satz). Trage den Eintrag nur ein, wenn er auch ohne die Antwort stimmt. Ist die Antwort „Weiß ich nicht“, lass genau diesen Teil weg und frage nicht noch einmal.\n"
+		. "3. Fehlt für einen Eintrag etwas Wichtiges (Datum eines Traums, wie stark, ob tagsüber oder abends), stelle eine kurze Rückfrage in „fragen“ (Du-Form, höchstens 3, jede in einem Satz). Trage den Eintrag nur ein, wenn er auch ohne die Antwort stimmt. Ist die Antwort „Weiß ich nicht“, lass genau diesen Teil weg und frage nicht noch einmal.\n"
 		. "4. Frage nichts, was schon im Text oder in den Antworten steht.\n"
 		. "5. Keine Ratschläge, keine Bewertungen, keine Hinweise auf Ärzte oder Therapie. „hinweis“ ist leer oder ein kurzer Satz zur Einordnung (zum Beispiel dass ein Datum geschätzt ist).\n"
 		. "6. Zu Lichtblicken, Startaspekt, Aspektwechsel, Reality Switch und Träumen stellst du KEINE eigenen Rückfragen: Das fragt die App selbst. Trage dazu nur ein, was die Person schreibt oder auf diese Fragen antwortet. Antwortet sie mit „nein“, „keine“ oder „gab es nicht“, trage nichts ein.\n"
 		. "7. „abgedeckt“ ist eine Liste der Themen, zu denen die Person schon etwas geschrieben oder ausdrücklich „keine“ gesagt hat. Erlaubte Werte: lichtblick, startaspekt, aspektwechsel, realityswitch, traum. „bezug“ ist der Zeitbezug in den Worten der Person, kurz und ohne Datum, zum Beispiel „heute“, „gestern“, „in den letzten zwei Wochen“, „seit dem letzten Eisprung“ (höchstens 40 Zeichen; ohne Angabe „heute“).\n"
 		. "8. Schreibt die Person für einen Zeitraum „meistens“, „überwiegend“ oder „fast immer“, trage den Wert für den ganzen Zeitraum ein und frage kurz: „Gab es Tage, an denen es anders war? Welche?“. Nennt die Person Ausnahmetage, teile den Zeitraum in mehrere Einträge, die diese Tage auslassen. Das gilt auch für den Startaspekt.\n"
 		. "9. Steht im Text „BEREITS EINGETRAGEN“, ist das schon gespeichert. Trage es nicht noch einmal ein und frage nicht danach, außer die Person korrigiert es ausdrücklich.\n"
-		. ( $runde >= 2 ? "10. Stelle jetzt KEINE Rückfragen mehr (fragen = []). Trage nur ein, was klar ist.\n" : '' );
+		. "10. Ungenaue Zeiträume: Schreibt die Person „seit einigen Tagen“, „seit ein paar Tagen“, „seit Tagen“, „seit einer Weile“, „seit ein paar Wochen“ oder Ähnliches, SCHÄTZE den Zeitraum bis heute (einige oder ein paar Tage = 3 Tage, mehrere Tage = 5, seit Tagen = 4, eine Weile = 7, ein paar Wochen = 21 Tage; heute mitgezählt), setze bei diesem Eintrag \"geschaetzt\":true und frage NICHT nach dem genauen Beginn. Steht gar keine Zeitangabe da („ich fühle mich unwohl“), gilt heute (von = bis = heute), ebenfalls ohne Nachfrage nach dem Datum; das gilt nicht für Träume, deren Datum du erfragst. Fehlt nur die Stärke, frage danach.\n"
+		. ( $runde >= 2 ? "11. Stelle jetzt KEINE Rückfragen mehr (fragen = []). Trage nur ein, was klar ist.\n" : '' );
 }
 function mxke_json_lesen( $txt ) {
 	$a = strpos( (string) $txt, '{' ); $b = strrpos( (string) $txt, '}' ); if ( false === $a || false === $b || $b <= $a ) { return null; }
@@ -359,7 +347,7 @@ add_action( 'wp_ajax_mxke_los', function () {
 	list( $ok, $r ) = mxke_ki( mxke_system( $heute, $runde ), $u ); if ( ! $ok ) { wp_send_json_error( $r ); }
 	$j = mxke_json_lesen( $r ); if ( ! is_array( $j ) ) { wp_send_json_error( 'Die KI hat keine verwertbare Antwort geliefert. Bitte noch einmal versuchen.' ); }
 	$e = array();
-	foreach ( array_slice( (array) ( $j['eintraege'] ?? array() ), 0, 20 ) as $x ) { $n = mxke_sauber( $x, $heute ); if ( ! $n ) { continue; } try { $n['i'] = mxke_info( $n, mxke_anwenden( $n, true, $heute ) ); } catch ( \Throwable $t ) { $n['i'] = ''; } $e[] = $n; }
+	foreach ( array_slice( (array) ( $j['eintraege'] ?? array() ), 0, 20 ) as $x ) { $n = mxke_sauber( $x, $heute ); if ( ! $n ) { continue; } try { $n['i'] = mxke_info( $n, mxke_anwenden( $n, true, $heute ) ) . ( ! empty( $x['geschaetzt'] ) ? ' · Zeitraum geschätzt, du kannst ihn oben ändern' : '' ); } catch ( \Throwable $t ) { $n['i'] = ''; } $e[] = $n; }
 	$f = mxke_fragen( $j, $cov, $runde, $e );
 	$h = mxke_len( sanitize_text_field( (string) ( $j['hinweis'] ?? '' ) ), 300 ); if ( ! $e && ! $f && '' === $h ) { $h = 'Dazu konnte ich nichts eintragen. Schreib es gern etwas genauer.'; }
 	wp_send_json_success( array( 'e' => $e, 'f' => $f, 'h' => $h ) );
@@ -435,9 +423,8 @@ var g=el("div","mxke-g"),F={};k.appendChild(g);
 if(C.skala.indexOf(e.typ)>-1){F.von=dat(e.von);F.bis=dat(e.bis);g.appendChild(lab("Von",F.von));g.appendChild(lab("Bis",F.bis));
 F.wert=sel(e.typ==="stimmung"?C.st:C.sk,e.wert);g.appendChild(lab("Wert",F.wert));
 if(e.typ==="stimmung"||e.typ==="energie"){F.zeit=sel([["beide","Tagsüber und abends"],["mittag","Tagsüber"],["abend","Abends"]],e.zeit);g.appendChild(lab("Wann",F.zeit))}}
-else if(e.typ==="glas"||e.typ==="startaspekt"){F.von=dat(e.von);F.bis=dat(e.bis);g.appendChild(lab("Von",F.von));g.appendChild(lab("Bis",F.bis));
-if(e.typ==="glas"){var za=[];for(var q=1;q<=10;q++)za.push([String(q),q+(q===1?" Lichtblick pro Tag":" Lichtblicke pro Tag")]);F.anzahl=sel(za,e.anzahl);g.appendChild(lab("Wie viele",F.anzahl,true))}
-else{F.text=el("input","mxke-in");F.text.type="text";F.text.maxLength=200;F.text.value=e.text||"";g.appendChild(lab("Aspekt",F.text,true))}}
+else if(e.typ==="startaspekt"){F.von=dat(e.von);F.bis=dat(e.bis);g.appendChild(lab("Von",F.von));g.appendChild(lab("Bis",F.bis));
+{F.text=el("input","mxke-in");F.text.type="text";F.text.maxLength=200;F.text.value=e.text||"";g.appendChild(lab("Aspekt",F.text,true))}}
 else if(e.typ==="intim"){F.tage=[];(e.tage||[]).forEach(function(d){var i=dat(d);F.tage.push(i);g.appendChild(lab("Tag",i))})}
 else{F.tag=dat(e.tag);g.appendChild(lab("Tag",F.tag));
 if(e.typ==="traum"){F.wann=sel([["nacht","Nachttraum"],["mittag","Mittagsschlaf"]],e.wann);g.appendChild(lab("Wann",F.wann));F.art=sel(C.traumarten,e.art);g.appendChild(lab("Art",F.art))}
