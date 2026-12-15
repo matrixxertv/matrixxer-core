@@ -1853,3 +1853,24 @@ add_action( 'wp_head', function () {
 		. '@media(min-width:1000px){html body:is(.mxum-w,.mxum-an,body) .mxse-w.mxse-w.mxse-w:has(.mxse-tabs button.on:is([data-tab=mp],[data-tab=ad])) .mxse-2>.mxse-ov{min-height:880px!important}}'
 		. '</style>';
 }, 200 );
+
+// 1.856.0: Admin ruhiger: hell mit Gold (Sand/Creme-Flächen, dunkle Schrift, goldene Ränder), nur der äußere Rahmen bleibt dunkel
+add_action( 'wp_head', function () {
+	$S = 'html body .mxse-sh.mxse-sh.mxse-sh.mxse-sh .mxse-shb.mxse-shb.mxse-shb.mxse-shb>.mxse-p[data-k=admin]';
+	$T = 'html body .mxse-w.mxse-w.mxse-w .mxse-li .mxse-g.mxse-g.mxse-g.mxse-gad a.mxap-gk.mxap-gk.mxap-gk:not(.on)';
+	echo '<style id="mx-admin-hell">'
+		. $S . '{background:#f1ede4!important;border-radius:14px!important;padding:4px 16px 14px!important;color:#1a1530!important}'
+		. $S . ' :is(h1,h2,h3,h4,h5,p,label,b,strong,small,li,em,code,div:not([class]),span:not([class]),summary,legend,td,th){color:#1a1530!important;-webkit-text-fill-color:#1a1530!important;opacity:1!important;text-shadow:none!important}'
+		. $S . ' .mxk-small{color:#5a4a20!important;-webkit-text-fill-color:#5a4a20!important}'
+		. $S . ' :is(.mxk-card,.mxse-c,.mxan-c,.mxap-upd,.mxap-ul){background:#fbf7ec!important;border:1px solid #af8e3f!important;box-shadow:none!important;border-radius:14px!important}'
+		. $S . ' :is(details>summary,details.mxap-ul>summary){background:#f3ecdc!important;border:1px solid #c9a24a!important;border-left:5px solid #af8e3f!important;border-radius:12px!important;box-shadow:none!important}'
+		. $S . ' :is(details>summary,details.mxap-ul>summary) *{color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}'
+		. $S . ' :is(input[type=text],input[type=email],input[type=number],textarea,select){background:#fff!important;color:#1a1530!important;-webkit-text-fill-color:#1a1530!important;border:1px solid #af8e3f!important}'
+		. $S . ' a.mxap-z{color:#7a5c10!important;-webkit-text-fill-color:#7a5c10!important}'
+		. $T . '{background:#f3ecdc!important;border:1px solid #af8e3f!important;box-shadow:none!important}'
+		. $T . ':hover{background:#f8f2e4!important}'
+		. $T . ' :is(b,strong){color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}'
+		. $T . ' small{color:#5a4a20!important;-webkit-text-fill-color:#5a4a20!important}'
+		. $T . ' i{filter:grayscale(1) sepia(1) saturate(1.6) brightness(.55)!important}'
+		. '</style>';
+}, 300 );
