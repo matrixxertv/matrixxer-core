@@ -524,14 +524,48 @@ function mxkt_reiter( $v ) {
 	}
 	return '<div class="mxkt-gr"><div><small>Mentor Portal</small><h2>🌙 Klartraum mit ' . esc_html( mxkt_name() ) . '</h2></div>' . $chip . '</div>';
 }
+// Reiter „Lehrplan“ (seit 1.862.0): nur die Liste, wie bei Alma, Erwachen und Dissoziation. Klassen, darunter Lektionen, Übungen, Auswertungen und Meilensteine.
+function mxkt_lehrplan_tab_html() {
+	$p = mxkt_prog(); $items = mxkt_items(); $akt = mxkt_aktuell();
+	$ic = array( 'lektion' => '📖', 'training' => '🏋️', 'auswertung' => '📊', 'pruefung' => '🏆' );
+	$tn = array( 'lektion' => 'Lektion', 'training' => 'Übung', 'auswertung' => 'Auswertung', 'pruefung' => 'Meilenstein' );
+	$z = array( 'lektion' => 0, 'training' => 0, 'auswertung' => 0, 'pruefung' => 0 ); $nk = 0; $fe = 0; $ges = 0; $o = '';
+	foreach ( mxkt_plan() as $mid => $m ) {
+		$nk++; $l = ''; $kf = 0; $ka = 0;
+		foreach ( $items as $id => $it ) {
+			if ( $it['modul'] !== $mid ) { continue; }
+			$typ = isset( $tn[ $it['typ'] ] ) ? $it['typ'] : 'training'; $z[ $typ ]++;
+			$dn = isset( $p['done'][ $id ] ); $ist = $akt && $akt['id'] === $id; $ka++; if ( $dn ) { $kf++; }
+			$l .= '<li class="mxlt-i' . ( $dn ? ' ok' : '' ) . ( $ist ? ' jetzt' : '' ) . '"><span class="mxlt-s" aria-hidden="true">' . ( $dn ? '✓' : ( $ist ? '●' : '○' ) ) . '</span><span class="mxlt-x"><a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $id ) ) ) . '">' . ( $it['eigen'] ? '💡 ' : '' ) . esc_html( $it['titel'] ) . '</a><small>' . $ic[ $typ ] . ' ' . esc_html( $tn[ $typ ] ) . ( $dn ? ' · geschafft' : ( $ist ? ' · jetzt dran' : '' ) ) . '</small></span></li>';
+		}
+		$fe += $kf; $ges += $ka;
+		$o .= '<section class="mxlt-k"><div class="mxlt-h"><span class="mxlt-n">' . (int) $nk . '</span><h4>' . esc_html( preg_replace( '/^Klasse \d+:\s*/u', '', (string) $m['titel'] ) ) . '</h4><em>' . (int) $kf . '/' . (int) $ka . '</em></div><p class="mxlt-z">' . esc_html( (string) $m['ziel'] ) . '</p><ul>' . $l . '</ul></section>';
+	}
+	$q = 'html body .mxkt.mxkt.mxkt .mxlt ';
+	$css = '<style>' . $q . '{margin:0 0 14px;color:#1b1530}' . $q . '.mxlt-top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin:0 0 12px;padding:12px 16px;border-radius:16px;border:1px solid #c9a94f;border-top:5px solid #d9b95f;background:#fbf7ec}'
+		. $q . '.mxlt-top h3{margin:0;font-size:1.15rem;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}' . $q . '.mxlt-top span{font-size:.9rem;color:#4b4263!important;-webkit-text-fill-color:#4b4263!important}'
+		. $q . '.mxlt-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;align-items:start}'
+		. $q . '.mxlt-k{padding:12px 14px 12px;border-radius:16px;border:1px solid #d9b95f;border-top:5px solid #d9b95f;background:#fbf6e6;box-sizing:border-box}'
+		. $q . '.mxlt-h{display:flex;align-items:center;gap:10px;padding:0 0 8px;border-bottom:1px solid #e5d49b}' . $q . '.mxlt-h h4{flex:1;margin:0;font-size:1.05rem;line-height:1.25;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}'
+		. $q . '.mxlt-n{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#d9b95f;font-weight:800;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}'
+		. $q . '.mxlt-h em{flex:none;font-style:normal;font-size:.82rem;font-weight:700;color:#6b5a1c!important;-webkit-text-fill-color:#6b5a1c!important}'
+		. $q . '.mxlt-z{margin:8px 0;font-size:.9rem;line-height:1.45;color:#4b4263!important;-webkit-text-fill-color:#4b4263!important}'
+		. $q . 'ul{list-style:none;margin:0;padding:0}' . $q . '.mxlt-i{display:flex;gap:9px;align-items:flex-start;margin:0;padding:7px 8px;border-radius:10px;background:#fff;margin-bottom:5px;border:1px solid #ece2bb}'
+		. $q . '.mxlt-i.jetzt{border-color:#b8932f;background:#fff4cf}' . $q . '.mxlt-s{flex:none;width:20px;text-align:center;font-weight:800;color:#8a7440!important;-webkit-text-fill-color:#8a7440!important}' . $q . '.mxlt-i.ok .mxlt-s{color:#2f7a45!important;-webkit-text-fill-color:#2f7a45!important}'
+		. $q . '.mxlt-x{display:block;min-width:0}' . $q . '.mxlt-x a{font-weight:700;text-decoration:none!important;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}' . $q . '.mxlt-x small{display:block;font-size:.78rem;color:#6b5a1c!important;-webkit-text-fill-color:#6b5a1c!important}'
+		. '@media(max-width:560px){' . $q . '.mxlt-g{grid-template-columns:1fr}}</style>';
+	return $css . '<div class="mxlt"><div class="mxlt-top"><h3>📋 Lehrplan</h3><span>' . (int) $nk . ' Klassen · ' . (int) $z['lektion'] . ' Lektionen · ' . (int) $z['training'] . ' Übungen · ' . (int) $z['auswertung'] . ' Auswertungen · ' . (int) $z['pruefung'] . ' Meilensteine · ' . (int) $fe . ' von ' . (int) $ges . ' geschafft</span></div><div class="mxlt-g">' . $o . '</div></div>';
+}
+
 // Navigation (seit 1.629.0): fünf Felder. Am Desktop direkt unter dem Titel, am Handy fest unten am Bildschirm.
 function mxkt_dock( $v ) {
-	$ak = in_array( $v, array( 'heute', 'uebungen', 'nacht' ), true ) ? 'heute' : ( in_array( $v, array( 'pfad', 'plan', 'gespraech', 'lehrplan' ), true ) ? 'gespraech' : ( in_array( $v, array( 'labor', 'weg', 'notizen', 'lehrer' ), true ) ? 'notizen' : ( '' === $v ? 'start' : $v ) ) );
+	$ak = in_array( $v, array( 'heute', 'uebungen', 'nacht' ), true ) ? 'heute' : ( in_array( $v, array( 'pfad', 'plan', 'gespraech' ), true ) ? 'gespraech' : ( in_array( $v, array( 'labor', 'weg', 'notizen', 'lehrer' ), true ) ? 'notizen' : ( '' === $v ? 'start' : $v ) ) );
 	// seit 1.694.0: fünfter Reiter „Träume deuten“ (Traumdeutung mit Luna)
 	$t = array(
 		array( 'start', '🌙', 'Start', 'Start', array() ),
-		array( 'gespraech', '💬', 'Lehrplan & ' . mxkt_name(), 'Lehrplan', array( 'v' => 'gespraech' ) ),
+		array( 'gespraech', '💬', 'Lehrplan & ' . mxkt_name(), 'Luna', array( 'v' => 'gespraech' ) ),
 		array( 'heute', '☀️', 'Heute', 'Heute', array( 'v' => 'heute' ) ),
+		array( 'lehrplan', '📋', 'Lehrplan', 'Plan', array( 'v' => 'lehrplan' ) ),
 		array( 'notizen', '📌', 'Erkenntnisse', 'Notizen', array( 'v' => 'notizen' ) ),
 		array( 'deutung', '🔮', 'Träume deuten', 'Deuten', array( 'v' => 'deutung' ) ),
 	);
@@ -642,7 +676,7 @@ function mxkt_baukasten_css() {
 	. $q . '.mxkt-gr h2{margin:0;font-size:1.45rem;line-height:1.2}'
 	. $q . '.mxkt-chip{flex:none;padding:5px 12px;border-radius:999px;border:1px solid var(--ln);color:var(--gl)!important;-webkit-text-fill-color:var(--gl)!important;font-size:.82rem;font-weight:700;white-space:nowrap}'
 	/* Navigation: fünf Felder. Desktop direkt unter dem Titel, Handy fest unten am Bildschirm */
-	. $q . '.mxkt-rt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0 0 14px;padding:5px;border-radius:20px;border:1px solid var(--ln);background:rgba(12,9,30,.95)}'
+	. $q . '.mxkt-rt{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:0 0 14px;padding:5px;border-radius:20px;border:1px solid var(--ln);background:rgba(12,9,30,.95)}'
 	. $q . '.mxkt-rt a{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;min-width:0;padding:10px 6px;border-radius:15px;border:0;background:transparent;color:#cdbf94!important;-webkit-text-fill-color:#cdbf94!important;font-weight:600;font-size:.82rem;line-height:1.1;text-align:center;white-space:nowrap;text-decoration:none!important}'
 	. $q . '.mxkt-rt a i{font-style:normal;font-size:1.15rem;line-height:1}'
 	. $q . '.mxkt-rt a .mxkt-rl{display:block}' . $q . '.mxkt-rt a .mxkt-rk{display:none}'
@@ -859,7 +893,7 @@ function mxkt_html_roh() {
 	$items = mxkt_items();
 	if ( 'uebungen' === $v ) { $v = 'heute'; if ( ! isset( $_GET['t'] ) ) { $_GET['t'] = 'tag'; } } // alte Adressen führen seit 1.645.0 zu Heute
 	if ( 'nacht' === $v ) { $v = 'heute'; }
-	if ( 'lehrplan' === $v ) { return $h . $zur . '<p style="margin:0 0 10px"><a class="mxk-btn" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech' ) ) ) . '">← Zu Lehrplan &amp; ' . esc_html( mxkt_name() ) . '</a></p>' . ( function_exists( 'mxlp_liste_html' ) ? mxlp_liste_html( 'klartraum' ) : '' ) . '</div>'; }
+	if ( 'lehrplan' === $v ) { return $h . $zur . mxkt_lehrplan_tab_html() . '</div>'; }
 	if ( 'gespraech' === $v ) {
 		$k = sanitize_key( wp_unslash( $_GET['k'] ?? '' ) );
 		$ak = mxkt_aktuell(); if ( '' === $k ) { $k = $ak ? $ak['id'] : 'woche'; }
