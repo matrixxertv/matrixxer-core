@@ -1872,5 +1872,7 @@ add_action( 'wp_head', function () {
 		. $T . ' :is(b,strong){color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}'
 		. $T . ' small{color:#5a4a20!important;-webkit-text-fill-color:#5a4a20!important}'
 		. $T . ' i{filter:grayscale(1) sepia(1) saturate(1.6) brightness(.55)!important}'
+		. $S . '.mxse-p details.mxk-card.mxk-card>summary{background:transparent!important;border:0!important;border-left:0!important;border-radius:0!important;box-shadow:none!important;padding:4px 2px!important;margin:0!important}'
+		. $S . '.mxse-p details.mxk-card.mxk-card{padding:12px 16px!important}'
 		. '</style>';
 }, 300 );
