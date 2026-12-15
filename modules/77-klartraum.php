@@ -1714,7 +1714,6 @@ function mxkt_heute_html() {
 	$h .= '<div class="mxnm-p" data-p="tag">' . mxkt_tag_panel() . '</div>';
 	// Heute Abend
 	$l1 = '<p class="mxnm-k">Sag ihn beim Einschlafen langsam und mit Gewissheit.</p><p class="mxnm-gr">„' . esc_html( $satz ) . '“</p>';
-	if ( $heute ) { $l1 .= '<p class="mxnm-k">Deine Technik: ' . esc_html( implode( ', ', $heute ) ) . '. Der Ablauf steht unter „Nachts wach“.</p>'; }
 	$l1 .= mxkt_gew_form();
 	if ( '' !== $mis ) { $mk = '<p class="mxnm-k">Deine ersten Aufgaben für den Klartraum, die du mit ' . esc_html( $nm ) . ' erarbeitet hast:</p><ol class="mxnm-mis">'; foreach ( preg_split( '/\s*[·|]\s*/u', $mis ) as $mx ) { if ( '' !== trim( $mx ) ) { $mk .= '<li>' . esc_html( trim( $mx ) ) . '</li>'; } } $mk .= '</ol>'; }
 	else { $mk = '<p class="mxnm-k">Deine 3 ersten Aufgaben für den Klartraum. Du erarbeitest sie im Gespräch mit ' . esc_html( $nm ) . ', danach stehen sie hier.</p><a class="mxnm-b zwei" style="display:inline-block;text-decoration:none" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => 'h0b' ) ) ) . '">Mit ' . esc_html( $nm ) . ' erarbeiten</a>'; }
@@ -2020,11 +2019,14 @@ function mxkt_zeit( $id, $it ) {
 }
 // Übungen mit Abhak-Zeile (Tipp: geschafft, teilweise, nicht heute)
 function mxkt_ticken( $id, $it ) { return 'k9' === $id || in_array( $it['art'], mxkt_tagesart(), true ); }
+// Übungen, die nur über den früheren Sofort-Pfad nebenher laufen, stehen nicht mehr im Abend
+function mxkt_sofort_nebenher( $id ) { return function_exists( 'mxkt2_sofort_ids' ) && in_array( $id, mxkt2_sofort_ids(), true ) && ( mxkt_aktuell()['id'] ?? '' ) !== $id; }
 function mxkt_tick_rows( $zeit ) {
 	$nm = mxkt_name(); $akt = mxkt_aktuell(); $heute = current_time( 'Y-m-d' ); $lg = (array) ( mxkt_log()[ $heute ] ?? array() );
 	$ci = isset( $_GET['ci'] ) ? sanitize_key( wp_unslash( $_GET['ci'] ) ) : ''; $rows = ''; $offen = 0; $fertig = 0;
 	foreach ( mxkt_aktive() as $id => $it ) {
 		if ( ! mxkt_ticken( $id, $it ) || mxkt_zeit( $id, $it ) !== $zeit ) { continue; }
+		if ( 'abend' === $zeit && mxkt_sofort_nebenher( $id ) ) { continue; }
 		$x = $lg[ $id ] ?? null; $g = is_array( $x ) ? (string) ( $x['g'] ?? 'ja' ) : ''; $ok = '' !== $g && 'nein' !== $g;
 		$ok ? $fertig++ : $offen++;
 		$n = count( mxkt_item_log( $id ) ); $soll = max( 1, mxkt_tage_soll( $it ) );
@@ -2043,6 +2045,7 @@ function mxkt_ueb_liste( $zeit ) {
 	$l = '';
 	foreach ( mxkt_aktive() as $id => $it ) {
 		if ( mxkt_ticken( $id, $it ) || mxkt_zeit( $id, $it ) !== $zeit ) { continue; }
+		if ( 'abend' === $zeit && mxkt_sofort_nebenher( $id ) ) { continue; }
 		$kurz = mb_strlen( $it['text'] ) > 130 ? mb_substr( $it['text'], 0, 130 ) . ' …' : $it['text'];
 		$l .= '<li><b>' . esc_html( $it['titel'] ) . '</b><small>' . esc_html( $kurz ) . '</small></li>';
 	}
