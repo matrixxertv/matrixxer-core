@@ -488,6 +488,20 @@ function mxtg_ch_vorlagen_anlegen() {
 	update_option( 'mxtg_ch_plan', $pl, false );
 }
 add_action( 'init', 'mxtg_ch_vorlagen_anlegen', 14 );
+// 1.861.1: Die laufende Woche behält ihre Challenge (Gemeinsam dankbar), auch wenn die Liste länger geworden ist
+function mxtg_ch_woche_festhalten() {
+	if ( get_option( 'mxtg_ch_fest_1861' ) || ! get_option( 'mxtg_ch_vorlagen_1861' ) ) { return; }
+	update_option( 'mxtg_ch_fest_1861', 1, false );
+	$dk = null; foreach ( mxtg_ch_liste() as $c ) { if ( 'dankbarkeit' === $c['z'] && 0 === stripos( $c['titel'], 'Gemeinsam dankbar' ) ) { $dk = $c; break; } }
+	if ( ! $dk ) { foreach ( mxtg_ch_liste() as $c ) { if ( 'dankbarkeit' === $c['z'] ) { $dk = $c; break; } } }
+	if ( ! $dk ) { return; }
+	$pl = (array) mxtg_ch_plan(); $k = mxtg_ch_key( $dk ); $h = mxtg_woche_start( 0 ); $n = mxtg_woche_start( 1 );
+	$pl[ $h ] = $k;
+	if ( ( $pl[ $n ] ?? '' ) === $k ) { foreach ( mxtg_ch_liste() as $c ) { if ( mxtg_ch_key( $c ) !== $k ) { $pl[ $n ] = mxtg_ch_key( $c ); break; } } }
+	update_option( 'mxtg_ch_plan', $pl, false );
+	if ( function_exists( 'mxtg_ch_cache_leeren' ) ) { mxtg_ch_cache_leeren(); }
+}
+add_action( 'init', 'mxtg_ch_woche_festhalten', 16 );
 // Einmalig: Meditations-Challenge von 100 auf 600 Minuten (nur wenn noch 100 steht)
 add_action( 'init', function () {
 	if ( get_option( 'mxtg_ziele_v3' ) ) { return; } update_option( 'mxtg_ziele_v3', 1, false );
