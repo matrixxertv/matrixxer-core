@@ -1135,14 +1135,14 @@ function mxnn_js() {
     g=grp(c,"🌬️ Geruch, Klang, Körper");var eg=el("div","mxnn-g2");eg.style.marginTop="8px";EW[1][2].placeholder="Düfte selbst eintragen";EW[2][2].placeholder="Geräusche selbst eintragen";eg.appendChild(EW[1][2]);eg.appendChild(EW[2][2]);g.appendChild(eg)},
    orte:function(c){var g=grp(c,"✨ Traumzeichen"),zw=el("div","mxnn-fw");var zbau=function(){zw.innerHTML="";if((C.tz||[]).length)zw.appendChild(dm(paare(C.tz),tz,"Traumzeichen auswählen …"));
      var ez=el("div","mxnn-ez"),zi=inp("Selbst eintragen",60,""),zb=btn("mxnn-gh","+ Neu");ez.style.marginTop="0";zb.onclick=function(){var n=zi.value.trim();if(!n){zi.focus();return}zb.disabled=true;post({o:"zneu",name:n},function(f){zb.disabled=false;if(f){toast(f,1);return}(C.tz||[]).forEach(function(q){if(q.toLowerCase()===n.toLowerCase()&&tz.indexOf(q)<0)tz.push(q)});zbau()})};ez.appendChild(zi);ez.appendChild(zb);zw.appendChild(ez)};
-    zbau();g.appendChild(zw);g.appendChild(zfI);
+    zbau();g.appendChild(zw);
     [["📍 Orte",or,"Orte, mit Komma getrennt"],["👥 Personen",pe,"Personen, mit Komma getrennt"]].forEach(function(a){var go=grp(c,a[0]),oi=inp(a[2],200,a[1].join(", "));oi.oninput=function(){a[1].length=0;oi.value.split(",").forEach(function(q){q=q.trim();if(q)a[1].push(q)})};go.appendChild(oi)});
     if((C.asp||[]).length){g=grp(c,"🎭 Wer warst du im Traum?");g.appendChild(dd((C.asp||[]).map(function(x){return [x,x.replace(/\s*\(Oberaspekt\)$/,"")]}),fig))}
     if(!ATL)post({o:"atlas"},function(f){if(!f&&document.body.contains(wrapAll))zeig("orte")})},
    schlaf:function(c){var g,kurz=function(t){return String(t).replace(" aufgewacht","").replace("Keine Unterbrechung","Keine")};
     g=grp(c,"😴 Schlaf");var gr=el("div","mxnn-g2");(C.sl||[]).forEach(function(a){var x=el("div","mxnn-wx");x.appendChild(el("p","mxnn-lb3",a[1]));x.appendChild(dd(a[2].map(function(q){return [q[0],kurz(q[1])]}),slv[a[0]]));gr.appendChild(x)});var ux=el("div","mxnn-wx");ux.appendChild(el("p","mxnn-lb3","Uhrzeit (freiwillig)"));ux.appendChild(uhrI);gr.appendChild(ux);g.appendChild(gr);
 }};
-  SECS.forEach(function(a){var f=el("div","mxnn-fv mxnn-fv-"+a[0]),h=el("div","mxnn-fh"),bb=el("div","mxnn-fb2 mxnn-fs-"+a[0]);f.style.setProperty("--c",a[3]);h.appendChild(el("i","",a[1]));h.appendChild(el("b","",a[2]));h.appendChild(el("small","",""));f.appendChild(h);f.appendChild(bb);wrapAll.appendChild(f);secs[a[0]]={s:f,h:h,b:bb}});
+  SECS.forEach(function(a){var f=el("div","mxnn-fv mxnn-fv-"+a[0]),h=el("div","mxnn-fh"),bb=el("div","mxnn-fb2 mxnn-fs-"+a[0]);f.style.setProperty("--c",a[3]);h.appendChild(el("i","",a[1]));h.appendChild(el("b","",a[2]));var sm=el("small","");["color","-webkit-text-fill-color"].forEach(function(k){sm.style.setProperty(k,"#f0d78a","important")});sm.style.setProperty("opacity","1","important");h.appendChild(sm);f.appendChild(h);f.appendChild(bb);wrapAll.appendChild(f);secs[a[0]]={s:f,h:h,b:bb}});
   zeig=function(k){var li=k?[k]:SECS.map(function(q){return q[0]});li.forEach(function(x){var o=secs[x];o.b.innerHTML="";bau[x](o.b);kopf(x)});if(!k||k==="traum")fTitel()};
   var kopfAlle=function(){SECS.forEach(function(q){kopf(q[0])})};bd.addEventListener("input",kopfAlle);bd.addEventListener("click",function(){setTimeout(kopfAlle,40)});
   bd.appendChild(wrapAll);bd.appendChild(er);zeig();
