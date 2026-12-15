@@ -1,0 +1,794 @@
+{
+"1": {
+"titel": "Der erste Morgen",
+"aufgabe": "",
+"st": [
+{
+"t": "Ankommen",
+"x": "Du schiebst die schwere Holztür des Café Spinoza auf, und eine kleine Messingglocke klingelt über dir. Es riecht nach frisch gemahlenem Kaffee, warmer Butter und nassem Mantelstoff. Draußen fällt ein feiner Regen, hier drinnen ist es hell und leise. Die Dielen unter deinen Schuhen knarren ein wenig. Hinter dem Tresen nickt dir jemand zu und reicht dir eine dunkelgrüne Schürze. Der Stoff ist weich und noch warm vom Bügeln.",
+"k": true
+},
+{
+"t": "Die Schürze",
+"x": "Du bindest die Schürze hinter deinem Rücken zu. Der Knoten sitzt fest, und du spürst das leichte Ziehen an den Hüften. In der Schürzentasche steckt ein kleiner Block mit einem Bleistift, dessen Ende angekaut ist. Du siehst dich im Spiegel neben der Garderobe: ein vertrauter Blick, ein Fleck Mehl auf der Wange. Du wischst ihn weg. Aus der Küche klappert Geschirr, und jemand lacht dort gedämpft. Der Morgen im Café hat begonnen.",
+"k": true
+},
+{
+"t": "Der Raum",
+"x": "Du gehst langsam durch den Gastraum. Es gibt acht oder neun Tische aus dunklem Holz, jeder mit einer kleinen Vase, in der ein einzelner Zweig steht. Die Stühle sind unterschiedlich: einer mit Korbgeflecht, einer mit rotem Polster, einer mit hoher Lehne. An den Wänden hängen gerahmte Zeichnungen von Brillen, Händen und Schiffen. Durch die beschlagenen Fenster siehst du verschwommen die Straße und Regenschirme, die vorbeiziehen wie bunte Pilze.",
+"k": false
+},
+{
+"t": "Die Uhr",
+"x": "Über der Tür zur Küche hängt eine große runde Wanduhr mit schwarzem Rahmen und schmalen Zeigern. Du wirfst im Vorbeigehen einen Blick darauf, während du ein Tablett vom Tresen nimmst. Das Ticken ist laut und gleichmäßig, wie ein kleines Herz. Der Sekundenzeiger gleitet sacht über das Ziffernblatt, und du denkst nur kurz daran, dass du gleich einen Tisch am Fenster bedienen sollst. Das Tablett ist kühl und glatt unter deinen Fingern, darauf klirren zwei Gläser leise gegeneinander.",
+"k": true
+},
+{
+"t": "Der Tisch am Fenster",
+"x": "Am Fenster sitzt eine ältere Frau mit einem silbernen Zopf und liest in einem dicken Buch. Du stellst ein Glas Wasser vor sie hin, und sie bedankt sich ohne aufzusehen. Dabei fällt dein Blick wieder zur Uhr, und es wirkt, als hätte sie vorhin schon einmal diese Zeit gezeigt. Aber die Frau fragt dich nach einer Tasse Pfefferminztee, und du notierst es auf deinem Block. Der Bleistift kratzt leise über das Papier. Draußen platscht ein Tropfen von der Regenrinne.",
+"k": true
+},
+{
+"t": "Der Tee",
+"x": "Du gehst zum Tresen zurück, wo ein Kessel zu pfeifen beginnt. Der Dampf steigt in dünnen Fäden auf und beschlägt die Kacheln hinter dem Herd. Du nimmst eine weiße Tasse, legst ein Sieb mit getrockneten Minzblättern hinein und gießt das heiße Wasser darüber. Sofort steigt ein frischer, grüner Duft auf, der dir in die Nase kribbelt. Die Tasse wärmt deine Handflächen. Du stellst sie vorsichtig auf eine kleine Untertasse mit goldenem Rand.",
+"k": false
+},
+{
+"t": "Der Tisch in der Mitte",
+"x": "Du trägst den Tee zum Fenster und danach ein Stück Mohnkuchen zu einem jungen Mann in der Raummitte, der einen Stapel Papiere vor sich ausgebreitet hat. Er rückt ein wenig zur Seite, damit du den Teller abstellen kannst. Im Raum summen leise Gespräche, und eine Gabel klirrt auf Porzellan. Als du dich umdrehst, zeigt die Uhr über der Küche eine Zeit, die kurz vorher noch später war. Du schüttelst innerlich den Kopf und gehst zum nächsten Tisch.",
+"k": true
+},
+{
+"t": "Die Bestellung",
+"x": "Ein Paar am Eckplatz winkt dich heran. Sie wollen zwei Milchkaffee und einen Apfelkuchen mit Sahne. Du schreibst mit und wiederholst die Bestellung. Die Frau lacht über etwas, das ihr Begleiter geflüstert hat, und ihr Lachen klingt hell und warm. Auf dem Tisch liegt ein aufgeschlagener Stadtplan mit einem Kaffeefleck am Rand. Du spürst den Duft von Zimt, der aus der Küche herüberzieht. Wieder tickt die Uhr, ruhig, regelmäßig, aber irgendwie anders.",
+"k": true
+},
+{
+"t": "Hinter dem Tresen",
+"x": "Du füllst Milch in einen Krug und hältst die Dampfdüse hinein. Es zischt und gurgelt, und der Schaum wird dicht und glänzend. Du klopfst den Krug zweimal leicht auf die Arbeitsplatte, damit die Blasen platzen. Der Barista neben dir summt eine Melodie, die du nicht kennst. In der Kaffeemaschine glimmt ein kleines orangefarbenes Licht. Draußen wird der Regen etwas stärker und trommelt gleichmäßig gegen das Fenster.",
+"k": false
+},
+{
+"t": "Zwei Milchkaffee",
+"x": "Du trägst die beiden Tassen mit dem hellen Schaum zum Eckplatz. Auf jedem Schaumberg zeichnet sich ein kleines Blatt ab. Die Tassen sind schwer und warm, und du gehst sehr aufmerksam, damit nichts überschwappt. Als du abstellst, lächelt dich die Frau an und bedankt sich. Du siehst über ihre Schulter hinweg zur Uhr und hast kurz das unklare Gefühl, dass sie gerade eine Stunde früher zeigt als vor einem Augenblick. Dann bringst du den Apfelkuchen.",
+"k": true
+},
+{
+"t": "Die ruhige Stunde",
+"x": "Die Mittagsstunde ist vorbei, und das Café wird still. Du wischst einen Tisch ab und spürst die glatten Rillen im Holz unter dem feuchten Tuch. Jemand dreht in der Ecke die Musik leiser, ein ruhiges Klavier. Du streckst den Rücken und atmest tief durch. Das Licht im Raum ist weich geworden, golden an den Rändern, wie bei einem späten Nachmittag, obwohl es noch früh ist. Du lehnst dich kurz an den Tresen.",
+"k": false
+},
+{
+"t": "Feierabend",
+"x": "Die Glocke über der Tür klingelt ein letztes Mal, und die letzten Gäste ziehen ihre Mäntel an. Du stellst die Stühle hoch, einen nach dem anderen, und sie scharren leise über die Dielen. Du löschst das Licht über dem Tresen. Als du die Tür abschließt, bleibt dein Blick an der alten Wanduhr hängen. Sie zeigt eine Zeit, die gestern noch nicht dran war, und du spürst, wie sich die Welt hinter dem Ziffernblatt ganz leise dreht.",
+"k": true
+}
+]
+},
+"2": {
+"titel": "Die Gäste",
+"aufgabe": "",
+"st": [
+{
+"t": "Ankommen",
+"x": "Die Messingglocke klingelt, als du das Café Spinoza betrittst. Der Regen von gestern ist weg, und durch die hohen Fenster fällt klares Morgenlicht auf die Dielen. Es riecht nach Kaffee, Zimt und frisch gewaschenem Holz. Im Raum sitzen schon einige Gäste, und es ist ein wenig voller als sonst. Du hängst deinen Mantel an einen Haken, auf dem noch dein Name steht, mit Kreide geschrieben und etwas verwischt.",
+"k": true
+},
+{
+"t": "Die Schürze",
+"x": "Du ziehst die dunkelgrüne Schürze über den Kopf und bindest sie zu. Der Stoff riecht nach Waschmittel und ein bisschen nach Vanille. Im kleinen Spiegel prüfst du dein Haar und streichst eine Strähne zurück. Hinter dir macht der Barista mit großen Handgriffen die ersten Espressi. Die Mühle brummt tief und gleichmäßig. Du nimmst das Tablett, und das Metall ist noch kühl und glatt.",
+"k": true
+},
+{
+"t": "Die Karte",
+"x": "Auf jedem Tisch steht eine kleine Tafel mit der Tageskarte in weißer Kreideschrift. Heute gibt es Zitronenkuchen, Haferkekse und eine Suppe, deren Name du nicht lesen kannst, weil jemand einen Kringel über das Wort gemalt hat. Du wischst sie mit dem Finger sauber. Die Kreide klebt an deiner Fingerkuppe, fein und trocken. Aus der Küche weht ein Duft von Sellerie und Thymian herüber.",
+"k": false
+},
+{
+"t": "Die Uhr und die Blicke",
+"x": "Du schenkst an der Theke Wasser in Gläser ein. Das Plätschern ist hell und klar. Die Wanduhr tickt, und ihre Zeiger wandern in die falsche Richtung, aber du hast gerade andere Dinge im Kopf. Plötzlich wird es im Raum für einen Augenblick still, und alle Gäste drehen die Köpfe und sehen dich an, alle zugleich, ruhig und freundlich. Dann sprechen sie weiter, als wäre nichts gewesen, und das Klirren der Gabeln setzt wieder ein.",
+"k": true
+},
+{
+"t": "Der Tisch an der Säule",
+"x": "Du bringst einer Frau im roten Schal eine Tasse Schokolade. Die Tasse ist so heiß, dass du sie über den Rand der Schürze hältst. Sie bedankt sich und rührt mit einem langen Löffel um. Hinter ihr steht eine dicke Säule, mit alten Plakaten beklebt. Du spürst den Blick eines Mannes im Rücken, drehst dich um, aber er liest nur seine Zeitung. Die Uhr über der Küche zeigt eine Zeit, die kürzlich erst vorbei war.",
+"k": true
+},
+{
+"t": "Das Gebäck",
+"x": "Du holst ein Blech mit Haferkeksen aus dem Ofen. Die Hitze schlägt dir ins Gesicht, und der Duft von Butter und Zucker füllt den ganzen Raum. Du legst die Kekse auf ein Gitter und spürst die krümelige Wärme durch den Handschuh. Auf der Arbeitsfläche liegen noch ein paar Rosinen verstreut. Du sammelst sie in deine Handfläche und wirfst sie in einen Eimer.",
+"k": false
+},
+{
+"t": "Die Mittagsgäste",
+"x": "Gegen Mittag füllt sich das Café. Stimmen und Stuhlrücken, Mäntel auf Lehnen, ein Kinderwagen, der leise rollt. Du balancierst drei Teller auf einem Arm, mit Suppe, Brot und einem Salat mit Walnüssen. Die Teller sind warm, und du setzt jeden Schritt bedacht. Ein Mann mit rundem Brillengestell hebt die Hand, und als du hinsiehst, haben sich wieder alle zu dir gewandt, kurz, wie auf ein Zeichen, und wenden sich ebenso wieder ab.",
+"k": true
+},
+{
+"t": "Die Rechnung",
+"x": "Ein Gast möchte zahlen. Du tippst die Summe in die schwere alte Kasse, deren Tasten laut klacken. Das Fach springt mit einem hellen Klingeln auf, und der Geruch von Metall und Papier steigt auf. Der Gast zählt Münzen in deine Hand, die kühl und rau sind. Die Uhr schlägt hinter dir zur halben Stunde, nur dass die halbe Stunde rückwärts kommt. Du bedankst dich und lächelst.",
+"k": true
+},
+{
+"t": "Das Fenster",
+"x": "Du öffnest ein Fenster, um frische Luft hereinzulassen. Die Luft ist kühl und duftet nach nassem Stein und Laub. Eine Taube sitzt auf dem Sims und gurrt leise. Vom Hof her hörst du das Quietschen eines Fahrrads. Du lehnst dich ein wenig hinaus, und der Wind streicht dir über das Gesicht. Dann schließt du das Fenster wieder, und die Geräusche der Straße werden dumpf.",
+"k": false
+},
+{
+"t": "Der große Tisch",
+"x": "An dem langen Tisch in der Mitte sitzt eine Gruppe von sechs Leuten, die sich leise unterhalten. Du stellst eine große Kanne Tee und sechs Tassen ab. Jede Tasse klingt anders, wenn sie das Holz berührt. Als du dich zum Gehen wendest, verstummen alle gleichzeitig und schauen dir nach, ein langer Moment, in dem nur der Dampf aus der Kanne aufsteigt. Dann plaudern sie weiter, als hättest du dir das eingebildet.",
+"k": true
+},
+{
+"t": "Die Pause",
+"x": "Du setzt dich für einen Augenblick auf einen Hocker hinter dem Tresen und trinkst ein Glas Wasser. Es schmeckt kalt und ein wenig nach Zitrone. Deine Füße pochen leise nach den vielen Schritten. Der Barista reicht dir einen Keks, noch warm, mit einer Spur Zimt. Du knabberst daran und hörst dem Klavier zu, das aus der Ecke kommt, eine einfache Melodie, die sich wiederholt.",
+"k": false
+},
+{
+"t": "Feierabend",
+"x": "Das Licht draußen wird orange. Du wischst die letzten Tische ab, und das feuchte Tuch quietscht über das Holz. Die Gäste gehen nacheinander, und jeder grüßt dich mit einem kleinen Nicken, das ein wenig zu synchron wirkt. Du ziehst die Schürze aus und hängst sie an den Haken. Die Uhr über der Küche tickt rückwärts in den Abend hinein, und du gehst hinaus in die kühle Luft.",
+"k": true
+}
+]
+},
+"3": {
+"titel": "Die Puppen",
+"aufgabe": "",
+"st": [
+{
+"t": "Ankommen",
+"x": "Du betrittst das Café Spinoza. Die Messingglocke klingt heute ein wenig dumpfer, als wäre sie in Watte gepackt. Es riecht nach Kaffee, Orangenschale und einem Hauch von Staub. Das Licht ist gelblich und fällt schräg durch die Fenster, in denen kleine Staubkörner tanzen. Hinter dem Tresen hängt die dunkelgrüne Schürze am gewohnten Haken, und du greifst danach wie nach etwas Vertrautem.",
+"k": true
+},
+{
+"t": "Die Schürze",
+"x": "Du bindest die Schürze zu und fühlst das Ziehen an den Hüften. Du ziehst den Block aus der Tasche und prüfst, ob der Bleistift noch spitz ist. Der Barista schiebt dir einen Zettel hin, auf dem die reservierten Tische stehen. Seine Schrift ist schmal und schräg. Du liest die Namen zweimal, merkst sie dir und steckst den Zettel ein. Im Hintergrund klirren die Tassen, die zum Wärmen auf der Maschine stehen.",
+"k": true
+},
+{
+"t": "Die Blumen",
+"x": "Auf jedem Tisch wartet ein frischer Zweig in einer Glasvase. Du füllst Wasser nach und zupfst ein welkes Blatt ab. Es raschelt zwischen deinen Fingern. Der Zweig riecht harzig und süß. An der Wand vor dir hängt ein Spiegel mit angelaufenem Rahmen, in dem sich der Raum ein wenig verzerrt zeigt. Du putzt ihn mit dem Ärmel und siehst für einen Moment dein eigenes Gesicht, müde und freundlich.",
+"k": false
+},
+{
+"t": "Die stillen Gäste",
+"x": "Am Tisch neben der Garderobe sitzt ein Ehepaar in dunkler Kleidung. Du stellst zwei Tassen ab, und sie bedanken sich mit leiser, gleichmäßiger Stimme. Ihre Gesichter sind glatt und glänzen ein wenig wie bemalter Gips, und ihre Hände ruhen unbewegt auf dem Tisch. Trotzdem plaudern sie über das Wetter und über den Preis von Butter. Du nickst und gehst weiter. Hinter dir tickt die Uhr rückwärts.",
+"k": true
+},
+{
+"t": "Der Herr mit dem Hut",
+"x": "Ein Herr mit einem grauen Hut winkt dir zu. Er hat ein sehr gerades Lächeln und Augen, die sich nie ganz bewegen. Du bringst ihm eine Tasse schwarzen Kaffee, und er lobt den Duft. Seine Stimme klingt freundlich, aber ein wenig wie aus einem Radio. Du bemerkst, dass sich sein Ellbogen nicht biegt, wenn er die Tasse hebt, sie schwebt einfach zu seinem Mund. Dann sind alle Gäste einen Augenblick lang still und sehen dich an.",
+"k": true
+},
+{
+"t": "Das Telefon",
+"x": "Das alte Telefon am Tresen klingelt, ein rauer, lauter Ton. Du hebst den schweren Hörer ab, und er ist kühl und glatt am Ohr. Eine Stimme fragt nach einem Tisch für vier am Abend. Du notierst es mit dem Bleistift. Das Kabel, das sich um deine Finger wickelt, ist ein wenig klebrig. Nach dem Gespräch legst du den Hörer vorsichtig zurück und wischst dir die Hand an der Schürze ab.",
+"k": false
+},
+{
+"t": "Die Gruppe",
+"x": "Eine Gruppe am Fenster ruft nach der Rechnung. Du trittst heran, und die fünf Gäste sitzen sehr aufrecht, in modischen Kleidern, mit kleinen Etiketten am Handgelenk, die du kaum bemerkst. Sie lachen alle im selben Takt. Eine der Frauen reicht dir einen Geldschein, glatt und trocken wie Papier, und ihre Finger fühlen sich hart an. Du bedankst dich. Die Uhr läuft rückwärts, und die Gäste lachen weiter.",
+"k": true
+},
+{
+"t": "Das Kind",
+"x": "Ein kleines Mädchen mit Zöpfen sitzt auf einem hohen Stuhl und malt mit Buntstiften auf eine Serviette. Sie ist ein lebendiges Kind, mit roten Wangen, und ihre Stifte kratzen laut. Sie zeigt dir ihr Bild, ein Haus mit vielen Fenstern. Du lobst es, und sie strahlt. Am Nebentisch sitzt eine Puppe im Anzug und liest Zeitung, die sich nicht umblättert, obwohl sie dazu nickt. Das Mädchen kichert und flüstert dir nichts zu.",
+"k": true
+},
+{
+"t": "Hinter der Küche",
+"x": "Du holst frisches Brot aus der Küche. Die Küchentür schwingt leise, und im Raum dahinter steht der Koch und rührt in einem großen Topf. Der Dampf riecht nach Zwiebeln und Lorbeer. Er reicht dir einen Korb mit Brötchen, warm und knusprig, die beim Anfassen leise knistern. Du atmest den Duft ein und trägst den Korb hinaus. Hinter der Tür wird das Klappern der Töpfe leiser.",
+"k": false
+},
+{
+"t": "Das Gespräch",
+"x": "Du stellst den Brotkorb zwischen zwei Gäste, einen Mann im Anzug und eine Frau mit Federboa. Sie reden über eine Reise nach Süden, über Zitronenbäume und Meeresluft. Ihre Münder bewegen sich ein wenig anders als die Worte, aber du hörst die Sätze deutlich. Der Mann reicht dir ein Brötchen als Dank. Es ist warm und echt. Die Uhr rückwärts, die Stille, die Blicke. Du bleibst eine Sekunde zu lang stehen.",
+"k": true
+},
+{
+"t": "Die Dämmerung",
+"x": "Draußen wird es dunkler, und im Café gehen die kleinen Lampen an. Warmes Licht legt sich auf die Tische, und die Schatten der Zweige in den Vasen wachsen an der Wand. Du zündest eine Kerze an, deren Flamme sich beim Anzünden duckt und dann aufrichtet. Es riecht nach Wachs. Die Gäste sitzen ruhig, wie auf Fotos, und der Raum fühlt sich warm und gedämpft an.",
+"k": false
+},
+{
+"t": "Feierabend",
+"x": "Die Gäste gehen nacheinander, einige zu Fuß, andere werden von zwei Männern in Mänteln abgeholt und hinausgetragen, ganz selbstverständlich. Du hältst die Tür auf, und die kühle Luft streicht dir über die Arme. Die Glocke klingelt. Du löschst die Lampen, stellst die Stühle hoch und siehst im letzten Licht noch einmal zur Uhr. Sie läuft zurück, ruhig, wie eine alte Freundin.",
+"k": true
+}
+]
+},
+"4": {
+"titel": "Die Schwerkraft",
+"aufgabe": "",
+"st": [
+{
+"t": "Ankommen",
+"x": "Die Glocke klingelt, du trittst ein, und die Luft im Café Spinoza ist schwer und süß. Es riecht nach Karamell, Kaffee und Zimt. Ein leichter Nebel liegt über dem Boden, wie Atem an einem kalten Morgen. Deine Schritte klingen weich auf den Dielen. Du hängst den Mantel auf, und er sinkt langsam an dem Haken hinunter, wie ein Blatt im Wasser. Du denkst nicht weiter darüber nach.",
+"k": true
+},
+{
+"t": "Die Schürze",
+"x": "Du bindest die Schürze zu und holst deinen Block heraus. Der Bleistift liegt leicht in deiner Hand. Der Barista summt wieder seine unbekannte Melodie, und der Duft von frisch gemahlenem Kaffee steigt auf. Du schaust in den Spiegel neben der Garderobe und siehst hinter dir die Gäste an den Tischen: aufrecht, still, freundlich. Alles ist, wie es sein soll.",
+"k": true
+},
+{
+"t": "Das Licht",
+"x": "Das Licht fällt durch die Fenster in langen, goldenen Balken auf den Boden. Staubkörner schweben darin und steigen langsam hoch, funkelnd wie kleine Sterne. Du streckst die Hand aus und lässt sie durch den Lichtbalken gleiten. Er ist warm auf der Haut. Aus dem Hinterzimmer hörst du ein leises Rumpeln, wie von Fässern. Du gehst weiter und streifst die Tischkante.",
+"k": false
+},
+{
+"t": "Der Zucker",
+"x": "An einem Tisch füllst du die Zuckerdose auf. Du neigst die Packung, und die weißen Kristalle rieseln heraus, doch sie fallen nicht in die Dose, sondern steigen kurz wie Schnee in der Luft, bevor sie langsam hineinsinken. Das Rascheln ist ganz fein. Du schiebst den Deckel darauf. Die Uhr tickt rückwärts, und die Gäste sehen dich alle an und wenden sich dann ab. Eine Puppe nickt zustimmend.",
+"k": true
+},
+{
+"t": "Die Löffel",
+"x": "Du trägst ein Tablett mit Teelöffeln und Tassen. Die Löffel klirren leise, und einer löst sich und schwebt sanft über das Tablett, dreht sich einmal und senkt sich wieder. Du greifst ihn und legst ihn zurück, als wäre es alltäglich. Die Tasse darunter wiegt kaum etwas. Du stellst sie vor einen Gast, und sie bleibt eine Handbreit über dem Tisch stehen, bevor sie sich auf das Holz legt.",
+"k": true
+},
+{
+"t": "Die Serviette",
+"x": "Du faltest Servietten zu kleinen Dreiecken. Das Leinen ist steif und kühl, und es knistert, wenn du die Kanten glättest. Eine Serviette entgleitet dir und sinkt in langen Bögen zu Boden, wie eine Feder. Du siehst ihr nach und hebst sie auf. Der Barista fragt, ob alles in Ordnung ist, und du nickst. Er lächelt und poliert weiter ein Glas, das glänzt.",
+"k": false
+},
+{
+"t": "Der Tee im Glas",
+"x": "Du gießt an einem Tisch Tee in ein hohes Glas. Der Strahl ist dünn und dampfend und hellbraun. Er fällt gerade in das Glas, aber ein paar Tropfen lösen sich am Rand und steigen auf wie kleine goldene Perlen, schweben unter die Lampe und verschwinden im Licht. Du stellst die Kanne ab, und das Metall klingt hell. Der Gast, eine Puppe in blauem Kleid, bedankt sich höflich.",
+"k": true
+},
+{
+"t": "Der Schuh",
+"x": "Du gehst zwischen den Tischen hindurch und merkst, dass du mit jedem Schritt ein bisschen länger in der Luft bleibst, bevor deine Sohle den Boden berührt. Es fühlt sich an wie Gehen auf einem weichen Teppich im Mondlicht. Ein Gast hebt seinen Stuhl, ohne sich zu bücken, mit einem Finger. Du lächelst. Die Uhr läuft rückwärts, und ihre Zeiger wiegen sich träge.",
+"k": true
+},
+{
+"t": "Die Treppe",
+"x": "Du gehst die schmale Treppe zum Lager hinunter. Die Stufen knarren, und die Luft wird kühler und riecht nach Holz und Staub. Du nimmst einen Sack Mehl auf die Schulter, der überraschend leicht ist. Oben im Café hörst du gedämpft die Stimmen, die Klaviermusik, das Klirren. Du trägst den Sack hinauf, als wäre er ein Kissen, und stellst ihn ab.",
+"k": false
+},
+{
+"t": "Das Tablett",
+"x": "Du hebst ein volles Tablett mit Gläsern, Tellern und einer kleinen Vase. Du musst es nicht tragen, es ruht in deinen Händen und folgt dir wie ein folgsamer Vogel. Du schreitest durch den Raum, und die Gläser klingen leise. Die Gäste blicken dir nach, alle zugleich, und ein Hauch von Kälte streift deinen Nacken. Dann wenden sie sich ab, und das Gemurmel kehrt zurück.",
+"k": true
+},
+{
+"t": "Die Fensterbank",
+"x": "Du stellst dich an das Fenster und siehst nach draußen. Auf der Straße gehen Menschen langsam, als wateten sie durch Wasser, und ein Regenschirm schwebt ein Stück über einer Frau. Ein Hund springt hoch und kommt erst nach einer Weile wieder zu Boden. Du lehnst die Stirn an das kühle Glas und atmest aus. Das Glas beschlägt kurz und wird wieder klar.",
+"k": false
+},
+{
+"t": "Feierabend",
+"x": "Du ziehst die Schürze aus, und sie sinkt langsam wie ein Tuch zu Boden. Du fängst sie auf und hängst sie an den Haken. Die Gäste verlassen das Café, einer nach dem anderen, und ihre Schritte klingen leise und weit. Du löschst das Licht. Als du dich an der Tür umdrehst, hängt die Uhr an der Wand und tickt rückwärts. Du schließt hinter dir ab, und der Schlüssel fühlt sich schwer und warm an.",
+"k": true
+}
+]
+},
+"5": {
+"titel": "Der Tee fließt nach oben",
+"aufgabe": "",
+"st": [
+{
+"t": "Ankommen",
+"x": "Du schiebst die Tür auf, und die Messingglocke klingelt in einer tiefen Tonlage, die du so noch nie gehört hast. Das Café Spinoza ist voller als sonst, und es duftet nach Tee, Vanille und nasser Wolle. Auf dem Boden glänzen ein paar Wasserflecken. Der Barista begrüßt dich mit einem Nicken und reicht dir die Schürze. Du bindest sie zu und gehst an die Arbeit.",
+"k": true
+},
+{
+"t": "Die Karte",
+"x": "Du nimmst eine Speisekarte vom Stapel, um sie auf den Tisch zu legen. Das Papier ist dick und fühlt sich leicht rau an. In schwungvoller Schrift stehen die Gerichte dort: Kürbissuppe, Walnusstorte, Kamillentee. Du liest die Zeilen, und die Buchstaben scheinen sich zu ordnen, wie bei einem müden Auge. Du blinzelst und liest sie noch einmal. Dann legst du die Karte auf den Tisch und streichst sie glatt.",
+"k": true
+},
+{
+"t": "Das Ritual",
+"x": "Jeden Morgen stellst du an jeden Tisch ein Glas Wasser mit einer Zitronenscheibe. Du füllst die Gläser aus einer schweren Karaffe, und das Wasser perlt hell. Die Zitronenscheiben sind kühl und feucht, und ihr Duft hängt frisch in der Luft. Eine Fliege summt an der Scheibe. Du stellst die Gläser ab, eins nach dem anderen, bis die Karaffe leer ist.",
+"k": false
+},
+{
+"t": "Der Tee, der steigt",
+"x": "Eine Frau bestellt Rooibostee. Du gießt ihn aus der Kanne in ihre Tasse. Der dunkelrote Strahl fließt hinein, aber dann erhebt sich die Flüssigkeit aus der Tasse und steigt als schmales Band zur Decke, wo sie sich in einem kleinen Teich unter der Lampe sammelt. Du stellst die leere Tasse vor die Frau, und sie lächelt dankbar. Die Uhr läuft rückwärts, und die Gäste blicken dich alle an.",
+"k": true
+},
+{
+"t": "Die Tafel",
+"x": "An der Tafel am Eingang stehen die Angebote des Tages. Du willst sie ergänzen und nimmst die Kreide. Der Staub fällt fein auf deinen Handrücken. Du schreibst „Apfelstrudel“, und während du schreibst, ordnen sich die Buchstaben um und lesen sich als ein anderes Wort. Du streichst darüber und schreibst es noch einmal. Hinter dir räuspert sich eine Puppe in grauem Kostüm und nickt zustimmend.",
+"k": true
+},
+{
+"t": "Das Geschirr",
+"x": "Du räumst Geschirr in die Spüle. Das heiße Wasser plätschert, Schaum steigt in dichten Wolken auf, und der Duft von Zitronenseife füllt die Küche. Du spülst Tassen, Teller und Löffel und stellst sie auf das Abtropfgitter. Das Porzellan ist glatt und klingt, wenn es aneinanderstößt. Du trocknest dir die Hände an der Schürze und hörst nebenan das Klavier.",
+"k": false
+},
+{
+"t": "Der Tisch am Ofen",
+"x": "Du bringst einem Mann am Kachelofen eine Kanne Tee. Es ist warm hier, und das Holz knistert im Ofen. Du gießt ein, und wieder steigt der Tee in einem feinen Bogen nach oben und tropft von der Decke zurück in die Kanne. Der Mann, ein Herr mit Zylinder, schaut interessiert nach oben, und schon sehen alle Gäste auf dich. Dann plaudern sie wieder, und die Uhr tickt rückwärts.",
+"k": true
+},
+{
+"t": "Die Rechnung",
+"x": "Du legst eine Rechnung auf den Tisch eines Paares. Die Zahlen darauf verändern sich, wenn du sie ansiehst, mal zwölf, mal einundzwanzig, mal eine Zahl, die du nicht lesen kannst. Du blinzelst, und sie bleiben auf der Summe stehen, die die Frau mit einem Lächeln bezahlt. Ihre Hände sind aus bemaltem Holz, aber sie zählt die Münzen geschickt. Du bedankst dich und gehst, den Block fest in der Hand.",
+"k": true
+},
+{
+"t": "Die Pause am Hinterhof",
+"x": "Du trittst durch die Hintertür in den kleinen Hof. Die Luft ist kühl und riecht nach feuchter Erde. Zwischen Kisten und Fahrrädern wächst ein kleiner Baum mit gelben Blättern, die im Wind leise rascheln. Du atmest tief ein und setzt dich auf eine Kiste. Ein Spatz hüpft herbei und pickt nach Krümeln. Aus dem Café hörst du gedämpft die Stimmen und das Klirren.",
+"k": false
+},
+{
+"t": "Der große Kessel",
+"x": "Du füllst den großen Kessel mit Wasser und stellst ihn auf den Herd. Das Wasser rauscht in das Metall, und du hörst, wie es sich erhitzt. Als es zu kochen beginnt, steigt der Dampf nicht zur Decke, sondern fließt in dünnen Fäden zu Boden und sammelt sich wie Nebel um deine Füße. Das Pfeifen klingt hell. Hinter dir lachen die Gäste im selben Takt, und die Uhr rückwärts tickt weiter.",
+"k": true
+},
+{
+"t": "Das letzte Stück Kuchen",
+"x": "Am Tresen steht ein letztes Stück Nusstorte unter der Glashaube. Du hebst die Haube ab, und der Duft von gerösteten Nüssen strömt dir entgegen. Du stichst mit der Gabel hinein, und der Teig gibt weich nach. Du setzt dich kurz und isst einen Bissen, süß und ein wenig bitter. Der Barista zwinkert dir zu und putzt eine Tasse.",
+"k": false
+},
+{
+"t": "Feierabend",
+"x": "Die Lichter werden gedimmt, und die Gäste ziehen sich zurück, die lebendigen wie die aus Holz und Gips. Du hängst die Schürze auf. Als du dich verabschiedest, steigt der Rest Tee aus der Kanne in einem langen Faden zur Decke und verschwindet in der Dunkelheit. Du lächelst und schließt die Tür. Draußen ist die Nacht kühl und klar, und dein Atem bildet kleine Wolken.",
+"k": true
+}
+]
+},
+"6": {
+"titel": "Das Café verwandelt sich",
+"aufgabe": "",
+"st": [
+{
+"t": "Ankommen",
+"x": "Die Glocke klingelt, du trittst ein, und das Café Spinoza ist anders und doch vertraut. Die Wände sind wärmer gefärbt, ein Ton zwischen Honig und Bernstein. Es duftet nach Kaffee, Rosen und Regen. Der Boden unter deinen Füßen gibt ein wenig nach, wie Moos. Du hängst den Mantel auf, bindest die Schürze um und nimmst das Tablett, als hättest du das schon tausendmal getan.",
+"k": true
+},
+{
+"t": "Der Raum",
+"x": "Du gehst durch den Raum und prüfst die Tische. Die Zweige in den Vasen tragen heute Blüten, weiß und mit einem leisen Duft von Jasmin. Die Stühle sind alle ein wenig größer, als du sie in Erinnerung hast, oder du bist kleiner. Die Gäste am Tisch an der Säule sehen dich an, alle zugleich, und lächeln. Eine Puppe im roten Kleid winkt dir mit einer steifen Hand zu.",
+"k": true
+},
+{
+"t": "Die Zeit",
+"x": "Du blickst zur Wanduhr, die rückwärts tickt. Heute hat sie keine Ziffern mehr, nur kleine Punkte. Du bleibst kurz stehen und hörst ihrem Ticken zu, gleichmäßig und beruhigend, wie ein Herz in der Wand. Du denkst an nichts. Dann holt dich das Klingeln der Kasse zurück, und du gehst zum Tresen, wo schon drei Bestellungen warten.",
+"k": false
+},
+{
+"t": "Das Fenster",
+"x": "Du bringst einer Frau am Fenster ihren Tee, der, kaum eingegossen, in einer feinen Spirale zur Decke steigt. Du siehst durch die Scheibe, und draußen liegt nicht mehr die Straße, sondern ein weites, glitzerndes Meer mit kleinen Booten. Möwen kreisen, und das Wasser leuchtet in Türkis. Du hörst das ferne Rauschen. Die Frau zuckt mit den Schultern, als wäre es der übliche Ausblick, und trinkt aus ihrer leeren Tasse.",
+"k": true
+},
+{
+"t": "Der Boden",
+"x": "Du gehst mit einem Tablett zum Eckplatz, und plötzlich ist die Decke unter deinen Füßen. Du gehst auf Holzbalken und Lampenfüßen, und die Tische hängen über dir wie umgestülpte Inseln, die Gäste kopfüber auf ihren Stühlen, ganz gelassen. Das Tablett liegt ruhig in deiner Hand, kein Tropfen fällt. Du stellst die Tasse an die Decke, und sie bleibt dort stehen. Dann ist der Boden wieder unter dir.",
+"k": true
+},
+{
+"t": "Der Besucher",
+"x": "Ein Mann tritt ein, den du zu kennen glaubst, ohne zu wissen woher. Er trägt einen langen Mantel und hat Regentropfen im Haar. Er nickt dir zu und setzt sich an einen leeren Tisch. Du holst ihm eine Speisekarte. Seine Hand ist warm, als er sie nimmt. Du fragst nach seinen Wünschen, und er bestellt eine Tasse heiße Milch mit Honig. Du lächelst und gehst zur Küche.",
+"k": false
+},
+{
+"t": "Die heiße Milch",
+"x": "In der Küche rührst du Milch in einem kleinen Topf, bis sie leise dampft. Du gibst einen Löffel Honig dazu, der in langen goldenen Fäden hineinläuft. Der Duft ist weich und süß. Du gießt die Milch in einen Becher, und sie steigt nicht zur Decke, sondern bleibt, wo sie ist, was dir fast befremdlich vorkommt. Du trägst den Becher hinaus, und die Uhr rückwärts tickt weiter, und alle Gäste sehen dich an.",
+"k": true
+},
+{
+"t": "Die Wand",
+"x": "Du stellst dem Mann den Becher hin und bemerkst an der Wand hinter ihm eine Tür, die vorher nicht da war. Sie ist klein und blau, mit einem Messinggriff. Du siehst sie an, und der Mann sagt: „Die war schon immer da.“ Seine Stimme klingt wie aus der Ferne. Du nickst, und ohne dich zu entscheiden, gehst du zu der Tür und legst die Hand auf den kühlen Griff.",
+"k": true
+},
+{
+"t": "Dahinter",
+"x": "Du öffnest die blaue Tür einen Spalt. Dahinter liegt ein kleiner Raum voller Bücher, bis unter die Decke gestapelt, und es riecht nach altem Papier und Leder. Ein schmaler Streifen Sonne fällt auf einen Lesesessel. Du trittst ein und streichst mit den Fingern über die Buchrücken, rau und glatt, mit goldenen Buchstaben. Hinter dir ist das Murmeln des Cafés leise geworden.",
+"k": false
+},
+{
+"t": "Das Buch",
+"x": "Du ziehst ein Buch aus dem Regal, es hat einen grünen Einband. Du schlägst es auf, und die Seiten sind leer, bis du hinsiehst. Dann bilden sich Sätze, die sich beim Lesen wieder auflösen. Du liest sie zweimal, und beide Male sagen sie etwas anderes. Draußen im Café klirrt Geschirr, und die Gäste sehen alle zu dir hinüber, durch die offene Tür, freundlich und still.",
+"k": true
+},
+{
+"t": "Zurück",
+"x": "Du schließt das Buch und stellst es zurück. Du gehst durch die blaue Tür zurück ins Café, in dem die Decke wieder oben ist und der Boden unten. Das Fenster zeigt wieder die Straße im Regen. Der Mann im Mantel ist verschwunden, nur der leere Becher steht noch da, noch warm. Du nimmst ihn und trägst ihn zur Spüle.",
+"k": false
+},
+{
+"t": "Feierabend",
+"x": "Du ziehst die Schürze aus und hängst sie an den Haken. Die Gäste ziehen ihre Mäntel an, die lebendigen und die aus Gips, und du hältst die Tür auf. Der Regen draußen riecht nach Meer. Du löschst das Licht, und im Dunkeln leuchten die Punkte der Uhr, die rückwärts weiterläuft. Du trittst hinaus, und die Tür fällt hinter dir leise ins Schloss, und du weißt, morgen ist alles wieder ein wenig anders.",
+"k": true
+}
+]
+},
+"7": {
+"titel": "Der Bahnhof",
+"aufgabe": "Du bringst ein kleines Paket zu Gleis 9 und übergibst es einer Person mit grünem Schal.",
+"st": [
+{
+"t": "Die Halle",
+"x": "Du stehst in einer riesigen Bahnhofshalle mit gläsernem Dach, durch das ein blasses Morgenlicht fällt. Es riecht nach Kaffee, heißem Metall und Regen auf Stein. Menschen eilen vorbei, Rollkoffer rattern über die Fliesen, und irgendwo pfeift ein Zug. In deinen Händen liegt ein kleines Paket, in braunes Papier gewickelt und mit einer roten Schnur verknotet. Es ist leicht und warm, als hätte es lange in der Sonne gelegen.",
+"k": true
+},
+{
+"t": "Der Auftrag",
+"x": "Neben dir steht ein Mann in Uniform, der dir einen Zettel hinhält. Darauf steht in blauer Tinte: Gleis 9, grüner Schal. Du nickst, steckst den Zettel in die Manteltasche und fühlst das raue Papier. Der Mann tippt an seine Mütze und geht. Du hörst seine Schritte noch eine Weile nachhallen, dann sind sie im Stimmengewirr verschwunden. Du hebst das Paket an und gehst los.",
+"k": true
+},
+{
+"t": "Der Kiosk",
+"x": "Du kommst an einem Kiosk vorbei, an dem Zeitungen in bunten Reihen hängen. Der Verkäufer faltet Münzen in Papiertütchen. Du kaufst eine Flasche Wasser, die kühl und beschlagen in deiner Hand liegt. Du trinkst einen Schluck und spürst, wie es dir die Kehle hinunterläuft. Ein Kind zieht an der Hand seiner Mutter und zeigt auf bunte Bonbons im Glas. Dann ruft ein Lautsprecher etwas, das du nicht verstehst.",
+"k": false
+},
+{
+"t": "Die Tafel",
+"x": "Du blickst zur großen Anzeigetafel unter dem Glasdach. Die Zeilen klappern und drehen sich wie früher bei alten Tafeln. Statt Uhrzeiten und Städten stehen dort Wörter: Sommer, Mittag, Treppe, Zuhause. Du folgst mit den Augen der Zeile, auf der Gleis 9 steht, daneben das Wort Abendrot. Du schiebst das Paket unter den anderen Arm und gehst weiter, während die Tafel hinter dir leise rattert.",
+"k": true
+},
+{
+"t": "Die Rolltreppe",
+"x": "Die Rolltreppe zu den Bahnsteigen ist lang und aus blankem Stahl. Du stellst dich auf die Stufe und lässt dich tragen. Das Gummi des Handlaufs gleitet warm und leicht klebrig durch deine Hand. Du fährst hinab, aber nach einer Weile merkst du, dass du hinaufgefahren bist, und der Boden der Halle liegt unter dir wie ein Mosaik. Die Menschen darunter gehen dennoch mit dem Kopf nach oben.",
+"k": true
+},
+{
+"t": "Der Bahnsteig",
+"x": "Du erreichst den Bahnsteig, der sich lang und grau in den Dunst zieht. Die Luft riecht nach Öl und Regen, und ein kalter Windzug streicht dir um die Beine. An den Pfeilern kleben alte Plakate, deren Farben ausgeblichen sind. Du gehst zwischen wartenden Reisenden hindurch, die ihre Koffer fest umklammern. Ein Hund liegt neben einer Bank und schnarcht leise. Du zählst die Gleisnummern an den Schildern.",
+"k": false
+},
+{
+"t": "Gleis 9",
+"x": "Du findest Gleis 9, das ein wenig abseits liegt. Ein Zug fährt ein, aber er rollt nicht auf den Schienen, sondern gleitet etwa mannshoch über dem Bahnsteig, lautlos, wie ein langer, silberner Fisch. Die Türen öffnen sich oben, und die Reisenden steigen über kleine Leitern aus. Du hältst das Paket fest und suchst unter ihnen nach einem grünen Schal. Die Luft vibriert leicht.",
+"k": true
+},
+{
+"t": "Der grüne Schal",
+"x": "Am Ende des Zuges erkennst du eine Frau mit einem grünen Schal, der sich bei jeder Bewegung wie Wasser kräuselt. Sie sieht dich an und lächelt, als hätte sie gewartet. Du trittst näher und streckst ihr das Paket entgegen. Ihre Hände sind kühl, als sie es annimmt. Sie öffnet die Schnur, ohne sie zu lösen, und im Papier liegt nichts als ein warmer Lichtschein.",
+"k": true
+},
+{
+"t": "Die Bank",
+"x": "Du setzt dich auf eine Bank neben dem Gleis und atmest durch. Das Holz ist rau und kalt, und unter dir spürst du die Vibrationen des Zuges. Die Frau mit dem Schal ist verschwunden, aber ihr Duft von Lavendel liegt noch in der Luft. Neben dir hat jemand eine Zeitung liegen lassen. Du blätterst, und die Seiten sind voller Fotos von Orten, die du kennst.",
+"k": false
+},
+{
+"t": "Der Rückweg",
+"x": "Du gehst zurück durch die Halle, aber sie ist anders. Die Fliesen bilden Muster aus Wellen, die sich beim Gehen bewegen. Die Anzeigetafel zeigt jetzt dein Alter und das Wort Zukunft. Die Menschen gehen langsam, und ihre Schatten laufen vor ihnen her. Du hörst in der Ferne den Zug, der über den Köpfen schwebt, und dein eigener Schritt hallt nach, doch ein wenig später als erwartet.",
+"k": true
+},
+{
+"t": "Der Brunnen",
+"x": "In der Mitte der Halle steht ein Brunnen, dessen Wasser nach oben in ein Becken unter dem Glasdach fließt. Du hältst die Hand in den Strahl, und er ist kühl und kitzelnd. Münzen glänzen am Grund, und ein kleiner Fisch zieht seine Bahn. Du setzt dich an den Rand und siehst dem Wasser zu, das aufsteigt und im Licht zu Tropfen zerstäubt.",
+"k": false
+},
+{
+"t": "Der Ausgang",
+"x": "Du erreichst die große Drehtür am Ausgang. Das Glas ist beschlagen, und dahinter ziehen Straßenlichter vorbei. Du schiebst die Tür an, sie dreht sich langsam, und du trittst hinaus in den kühlen Abend. Die Luft riecht nach Regen und Gebratenem. Hinter dir ruft die Tafel leise ein Wort, das du nicht verstehst, und der Bahnhof schließt sich wie ein Buch.",
+"k": true
+}
+]
+},
+"8": {
+"titel": "Die Bibliothek",
+"aufgabe": "Du suchst ein bestimmtes Buch mit blauem Rücken im dritten Stock und bringst es zum Lesepult.",
+"st": [
+{
+"t": "Der Eingang",
+"x": "Eine hohe Eichentür öffnet sich vor dir, und du betrittst die große Bibliothek. Es riecht nach altem Papier, Wachs und Staub, wie ein warmer Atem aus vielen Jahren. Das Licht kommt aus hohen Bogenfenstern und fällt in langen Streifen auf den Marmorboden. Deine Schritte hallen leise. Am Tresen sitzt eine Frau mit Brille und schreibt in ein Buch, ohne aufzusehen.",
+"k": true
+},
+{
+"t": "Der Zettel",
+"x": "Die Bibliothekarin schiebt dir einen kleinen Zettel hin, auf dem ein Titel und eine Regalnummer stehen. Das Buch hat einen blauen Rücken und liegt im dritten Stock. Der Zettel fühlt sich weich und ein wenig brüchig an. Du bedankst dich, und die Frau nickt, ohne die Feder zu heben. Hinter dir flüstern zwei Studenten, und jemand blättert eine Seite um.",
+"k": true
+},
+{
+"t": "Das Foyer",
+"x": "Im Foyer stehen große Globen auf Holzständern, und du drehst einen, der leise knarrt. Die Kontinente sind in sanften Farben gemalt, und an den Rändern stehen winzige Schiffe. Du fährst mit dem Finger über die glatte Fläche. An der Wand hängen Porträts von strengen Männern mit Bärten, deren Augen dir zu folgen scheinen. Eine Uhr schlägt irgendwo dumpf.",
+"k": false
+},
+{
+"t": "Die Treppe",
+"x": "Du nimmst die breite Steintreppe nach oben. Die Stufen sind ausgetreten und kühl, das Geländer glatt. Du steigst höher, Stockwerk um Stockwerk, aber als du oben ankommst, stehst du im Erdgeschoss neben dem Tresen. Die Bibliothekarin schreibt noch immer. Du kehrst um und steigst wieder hinauf, und diesmal führt dich dieselbe Treppe tatsächlich nach oben, in den zweiten Stock.",
+"k": true
+},
+{
+"t": "Die Regale",
+"x": "Im zweiten Stock reihen sich die Regale in endlosen Gängen. Die Bücher sind in Leder gebunden, in Rot, Braun und Grün. Du gehst an ihnen entlang und hörst, wie sich hinter dir die Regale leise verschieben, ein sanftes Gleiten von Holz auf Holz. Wenn du dich umdrehst, steht alles am selben Platz. Du liest die Titel, und sie verändern sich, sobald du sie genau anschaust.",
+"k": true
+},
+{
+"t": "Der Lesesaal",
+"x": "Du kommst an einem Lesesaal vorbei, in dem grüne Lampen auf langen Tischen stehen. Menschen lesen, den Kopf in die Hand gestützt. Ein Mann blättert sehr langsam, eine Frau schreibt hastig. Es herrscht eine tiefe Stille, nur das Atmen und das Rascheln der Seiten. Du siehst eine alte Karte an der Wand, auf der Flüsse ineinanderlaufen. Dann gehst du weiter, leise auf Zehenspitzen.",
+"k": false
+},
+{
+"t": "Der dritte Stock",
+"x": "Eine schmale Wendeltreppe führt in den dritten Stock. Sie ist aus Eisen, und jede Stufe klingt unter deinen Schuhen wie eine Glocke. Oben ist die Luft dünn und warm, und die Regale reichen bis in die Dunkelheit der Decke. Du suchst die Nummer auf deinem Zettel. Die Zahlen an den Regalen stimmen nicht mit der Reihenfolge überein, aber du findest den richtigen Gang.",
+"k": true
+},
+{
+"t": "Das blaue Buch",
+"x": "Zwischen Hunderten brauner Rücken schimmert ein blauer. Du ziehst das Buch heraus. Es ist schwerer, als du dachtest, und der Einband fühlt sich an wie Samt. Auf dem Rücken steht dein Zettel-Titel, aber als du ihn ein zweites Mal liest, steht dort ein anderes Wort. Du schlägst das Buch auf, und ein Duft von Zimt steigt aus den Seiten. Die Zeilen schimmern.",
+"k": true
+},
+{
+"t": "Die Leiter",
+"x": "Du brauchst eine Leiter, um ein Buch am obersten Brett zu erreichen. Sie rollt auf einer Schiene leise an der Wand entlang. Du steigst hinauf, Sprosse um Sprosse, und das Holz knarrt. Oben siehst du über die Gänge hinweg wie über eine Stadt. Das Buch auf dem Brett ist leer. Du klopfst den Staub ab und stellst es zurück.",
+"k": false
+},
+{
+"t": "Das Lesepult",
+"x": "Mit dem blauen Buch unter dem Arm gehst du zum Lesepult in der Mitte des Saals. Die Gänge zwischen den Regalen sind jetzt länger, und die Tische rücken ein Stück weg, wenn du dich nähern willst. Du gehst schneller, und sie bleiben, wo sie sind. Auf dem Pult liegt ein Lesezeichen aus Seide, das sich sanft bewegt, als atmete es. Du legst das Buch darauf.",
+"k": true
+},
+{
+"t": "Die Stille",
+"x": "Du stehst allein am Pult. Aus der Tiefe der Bibliothek hörst du ein leises Summen, wie von vielen flüsternden Stimmen. Das Licht flackert, und für einen Moment wirken alle Bücher wie schlafende Tiere. Du legst die Hand auf den Einband und spürst die Wärme darunter. Dann wird alles wieder still, und die Staubkörner stehen reglos im Licht.",
+"k": false
+},
+{
+"t": "Der Abschied",
+"x": "Die Bibliothekarin tritt neben dich und blättert in dem Buch, als wäre es ihr eigenes. Sie lächelt, und ihre Brille spiegelt Lichtpunkte. Du bedankst dich. Als du gehst, führt dich die Treppe diesmal nach unten, wie sie soll, und die Eichentür öffnet sich von selbst. Draußen riecht die Luft nach Herbst, und hinter dir fällt die Tür leise ins Schloss.",
+"k": true
+}
+]
+},
+"9": {
+"titel": "Das Schiff",
+"aufgabe": "Du bringst dem Kapitän eine Karte und holst im Gegenzug einen Schlüssel.",
+"st": [
+{
+"t": "An Deck",
+"x": "Du stehst auf den Planken eines großen Segelschiffs. Der Wind riecht nach Salz und Teer, und die Segel knattern hoch über dir wie Flügel. Unter deinen Füßen schwankt das Holz sanft. Möwen schreien, und die Sonne wärmt dir das Gesicht. In deiner Hand liegt eine zusammengerollte Karte, mit einem Lederband gebunden, glatt und leicht gewellt.",
+"k": true
+},
+{
+"t": "Der Auftrag",
+"x": "Ein Matrose mit sonnengebräuntem Gesicht tritt auf dich zu. Er sagt, der Kapitän warte in der Kajüte, und er wolle die Karte sehen. Dafür gebe es einen Schlüssel. Seine Stimme ist rau und freundlich. Er zeigt mit dem Daumen über die Schulter. Du nickst, schlingst das Lederband fester und gehst über das Deck, während die Taue ächzen und die Wellen gegen den Rumpf klatschen.",
+"k": true
+},
+{
+"t": "Das Tau",
+"x": "Du steigst über aufgerollte Taue und Fässer, die nach Pech riechen. Ein Junge sitzt auf einer Kiste und flickt ein Netz, seine Finger sind flink. Er summt ein Lied und blickt nicht auf. Eine Kette klirrt, wenn das Schiff sich neigt. Die Gischt spritzt dir in kleinen kalten Tropfen ins Gesicht, und du leckst das Salz von der Lippe.",
+"k": false
+},
+{
+"t": "Das Meer",
+"x": "Du trittst an die Reling und siehst nach unten, aber da ist kein Wasser. Du blickst nach oben, und dort wogt das Meer, groß und blau, mit Schaumkronen wie ein umgestürzter Himmel, und die Sonne scheint durch das Wasser auf das Deck. Fische ziehen über dir vorbei, silbern und träge. Du hältst dich an der Reling fest, und das Holz ist warm und rissig unter deiner Hand.",
+"k": true
+},
+{
+"t": "Der Matrose",
+"x": "Ein alter Matrose mit zerschlissenem Hut spricht dich an. Er fragt, ob du den Wind hören kannst, und sagt, der Wind spreche rückwärts, wenn man nur lange genug hinhört. Er sagt, die Karte sei leichter als ihr Name und der Schlüssel schwerer als sein Schloss. Du verstehst die Worte einzeln, aber nicht zusammen. Du nickst höflich. Er grinst und klopft auf sein Fass.",
+"k": true
+},
+{
+"t": "Die Küche",
+"x": "Du kommst an der Kombüse vorbei, aus der es nach Eintopf und Zwiebeln riecht. Der Koch rührt in einem schwarzen Kessel, und sein Löffel klappert gegen das Eisen. Er reicht dir ein Stück Schiffszwieback, hart und trocken, das zwischen den Zähnen knackt. Du kaust und schmeckst Salz und Mehl. Über dem Herd baumeln getrocknete Fische, die im Takt des Schiffes pendeln.",
+"k": false
+},
+{
+"t": "Die Kajüte",
+"x": "Du klopfst an die Kajütentür, die aus dunklem Holz mit Messingbeschlägen besteht. Eine tiefe Stimme ruft dich herein. Der Raum ist klein und warm, mit einer runden Fensterluke, durch die grünes Licht fällt. Auf dem Tisch liegen Karten, Zirkel und eine Öllampe. Der Kapitän, ein großer Mann mit ergrautem Bart, sieht dich an, als hätte er dich erwartet.",
+"k": true
+},
+{
+"t": "Die Karte",
+"x": "Du breitest die Karte auf dem Tisch aus. Sie zeigt Küsten und Inseln, und die Linien bewegen sich, wenn man sie nicht ansieht. Auf einem Tischchen liegt ein Kompass, dessen Nadel nicht nach Norden zeigt, sondern auf dich, und sie folgt dir, wenn du dich bewegst. Der Kapitän nickt zufrieden und streicht über die Karte. Er reicht dir einen Schlüssel aus dunklem Metall, schwer und kalt.",
+"k": true
+},
+{
+"t": "Die Luke",
+"x": "Du verlässt die Kajüte und steigst über eine Leiter in den Laderaum. Es ist dunkel und feucht, und es riecht nach Holz und Tauwasser. Du hörst Ratten trippeln und das Rauschen des Meeres gegen die Bordwand. In einer Ecke glimmt eine Laterne. Du hältst den Schlüssel fest in der Faust und suchst nach einer Tür, die dazu passt.",
+"k": false
+},
+{
+"t": "Die Truhe",
+"x": "In einer Nische steht eine Truhe, mit Eisenbändern beschlagen. Du steckst den Schlüssel ins Schloss, und es klickt weich. Der Deckel hebt sich, und im Inneren liegt kein Gold, sondern ein stilles, ruhiges Licht, in dem Wolken ziehen. Du streckst die Hand hinein, und sie fühlt sich warm und feucht an, wie in einer Wolke. Über dir wogt das Meer durch die Decke.",
+"k": true
+},
+{
+"t": "Das Deck bei Nacht",
+"x": "Du kommst wieder nach oben, und es ist Nacht geworden. Der Himmel ist voller Sterne, die sich im Meer über dir spiegeln. Der Mond hängt wie eine Laterne über dem Mast. Das Schiff schaukelt sanft, und das Holz knarrt. Der Wind ist kühl und riecht nach Salz. Du setzt dich auf eine Kiste und hörst den Wellen zu.",
+"k": false
+},
+{
+"t": "Das Ufer",
+"x": "Am Horizont taucht eine Küste auf, hell und flach. Das Schiff gleitet ruhig darauf zu. Du gehst über die Planke an Land, und der Sand knirscht unter deinen Sohlen. Hinter dir winkt der Kapitän, und der Kompass in deiner Tasche dreht sich leise, bis er stehen bleibt. Du blickst zurück, und das Schiff steht ruhig im Wasser, das jetzt wieder unten liegt.",
+"k": true
+}
+]
+},
+"10": {
+"titel": "Der Markt",
+"aufgabe": "Du kaufst fünf Dinge für ein Fest: Brot, Äpfel, eine Kerze, ein Tuch und etwas, das du erst am Ende erkennst.",
+"st": [
+{
+"t": "Der Marktplatz",
+"x": "Du betrittst einen weiten Marktplatz, auf dem Stände aus Holz und Stoff dicht an dicht stehen. Es riecht nach Äpfeln, geröstetem Brot, Gewürzen und feuchter Erde. Händler rufen durcheinander, Karren rumpeln über das Kopfsteinpflaster, und Tauben flattern auf. In deiner Hand liegt ein Beutel mit Münzen, der leise klimpert. Auf einem Zettel stehen fünf Dinge.",
+"k": true
+},
+{
+"t": "Die Liste",
+"x": "Du faltest den Zettel auseinander. Brot, Äpfel, eine Kerze, ein Tuch, und als fünfter Punkt eine Zeile, die du nicht lesen kannst, weil die Tinte verlaufen ist. Du fährst mit dem Daumen darüber, und das Papier fühlt sich leicht feucht an. Du steckst den Zettel ein und gehst los, den Beutel fest in der Faust, und das Gedränge schiebt dich sanft vorwärts.",
+"k": true
+},
+{
+"t": "Der Brunnen",
+"x": "Am Rand des Platzes plätschert ein Brunnen, dessen Wasser grünlich schimmert. Kinder werfen Kieselsteine hinein, und die Ringe breiten sich langsam aus. Du schöpfst mit der hohlen Hand und trinkst. Das Wasser schmeckt kalt und ein wenig nach Metall. Eine alte Frau neben dir füllt einen Krug und summt. Du wischst dir die Hand an der Hose ab und gehst weiter.",
+"k": false
+},
+{
+"t": "Das Brot",
+"x": "Am Stand des Bäckers stapeln sich runde Laibe, deren Kruste knistert, wenn man sie berührt. Der Bäcker, ein breiter Mann mit mehligen Armen, nennt dir den Preis. Seine Stimme klingt wie die einer jungen Frau, hell und freundlich. Du zählst Münzen in seine Hand, und sie wiegen mehr, als sie sollten. Er wickelt das Brot in Papier, und es ist noch warm und duftet nach Hefe.",
+"k": true
+},
+{
+"t": "Die Äpfel",
+"x": "Eine Frau mit Strohhut verkauft Äpfel in Körben. Sie sind rot und glatt, und einer glänzt, als wäre er poliert. Du wählst vier aus und legst sie in einen Beutel. Die Händlerin spricht mit der tiefen Stimme eines alten Mannes und lobt die Ernte. Du bezahlst, und die Münzen in deiner Hand haben plötzlich eine andere Größe, kleiner, aber schwerer. Sie nickt und lächelt.",
+"k": true
+},
+{
+"t": "Die Pfütze",
+"x": "Du trittst an einer Pfütze vorbei, in der sich der Himmel spiegelt. Du siehst dein Gesicht darin, ruhig und aufmerksam. Dann bemerkst du, dass dein Spiegelbild den Kopf dreht, bevor du es tust, und dir zunickt. Du nickst zurück, und es lächelt. Ein Tropfen fällt hinein, und das Bild zerfällt in Ringe. Als es sich beruhigt, sieht es wieder aus wie du.",
+"k": false
+},
+{
+"t": "Die Kerze",
+"x": "Der Kerzenzieher sitzt in einem kleinen Zelt, in dem es nach Honig und Wachs riecht. Er zieht gerade einen Docht durch geschmolzenes Wachs, und goldene Tropfen fallen in eine Schale. Du wählst eine hohe weiße Kerze. Sie ist kühl und glatt. Der Mann spricht mit der Stimme eines Kindes und fragt, ob sie für ein Fest sei. Du nickst, und die Münzen verändern beim Zählen ihr Aussehen.",
+"k": true
+},
+{
+"t": "Das Tuch",
+"x": "Am Stoffstand hängen Tücher in allen Farben, die im Wind wehen wie Fahnen. Du befühlst eines aus blauer Seide, kühl und fließend. Die Händlerin legt es dir um die Schultern und sagt etwas, dessen Worte du verstehst, ohne sie zu hören. Dein Spiegelbild in einem kleinen Spiegel am Stand hat das Tuch schon um, während es dir noch in der Hand liegt. Du bezahlst und rollst es ein.",
+"k": true
+},
+{
+"t": "Die Musik",
+"x": "Am Rand des Platzes spielt ein Mann Drehleier, und die Töne schwingen warm und schnarrend über die Köpfe. Kinder tanzen im Kreis, und ein Hund bellt im Takt. Du lehnst dich an einen Pfosten und lässt die Musik durch dich fließen. Der Wind weht den Duft von gebrannten Mandeln heran. Du kaufst eine Tüte, und die Mandeln sind heiß und klebrig.",
+"k": false
+},
+{
+"t": "Das Letzte",
+"x": "Du hast fast alles. Die Zeile auf dem Zettel hat sich beim Gehen verändert, die Buchstaben stehen jetzt klar, aber du kannst ihren Sinn nicht erfassen. Du suchst an den Ständen und findest nichts, das dazu passt. Die Händler sprechen jetzt alle in denselben Stimmen, vermischt, und die Münzen in deinem Beutel wachsen und schrumpfen. In einer Pfütze winkt dein Spiegelbild und zeigt in eine Gasse.",
+"k": true
+},
+{
+"t": "Die Gasse",
+"x": "Du folgst dem Fingerzeig in eine schmale Gasse, in der es still und kühl ist. Die Mauern sind mit Efeu bewachsen, und über dir spannt sich Wäsche von Fenster zu Fenster, weiße Laken, die sich blähen. Es riecht nach feuchtem Stein. Am Ende der Gasse steht ein kleiner Tisch mit einem einzigen Gegenstand, in ein Tuch gehüllt.",
+"k": false
+},
+{
+"t": "Das Geschenk",
+"x": "Du schlägst das Tuch zurück. Darunter liegt etwas, das du sofort erkennst, ohne es benennen zu können. Es ist warm und still und fühlt sich wie das an, was du die ganze Zeit gesucht hast. Du packst es zu den anderen Dingen, und der Beutel ist plötzlich leicht. Hinter dir lärmen die Stimmen des Marktes, ferner und weicher, wie ein Meer, das du verlässt.",
+"k": true
+}
+]
+},
+"11": {
+"titel": "Das Hochhaus",
+"aufgabe": "Du fährst in den obersten Stock und überbringst dort eine Nachricht, ohne dass dich jemand aufhält.",
+"st": [
+{
+"t": "Die Lobby",
+"x": "Du betrittst eine riesige Lobby aus Marmor und Glas. Die Decke liegt weit über dir, und von ihr hängen Lampen wie gefrorene Tropfen. Es riecht nach frisch geputztem Boden und Zitrusreiniger. Deine Schritte klingen hell. In deiner Hand liegt ein weißer Umschlag, dick und glatt, mit einem Siegel aus rotem Wachs. Am Empfang sitzt niemand, nur eine kleine Glocke steht dort.",
+"k": true
+},
+{
+"t": "Die Nachricht",
+"x": "Du betrachtest den Umschlag. Auf der Vorderseite steht in feiner Schrift: Oberster Stock. Du drehst ihn um, das Siegel ist noch warm. Du steckst ihn in die Innentasche deines Mantels, wo er gegen deine Brust drückt. Im Raum hallt ein leises Summen, und du gehst auf die Reihe der Aufzüge zu, deren Türen aus gebürstetem Metall schimmern.",
+"k": true
+},
+{
+"t": "Der Wartebereich",
+"x": "Du wartest an den Aufzügen. In der Ecke steht eine Zimmerpalme, deren Blätter im Luftzug zittern. Auf einem Tisch liegen Zeitschriften, die auf dem Titel immer dasselbe Gesicht zeigen. Du lehnst dich an die kühle Wand. Neben dir wartet ein Mann im grauen Anzug, der auf seine Uhr schaut und etwas murmelt. Dann öffnet sich leise eine Tür mit einem hellen Ton.",
+"k": false
+},
+{
+"t": "Der Aufzug",
+"x": "Du steigst ein. Die Kabine ist verspiegelt, und im Spiegel sehen zehn Versionen von dir ruhig zurück. Du drückst die oberste Taste, die sich warm und leicht anfühlt. Der Aufzug fährt an, aber nicht nach oben, sondern seitwärts, gleichmäßig, mit einem tiefen Summen. Dein Magen bleibt an derselben Stelle. Die Zahlen über der Tür zählen rückwärts und dann wieder vor.",
+"k": true
+},
+{
+"t": "Das Stockwerk",
+"x": "Die Tür öffnet sich in einem Stockwerk, das die Nummer sieben zeigt, aber unter dir siehst du durch eine Glaswand die Stadt weit unten. Es ist ein langer Flur mit Teppich, in dem deine Schritte versinken. Du gehst bis zum Ende, wo eine zweite Aufzugsreihe liegt. Auf dem Boden steht ein Eimer mit Wasser, aus dem Wolken aufsteigen, und niemand scheint sich daran zu stören.",
+"k": true
+},
+{
+"t": "Der Flur",
+"x": "Du gehst an Türen vorbei, auf denen Namen stehen, die du zu kennen glaubst. Hinter einer hörst du Tippen, hinter einer anderen Lachen, hinter der dritten ein leises Klavier. Der Duft von Kaffee zieht aus einer Teeküche, und eine Frau schenkt sich ein. Du streckst dich unauffällig, damit niemand dich anspricht. Die Frau nickt dir freundlich zu und sieht sofort wieder weg.",
+"k": false
+},
+{
+"t": "Das Fenster",
+"x": "Am Ende des Flurs liegt ein bodentiefes Fenster. Du trittst heran und siehst nicht die Stadt, sondern ein Zimmer aus deiner Kindheit, mit der gestreiften Decke und dem Fensterbrett voller Steine. Draußen scheint die Sonne wie damals. Du legst die Hand an das Glas, das warm ist wie eine Haut. Der Raum dahinter ist still, und auf dem Bett liegt ein kleines Buch, aufgeschlagen.",
+"k": true
+},
+{
+"t": "Die Treppe",
+"x": "Du löst dich vom Fenster und nimmst die Feuertreppe, die nach oben führt. Die Stufen sind aus Metall und hallen. Du zählst die Stockwerke, doch die Zahlen an den Türen springen. Auf der einen Etage steht eine Fünf, auf der nächsten eine Zwölf, dann wieder eine Drei. Du steigst weiter, und die Luft wird kühler, bis du deinen Atem siehst. Eine Tür steht einen Spalt offen.",
+"k": true
+},
+{
+"t": "Das Büro",
+"x": "Hinter der Tür liegt ein großes Büro mit leeren Schreibtischen. Auf jedem steht eine Lampe, die brennt. Die Stühle sind zurückgeschoben, als wären die Menschen eben erst aufgestanden. Auf einem Bildschirm läuft eine Zahl rückwärts. Du fährst mit dem Finger über das Holz eines Tisches, es ist warm. Aus der Decke tropft Licht wie langsamer Regen, ohne etwas zu benetzen.",
+"k": false
+},
+{
+"t": "Der letzte Aufzug",
+"x": "In der Mitte des Raums steht ein Aufzug aus Glas. Du steigst ein, und die Türen schließen sich ohne Geräusch. Du drückst die oberste Taste, und die Kabine hebt dich nicht, sondern lässt die Stadt unter dir absinken, schneller, bis der Horizont sich kringelt. Du spürst ein leichtes Kribbeln im Bauch. In der Glaswand spiegelt sich dein Gesicht, und hinter ihm ziehen Wolken seitwärts.",
+"k": true
+},
+{
+"t": "Die Dachterrasse",
+"x": "Die Türen öffnen sich auf eine weite Dachterrasse, auf der Sträucher in Töpfen wachsen. Der Wind weht kühl und riecht nach Regen. Über dir wölbt sich ein riesiger Himmel mit dicken, goldenen Wolken. In der Mitte steht ein kleiner Tisch mit einer Kanne Tee. Neben dem Tisch wartet jemand mit dem Rücken zu dir, in einem langen Mantel, der im Wind flattert.",
+"k": false
+},
+{
+"t": "Die Übergabe",
+"x": "Du trittst näher und holst den Umschlag aus deinem Mantel. Die Person dreht sich um, und ihr Gesicht ist dir so vertraut, dass du es nicht beschreiben kannst. Sie nimmt den Umschlag mit beiden Händen und bricht das Siegel. Im Inneren liegt nur ein einziger Satz, den du nicht liest. Die Person lächelt, und du spürst eine tiefe Ruhe. Der Wind trägt die Wolken fort.",
+"k": true
+}
+]
+},
+"12": {
+"titel": "Der Garten",
+"aufgabe": "Du folgst einem Pfad durch den Garten zu einem Brunnen und holst dort einen Schlüssel aus dem Wasser, ohne nass zu werden.",
+"st": [
+{
+"t": "Das Tor",
+"x": "Vor dir steht ein hohes Tor aus schwarzem Eisen, überwuchert von Rosen. Es öffnet sich mit einem tiefen Knarren, noch bevor du es berührst. Dahinter breitet sich ein Garten aus, so weit, dass du sein Ende nicht siehst. Es duftet nach nasser Erde, Jasmin und Minze. Der Himmel ist von einem weichen Grau, und ein warmer Wind bewegt die Blätter. Vor dir beginnt ein Pfad aus hellem Kies.",
+"k": true
+},
+{
+"t": "Der Pfad",
+"x": "Du betrittst den Kiesweg, und bei jedem Schritt knirscht es hell. Zu beiden Seiten stehen Hecken, sauber geschnitten, in denen Tropfen glitzern. Du weißt, dass am Ende ein Brunnen wartet und in ihm ein Schlüssel liegt. Das Wissen ist einfach da, wie ein Gedanke, der schon lange in dir wohnt. Du gehst los, und der Pfad schlängelt sich vor dir wie ein Band.",
+"k": true
+},
+{
+"t": "Die Beete",
+"x": "Du kommst an Beeten voller Blumen vorbei, Rittersporn, Mohn, Dahlien. Hummeln summen in tiefem Brummen, und ein Schmetterling setzt sich auf deinen Ärmel. Seine Flügel zittern, und du spürst das winzige Gewicht. Der Duft ist so dicht, dass du ihn fast schmecken kannst. Du bückst dich und berührst ein Blütenblatt, kühl und samtig. Es zieht sich ein wenig zusammen.",
+"k": false
+},
+{
+"t": "Die Stimmen",
+"x": "Du gehst weiter, und die Pflanzen beginnen zu flüstern. Es sind leise, tiefe Stimmen, die aus den Blättern kommen, und sie reden von Regen und Licht und davon, wie lange sie schon warten. Du verstehst jedes Wort, und doch kannst du es nicht behalten. Ein Farn neigt sich zu dir und raunt etwas, das wie dein Name klingt. Der Kies knirscht unter deinen Füßen, aber ein wenig später, als du auftrittst.",
+"k": true
+},
+{
+"t": "Der Schatten",
+"x": "Die Sonne bricht durch die Wolken und wirft lange Schatten. Du siehst auf den Boden, und dein Schatten fällt nicht hinter dich, sondern vor dich, und geht dir voraus, ein wenig zu schnell. Die Schatten der Bäume zeigen in alle Richtungen, wie die Speichen eines Rades. Du folgst deinem Schatten, und er führt dich um eine Biegung, hinter der der Pfad plötzlich länger ist.",
+"k": true
+},
+{
+"t": "Die Wiese",
+"x": "Der Pfad öffnet sich zu einer weiten Wiese, auf der das Gras kniehoch steht, silbergrün und feucht. Du streifst mit den Händen darüber, und es kitzelt. Libellen schweben mit schimmernden Flügeln über dem Gras. In der Ferne siehst du eine alte Eiche mit einer Schaukel. Du gehst darauf zu, und der Himmel über dir wird tiefblau. Der Wind trägt den Duft von Heu und Regen.",
+"k": false
+},
+{
+"t": "Die Eiche",
+"x": "Du erreichst die Eiche, die viel größer ist, als sie aus der Ferne wirkte. Ihre Rinde ist tief gefurcht und warm. Die Schaukel hängt an zwei dicken Seilen und bewegt sich leicht, obwohl kein Wind geht. Du setzt dich darauf, und das Holz gibt nach. Beim Schwingen siehst du den Garten von oben, aber der Boden unter dir bleibt gleich nah. Das Seil knarrt, und die Blätter rauschen.",
+"k": true
+},
+{
+"t": "Der Bach",
+"x": "Hinter der Eiche fließt ein schmaler Bach, klar und kühl. Eine kleine Holzbrücke führt hinüber. Du trittst auf die Bretter, und sie biegen sich leicht. Das Wasser unter dir fließt bergauf, plätschert über Steine und verschwindet zwischen Farnen. Fische mit schimmernden Flossen ziehen hinterher. Du gehst über die Brücke, die immer ein wenig länger wird, bis du ihr Ende erreichst.",
+"k": true
+},
+{
+"t": "Die Laube",
+"x": "Auf der anderen Seite steht eine Laube, von Geißblatt umrankt. Du trittst ein, und es ist kühl und still. Eine Bank aus hellem Holz lädt zum Sitzen ein, und auf dem Tisch steht ein Teller mit Beeren, tiefrot und glänzend. Du kostest eine, süß und leicht säuerlich. Draußen fallen die ersten dicken Regentropfen, doch drinnen bleibt alles trocken. Du bleibst einen Augenblick sitzen.",
+"k": false
+},
+{
+"t": "Das Labyrinth",
+"x": "Nach der Laube erreichst du ein Labyrinth aus grünen Hecken. Du betrittst es, und die Wege verzweigen sich. Du biegst links ab und stehst plötzlich wieder am Eingang, doch der Garten ist ein anderer, die Blumen sind größer, und der Himmel ist violett. Du gehst geradeaus, und die Hecken biegen sich leise, um dir einen Weg zu öffnen. In der Ferne glitzert Wasser.",
+"k": true
+},
+{
+"t": "Der Hain",
+"x": "Aus dem Labyrinth trittst du in einen Hain aus hellen Birken, deren Stämme silbern leuchten. Das Licht fällt in zarten Fäden durch die Blätter. Du hörst ein leises Klingen, wie von Glasglocken, wenn der Wind durch die Äste streicht. Der Boden ist weich von Moos. Du gehst barfuß, ohne zu wissen, wann du die Schuhe abgelegt hast, und fühlst die Kühle. Vor dir liegt eine Lichtung.",
+"k": false
+},
+{
+"t": "Der Brunnen",
+"x": "Auf der Lichtung steht der Brunnen, ein Rund aus grauem Stein, bewachsen mit Moos. Du beugst dich über den Rand, und im Wasser liegt ein Schlüssel, golden und klar. Du streckst die Hand aus, und das Wasser weicht vor deinen Fingern zurück wie ein Vorhang. Du greifst den Schlüssel, und er ist warm und trocken. Deine Hand bleibt unberührt. Hinter dir singen die Pflanzen leise, und der Garten wird still.",
+"k": true
+}
+]
+}
+}

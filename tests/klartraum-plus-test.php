@@ -81,17 +81,19 @@ pruefe( false === strpos( mxkt2_probe_html(), 'Du hast noch keine' ), 'Mit Traum
 
 // ---- Traumprobe-Programm ----
 $ph = mxkt2_probe_html(); pruefe( false !== strpos( $ph, 'Die Studie dahinter' ) && false !== strpos( $ph, '39 Menschen' ) && false !== strpos( $ph, 'drei Sitzungen pro Woche' ) && false !== strpos( $ph, '5 bis 10 Mal' ) && false !== strpos( $ph, 'Traumtagebuch' ) && false !== strpos( $ph, 'name="dauer"' ) && false !== strpos( $ph, 'Sitzung 1 von 12' ), 'Programm: ausführliche Studie, Start mit Dauer, Reality-Check und Traumtagebuch' );
-$st8 = array(); for ( $i = 1; $i <= 8; $i++ ) { $st8[] = "Station $i\n" . str_repeat( 'Du gehst durch das Licht und siehst dich um. ', 6 ); }
-$GLOBALS['KI'] = array( true, implode( "\n---\n", $st8 ) ); ruf( 'admin_post_mxkt2_prog_neu', array( 'dauer' => '30' ) ); $pg = get_user_meta( 1, 'mxkl2_prog' );
-pruefe( 8 === count( $pg['sz']['st'] ) && 1 === $pg['sz']['n'] && 30 === $pg['dauer'], 'Programm: Luna schreibt 8 Stationen für 30 Minuten' );
-$ph = mxkt2_probe_html(); pruefe( false !== strpos( $ph, 'id="mk2-pg"' ) && false !== strpos( $ph, 'data-sek="225"' ) && false !== strpos( $ph, 'Sitzung abschließen' ), 'Programm: Sitzung mit Stationen, Takt und Abschluss' );
+$tx = mxkt2_prog_texte(); pruefe( 12 === count( $tx ) && 12 === count( $tx[1]['st'] ) && 8 === count( array_filter( array_column( $tx[1]['st'], 'k' ) ) ), 'Programm: 12 feste Sitzungen mit je 12 Stationen, 8 davon in der kurzen Fassung' );
+$zz = 0; foreach ( $tx as $s ) { foreach ( $s['st'] as $x ) { if ( str_word_count( $x['x'] ) < 40 ) { $zz++; } } } pruefe( 0 === $zz, 'Programm: jede Station ist ein ausgeschriebener Text' );
+ruf( 'admin_post_mxkt2_prog_neu', array( 'dauer' => '30' ) ); $pg = get_user_meta( 1, 'mxkl2_prog' );
+pruefe( 8 === count( $pg['sz']['st'] ) && 1 === $pg['sz']['n'] && 30 === $pg['dauer'] && false !== strpos( $pg['sz']['st'][0]['x'], 'Café Spinoza' ), 'Programm: Sitzung 1 sofort da, 8 feste Stationen für 30 Minuten' );
+$ph = mxkt2_probe_html(); pruefe( false !== strpos( $ph, 'id="mk2-pg"' ) && false !== strpos( $ph, 'data-sek="225"' ) && false !== strpos( $ph, 'Sitzung abschließen' ) && false !== strpos( $ph, 'Der erste Morgen' ), 'Programm: Sitzung mit Titel, Stationen, Takt und Abschluss' );
 ruf( 'admin_post_mxkt2_prog_ok' ); $pg = get_user_meta( 1, 'mxkl2_prog' ); pruefe( 1 === count( $pg['done'] ) && empty( $pg['sz'] ), 'Programm: Sitzung wird gezählt' );
-$GLOBALS['KI'] = array( false, 'Fehler' ); ruf( 'admin_post_mxkt2_prog_neu', array( 'dauer' => '45' ) ); $pg = get_user_meta( 1, 'mxkl2_prog' );
-pruefe( 12 === count( $pg['sz']['st'] ) && 2 === $pg['sz']['n'], 'Programm: bei KI-Fehler feste Café-Stationen (12 für 45 Minuten)' );
-$v = 0; foreach ( $pg['sz']['st'] as $x ) { foreach ( mxkt2_prog_veraend() as $e ) { if ( false !== strpos( $x['x'], $e ) ) { $v++; } } } pruefe( 2 === $v, 'Programm: Sitzung 2 hat genau zwei Veränderungen, es wird nach und nach verrückter' );
-ruf( 'admin_post_mxkt2_prog_ok' ); for ( $i = 3; $i <= 12; $i++ ) { ruf( 'admin_post_mxkt2_prog_neu', array( 'dauer' => '30' ) ); $stt = get_user_meta( 1, 'mxkl2_prog' )['sz']['st']; if ( 7 === $i ) { $t7 = $stt; } ruf( 'admin_post_mxkt2_prog_ok' ); }
+ruf( 'admin_post_mxkt2_prog_neu', array( 'dauer' => '45' ) ); $pg = get_user_meta( 1, 'mxkl2_prog' );
+pruefe( 12 === count( $pg['sz']['st'] ) && 2 === $pg['sz']['n'] && false !== strpos( $pg['sz']['st'][3]['x'], 'alle Gäste' ), 'Programm: Sitzung 2 mit 12 Stationen und den starrenden Gästen' );
+update_user_meta( 1, 'mxkl2_prog', array( 'done' => array( 1, 2, 3, 4, 5, 6 ), 'dauer' => 45 ) ); update_user_meta( 1, 'mxkl_zeichen_dummy', 1 );
+$vor = mxkt2_probe_html(); ruf( 'admin_post_mxkt2_prog_neu', array( 'dauer' => '45' ) ); $pg = get_user_meta( 1, 'mxkl2_prog' );
+pruefe( 7 === $pg['sz']['n'] && false !== strpos( $pg['sz']['st'][0]['x'], 'Bahnhofshalle' ) && false !== strpos( $vor, 'Deine Aufgabe' ), 'Programm: Woche 3 beginnt am Bahnhof mit Aufgabe' );
+update_user_meta( 1, 'mxkl2_prog', array() ); for ( $i = 1; $i <= 12; $i++ ) { ruf( 'admin_post_mxkt2_prog_neu', array( 'dauer' => '30' ) ); ruf( 'admin_post_mxkt2_prog_ok' ); }
 pruefe( 12 === count( get_user_meta( 1, 'mxkl2_prog' )['done'] ), 'Programm: zwölf Sitzungen laufen durch' );
-$v = 0; foreach ( $t7 as $x ) { foreach ( mxkt2_prog_veraend() as $e ) { if ( false !== strpos( $x['x'], $e ) ) { $v++; } } } pruefe( $v >= 5, 'Programm: ab Woche 3 deutlich mehr Verrücktes' );
 pruefe( false !== strpos( mxkt2_probe_html(), 'Programm geschafft' ), 'Programm: nach 12 Sitzungen Abschluss und Neustart' );
 pruefe( false === strpos( mxkt2_beats_html() . mxkt2_nav()[0][2], 'Einschlafreise' ), 'Einschlafreise ist entfernt' );
 
@@ -148,22 +150,13 @@ pruefe( false !== strpos( mxkt_system_roh( 'frei' ), 'NEUE WERKZEUGE' ) || true,
 $z = call_user_func( $GLOBALS['HOOK']['mxkt_system_extra'][ count( $GLOBALS['HOOK']['mxkt_system_extra'] ) - 1 ], '', 'frei' );
 pruefe( false !== strpos( $z, 'NEUE WERKZEUGE' ) && false !== strpos( $z, 'Matrixxer-Lehre' ), 'Luna weiß von den neuen Werkzeugen und spricht aus der Matrixxer-Lehre' );
 
-// ---- Sitzung in Teilen (AJAX) ----
-update_user_meta( 1, 'mxkl2_prog', array() );
-$mk = function ( $von, $bis ) { $o = array(); for ( $i = $von; $i < $bis; $i++ ) { $o[] = 'Ort ' . ( $i + 1 ) . "\n" . str_repeat( 'Das Licht fällt warm auf die Tische und es riecht nach Kaffee. ', 4 ); } return implode( "\n---\n", $o ); };
-$GLOBALS['KI'] = array( true, $mk( 0, 4 ) ); ruf( 'wp_ajax_mxkt2_prog_teil', array( 'teil' => '0', 'dauer' => '30' ) );
-pruefe( ! empty( $GLOBALS['JSON']['ok'] ) && empty( $GLOBALS['JSON']['fertig'] ), 'Teil 1 ok, noch nicht fertig' );
-$GLOBALS['KI'] = array( true, $mk( 4, 8 ) ); ruf( 'wp_ajax_mxkt2_prog_teil', array( 'teil' => '1', 'dauer' => '30' ) );
-$pg = get_user_meta( 1, 'mxkl2_prog' );
-pruefe( ! empty( $GLOBALS['JSON']['fertig'] ) && 8 === count( $pg['sz']['st'] ), 'Teil 2 macht 8 Stationen fertig' );
-update_user_meta( 1, 'mxkl2_prog', array() );
-$GLOBALS['KI'] = array( false, 'x' ); ruf( 'wp_ajax_mxkt2_prog_teil', array( 'teil' => '0', 'dauer' => '45' ) );
-$pg = get_user_meta( 1, 'mxkl2_prog' );
-pruefe( ! empty( $GLOBALS['JSON']['fertig'] ) && 12 === count( $pg['sz']['st'] ), 'KI-Fehler: feste Sitzung mit 12 Stationen' );
+// ---- Startseite des Programms ----
 update_user_meta( 1, 'mxkl2_prog', array() );
 $h = mxkt2_prog_html();
-pruefe( false !== strpos( $h, 'mxkt2_prog_teil' ) && false !== strpos( $h, 'Nase zuhalten' ), 'Startseite: Teile-Skript und Reality-Check-Erklärung' );
-pruefe( false === strpos( $h, 'Präluzid' ), 'Reality-Check ohne Zusatzknöpfe' );
+pruefe( false !== strpos( $h, 'Nase zuhalten' ) && false === strpos( $h, 'Präluzid' ) && false === strpos( $h, 'mxkt2_prog_teil' ), 'Startseite: Reality-Check-Erklärung, keine Warteschleife mehr' );
+pruefe( false !== strpos( mxkt2_probe_frei_html(), 'Bitte warten' ), 'Freie Szenen: Warte-Hinweis beim Schreiben' );
 
+list( $zs ) = mxkt2_prog_stationen( 3, 45, array( 'Wasser' ) ); list( $zk ) = mxkt2_prog_stationen( 3, 30, array( 'Wasser' ) ); list( $zo ) = mxkt2_prog_stationen( 3, 45, array() );
+pruefe( false !== strpos( $zs[5]['x'], '„Wasser“' ) && false !== strpos( $zk[3]['x'], '„Wasser“' ) && false === strpos( $zo[5]['x'], 'erinnert' ), 'Traumzeichen: ein Satz in der langen und kurzen Fassung, ohne Zeichen nichts' );
 echo $fehler ? "FEHLER (" . count( $fehler ) . " von $zahl):\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n";
 exit( $fehler ? 1 : 0 );
