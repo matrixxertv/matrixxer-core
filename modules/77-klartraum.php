@@ -1719,11 +1719,10 @@ function mxkt_heute_html() {
 	$l1 .= mxkt_gew_form();
 	if ( '' !== $mis ) { $mk = '<p class="mxnm-k">Deine ersten Aufgaben für den Klartraum, die du mit ' . esc_html( $nm ) . ' erarbeitet hast:</p><ol class="mxnm-mis">'; foreach ( preg_split( '/\s*[·|]\s*/u', $mis ) as $mx ) { if ( '' !== trim( $mx ) ) { $mk .= '<li>' . esc_html( trim( $mx ) ) . '</li>'; } } $mk .= '</ol>'; }
 	else { $mk = '<p class="mxnm-k">Deine 3 ersten Aufgaben für den Klartraum. Du erarbeitest sie im Gespräch mit ' . esc_html( $nm ) . ', danach stehen sie hier.</p><a class="mxnm-b zwei" style="display:inline-block;text-decoration:none" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => 'h0b' ) ) ) . '">Mit ' . esc_html( $nm ) . ' erarbeiten</a>'; }
-	$so = function_exists( 'mxkt2_sofort_html' ) ? mxkt2_sofort_html() : '';
 	$wkin = '<label for="mxnm-bett" class="mxnm-k">Ich gehe ins Bett um</label><select id="mxnm-bett">' . $o . '</select>'
 		. '<div id="mxnm-wz" style="margin-top:10px"></div>' . ( ( $tf = mxkt_traumfenster() ) && $tf['best'] ? '<p class="mxnm-k">⏰ Dein persönliches Traumfenster: <b>' . esc_html( mxkt_uhr_text( $tf['best'] ) ) . ' Uhr</b>. Wecker etwa ' . esc_html( mxkt_uhr_text( $tf['best'] - 15 ) ) . ' Uhr.</p>' : '' ) . ''
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin-top:12px"><input type="hidden" name="action" value="mxkt_mail_h">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false ) . '<label for="mxnm-mh2" class="mxnm-k"><b>Morgen früh per E-Mail erinnern</b></label><select id="mxnm-mh2" name="h">' . $mo . '</select><button class="mxnm-b zwei">Speichern</button></form>';
-	$h .= '<div class="mxnm-p" data-p="abend"><h3>🌙 Heute Abend</h3><div class="mxnm-2"><div>' . mxkt_sec( '🌙', 'Dein Satz für heute', $l1 ) . mxkt_sec( '🧭', 'Deine Missionskarte', $mk ) . ( '' !== $so ? mxkt_sec( '🚀', 'Dein Plan für die Nacht', $so ) : '' ) . mxkt_ueb_block( 'abend' ) . '</div><div>'
+	$h .= '<div class="mxnm-p" data-p="abend"><h3>🌙 Heute Abend</h3><div class="mxnm-2"><div>' . mxkt_sec( '🌙', 'Dein Satz für heute', $l1 ) . mxkt_sec( '🧭', 'Deine Missionskarte', $mk ) . mxkt_ueb_block( 'abend' ) . '</div><div>'
 		. mxkt_sec( '⏰', 'Wecker-Plan', $wkin ) . mxkt_sec( '🌀', 'Zum Einschlafen', mxkt_werkz_nav( array( 'labor2', 'inkub', 'spur', 'beats' ) ) . mxkt_mond_html() ) . '</div></div></div>';
 	$h .= '<div class="mxnm-p" data-p="gn"><h3>🌌 Gemeinsame Nacht</h3>' . $gn . '</div>';
 	$h .= '<div class="mxnm-p" data-p="flux">' . $fl . '</div>';
