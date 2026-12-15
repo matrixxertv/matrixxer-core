@@ -80,6 +80,7 @@ $ph = mxkt2_probe_html(); pruefe( false !== strpos( $ph, 'Drei Szenen zur Auswah
 pruefe( false === strpos( mxkt2_probe_html(), 'Du hast noch keine' ), 'Mit Traumzeichen kein Hinweis auf fehlende Zeichen' );
 
 // ---- Traumprobe-Programm ----
+pruefe( substr_count( mxkt2_spur_html(), 'class="mk2-sec"' ) >= 1 && false !== strpos( mxkt2_spur_html(), 'mk2-sn' ), 'Nachtspur: Bereiche sind als eigene Rahmen abgegrenzt' );
 $kh = mxkt2_probe_html(); pruefe( 5 === substr_count( $kh, 'class="mk2-kt"' ) && 5 === substr_count( $kh, 'class="mk2-po"' ), 'Probe: 5 Kacheln mit 5 Karten (Studie, So funktioniert es, Reality-Check, Traumtagebuch, freie Szene)' );
 pruefe( false !== strpos( $kh, 'Was ist das Traumprobe-Programm?' ) && false !== strpos( $kh, 'So funktioniert die Traumprobe' ) && false === strpos( $kh, '<details' ), 'Probe: Kachel-Titel da, keine Aufklapp-Zeilen mehr' );
 $ph = mxkt2_probe_html(); pruefe( false !== strpos( $ph, 'Die Studie dahinter' ) && false !== strpos( $ph, '39 Menschen' ) && false !== strpos( $ph, 'drei Sitzungen pro Woche' ) && false !== strpos( $ph, '5 bis 10 Mal' ) && false !== strpos( $ph, 'Traumtagebuch' ) && false !== strpos( $ph, 'name="dauer"' ) && false !== strpos( $ph, 'Sitzung 1 von 12' ), 'Programm: ausführliche Studie, Start mit Dauer, Reality-Check und Traumtagebuch' );
