@@ -283,7 +283,7 @@ function mxkt2_inkub_themen() {
 function mxkt2_inkub_stand() { $n = 0; $ja = 0; foreach ( mxkt_log() as $x ) { if ( isset( $x['_inkub']['e'] ) ) { $n++; if ( 'ja' === $x['_inkub']['e'] ) { $ja++; } } } return array( $n, $ja ); }
 function mxkt2_inkub_html() {
 	$them = mxkt2_inkub_themen(); $l = mxkt_log(); $heute = (array) ( $l[ mxkt2_heute() ]['_inkub'] ?? array() ); $gest = (array) ( $l[ mxkt2_tag( -1 ) ]['_inkub'] ?? array() ); list( $n, $ja ) = mxkt2_inkub_stand();
-	$h = '<h3>🌠 Traum einpflanzen</h3><p class="mxnm-k">Kurz vor dem Einschlafen, an der Schwelle, ist das Gehirn besonders offen für Bilder. Am MIT zeigte das Gerät Dormio: Ein Thema, das genau dort gesetzt wird, taucht deutlich öfter im Traum auf. Hier machst du es ohne Gerät, mit einem Löffel oder Schlüssel in der Hand (der „Dalí-Trick“). Eine Übung, kein Versprechen.</p>' . mxkt2_meldung();
+	$h = '<h3>🌠 Traum einpflanzen · Hypnagogie-Training</h3><section class="mk2-sec"><div class="mk2-sh"><span class="mk2-sn">ℹ</span><h4>Worum es geht</h4></div><p class="mxnm-k"><b>Hypnagogie</b> heißt der Zustand kurz vor dem Einschlafen: Du bist noch halb wach, und Bilder, Klänge und Gedanken beginnen von selbst zu treiben. Genau hier trainierst du. Du setzt ein Thema, hältst es im Dämmern locker fest und lässt dich bewusst hineingleiten. Das ist ein <b>Gateway zu luziden Träumen</b>: Wer lernt, an dieser Schwelle wach zu bleiben, kann von dort direkt in einen Klartraum finden.</p><p class="mxnm-k">Am MIT zeigte das Gerät Dormio, dass ein Thema, das genau an dieser Schwelle gesetzt wird, deutlich öfter im Traum auftaucht. Hier machst du es ohne Gerät, mit einem Löffel oder Schlüssel in der Hand (der „Dalí-Trick“). Eine Übung, kein Versprechen.</p></section>' . mxkt2_meldung();
 	$op = ''; foreach ( $them as $k => $t ) { $op .= '<option value="' . esc_attr( $k ) . '"' . ( ( $heute['k'] ?? '' ) === $k ? ' selected' : '' ) . '>' . esc_html( $t ) . '</option>'; }
 	$h .= mxkt2_start_form( 'mxkt2_inkub', 'inkub', '<label class="mxnm-k" for="mk2-it"><b>Thema für heute Nacht</b></label><select id="mk2-it" name="k">' . $op . '</select><label class="mxnm-k" for="mk2-ie" style="display:block;margin-top:8px">Eigenes Thema (nur bei „Eigenes Thema“, ein Wort oder Bild)</label><input type="text" id="mk2-ie" name="e" maxlength="40" value="' . esc_attr( (string) ( $heute['ct'] ?? '' ) ) . '" placeholder="zum Beispiel Treppe, Delfin, Licht">', ! empty( $heute ) ? 'Thema ändern' : 'Thema für heute Nacht festlegen' );
 	if ( ! empty( $heute['t'] ) ) { $h .= '<p class="mxnm-gr" style="font-size:20px">Heute Nacht: „' . esc_html( $heute['t'] ) . '“</p>'; }
@@ -451,7 +451,7 @@ function mxkt2_nav() {
 	return array(
 		array( 'labor2', '🌀', 'Einschlaf-Labor', $en ? $en . ' Einträge' : 'Schneller einschlafen' ),
 		array( 'probe', '🎭', 'Traumprobe', mxkt2_woche( '_probe' ) . ' von 3 diese Woche' ),
-		array( 'inkub', '🌠', 'Traum einpflanzen', $in ? $ij . ' von ' . $in . ' aufgetaucht' : 'Thema an der Schwelle' ),
+		array( 'inkub', '🌠', 'Traum einpflanzen', $in ? $ij . ' von ' . $in . ' aufgetaucht' : 'Hypnagogie-Training' ),
 		array( 'spur', '🎼', 'Klarheits-Nachtspur', ( 1 === mxkt2_woche( '_spur' ) ? '1 Nacht' : mxkt2_woche( '_spur' ) . ' Nächte' ) . ' diese Woche' ),
 		array( 'beats', '🎧', 'Binaurale Beats', 'Zwei Klänge in voller Länge' ),
 	);
