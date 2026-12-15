@@ -527,15 +527,20 @@ function mxkt_reiter( $v ) {
 // Reiter „Lehrplan“ (seit 1.862.0, schlicht seit 1.862.1): nur Überschriften und darunter die Titel als Aufzählung, wie im Transformations-Lehrplan
 function mxkt_lehrplan_tab_html() {
 	$ic = array( 'diagnose' => '🧭', 'grundlagen' => '📚', 'erinnerung' => '📓', 'checks' => '🔍', 'trigger' => '🎯', 'techniken' => '🌀', 'protokoll' => '🗂️', 'halten' => '🌟', 'anwenden' => '🚀', 'besondere' => '✨' );
-	$o = '';
+	$o = ''; $items = mxkt_items();
+	$tn = array( 'lektion' => '📖 Lektion', 'training' => '🏋️ Übung', 'auswertung' => '📊 Auswertung', 'pruefung' => '🏆 Meilenstein' );
 	foreach ( mxkt_plan() as $mid => $m ) {
 		$o .= '<h3>' . ( $ic[ $mid ] ?? '📖' ) . ' ' . esc_html( (string) $m['titel'] ) . '</h3><ul>';
-		foreach ( $m['items'] as $it ) { $o .= '<li>' . esc_html( (string) $it[2] ) . '</li>'; }
+		foreach ( $items as $it ) {
+			if ( $it['modul'] !== $mid ) { continue; }
+			$t = (string) $it['text']; $k = preg_split( '/(?<=[.!?])\s+/u', $t, 2 ); $k = (string) ( $k[0] ?? '' ); if ( mb_strlen( $k ) > 170 ) { $k = mb_substr( $k, 0, 167 ) . '…'; }
+			$o .= '<li><b>' . ( $it['eigen'] ? '💡 ' : '' ) . esc_html( (string) $it['titel'] ) . '</b> <em>' . esc_html( $tn[ $it['typ'] ] ?? '🏋️ Übung' ) . ( 'training' === $it['typ'] && (int) $it['tage'] > 0 ? ' · ' . (int) $it['tage'] . ' Tage' : '' ) . '</em>' . ( '' !== $k ? '<span>' . esc_html( $k ) . '</span>' : '' ) . '</li>';
+		}
 		$o .= '</ul>';
 	}
 	$q = 'html body .mxkt.mxkt.mxkt .mxlt ';
 	return '<style>' . $q . '{background:#fbf7ec;color:#1b1530;border-radius:16px;padding:18px 22px;margin:0 0 14px;box-sizing:border-box}' . $q . 'h3{margin:18px 0 6px;font-size:1.15rem;line-height:1.3;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}' . $q . 'h3:first-child{margin-top:0}'
-		. $q . 'ul{margin:0;padding:0 0 0 22px;list-style:disc}' . $q . 'li{margin:0 0 6px;font-size:1rem;line-height:1.4;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important;display:list-item}</style><div class="mxlt">' . $o . '</div>';
+		. $q . 'ul{margin:0;padding:0 0 0 22px;list-style:disc}' . $q . 'li{margin:0 0 8px;font-size:1rem;line-height:1.4;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important;display:list-item}' . $q . 'li em{font-style:normal;font-size:.8rem;color:#6b5a1c!important;-webkit-text-fill-color:#6b5a1c!important;margin-left:6px}' . $q . 'li span{display:block;font-size:.88rem;color:#4b4263!important;-webkit-text-fill-color:#4b4263!important}</style><div class="mxlt">' . $o . '</div>';
 }
 
 // Navigation (seit 1.629.0): fünf Felder. Am Desktop direkt unter dem Titel, am Handy fest unten am Bildschirm.
