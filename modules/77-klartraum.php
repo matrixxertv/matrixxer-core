@@ -2031,8 +2031,8 @@ function mxkt_schritt_fertig() {
 
 // Panel „Tagsüber“: zwei Spalten, jeder Bereich in einem eigenen Rahmen
 function mxkt_tag_panel() {
-	$l = '';
-	if ( function_exists( 'mxnl_zaehler_karte' ) ) { $l .= mxkt_sec( '🔍', 'Reality-Check-Zähler', '<div class="mxhz-zk">' . mxnl_zaehler_karte( 'reality', '🔍', true ) . '</div>' ); }
+	$l = ''; $z = '';
+	if ( function_exists( 'mxnl_zaehler_karte' ) ) { $z .= mxkt_sec( '🔍', 'Reality-Check-Zähler', '<div class="mxhz-zk">' . mxnl_zaehler_karte( 'reality', '🔍', true ) . '</div>' ); }
 	$ton = mxkt_ton_html( 'kompakt' ); if ( '' !== $ton ) { $l .= mxkt_sec( '🔔', 'Klarheits-Anker', $ton ); }
 	$k = ''; $po = '';
 	if ( function_exists( 'mxkt2_popup' ) && function_exists( 'mxkt2_kachel' ) && function_exists( 'mxkt2_prog_karte' ) ) {
@@ -2048,7 +2048,8 @@ function mxkt_tag_panel() {
 	$gt = (int) wp_date( 'w', strtotime( current_time( 'Y-m-d' ) . ' 12:00' ) );
 	if ( 4 === $gt || 5 === $gt ) { $k .= mxkt_werkz( 'gn', '🌌', 'Gemeinsame Nacht', mxkt_gemeinsam_mit( get_current_user_id(), mxkt_gemeinsam_tag() ) ? '✓ Du bist dabei' : 'Freitag auf Samstag' ); }
 	$r = mxkt_sec( '🧭', 'Zum Üben', '<div class="mk2-ks mk2-ks1">' . $k . '</div>' ) . $po;
-	return '<h3>☀️ Tagsüber</h3><div class="mxnm-2"><div>' . $l . '</div><div>' . $r . '</div></div>';
+	$css = '<style>.mxkt-tg{align-items:stretch!important}.mxkt-tg>div>*{height:100%;box-sizing:border-box;margin-top:0!important;margin-bottom:0!important}.mxkt-tg .mxnl-zk{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.mxkt-tg .mxnl-zk .mxnl-zb{margin-top:0!important}.mxkt-tg .mxnl-zk .mxk-btn{min-width:110px}.mxkt-zz{grid-column:1/-1}</style>';
+	return $css . '<h3>☀️ Tagsüber</h3><div class="mxnm-2 mxkt-tg"><div>' . $l . '</div><div>' . $r . '</div><div class="mxkt-zz">' . $z . '</div></div>';
 }
 
 // Felder der Übungen von letzter Nacht im Morgen-Formular (Technik, Erinnerung, Halten)
