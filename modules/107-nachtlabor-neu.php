@@ -1089,6 +1089,26 @@ html body .mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fv-orte .mxnn-fb2 div.mxnn-fc:nth-chil
 html body .mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fv-schlaf .mxnn-fb2 div.mxnn-fc:nth-child(n){--tc:#3f8a86;--tb:#8fcdc7}
 @media(min-width:900px){html body .mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fb2 div.mxnn-fc{align-self:stretch!important}}
 html body .mxnn-sh.mxnn-sh .mxnn-sf .mxnn-rot{background:#e9dfc3!important;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important;border:2px solid #e2c370!important}
+/*MXNN_RUHIG 1.872.4: Traum-Formular ruhig und einheitlich, Fenstergröße unverändert*/
+html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fn .mxnn-fnb:nth-child(n){--sc:#dcbf6a}
+html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fn .mxnn-fnb.on{background:linear-gradient(180deg,#e8cf85,#cfab55)!important;border-color:#f0d78a!important}
+html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fv .mxnn-fb2 div.mxnn-fc:nth-child(n){--tc:#c9a64f;--tb:transparent;background:#fffaf0!important;border:1px solid rgba(184,144,58,.65)!important;border-radius:16px!important;padding:14px 16px 16px!important;box-shadow:0 1px 0 rgba(255,255,255,.8) inset!important;gap:14px}
+html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fv .mxnn-fb2 div.mxnn-fc>:first-child{background:transparent!important;margin:0!important;padding:0 0 9px!important;border-bottom:2px solid #d4b45f!important;border-radius:0!important;font-size:16px;font-weight:800}
+html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fv .mxnn-fb2 div.mxnn-fc>:first-child,html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fv .mxnn-fb2 div.mxnn-fc>:first-child *{color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
+html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fv:is(.mxnn-fv-gef,.mxnn-fv-orte,.mxnn-fv-schlaf) .mxnn-fb2 div.mxnn-fc>:nth-child(n){margin-top:0!important;margin-bottom:0!important}
+html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fv:is(.mxnn-fv-gef,.mxnn-fv-orte,.mxnn-fv-schlaf) .mxnn-fb2 div.mxnn-fc>.mxnn-lb3{margin-bottom:-8px!important}
+html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fv:is(.mxnn-fv-gef,.mxnn-fv-orte,.mxnn-fv-schlaf) .mxnn-fb2 div.mxnn-fc>.mxnn-f5l{margin-top:-8px!important}
+html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fb2 .mxnn-lb3{color:#4a3a12!important;-webkit-text-fill-color:#4a3a12!important;font-weight:700}
+html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fb2 .mxnn-in,html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fb2 .mxnn-sel,html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fb2 .mxnn-dd{min-height:46px!important;font-size:15px!important;border-radius:12px!important;background:#fff!important;border:1px solid #c9a64f!important}
+html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fb2 button.mxnn-fc{max-width:46px!important;font-size:17px!important;border:1.5px solid #c9a64f!important;color:#5a4410!important;background:#fff!important}
+html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fb2 button.mxnn-fc.on{background:linear-gradient(180deg,#e8cf85,#cfab55)!important;border-color:#b8903a!important;color:#1a1405!important}
+html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fb2 .mxnn-f5l{font-size:12.5px!important}
+html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fv-schlaf .mxnn-g2{flex:none!important;align-content:start!important;gap:14px 16px!important}
+@media(min-width:900px){
+html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fv-schlaf .mxnn-fb2>div.mxnn-fc{flex:1 1 0!important}
+html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fb2 .mxnn-in,html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fb2 .mxnn-sel,html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fb2 .mxnn-dd{min-height:50px!important;font-size:16px!important}
+html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fb2 button.mxnn-fc{max-width:52px!important;font-size:19px!important}
+}
 CSS;
 	return '<style>' . ( function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, mxnn_klicks() ) : $css ) . '@media(min-width:980px){.mxnn .mxnn-pane{column-count:2;column-gap:12px}.mxnn .mxnn-pane>*{break-inside:avoid;margin:0 0 12px}.mxnn .mxnn-pane>.mxnn-nk,.mxnn .mxnn-pane>.mxnn-lade,.mxnn .mxnn-pane>:only-child{column-span:all}}</style>';
 }
@@ -1216,7 +1236,7 @@ function mxnn_js() {
     if((C.asp||[]).length){g=grp(c,"🎭 Wer warst du im Traum?");g.appendChild(dd((C.asp||[]).map(function(x){return [x,x.replace(/\s*\(Oberaspekt\)$/,"")]}),fig))}
     if(!ATL)post({o:"atlas"},function(f){if(!f&&document.body.contains(wrapAll))zeig("orte")})},
    schlaf:function(c){var g,kurz=function(t){return String(t).replace(" aufgewacht","").replace("Keine Unterbrechung","Keine")};
-    g=grp(c,"😴 Schlaf");var gr=el("div","mxnn-g2");(C.sl||[]).forEach(function(a){var x=el("div","mxnn-wx");x.appendChild(el("p","mxnn-lb3",a[1]));x.appendChild(dd(a[2].map(function(q){return [q[0],kurz(q[1])]}),slv[a[0]]));gr.appendChild(x)});var ux=el("div","mxnn-wx");ux.appendChild(el("p","mxnn-lb3","Uhrzeit (freiwillig)"));ux.appendChild(uhrI);gr.appendChild(ux);g.appendChild(gr);
+    var fx=function(a){var x=el("div","mxnn-wx");x.appendChild(el("p","mxnn-lb3",a[1]));x.appendChild(dd(a[2].map(function(q){return [q[0],kurz(q[1])]}),slv[a[0]]));return x},sl=C.sl||[],g1=grp(c,"😴 Schlaf"),g2=grp(c,"🌅 Aufwachen"),r1=el("div","mxnn-g2"),r2=el("div","mxnn-g2");sl.forEach(function(a,i){(i<3?r1:r2).appendChild(fx(a))});var ux=el("div","mxnn-wx");ux.appendChild(el("p","mxnn-lb3","Uhrzeit (freiwillig)"));ux.appendChild(uhrI);r2.appendChild(ux);g1.appendChild(r1);g2.appendChild(r2);
 }};
   SECS.forEach(function(a){var f=el("div","mxnn-fv mxnn-fv-"+a[0]),h=el("div","mxnn-fh"),bb=el("div","mxnn-fb2 mxnn-fs-"+a[0]);f.style.setProperty("--c",a[3]);h.appendChild(el("i","",a[1]));h.appendChild(el("b","",a[2]));var sm=el("small","");["color","-webkit-text-fill-color"].forEach(function(k){sm.style.setProperty(k,"#f0d78a","important")});sm.style.setProperty("opacity","1","important");h.appendChild(sm);var nb=el("button","mxnn-fnb"),nt=el("span","mxnn-fnt"),ns=el("small","");nb.type="button";nb.appendChild(el("i","",a[1]));nt.appendChild(el("b","",a[2]));nt.appendChild(ns);nb.appendChild(nt);nb.appendChild(el("u",""));nb.onclick=function(){waehle(a[0])};nav.appendChild(nb);navB[a[0]]={b:nb,s:ns};f.appendChild(h);f.appendChild(bb);cont.appendChild(f);secs[a[0]]={s:f,h:h,b:bb}});
   var fb=function(e,c){["color","-webkit-text-fill-color"].forEach(function(x){e.style.setProperty(x,c,"important")})},waehle=function(k){SECS.forEach(function(q){var o=secs[q[0]],nb=navB[q[0]].b,an=q[0]===k;var cc=an?"#1a1405":"#f0d78a";fb(nb,cc);fb(nb.querySelector("b"),cc);fb(nb.querySelector("small"),cc);o.s.className=o.s.className.replace(/ zu\b/g,"")+(an?"":" zu");nb.className=nb.className.replace(/ on\b/g,"")+(an?" on":"")})};waehle("traum");
