@@ -2032,7 +2032,7 @@ function mxkt_schritt_fertig() {
 // Panel „Tagsüber“: zwei Spalten, jeder Bereich in einem eigenen Rahmen
 function mxkt_tag_panel() {
 	$l = '';
-	if ( function_exists( 'mxnl_zaehler_karte' ) ) { $l .= mxkt_sec( '🔍', 'Reality-Check-Zähler', '<div class="mxhz-zk">' . mxnl_zaehler_karte( 'reality', '🔍' ) . '</div>' ); }
+	if ( function_exists( 'mxnl_zaehler_karte' ) ) { $l .= mxkt_sec( '🔍', 'Reality-Check-Zähler', '<div class="mxhz-zk">' . mxnl_zaehler_karte( 'reality', '🔍', true ) . '</div>' ); }
 	$ton = mxkt_ton_html( 'kompakt' ); if ( '' !== $ton ) { $l .= mxkt_sec( '🔔', 'Klarheits-Anker', $ton ); }
 	$k = ''; $po = '';
 	if ( function_exists( 'mxkt2_popup' ) && function_exists( 'mxkt2_kachel' ) && function_exists( 'mxkt2_prog_karte' ) ) {

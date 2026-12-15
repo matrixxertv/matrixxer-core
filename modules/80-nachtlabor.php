@@ -132,14 +132,15 @@ add_action( 'mxz_klartraum_moment', function ( $uid, $tag ) {
 	if ( ! $n ) { mxtr_seq_add( $uid, $tag, array( 'art' => 'klar' ) ); }
 	if ( function_exists( 'mxcb_pruefe' ) ) { mxcb_pruefe( $uid ); }
 }, 10, 2 );
-function mxnl_zaehler_karte( $slug, $icon ) {
+function mxnl_zaehler_karte( $slug, $icon, $schlank = false ) {
 	if ( ! function_exists( 'mxz_c' ) ) { return ''; }
 	$c = mxz_c( $slug ); if ( ! $c ) { return ''; }
 	$s = mxz_stand( get_current_user_id(), $c ); $zur = home_url( add_query_arg( null, null ) );
-	$h = '<div class="mxk-card mxnl-zk"><div class="mxnl-zh" style="display:flex;gap:12px;align-items:center"><div class="mxnl-zi" style="font-size:26px;line-height:1">' . $icon . '</div><div><b style="font-size:16px">' . esc_html( $c['titel'] ) . ': heute ' . esc_html( $s['heute_txt'] ) . '</b><br><span class="mxk-small mxnl-st">' . (int) $s['woche'] . ' in 7 Tagen · ' . (int) $s['serie'] . ' Tage in Folge · ' . (int) $s['gesamt'] . ' insgesamt</span>' . ( 'reality' === $slug ? mxnl_klar_zeile() : '' ) . '</div></div><div class="mxnl-zb" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">';
+	$h = '<div class="mxk-card mxnl-zk"><div class="mxnl-zh" style="display:flex;gap:12px;align-items:center"><div class="mxnl-zi" style="font-size:26px;line-height:1">' . $icon . '</div><div><b style="font-size:16px">' . esc_html( $c['titel'] ) . ': heute ' . esc_html( $s['heute_txt'] ) . '</b><br><span class="mxk-small mxnl-st">' . (int) $s['woche'] . ' in 7 Tagen · ' . (int) $s['serie'] . ' Tage in Folge · ' . (int) $s['gesamt'] . ' insgesamt</span>' . ( 'reality' === $slug && ! $schlank ? mxnl_klar_zeile() : '' ) . '</div></div><div class="mxnl-zb" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">';
 	$h .= mxz_form( 'mxz_plus', $c, 'austritte' === $slug ? 'Versuch, hat nicht geklappt' : $c['knopf'], 'mxk-btn', array( 'art' => 'a', 'zurueck' => $zur ) );
-	if ( '' !== $c['knopf2'] ) { $h .= mxz_form( 'mxz_plus', $c, 'austritte' === $slug ? 'Versuch, hat geklappt' : $c['knopf2'], 'mxk-btn mxk-btn2', array( 'art' => 'b', 'zurueck' => $zur ) ); }
-	if ( 'reality' === $slug ) { foreach ( array_slice( mxnl_klar_arten(), 1, null, true ) as $a => $t ) { $h .= mxz_form( 'mxz_plus', $c, $t[0], 'mxk-btn mxk-btn2 mxnl-mini', array( 'art' => $a, 'zurueck' => $zur ) ); } }
+	if ( '' !== $c['knopf2'] && ! $schlank ) { $h .= mxz_form( 'mxz_plus', $c, 'austritte' === $slug ? 'Versuch, hat geklappt' : $c['knopf2'], 'mxk-btn mxk-btn2', array( 'art' => 'b', 'zurueck' => $zur ) ); }
+	if ( 'reality' === $slug && ! $schlank ) { foreach ( array_slice( mxnl_klar_arten(), 1, null, true ) as $a => $t ) { $h .= mxz_form( 'mxz_plus', $c, $t[0], 'mxk-btn mxk-btn2 mxnl-mini', array( 'art' => $a, 'zurueck' => $zur ) ); } }
+	if ( $schlank ) { return $h . '</div></div>'; }
 	return $h . '</div><p class="mxk-small mxnl-lk" style="margin:6px 0 0"><a href="' . esc_url( mxz_url( $c ) ) . '">So geht das und alle Zahlen</a></p></div>';
 }
 
