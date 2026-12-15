@@ -80,6 +80,8 @@ $ph = mxkt2_probe_html(); pruefe( false !== strpos( $ph, 'Drei Szenen zur Auswah
 pruefe( false === strpos( mxkt2_probe_html(), 'Du hast noch keine' ), 'Mit Traumzeichen kein Hinweis auf fehlende Zeichen' );
 
 // ---- Traumprobe-Programm ----
+$kh = mxkt2_probe_html(); pruefe( 5 === substr_count( $kh, 'class="mk2-kt"' ) && 5 === substr_count( $kh, 'class="mk2-po"' ), 'Probe: 5 Kacheln mit 5 Karten (Studie, So funktioniert es, Reality-Check, Traumtagebuch, freie Szene)' );
+pruefe( false !== strpos( $kh, 'Was ist das Traumprobe-Programm?' ) && false !== strpos( $kh, 'So funktioniert die Traumprobe' ) && false === strpos( $kh, '<details' ), 'Probe: Kachel-Titel da, keine Aufklapp-Zeilen mehr' );
 $ph = mxkt2_probe_html(); pruefe( false !== strpos( $ph, 'Die Studie dahinter' ) && false !== strpos( $ph, '39 Menschen' ) && false !== strpos( $ph, 'drei Sitzungen pro Woche' ) && false !== strpos( $ph, '5 bis 10 Mal' ) && false !== strpos( $ph, 'Traumtagebuch' ) && false !== strpos( $ph, 'name="dauer"' ) && false !== strpos( $ph, 'Sitzung 1 von 12' ), 'Programm: ausführliche Studie, Start mit Dauer, Reality-Check und Traumtagebuch' );
 $tx = mxkt2_prog_texte(); pruefe( 12 === count( $tx ) && 12 === count( $tx[1]['st'] ) && 8 === count( array_filter( array_column( $tx[1]['st'], 'k' ) ) ), 'Programm: 12 feste Sitzungen mit je 12 Stationen, 8 davon in der kurzen Fassung' );
 $zz = 0; foreach ( $tx as $s ) { foreach ( $s['st'] as $x ) { if ( str_word_count( $x['x'] ) < 40 ) { $zz++; } } } pruefe( 0 === $zz, 'Programm: jede Station ist ein ausgeschriebener Text' );
