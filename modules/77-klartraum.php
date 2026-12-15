@@ -931,7 +931,6 @@ function mxkt_start_uebersicht( $it, $items, $p, $plan, $fertig, $ges ) {
 	$h .= '</div>';
 	if ( $it ) { $h .= mxkt_weiter_knopf( $it ) . '<p class="mxor-nx">Nächste Stunde: ' . esc_html( $it['titel'] ) . '</p>'; }
 	$s = mxkt_serie();
-	if ( function_exists( 'mxkt2_start_zeile' ) ) { $h .= mxkt2_start_zeile(); }
 	if ( $s['hat'] ) { $h .= '<p class="mxor-se">🔥 ' . (int) $s['serie'] . ( 1 === (int) $s['serie'] ? ' Tag' : ' Tage' ) . ' in Folge · Rekord ' . (int) $s['best'] . ( $s['heute'] ? ' · heute erledigt ✓' : ' · heute noch offen' ) . '</p>'; }
 	return $h . '</div>';
 }

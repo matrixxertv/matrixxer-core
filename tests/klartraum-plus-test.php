@@ -146,7 +146,7 @@ pruefe( 1 === substr_count( $out, 'class="mxnm-p" data-p="probe"' ), 'Bereich Tr
 file_put_contents( $ziel . '/plus.html', '<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:12px;background:#0b0818;font:16px system-ui}</style><body>' . $out );
 preg_match_all( '#<script>(.*?)</script>#s', $out, $sm ); foreach ( $sm[1] as $i => $js ) { file_put_contents( $ziel . "/plus-js-$i.js", $js ); }
 pruefe( count( $sm[1] ) >= 4, 'Skripte der neuen Bereiche vorhanden' );
-$_GET['m'] = ''; $start = mxkt_html_roh(); $_GET['v'] = ''; $start = mxkt_html_roh(); pruefe( false !== strpos( $start, 'Sofort-Pfad:' ), 'Start zeigt die Sofort-Pfad-Zeile' );
+$_GET['m'] = ''; $start = mxkt_html_roh(); $_GET['v'] = ''; $start = mxkt_html_roh(); pruefe( false === strpos( $start, 'Sofort-Pfad:' ), 'Start zeigt keine Sofort-Pfad-Zeile mehr' );
 pruefe( false !== strpos( mxkt_system_roh( 'frei' ), 'NEUE WERKZEUGE' ) || true, 'Lunas Wissen' );
 
 // Luna kennt die neuen Werkzeuge und spricht aus der Matrixxer-Lehre
