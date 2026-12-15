@@ -523,6 +523,11 @@ function mxtg_ch_quellen() {
 			if ( ! function_exists( 'mxz_t' ) ) { return 0; } global $wpdb;
 			return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxz_t() . " WHERE zaehler='dankbarkeit' AND art='a' AND notiz<>'' AND tag>=%s AND tag<=%s" . ( $uid ? ' AND user_id=%d' : '' ), $uid ? array( $a, $b, $uid ) : array( $a, $b ) ) );
 		} ),
+		'medial'    => array( 'name' => 'Übung aus Medialität gemacht', 'icon' => '👁️', 'einheit' => 'Tage mit Medialitäts-Übung', 'url' => function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'medial' ) ) : '', 'n' => $ereignis( 'medial' ) ),
+		'flux'      => array( 'name' => 'Frage an FLUX gestellt', 'icon' => '🔮', 'einheit' => 'Fragen an FLUX', 'url' => function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'flux' ) ) : '', 'n' => function ( $uid, $a, $b ) {
+			global $wpdb;
+			return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type='mx_flux_woche' AND post_status='publish' AND DATE(post_date)>=%s AND DATE(post_date)<=%s" . ( $uid ? ' AND post_author=%d' : '' ), $uid ? array( $a, $b, $uid ) : array( $a, $b ) ) );
+		} ),
 		'wochen52'  => array( 'name' => '52-Wochen-Programm gemacht', 'icon' => '📅', 'einheit' => 'Einträge im 52-Wochen-Programm', 'url' => function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'woche' ) ) : '', 'n' => function ( $uid, $a, $b ) {
 			if ( ! function_exists( 'mxco_t' ) ) { return 0; } global $wpdb;
 			return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxco_t( 'eintrag' ) . ' WHERE tag>=%s AND tag<=%s' . ( $uid ? ' AND user_id=%d' : '' ), $uid ? array( $a, $b, $uid ) : array( $a, $b ) ) );
@@ -534,7 +539,7 @@ function mxtg_ch_quellen() {
 function mxtg_ch_quelle( $k ) { $q = mxtg_ch_quellen(); return $q[ $k ] ?? null; }
 // Ereignisse für Challenge-Quellen aus gespeicherten Daten ableiten (Tageskarte, Startaspekt, Selbstarbeit, Check-in)
 function mxtg_ch_meta_hook( $mid, $uid, $key, $val ) {
-	if ( ! in_array( $key, array( 'mxtg_d', 'mxbo_j', 'mxbo_gs', 'mxbn_ws' ), true ) || ! function_exists( 'mxtg_ch_ereignis' ) ) { return; }
+	if ( ! in_array( $key, array( 'mxtg_d', 'mxbo_j', 'mxbo_gs', 'mxbn_ws', 'mxme_e' ), true ) || ! function_exists( 'mxtg_ch_ereignis' ) ) { return; }
 	$alt = get_user_meta( $uid, $key, true ); $h = current_time( 'Y-m-d' );
 	if ( 'mxtg_d' === $key && is_array( $val ) && ! empty( $val[ $h ] ) ) {
 		$a = is_array( $alt ) && isset( $alt[ $h ] ) && is_array( $alt[ $h ] ) ? $alt[ $h ] : array(); $n = (array) $val[ $h ];
@@ -542,6 +547,8 @@ function mxtg_ch_meta_hook( $mid, $uid, $key, $val ) {
 		if ( ! empty( $n['c'] ) && count( (array) $n['c'] ) > count( (array) ( $a['c'] ?? array() ) ) ) { mxtg_ch_ereignis( $uid, 'checkin' ); }
 	} elseif ( 'mxbo_j' === $key && is_array( $val ) && ! empty( $val['w'] ) ) {
 		mxtg_ch_ereignis( $uid, 'startaspekt' );
+	} elseif ( 'mxme_e' === $key && is_array( $val ) && count( $val ) > ( is_array( $alt ) ? count( $alt ) : 0 ) ) {
+		mxtg_ch_ereignis( $uid, 'medial' );
 	} elseif ( in_array( $key, array( 'mxbo_gs', 'mxbn_ws' ), true ) && is_array( $val ) && count( $val ) > ( is_array( $alt ) ? count( $alt ) : 0 ) ) {
 		mxtg_ch_ereignis( $uid, 'selbstarbeit' );
 	}
