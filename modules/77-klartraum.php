@@ -1807,23 +1807,6 @@ function mxkt_audio_html( $arten = array(), $titel = '🎧 Einschlafreisen' ) {
 	foreach ( $l as $i => $x ) { $h .= '<div style="margin:8px 0"><b style="font-size:18px;color:#f6e6b4">' . esc_html( $x['t'] ) . '</b> <span class="mxnm-k">' . esc_html( mxkt_audio_arten()[ $x['k'] ] ?? '' ) . '</span><audio controls preload="none" style="width:100%;margin-top:6px" src="' . esc_url( $x['u'] ) . '"></audio></div>'; }
 	return $h;
 }
-add_action( 'admin_post_mxkt_audio_add', function () {
-	mxkt_post_ok(); if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Kein Zugriff.' ); }
-	$t = sanitize_text_field( wp_unslash( $_POST['t'] ?? '' ) ); $k = sanitize_key( $_POST['k'] ?? 'frei' ); if ( ! isset( mxkt_audio_arten()[ $k ] ) ) { $k = 'frei'; }
-	$u = '';
-	if ( ! empty( $_FILES['datei']['name'] ) ) {
-		require_once ABSPATH . 'wp-admin/includes/file.php'; require_once ABSPATH . 'wp-admin/includes/media.php'; require_once ABSPATH . 'wp-admin/includes/image.php';
-		$id = media_handle_upload( 'datei', 0, array(), array( 'test_form' => false ) ); if ( ! is_wp_error( $id ) ) { $u = (string) wp_get_attachment_url( $id ); }
-	}
-	if ( '' === $u ) { $u = esc_url_raw( wp_unslash( $_POST['u'] ?? '' ) ); }
-	if ( '' !== $u ) { $a = mxkt_audio_liste(); $a[] = array( 't' => '' !== $t ? mb_substr( $t, 0, 80 ) : 'Einschlafreise', 'u' => $u, 'k' => $k ); update_option( 'mxkt_audio', array_values( $a ), false ); }
-	mxkt_zurueck( array( 'v' => 'heute', 'm' => '' !== $u ? 'audiook' : 'audioleer', 't' => 'nacht' ) );
-} );
-add_action( 'admin_post_mxkt_audio_del', function () {
-	mxkt_post_ok(); if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Kein Zugriff.' ); }
-	$a = mxkt_audio_liste(); $i = (int) ( $_POST['i'] ?? -1 ); if ( isset( $a[ $i ] ) ) { unset( $a[ $i ] ); update_option( 'mxkt_audio', array_values( $a ), false ); }
-	mxkt_zurueck( array( 'v' => 'heute', 'm' => 'audiook' ) );
-} );
 
 // Klartraum-Nacht: gemeinsam, jeden Freitag auf Samstag
 function mxkt_gemeinsam_tag() { $h = current_time( 'Y-m-d' ); $w = (int) wp_date( 'w', strtotime( $h . ' 12:00' ) ); $plus = ( 5 - $w + 7 ) % 7; return wp_date( 'Y-m-d', strtotime( $h . ' 12:00' ) + $plus * DAY_IN_SECONDS ); }
@@ -1870,11 +1853,6 @@ add_action( 'admin_post_mxkt_flux_aus', function () {
 	if ( '' !== $gew && $gew > current_time( 'Y-m-d' ) ) { update_user_meta( get_current_user_id(), 'mxkl_flux', array_values( array_diff( mxkt_flux_liste(), array( $gew ) ) ) ); }
 	mxkt_zurueck( array( 'v' => 'heute', 'm' => 'fluxok', 't' => 'flux' ) );
 } );
-add_action( 'admin_post_mxkt_flux_cfg', function () {
-	mxkt_post_ok(); if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Kein Zugriff.' ); }
-	update_option( 'mxkt_flux', array( 'an' => 1, 'tag' => 3, 'text' => mb_substr( sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) ), 0, 1500 ) ), false );
-	mxkt_zurueck( array( 'v' => 'heute', 'm' => 'fluxok', 't' => 'admin' ) );
-} );
 // Seit 1.630.0 immer verfügbar: einmal pro Woche suchst du dir eine Nacht aus, danach ist die Woche gesperrt
 function mxkt_flux_html() {
 	$c = mxkt_flux_cfg(); list( , $so, $gew ) = mxkt_flux_woche(); $heute = current_time( 'Y-m-d' );
@@ -1889,19 +1867,6 @@ function mxkt_flux_html() {
 }
 function mxkt_flux_gestern() { $l = mxkt_flux_liste(); $h = current_time( 'Y-m-d' ); return in_array( $h, $l, true ) || in_array( wp_date( 'Y-m-d', strtotime( $h . ' 12:00' ) - DAY_IN_SECONDS ), $l, true ); }
 
-function mxkt_nacht_admin_html() {
-	if ( ! current_user_can( 'manage_options' ) ) { return ''; }
-	$c = mxkt_flux_cfg(); $w = array( 'Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag' ); $o = ''; foreach ( $w as $i => $n ) { $o .= '<option value="' . $i . '"' . ( (int) $c['tag'] === $i ? ' selected' : '' ) . '>' . $n . '</option>'; }
-	$ak = ''; foreach ( mxkt_audio_arten() as $k => $l ) { $ak .= '<option value="' . esc_attr( $k ) . '">' . esc_html( $l ) . '</option>'; }
-	$act = esc_url( admin_url( 'admin-post.php' ) ); $nf = wp_nonce_field( 'mxkt', '_wpnonce', true, false );
-	$h = '<details class="mxnm-ad"><summary>⚙ Nur für dich: Einschlafreisen und FLUX-Nacht</summary>'
-		. '<form method="post" enctype="multipart/form-data" action="' . $act . '"><input type="hidden" name="action" value="mxkt_audio_add">' . $nf . '<p class="mxnm-k">Neue Einschlafreise (Audio hochladen, zum Beispiel in deiner Stimme)</p>'
-		. '<input type="text" name="t" maxlength="80" placeholder="Titel" style="width:100%;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:1px solid #6b5a30;background:#0c0e16;color:#f3e3b0;margin-bottom:8px"><select name="k">' . $ak . '</select><input type="file" name="datei" accept="audio/*" style="margin-top:8px;color:#e8d9ae"><button class="mxnm-b zwei">Hochladen</button></form>';
-	foreach ( mxkt_audio_liste() as $i => $x ) { $h .= '<div class="mxnm-z"><span>' . esc_html( $x['t'] ) . ' · ' . esc_html( mxkt_audio_arten()[ $x['k'] ] ?? '' ) . '</span>' . mxkt_form( 'mxkt_audio_del', array( 'i' => $i ), 'Löschen', 'mxk-btn mxk-btn2 mxco-sm' ) . '</div>'; }
-	$h .= '<form method="post" action="' . $act . '" style="margin-top:14px"><input type="hidden" name="action" value="mxkt_flux_cfg">' . $nf . '<p class="mxnm-k">FLUX-Nacht: Einladungstext (die FLUX-Nacht ist immer für alle da, jede Person wählt einmal pro Woche eine Nacht)</p>'
-		. '<textarea name="text" style="min-height:160px;margin-top:8px">' . esc_textarea( $c['text'] ) . '</textarea><button class="mxnm-b zwei">Speichern</button></form></details>';
-	return $h;
-}
 
 // ---------------------------------------------------------------------------
 // Heute (seit 1.645.0): ein Tageslauf statt „Heute üben“ und „Nacht“: Tagsüber, Abend, Nachts wach, Morgen.
