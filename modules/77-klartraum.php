@@ -876,7 +876,7 @@ function mxc_sperre_html( $name ) {
 		. '<div class="mxc-sp"><span style="font-size:2rem">🛠️</span><b>' . esc_html( $name ) . ' wird gerade überarbeitet</b><p>Der Bereich ist innerhalb von 1 bis 3 Tagen wieder erreichbar.</p></div>';
 }
 function mxc_sperre_pruefen( $was, $name ) { // gibt den Hinweis zurück, wenn gesperrt (nicht für Admins), sonst ''
-	if ( ! mxc_sperre_aktiv( $was ) || current_user_can( 'manage_options' ) ) { return ''; }
+	if ( ! mxc_sperre_aktiv( $was ) ) { return ''; } // Test: auch für Admins gesperrt
 	return mxc_sperre_html( $name );
 }
 function mxkt_html_roh() {
