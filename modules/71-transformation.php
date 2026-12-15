@@ -712,6 +712,7 @@ function mxtf_html( $uid ) {
 	if ( 'gedaechtnis' === $v ) { return $h . $zur . mxtf_gedaechtnis_html(); }
 	if ( 'begleiter' === $v ) { return $h . $zur . mxtf_begleiter( $t ); }
 	if ( 'sitzung' === $v && function_exists( 'mxtf_sitzung_html' ) ) { $sz = sanitize_key( wp_unslash( $_GET['sz'] ?? '' ) ); return $h . ( function_exists( 'mxab_kurs_wrap' ) ? mxab_kurs_wrap( $sz, mxtf_sitzung_html( $sz ) . ( function_exists( 'mxab_sitzung_formular' ) ? mxab_sitzung_formular( $sz ) : '' ) ) : mxtf_sitzung_html( $sz ) ); }
+	if ( in_array( $v, array( 'pfad', 'sitzung' ), true ) && function_exists( 'mxc_sperre_pruefen' ) && '' !== ( $sp = mxc_sperre_pruefen( 'alma', 'Der Kurs bei Alma' ) ) ) { return $h . $zur . $sp; }
 	if ( 'pfad' === $v && function_exists( 'mxtf_kurs_start' ) ) { return $h . $zur . mxtf_kurs_start(); } // Seit 1.673.0: Kurs-Start statt Liste aller Sitzungen
 	if ( 'pfad' === $v ) { return $h . $zur . mxtf_pfad(); }
 	if ( 'glauben' === $v ) {

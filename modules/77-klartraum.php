@@ -869,6 +869,16 @@ function mxkt_deutung_wissen() {
 	return "\nTRAUMDEUTUNG MIT LUNA: Du bist auch ihre Traumdeuterin. Sie kann ihre Träume im Reiter „Träume deuten“ von dir deuten lassen. Das sind ihre zuletzt gespeicherten Deutungen (du darfst dich darauf beziehen, erfinde aber nichts dazu):\n" . $o;
 }
 
+// Vorübergehende Sperre eines Kurses (1.862.0): Mitglieder sehen einen Hinweis, Admins kommen weiter durch. Aufheben: Option mxc_sperre_klartraum bzw. mxc_sperre_alma auf 0 setzen.
+function mxc_sperre_aktiv( $was ) { return '0' !== (string) get_option( 'mxc_sperre_' . $was, '1' ); }
+function mxc_sperre_html( $name ) {
+	return '<style>.mxc-sp{background:#fbf7ec;color:#1b1530;border:1px solid #af8e3f;border-radius:16px;padding:22px 24px;margin:0 0 14px;text-align:center;box-sizing:border-box}.mxc-sp b{display:block;font-size:1.15rem;margin:6px 0 8px;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}.mxc-sp p{margin:0;font-size:1rem;line-height:1.45;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}</style>'
+		. '<div class="mxc-sp"><span style="font-size:2rem">🛠️</span><b>' . esc_html( $name ) . ' wird gerade überarbeitet</b><p>Der Bereich ist innerhalb von 1 bis 3 Tagen wieder erreichbar.</p></div>';
+}
+function mxc_sperre_pruefen( $was, $name ) { // gibt den Hinweis zurück, wenn gesperrt (nicht für Admins), sonst ''
+	if ( ! mxc_sperre_aktiv( $was ) || current_user_can( 'manage_options' ) ) { return ''; }
+	return mxc_sperre_html( $name );
+}
 function mxkt_html_roh() {
 	$h = mxkt_css() . ( function_exists( 'mxtf_css' ) ? mxtf_css() : '' ) . '<div class="mxkt">';
 	$v = isset( $_GET['v'] ) ? sanitize_key( wp_unslash( $_GET['v'] ) ) : '';
@@ -878,6 +888,7 @@ function mxkt_html_roh() {
 	if ( 'uebungen' === $v ) { $v = 'heute'; if ( ! isset( $_GET['t'] ) ) { $_GET['t'] = 'tag'; } } // alte Adressen führen seit 1.645.0 zu Heute
 	if ( 'nacht' === $v ) { $v = 'heute'; }
 	if ( 'lehrplan' === $v ) { return $h . $zur . mxkt_lehrplan_tab_html() . '</div>'; }
+	if ( 'gespraech' === $v && '' !== ( $sp = mxc_sperre_pruefen( 'klartraum', 'Der Kurs Klartraum' ) ) ) { return $h . $sp . '</div>'; }
 	if ( 'gespraech' === $v ) {
 		$k = sanitize_key( wp_unslash( $_GET['k'] ?? '' ) );
 		$ak = mxkt_aktuell(); if ( '' === $k ) { $k = $ak ? $ak['id'] : 'woche'; }
