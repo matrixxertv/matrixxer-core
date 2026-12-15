@@ -2031,25 +2031,23 @@ function mxkt_schritt_fertig() {
 
 // Panel „Tagsüber“: zwei Spalten, jeder Bereich in einem eigenen Rahmen
 function mxkt_tag_panel() {
-	$nm = mxkt_name();
-	list( $rows, $fertig, $offen ) = mxkt_tick_rows( 'tag' );
-	$in = mxkt_serie_karte();
-	if ( '' === $rows ) { $in .= '<div class="mxnm-kt"><b>Heute ist tagsüber nichts abzuhaken.</b><span class="mxnm-k">Deine Übungen für die Nacht und den Morgen stehen unten, Details findest du unter Abend, Nacht und Morgen.</span></div>'; }
-	else { $in .= '<p class="mxhz-z">' . (int) $fertig . ' von ' . (int) ( $fertig + $offen ) . ' erledigt</p>' . $rows; }
-	$l = mxkt_sec( '✅', 'Heute dran', '<p class="mxnm-k">Hake deine Übungen für heute ab. Ein Tipp genügt, die Details sind freiwillig.</p>' . $in );
-	$zl = '';
-	foreach ( array( 'abend' => '🌙 Abend', 'nacht' => '👁 Nachts wach', 'morgen' => '☀️ Morgen' ) as $z => $lab ) {
-		$li = ''; foreach ( mxkt_aktive() as $id => $it ) { if ( ! mxkt_ticken( $id, $it ) && mxkt_zeit( $id, $it ) === $z ) { $li .= '<li>' . esc_html( $it['titel'] ) . '</li>'; } }
-		foreach ( mxkt_aktive() as $id => $it ) { if ( mxkt_ticken( $id, $it ) && mxkt_zeit( $id, $it ) === $z ) { $li .= '<li>' . esc_html( $it['titel'] ) . '</li>'; } }
-		if ( '' !== $li ) { $zl .= '<p class="mxnm-k"><b>' . $lab . '</b></p><ul class="mxhz-ul">' . $li . '</ul>'; }
+	$l = '';
+	if ( function_exists( 'mxnl_zaehler_karte' ) ) { $l .= mxkt_sec( '🔍', 'Reality-Check-Zähler', '<div class="mxhz-zk">' . mxnl_zaehler_karte( 'reality', '🔍' ) . '</div>' ); }
+	$ton = mxkt_ton_html( 'kompakt' ); if ( '' !== $ton ) { $l .= mxkt_sec( '🔔', 'Klarheits-Anker', $ton ); }
+	$k = ''; $po = '';
+	if ( function_exists( 'mxkt2_popup' ) && function_exists( 'mxkt2_kachel' ) && function_exists( 'mxkt2_prog_karte' ) ) {
+		$m = mxkt2_prog_laden(); $nd = count( $m['done'] ); $n = min( 12, $nd + 1 );
+		$k .= mxkt2_kachel( 'sitz', '🎭', 'Traumprobe', $nd >= 12 ? 'Alle 12 geschafft' : 'Sitzung ' . $n . ' von 12' );
+		$po .= mxkt2_popup( 'sitz', '🎭 Traumprobe', mxkt2_prog_karte() );
 	}
-	if ( '' !== $zl ) { $l .= mxkt_sec( '🌙', 'Für Nacht und Morgen', $zl . '<p class="mxnm-k">Das bereitest du am Abend vor und trägst es am Morgen ein.</p>' ); }
-	$r = '';
-	if ( function_exists( 'mxnl_zaehler_karte' ) ) { $r .= mxkt_sec( '🔍', 'Reality-Check-Zähler', '<p class="mxnm-k">Mehrmals am Tag kurz innehalten, den Check machen und hier zählen.</p><div class="mxhz-zk">' . mxnl_zaehler_karte( 'reality', '🔍' ) . mxnl_zaehler_karte( 'austritte', '🚪' ) . '</div>' ); }
-	$ton = mxkt_ton_html( 'tag' ); if ( '' !== $ton ) { $r .= mxkt_sec( '🔔', 'Klarheit mit Ton', $ton . mxkt_werkz_nav( array( 'spur' ) ) ); }
-	$lk = mxkt_lock_html(); if ( '' !== $lk ) { $r .= mxkt_sec( '📱', 'Erinnerung auf dem Sperrbildschirm', $lk ); }
-	$r .= mxkt_sec( '🎭', 'Traumprobe', '<p class="mxnm-k">Traumartige Szenen mit ' . esc_html( $nm ) . ' üben, darin den Reality-Check.</p>' . mxkt_werkz_nav( array( 'probe' ) ) );
-	if ( function_exists( 'mxnl_entspannen_html' ) ) { $r .= mxkt_sec( '🌀', 'Entspannen', '<details class="mxhz-mo mxhz-en"><summary>Hypnose zum Üben öffnen</summary>' . mxnl_entspannen_html() . '</details>' ); }
+	if ( function_exists( 'mxkt2_popup' ) && function_exists( 'mxkt2_kachel' ) && function_exists( 'mxnl_entspannen_html' ) ) {
+		$k .= mxkt2_kachel( 'ent', '🌀', 'Entspannen', 'Hypnose zum Üben' );
+		$po .= mxkt2_popup( 'ent', '🌀 Entspannen mit Hypnose', mxnl_entspannen_html() );
+	}
+	$k .= mxkt_werkz( 'flux', '🔮', 'FLUX-Nacht', 'Eintragen' );
+	$gt = (int) wp_date( 'w', strtotime( current_time( 'Y-m-d' ) . ' 12:00' ) );
+	if ( 4 === $gt || 5 === $gt ) { $k .= mxkt_werkz( 'gn', '🌌', 'Gemeinsame Nacht', mxkt_gemeinsam_mit( get_current_user_id(), mxkt_gemeinsam_tag() ) ? '✓ Du bist dabei' : 'Freitag auf Samstag' ); }
+	$r = mxkt_sec( '🧭', 'Zum Üben', '<div class="mk2-ks mk2-ks1">' . $k . '</div>' ) . $po;
 	return '<h3>☀️ Tagsüber</h3><div class="mxnm-2"><div>' . $l . '</div><div>' . $r . '</div></div>';
 }
 
@@ -2238,6 +2236,12 @@ add_action( 'admin_post_mxkt_anker', function () {
 } );
 function mxkt_ton_html( $modus ) {
 	$u = mxkt_ton_url(); if ( '' === $u ) { return ''; }
+	if ( 'kompakt' === $modus ) {
+		$l = mxkt_log(); $n = 0; for ( $i = 0; $i < 7; $i++ ) { $n += (int) ( $l[ wp_date( 'Y-m-d', current_time( 'timestamp' ) - $i * DAY_IN_SECONDS ) ]['_anker'] ?? 0 ); }
+		return '<style>.mxkt-ank{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.mxkt-ank>*{flex:1 1 150px;margin:0}.mxkt-ank .mxnm-b{width:100%;padding:10px 12px;font-size:.9rem}</style><div class="mxhz-ton" data-min="5" data-vol="0.7" data-gap="9"><p class="mxnm-k">5 Minuten Ton, dabei das Gefühl „Ich bin klar, ich bin wach“ halten.</p>'
+			. '<audio preload="auto" src="' . esc_url( $u ) . '"></audio><div class="mxkt-ank"><button type="button" class="mxnm-b zwei ton" data-t="▶ Ton starten">▶ Ton starten</button>'
+			. mxkt_form( 'mxkt_anker', array(), '✓ Anker gesetzt (' . $n . ')', 'mxnm-b' ) . '</div></div>';
+	}
 	if ( 'tag' === $modus ) {
 		$l = mxkt_log(); $n = 0; for ( $i = 0; $i < 7; $i++ ) { $n += (int) ( $l[ wp_date( 'Y-m-d', current_time( 'timestamp' ) - $i * DAY_IN_SECONDS ) ]['_anker'] ?? 0 ); }
 		return '<div class="mxhz-ton" data-min="5" data-vol="0.7" data-gap="9"><b>🔔 Klarheits-Anker</b><p class="mxnm-k">Der Ton erklingt 5 Minuten lang alle paar Sekunden. Halte dabei das Gefühl „Ich bin klar, ich bin wach“. So verbindet sich der Ton mit dem Gefühl. Nachts spielst du ihn dann leise im zweiten Fenster. Das ist ein Übungsweg, der sich an Forschung anlehnt, kein Beweis.</p>'
