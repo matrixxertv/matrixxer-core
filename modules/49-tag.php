@@ -642,7 +642,7 @@ function mxtg_admin_html( $n ) {
 	$h .= '<details class="mxk-card" style="padding:0 14px"><summary style="cursor:pointer;font-weight:800;font-size:16px;min-height:44px;display:flex;align-items:center">+ Neue Challenge</summary>'
 		. '<p><label class="mxk-small">Name</label><input type="text" name="t[]" maxlength="60" placeholder="z. B. Gemeinsam wach" style="' . $st . '"></p>'
 		. '<p><label class="mxk-small">Zähler</label><select name="z[]" style="' . $st . '">' . $opt( '' ) . '</select></p>'
-		. '<p><label class="mxk-small">Ziel</label><input type="number" min="1" name="g[]" placeholder="150" style="' . $st . '"></p>'
+		. '<p><label class="mxk-small">Ziel</label><input type="number" min="1" name="g[]" value="100" style="' . $st . '"></p>'
 		. '<p><label class="mxk-small">Einheit</label><input type="text" name="e[]" maxlength="40" placeholder="Reality Checks" style="' . $st . '"></p></details>'
 		. '<button type="submit" class="mxap-btn" style="margin:0 0 14px">Speichern</button><p class="mxk-small">Ändert sich die Anzahl der Challenges, wechselt die Reihenfolge der kommenden Wochen. Die laufende Woche bleibt gespeichert, solange ihr Zähler und Name gleich bleiben.</p></form>';
 	// Wochenplan: festlegen, wann welche Challenge kommt
@@ -683,18 +683,20 @@ function mxtg_admin_speichern( $P, $akt = 'chad' ) {
 		update_option( 'mxtg_ch_plan', $pl, false ); return 'Zufällig gefüllt: die nächsten ' . $wochen . ' Wochen. Jede Challenge kommt reihum, keine zweimal hintereinander.';
 	}
 	$t = array_values( (array) ( $P['t'] ?? array() ) ); $z = array_values( (array) ( $P['z'] ?? array() ) ); $g = array_values( (array) ( $P['g'] ?? array() ) ); $e = array_values( (array) ( $P['e'] ?? array() ) ); $d = (array) ( $P['d'] ?? array() );
-	$o = array(); $neu = 0;
+	$o = array(); $neu = 0; $fehl = array();
 	foreach ( $t as $i => $titel ) {
 		if ( isset( $d[ $i ] ) ) { continue; }
 		$titel = trim( str_replace( array( '|', "\n", "\r" ), ' ', sanitize_text_field( (string) $titel ) ) ); $zk = sanitize_key( (string) ( $z[ $i ] ?? '' ) ); $ziel = (int) ( $g[ $i ] ?? 0 ); $ein = trim( str_replace( array( '|', "\n", "\r" ), ' ', sanitize_text_field( (string) ( $e[ $i ] ?? '' ) ) ) );
-		if ( '' === $titel || '' === $zk || $ziel < 1 ) { continue; }
-		if ( function_exists( 'mxz_c' ) && ! mxz_c( $zk ) && ! mxtg_ch_quelle( $zk ) ) { continue; }
+		if ( '' === $titel && '' === $ein && $ziel < 1 ) { continue; }
+		if ( '' === $titel ) { $fehl[] = 'Der Name fehlt.'; continue; }
+		if ( '' === $zk || $ziel < 1 ) { $fehl[] = '„' . $titel . '“: Zähler oder Ziel fehlt.'; continue; }
+		if ( function_exists( 'mxz_c' ) && ! mxz_c( $zk ) && ! mxtg_ch_quelle( $zk ) ) { $fehl[] = '„' . $titel . '“: Zähler unbekannt.'; continue; }
 		$o[] = $titel . ' | ' . $zk . ' | ' . $ziel . ' | ' . $ein;
 	}
 	if ( ! $o ) { return 'Es muss mindestens eine Challenge bleiben, nichts gespeichert.'; }
 	update_option( 'mxtg_challenges', implode( "\n", $o ), false );
 	if ( function_exists( 'mxtg_ch_cache_leeren' ) ) { mxtg_ch_cache_leeren(); }
-	return 'Gespeichert: ' . count( $o ) . ' Challenges.';
+	return 'Gespeichert: ' . count( $o ) . ' Challenges.' . ( $fehl ? ' Nicht übernommen: ' . implode( ' ', $fehl ) : '' );
 }
 // Beim Zaehlen den Zwischenspeicher der Challenge leeren, damit der Stand sofort stimmt
 function mxtg_ch_cache_leeren() {
