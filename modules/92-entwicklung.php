@@ -777,6 +777,7 @@ function mxen_satz_ziel_merken( $z ) { $z = (int) $z; if ( $z >= 1 && $z <= 99 )
 function mxen_satz_n() { $z = get_user_meta( get_current_user_id(), 'mxen_satz_z', true ); return is_array( $z ) && ( $z['d'] ?? '' ) === current_time( 'Y-m-d' ) ? (int) ( $z['n'] ?? 0 ) : 0; }
 function mxen_satz_plus() {
 	$n = min( mxen_satz_ziel(), mxen_satz_n() + 1 ); $u = get_current_user_id();
+	if ( function_exists( 'mxtg_ch_ereignis' ) ) { mxtg_ch_ereignis( $u, 'satz' ); }
 	update_user_meta( $u, 'mxen_satz_z', array( 'd' => current_time( 'Y-m-d' ), 'n' => $n ) );
 	$v = get_user_meta( $u, 'mxen_satz_v', true ); $v = is_array( $v ) ? $v : array(); $v[ current_time( 'Y-m-d' ) ] = $n; krsort( $v ); update_user_meta( $u, 'mxen_satz_v', array_slice( $v, 0, 400, true ) ); // Verlauf je Tag für Mein Fortschritt, Meine Zähler
 	if ( $n >= mxen_satz_ziel() ) { update_user_meta( $u, 'mxen_satz_ok', current_time( 'Y-m-d' ) ); }

@@ -72,7 +72,7 @@ function mxbo_alle( $uid ) {
 	if ( $alt ) { update_user_meta( $uid, 'mxbo_e', array_values( $e ) ); }
 	return $e;
 }
-function mxbo_speichern( $uid, $e ) { if ( count( $e ) > 800 ) { $e = array_slice( $e, -800 ); } update_user_meta( $uid, 'mxbo_e', array_values( $e ) ); }
+function mxbo_speichern( $uid, $e ) { if ( count( $e ) > 800 ) { $e = array_slice( $e, -800 ); } update_user_meta( $uid, 'mxbo_e', array_values( $e ) ); if ( function_exists( 'mxtg_ch_ereignis' ) ) { $h = mxbo_tag( time() ); foreach ( array_slice( $e, -12 ) as $x ) { if ( isset( $x['ts'], $x['k'] ) && mxbo_tag( (int) $x['ts'] ) === $h && in_array( $x['k'], array( 'a', 's' ), true ) ) { mxtg_ch_ereignis( $uid, 'a' === $x['k'] ? 'aspekt' : 'rswitch' ); } } } }
 function mxbo_tag( $ts ) { return wp_date( 'Y-m-d', (int) $ts ); }
 function mxbo_zaehlen( $e, $von = '', $bis = '' ) {
 	$z = array( 'a' => 0, 'b' => 0, 'r' => 0, 's' => 0, 't' => 0 );

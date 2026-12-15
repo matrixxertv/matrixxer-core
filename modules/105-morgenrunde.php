@@ -258,6 +258,7 @@ function mxmr_save_stimmung( $uid, $tag ) {
 		$c[ $sk ] = array( 's' => $st, 't' => (string) ( $c[ $sk ]['t'] ?? '' ) ); $e['c'] = $c; $g[ $tag ] = $e; mxtg_speichern( $uid, $g );
 	}
 	if ( $lf ) { mxmr_logbuch( $tag, $lf ); }
+	if ( function_exists( 'mxtg_ch_ereignis' ) ) { mxtg_ch_ereignis( $uid, 'checkin' ); }
 	return '';
 }
 function mxmr_save_aspekt( $uid ) {
