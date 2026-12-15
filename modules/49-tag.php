@@ -461,6 +461,33 @@ function mxtg_dank_sicher() {
 	update_option( 'mxtg_challenges', rtrim( $txt ) . "\nGemeinsam dankbar | dankbarkeit | 300 | Momente der Dankbarkeit", false );
 }
 add_action( 'init', 'mxtg_dank_sicher', 12 );
+// 1.861.0: Einmalig alle Challenge-Quellen als fertige Challenges anlegen (Ziele für etwa 20 aktive Personen pro Woche) und den Wochenplan zufällig füllen
+function mxtg_ch_vorlagen() {
+	return array(
+		'traum' => array( 'Gemeinsam Träume erinnern', 40, 'erinnerte Träume' ), 'klartraum' => array( 'Gemeinsam luzid', 5, 'Klarträume' ), 'astral' => array( 'Gemeinsam unterwegs', 3, 'Astralreisen' ),
+		'talk' => array( 'Gemeinsam im Austausch', 40, 'Beiträge und Antworten' ), 'aspekt' => array( 'Gemeinsam Aspekte erkennen', 30, 'Aspektwechsel' ), 'rswitch' => array( 'Gemeinsam Glitches entdecken', 15, 'Reality Switches' ),
+		'satz' => array( 'Gemeinsam getragen', 60, 'Tage mit tragendem Satz' ), 'intention' => array( 'Gemeinsam mit Intention', 50, 'gesetzte Intentionen' ), 'checkin' => array( 'Gemeinsam ehrlich zu uns', 70, 'Check-ins' ),
+		'tageskarte' => array( 'Gemeinsam Karten ziehen', 60, 'aufgedeckte Tageskarten' ), 'startaspekt' => array( 'Gemeinsam gut starten', 40, 'Startaspekte' ), 'selbstarbeit' => array( 'Gemeinsam ehrlich hinschauen', 25, 'Tage mit Selbstarbeit' ),
+		'lichtblick' => array( 'Gemeinsam Lichtblicke sammeln', 60, 'Lichtblicke' ), 'medial' => array( 'Gemeinsam medial', 20, 'Tage mit Medialitäts-Übung' ), 'flux' => array( 'Gemeinsam FLUX fragen', 8, 'Fragen an FLUX' ),
+		'wochen52' => array( 'Gemeinsam durchs Jahr', 20, 'Einträge im 52-Wochen-Programm' ), 'logbuch' => array( 'Gemeinsam im Logbuch', 60, 'Logbuch-Einträge' ),
+	);
+}
+function mxtg_ch_vorlagen_anlegen() {
+	if ( get_option( 'mxtg_ch_vorlagen_1861' ) || ! function_exists( 'mxtg_ch_quelle' ) ) { return; }
+	update_option( 'mxtg_ch_vorlagen_1861', 1, false );
+	$vorh = array(); $zeilen = array(); $roh = trim( (string) get_option( 'mxtg_challenges', '' ) ); if ( '' === $roh ) { $roh = mxtg_ch_standard(); }
+	foreach ( preg_split( '/\r?\n/', $roh ) as $zl ) { $pp = array_map( 'trim', explode( '|', $zl ) ); if ( count( $pp ) < 3 || '' === $pp[0] ) { continue; } $vorh[ sanitize_key( $pp[1] ) ] = 1; $zeilen[] = $zl; }
+	foreach ( mxtg_ch_vorlagen() as $k => $v ) { if ( ! isset( $vorh[ $k ] ) && mxtg_ch_quelle( $k ) ) { $zeilen[] = $v[0] . ' | ' . $k . ' | ' . $v[1] . ' | ' . $v[2]; } }
+	update_option( 'mxtg_challenges', implode( "\n", $zeilen ), false );
+	// Wochenplan: so viele Wochen wie es Challenges gibt, zufällige Reihenfolge, keine zweimal hintereinander; danach läuft die Reihenfolge von vorne
+	$l = mxtg_ch_liste(); if ( count( $l ) < 2 ) { return; }
+	$aktuell = mxtg_ch_aktuell(); $letzte = $aktuell ? mxtg_ch_key( $aktuell ) : '';
+	$heute = mxtg_woche_start( 0 ); $pl = array(); foreach ( (array) mxtg_ch_plan() as $w => $kk ) { if ( $w <= $heute ) { $pl[ $w ] = $kk; } }
+	$vorrat = $l; shuffle( $vorrat ); if ( mxtg_ch_key( $vorrat[0] ) === $letzte ) { $vorrat[] = array_shift( $vorrat ); }
+	foreach ( $vorrat as $i => $c ) { $pl[ mxtg_woche_start( $i + 1 ) ] = mxtg_ch_key( $c ); }
+	update_option( 'mxtg_ch_plan', $pl, false );
+}
+add_action( 'init', 'mxtg_ch_vorlagen_anlegen', 14 );
 // Einmalig: Meditations-Challenge von 100 auf 600 Minuten (nur wenn noch 100 steht)
 add_action( 'init', function () {
 	if ( get_option( 'mxtg_ziele_v3' ) ) { return; } update_option( 'mxtg_ziele_v3', 1, false );
