@@ -979,6 +979,7 @@ function mxbo_t_speichern( $uid, $d, $z, $was, $a, $re, $da, $asp, $st, $wu, $ex
 	$l = (array) ( $e[ $d ]['trig'] ?? array() ); $l[] = $t;
 	usort( $l, function ( $p, $q ) { return strcmp( str_pad( (string) ( $p['z'] ?? '' ), 5, '0', STR_PAD_LEFT ), str_pad( (string) ( $q['z'] ?? '' ), 5, '0', STR_PAD_LEFT ) ); } );
 	$e[ $d ]['trig'] = array_slice( $l, 0, 20 ); mxtb_eintraege_save( $e );
+	if ( function_exists( 'mxtg_ch_ereignis' ) ) { mxtg_ch_ereignis( $uid, 'selbstarbeit' ); }
 	return array( true, $d . '|' . mxbo_t_id( $d, $t + array( 'z' => '', 'was' => '', 're' => '', 'da' => '' ) ) );
 }
 function mxbo_t_alle() {

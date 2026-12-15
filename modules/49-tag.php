@@ -515,12 +515,39 @@ function mxtg_ch_quellen() {
 			if ( ! function_exists( 'mxz_t' ) ) { return 0; } global $wpdb;
 			return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxz_t() . " WHERE zaehler='einschlafen' AND art='a' AND tag>=%s AND tag<=%s" . ( $uid ? ' AND user_id=%d' : '' ), $uid ? array( $a, $b, $uid ) : array( $a, $b ) ) );
 		} ),
-		'checkin'   => array( 'name' => 'Check-in (Stimmung)', 'icon' => '💛', 'einheit' => 'Check-ins', 'url' => '', 'n' => $ereignis( 'checkin' ) ),
+		'checkin'   => array( 'name' => 'Wie es mir geht eingetragen', 'icon' => '💛', 'einheit' => 'Check-ins', 'url' => '', 'n' => $ereignis( 'checkin' ) ),
+		'tageskarte' => array( 'name' => 'Tageskarte aufgedeckt', 'icon' => '🃏', 'einheit' => 'aufgedeckte Tageskarten', 'url' => '', 'n' => $ereignis( 'tageskarte' ) ),
+		'startaspekt' => array( 'name' => 'Startaspekt festgelegt', 'icon' => '🌅', 'einheit' => 'Startaspekte', 'url' => function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'beobachter' ) ) : '', 'n' => $ereignis( 'startaspekt' ) ),
+		'selbstarbeit' => array( 'name' => 'Selbstarbeit (Glaubenssatz, Widerstand, Trigger)', 'icon' => '🔎', 'einheit' => 'Tage mit Selbstarbeit', 'url' => function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'selbsterkenntnis' ) ) : '', 'n' => $ereignis( 'selbstarbeit' ) ),
+		'lichtblick' => array( 'name' => 'Lichtblick gesammelt', 'icon' => '🌟', 'einheit' => 'Lichtblicke', 'url' => function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'privat' ) ) : '', 'n' => function ( $uid, $a, $b ) {
+			if ( ! function_exists( 'mxz_t' ) ) { return 0; } global $wpdb;
+			return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxz_t() . " WHERE zaehler='dankbarkeit' AND art='a' AND notiz<>'' AND tag>=%s AND tag<=%s" . ( $uid ? ' AND user_id=%d' : '' ), $uid ? array( $a, $b, $uid ) : array( $a, $b ) ) );
+		} ),
+		'wochen52'  => array( 'name' => '52-Wochen-Programm gemacht', 'icon' => '📅', 'einheit' => 'Einträge im 52-Wochen-Programm', 'url' => function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'woche' ) ) : '', 'n' => function ( $uid, $a, $b ) {
+			if ( ! function_exists( 'mxco_t' ) ) { return 0; } global $wpdb;
+			return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxco_t( 'eintrag' ) . ' WHERE tag>=%s AND tag<=%s' . ( $uid ? ' AND user_id=%d' : '' ), $uid ? array( $a, $b, $uid ) : array( $a, $b ) ) );
+		} ),
 		'logbuch'   => array( 'name' => 'Logbuch-Tage', 'icon' => '📓', 'einheit' => 'Logbuch-Einträge', 'url' => function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'privat' ) ) : '', 'n' => $ereignis( 'logbuch' ) ),
 	);
 	return $q;
 }
 function mxtg_ch_quelle( $k ) { $q = mxtg_ch_quellen(); return $q[ $k ] ?? null; }
+// Ereignisse für Challenge-Quellen aus gespeicherten Daten ableiten (Tageskarte, Startaspekt, Selbstarbeit, Check-in)
+function mxtg_ch_meta_hook( $mid, $uid, $key, $val ) {
+	if ( ! in_array( $key, array( 'mxtg_d', 'mxbo_j', 'mxbo_gs', 'mxbn_ws' ), true ) || ! function_exists( 'mxtg_ch_ereignis' ) ) { return; }
+	$alt = get_user_meta( $uid, $key, true ); $h = current_time( 'Y-m-d' );
+	if ( 'mxtg_d' === $key && is_array( $val ) && ! empty( $val[ $h ] ) ) {
+		$a = is_array( $alt ) && isset( $alt[ $h ] ) && is_array( $alt[ $h ] ) ? $alt[ $h ] : array(); $n = (array) $val[ $h ];
+		if ( ! empty( $n['k'] ) && empty( $a['k'] ) ) { mxtg_ch_ereignis( $uid, 'tageskarte' ); }
+		if ( ! empty( $n['c'] ) && count( (array) $n['c'] ) > count( (array) ( $a['c'] ?? array() ) ) ) { mxtg_ch_ereignis( $uid, 'checkin' ); }
+	} elseif ( 'mxbo_j' === $key && is_array( $val ) && ! empty( $val['w'] ) ) {
+		mxtg_ch_ereignis( $uid, 'startaspekt' );
+	} elseif ( in_array( $key, array( 'mxbo_gs', 'mxbn_ws' ), true ) && is_array( $val ) && count( $val ) > ( is_array( $alt ) ? count( $alt ) : 0 ) ) {
+		mxtg_ch_ereignis( $uid, 'selbstarbeit' );
+	}
+}
+add_action( 'update_user_meta', 'mxtg_ch_meta_hook', 10, 4 );
+add_action( 'add_user_meta', function ( $uid, $key, $val ) { mxtg_ch_meta_hook( 0, $uid, $key, $val ); }, 10, 3 );
 // Ereignis für eine Quelle festhalten (höchstens einmal pro Tag und Person)
 function mxtg_ch_ereignis( $uid, $key ) {
 	if ( ! $uid || ! function_exists( 'mxz_t' ) ) { return; } global $wpdb; $tag = current_time( 'Y-m-d' ); $z = 'q_' . sanitize_key( $key );
