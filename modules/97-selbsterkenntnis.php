@@ -199,12 +199,12 @@ function mxse_muster( $uid ) {
 		foreach ( array( 'sp' => 'Spiegel', 'wa' => 'Warum', 'kp' => 'Körper' ) as $k => $b ) { if ( ! empty( $se[ $k ] ) ) { $l .= ' | ' . $b . ': ' . mxse_kurz( $se[ $k ], 140 ); } }
 		$z[] = mxse_kurz( $l, 520 );
 	}
-	// Glaubenssätze (alle gespeicherten, bis 40) mit Thema, Aspekt und Oberaspekt, Stärke und neuem Satz
+	// Glaubenssätze (alle gespeicherten, bis 40) mit Thema, Aspekt und Hauptaspekt, Stärke und neuem Satz
 	$gl = array(); if ( function_exists( 'mxbo_liste' ) ) {
 		$gm = get_user_meta( $uid, 'mxoa_map', true ); $gm = is_array( $gm ) ? $gm : array();
 		foreach ( array_slice( array_reverse( mxbo_liste( 'mxbo_gs' ) ), 0, 40 ) as $g ) {
 			$w = (string) ( $g['w'] ?? '' ); $ob = '' !== $w && function_exists( 'mxbo_ober' ) ? mxbo_ober( $w, $gm ) : '';
-			$gl[] = mxse_kurz( 'Glaubenssatz | Thema: ' . ( $g['th'] ?? '' ) . ( '' !== $w ? ' | Aspekt: ' . $w . ( $ob !== $w && '' !== $ob ? ' (Oberaspekt ' . $ob . ')' : '' ) : '' ) . ' | Satz: ' . mxse_kurz( (string) ( $g['t'] ?? '' ), 150 ) . ( ! empty( $g['s'] ) ? ' | Stärke: ' . $g['s'] . '/5' : '' ) . ( ! empty( $g['n'] ) ? ' | Neuer Satz: ' . mxse_kurz( (string) $g['n'], 100 ) : '' ), 420 );
+			$gl[] = mxse_kurz( 'Glaubenssatz | Thema: ' . ( $g['th'] ?? '' ) . ( '' !== $w ? ' | Aspekt: ' . $w . ( $ob !== $w && '' !== $ob ? ' (Hauptaspekt ' . $ob . ')' : '' ) : '' ) . ' | Satz: ' . mxse_kurz( (string) ( $g['t'] ?? '' ), 150 ) . ( ! empty( $g['s'] ) ? ' | Stärke: ' . $g['s'] . '/5' : '' ) . ( ! empty( $g['n'] ) ? ' | Neuer Satz: ' . mxse_kurz( (string) $g['n'], 100 ) : '' ), 420 );
 		}
 	}
 	if ( $n < 5 ) { wp_send_json_error( 'Für Muster brauche ich mindestens 5 Einträge (Aspektwechsel oder Trigger) aus den letzten 90 Tagen. Du hast bisher ' . $n . '.' ); }

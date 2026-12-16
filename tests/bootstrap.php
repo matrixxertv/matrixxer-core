@@ -39,7 +39,8 @@ function wp_unslash( $s ) { return $s; }
 // Speicher: Nutzerdaten und Optionen im Arbeitsspeicher
 $GLOBALS['MXT_META'] = array();
 $GLOBALS['MXT_OPT'] = array();
-function get_user_meta( $u, $k, $single = false ) { return $GLOBALS['MXT_META'][ $u ][ $k ] ?? ''; }
+function get_user_meta( $u, $k = '', $single = false ) { if ( '' === $k ) { $o = array(); foreach ( (array) ( $GLOBALS['MXT_META'][ $u ] ?? array() ) as $a => $b ) { $o[ $a ] = array( $b ); } return $o; } return $GLOBALS['MXT_META'][ $u ][ $k ] ?? ''; }
+if ( ! function_exists( 'maybe_unserialize' ) ) { function maybe_unserialize( $v ) { return $v; } }
 function update_user_meta( $u, $k, $v ) { $GLOBALS['MXT_META'][ $u ][ $k ] = $v; return true; }
 function delete_user_meta( $u, $k ) { unset( $GLOBALS['MXT_META'][ $u ][ $k ] ); return true; }
 function add_option( $k, $v = '', $d = '', $a = 'yes' ) { if ( isset( $GLOBALS['MXT_OPT'][ $k ] ) ) { return false; } $GLOBALS['MXT_OPT'][ $k ] = $v; return true; }

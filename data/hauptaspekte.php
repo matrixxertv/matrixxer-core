@@ -3,7 +3,8 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 /*
  * Die 12 Hauptaspekte (Grundkurs, Aspekte-Modell): eine einzige Quelle für das ganze Plugin.
  * nr, name, gr (A Emotionsträger, B Handlungsorientiert, C Kognitiv / Selbstbild), em Emotionen, ha Handlungen, ke Kehrseite (Gegenpol, mit der Gewissheit des Aspekts),
- * sch Folgen, wenn der Aspekt unbewusst steuert, nu wofür die Energie nutzbar ist (integriert, unter Kontrolle), fg weitere Gefühlswörter der belastenden Seite, fr Beobachterfrage.
+ * sch Folgen, wenn der Aspekt unbewusst steuert, nu wofür die Energie nutzbar ist (integriert, unter Kontrolle), fg weitere Gefühlswörter der belastenden Seite, fr Beobachterfrage,
+ * an die Angst, die der Aspekt tarnt, wi der Vorteil, den das Ego vom Aspekt hat (warum man ihn gerade nutzt). Bei 10, 11 und 12 sind an und wi ein Entwurf zum Prüfen.
  */
 return array(
 	array(
@@ -17,6 +18,8 @@ return array(
 		'nu' => 'Gewissheit: Er ist sich sicher, dass das Gefürchtete möglich ist, und zeigt dadurch, was existiert und möglich ist (wer Angst vor Astralreisen hat, weiß in diesem Aspekt, dass sie möglich sind). Dazu Vorausschauen, Risiken prüfen, Gefahren früh erkennen und Schutz organisieren. Integriert ist er ein Wächter, der Auskunft gibt, aber nicht entscheidet: Du prüfst, ob die Angst real ist oder nur eine einprogrammierte Idee.',
 		'fg' => 'Sorgenvoll, Alarmbereit, Verkrampft',
 		'fr' => 'Wovor will mich dieser Aspekt gerade schützen, und ist die Gefahr jetzt wirklich da?',
+		'an' => 'Angst, dass etwas Schlimmes passiert und du dem nicht gewachsen bist',
+		'wi' => 'Er hält dich aus Risiken heraus, andere nehmen Rücksicht und übernehmen für dich, und du musst dich nicht zeigen.',
 	),
 	array(
 		'nr' => 2,
@@ -29,6 +32,8 @@ return array(
 		'nu' => 'Gewissheit über die eigenen Werte und Grenzen: Er weiß, wann etwas nicht stimmt. Du kannst damit Grenzen klar setzen, Nein sagen, etwas durchsetzen und Veränderung anstoßen. Integriert fühlst du zuerst den Schmerz darunter, dann wird die Feuerkraft ruhig und gezielt statt zerstörerisch.',
 		'fg' => 'Aufbrausend, Kampfbereit',
 		'fr' => 'Was wurde hier verletzt, und welche Grenze will gesetzt werden?',
+		'an' => 'Angst vor Verletzung und davor, schwach oder ausgeliefert zu sein',
+		'wi' => 'Er tarnt die Verletzlichkeit, verschafft dir Respekt und Abstand und gibt dir das Gefühl, stark und im Recht zu sein.',
 	),
 	array(
 		'nr' => 3,
@@ -41,6 +46,8 @@ return array(
 		'nu' => 'Echtes Selbstmitgefühl: eigene Bedürfnisse wahrnehmen, sich Fürsorge geben, Verletzlichkeit ehrlich zeigen und sich Ruhe erlauben, ohne in der Opferrolle zu bleiben.',
 		'fg' => 'Benachteiligt, Opfergefühl, Bemitleidenswert',
 		'fr' => 'Was brauche ich gerade wirklich, und was kann ich selbst dafür tun?',
+		'an' => 'Angst, verlassen zu werden und allein nicht zurechtzukommen',
+		'wi' => 'Er bekommt Aufmerksamkeit, Schutz und Fürsorge, und andere übernehmen die Verantwortung.',
 	),
 	array(
 		'nr' => 4,
@@ -53,6 +60,8 @@ return array(
 		'nu' => 'Tiefe und Stille: bewusst nach innen gehen, loslassen, eine ehrliche Bilanz ziehen, Tiefenarbeit und Meditation. Wer ihn steuert, nutzt den Rückzug als Einkehr und nicht als Flucht.',
 		'fg' => 'Freudlos, Schwer, Innerlich leer',
 		'fr' => 'Was will in der Stille gesehen werden, und was darf gehen?',
+		'an' => 'Angst, wieder enttäuscht zu werden oder als naiv dazustehen',
+		'wi' => 'Er schützt vor Enttäuschung, lässt dich klug und realistisch wirken und behält am Ende recht.',
 	),
 	array(
 		'nr' => 5,
@@ -65,6 +74,8 @@ return array(
 		'nu' => 'Verbindung herstellen, zuhören, Fürsorge und Mitgefühl leben, das Herz öffnen und heilsame Nähe schaffen, mit klaren eigenen Grenzen und ohne den anderen zu retten.',
 		'fg' => 'Aufopfernd, Klammernd, Abhängig',
 		'fr' => 'Gebe ich gerade aus Fülle oder aus dem Wunsch, gebraucht zu werden?',
+		'an' => 'Angst vor dem Alleinsein und davor, nicht liebenswert zu sein',
+		'wi' => 'Er verschafft dir Nähe, Bestätigung und ein Hochgefühl, macht dich unentbehrlich und lenkt von den eigenen Bedürfnissen ab.',
 	),
 	array(
 		'nr' => 6,
@@ -77,6 +88,8 @@ return array(
 		'nu' => 'Projekte umsetzen, Ziele erreichen, Struktur schaffen, durchhalten und zu Ende bringen. Als Werkzeug ist er stark, solange du bestimmst, wann Feierabend ist.',
 		'fg' => 'Rastlos, Pflichtgetrieben, Perfektionistisch',
 		'fr' => 'Wofür tue ich das gerade, und wann ist es genug?',
+		'an' => 'Angst, nicht gut genug zu sein und ohne Leistung nichts wert zu sein',
+		'wi' => 'Er holt dir Lob, Anerkennung und einen sicheren Platz und lässt dich besser dastehen als andere.',
 	),
 	array(
 		'nr' => 7,
@@ -89,6 +102,8 @@ return array(
 		'nu' => 'Erholung und Regeneration, bewusste Pausen, Energie sparen, Grenzen setzen und Nein sagen. Er zeigt, wann der Körper Ruhe braucht.',
 		'fg' => 'Aufschiebend, Widerwillig, Bequem',
 		'fr' => 'Was will ich gerade nicht fühlen, und braucht mein Körper Ruhe oder ist es Ausweichen?',
+		'an' => 'Angst vor Überforderung und davor, den Erwartungen nicht zu genügen',
+		'wi' => 'Er entschuldigt dich: Niemand verlangt etwas von dir, und du musst dich nicht stellen oder entscheiden.',
 	),
 	array(
 		'nr' => 8,
@@ -101,6 +116,8 @@ return array(
 		'nu' => 'Lernbereitschaft, Demut und Anfängergeist: Fehler ehrlich zugeben, um Hilfe bitten und offen bleiben. Bewusst eingesetzt wirkt er entwaffnend und sympathisch.',
 		'fg' => 'Gehemmt, Befangen, Ungeschickt',
 		'fr' => 'Wem will ich gerade nicht zeigen, wer ich bin, und wovor schützt mich das Kleinsein?',
+		'an' => 'Angst, zu versagen, gesehen und bewertet zu werden und dafür verantwortlich zu sein',
+		'wi' => 'Er wirkt niedlich und unschuldig und hält dich aus der Schusslinie: Niemand erwartet viel, niemand ist ihm böse, und andere helfen oder nehmen es ihm ab.',
 	),
 	array(
 		'nr' => 9,
@@ -113,6 +130,8 @@ return array(
 		'nu' => 'Leichtigkeit in schweren Zeiten, Kreativität, Humor als Brücke, Neues ausprobieren und Spannung lösen. Integriert und unter Kontrolle öffnet er Türen und lockert Starres, ohne die Wahrheit zu überspielen.',
 		'fg' => 'Naiv, Leichtsinnig, Albern, Unbekümmert, Oberflächlich, Überdreht',
 		'fr' => 'Spiele ich gerade, oder weiche ich etwas aus, das ernst angeschaut werden will?',
+		'an' => 'Angst vor Enttäuschung, vor Schwere und davor, mit dem Ernsten nicht angenommen zu werden',
+		'wi' => 'Er hält die Stimmung oben, macht dich beliebt und erspart dir, Schweres anzusehen oder zu fühlen.',
 	),
 	array(
 		'nr' => 10,
@@ -125,6 +144,8 @@ return array(
 		'nu' => 'Klarheit, Struktur und Analyse: Erkenntnisse ordnen, Muster erkennen und Wissen weitergeben. Er dient dem Fühlen, wenn er nach dem Spüren ordnet statt davor.',
 		'fg' => 'Distanziert, Kopflastig, Zerdacht, Kühl, Überanalysierend',
 		'fr' => 'Was würde ich fühlen, wenn ich jetzt nicht darüber nachdenken würde?',
+		'an' => 'Angst, von Gefühlen überwältigt zu werden und die Kontrolle zu verlieren, wenn er nicht versteht',
+		'wi' => 'Er gibt dir das Gefühl, alles im Griff zu haben, hält Abstand zum Schmerz und lässt dich klug und überlegen wirken.',
 	),
 	array(
 		'nr' => 11,
@@ -137,6 +158,8 @@ return array(
 		'nu' => 'Selbstachtung, Ausstrahlung und innere Würde: souverän auftreten, sichtbar sein und die eigene Wirkung bewusst einsetzen, ohne Applaus zu brauchen.',
 		'fg' => 'Überlegen, Eitel, Geltungsbedürftig',
 		'fr' => 'Für wen spiele ich gerade, und was bleibt, wenn niemand zuschaut?',
+		'an' => 'Angst, nichts wert zu sein, wenn niemand hinschaut, und schwach zu wirken',
+		'wi' => 'Er verschafft dir Achtung und Aufmerksamkeit, lässt dich besser dastehen und hält dein Bild aufrecht.',
 	),
 	array(
 		'nr' => 12,
@@ -149,5 +172,7 @@ return array(
 		'nu' => 'Unterscheidungsvermögen: Qualität sichern, Fehler finden, klar entscheiden und Verbesserungen anstoßen. Bewusst genutzt prüft er die Wahrheit, statt zu urteilen.',
 		'fg' => 'Überkritisch, Besserwisserisch, Abwertend, Streng',
 		'fr' => 'Beschreibe ich gerade, was ist, oder bewerte ich es?',
+		'an' => 'Angst, selbst kritisiert, getäuscht oder bloßgestellt zu werden',
+		'wi' => 'Er stellt dich über andere, lässt dich im Recht sein und schützt davor, selbst angreifbar zu sein.',
 	),
 );

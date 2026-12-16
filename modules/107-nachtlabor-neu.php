@@ -110,7 +110,7 @@ function mxnn_fig_set( $uid, $id, $w ) { $m = mxnn_fig( $uid ); if ( '' !== (str
 function mxnn_aspekte( $uid ) {
 	if ( ! function_exists( 'mxbo_aspekte' ) ) { return array(); }
 	if ( function_exists( 'mxbn_aspekte' ) && function_exists( 'mxbo_alle' ) ) { list( $t, $r ) = mxbn_aspekte( $uid ); $l = array_merge( $t, $r ); } else { $l = array_values( (array) mxbo_aspekte() ); }
-	$l[] = 'Beobachter (Oberaspekt)'; return array_values( array_unique( array_map( 'strval', $l ) ) );
+	$l[] = 'Beobachter (Hauptaspekt)'; return array_values( array_unique( array_map( 'strval', $l ) ) );
 }
 // Ein ganzer Traum für das Fenster (lesen und bearbeiten)
 function mxnn_voll( $uid, $id ) {
@@ -129,7 +129,7 @@ function mxnn_voll( $uid, $id ) {
 	if ( '' !== mxnn_pr_text( $e['pr'] ?? '' ) ) { $info[] = array( 'Erlebt', mxnn_pr_text( $e['pr'] ) ); } if ( '' !== mxnn_tech_name( $o['tk'] ) ) { $info[] = array( 'Technik', mxnn_tech_name( $o['tk'] ) ); }
 	if ( $tg['gefuehl'] ) { $info[] = array( 'Gefühle', $lab( 'gefuehl', $tg['gefuehl'] ) . ( $o['int'] ? ' · Stärke ' . $o['int'] . ' von 5' : '' ) ); } elseif ( $o['int'] ) { $info[] = array( 'Gefühlsstärke', $o['int'] . ' von 5' ); }
 	if ( $tg['bild'] ) { $info[] = array( 'Bilder', $lab( 'bild', $tg['bild'] ) ); } if ( $sn ) { $info[] = array( 'Geruch, Klang, Körper', implode( ', ', $sn ) ); }
-	if ( '' !== $o['fig'] ) { $info[] = array( 'Ich war im Traum', (string) preg_replace( '/\s*\(Oberaspekt\)$/', '', $o['fig'] ) ); }
+	if ( '' !== $o['fig'] ) { $info[] = array( 'Ich war im Traum', (string) preg_replace( '/\s*\(Hauptaspekt\)$/', '', $o['fig'] ) ); }
 	if ( $tz || $frei ) { $info[] = array( 'Traumzeichen', implode( ' · ', array_merge( $tz, $frei ) ) ); }
 	foreach ( array( 'orte' => 'Orte', 'personen' => 'Personen', 'bilder' => 'Bilder im Traum', 'gefuehl' => 'Gefühl', 'ton' => 'Geräusche', 'duft' => 'Düfte' ) as $k => $l ) { if ( '' !== trim( (string) ( $e[ $k ] ?? '' ) ) ) { $info[] = array( $l, (string) $e[ $k ] ); } }
 	if ( '' !== (string) $r->essenz ) { $info[] = array( 'Essenz', (string) $r->essenz ); } if ( $sl ) { $info[] = array( 'Schlaf', implode( ' · ', $sl ) ); }
@@ -1233,7 +1233,7 @@ function mxnn_js() {
      var ez=el("div","mxnn-ez"),zi=inp("Selbst eintragen",60,""),zb=btn("mxnn-gh","+ Neu");ez.style.marginTop="0";zb.onclick=function(){var n=zi.value.trim();if(!n){zi.focus();return}zb.disabled=true;post({o:"zneu",name:n},function(f){zb.disabled=false;if(f){toast(f,1);return}(C.tz||[]).forEach(function(q){if(q.toLowerCase()===n.toLowerCase()&&tz.indexOf(q)<0)tz.push(q)});zbau()})};ez.appendChild(zi);ez.appendChild(zb);zw.appendChild(ez)};
     zbau();g.appendChild(zw);
     [["📍 Orte",or,"Orte, mit Komma getrennt"],["👥 Personen",pe,"Personen, mit Komma getrennt"]].forEach(function(a){var go=grp(c,a[0]),oi=inp(a[2],200,a[1].join(", "));oi.oninput=function(){a[1].length=0;oi.value.split(",").forEach(function(q){q=q.trim();if(q)a[1].push(q)})};go.appendChild(oi)});
-    if((C.asp||[]).length){g=grp(c,"🎭 Wer warst du im Traum?");g.appendChild(dd((C.asp||[]).map(function(x){return [x,x.replace(/\s*\(Oberaspekt\)$/,"")]}),fig))}
+    if((C.asp||[]).length){g=grp(c,"🎭 Wer warst du im Traum?");g.appendChild(dd((C.asp||[]).map(function(x){return [x,x.replace(/\s*\(Hauptaspekt\)$/,"")]}),fig))}
     if(!ATL)post({o:"atlas"},function(f){if(!f&&document.body.contains(wrapAll))zeig("orte")})},
    schlaf:function(c){var g,kurz=function(t){return String(t).replace(" aufgewacht","").replace("Keine Unterbrechung","Keine")};
     var fx=function(a){var x=el("div","mxnn-wx");x.appendChild(el("p","mxnn-lb3",a[1]));x.appendChild(dd(a[2].map(function(q){return [q[0],kurz(q[1])]}),slv[a[0]]));return x},sl=C.sl||[],g1=grp(c,"😴 Schlaf"),g2=grp(c,"🌅 Aufwachen"),r1=el("div","mxnn-g2"),r2=el("div","mxnn-g2");sl.forEach(function(a,i){(i<3?r1:r2).appendChild(fx(a))});var ux=el("div","mxnn-wx");ux.appendChild(el("p","mxnn-lb3","Uhrzeit (freiwillig)"));ux.appendChild(uhrI);r2.appendChild(ux);g1.appendChild(r1);g2.appendChild(r2);
@@ -1294,7 +1294,7 @@ function mxnn_js() {
      var ez=el("div","mxnn-ez"),oi=el("input","mxnn-in"),ob=btn("mxnn-gh","+ Dazu");oi.type="text";oi.maxLength=40;oi.placeholder=a[3];if(!li.length)ez.style.marginTop="0";
      ob.onclick=function(){var n=oi.value.trim();if(!n){oi.focus();return}var schon=false;a[1].forEach(function(q){if(q.toLowerCase()===n.toLowerCase())schon=true});if(!schon)a[1].push(n);obau()};ez.appendChild(oi);ez.appendChild(ob);ow.appendChild(ez)};
     a.push(obau);obau();mw.appendChild(ow)});
-   if((C.asp||[]).length){mw.appendChild(el("p","mxnn-lb","Wer warst du im Traum? (Aspekt)"));mw.appendChild(wahl((C.asp||[]).map(function(x){return [x,x.replace(/\s*\(Oberaspekt\)$/,"")]}),fig,false,8))}
+   if((C.asp||[]).length){mw.appendChild(el("p","mxnn-lb","Wer warst du im Traum? (Aspekt)"));mw.appendChild(wahl((C.asp||[]).map(function(x){return [x,x.replace(/\s*\(Hauptaspekt\)$/,"")]}),fig,false,8))}
    if(V2){mw.appendChild(el("p","mxnn-lb","In deinen Worten"));var eg=el("div","mxnn-g2");EW.forEach(function(a){eg.appendChild(a[2])});mw.appendChild(eg);
     if((C.sl||[]).length){mw.appendChild(el("p","mxnn-lb","😴 Schlaf"));C.sl.forEach(function(a){mw.appendChild(el("p","mxnn-lb3",a[1]));mw.appendChild(wahl(a[2],slv[a[0]],false,5))})}
     mw.appendChild(el("p","mxnn-lb","Welche Essenz hast du genutzt?"));if((C.ess||[]).length){mw.appendChild(wahl(paare(C.ess),es2,false,6,function(){if(es2.length)esI.value=""}));esI.style.marginTop="8px"}mw.appendChild(esI);

@@ -1,7 +1,7 @@
 <?php
 /**
  * Feste Prüfung für die neue Beobachter-Ansicht (ohne WordPress). Aufruf: php tests/beobachter-neu-test.php
- * Geprüft wird das Rechnen: Oberaspekte, häufigste Aspekte, Mein Rad (Zählung, Stufen), Jetzt (Beobachter-Lücke), Mein Weg (Wochen).
+ * Geprüft wird das Rechnen: Hauptaspekte, häufigste Aspekte, Mein Rad (Zählung, Stufen), Jetzt (Beobachter-Lücke), Mein Weg (Wochen).
  */
 if ( PHP_SAPI !== 'cli' ) { exit; }
 error_reporting( E_ALL ); date_default_timezone_set( 'UTC' ); define( 'ABSPATH', '/test/' ); define( 'DAY_IN_SECONDS', 86400 );
@@ -35,7 +35,7 @@ function pruefe( $ok, $t ) { global $fehler, $zahl; $zahl++; if ( ! $ok ) { $feh
 $j = time(); $a = function ( $w, $tage, $bl = '', $id = '' ) use ( $j ) { static $n = 0; $n++; return array( 'id' => $id ?: 'e' . $n, 'ts' => $j - $tage * DAY_IN_SECONDS - 60 * $n, 'k' => 'a', 'w' => $w, 't' => '', 'o' => 'Zuhause · Partner' ) + ( $bl ? array( 'bl' => $bl ) : array() ); };
 $GLOBALS['MXT_META'][1] = array(
 	'mxoa_map' => array( 'Die Perfektionistin' => 'Der Kontrollierende' ),
-	'mxbo_e' => array( $a( 'Der Kontrollierende', 3, 'danach' ), $a( 'Die Perfektionistin', 2, 'mitten' ), $a( 'Die Perfektionistin', 100 ), $a( 'Der Helfer', 1, 'davor' ), $a( 'Beobachter (Oberaspekt)', 1, 'davor' ),
+	'mxbo_e' => array( $a( 'Der Kontrollierende', 3, 'danach' ), $a( 'Die Perfektionistin', 2, 'mitten' ), $a( 'Die Perfektionistin', 100 ), $a( 'Der Helfer', 1, 'davor' ), $a( 'Beobachter (Hauptaspekt)', 1, 'davor' ),
 		$a( 'Meine Eigene', 5 ), array( 'id' => 's1', 'ts' => $j - 4000, 'k' => 's', 'w' => 'Déjà-vu', 't' => 'x', 'o' => '' ), array( 'id' => 't1', 'ts' => $j - 200 * DAY_IN_SECONDS, 'k' => 't', 'w' => '', 't' => 'y', 'o' => '' ),
 		$a( 'Der Clown', 0, 'mitten', 'heute1' ), $a( 'Der Helfer', 0, '', 'heute2' ) ),
 	'mxbo_js' => array( array( 'w' => 'Der Helfer', 'ts' => $j - 2 * DAY_IN_SECONDS ) ),
@@ -44,16 +44,16 @@ $GLOBALS['MXT_META'][1] = array(
 );
 $GLOBALS['MXT_TRIG'] = array( array( 'd' => gmdate( 'Y-m-d', $j ), 't' => array( 'asp' => 'Der Clown', 'was' => 'Witz', 'st' => 3, 'aid' => 'heute1' ) ) );
 
-// 1) Oberaspekte
+// 1) Hauptaspekte
 $map = mxbn_map( 1 );
-pruefe( 'Der Kontrollierende' === mxbn_ober( 'Die Perfektionistin', $map ) && 'Beobachter' === mxbn_ober( 'Beobachter (Oberaspekt)', $map ) && 'Meine Eigene' === mxbn_ober( 'Meine Eigene', $map ) && '' === mxbn_ober( ' ', $map ), 'Oberaspekt-Zuordnung' );
+pruefe( 'Der Kontrollierende' === mxbn_ober( 'Die Perfektionistin', $map ) && 'Beobachter' === mxbn_ober( 'Beobachter (Hauptaspekt)', $map ) && 'Meine Eigene' === mxbn_ober( 'Meine Eigene', $map ) && '' === mxbn_ober( ' ', $map ), 'Hauptaspekt-Zuordnung' );
 pruefe( mxbn_ist_beob( 'Mein wahres Selbst' ) && ! mxbn_ist_beob( 'Der Helfer' ), 'Beobachter erkennen' );
 
 // 2) Häufigste Aspekte: 6 vorne, ohne Beobachter, nichts doppelt
 list( $top, $rest ) = mxbn_aspekte( 1 );
-pruefe( 6 === count( $top ) && ! array_intersect( $top, $rest ) && ! in_array( 'Beobachter (Oberaspekt)', array_merge( $top, $rest ), true ), 'Aspekt-Auswahl: ' . implode( ', ', $top ) );
-pruefe( in_array( $top[0], array( 'Der Kontrollierende', 'Der Helfer' ), true ) && ! in_array( 'Meine Eigene', $top, true ) && ! in_array( 'Meine Eigene', $rest, true ), 'Nur Oberaspekte in der Schnellauswahl und in Alle: ' . implode( ', ', $top ) );
-pruefe( count( array_merge( $top, $rest ) ) === count( mxbo_aspekte() ) && ! in_array( 'Meine Eigene', array_merge( $top, $rest ), true ) && ! in_array( 'Die Perfektionistin', array_merge( $top, $rest ), true ), 'Auswahl: nur die Oberaspekte, keine eigenen Namen' );
+pruefe( 6 === count( $top ) && ! array_intersect( $top, $rest ) && ! in_array( 'Beobachter (Hauptaspekt)', array_merge( $top, $rest ), true ), 'Aspekt-Auswahl: ' . implode( ', ', $top ) );
+pruefe( in_array( $top[0], array( 'Der Kontrollierende', 'Der Helfer' ), true ) && ! in_array( 'Meine Eigene', $top, true ) && ! in_array( 'Meine Eigene', $rest, true ), 'Nur Hauptaspekte in der Schnellauswahl und in Alle: ' . implode( ', ', $top ) );
+pruefe( count( array_merge( $top, $rest ) ) === count( mxbo_aspekte() ) && ! in_array( 'Meine Eigene', array_merge( $top, $rest ), true ) && ! in_array( 'Die Perfektionistin', array_merge( $top, $rest ), true ), 'Auswahl: nur die Hauptaspekte, keine eigenen Namen' );
 
 // 3) Mein Rad
 $r = mxbn_rad( 1 ); $n = array(); foreach ( $r['l'] as $x ) { $n[ $x['name'] ] = $x; }

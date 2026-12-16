@@ -144,7 +144,7 @@ pruefe( 1 === $r['ersetzt'] && 3 === count( $w ) && in_array( 'Das Kind', $w, tr
 
 $w1 = mxke_sauber( array( 'typ' => 'aspektwechsel', 'tag' => '2026-12-12', 'text' => 'Der Wütende' ), $h );
 $r = mxke_anwenden( $w1, false, $h );
-pruefe( 1 === $r['neu'] && 'a' === $GLOBALS['M']['mxbo_e'][0]['k'] && 'Der Wütende' === $GLOBALS['M']['mxbo_e'][0]['w'] && array( 'Der Wütende' ) === $GLOBALS['OA'], 'Aspektwechsel im Beobachter eingetragen und dem Oberaspekt zugeordnet' );
+pruefe( 1 === $r['neu'] && 'a' === $GLOBALS['M']['mxbo_e'][0]['k'] && 'Der Wütende' === $GLOBALS['M']['mxbo_e'][0]['w'] && array( 'Der Wütende' ) === $GLOBALS['OA'], 'Aspektwechsel im Beobachter eingetragen und dem Hauptaspekt zugeordnet' );
 $r = mxke_anwenden( $w1, false, $h );
 pruefe( 1 === $r['skip'] && 1 === count( $GLOBALS['M']['mxbo_e'] ), 'Aspektwechsel doppelt: nichts doppelt' );
 

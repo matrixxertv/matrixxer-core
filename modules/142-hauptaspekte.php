@@ -26,3 +26,52 @@ function mxha_norm( $name ) {
 	$m = mxha_alt_zu_nr(); if ( isset( $m[ $name ] ) ) { $a = mxha_get( $m[ $name ] ); return $a ? (string) $a['name'] : $name; }
 	return $name;
 }
+
+// ---------------------------------------------------------------------------
+// Einmalige Umstellung der gespeicherten Daten einer Person: die 16 bisherigen Oberaspekte werden zu den 12 Hauptaspekten (seit 1.888.0)
+// Es werden nur Werte und Schlüssel ersetzt, die GENAU einem alten Namen entsprechen (Freitext bleibt unberührt). Die alten Werte bleiben gesichert (Meta mxha_sicherung).
+// ---------------------------------------------------------------------------
+function mxha_ersetzen( $v, &$n ) {
+	$m = mxha_alt_zu_nr();
+	if ( is_string( $v ) ) { if ( isset( $m[ $v ] ) ) { $n++; return mxha_norm( $v ); } return $v; }
+	if ( ! is_array( $v ) ) { return $v; }
+	$o = array();
+	foreach ( $v as $k => $x ) {
+		$nk = is_string( $k ) && isset( $m[ $k ] ) ? mxha_norm( $k ) : $k; if ( $nk !== $k ) { $n++; }
+		$nx = mxha_ersetzen( $x, $n );
+		if ( $nk !== $k && array_key_exists( $nk, $o ) ) { // zwei alte Aspekte landen im selben Hauptaspekt: zusammenführen
+			$a = $o[ $nk ];
+			$nx = mxha_zusammen( $a, $nx );
+		}
+		$o[ $nk ] = $nx;
+	}
+	return $o;
+}
+// Zwei Werte zusammenführen: Zahlen addieren, Listen aneinanderhängen, Felder ergänzen (bei Streit gilt der erste)
+function mxha_zusammen( $a, $b ) {
+	if ( is_numeric( $a ) && is_numeric( $b ) ) { return $a + $b; }
+	if ( is_array( $a ) && is_array( $b ) ) {
+		if ( array_values( $a ) === $a && array_values( $b ) === $b ) { return array_merge( $a, $b ); }
+		foreach ( $b as $k => $x ) { $a[ $k ] = array_key_exists( $k, $a ) ? mxha_zusammen( $a[ $k ], $x ) : $x; }
+		return $a;
+	}
+	return '' === (string) $a ? $b : $a;
+}
+function mxha_migriert( $uid ) { return '' !== (string) get_user_meta( (int) $uid, 'mxha_mig', true ); }
+function mxha_migrieren( $uid ) {
+	$uid = (int) $uid; if ( $uid < 1 || mxha_migriert( $uid ) ) { return 0; }
+	update_user_meta( $uid, 'mxha_mig', '1' ); // zuerst setzen, damit nichts doppelt läuft
+	$alle = get_user_meta( $uid, '', true ); if ( ! is_array( $alle ) ) { return 0; }
+	$sich = array(); $zahl = 0;
+	foreach ( $alle as $k => $w ) {
+		$k = (string) $k; if ( 0 !== strpos( $k, 'mx' ) || 0 === strpos( $k, 'mxha_' ) ) { continue; }
+		$roh = is_array( $w ) ? ( $w[0] ?? '' ) : $w; $v = function_exists( 'maybe_unserialize' ) ? maybe_unserialize( $roh ) : $roh;
+		if ( ! is_array( $v ) && ! is_string( $v ) ) { continue; }
+		$n = 0; $neu = mxha_ersetzen( $v, $n ); if ( ! $n ) { continue; }
+		$sich[ $k ] = $v; update_user_meta( $uid, $k, $neu ); $zahl += $n;
+	}
+	if ( $sich ) { update_user_meta( $uid, 'mxha_sicherung', array( 'ts' => time(), 'werte' => $sich ) ); }
+	return $zahl;
+}
+// Wer angemeldet ist, wird beim ersten Seitenaufruf umgestellt; die Beobachter-Daten rufen es zusätzlich selbst auf (mxbo_alle)
+add_action( 'init', function () { if ( function_exists( 'is_user_logged_in' ) && is_user_logged_in() ) { mxha_migrieren( get_current_user_id() ); } }, 6 );

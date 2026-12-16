@@ -197,7 +197,7 @@ function mxke_anwenden( $n, $trocken, $heute ) {
 		if ( $heute_n >= 150 ) { $r['fehl'] = 'Für diesen Tag sind es schon genug Einträge im Beobachter.'; return $r; }
 		$r['neu']++; if ( $trocken ) { return $r; }
 		$e[] = array( 'id' => substr( md5( $uid . microtime() . $txt ), 0, 10 ), 'ts' => mxke_ts( $n['tag'], $heute ), 'k' => $k, 'w' => 'a' === $k ? $txt : $n['art'], 't' => 'a' === $k ? '' : $txt, 'o' => '' ); mxbo_speichern( $uid, $e );
-		if ( 'a' === $k && function_exists( 'mxbo_oa_auto' ) ) { try { mxbo_oa_auto( $uid, $txt ); } catch ( \Throwable $t ) {} } // eigener Aspekt: dem Oberaspekt zuordnen, wie im Beobachter
+		if ( 'a' === $k && function_exists( 'mxbo_oa_auto' ) ) { try { mxbo_oa_auto( $uid, $txt ); } catch ( \Throwable $t ) {} } // eigener Aspekt: dem Hauptaspekt zuordnen, wie im Beobachter
 		return $r;
 	}
 	if ( 'lichtblick' === $typ ) {
@@ -267,7 +267,7 @@ function mxke_system( $heute, $runde ) {
 		. "- intim: {typ, tage:[...]} nur die Tage, keine Einzelheiten.\n"
 		. "- lichtblick: {typ, tag, text} EIN schöner oder tröstlicher Moment, kurz (höchstens 200 Zeichen), in den Worten der Person. Mehrere Lichtblicke sind mehrere Einträge, jeder mit eigenem Text. Nennt die Person nur eine Anzahl oder „ja“ ohne Worte, trage nichts ein und nimm lichtblick NICHT in „abgedeckt“ auf: Die App fragt dann nach den Worten.\n"
 		. "- tagebuch: {typ, tag, text} nur für Gedanken oder Erlebnisse, die erkennbar festgehalten werden sollen und in keine andere Art passen.\n"
-		. "- startaspekt: {typ, von, bis, text} der Aspekt, mit dem der Tag begann, zum Beispiel „Der Optimist“, „Der Müde“, „Das Kind“; ein Tag: von = bis.\n"
+		. "- startaspekt: {typ, von, bis, text} der Aspekt, mit dem der Tag begann, einer der 12 Hauptaspekte (zum Beispiel „Spielerischer / Leichter Aspekt“, „Fauler / Vermeidender Aspekt“, „Selbstmitleidiger Aspekt“); die Person nennt oft nur einen Teil des Namens, nimm dann den passenden Hauptaspekt; ein Tag: von = bis.\n"
 		. "- aspektwechsel: {typ, tag, text} ein Moment, in dem die Person in eine andere Rolle (einen anderen Aspekt) gewechselt ist; text = der Aspekt, zu dem sie gewechselt ist.\n"
 		. '- realityswitch: {typ, tag, text, art} ein Moment, in dem die Realität kurz nicht glatt lief (etwas war plötzlich anders). text = was anders war, in den Worten der Person. art = eine von: ' . implode( '; ', mxke_rsarten() ) . ".\n\n"
 		. "REGELN:\n"

@@ -326,7 +326,7 @@ function mxdk_festhalten( $uid, &$s ) {
 			do_action( 'mxdk_heil_gespeichert', $uid, $sid, $hl[ $sid ], $g( 'vereinbarung' ) ); // Nachprüfung nach 14 und 28 Tagen (modules/133-dd-nachpruefung.php)
 		}
 
-		// 5) Eigener Aspektname wird einem Oberaspekt zugeordnet (einmal je Name)
+		// 5) Eigener Aspektname wird einem Hauptaspekt zugeordnet (einmal je Name)
 		if ( '' !== $asp && ( $ref['oa'] ?? '' ) !== $asp ) { $ref['oa'] = $asp; $s['ref'] = $ref; mxbo_oa_auto( $uid, $asp ); }
 
 		$s['ref'] = $ref; $s['fh'] = $h; $s['fd'] = $d; $s['saved'] = ( ! empty( $ref['td'] ) || ! empty( $ref['gid'] ) || ! empty( $ref['vid'] ) ) ? 1 : 0;

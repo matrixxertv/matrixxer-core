@@ -70,12 +70,12 @@ function mxmr_aspekte( $uid ) {
 			if ( '' !== $w && (int) ( $x['ts'] ?? 0 ) >= $ab ) { $z[ $w ] = ( $z[ $w ] ?? 0 ) + 2; }
 		}
 	}
-	$mp = get_user_meta( $uid, 'mxoa_map', true ); $mp = is_array( $mp ) ? $mp : array(); $z2 = array(); // nur Oberaspekte: eigene Namen zählen für ihren Oberaspekt, nicht zugeordnete fallen heraus
+	$mp = get_user_meta( $uid, 'mxoa_map', true ); $mp = is_array( $mp ) ? $mp : array(); $z2 = array(); // nur Hauptaspekte: eigene Namen zählen für ihren Hauptaspekt, nicht zugeordnete fallen heraus
 	foreach ( $z as $w => $c ) { $ob = function_exists( 'mxbo_ober' ) ? (string) mxbo_ober( (string) $w, $mp ) : (string) $w; if ( in_array( $ob, $std, true ) ) { $z2[ $ob ] = ( $z2[ $ob ] ?? 0 ) + $c; } }
 	$z = $z2; arsort( $z ); $eig = array_map( 'strval', array_keys( $z ) ); $top = array_slice( $eig, 0, 7 );
 	foreach ( $std as $a ) { if ( count( $top ) >= 7 ) { break; } if ( ! in_array( $a, $top, true ) ) { $top[] = $a; } }
 	$rest = array();
-	foreach ( array_merge( array_slice( $eig, 7 ), $std, array( 'Beobachter (Oberaspekt)' ) ) as $a ) { if ( ! in_array( $a, $top, true ) && ! in_array( $a, $rest, true ) ) { $rest[] = $a; } }
+	foreach ( array_merge( array_slice( $eig, 7 ), $std, array( 'Beobachter (Hauptaspekt)' ) ) as $a ) { if ( ! in_array( $a, $top, true ) && ! in_array( $a, $rest, true ) ) { $rest[] = $a; } }
 	return array( $top, $rest );
 }
 

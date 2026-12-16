@@ -166,13 +166,13 @@ pruefe( false !== strpos( $zs[5]['x'], '„Wasser“' ) && false !== strpos( $zk
 if ( ! function_exists( 'wp_slash' ) ) { function wp_slash( $v ) { return $v; } }
 if ( ! function_exists( 'mxnn_save_traum' ) ) { function mxnn_save_traum( $uid ) { $GLOBALS['SAVEPOST'] = $_POST; return array( '', 77 ); } }
 $GLOBALS['HOOK']['admin_post_mxkt_nacht_traum'] = $GLOBALS['HOOK']['admin_post_mxkt_nacht_traum'] ?? array();
-ruf( 'admin_post_mxkt_nacht_traum', array( 't' => 'Ich lief durch ein Haus.', 'seqx' => array( 'Dann der Strand.', '' ), 'titel' => 'Haus am Wasser', 'art' => 'traum', 'tgda' => '1', 'tg_kl' => '4', 'tg_int' => '3', 'tg_gf' => 'ruhe', 'tg_gff' => 'wütend', 'tg_bi' => 'Treppe', 'tg_duft' => 'Salz', 'tg_tz' => 'Wasser', 'tg_orte' => 'Haus, Strand', 'tg_pers' => 'Oma', 'tg_fig' => 'Beobachter (Oberaspekt)', 'tg_sl' => array( 'dauer' => '6' ) ) );
+ruf( 'admin_post_mxkt_nacht_traum', array( 't' => 'Ich lief durch ein Haus.', 'seqx' => array( 'Dann der Strand.', '' ), 'titel' => 'Haus am Wasser', 'art' => 'traum', 'tgda' => '1', 'tg_kl' => '4', 'tg_int' => '3', 'tg_gf' => 'ruhe', 'tg_gff' => 'wütend', 'tg_bi' => 'Treppe', 'tg_duft' => 'Salz', 'tg_tz' => 'Wasser', 'tg_orte' => 'Haus, Strand', 'tg_pers' => 'Oma', 'tg_fig' => 'Beobachter (Hauptaspekt)', 'tg_sl' => array( 'dauer' => '6' ) ) );
 $sp = $GLOBALS['SAVEPOST'] ?? array();
 pruefe( ( $sp['seq'] ?? array() ) === array( 'Ich lief durch ein Haus.', 'Dann der Strand.' ), 'Luna-Speichern: zwei Sequenzen als seq' );
 pruefe( strpos( (string) ( $sp['text'] ?? '' ), 'Sequenz 2: Dann der Strand.' ) !== false, 'Luna-Speichern: Text mit Sequenz 2' );
 pruefe( ( $sp['titel'] ?? '' ) === 'Haus am Wasser' && ( $sp['kl'] ?? '' ) === '4' && ( $sp['intens'] ?? '' ) === '3', 'Luna-Speichern: Titel, Klarheit, Stärke' );
 pruefe( ( $sp['gf'] ?? array() ) === array( 'ruhe' ) && ( $sp['e_gefuehl'] ?? '' ) === 'wütend', 'Luna-Speichern: Gefühl als Auswahl und freies Wort' );
-pruefe( ( $sp['orte'] ?? '' ) === 'Haus, Strand' && ( $sp['personen'] ?? '' ) === 'Oma' && ( $sp['zfrei'] ?? '' ) === 'Wasser' && ( $sp['fig'] ?? '' ) === 'Beobachter (Oberaspekt)', 'Luna-Speichern: Orte, Personen, Zeichen, Rolle' );
+pruefe( ( $sp['orte'] ?? '' ) === 'Haus, Strand' && ( $sp['personen'] ?? '' ) === 'Oma' && ( $sp['zfrei'] ?? '' ) === 'Wasser' && ( $sp['fig'] ?? '' ) === 'Beobachter (Hauptaspekt)', 'Luna-Speichern: Orte, Personen, Zeichen, Rolle' );
 pruefe( ( $sp['sl']['dauer'] ?? '' ) === '6' && ( $sp['slda'] ?? '' ) === '1', 'Luna-Speichern: Schlafangaben' );
 echo $fehler ? "FEHLER (" . count( $fehler ) . " von $zahl):\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n";
 exit( $fehler ? 1 : 0 );

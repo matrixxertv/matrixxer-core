@@ -21,7 +21,7 @@ pruefe( array( 'asp', 'trig', 'gs', 'ws' ) === array_slice( array_keys( $a ), 0,
 // Ohne Text geht es nicht (außer beim Aspekt), unbekannte Art auch nicht
 $r = ruf( array( 'o' => 'neu', 'a' => 'trig', 'tx' => '   ' ) ); pruefe( ! $r['success'] && false !== strpos( (string) $r['data'], 'schreib' ), 'leerer Trigger wird abgelehnt' );
 $r = ruf( array( 'o' => 'neu', 'a' => 'gibtsnicht', 'tx' => 'x' ) ); pruefe( ! $r['success'], 'unbekannte Art wird abgelehnt' );
-$r = ruf( array( 'o' => 'neu', 'a' => 'asp', 'tx' => '', 'w' => 'Erfunden' ) ); pruefe( ! $r['success'], 'Aspekt nur aus der Liste der Oberaspekte' );
+$r = ruf( array( 'o' => 'neu', 'a' => 'asp', 'tx' => '', 'w' => 'Erfunden' ) ); pruefe( ! $r['success'], 'Aspekt nur aus der Liste der Hauptaspekte' );
 
 // Aspekt: ein Tipp, ohne Text
 $r = ruf( array( 'o' => 'neu', 'a' => 'asp', 'tx' => '', 'w' => 'Der Wütende' ) ); pruefe( $r['success'], 'Aspekt speichert' ); $idA = $r['data']['id'];

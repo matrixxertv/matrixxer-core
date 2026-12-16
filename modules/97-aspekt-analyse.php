@@ -1,9 +1,9 @@
 <?php
 /**
  * Matrixxer Core: Aspekt-Analyse (Präfix mxoa_). Zunächst nur für die Administratorin (Test).
- * Eigene Aspekt-Namen aus dem Beobachter werden Oberaspekten zugeordnet (Vorschlag der KI, die Person bestätigt).
+ * Eigene Aspekt-Namen aus dem Beobachter werden Hauptaspekten zugeordnet (Vorschlag der KI, die Person bestätigt).
  * Die eigenen Namen bleiben unverändert in den Einträgen stehen, die Zuordnung liegt getrennt daneben.
- * Auswertung nach Oberaspekten (Häufigkeit, Tageszeit, Situationen, Wechsel) und KI-Analyse im Stil der Trigger-KI.
+ * Auswertung nach Hauptaspekten (Häufigkeit, Tageszeit, Situationen, Wechsel) und KI-Analyse im Stil der Trigger-KI.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -26,7 +26,7 @@ function mxoa_namen( $uid ) {
 }
 function mxoa_ober( $w, $map ) {
 	$w = trim( (string) $w ); if ( '' === $w ) { return ''; } $k = mxoa_norm( $w );
-	if ( mxoa_ist_beobachter( $w ) ) { return 'Beobachter (Oberaspekt)'; }
+	if ( mxoa_ist_beobachter( $w ) ) { return 'Beobachter (Hauptaspekt)'; }
 	foreach ( mxbo_aspekte() as $a ) { if ( mxoa_norm( $a ) === $k ) { return $a; } }
 	foreach ( $map as $mk => $mv ) { if ( mxoa_norm( $mk ) === $k ) { return (string) $mv; } }
 	return '';
@@ -69,12 +69,12 @@ function mxoa_parse( $out ) {
 }
 function mxoa_stat_html( $uid ) {
 	$z = mxoa_zahlen( $uid ); if ( ! $z['n'] ) { return '<p class="mxbo-q">In den letzten 90 Tagen gibt es noch keine Aspektwechsel mit Namen.</p>'; }
-	$h = '<h4>Nach Oberaspekten (90 Tage, ' . (int) $z['n'] . ' Wechsel)</h4>' . mxbo_balken( $z['ober'] );
+	$h = '<h4>Nach Hauptaspekten (90 Tage, ' . (int) $z['n'] . ' Wechsel)</h4>' . mxbo_balken( $z['ober'] );
 	foreach ( array_slice( $z['ober'], 0, 5, true ) as $o => $n ) {
 		$e = array_slice( $z['eigen'][ $o ] ?? array(), 0, 6, true ); $t = array(); foreach ( $e as $nm => $c ) { $t[] = esc_html( $nm ) . ' (' . (int) $c . ')'; }
 		if ( $t && 'Noch nicht zugeordnet' !== $o ) { $h .= '<p class="mxbo-q" style="margin:2px 0 8px"><b>' . esc_html( $o ) . ':</b> ' . implode( ', ', $t ) . '</p>'; }
 	}
-	if ( $z['offen'] ) { $h .= '<p class="mxbo-q">' . (int) $z['offen'] . ( 1 === (int) $z['offen'] ? ' Wechsel ist' : ' Wechsel sind' ) . ' noch keinem Oberaspekt zugeordnet.</p>'; }
+	if ( $z['offen'] ) { $h .= '<p class="mxbo-q">' . (int) $z['offen'] . ( 1 === (int) $z['offen'] ? ' Wechsel ist' : ' Wechsel sind' ) . ' noch keinem Hauptaspekt zugeordnet.</p>'; }
 	$h .= '<h4>Tageszeit</h4>' . mxbo_balken( array_filter( $z['zeit'] ) );
 	if ( $z['sit'] ) { $h .= '<h4>Situationen</h4>' . mxbo_balken( array_slice( $z['sit'], 0, 6, true ) ); }
 	if ( $z['wechsel'] ) { $h .= '<h4>Häufige Wechsel (am selben Tag, von → nach)</h4>' . mxbo_balken( array_slice( $z['wechsel'], 0, 6, true ) ); }
@@ -103,7 +103,7 @@ function mxoa_ki_html( $uid ) {
 }
 function mxoa_inner( $uid ) {
 	return '<style>.mxoa-b{border:0;border-radius:12px;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;font-size:15px;font-weight:700;cursor:pointer;margin:0 6px 6px 0}.mxoa-b:disabled{opacity:.6}</style><h3>🧭 Aspekt-Analyse <small style="font-weight:400">(Test, nur für dich als Admin)</small></h3>'
-		. '<details open><summary><b>1. Auswertung nach Oberaspekten</b></summary>' . mxoa_stat_html( $uid ) . '</details>'
+		. '<details open><summary><b>1. Auswertung nach Hauptaspekten</b></summary>' . mxoa_stat_html( $uid ) . '</details>'
 		. '<details open style="margin-top:10px"><summary><b>2. KI-Analyse mit Vorschlägen</b></summary><div id="mxoa-ki">' . mxoa_ki_html( $uid ) . '</div><p style="margin:10px 0 0"><button type="button" class="mxoa-b" data-mxoa="analyse" style="width:auto;padding:8px 14px">✨ Analyse erstellen</button></p><p class="mxbo-q" id="mxoa-m2" style="margin:6px 0 0"></p></details>';
 }
 // Karte unter der Aspekt-Auswertung (nur Admin)
@@ -123,13 +123,13 @@ JS;
 }
 
 function mxoa_pruefen() { check_ajax_referer( 'mxoa', 'n' ); if ( ! mxoa_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); } return get_current_user_id(); }
-// KI-Vorschlag: eigene Namen -> Oberaspekt (nur Vorschlag, nichts wird gespeichert)
+// KI-Vorschlag: eigene Namen -> Hauptaspekt (nur Vorschlag, nichts wird gespeichert)
 add_action( 'wp_ajax_mxoa_vorschlag', function () {
 	$uid = mxoa_pruefen(); if ( ! function_exists( 'mxw_claude' ) ) { wp_send_json_error( 'Die KI ist gerade nicht verfügbar.' ); }
 	$namen = json_decode( (string) wp_unslash( $_POST['namen'] ?? '[]' ), true ); $eig = array_keys( mxoa_namen( $uid ) );
 	$namen = array_values( array_intersect( is_array( $namen ) ? $namen : array(), $eig ) ); if ( ! $namen ) { wp_send_json_error( 'Es gibt keine eigenen Namen zum Zuordnen.' ); }
 	$ob = mxbo_aspekte();
-	$sys = "Du hilfst einer Person, die ihr Bewusstsein erforscht (Aspekte, Beobachter, wahres Selbst). Sie hat eigene Namen für Aspekte vergeben. Ordne jeden Namen dem Standardaspekt aus der Liste zu, der am ehesten passt (Bedeutung, Gefühl, Rolle). Den Beobachter oder das wahre Selbst ordnest du NIE zu: Sie stehen über allen Aspekten. Erfinde keinen neuen Aspekt. Passt wirklich keiner, lass den Namen weg. Antworte NUR mit einem JSON-Objekt, Schlüssel = der Name exakt wie angegeben, Wert = ein Oberaspekt exakt aus der Liste. Kein weiterer Text.\nOberaspekte: " . implode( ' | ', $ob );
+	$sys = "Du hilfst einer Person, die ihr Bewusstsein erforscht (Aspekte, Beobachter, wahres Selbst). Sie hat eigene Namen für Aspekte vergeben. Ordne jeden Namen dem Standardaspekt aus der Liste zu, der am ehesten passt (Bedeutung, Gefühl, Rolle). Den Beobachter oder das wahre Selbst ordnest du NIE zu: Sie stehen über allen Aspekten. Erfinde keinen neuen Aspekt. Passt wirklich keiner, lass den Namen weg. Antworte NUR mit einem JSON-Objekt, Schlüssel = der Name exakt wie angegeben, Wert = ein Hauptaspekt exakt aus der Liste. Kein weiterer Text.\nHauptaspekte: " . implode( ' | ', $ob );
 	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => "Namen:\n" . implode( "\n", array_map( function ( $x ) { return mb_substr( $x, 0, 80 ); }, $namen ) ) ) ), 1200, 'aspekte' );
 	if ( ! $ok ) { wp_send_json_error( 'Das hat leider nicht geklappt. Bitte versuche es gleich noch einmal.' ); }
 	if ( ! preg_match( '/\{.*\}/su', (string) $out, $m ) ) { wp_send_json_error( 'Der Vorschlag kam nicht richtig an. Bitte noch einmal versuchen.' ); }
@@ -148,7 +148,7 @@ add_action( 'wp_ajax_mxoa_speichern', function () {
 add_action( 'wp_ajax_mxoa_analyse', function () {
 	$uid = mxoa_pruefen(); if ( ! function_exists( 'mxw_claude' ) ) { wp_send_json_error( 'Die KI ist gerade nicht verfügbar.' ); }
 	$z = mxoa_zahlen( $uid ); if ( $z['n'] < 5 ) { wp_send_json_error( 'Für eine Analyse brauche ich mindestens 5 Aspektwechsel mit Namen in den letzten 90 Tagen.' ); }
-	$t = "Aspektwechsel der letzten 90 Tage: " . $z['n'] . "\n\nNach Oberaspekten (in Klammern ihre eigenen Namen):\n";
+	$t = "Aspektwechsel der letzten 90 Tage: " . $z['n'] . "\n\nNach Hauptaspekten (in Klammern ihre eigenen Namen):\n";
 	foreach ( array_slice( $z['ober'], 0, 8, true ) as $o => $n ) { $t .= '- ' . $o . ': ' . $n . '×'; $e = array_slice( $z['eigen'][ $o ] ?? array(), 0, 5, true ); if ( $e && 'Noch nicht zugeordnet' !== $o ) { $q = array(); foreach ( $e as $nm => $c ) { $q[] = mb_substr( $nm, 0, 50 ) . ' ' . $c . '×'; } $t .= ' (' . implode( ', ', $q ) . ')'; } $t .= "\n"; }
 	$t .= "\nTageszeit: "; foreach ( $z['zeit'] as $k => $n ) { $t .= $k . ' ' . $n . ', '; }
 	if ( $z['sit'] ) { $t .= "\nSituationen: "; foreach ( array_slice( $z['sit'], 0, 6, true ) as $k => $n ) { $t .= $k . ' ' . $n . ', '; } }
@@ -159,7 +159,7 @@ add_action( 'wp_ajax_mxoa_analyse', function () {
 	$sys = "Du begleitest eine Person, die sich selbst besser kennen und verstehen lernen will (Aspekte, Beobachter, wahres Selbst). Du bekommst ihre Aspektwechsel der letzten 90 Tage zusammengefasst, dazu ihre eigenen Notizen. Schreibe auf Deutsch, per Du, warm, konkret und ehrlich, ohne Diagnosen, ohne Warnhinweise, ohne Fragen am Ende. Beziehe die Notizen ausdrücklich ein: greife Inhalte, Auslöser, Gefühle und Formulierungen daraus auf. Stütze dich nur auf die Angaben und erfinde nichts. Namen anderer Personen nennst du nicht. Verwende kein Markdown (keine Sternchen, keine Rauten). " . ( function_exists( 'mxam_aspekt_sicht' ) ? mxam_aspekt_sicht( 'text' ) : '' ) . "Gib jeden Abschnitt mit genau diesem Label am Zeilenanfang aus, danach folgt der Text (gern mehrere Sätze):\n"
 		. "MUSTER: <4 bis 6 Sätze: was zeigt sich über die Zeit, wann und in welchen Situationen wechselst du, was verbindet die Aspekte>\n"
 		. "ERKENNTNIS: <3 bis 5 Sätze: was lernst du daraus über dich, über deine Bedürfnisse und deine Stärken>\n"
-		. "ASPEKT 1: <Name des Oberaspekts>\nVERSTEHEN: <3 bis 4 Sätze: was dieser Aspekt schützen oder erreichen will, was er in den Notizen zeigt, welche Angst dahinter liegen könnte und was sein Gegenpol wäre, also die andere Seite derselben Münze>\nDEINE SICHT: <1 bis 2 Sätze: eine gute, machbare Reaktion, wenn du ihn bemerkst>\nWAHRES SELBST: <1 bis 2 Sätze: was das wahre Selbst, ruhig, klar und liebevoll aus dem Beobachter heraus, hier tun würde>\n"
+		. "ASPEKT 1: <Name des Hauptaspekts>\nVERSTEHEN: <3 bis 4 Sätze: was dieser Aspekt schützen oder erreichen will, was er in den Notizen zeigt, welche Angst dahinter liegen könnte und was sein Gegenpol wäre, also die andere Seite derselben Münze>\nDEINE SICHT: <1 bis 2 Sätze: eine gute, machbare Reaktion, wenn du ihn bemerkst>\nWAHRES SELBST: <1 bis 2 Sätze: was das wahre Selbst, ruhig, klar und liebevoll aus dem Beobachter heraus, hier tun würde>\n"
 		. "ASPEKT 2: (gleiches Format)\nASPEKT 3: (gleiches Format)\nASPEKT 4: (gleiches Format)\n"
 		. "WECHSEL: <2 bis 3 Sätze zu den häufigsten Wechseln und wo ein 3-Sekunden-Stopp helfen könnte>\n"
 		. "UEBUNG: <ein konkreter kleiner Vorschlag für die nächste Woche>";

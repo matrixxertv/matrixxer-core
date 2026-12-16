@@ -19,7 +19,9 @@ function mxbo_arten() {
 }
 // Reiter 'a' = Aspekte, Reiter 's' = Reality Switch
 function mxbo_gruppen() { return array( 'a' => array( 'a' ), 's' => array( 's', 't' ) ); }
+// Seit 1.888.0 die 12 Hauptaspekte (modules/142-hauptaspekte.php); die frühere Liste der 16 Hauptaspekte gilt nur noch, wenn das Modell fehlt
 function mxbo_aspekte() {
+	if ( function_exists( 'mxha_namen' ) && mxha_namen() ) { return mxha_namen(); }
 	return array( 'Der Wütende', 'Der Ängstliche', 'Der Optimist', 'Der Pessimist', 'Der Tollpatsch', 'Der Verliebte', 'Der Streber', 'Der Clown', 'Der Schüchterne', 'Der Lügner', 'Der Helfer', 'Der Kontrollierende', 'Der Müde', 'Das Kind', 'Die Chef-Rolle', 'Die Partner-Rolle' );
 }
 function mxbo_situationen() {
@@ -65,6 +67,7 @@ function mxbo_sprung_arten_je() {
 	);
 }
 function mxbo_alle( $uid ) {
+	if ( function_exists( 'mxha_migrieren' ) ) { mxha_migrieren( $uid ); } // alte Hauptaspekte -> Hauptaspekte (einmalig je Person)
 	$e = get_user_meta( $uid, 'mxbo_e', true ); if ( ! is_array( $e ) ) { return array(); }
 	// Früher gab es Bewusstseinsbruch (b), Realitätsbruch (r) und Reality Switch (s). Jetzt gibt es nur noch den Reality Switch: alte Einträge werden dazugezählt (die frühere Art bleibt als "ak" erhalten).
 	$alt = false;
@@ -111,18 +114,18 @@ add_action( 'wp_ajax_mxbo_add', function () {
 	if ( $tr && '' === $w ) { $nid = ''; } // ausgelöst ohne bekannten Aspekt: nur der Trigger wird gespeichert
 	else { $e[] = array( 'id' => $nid, 'ts' => $ts, 'k' => $k, 'w' => $w, 't' => $no, 'o' => $o ) + ( '' !== $art ? array( 'art' => $art ) : array() ); mxbo_speichern( $uid, $e ); }
 	if ( $tr ) { $asp = ( '' !== $w && 0 !== mb_strpos( $w, '👁' ) && false === mb_stripos( $w, 'beobachter' ) && false === mb_stripos( $w, 'wahres selbst' ) ) ? $w : ''; $rt = mxbo_t_speichern( $uid, wp_date( 'Y-m-d', $ts ), wp_date( 'H:i', $ts ), $tr[0], $tr[1], $tr[2], $tr[3], $asp, $tr[4], $tr[5] ); if ( ! $rt[0] ) { wp_send_json_error( $rt[1] ); } }
-	if ( 'a' === $k && '' !== $w ) { mxbo_oa_auto( $uid, $w ); } // eigener Aspekt: immer einem Oberaspekt zuordnen
+	if ( 'a' === $k && '' !== $w ) { mxbo_oa_auto( $uid, $w ); } // eigener Aspekt: immer einem Hauptaspekt zuordnen
 	if ( ! empty( $_POST['sh'] ) && function_exists( 'mxer_teilen' ) && in_array( $k, array( 's', 't' ), true ) ) { mxer_teilen( $uid, $nid, '', ! empty( $_POST['an'] ) && '1' === (string) $_POST['an'] ); }
 	$r = mxbo_antwort( $uid ); $r['nid'] = $nid; $r['nd'] = wp_date( 'Y-m-d', $ts ); $r['nz'] = wp_date( 'H:i', $ts ); $r['now'] = time(); // Zusatz: der Durchlauf braucht Nummer und Zeit des neuen Eintrags
 	if ( $tr ) { $r['tl'] = mxbo_t_liste_html( $uid ); $r['tau'] = mxbo_t_aus_html( $uid ); }
 		wp_send_json_success( $r );
 } );
 // KI-Vorschlag: Standardaspekt zu einem eigenen Aspektnamen (sendet selbst JSON)
-// KI ordnet einen eigenen Aspektnamen einem Standardaspekt (Oberaspekt) zu. Rückgabe: Oberaspekt oder ''
+// KI ordnet einen eigenen Aspektnamen einem Standardaspekt (Hauptaspekt) zu. Rückgabe: Hauptaspekt oder ''
 function mxbo_oa_ki( $nm ) {
 	$nm = mb_substr( trim( (string) $nm ), 0, 80 ); $ob = mxbo_aspekte();
 	if ( '' === $nm || false !== mb_stripos( $nm, 'beobachter' ) || false !== mb_stripos( $nm, 'wahres selbst' ) || ! function_exists( 'mxw_claude' ) ) { return ''; }
-	$sys = "Du hilfst einer Person, die ihr Bewusstsein erforscht (Aspekte, Beobachter, wahres Selbst). Es gibt nur einen Beobachter, er steht über allen Aspekten und wird nie zugeordnet. Sie hat einen eigenen Namen für einen Aspekt vergeben. Ordne ihn dem Standardaspekt aus der Liste zu, der am ehesten passt (Bedeutung, Gefühl, Rolle). Erfinde keinen neuen Aspekt. Wähle immer den Standardaspekt, der am ehesten passt, auch wenn er nur ungefähr passt (zum Beispiel emotionslos oder sachlich passt zum Kontrollierenden, verunsichert oder ohne Selbstwert zum Ängstlichen; Besserwisser, Intellektueller, Perfektionist oder innerer Kritiker zum Streber; Eitler oder Selbstdarsteller zum Clown; Anpasser zum Schüchternen; Rebell oder Dickkopf zum Wütenden; Selbstmitleidiger, Opfer oder Trauriger zum Pessimisten; Geiziger, Sammler oder Misstrauischer zum Kontrollierenden; Eifersüchtiger oder Neider zum Verliebten; Getriebener oder Macher zur Chef-Rolle; Fauler oder Verweigerer zum Müden; Träumer zum Optimisten). Antworte NUR mit dem Namen des Standardaspekts exakt wie in der Liste, sonst nichts.\nStandardaspekte: " . implode( ' | ', $ob );
+	$sys = "Du hilfst einer Person, die ihr Bewusstsein erforscht (Aspekte, Beobachter, wahres Selbst). Es gibt nur einen Beobachter, er steht über allen Aspekten und wird nie zugeordnet. Sie hat einen eigenen Namen für einen Aspekt vergeben. Ordne ihn dem Standardaspekt aus der Liste zu, der am ehesten passt (Bedeutung, Gefühl, Rolle). Erfinde keinen neuen Aspekt. Wähle immer den Standardaspekt, der am ehesten passt, auch wenn er nur ungefähr passt (Besserwisser oder Perfektionist passt zum Kritischen, Intellektuelle oder Analytiker zum Intellektuellen Aspekt, Selbstdarsteller oder Eitle zum Eitlen, Anpasser zum Tollpatschigen / Unsicheren, Rebell zum Wütenden, Opfer oder Selbstmitleidige zum Selbstmitleidigen, Macher zum Fleißigen, Verweigerer zum Faulen / Vermeidenden, Träumer zum Spielerischen). Antworte NUR mit dem Namen des Standardaspekts exakt wie in der Liste, sonst nichts.\nStandardaspekte: " . implode( ' | ', $ob ) . ( function_exists( 'mxha_liste' ) ? "\nWas zu jedem gehört:\n" . implode( "\n", array_map( function ( $x ) { return '- ' . $x['name'] . ': Emotionen ' . $x['em'] . '; Handlungen ' . $x['ha']; }, mxha_liste() ) ) : '' );
 	for ( $try = 0; $try < 2; $try++ ) {
 		list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => 'Name: ' . $nm ) ), 600, 'aspekte' );
 		if ( ! $ok ) { continue; }
@@ -131,11 +134,11 @@ function mxbo_oa_ki( $nm ) {
 	}
 	return mxbo_oa_lokal( $nm );
 }
-// Notnagel ohne KI: Stichwörter im Namen führen zum passenden Oberaspekt. Rückgabe: Oberaspekt oder ''
+// Notnagel ohne KI: Stichwörter im Namen führen zum passenden Hauptaspekt. Rückgabe: Hauptaspekt oder ''
 function mxbo_oa_lokal( $nm ) {
 	$l = mb_strtolower( (string) $nm ); $std = (array) mxbo_aspekte();
 	$k = array( 'Der Kontrollierende' => array( 'neutral', 'sachlich', 'emotionslos', 'kühl', 'rational', 'kontroll', 'streng', 'ordn', 'planer', 'geiz', 'knauser', 'sammler', 'misstrau', 'argwöhn', 'verrat' ), 'Der Ängstliche' => array( 'ängst', 'angst', 'unsicher', 'verunsich', 'selbstwert', 'sorge', 'panik', 'nervös', 'zweifel', 'schwach', 'gefahr', 'furcht' ), 'Der Wütende' => array( 'wüt', 'wut', 'zorn', 'ärger', 'aggress', 'gereizt', 'rebell', 'dickkopf', 'sturk', 'starrsinn', 'widerspenst', 'fremdbestimm' ), 'Der Müde' => array( 'müde', 'erschöpf', 'antriebslos', 'träge', 'schlapp', 'faul', 'verweiger', 'bequem' ), 'Der Optimist' => array( 'optimis', 'fröhlich', 'glück', 'freud', 'zuversicht', 'träumer', 'schönfärb' ), 'Der Pessimist' => array( 'pessimis', 'negativ', 'hoffnungs', 'traurig', 'schwarzseh', 'depress', 'selbstmitleid', 'opfer', 'jammer', 'trauer', 'melanchol', 'sinnlos' ), 'Der Streber' => array( 'streb', 'leistung', 'ehrgeiz', 'karriere', 'fleiß', 'perfektionis', 'perfekt', 'kritiker', 'besserwiss', 'intellektuell', 'klugscheiß', 'verstandesmensch' ), 'Der Schüchterne' => array( 'schüchtern', 'scheu', 'zurückhalt', 'versteck', 'anpass', 'angepasst' ), 'Der Lügner' => array( 'lüg', 'täusch', 'verstell', 'maske', 'schauspiel' ), 'Der Tollpatsch' => array( 'tollpatsch', 'chaot', 'ungeschick', 'vergesslich' ), 'Der Verliebte' => array( 'verliebt', 'romant', 'liebe', 'eifersü', 'neid', 'missgunst' ), 'Der Clown' => array( 'clown', 'witz', 'spaß', 'lustig', 'komiker', 'eitel', 'selbstdarsteller', 'angeber', 'prahl' ), 'Der Helfer' => array( 'helf', 'gefall', 'retter', 'fürsorg', 'kümmer' ), 'Das Kind' => array( 'kind', 'trotz', 'klein', 'spiel' ), 'Die Chef-Rolle' => array( 'chef', 'boss', 'leiter', 'führ', 'arbeit', 'getrieben', 'macher', 'antreiber', 'workaholic' ), 'Die Partner-Rolle' => array( 'partner', 'beziehung', 'freundin' ) );
-	foreach ( $k as $o => $ws ) { if ( ! in_array( $o, $std, true ) ) { continue; } foreach ( $ws as $w ) { if ( false !== mb_strpos( $l, $w ) ) { return $o; } } }
+	foreach ( $k as $o => $ws ) { if ( function_exists( 'mxha_norm' ) ) { $o = mxha_norm( $o ); } if ( ! in_array( $o, $std, true ) ) { continue; } foreach ( $ws as $w ) { if ( false !== mb_strpos( $l, $w ) ) { return $o; } } }
 	return '';
 }
 // Ältere Aufrufer (Erlebnisse): KI-Vorschlag senden wie bisher
@@ -144,7 +147,7 @@ function mxbo_oavor_los( $uid ) {
 	if ( false !== mb_stripos( $nm, 'beobachter' ) || false !== mb_stripos( $nm, 'wahres selbst' ) ) { wp_send_json_success( array( 'oa' => '', 'msg' => 'Der Beobachter steht über allen Aspekten und wird keinem zugeordnet.' ) ); }
 	wp_send_json_success( array( 'oa' => mxbo_oa_ki( $nm ), 'msg' => '' ) );
 }
-// Beim Speichern: eigener Aspektname wird immer einem Oberaspekt zugeordnet (gemerkt pro Name). Rückgabe: Oberaspekt oder ''
+// Beim Speichern: eigener Aspektname wird immer einem Hauptaspekt zugeordnet (gemerkt pro Name). Rückgabe: Hauptaspekt oder ''
 function mxbo_oa_auto( $uid, $w ) {
 	$w = trim( (string) $w ); if ( '' === $w || false !== mb_stripos( $w, 'beobachter' ) || false !== mb_stripos( $w, 'wahres selbst' ) || 0 === mb_strpos( $w, '👁' ) ) { return ''; }
 	foreach ( mxbo_aspekte() as $a ) { if ( mb_strtolower( $a ) === mb_strtolower( $w ) ) { return $a; } }
@@ -272,7 +275,7 @@ function mxbo_auswertung_a( $uid, $p = 'w', $o = 0, $huelle = true ) {
 	$out = $css . $sw . $sec( 's-neu', '📊 Dein Überblick', $ue );
 	// 2) Aspekte
 	$as = '';
-	if ( $top5 ) { $as .= '<p class="mxbo-q" style="margin:0 0 6px">Deine häufigsten Aspekte, zusammengefasst nach Oberaspekt:</p>' . mxbo_balken( $top5 ); }
+	if ( $top5 ) { $as .= '<p class="mxbo-q" style="margin:0 0 6px">Deine häufigsten Aspekte, zusammengefasst nach Hauptaspekt:</p>' . mxbo_balken( $top5 ); }
 	if ( $sit3 ) { $as .= '<p class="mxbo-aus-s" style="margin-top:12px">📍 Am häufigsten wechselst du bei: <b>' . esc_html( implode( ', ', array_keys( $sit3 ) ) ) . '</b>.</p>'; }
 	if ( $n1 >= 5 ) { $b = array_keys( $std, max( $std ) ); $as .= '<p class="mxbo-aus-s">🕐 Die meisten Wechsel bemerkst du gegen <b>' . (int) $b[0] . ' Uhr</b>.</p>'; }
 	if ( '' === $as ) { $as = '<p class="mxbo-q">In diesem Zeitraum gibt es noch keine Aspekte.</p>'; }
@@ -359,7 +362,7 @@ function mxbo_chips( $id, $liste ) {
 // ---- Reiter 1: Aspekte -----------------------------------------------------
 // Ein Eintrag (Aspektwechsel, Bruch, Sprung) als Listenzeile mit Ändern- und Löschen-Knopf
 // Zugeordneter Standardaspekt zu einem eigenen Aspektnamen, als Zusatz in der Eintragszeile
-// Oberaspekt zu einem Aspektnamen: Standardaspekt bleibt er selbst, eigene Unteraspekte laufen über die gemerkte Zuordnung
+// Hauptaspekt zu einem Aspektnamen: Standardaspekt bleibt er selbst, eigene Unteraspekte laufen über die gemerkte Zuordnung
 function mxbo_ober( $w, $map ) {
 	$w = trim( (string) $w ); if ( '' === $w ) { return ''; }
 	foreach ( mxbo_aspekte() as $a ) { if ( mb_strtolower( $a ) === mb_strtolower( $w ) ) { return $a; } }
@@ -370,7 +373,7 @@ function mxbo_oa_zusatz( $x ) {
 	if ( 'a' !== ( $x['k'] ?? '' ) || '' === trim( (string) $x['w'] ) ) { return ''; }
 	static $m = null; if ( null === $m ) { $m = get_user_meta( get_current_user_id(), 'mxoa_map', true ); $m = is_array( $m ) ? $m : array(); }
 	$n = mb_strtolower( trim( (string) $x['w'] ) );
-	foreach ( $m as $k => $v ) { if ( mb_strtolower( trim( (string) $k ) ) === $n && '' !== (string) $v ) { return ' <em style="font-weight:400">(Oberaspekt: ' . esc_html( (string) $v ) . ')</em>'; } }
+	foreach ( $m as $k => $v ) { if ( mb_strtolower( trim( (string) $k ) ) === $n && '' !== (string) $v ) { return ' <em style="font-weight:400">(Hauptaspekt: ' . esc_html( (string) $v ) . ')</em>'; } }
 	return '';
 }
 // Selbsterkenntnis-Bereich (eigene Antworten, Kurzanalyse, Rückfrage, Übung) unter einem Aspektwechsel, siehe Modul 97-selbsterkenntnis
@@ -400,16 +403,16 @@ function mxbo_hk_html( $uid ) {
 		if ( $st ) { $h .= '<li><span class="ic">🌅</span><span class="tx"><b>Start</b>: ' . esc_html( $st['w'] ) . '<small>' . esc_html( wp_date( 'H:i', (int) $st['ts'] ) ) . ' Uhr</small></span><a href="#" class="mxbo-chg" role="button">ändern</a></li>'; }
 		foreach ( $hw as $x ) { $h .= mxbo_li( $x, $arten ); }
 		$h .= '</ul>';
-		if ( $st ) { $h .= '<div id="mxbo-sa-w" class="mxbo-sa" style="display:none"><p class="mxbo-q" style="margin:0 0 4px"><b>Start-Aspekt ändern</b></p>' . mxbo_select( 'mxbo-sa', array_merge( array( '👁 Beobachter (Oberaspekt)' ), mxbo_aspekte() ), 'Aspekt auswählen …' ) . '<input type="text" id="mxbo-sa-e" maxlength="200" placeholder="Oder selbst eintragen" aria-label="Anderer Start-Aspekt"><button type="button" class="mxbo-go mxbo-sm" data-act="startmini" style="width:auto;margin:6px 0 4px;padding:8px 16px">Speichern</button></div>'; }
+		if ( $st ) { $h .= '<div id="mxbo-sa-w" class="mxbo-sa" style="display:none"><p class="mxbo-q" style="margin:0 0 4px"><b>Start-Aspekt ändern</b></p>' . mxbo_select( 'mxbo-sa', array_merge( array( '👁 Beobachter (Hauptaspekt)' ), mxbo_aspekte() ), 'Aspekt auswählen …' ) . '<input type="text" id="mxbo-sa-e" maxlength="200" placeholder="Oder selbst eintragen" aria-label="Anderer Start-Aspekt"><button type="button" class="mxbo-go mxbo-sm" data-act="startmini" style="width:auto;margin:6px 0 4px;padding:8px 16px">Speichern</button></div>'; }
 	}
 	$sec = function ( $cls, $kopf, $inner ) { return '<section class="mxbo-sec ' . $cls . '"><div class="sh">' . $kopf . '</div><div class="sb">' . $inner . '</div></section>'; };
 	$stp = function ( $nr, $titel, $opt, $inner, $attr = '', $cls = '' ) { return '<div class="mxbo-stp' . ( '' !== $cls ? ' ' . $cls : '' ) . '"' . $attr . '><div class="stph"><span class="n">' . $nr . '</span><b>' . $titel . '</b>' . ( '' !== $opt ? '<em>' . $opt . '</em>' : '' ) . '</div>' . $inner . '</div>'; };
 	$out = $sec( 's-heute', '🎭 Heute: Startaspekt &amp; Aspektwechsel', $h );
 	// Schritt 1: Aspekt
-	$s1 = mxbo_select( 'mxbo-asp', array_merge( array( '👁 Beobachter (Oberaspekt)' ), mxbo_aspekte() ), 'Aspekt auswählen …' )
+	$s1 = mxbo_select( 'mxbo-asp', array_merge( array( '👁 Beobachter (Hauptaspekt)' ), mxbo_aspekte() ), 'Aspekt auswählen …' )
 		. '<input type="text" id="mxbo-eigen" maxlength="200" placeholder="Oder eigenen Unteraspekt eintragen" aria-label="Eigener Unteraspekt">'
 		. '<p class="mxbo-hint" style="margin:4px 0 8px;font-size:13px;color:#5a567a">Eigene Unteraspekte ordnet die App automatisch einem übergeordneten Aspekt zu. Du siehst ihn danach im Verlauf und in der Auswertung.</p>'
-		. '<details class="mxbo-mini"><summary>👁 Was ist der Beobachter (Oberaspekt)?</summary><p>Wähle ihn, wenn du das Erlebte aus der übergeordneten Position wahrnimmst, also zusiehst, ohne dich mit einem Aspekt zu identifizieren.</p></details>';
+		. '<details class="mxbo-mini"><summary>👁 Was ist der Beobachter (Hauptaspekt)?</summary><p>Wähle ihn, wenn du das Erlebte aus der übergeordneten Position wahrnimmst, also zusiehst, ohne dich mit einem Aspekt zu identifizieren.</p></details>';
 	$t1 = $st || $hw ? 'Aspekt gewechselt?' : 'In welchem Aspekt bist du gerade?';
 	if ( $st || $hw ) {
 		$f = $stp( '1', $t1, 'nötig', $s1 );
@@ -779,7 +782,7 @@ function mxbo_glaub_tl( $x ) {
 }
 function mxbo_glaub_eintrag( $x, $zeige, $grp = '' ) {
 	$t = (string) ( $x['th'] ?? '' ); $w = (string) ( $x['w'] ?? '' );
-	$ob = '' !== $w ? mxbo_ober( $w, (array) get_user_meta( (int) get_current_user_id(), 'mxoa_map', true ) ) : ''; $obz = ( '' !== $ob && $ob !== $w && 'th' === $zeige ) ? '<small>→ Oberaspekt: <b>' . esc_html( $ob ) . '</b></small><br>' : '';
+	$ob = '' !== $w ? mxbo_ober( $w, (array) get_user_meta( (int) get_current_user_id(), 'mxoa_map', true ) ) : ''; $obz = ( '' !== $ob && $ob !== $w && 'th' === $zeige ) ? '<small>→ Hauptaspekt: <b>' . esc_html( $ob ) . '</b></small><br>' : '';
 	static $gt = null; if ( null === $gt ) { $gt = array(); foreach ( mxbo_liste( 'mxbo_gs' ) as $y ) { if ( is_array( $y ) && ! empty( $y['id'] ) ) { $gt[ (string) $y['id'] ] = (string) ( $y['t'] ?? '' ); } } }
 	$og = (string) ( $x['ob'] ?? '' ); if ( '' !== $og && ! empty( $gt[ $og ] ) ) { $obz .= '<small>↳ gehört zu: <b>„' . esc_html( mxbo_kurz( $gt[ $og ], 90 ) ) . '“</b></small><br>'; }
 	$kopf = $obz . ( 'th' === $zeige ? ( '' !== $w ? '<b>' . esc_html( $w ) . ':</b> ' : '' ) : ( ( '' !== $grp && '' !== $w && $w !== $grp ? '<small>Unteraspekt: <b>' . esc_html( $w ) . '</b></small><br>' : '' ) . ( '' !== $t ? '<small>Thema: ' . esc_html( $t ) . '</small><br>' : '' ) ) );
@@ -797,7 +800,7 @@ function mxbo_glaub_eintrag( $x, $zeige, $grp = '' ) {
 		. '<div class="mxbo-gact"><button type="button" class="mxbo-go mxbo-sm" data-act="gedit" data-gid="' . esc_attr( $x['id'] ) . '" style="background:#efe9ff;color:#4b2fd0">✏️ Bearbeiten</button></div>'
 		. '<div class="mxbo-gedit" style="display:none"><p class="mxbo-q" style="margin:10px 0 4px"><b>Glaubenssatz</b></p><textarea data-f="t" maxlength="300" rows="3">' . esc_textarea( (string) $x['t'] ) . '</textarea>'
 		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Thema</b></p><input type="text" data-f="th" maxlength="200" value="' . esc_attr( $t ) . '">'
-		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Aspekt</b> (wird automatisch einem Oberaspekt zugeordnet)</p><input type="text" data-f="w" maxlength="200" value="' . esc_attr( $w ) . '">'
+		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Aspekt</b> (wird automatisch einem Hauptaspekt zugeordnet)</p><input type="text" data-f="w" maxlength="200" value="' . esc_attr( $w ) . '">'
 		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Woher kenne ich ihn?</b></p><input type="text" data-f="q" maxlength="200" value="' . esc_attr( (string) ( $x['q'] ?? '' ) ) . '">'
 		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Wie stark glaube ich ihn?</b> (1 bis 5)</p><input type="text" inputmode="numeric" data-f="s" maxlength="1" value="' . esc_attr( (string) ( $x['s'] ?? '' ) ) . '">'
 		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Mein neuer Satz</b></p><input type="text" data-f="neu" maxlength="300" value="' . esc_attr( (string) ( $x['n'] ?? '' ) ) . '">'
@@ -812,7 +815,7 @@ function mxbo_glaub_html( $uid ) {
 	$nt = array(); $na = array(); $gmap = get_user_meta( $uid, 'mxoa_map', true ); $gmap = is_array( $gmap ) ? $gmap : array();
 	foreach ( $l as $x ) { $nt[ '' !== ( $x['th'] ?? '' ) ? $x['th'] : 'Ohne Thema' ][] = $x; $na[ '' !== ( $x['w'] ?? '' ) ? mxbo_ober( $x['w'], $gmap ) : 'Noch keinem Aspekt zugeordnet' ][] = $x; }
 	ksort( $nt ); ksort( $na ); if ( isset( $nt['Ohne Thema'] ) ) { $o = $nt['Ohne Thema']; unset( $nt['Ohne Thema'] ); $nt['Ohne Thema'] = $o; }
-	$h = '<div style="display:flex;gap:8px;margin:0 0 10px"><button type="button" class="mxbo-go" data-act="gview" data-v="th" style="width:auto;flex:1;margin:0;padding:10px 6px">Nach Thema</button><button type="button" class="mxbo-go" data-act="gview" data-v="as" style="width:auto;flex:1;margin:0;padding:10px 6px;background:#efe9ff;color:#4b2fd0">Nach Oberaspekt</button></div>';
+	$h = '<div style="display:flex;gap:8px;margin:0 0 10px"><button type="button" class="mxbo-go" data-act="gview" data-v="th" style="width:auto;flex:1;margin:0;padding:10px 6px">Nach Thema</button><button type="button" class="mxbo-go" data-act="gview" data-v="as" style="width:auto;flex:1;margin:0;padding:10px 6px;background:#efe9ff;color:#4b2fd0">Nach Hauptaspekt</button></div>';
 	$h .= '<div class="mxbo-gv" data-v="th">';
 	$gi = 0;
 	foreach ( $nt as $t => $items ) {
@@ -834,7 +837,7 @@ function mxbo_glaub_pane( $uid ) {
 	$f .= $stp( '1', 'Zu welchem Thema?', 'nötig', mxbo_select( 'mxbo-g-th', mxbo_glaub_themen(), 'Thema auswählen …' ) . '<input type="text" id="mxbo-g-th-e" maxlength="200" placeholder="Oder eigenes Thema eintragen" aria-label="Eigenes Thema">' );
 	$f .= $stp( '2', 'Der Glaubenssatz', 'nötig', '<textarea id="mxbo-g-t" maxlength="300" rows="3" placeholder="Zum Beispiel: Geld ist schwer zu verdienen" aria-label="Glaubenssatz"></textarea>' );
 	$f .= $stp( '3', 'Welcher Aspekt sagt das?', 'freiwillig', mxbo_select( 'mxbo-g-w', $w, 'Aspekt auswählen …' ) . '<input type="text" id="mxbo-g-we" maxlength="200" placeholder="Oder eigenen Unteraspekt eintragen" aria-label="Eigener Unteraspekt">'
-		. '<p class="mxbo-hint" style="margin:6px 0 8px;font-size:13px;color:#5a567a">Eigene Unteraspekte ordnet die App automatisch einem übergeordneten Aspekt zu. Die Auswertung fasst alles unter diesem Oberaspekt zusammen.</p>' );
+		. '<p class="mxbo-hint" style="margin:6px 0 8px;font-size:13px;color:#5a567a">Eigene Unteraspekte ordnet die App automatisch einem übergeordneten Aspekt zu. Die Auswertung fasst alles unter diesem Hauptaspekt zusammen.</p>' );
 	$f .= $stp( '4', 'Woher kenne ich ihn? Wie stark glaube ich ihn?', 'freiwillig',
 		'<p class="mxbo-sb3" style="margin:0 0 4px;font-weight:700;color:#5a567a">Woher kenne ich ihn?</p>' . mxbo_select( 'mxbo-g-q', mxbo_glaub_quellen(), 'Auswählen …' ) . '<input type="text" id="mxbo-g-q-e" maxlength="200" placeholder="Oder selbst eintragen" aria-label="Oder selbst eintragen">'
 		. '<p class="mxbo-sb3" style="margin:6px 0 4px;font-weight:700;color:#5a567a">Wie stark glaube ich ihn? (1 bis 5)</p>' . mxbo_select( 'mxbo-g-s', $st, 'Auswählen …' ) );
@@ -1261,7 +1264,7 @@ function mxbo_fp_plus( $uid, $zr, $von, $heute, $in ) {
 	$t = array(); if ( $gs ) { $t[] = count( $gs ) . ( 1 === count( $gs ) ? ' Glaubenssatz' : ' Glaubenssätze' ); } if ( $vv ) { $t[] = count( $vv ) . ( 1 === count( $vv ) ? ' Gespräch' : ' Gespräche' ) . ' mit Aspekten'; } if ( $nn ) { $t[] = count( $nn ) . ( 1 === count( $nn ) ? ' eigene Beobachtung' : ' eigene Beobachtungen' ); }
 	if ( $t ) { $h .= '<p class="mxbo-q"><b>Notiert:</b> ' . esc_html( implode( ' · ', $t ) ) . '</p>'; }
 	if ( 'alle' === $zr ) {
-		if ( $gs ) { $ga = array(); foreach ( $gs as $x ) { $gm2 = isset( $gm2 ) ? $gm2 : ( is_array( get_user_meta( $uid, 'mxoa_map', true ) ) ? get_user_meta( $uid, 'mxoa_map', true ) : array() ); $k = '' !== ( $x['w'] ?? '' ) ? mxbo_ober( $x['w'], $gm2 ) : 'Ohne Aspekt'; $ga[ $k ] = ( $ga[ $k ] ?? 0 ) + 1; } arsort( $ga ); $h .= '<h4>Glaubenssätze nach Oberaspekt</h4>' . mxbo_balken( array_slice( $ga, 0, 6, true ) ); }
+		if ( $gs ) { $ga = array(); foreach ( $gs as $x ) { $gm2 = isset( $gm2 ) ? $gm2 : ( is_array( get_user_meta( $uid, 'mxoa_map', true ) ) ? get_user_meta( $uid, 'mxoa_map', true ) : array() ); $k = '' !== ( $x['w'] ?? '' ) ? mxbo_ober( $x['w'], $gm2 ) : 'Ohne Aspekt'; $ga[ $k ] = ( $ga[ $k ] ?? 0 ) + 1; } arsort( $ga ); $h .= '<h4>Glaubenssätze nach Hauptaspekt</h4>' . mxbo_balken( array_slice( $ga, 0, 6, true ) ); }
 		if ( $vv ) { $va = array(); foreach ( $vv as $x ) { $va[ $x['w'] ] = ( $va[ $x['w'] ] ?? 0 ) + 1; } arsort( $va ); $h .= '<h4>Gespräche: mit welchem Aspekt</h4>' . mxbo_balken( array_slice( $va, 0, 6, true ) ); }
 		$bru = array_filter( $in, function ( $x ) { return 'a' !== $x['k']; } );
 		if ( $bru ) { $h .= '<h4>Letzte Reality Switches</h4><ul class="mxbo-liste">'; $n = 0; foreach ( array_reverse( $bru ) as $x ) { if ( ++$n > 5 ) { break; } $a = $arten[ $x['k'] ]; $h .= '<li><span class="ic">' . $a[0] . '</span><span class="tx"><b>' . esc_html( $a[1] ) . '</b> · ' . esc_html( wp_date( 'j.n. H:i', (int) $x['ts'] ) ) . ( '' !== $x['w'] ? ' · ' . esc_html( $x['w'] ) : '' ) . '</span></li>'; } $h .= '</ul>'; }

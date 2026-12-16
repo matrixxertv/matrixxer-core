@@ -40,8 +40,8 @@ list( $top, $rest ) = mxmr_aspekte( 1 );
 pruefe( 7 === count( $top ), 'Vorne sollen 7 Aspekte stehen, sind ' . count( $top ) );
 pruefe( 'Der Clown' === $top[0] && 'Der Helfer' === $top[1] && 'Der Wütende' === $top[2], 'Reihenfolge der häufigsten: ' . implode( ', ', array_slice( $top, 0, 3 ) ) );
 pruefe( ! in_array( 'Glitch', array_merge( $top, $rest ), true ) && ! in_array( 'Uralt', array_merge( $top, $rest ), true ), 'Reality Switch oder alter Eintrag in der Aspekt-Auswahl' );
-pruefe( ! array_intersect( $top, $rest ) && in_array( 'Beobachter (Oberaspekt)', $rest, true ), 'Rest-Liste doppelt oder ohne Beobachter' );
-pruefe( count( array_unique( array_merge( $top, $rest ) ) ) === count( mxbo_aspekte() ) + 1, 'Nur Oberaspekte und der Beobachter in der Auswahl' );
+pruefe( ! array_intersect( $top, $rest ) && in_array( 'Beobachter (Hauptaspekt)', $rest, true ), 'Rest-Liste doppelt oder ohne Beobachter' );
+pruefe( count( array_unique( array_merge( $top, $rest ) ) ) === count( mxbo_aspekte() ) + 1, 'Nur Hauptaspekte und der Beobachter in der Auswahl' );
 
 // 3) Logbuch: Felder setzen, Tageswerte ableiten, Leeres löscht, anderes bleibt unberührt
 $tag = '2026-11-12'; $GLOBALS['MXT_LB'] = array( $tag => array( 'st' => 3, 'en' => 2, 'tx' => 'Text bleibt', 'txl' => array( array( 'id' => 'a', 'tx' => 'Text bleibt' ) ), 'f' => array( 'en_abend' => 2, 'gf_abend' => array( 'Müde' ), 'gf_tags' => array( 'Müde' ), 'ern_m' => array( 1 ) ) ) );

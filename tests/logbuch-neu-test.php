@@ -7,6 +7,7 @@ if ( PHP_SAPI !== 'cli' ) { exit; }
 error_reporting( E_ALL ); date_default_timezone_set( 'UTC' ); define( 'ABSPATH', '/test/' ); define( 'DAY_IN_SECONDS', 86400 );
 function add_action() {} function add_filter() {}
 function wp_date( $f, $t = null ) { return gmdate( $f, null === $t ? strtotime( '2026-11-12 15:00:00' ) : $t ); }
+require dirname( __DIR__ ) . '/modules/142-hauptaspekte.php';
 require dirname( __DIR__ ) . '/modules/119-gefuehle.php';
 require dirname( __DIR__ ) . '/modules/108-logbuch-neu.php';
 
@@ -84,17 +85,17 @@ $y = mxln_sport_setzen( $x, array() ); pruefe( ! isset( $y['f']['sp_m'] ) && ! i
 $zs = mxln_zyt_std(); pruefe( 28 === count( $zs ) && 'traurig, müde' === $zs[1][0] && 'Hochgefühl, lustvoll' === $zs[14][0] && '' === $zs[9][1] && false !== strpos( $zs[25][1], 'B6' ), 'Zyklus-Tabelle: Standardwerte' );
 $zz = mxln_zyt_zeilen( '2026-01-01' ); pruefe( 28 === count( $zz['z'] ) && 'Periodentag 1' === $zz['z'][0]['l'] && 'Menstruation' === $zz['z'][4]['p'] && '1 Tag nach Periode' === $zz['z'][5]['l'] && 'Eisprung' === $zz['z'][13]['l'] && '1 Tag nach Eisprung' === $zz['z'][14]['l'] && 'Lutealphase' === $zz['z'][27]['p'] && 'angespannt, erschöpft' === $zz['z'][27]['s'], 'Zyklus-Tabelle: Zeilen im Standardzyklus' );
 
-pruefe( 'Der Wütende' === mxln_zy_hg_aspekt( 'Gereizt' ) && 'Der Pessimist' === mxln_zy_hg_aspekt( 'Gedrückte Stimmung' ), 'Zyklus-Tabelle: Oberaspekt aus der Stimmung' );
+pruefe( 'Wütender Aspekt' === mxln_zy_hg_aspekt( 'Gereizt' ) && 'Depressiver Aspekt' === mxln_zy_hg_aspekt( 'Gedrückte Stimmung' ), 'Zyklus-Tabelle: Hauptaspekt aus der Stimmung' );
 
 $alleW = array(); foreach ( mxln_gf_def() as $g ) { foreach ( $g[2] as $w ) { $alleW[] = $w; } }
-$ohne = array(); foreach ( $alleW as $w ) { if ( '' === mxln_zy_hg_aspekt( $w ) && ! in_array( $w, array( 'Ehrfürchtig', 'Demütig', 'Erhaben', 'Hingegeben', 'Eins mit allem', 'Erwacht' ), true ) ) { $ohne[] = $w; } } // die sechs spirituellen Wörter sind bewusst keinem Aspekt zugeordnet (im Admin zuordenbar) pruefe( count( $alleW ) > 50 && ! $ohne, 'Jede Emotion hat einen Oberaspekt: ' . implode( ', ', $ohne ) );
+$ohne = array(); foreach ( $alleW as $w ) { if ( '' === mxln_zy_hg_aspekt( $w ) && ! in_array( $w, array( 'Ehrfürchtig', 'Demütig', 'Erhaben', 'Hingegeben', 'Eins mit allem', 'Erwacht' ), true ) ) { $ohne[] = $w; } } // die sechs spirituellen Wörter sind bewusst keinem Aspekt zugeordnet (im Admin zuordenbar) pruefe( count( $alleW ) > 50 && ! $ohne, 'Jede Emotion hat einen Hauptaspekt: ' . implode( ', ', $ohne ) );
 $zg = mxln_gf_gruppen( $alleW ); pruefe( 17 === count( $zg ) && 'Unruhig und angespannt' === $zg[4][1] && array( 'Gedrückt und schwer', 'Müde und antriebslos', 'Unzufrieden und frustriert', 'Abneigung und Ekel', 'Gereizt und wütend', 'Schuld und Scham' ) === array_column( array_slice( $zg, 6, 6 ), 1 ), 'Gefühle nach Gruppen für die Zyklus-Tabelle' );
 // Seit 1.518.0: jedes Wort steht in genau einer Gruppe, jedes Wort der Standardliste hat eine Gruppe (nichts Festes in „Sonstige“), verschobene Wörter stehen am neuen Platz
 pruefe( count( $alleW ) === count( array_unique( $alleW ) ), 'Gefühle: ein Wort steht in zwei Gruppen: ' . implode( ', ', array_keys( array_filter( array_count_values( $alleW ), function ( $n ) { return $n > 1; } ) ) ) );
 if ( function_exists( 'mxtb_gf_std' ) ) { $fehlt = array_values( array_diff( mxtb_gf_std(), $alleW ) ); pruefe( ! $fehlt, 'Gefühle der Standardliste ohne Gruppe: ' . implode( ', ', $fehlt ) ); $nn = array_values( array_diff( mxtb_gf_neu_1518(), mxtb_gf_std() ) ); pruefe( ! $nn, 'neue Gefühle fehlen in der Standardliste: ' . implode( ', ', $nn ) ); }
 $wo = array(); foreach ( mxln_gf_def() as $g ) { foreach ( $g[2] as $w ) { $wo[ $w ] = $g[1]; } }
 pruefe( 'Müde und antriebslos' === $wo['Erschöpft'] && 'Gedrückt und schwer' === $wo['Niedergeschlagen'] && 'Müde und antriebslos' === $wo['Lethargisch'] && 'Unzufrieden und frustriert' === $wo['Unzufrieden'] && 'Schuld und Scham' === $wo['Beschämt'], 'Gefühle: Wörter stehen nicht in der vereinbarten Gruppe' );
-pruefe( 'Der Müde' === mxln_zy_hg_aspekt( 'Lethargisch' ) && 'Der Pessimist' === mxln_zy_hg_aspekt( 'Bedrückt' ) && 'Der Wütende' === mxln_zy_hg_aspekt( 'Frustriert' ) && 'Der Schüchterne' === mxln_zy_hg_aspekt( 'Beschämt' ) && 'Der Wütende' === mxln_zy_hg_aspekt( 'Hass' ) && 'Der Wütende' === mxln_zy_hg_aspekt( 'Verachtung' ) && 'Der Kontrollierende' === mxln_zy_hg_aspekt( 'Ekel' ) && 'Der Kontrollierende' === mxln_zy_hg_aspekt( 'Abneigung' ), 'Gefühle: neue Wörter haben nicht den vereinbarten Oberaspekt' );
+pruefe( 'Fauler / Vermeidender Aspekt' === mxln_zy_hg_aspekt( 'Lethargisch' ) && 'Depressiver Aspekt' === mxln_zy_hg_aspekt( 'Bedrückt' ) && 'Wütender Aspekt' === mxln_zy_hg_aspekt( 'Frustriert' ) && 'Tollpatschiger / Unsicherer Aspekt' === mxln_zy_hg_aspekt( 'Beschämt' ) && 'Wütender Aspekt' === mxln_zy_hg_aspekt( 'Hass' ) && 'Kritischer / Urteils-Aspekt' === mxln_zy_hg_aspekt( 'Verachtung' ) && 'Kritischer / Urteils-Aspekt' === mxln_zy_hg_aspekt( 'Ekel' ) && 'Kritischer / Urteils-Aspekt' === mxln_zy_hg_aspekt( 'Abneigung' ), 'Gefühle: neue Wörter haben nicht den vereinbarten Hauptaspekt' );
 
 // Mein tragender Satz im Logbuch (seit 1.516.0): aktiver Satz, Dauer und Sätze zum Übernehmen ohne Doppelte
 if ( ! function_exists( 'mxen_wsatz' ) ) {
