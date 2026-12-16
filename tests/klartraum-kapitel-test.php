@@ -1,0 +1,76 @@
+<?php
+/**
+ * Prüfung für Kapitel 1 (Parser, Ablauf, Fragenrunde, Nachlesen).
+ * Klarheits-Nachtspur, Muster-Motor) und den umgebauten Lehrplan. Läuft ohne WordPress.
+ *   php tests/klartraum-plus-test.php [Ordner für die HTML-Vorschau]
+ * Am Ende steht "ALLES OK" oder eine Liste der Fehler (Exit-Code 1).
+ */
+if ( PHP_SAPI !== 'cli' ) { exit; }
+$ziel = rtrim( (string) ( $argv[1] ?? sys_get_temp_dir() ), '/' ); $argv = array( 'x', $ziel, 'a' );
+class WP_DB { public $prefix = 'wp_'; public $rows = array(); function prepare( $q ) { return $q; } function get_results( $q ) { return $this->rows; } }
+$GLOBALS['wpdb'] = new WP_DB();
+ob_start(); require __DIR__ . '/klartraum-heute-seite.php'; ob_end_clean();
+function check_admin_referer() { return true; }
+if ( ! function_exists( 'check_ajax_referer' ) ) { function check_ajax_referer() { return true; } }
+if ( ! function_exists( 'wp_send_json' ) ) { function wp_send_json( $d ) { $GLOBALS['JSON'] = $d; throw new Exception( 'json' ); } }
+if ( ! function_exists( 'wp_create_nonce' ) ) { function wp_create_nonce() { return 'n0'; } }
+if ( ! function_exists( 'admin_url' ) ) { function admin_url( $p = '' ) { return 'https://matrixxer.com/wp-admin/' . $p; } }
+function mxtr_t( $n ) { return 'seq'; } function mxtr_tag_label( $s ) { return ''; }
+$GLOBALS['KI'] = null;
+@unlink( "/tmp/kup/Gehirnkicker_LuziderTraum_SSL.mp3" );
+function mxw_claude( $s, $m, $max = 1400, $tag = '' ) { return $GLOBALS['KI']; }
+function wp_upload_dir() { return array( 'basedir' => '/tmp/kup', 'baseurl' => 'https://matrixxer.com/wp-content/uploads' ); } function set_url_scheme( $u ) { return $u; } function media_handle_upload() { return 0; } function esc_url_raw( $s ) { return (string) $s; } function mxnl_zeichen() { return array( array( 'n' => 'Treppe', 'b' => '' ), array( 'n' => 'Wasser', 'b' => '' ) ); }
+function delete_option( $k ) { unset( $GLOBALS['O'][ $k ] ); return true; }
+function apply_filters( $n, $v = null ) { $a = func_get_args(); array_shift( $a ); foreach ( $GLOBALS['HOOK'][ $n ] ?? array() as $cb ) { $a[0] = call_user_func_array( $cb, $a ); } return $a[0]; }
+require dirname( __DIR__ ) . '/modules/77c-klartraum-plus.php';
+
+require dirname( __DIR__ ) . '/modules/77d-klartraum-kapitel.php';
+$fehler = array(); $zahl = 0;
+function pruefe( $ok, $text ) { global $fehler, $zahl; $zahl++; if ( ! $ok ) { $fehler[] = $text; } }
+function wp_send_json_success( $d = null ) { $GLOBALS['JSON'] = array( 'success' => true, 'data' => $d ); throw new Exception( 'json' ); }
+function wp_send_json_error( $d = null ) { $GLOBALS['JSON'] = array( 'success' => false, 'data' => $d ); throw new Exception( 'json' ); }
+function ruf( $post ) { $_POST = $post + array( '_ajax_nonce' => 'n' ); $GLOBALS['JSON'] = null; try { call_user_func( $GLOBALS['HOOK']['wp_ajax_mxkt_kap'][0] ); } catch ( Exception $e ) { } return $GLOBALS['JSON']; }
+
+$plan = mxkt_plan(); pruefe( isset( $plan['kapitel1'] ) && ! isset( $plan['diagnose'] ) && ! isset( $plan['grundlagen'] ), 'Plan hat Kapitel 1 statt Klasse 0 und 1' );
+pruefe( array_keys( $plan['kapitel1']['items'] ) === mxkt_kap_ids(), 'Lektions-IDs stimmen' );
+$erw = array( 'l1_1' => 6, 'l1_2' => 2, 'l1_3' => 2, 'l1_4' => 5, 'l1_5' => 5, 'l1_6' => 4, 'l1_7' => 8 );
+foreach ( $erw as $id => $nt ) {
+	$d = mxkt_kap_lesen( $id ); pruefe( count( $d['teile'] ) === $nt, "$id hat $nt Teile (" . count( $d['teile'] ) . ')' );
+	foreach ( $d['teile'] as $i => $t ) { pruefe( '' !== $t['frage'], "$id Teil $i hat Fragenrunde" ); pruefe( count( $t['abschnitte'] ) >= 1, "$id Teil $i hat Abschnitte" ); foreach ( $t['abschnitte'] as $a ) { pruefe( '' !== trim( $a['text'] ), "$id Teil $i: Abschnitt „{$a['h']}“ nicht leer" ); } }
+	$roh = file_get_contents( mxkt_kap_dir() . $id . '.txt' ); pruefe( ! preg_match( '/ärztlich|Ärztin|zum Arzt|Arzt aufsuch|Untersuchung brauchst/iu', $roh ), "$id enthält keinen Arzt-Hinweis" );
+}
+pruefe( false !== strpos( mxkt_kap_minuten( 'l1_1' ), 'Minuten' ), 'Minutenangabe' );
+
+// Ablauf von l1_2 (2 Teile), ohne vorab erledigte Lektionen
+$GLOBALS['M']['mxkl_prog']['done'] = array(); $GLOBALS['M']['mxkl_kap'] = array(); $GLOBALS['M']['mxkl_chat'] = array();
+$id = 'l1_2'; $GLOBALS['KI'] = null; $d = mxkt_kap_lesen( $id );
+$h = mxkt_kap_html( $id ); pruefe( false !== strpos( $h, 'Los geht' ), 'Start zeigt „Los geht’s“' );
+$r = ruf( array( 'k' => $id, 'op' => 'frage', 'msg' => 'x' ) ); pruefe( ! $r['success'], 'Frage vor Fragenrunde wird abgelehnt' );
+$na = count( $d['teile'][0]['abschnitte'] );
+for ( $i = 0; $i < $na; $i++ ) { $r = ruf( array( 'k' => $id, 'op' => 'weiter' ) ); pruefe( $r['success'], "Weiter $i ok" ); }
+pruefe( 1 === mxkt_kap_stand( $id )['fr'], 'Nach letztem Abschnitt läuft die Fragenrunde' );
+pruefe( false !== strpos( $r['data']['html'], 'Fragenrunde:' ), 'Fragenrunde-Blase erscheint' );
+pruefe( false !== strpos( $r['data']['html'], $d['teile'][0]['abschnitte'][ $na - 1 ]['h'] ), 'Fallback liefert festen Text (Überschrift)' );
+$nach = mxkt_kap_nachlesen( $id, mxkt_kap_stand( $id ) ); pruefe( false !== strpos( $nach, esc_html( $d['teile'][0]['titel'] ) ) && false === strpos( $nach, esc_html( $d['teile'][1]['titel'] ) ), 'Nachlesen zeigt nur gehörte Teile' );
+$r = ruf( array( 'k' => $id, 'op' => 'weiter' ) ); pruefe( ! $r['success'], 'Weiter in Fragenrunde abgelehnt' );
+$r = ruf( array( 'k' => $id, 'op' => 'frage', 'msg' => 'Was ist das?' ) ); pruefe( ! $r['success'], 'Frage ohne KI ergibt Fehler statt Absturz' );
+$r = ruf( array( 'k' => $id, 'op' => 'keine' ) ); pruefe( $r['success'] && 2 > mxkt_kap_stand( $id )['t'] && 1 === mxkt_kap_stand( $id )['t'], 'Keine Fragen: weiter zu Teil 2' );
+pruefe( ! mxkt_kap_fertig( $id ), 'Noch nicht abgeschlossen' );
+$d1 = count( $d['teile'][1]['abschnitte'] ); for ( $i = 0; $i < $d1; $i++ ) { ruf( array( 'k' => $id, 'op' => 'weiter' ) ); }
+$r = ruf( array( 'k' => $id, 'op' => 'keine' ) );
+pruefe( $r['success'] && ! empty( $r['data']['ende'] ) && mxkt_kap_fertig( $id ), 'Lektion nach letzter Fragenrunde abgeschlossen' );
+pruefe( mxkt_ende_chat( mxkt_chat( $id ) ), 'Ende-Marker im Chat' );
+$nach = mxkt_kap_nachlesen( $id, mxkt_kap_stand( $id ) ); pruefe( false !== strpos( $nach, esc_html( $d['teile'][1]['titel'] ) ), 'Nachlesen zeigt nach Abschluss alles' );
+$r = ruf( array( 'k' => $id, 'op' => 'weiter' ) ); pruefe( ! $r['success'], 'Nach Abschluss kein Weiter' );
+
+// KI-Vortrag: Abweichende Zahlen -> Fallback; passender Vortrag wird übernommen
+$GLOBALS['M']['mxkl_kap'] = array(); $GLOBALS['M']['mxkl_prog']['done'] = array();
+$ab = $d['teile'][0]['abschnitte'][0]['text'];
+$GLOBALS['KI'] = array( true, 'Hallo. ' . $ab );
+list( $t, $ok ) = mxkt_kap_vortrag( $id, 0, 0 ); pruefe( $ok && false !== strpos( $t, 'Hallo.' ), 'Passender KI-Vortrag wird übernommen' );
+$GLOBALS['KI'] = array( true, 'Kurz.' ); list( $t, $ok ) = mxkt_kap_vortrag( $id, 0, 0 ); pruefe( ! $ok && $t === $ab, 'Zu kurzer Vortrag: fester Text' );
+$GLOBALS['KI'] = array( true, 'Hallo. ' . preg_replace( '/\d+/', '77777', $ab ) ); list( $t, $ok ) = mxkt_kap_vortrag( $id, 0, 0 );
+pruefe( preg_match( '/\d/', $ab ) ? ( ! $ok && $t === $ab ) : true, 'Vortrag mit geänderten Zahlen: fester Text' );
+$GLOBALS['KI'] = array( true, 'Das ist eine Antwort.' ); $r = mxkt_kap_antwort( $id, 0, 'Frage?' ); pruefe( $r[0] && 'Das ist eine Antwort.' === $r[1], 'Freie Antwort in der Fragenrunde' );
+
+echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
