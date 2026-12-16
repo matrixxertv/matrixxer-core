@@ -14,7 +14,9 @@ function mxagk_daten() {
 
 // Ordnung der Seiten (Schlüssel => Teil-Überschrift im Menü)
 function mxagk_teil1() { return array( 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8' ); }
-function mxagk_reihenfolge() { return array_merge( array( 'einfuehrung' ), mxagk_teil1(), array( 'werkzeuge', 'modul9', 'sonder', 'aspekte', 'beobachter', 'theorie', 'praxis9', 'anhang' ) ); }
+function mxagk_reihenfolge() { return array_merge( array( 'einfuehrung' ), mxagk_teil1(), array( 'modul9', 'sonder', 'aspekte', 'beobachter', 'theorie', 'praxis9', 'anhang' ) ); }
+// Die 10 Alltags-Werkzeuge gehören zu den Modulen von Teil I (Nummer = Platz in data/alma-grundkurs.php, werkzeuge/tools)
+function mxagk_werkzeug_zuordnung() { return array( 'm1' => array( 0, 8 ), 'm2' => array( 1 ), 'm3' => array( 2, 9 ), 'm4' => array( 3 ), 'm5' => array( 4 ), 'm6' => array( 5 ), 'm7' => array( 6 ), 'm8' => array( 7 ) ); }
 
 function mxagk_url( $k = '' ) {
 	$q = array( 'v' => 'grundkurs' ); if ( '' !== $k ) { $q['gk'] = $k; }
@@ -30,9 +32,9 @@ function mxagk_menu_html() {
 	$h .= $a( $d['einfuehrung']['icon'], 'Einführung & Gesamtkonzept', 'einfuehrung' );
 	$m = '';
 	foreach ( mxagk_teil1() as $i => $k ) { $m .= $a( $d[ $k ]['icon'], $d[ $k ]['kurz'], $k, '', ' mxb-s' ); }
-	$h .= '<a class="mxb-i" data-p="' . esc_attr( mxagk_p( 'teil1' ) ) . '" href="' . esc_url( mxagk_url( 'teil1' ) ) . '"><i>🧱</i><span>Teil I – Grundkurs<small>Theorie &amp; Praxis, Module 1–8</small></span></a>';
+	$h .= '<a class="mxb-i" data-p="' . esc_attr( mxagk_p( 'teil1' ) ) . '" href="' . esc_url( mxagk_url( 'teil1' ) ) . '"><i>🧱</i><span>Teil I – Grundkurs<small>Theorie, Praxis &amp; Werkzeuge, Module 1–8</small></span></a>';
 	$h .= '<details class="mxb-m"><summary><b>Module 1–8</b><em>8</em></summary>' . $m . '</details>';
-	foreach ( array( 'werkzeuge', 'modul9', 'sonder', 'aspekte', 'beobachter', 'theorie', 'praxis9', 'anhang' ) as $k ) { $h .= $a( $d[ $k ]['icon'], $d[ $k ]['titel'], $k ); }
+	foreach ( array( 'modul9', 'sonder', 'aspekte', 'beobachter', 'theorie', 'praxis9', 'anhang' ) as $k ) { $h .= $a( $d[ $k ]['icon'], $d[ $k ]['titel'], $k ); }
 	return $h;
 }
 
@@ -131,19 +133,20 @@ function mxagk_nav( $k ) {
 	$r = mxagk_reihenfolge(); $d = mxagk_daten(); $i = array_search( $k, $r, true ); $h = '<div class="agk-nav">';
 	if ( false !== $i && $i > 0 ) { $h .= '<a data-p="' . esc_attr( mxagk_p( $r[ $i - 1 ] ) ) . '" href="' . esc_url( mxagk_url( $r[ $i - 1 ] ) ) . '">‹ Zurück</a>'; }
 	$h .= '<a data-p="' . esc_attr( mxagk_p() ) . '" href="' . esc_url( mxagk_url() ) . '">📚 Übersicht</a>';
-	if ( false !== $i && $i < count( $r ) - 1 ) { $h .= '<a class="nx" data-p="' . esc_attr( mxagk_p( $r[ $i + 1 ] ) ) . '" href="' . esc_url( mxagk_url( $r[ $i + 1 ] ) ) . '">Weiter ›</a>'; }
+	if ( 'einfuehrung' === $k ) { $h .= '<a class="nx" data-p="' . esc_attr( mxagk_p( 'teil1' ) ) . '" href="' . esc_url( mxagk_url( 'teil1' ) ) . '">Zum Grundkurs Teil 1 ›</a>'; }
+	elseif ( false !== $i && $i < count( $r ) - 1 ) { $h .= '<a class="nx" data-p="' . esc_attr( mxagk_p( $r[ $i + 1 ] ) ) . '" href="' . esc_url( mxagk_url( $r[ $i + 1 ] ) ) . '">Weiter ›</a>'; }
 	return $h . '</div>';
 }
 
 function mxagk_html( $k = '' ) {
 	$d = mxagk_daten(); $nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma';
+	if ( 'werkzeuge' === $k ) { $k = 'teil1'; } // die Werkzeuge stehen jetzt in den Modulen
 	$h = mxagk_css() . '<div class="mxagk">';
 	if ( '' === $k || ( ! isset( $d[ $k ] ) && 'teil1' !== $k ) ) {
 		$h .= mxagk_kopf( 'Wandel mit ' . $nm . ' · Grundkurs', 'Bewusstseins- und Persönlichkeitstraining', '„Du bist Schöpfer Deiner eigenen Realität.“ Wähle einen Teil, er öffnet hier auf der Seite.' );
 		$h .= '<div class="agk-kacheln">'
 			. mxagk_kachel( 'einfuehrung', '📘', 'Einführung & Gesamtkonzept', 'Worum es geht und wie der Kurs aufgebaut ist' )
-			. mxagk_kachel( 'teil1', '🧱', 'Teil I – Grundkurs', 'Theorie & Praxis in 8 Modulen' )
-			. mxagk_kachel( 'werkzeuge', '🧰', 'Teil II – Alltags-Werkzeuge', '10 Methoden in 1–5 Minuten' )
+			. mxagk_kachel( 'teil1', '🧱', 'Teil I – Grundkurs', 'Theorie, Praxis & Alltags-Werkzeuge in 8 Modulen' )
 			. mxagk_kachel( 'modul9', '🎭', 'Teil III – Modul 9', 'Ego-Aspekte & Alltags-Charaktere' )
 			. mxagk_kachel( 'sonder', '👁️', 'Sonderlektion', 'Wer ist der Beobachter?' )
 			. mxagk_kachel( 'aspekte', '🎨', 'Die 12 Hauptaspekte', 'Gruppen, Emotionen, Handlungen, Kehrseiten' )
@@ -155,13 +158,13 @@ function mxagk_html( $k = '' ) {
 		return $h . '</div>';
 	}
 	if ( 'teil1' === $k ) {
-		$h .= mxagk_kopf( 'Teil I', 'Grundkurs: Theorie & Praxis', 'Jedes Modul hat eine kurze Theorie, vier Praxis-Übungen und sechs KI-Prompts.' ) . '<div class="agk-kacheln">';
+		$h .= mxagk_kopf( 'Teil I', 'Grundkurs: Theorie & Praxis', 'Jedes Modul hat Theorie, vier Praxis-Übungen, sechs KI-Prompts und seine Alltags-Werkzeuge.' ) . '<div class="agk-kacheln">';
 		foreach ( mxagk_teil1() as $m ) { $h .= mxagk_kachel( $m, $d[ $m ]['icon'], $d[ $m ]['titel'], $d[ $m ]['unter'] ); }
 		return $h . '</div>' . mxagk_nav( 'einfuehrung' ) . '</div>';
 	}
 	$s = $d[ $k ];
 	$teil = '';
-	if ( ! empty( $s['teil'] ) ) { $teil = 'Teil I · Grundkurs'; } elseif ( 'werkzeuge' === $k ) { $teil = 'Teil II'; } elseif ( 'modul9' === $k ) { $teil = 'Teil III'; } else { $teil = 'Grundkurs'; }
+	if ( ! empty( $s['teil'] ) ) { $teil = 'Teil I · Grundkurs'; } elseif ( 'modul9' === $k ) { $teil = 'Teil III'; } else { $teil = 'Grundkurs'; }
 	$h .= mxagk_kopf( $teil, $s['titel'], $s['unter'] ?? '' );
 	if ( ! empty( $s['tx'] ) ) { $h .= mxagk_theorie( $s['tx'], $s['kern'] ?? '' ); }
 	if ( isset( $s['ex'] ) ) { // Modul
@@ -173,6 +176,11 @@ function mxagk_html( $k = '' ) {
 		$h .= '<h4 class="agk-ueb">Praxis</h4>';
 		$i = 0; foreach ( $s['ex'] as $e ) { $h .= mxagk_uebung( $e[0], $e[1], 0 === $i ); $i++; }
 		$h .= mxagk_prompts( 'KI-Prompts für dieses Modul', $s['pr'] );
+		$wz = mxagk_werkzeug_zuordnung()[ $k ] ?? array();
+		if ( $wz ) {
+			$h .= '<h4 class="agk-ueb">Alltags-Werkzeuge zu diesem Modul</h4>';
+			foreach ( $wz as $n ) { $t = $d['werkzeuge']['tools'][ $n ] ?? null; if ( ! $t ) { continue; } $h .= '<details class="agk-d"><summary>' . esc_html( $t[0] ) . '</summary><div><p>' . esc_html( $t[1] ) . '</p><ol>'; foreach ( $t[2] as $x ) { $h .= '<li>' . esc_html( $x ) . '</li>'; } $h .= '</ol></div></details>'; }
+		}
 	} elseif ( isset( $s['tools'] ) ) { // Werkzeuge
 		$i = 1; foreach ( $s['tools'] as $t ) { $h .= '<details class="agk-d"><summary>' . $i . '. ' . esc_html( $t[0] ) . '</summary><div><p>' . esc_html( $t[1] ) . '</p><ol>'; foreach ( $t[2] as $x ) { $h .= '<li>' . esc_html( $x ) . '</li>'; } $h .= '</ol></div></details>'; $i++; }
 	} else {
@@ -184,7 +192,7 @@ function mxagk_html( $k = '' ) {
 // Wissen für die Wissens-KI (Matrixxer AI Mind): die ganze Lehre des Grundkurses als Text (Theorie vollständig, Praxis als Überblick mit Verweis in den Kurs)
 function mxagk_wissen() {
 	static $c = null; if ( null !== $c ) { return $c; }
-	$d = mxagk_daten(); $o = "Der Grundkurs in Wandel mit Alma (Bewusstseins- und Persönlichkeitstraining, Mentor Portal). Zentrale Aussage: Du bist Schöpfer Deiner eigenen Realität. Aufbau: Teil I Grundkurs (Module 1–8), Teil II Alltags-Werkzeuge, Teil III Modul 9 (Ego-Aspekte und Alltags-Charaktere). Die geführten Übungen mit Schritten, die Prompts und die Vorlagen stehen im Kurs im Mentor Portal (Wandel mit Alma, Reiter Grundkurs).\n\n";
+	$d = mxagk_daten(); $o = "Der Grundkurs in Wandel mit Alma (Bewusstseins- und Persönlichkeitstraining, Mentor Portal). Zentrale Aussage: Du bist Schöpfer Deiner eigenen Realität. Aufbau: Teil I Grundkurs (Module 1–8, jedes mit seinen Alltags-Werkzeugen), Teil III Modul 9 (Ego-Aspekte und Alltags-Charaktere). Die geführten Übungen mit Schritten, die Prompts und die Vorlagen stehen im Kurs im Mentor Portal (Wandel mit Alma, Reiter Grundkurs).\n\n";
 	foreach ( mxagk_reihenfolge() as $k ) {
 		if ( empty( $d[ $k ] ) ) { continue; }
 		$s = $d[ $k ]; $o .= '## ' . $s['titel'] . "\n";
@@ -192,7 +200,7 @@ function mxagk_wissen() {
 		foreach ( (array) ( $s['tx'] ?? array() ) as $a ) { $o .= '### ' . $a[0] . "\n" . implode( "\n", $a[1] ) . "\n"; }
 		if ( ! empty( $s['kern'] ) ) { $o .= 'Kernaussage: ' . $s['kern'] . "\n"; }
 		if ( isset( $s['ex'] ) ) { $o .= 'Übungen im Kurs: ' . implode( '; ', array_map( function ( $e ) { return preg_replace( '/^Übung \d+:\s*/u', '', $e[0] ); }, $s['ex'] ) ) . "\n"; }
-		if ( isset( $s['tools'] ) ) { foreach ( $s['tools'] as $t ) { $o .= '- ' . $t[0] . ': ' . $t[1] . "\n"; } }
+		foreach ( mxagk_werkzeug_zuordnung()[ $k ] ?? array() as $n ) { $t = $d['werkzeuge']['tools'][ $n ] ?? null; if ( $t ) { $o .= 'Alltags-Werkzeug: ' . $t[0] . ': ' . $t[1] . "\n"; } }
 		foreach ( (array) ( $s['bl'] ?? array() ) as $b ) {
 			if ( 'anhang' === $k ) { break; } // Vorlagen und Prompts bleiben im Kurs
 			if ( 'h' === $b[0] ) { $o .= '### ' . $b[1] . "\n"; }

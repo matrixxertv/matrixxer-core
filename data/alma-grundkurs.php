@@ -18,11 +18,9 @@ return array(
 		array( 'p', 'Der Kurs verbindet angewandte Bewusstseinsforschung mit praktischer Gefühlsarbeit. Theorie wird bewusst kurz gehalten – der Schwerpunkt liegt auf Übungen, die direkt im Alltag anwendbar sind. Die KI-Begleitung unterstützt dich während der Übungen mit beobachtenden Fragen.' ),
 		array( 'h', 'Aufbau des Kurses' ),
 		array( 'ul', array(
-			'Teil I – Grundkurs (Module 1–8): Grundlagen des Fühlens, Widerstände, Schöpferbewusstsein, Angst, Beziehungen, Fülle, Intuition und Gesundheit.',
-			'Teil II – Alltags-Werkzeuge: Kurze, sofort anwendbare Methoden (1–5 Minuten).',
+			'Teil I – Grundkurs (Module 1–8): Grundlagen des Fühlens, Widerstände, Schöpferbewusstsein, Angst, Beziehungen, Fülle, Intuition und Gesundheit. Zu jedem Modul gehören kurze, sofort anwendbare Alltags-Werkzeuge (1–5 Minuten).',
 			'Teil III – Aspekte-Modul: Die Aspekte-Lehre nach Jonathan Dilas / Matrixxer. Ego als Hybrid aus 12 Persönlichkeitsaspekten, Beobachter/Schauspieler/Pirscher, bewusste Steuerung.',
 		) ),
-		array( 'p', 'Im Basecamp findest du die abgesteckte Version. Im Mentor Portal liegt die volle Tiefe: detaillierte Schritt-für-Schritt-Übungen, Vorlagen, aspekt-spezifische Prompts und Vertiefungen.' ),
 	),
 ),
 
