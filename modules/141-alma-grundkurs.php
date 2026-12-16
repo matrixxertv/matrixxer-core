@@ -14,7 +14,7 @@ function mxagk_daten() {
 
 // Ordnung der Seiten (Schlüssel => Teil-Überschrift im Menü)
 function mxagk_teil1() { return array( 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8' ); }
-function mxagk_reihenfolge() { return array_merge( array( 'einfuehrung' ), mxagk_teil1(), array( 'werkzeuge', 'modul9', 'sonder', 'aspekte', 'beobachter', 'theorie', 'anhang' ) ); }
+function mxagk_reihenfolge() { return array_merge( array( 'einfuehrung' ), mxagk_teil1(), array( 'werkzeuge', 'modul9', 'sonder', 'aspekte', 'beobachter', 'theorie', 'praxis9', 'anhang' ) ); }
 
 function mxagk_url( $k = '' ) {
 	$q = array( 'v' => 'grundkurs' ); if ( '' !== $k ) { $q['gk'] = $k; }
@@ -32,65 +32,65 @@ function mxagk_menu_html() {
 	foreach ( mxagk_teil1() as $i => $k ) { $m .= $a( $d[ $k ]['icon'], $d[ $k ]['kurz'], $k, '', ' mxb-s' ); }
 	$h .= '<a class="mxb-i" data-p="' . esc_attr( mxagk_p( 'teil1' ) ) . '" href="' . esc_url( mxagk_url( 'teil1' ) ) . '"><i>🧱</i><span>Teil I – Grundkurs<small>Theorie &amp; Praxis, Module 1–8</small></span></a>';
 	$h .= '<details class="mxb-m"><summary><b>Module 1–8</b><em>8</em></summary>' . $m . '</details>';
-	foreach ( array( 'werkzeuge', 'modul9', 'sonder', 'aspekte', 'beobachter', 'theorie', 'anhang' ) as $k ) { $h .= $a( $d[ $k ]['icon'], $d[ $k ]['titel'], $k ); }
+	foreach ( array( 'werkzeuge', 'modul9', 'sonder', 'aspekte', 'beobachter', 'theorie', 'praxis9', 'anhang' ) as $k ) { $h .= $a( $d[ $k ]['icon'], $d[ $k ]['titel'], $k ); }
 	return $h;
 }
 
 function mxagk_css() {
 	return '<style>'
-		. '.mxgk{color:#2b2210;font-size:1rem;line-height:1.6}'
-		. '.mxgk *{box-sizing:border-box}'
-		. '.mxgk .gk-kopf{padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,#1d1450,#0b0818 70%);border:1.5px solid #d9b95f;margin:0 0 14px;color:#fff}'
-		. '.mxgk .gk-kopf small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#d9b95f}'
-		. '.mxgk .gk-kopf h3{margin:2px 0 4px;font-size:1.35rem;line-height:1.2;color:#fff}'
-		. '.mxgk .gk-kopf p{margin:0;color:#e9dfc2;font-size:.95rem}'
-		. '.mxgk .gk-kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:0 0 14px}'
-		. '.mxgk a.gk-k{display:block;padding:14px 16px;border-radius:16px;background:#f6efdc;border:1px solid #d9b95f;color:#2b2210!important;text-decoration:none!important;box-shadow:0 1px 8px rgba(0,0,0,.18)}'
-		. '.mxgk a.gk-k:hover{background:#fbf5e4;box-shadow:0 0 12px rgba(217,185,95,.45)}'
-		. '.mxgk a.gk-k b{display:block;font-size:1.05rem;line-height:1.25;margin:4px 0 2px}'
-		. '.mxgk a.gk-k i{font-style:normal;font-size:1.6rem}'
-		. '.mxgk a.gk-k span{display:block;font-size:.88rem;color:#5b4a22}'
-		. '.mxgk .gk-box{padding:16px 18px;border-radius:16px;background:#f6efdc;border:1px solid #d9b95f;margin:0 0 12px}'
-		. '.mxgk .gk-box,.mxgk .gk-box p,.mxgk .gk-box li,.mxgk details.gk-d p,.mxgk details.gk-d li{color:#2b2210!important;background-color:transparent}.mxgk .gk-box{background:#f6efdc!important}'
-		. '.mxgk .gk-box h4{margin:0 0 6px;font-size:1.08rem;color:#3a2b08}'
-		. '.mxgk .gk-box p{margin:0 0 8px}.mxgk .gk-box ul,.mxgk .gk-box ol{margin:0 0 6px;padding-left:1.3em}.mxgk .gk-box li{margin:0 0 4px}'
-		. '.mxgk details.gk-d{margin:0 0 10px;border-radius:14px;background:#f6efdc;border:1px solid #d9b95f;overflow:hidden}'
-		. '.mxgk details.gk-d>summary{cursor:pointer;padding:12px 16px;font-weight:700;color:#3a2b08;list-style:none}'
-		. '.mxgk details.gk-d>summary::-webkit-details-marker{display:none}'
-		. '.mxgk details.gk-d>summary:before{content:"▸";display:inline-block;margin-right:8px;color:#a8821f}'
-		. '.mxgk details.gk-d[open]>summary:before{content:"▾"}'
-		. '.mxgk details.gk-d>div{padding:0 16px 12px}'
-		. '.mxgk .gk-pr{margin:0 0 8px;padding:10px 12px;border-radius:10px;background:#fffaf0;border-left:3px solid #d9b95f}'
-		. '.mxgk .gk-q{padding:14px 16px;border-radius:14px;background:#241a5a;color:#f6e2a0;font-weight:700;margin:0 0 12px}'
-		. '.mxgk .gk-tab{overflow-x:auto;margin:0 0 12px;border-radius:12px;border:1px solid #d9b95f;background:#fffaf0}'
-		. '.mxgk .gk-tab table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}'
-		. '.mxgk .gk-tab th{background:#241a5a;color:#f6e2a0;text-align:left;padding:8px 10px}'
-		. '.mxgk .gk-tab td{padding:8px 10px;border-top:1px solid #e6d8a8;vertical-align:top}'
-		. '.mxgk h4.gk-ueb{margin:16px 0 8px;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:#d9b95f}'
-		. '.mxgk .gk-nav{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 0}'
-		. '.mxgk .gk-nav a{flex:1;min-width:140px;padding:10px 14px;border-radius:999px;border:1px solid #d9b95f;background:#241a5a;color:#fff!important;text-decoration:none!important;text-align:center;font-weight:700;font-size:.92rem}'
-		. '.mxgk .gk-nav a.nx{background:linear-gradient(135deg,#f6e2a0,#d9b95f);color:#241800!important}'
+		. '.mxagk{color:#2b2210;font-size:1rem;line-height:1.6}'
+		. '.mxagk *{box-sizing:border-box}'
+		. '.mxagk .agk-kopf{padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,#1d1450,#0b0818 70%);border:1.5px solid #d9b95f;margin:0 0 14px;color:#fff}'
+		. '.mxagk .agk-kopf small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#d9b95f}'
+		. '.mxagk .agk-kopf h3{margin:2px 0 4px;font-size:1.35rem;line-height:1.2;color:#fff}'
+		. '.mxagk .agk-kopf p{margin:0;color:#e9dfc2;font-size:.95rem}'
+		. '.mxagk .agk-kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:0 0 14px}'
+		. '.mxagk a.agk-k{display:block;padding:14px 16px;border-radius:16px;background:#f6efdc;border:1px solid #d9b95f;color:#2b2210!important;text-decoration:none!important;box-shadow:0 1px 8px rgba(0,0,0,.18)}'
+		. '.mxagk a.agk-k:hover{background:#fbf5e4;box-shadow:0 0 12px rgba(217,185,95,.45)}'
+		. '.mxagk a.agk-k b{display:block;font-size:1.05rem;line-height:1.25;margin:4px 0 2px}'
+		. '.mxagk a.agk-k i{font-style:normal;font-size:1.6rem}'
+		. '.mxagk a.agk-k span{display:block;font-size:.88rem;color:#5b4a22}'
+		. '.mxagk .agk-box{padding:16px 18px;border-radius:16px;background:#f6efdc;border:1px solid #d9b95f;margin:0 0 12px}'
+		. '.mxagk .agk-box,.mxagk .agk-box p,.mxagk .agk-box li,.mxagk details.agk-d p,.mxagk details.agk-d li{color:#2b2210!important;background-color:transparent}.mxagk .agk-box{background:#f6efdc!important}'
+		. '.mxagk .agk-box h4{margin:0 0 6px;font-size:1.08rem;color:#3a2b08}'
+		. '.mxagk .agk-box p{margin:0 0 8px}.mxagk .agk-box ul,.mxagk .agk-box ol{margin:0 0 6px;padding-left:1.3em}.mxagk .agk-box li{margin:0 0 4px}'
+		. '.mxagk details.agk-d{margin:0 0 10px;border-radius:14px;background:#f6efdc;border:1px solid #d9b95f;overflow:hidden}'
+		. '.mxagk details.agk-d>summary{cursor:pointer;padding:12px 16px;font-weight:700;color:#3a2b08;list-style:none}'
+		. '.mxagk details.agk-d>summary::-webkit-details-marker{display:none}'
+		. '.mxagk details.agk-d>summary:before{content:"▸";display:inline-block;margin-right:8px;color:#a8821f}'
+		. '.mxagk details.agk-d[open]>summary:before{content:"▾"}'
+		. '.mxagk details.agk-d>div{padding:0 16px 12px}'
+		. '.mxagk .agk-pr{margin:0 0 8px;padding:10px 12px;border-radius:10px;background:#fffaf0;border-left:3px solid #d9b95f}'
+		. '.mxagk .agk-q{padding:14px 16px;border-radius:14px;background:#241a5a;color:#f6e2a0;font-weight:700;margin:0 0 12px}'
+		. '.mxagk .agk-tab{overflow-x:auto;margin:0 0 12px;border-radius:12px;border:1px solid #d9b95f;background:#fffaf0}'
+		. '.mxagk .agk-tab table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}'
+		. '.mxagk .agk-tab th{background:#241a5a;color:#f6e2a0;text-align:left;padding:8px 10px}'
+		. '.mxagk .agk-tab td{padding:8px 10px;border-top:1px solid #e6d8a8;vertical-align:top}'
+		. '.mxagk h4.agk-ueb{margin:16px 0 8px;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:#d9b95f}'
+		. '.mxagk .agk-nav{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 0}'
+		. '.mxagk .agk-nav a{flex:1;min-width:140px;padding:10px 14px;border-radius:999px;border:1px solid #d9b95f;background:#241a5a;color:#fff!important;text-decoration:none!important;text-align:center;font-weight:700;font-size:.92rem}'
+		. '.mxagk .agk-nav a.nx{background:linear-gradient(135deg,#f6e2a0,#d9b95f);color:#241800!important}'
 		. '</style>';
 }
 
 function mxagk_kopf( $kl, $titel, $unter = '' ) {
-	return '<div class="gk-kopf"><small>' . esc_html( $kl ) . '</small><h3>' . esc_html( $titel ) . '</h3>' . ( '' !== $unter ? '<p>' . esc_html( $unter ) . '</p>' : '' ) . '</div>';
+	return '<div class="agk-kopf"><small>' . esc_html( $kl ) . '</small><h3>' . esc_html( $titel ) . '</h3>' . ( '' !== $unter ? '<p>' . esc_html( $unter ) . '</p>' : '' ) . '</div>';
 }
 function mxagk_kachel( $k, $ic, $t, $s ) {
-	return '<a class="gk-k" data-p="' . esc_attr( mxagk_p( $k ) ) . '" href="' . esc_url( mxagk_url( $k ) ) . '"><i>' . $ic . '</i><b>' . esc_html( $t ) . '</b><span>' . esc_html( $s ) . '</span></a>';
+	return '<a class="agk-k" data-p="' . esc_attr( mxagk_p( $k ) ) . '" href="' . esc_url( mxagk_url( $k ) ) . '"><i>' . $ic . '</i><b>' . esc_html( $t ) . '</b><span>' . esc_html( $s ) . '</span></a>';
 }
 function mxagk_uebung( $titel, $schritte, $offen = false ) {
-	$h = '<details class="gk-d"' . ( $offen ? ' open' : '' ) . '><summary>' . esc_html( $titel ) . '</summary><div><ol>';
+	$h = '<details class="agk-d"' . ( $offen ? ' open' : '' ) . '><summary>' . esc_html( $titel ) . '</summary><div><ol>';
 	foreach ( (array) $schritte as $s ) { $h .= '<li>' . esc_html( $s ) . '</li>'; }
 	return $h . '</ol></div></details>';
 }
 function mxagk_prompts( $titel, $liste ) {
-	$h = '<details class="gk-d"><summary>' . esc_html( $titel ) . '</summary><div>';
-	foreach ( (array) $liste as $s ) { $h .= '<div class="gk-pr">' . esc_html( $s ) . '</div>'; }
+	$h = '<details class="agk-d"><summary>' . esc_html( $titel ) . '</summary><div>';
+	foreach ( (array) $liste as $s ) { $h .= '<div class="agk-pr">' . esc_html( $s ) . '</div>'; }
 	return $h . '</div></details>';
 }
 function mxagk_tabelle( $kopf, $zeilen ) {
-	$h = '<div class="gk-tab"><table><thead><tr>';
+	$h = '<div class="agk-tab"><table><thead><tr>';
 	foreach ( $kopf as $c ) { $h .= '<th>' . esc_html( $c ) . '</th>'; }
 	$h .= '</tr></thead><tbody>';
 	foreach ( $zeilen as $z ) { $h .= '<tr>'; foreach ( $z as $c ) { $h .= '<td>' . ( '' === $c ? '&nbsp;' : esc_html( $c ) ) . '</td>'; } $h .= '</tr>'; }
@@ -102,14 +102,14 @@ function mxagk_blocks( $bl ) {
 	$zu = function () use ( &$h, &$offen, &$lose ) { if ( $offen ) { $h .= '</div></details>'; $offen = false; } if ( $lose ) { $h .= '</div>'; $lose = false; } };
 	foreach ( $bl as $b ) {
 		if ( 'h' === $b[0] || 'q' === $b[0] ) { $zu(); }
-		elseif ( ! $offen && ! $lose ) { $h .= '<div class="gk-box">'; $lose = true; } // Text ohne Abschnitt steht immer auf einer hellen Karte (lesbar)
+		elseif ( ! $offen && ! $lose ) { $h .= '<div class="agk-box">'; $lose = true; } // Text ohne Abschnitt steht immer auf einer hellen Karte (lesbar)
 		switch ( $b[0] ) {
-			case 'h': $h .= '<details class="gk-d" open><summary>' . esc_html( $b[1] ) . '</summary><div>'; $offen = true; break;
+			case 'h': $h .= '<details class="agk-d" open><summary>' . esc_html( $b[1] ) . '</summary><div>'; $offen = true; break;
 			case 'p': $h .= '<p>' . esc_html( $b[1] ) . '</p>'; break;
 			case 'ul': $h .= '<ul>'; foreach ( $b[1] as $x ) { $h .= '<li>' . esc_html( $x ) . '</li>'; } $h .= '</ul>'; break;
 			case 'ex': $h .= '<p><b>' . esc_html( $b[1] ) . '</b></p><ol>'; foreach ( $b[2] as $x ) { $h .= '<li>' . esc_html( $x ) . '</li>'; } $h .= '</ol>'; break;
-			case 'pr': foreach ( $b[1] as $x ) { $h .= '<div class="gk-pr">' . esc_html( $x ) . '</div>'; } break;
-			case 'q': $h .= '<div class="gk-q">' . esc_html( $b[1] ) . '</div>'; break;
+			case 'pr': foreach ( $b[1] as $x ) { $h .= '<div class="agk-pr">' . esc_html( $x ) . '</div>'; } break;
+			case 'q': $h .= '<div class="agk-q">' . esc_html( $b[1] ) . '</div>'; break;
 			case 'tab': $h .= mxagk_tabelle( $b[1], $b[2] ); break;
 		}
 	}
@@ -118,17 +118,17 @@ function mxagk_blocks( $bl ) {
 }
 // Ausführliche Theorie: jeder Abschnitt klappt auf der Seite auf, am Ende die Kernaussage
 function mxagk_theorie( $tx, $kern ) {
-	$h = '<h4 class="gk-ueb">Theorie</h4>';
+	$h = '<h4 class="agk-ueb">Theorie</h4>';
 	foreach ( $tx as $a ) {
-		$h .= '<details class="gk-d" open><summary>' . esc_html( $a[0] ) . '</summary><div>';
+		$h .= '<details class="agk-d" open><summary>' . esc_html( $a[0] ) . '</summary><div>';
 		foreach ( $a[1] as $p ) { $h .= '<p>' . esc_html( $p ) . '</p>'; }
 		$h .= '</div></details>';
 	}
-	if ( '' !== $kern ) { $h .= '<div class="gk-q">Kernaussage: ' . esc_html( $kern ) . '</div>'; }
+	if ( '' !== $kern ) { $h .= '<div class="agk-q">Kernaussage: ' . esc_html( $kern ) . '</div>'; }
 	return $h;
 }
 function mxagk_nav( $k ) {
-	$r = mxagk_reihenfolge(); $d = mxagk_daten(); $i = array_search( $k, $r, true ); $h = '<div class="gk-nav">';
+	$r = mxagk_reihenfolge(); $d = mxagk_daten(); $i = array_search( $k, $r, true ); $h = '<div class="agk-nav">';
 	if ( false !== $i && $i > 0 ) { $h .= '<a data-p="' . esc_attr( mxagk_p( $r[ $i - 1 ] ) ) . '" href="' . esc_url( mxagk_url( $r[ $i - 1 ] ) ) . '">‹ Zurück</a>'; }
 	$h .= '<a data-p="' . esc_attr( mxagk_p() ) . '" href="' . esc_url( mxagk_url() ) . '">📚 Übersicht</a>';
 	if ( false !== $i && $i < count( $r ) - 1 ) { $h .= '<a class="nx" data-p="' . esc_attr( mxagk_p( $r[ $i + 1 ] ) ) . '" href="' . esc_url( mxagk_url( $r[ $i + 1 ] ) ) . '">Weiter ›</a>'; }
@@ -137,10 +137,10 @@ function mxagk_nav( $k ) {
 
 function mxagk_html( $k = '' ) {
 	$d = mxagk_daten(); $nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma';
-	$h = mxagk_css() . '<div class="mxgk">';
+	$h = mxagk_css() . '<div class="mxagk">';
 	if ( '' === $k || ( ! isset( $d[ $k ] ) && 'teil1' !== $k ) ) {
 		$h .= mxagk_kopf( 'Wandel mit ' . $nm . ' · Grundkurs', 'Bewusstseins- und Persönlichkeitstraining', '„Du bist Schöpfer Deiner eigenen Realität.“ Wähle einen Teil, er öffnet hier auf der Seite.' );
-		$h .= '<div class="gk-kacheln">'
+		$h .= '<div class="agk-kacheln">'
 			. mxagk_kachel( 'einfuehrung', '📘', 'Einführung & Gesamtkonzept', 'Worum es geht und wie der Kurs aufgebaut ist' )
 			. mxagk_kachel( 'teil1', '🧱', 'Teil I – Grundkurs', 'Theorie & Praxis in 8 Modulen' )
 			. mxagk_kachel( 'werkzeuge', '🧰', 'Teil II – Alltags-Werkzeuge', '10 Methoden in 1–5 Minuten' )
@@ -149,12 +149,13 @@ function mxagk_html( $k = '' ) {
 			. mxagk_kachel( 'aspekte', '🎨', 'Die 12 Hauptaspekte', 'Gruppen, Emotionen, Handlungen, Kehrseiten' )
 			. mxagk_kachel( 'beobachter', '🔭', 'Beobachter-Qualität', 'Stufen und 7 Techniken' )
 			. mxagk_kachel( 'theorie', '🧠', 'Theorie', 'Sind Aspekte bewusst? Wer denkt? Wer wählt?' )
+			. mxagk_kachel( 'praxis9', '🛠️', 'Praxis zu Teil III', 'Übungen und Prompts: Beobachter, Aspekte, Techniken' )
 			. mxagk_kachel( 'anhang', '📎', 'Anhang', 'Vorlagen (Inventur, Rollen-Tagebuch) & AI-Prompts' )
 			. '</div>';
 		return $h . '</div>';
 	}
 	if ( 'teil1' === $k ) {
-		$h .= mxagk_kopf( 'Teil I', 'Grundkurs: Theorie & Praxis', 'Jedes Modul hat eine kurze Theorie, vier Praxis-Übungen und sechs KI-Prompts.' ) . '<div class="gk-kacheln">';
+		$h .= mxagk_kopf( 'Teil I', 'Grundkurs: Theorie & Praxis', 'Jedes Modul hat eine kurze Theorie, vier Praxis-Übungen und sechs KI-Prompts.' ) . '<div class="agk-kacheln">';
 		foreach ( mxagk_teil1() as $m ) { $h .= mxagk_kachel( $m, $d[ $m ]['icon'], $d[ $m ]['titel'], $d[ $m ]['unter'] ); }
 		return $h . '</div>' . mxagk_nav( 'einfuehrung' ) . '</div>';
 	}
@@ -165,15 +166,15 @@ function mxagk_html( $k = '' ) {
 	if ( ! empty( $s['tx'] ) ) { $h .= mxagk_theorie( $s['tx'], $s['kern'] ?? '' ); }
 	if ( isset( $s['ex'] ) ) { // Modul
 		if ( empty( $s['tx'] ) ) {
-			$h .= '<div class="gk-box"><h4>Kurze Theorie</h4><ul>';
+			$h .= '<div class="agk-box"><h4>Kurze Theorie</h4><ul>';
 			foreach ( $s['theorie'] as $t ) { $h .= '<li>' . esc_html( $t ) . '</li>'; }
 			$h .= '</ul></div>';
 		}
-		$h .= '<h4 class="gk-ueb">Praxis</h4>';
+		$h .= '<h4 class="agk-ueb">Praxis</h4>';
 		$i = 0; foreach ( $s['ex'] as $e ) { $h .= mxagk_uebung( $e[0], $e[1], 0 === $i ); $i++; }
 		$h .= mxagk_prompts( 'KI-Prompts für dieses Modul', $s['pr'] );
 	} elseif ( isset( $s['tools'] ) ) { // Werkzeuge
-		$i = 1; foreach ( $s['tools'] as $t ) { $h .= '<details class="gk-d"><summary>' . $i . '. ' . esc_html( $t[0] ) . '</summary><div><p>' . esc_html( $t[1] ) . '</p><ol>'; foreach ( $t[2] as $x ) { $h .= '<li>' . esc_html( $x ) . '</li>'; } $h .= '</ol></div></details>'; $i++; }
+		$i = 1; foreach ( $s['tools'] as $t ) { $h .= '<details class="agk-d"><summary>' . $i . '. ' . esc_html( $t[0] ) . '</summary><div><p>' . esc_html( $t[1] ) . '</p><ol>'; foreach ( $t[2] as $x ) { $h .= '<li>' . esc_html( $x ) . '</li>'; } $h .= '</ol></div></details>'; $i++; }
 	} else {
 		$h .= mxagk_blocks( $s['bl'] );
 	}
