@@ -9,33 +9,9 @@ function mxtf_erkl() {
 	// Seit 1.635.0 neutral und für alle Themen in Modul 72c (Alma, Erklärtexte)
 	return function_exists( 'mxab_erkl' ) ? mxab_erkl() : array();
 }
-function mxtf_programm() {
-	static $p = null; if ( null !== $p ) { return $p; }
-	$m = array(
-		array( 'start', '🌱 Ankommen', array( 'ankommen' ) ),
-		array( 'fundament', '🧭 Fundament: Spüren, Modell, Beobachter', array( 'f-spueren', 'f-modell', 'f-beobachter', 'f-stimmen', 'f-saetze', 'f-anker' ) ),
-		array( 'gefuehle', '🌊 Gefühle und Körper', array( 'wut', 'trauer', 'eifersucht', 'taubheit', 'koerper', 'ueberforderung' ) ),
-		array( 'lebenslinie', '🗺 Meine Lebenslinie', array( 'lebenslinie' ) ),
-		array( 'pruefstein1', '🧪 Prüfstein 1: Wo stehe ich nach zwei Wochen?', array( 'pruef-1' ) ),
-		array( 'anteile', '🎭 Ego und innere Anteile', array( 'inneres-kind', 'beschuetzer', 'antreiber', 'rebell', 'helfer', 'schatten', 'ego-stolz', 'spirituelles-ego', 'besser-besonders', 'selbstueberschaetzung', 'egoismus', 'narzissmus' ) ),
-		array( 'selbstwert', '🪞 Selbstwert', array( 'kein-selbstbewusstsein', 'nicht-gut-genug', 'vergleichen', 'innerer-kritiker', 'staerken-nicht-sehen', 'staerken', 'lob-annehmen', 'sichtbarkeit', 'andere-version', 'sich-klein-machen', 'perfektionismus', 'scham-schuld' ) ),
-		array( 'beziehung', '🤝 Beziehungen und Grenzen', array( 'grenzen', 'recht-machen', 'co-abhaengigkeit', 'beziehungsmuster', 'vertrauen', 'verzeihen' ) ),
-		array( 'pruefstein2', '🧪 Prüfstein 2: Zwischenbilanz', array( 'pruef-2' ) ),
-		array( 'kindheit', '🧒 Kindheit und Herkunft', array( 'mutter', 'vater', 'schule', 'ausgrenzung', 'nicht-gesehen', 'erziehung', 'geschwister', 'zu-frueh-erwachsen', 'verlassen', 'familienregeln' ) ),
-		array( 'verlust', '🕊 Loslassen und Verlustangst', array( 'verlust-selbstwert', 'verlassenwerden', 'bindung', 'verlust', 'trennung-abschied', 'loslassen-rollen', 'kontrolle', 'ablehnung', 'fehler', 'erfolg', 'naehe', 'konflikt' ) ),
-		array( 'schwer', '🌑 Schwere Erfahrungen (in deinem Tempo, nur wenn es zu dir passt)', array( 'gewalt', 'verlust-tod', 'krankheit-unfall', 'geburt-frueh', 'familiensysteme', 'krieg-ahnen', 'religion-schuld', 'sexualitaet-koerper', 'verrat', 'panik-erstarrung' ) ),
-		array( 'zukunft', '🌫 Zukunftsangst und Blockaden', array( 'zukunft', 'blockade', 'ueber-welt' ) ),
-		array( 'spirit', '🌌 Spirituelle Entwicklung und Blockaden', array( 'stillstand', 'selbst-im-weg', 'astralreisen', 'luzid', 'channeling-kontakt', 'wuerdig', 'kontrollverlust', 'erwartungsdruck', 'eigene-wahrnehmung', 'offenheit-schutz' ) ),
-		array( 'arbeit', '💼 Arbeit, Erfolg und Berufung', array( 'hochstapler', 'erfolg-zulassen', 'kritik', 'verantwortung' ) ),
-		array( 'geld', '💰 Geld und Finanzen', array( 'geld-verhaeltnis', 'geld-familie', 'geld-mangel', 'existenz', 'geld-verdienen', 'wert-preis', 'geld-schuld', 'geld-spirituell', 'geld-ordnung' ) ),
-		array( 'identitaet', '🔭 Identität und Sinn', array( 'wer-bin-ich', 'anerkennung', 'loslassen', 'vergaenglichkeit' ) ),
-		array( 'weiblich', '🌹 Weiblichkeit (wenn es zu dir passt)', array( 'weiblichkeit-grund', 'mutterlinie', 'koerper-anziehung', 'empfangen', 'kraft-wut', 'lust-genuss', 'weiblich-nein' ) ),
-		array( 'maennlich', '🛡 Männlichkeit (wenn es zu dir passt)', array( 'maennlichkeit-grund', 'vaterlinie', 'staerke-verletzlich', 'gefuehle-zeigen', 'leistung-wert' ) ),
-		array( 'glauben', '💭 Neue Sätze verankern', array( 'ueber-mich', 'ueber-andere', 'ueber-geld', 'ueber-koerper', 'ueber-liebe', 'ueber-erfolg', 'ueber-gaben', 'switch', 'rueckfaelle' ) ),
-		array( 'vertrauen', '✨ Vertrauen und Versorgtsein', array( 'tragende', 'versorgt', 'hoeheres-selbst', 'richtige-zeit', 'fuelle', 'richtig-sein', 'geborgen', 'geliebt' ) ),
-		array( 'abschluss', '🏁 Prüfstein 3 und Abschluss', array( 'pruef-3', 'abschluss' ) ),
-	);
-	$p = array(); $i = 0;
+// Baut aus der Modulliste die Sitzungen (gemeinsam für den Lehrplan und die nicht mehr angezeigten Sitzungen)
+function mxtf_modul_bauen( $m, $i ) {
+	$p = array();
 	foreach ( $m as $mod ) {
 		$ses = array();
 		foreach ( $mod[2] as $slug ) {
@@ -55,6 +31,43 @@ function mxtf_programm() {
 		}
 		$p[] = array( 'id' => $mod[0], 'titel' => $mod[1], 'sitzungen' => $ses );
 	}
+	return $p;
+}
+// Sitzungen, die nicht mehr im Lehrplan stehen (seit 1.892.0 im Grundkurs), aber weiter erreichbar bleiben: Verlauf, Wiederholungen, Links und Tests
+function mxtf_programm_alt() {
+	static $q = null; if ( null !== $q ) { return $q; }
+	$m = array(
+		array( 'fundament', '🧭 Fundament: Spüren, Modell, Beobachter', array( 'f-spueren', 'f-modell', 'f-beobachter', 'f-stimmen', 'f-saetze', 'f-anker' ) ),
+		array( 'gefuehle', '🌊 Gefühle und Körper', array( 'wut', 'trauer', 'eifersucht', 'taubheit', 'koerper', 'ueberforderung' ) ),
+		array( 'lebenslinie', '🗺 Meine Lebenslinie', array( 'lebenslinie' ) ),
+		array( 'anteile', '🎭 Ego und innere Anteile', array( 'inneres-kind', 'beschuetzer', 'antreiber', 'rebell', 'helfer', 'schatten', 'ego-stolz', 'spirituelles-ego', 'besser-besonders', 'selbstueberschaetzung', 'egoismus', 'narzissmus' ) ),
+	);
+	return $q = mxtf_modul_bauen( $m, 100 );
+}
+// Seit 1.892.0 beginnt der Lehrplan beim Selbstwert: Spüren, Modell, Beobachter, Gefühle und Ego/Aspekte stehen im Grundkurs (modules/141-alma-grundkurs.php). Ankommen und die Prüfsteine bleiben als Messpunkte.
+function mxtf_programm() {
+	static $p = null; if ( null !== $p ) { return $p; }
+	$m = array(
+		array( 'start', '🌱 Ankommen', array( 'ankommen' ) ),
+		array( 'selbstwert', '🪞 Selbstwert', array( 'kein-selbstbewusstsein', 'nicht-gut-genug', 'vergleichen', 'innerer-kritiker', 'staerken-nicht-sehen', 'staerken', 'lob-annehmen', 'sichtbarkeit', 'andere-version', 'sich-klein-machen', 'perfektionismus', 'scham-schuld' ) ),
+		array( 'pruefstein1', '🧪 Prüfstein 1: Wo stehe ich nach zwei Wochen?', array( 'pruef-1' ) ),
+		array( 'beziehung', '🤝 Beziehungen und Grenzen', array( 'grenzen', 'recht-machen', 'co-abhaengigkeit', 'beziehungsmuster', 'vertrauen', 'verzeihen' ) ),
+		array( 'pruefstein2', '🧪 Prüfstein 2: Zwischenbilanz', array( 'pruef-2' ) ),
+		array( 'kindheit', '🧒 Kindheit und Herkunft', array( 'mutter', 'vater', 'schule', 'ausgrenzung', 'nicht-gesehen', 'erziehung', 'geschwister', 'zu-frueh-erwachsen', 'verlassen', 'familienregeln' ) ),
+		array( 'verlust', '🕊 Loslassen und Verlustangst', array( 'verlust-selbstwert', 'verlassenwerden', 'bindung', 'verlust', 'trennung-abschied', 'loslassen-rollen', 'kontrolle', 'ablehnung', 'fehler', 'erfolg', 'naehe', 'konflikt' ) ),
+		array( 'schwer', '🌑 Schwere Erfahrungen (in deinem Tempo, nur wenn es zu dir passt)', array( 'gewalt', 'verlust-tod', 'krankheit-unfall', 'geburt-frueh', 'familiensysteme', 'krieg-ahnen', 'religion-schuld', 'sexualitaet-koerper', 'verrat', 'panik-erstarrung' ) ),
+		array( 'zukunft', '🌫 Zukunftsangst und Blockaden', array( 'zukunft', 'blockade', 'ueber-welt' ) ),
+		array( 'spirit', '🌌 Spirituelle Entwicklung und Blockaden', array( 'stillstand', 'selbst-im-weg', 'astralreisen', 'luzid', 'channeling-kontakt', 'wuerdig', 'kontrollverlust', 'erwartungsdruck', 'eigene-wahrnehmung', 'offenheit-schutz' ) ),
+		array( 'arbeit', '💼 Arbeit, Erfolg und Berufung', array( 'hochstapler', 'erfolg-zulassen', 'kritik', 'verantwortung' ) ),
+		array( 'geld', '💰 Geld und Finanzen', array( 'geld-verhaeltnis', 'geld-familie', 'geld-mangel', 'existenz', 'geld-verdienen', 'wert-preis', 'geld-schuld', 'geld-spirituell', 'geld-ordnung' ) ),
+		array( 'identitaet', '🔭 Identität und Sinn', array( 'wer-bin-ich', 'anerkennung', 'loslassen', 'vergaenglichkeit' ) ),
+		array( 'weiblich', '🌹 Weiblichkeit (wenn es zu dir passt)', array( 'weiblichkeit-grund', 'mutterlinie', 'koerper-anziehung', 'empfangen', 'kraft-wut', 'lust-genuss', 'weiblich-nein' ) ),
+		array( 'maennlich', '🛡 Männlichkeit (wenn es zu dir passt)', array( 'maennlichkeit-grund', 'vaterlinie', 'staerke-verletzlich', 'gefuehle-zeigen', 'leistung-wert' ) ),
+		array( 'glauben', '💭 Neue Sätze verankern', array( 'ueber-mich', 'ueber-andere', 'ueber-geld', 'ueber-koerper', 'ueber-liebe', 'ueber-erfolg', 'ueber-gaben', 'switch', 'rueckfaelle' ) ),
+		array( 'vertrauen', '✨ Vertrauen und Versorgtsein', array( 'tragende', 'versorgt', 'hoeheres-selbst', 'richtige-zeit', 'fuelle', 'richtig-sein', 'geborgen', 'geliebt' ) ),
+		array( 'abschluss', '🏁 Prüfstein 3 und Abschluss', array( 'pruef-3', 'abschluss' ) ),
+	);
+	$p = mxtf_modul_bauen( $m, 0 );
 	return $p;
 }
 function mxtf_sitzungen() { $a = array(); foreach ( mxtf_programm() as $m ) { foreach ( $m['sitzungen'] as $s ) { $s['modul'] = $m['titel']; $a[ $s['id'] ] = $s; } } return $a; }

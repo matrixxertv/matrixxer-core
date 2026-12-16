@@ -101,7 +101,7 @@ function mxbn_felder() { return array( 'angst' => 'Die Angst dahinter', 'will' =
 function mxbn_weg_felder() { return array( 'angst' => 'Welche Angst tarnt er?', 'will' => 'Warum nutzt du ihn? Welchen Vorteil hat dein Ego davon?', 'pol' => 'Die andere Seite der Münze: seine Stärke', 'poldient' => 'Was bringt dir diese Stärke?' ); }
 // Vorschläge je Standard-Aspekt: die Angst, die er tarnt, wofür er dient (welchen Vorteil das Ego davon hat, warum man ihn gerade nutzt), sein Gegenpol (die Stärke derselben Münze) und wofür der Gegenpol dient.
 // Die Vorschläge stehen NUR im Deep Dive (Reiter „Formular“), nicht im öffentlichen Beobachter des BaseCamp: dort trägt jede Person ihre eigenen Worte ein.
-// Nur Vorschläge zum Übernehmen und Ändern, jede Person findet ihre eigenen Worte. Beispiel: Der Wütende tarnt die Angst vor Verletzung, sein Gegenpol ist Entschlossenheit.
+// Nur Vorschläge zum Übernehmen und Ändern, jede Person findet ihre eigenen Worte. Beispiel: Der Wütende Aspekt tarnt die Angst vor Verletzung, sein Gegenpol ist Entschlossenheit.
 function mxbn_vorschlaege() {
 	$v = array(
 		'Der Wütende'         => array( 'Angst vor Verletzung und davor, schwach oder ausgeliefert zu sein', 'Er tarnt die Verletzlichkeit, verschafft dir Respekt und Abstand und gibt dir das Gefühl, stark und im Recht zu sein.', 'Entschlossenheit', 'Für dich einstehen, Grenzen klar setzen, Ziele anvisieren und zielstrebig umsetzen.' ),
@@ -153,8 +153,8 @@ function mxbn_stimmen_html() {
 function mxbn_bild() {
 	return array(
 		array( 'Aspekte', 'In dir wirken viele Aspekte (Rollen). Immer einer ist gerade am Steuer.' ),
-		array( 'Vorteil', 'Dein Ego nutzt jeden Aspekt, weil er ihm etwas bringt. Der Tollpatsch wirkt niedlich und unschuldig.' ),
-		array( 'Angst', 'Dabei tarnt jeder Aspekt eine Angst, die Wut zum Beispiel die Angst vor Verletzung. Auch der Ängstliche ist nur ein Aspekt.' ),
+		array( 'Vorteil', 'Dein Ego nutzt jeden Aspekt, weil er ihm etwas bringt. Der Tollpatschige / Unsichere Aspekt wirkt niedlich und unschuldig.' ),
+		array( 'Angst', 'Dabei tarnt jeder Aspekt eine Angst, die Wut zum Beispiel die Angst vor Verletzung. Auch der Ängstliche Aspekt ist nur ein Aspekt.' ),
 		array( 'Zwei Seiten', 'Jeder Aspekt ist polar wie eine Münze. Der Gegenpol ist seine Stärke, z. B. Entschlossenheit.' ),
 		array( 'Harmonie', 'Ziel ist, beide Seiten zu erkennen, anzunehmen und zu harmonisieren.' ),
 		array( 'Urangst', 'Jede Angst beruht auf der Urangst, der Frequenz der Matrix.' ),
@@ -902,7 +902,7 @@ function mxbn_js() {
  var DDU=C.mp&&C.ddu?C.ddu:(C.alt+"&tab=durchlauf"); // Weg in den Deep Dive: im Mentor Portal bleibt man im Mentor Portal
  var alle=function(n,q,f){[].forEach.call(n.querySelectorAll(q),f)};
  var beob=function(x){x=String(x||"").toLowerCase();return x.indexOf("beobachter")>-1||x.indexOf("wahres selbst")>-1};
- var IK=[["wüt","🔥"],["ängst","😨"],["optim","☀️"],["pessim","🌧️"],["tollp","🙃"],["verlieb","💗"],["streb","📚"],["clown","🤡"],["schücht","🙈"],["lügn","🤥"],["helf","🤝"],["kontroll","🎛️"],["müd","😴"],["kind","🧸"],["chef","👔"],["partner","💞"],["beobacht","👁️"]];
+ var IK=[["selbstmitleid","🥺"],["depress","🌧️"],["liebevoll","💗"],["fleißig","📚"],["faul","😴"],["tollpatschig","🙃"],["spielerisch","🎈"],["intellektuell","🧠"],["eitel","🪞"],["kritisch","🔍"],["wüt","🔥"],["ängst","😨"],["optim","☀️"],["pessim","🌧️"],["tollp","🙃"],["verlieb","💗"],["streb","📚"],["clown","🤡"],["schücht","🙈"],["lügn","🤥"],["helf","🤝"],["kontroll","🎛️"],["müd","😴"],["kind","🧸"],["chef","👔"],["partner","💞"],["beobacht","👁️"]];
  var ikon=function(x){var l=String(x||"").toLowerCase();for(var i=0;i<IK.length;i++){if(l.indexOf(IK[i][0])>-1)return IK[i][1]}return String(x||"?").replace(/^(Der|Die|Das)\s+/i,"").replace(/^[^A-Za-zÄÖÜäöü0-9]+/,"").charAt(0).toUpperCase()?"🎭":"🎭"};
  var KZ={"Wütende":"Wütend","Ängstliche":"Ängstlich","Kontrollierende":"Kontrolle","Schüchterne":"Schüchtern","Verliebte":"Verliebt"};
  var cap=function(x){x=String(x||"");return x.charAt(0).toUpperCase()+x.slice(1)};var nm=function(x){return cap(String(x||"").replace(/\s*\(Hauptaspekt\)$/,""))};

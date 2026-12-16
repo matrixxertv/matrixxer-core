@@ -27,10 +27,10 @@ function mxb_heute_html() {
 	if ( function_exists( 'mxtf_programm' ) ) {
 		$p = mxtf_prog(); $nx = function_exists( 'mxtf_naechste' ) ? mxtf_naechste() : null;
 		$teile = array(
-			array( 'Ankommen und Fundament', array( 'start', 'fundament' ) ),
-			array( 'Gefühle und innere Anteile', array( 'gefuehle', 'pruefstein1', 'anteile' ) ),
-			array( 'Selbstwert und Beziehungen', array( 'selbstwert', 'beziehung', 'pruefstein2' ) ),
-			array( 'Tiefe, Zukunft und Vertrauen', array() ),
+			array( 'Ankommen und Selbstwert', array( 'start', 'selbstwert', 'pruefstein1' ) ),
+			array( 'Beziehungen und Kindheit', array( 'beziehung', 'pruefstein2', 'kindheit' ) ),
+			array( 'Loslassen und schwere Erfahrungen', array( 'verlust', 'schwer' ) ),
+			array( 'Zukunft, Vertrauen und Abschluss', array() ),
 		);
 		$vergeben = array(); foreach ( $teile as $t ) { foreach ( $t[1] as $mid ) { $vergeben[] = $mid; } }
 		foreach ( mxtf_programm() as $m ) {

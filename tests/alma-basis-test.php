@@ -31,8 +31,10 @@ pruefe( false !== strpos( apply_filters_test( 'mxam_prompt', 'X', 'alma', false 
 
 // Programm
 $alle = mxtf_sitzungen(); $ids = array_keys( $alle ); $pr = mxtf_programm();
-pruefe( 'start' === $pr[0]['id'] && 'fundament' === $pr[1]['id'] && 'gefuehle' === $pr[2]['id'], 'Reihenfolge: Ankommen, Fundament, Gefühle und Körper zuerst' );
-pruefe( array_search( 'gefuehle', array_column( $pr, 'id' ) ) < array_search( 'anteile', array_column( $pr, 'id' ) ), 'Gefühle und Körper vor Ego und Anteilen' );
+pruefe( 'start' === $pr[0]['id'] && 'selbstwert' === $pr[1]['id'] && 'pruefstein1' === $pr[2]['id'], 'Reihenfolge seit 1.892.0: Ankommen, Selbstwert, Prüfstein 1 (Fundament, Gefühle und Anteile stehen im Grundkurs)' );
+pruefe( ! in_array( 'fundament', array_column( $pr, 'id' ), true ) && ! in_array( 'anteile', array_column( $pr, 'id' ), true ), 'Fundament und Anteile stehen nicht mehr im Lehrplan' );
+$ha = array(); foreach ( mxtf_programm_alt() as $m ) { foreach ( $m['sitzungen'] as $s ) { $ha[ $s['id'] ] = $s; } }
+pruefe( isset( $ha['f-modell'], $ha['rebell'], $ha['narzissmus'] ), 'Die früheren Sitzungen bleiben als Inhalt erhalten' );
 pruefe( isset( $alle['pruef-1'], $alle['pruef-2'], $alle['pruef-3'], $alle['abschluss'] ), 'Prüfsteine und Abschluss sind da' );
 foreach ( array( 'beziehung', 'arbeit', 'identitaet', 'zukunft', 'maennlich' ) as $m ) { pruefe( in_array( $m, array_column( $pr, 'id' ), true ), 'Modul ' . $m ); }
 $ohne = array(); foreach ( $alle as $id => $s ) { if ( 'sitzung' === $s['typ'] && '' === $s['erkl'] ) { $ohne[] = $id; } }
@@ -41,7 +43,7 @@ $alt = ''; foreach ( mxab_erkl() as $e ) { $alt .= $e[0] . $e[1]; }
 pruefe( ! preg_match( '/Jonathan|Vietnam|Graz|Nicki|Ehemann/u', $alt ), 'Erklärtexte nennen keine bestimmte Person' );
 $st = mxtf_schritte_roh( array( 'id' => 'x', 'titel' => 'T', 'typ' => 'sitzung', 'impuls' => '?', 'erkl' => '', 'fokus' => '' ), false, array() );
 pruefe( 15 === count( $st ) && 'asp' === $st[5][0], 'Erstsitzung hat den Aspekt-Schritt nach der Herkunft' );
-pruefe( 5 === count( mxtf_schritte_roh( $alle['f-modell'], false, array() ) ), 'Fundament-Sitzung hat fünf Schritte' );
+pruefe( 5 === count( mxtf_schritte_roh( $ha['f-modell'], false, array() ) ), 'Fundament-Sitzung hat fünf Schritte' );
 pruefe( false !== strpos( mxtf_loes_hinweis( 'asp' ), 'Gegenpol' ), 'Alma bekommt für den Aspekt-Schritt einen Auftrag' );
 
 // Zahlen
@@ -61,12 +63,12 @@ mxab_nach_ende( $p, 'vergleichen', $alle['vergleichen'], array( 'ans' => array()
 pruefe( $p['np']['vergleichen'] - $GLOBALS['MXT_NOW'] === 28 * DAY_IN_SECONDS, 'Zweite Nachprüfung vier Wochen später' );
 mxab_nach_ende( $p, 'vergleichen', $alle['vergleichen'], array( 'ans' => array() ), true );
 pruefe( ! isset( $p['np']['vergleichen'] ), 'Danach keine weitere Nachprüfung' );
-mxab_nach_ende( $p, 'f-modell', $alle['f-modell'], array( 'ans' => array() ), true );
+mxab_nach_ende( $p, 'f-modell', $ha['f-modell'], array( 'ans' => array() ), true );
 pruefe( ! isset( $p['np']['f-modell'] ), 'Fundament wird nicht nachgeprüft' );
 
 // Gedächtnis: der Kurs mit allen Runden pro Sitzung
 $uid = get_current_user_id();
-update_user_meta( $uid, 'mxtf_chats', array( 'f-modell' => array( array( 't' => 'Das Modell', 'ts' => 1700000000, 'msgs' => array( array( 'r' => 'u', 't' => 'Hallo eins' ), array( 'r' => 'a', 't' => 'Antwort eins' ) ) ), array( 't' => 'Das Modell', 'ts' => 1700100000, 'msgs' => array( array( 'r' => 'u', 't' => 'Hallo zwei' ) ) ) ) ) );
+update_user_meta( $uid, 'mxtf_chats', array( 'kein-selbstbewusstsein' => array( array( 't' => 'Das Modell', 'ts' => 1700000000, 'msgs' => array( array( 'r' => 'u', 't' => 'Hallo eins' ), array( 'r' => 'a', 't' => 'Antwort eins' ) ) ), array( 't' => 'Das Modell', 'ts' => 1700100000, 'msgs' => array( array( 'r' => 'u', 't' => 'Hallo zwei' ) ) ) ) ) );
 $si = mxab_sitzungen_items(); $fm = null; foreach ( $si as $x ) { if ( false !== strpos( $x['h'], 'Hallo eins' ) ) { $fm = $x; } }
 pruefe( count( $si ) === count( $alle ), 'Alle Sitzungen stehen im Kurs, auch ungemachte' );
 pruefe( $fm && false !== strpos( $fm['h'], 'Hallo zwei' ) && false !== strpos( $fm['h'], 'Runde 2 von 2' ) && false !== strpos( $fm['h'], 'Modul 2 von' ), 'Sitzung zeigt alle Runden mit Datum und Modul' );
@@ -74,23 +76,23 @@ pruefe( $fm && 0 === strpos( $fm['g'], '2. ' ), 'Gruppe ist das Modul mit Nummer
 pruefe( empty( mxab_gespraeche_items( 80, true ) ), 'Freie Gespräche sind getrennt, Sitzungen tauchen dort nicht auf' );
 
 // Kurs mit Menü links
-$kw = mxab_kurs_wrap( 'f-modell', '<p>INHALT</p>' );
+$kw = mxab_kurs_wrap( 'kein-selbstbewusstsein', '<p>INHALT</p>' );
 pruefe( false !== strpos( $kw, 'mxab-kl' ) && false !== strpos( $kw, '<p>INHALT</p>' ) && substr_count( $kw, 'mxab-ks' ) >= count( $alle ), 'Kurs-Menü links mit allen Sitzungen, Inhalt rechts' );
-pruefe( 1 === preg_match( '/mxab-ks on" href="[^"]*f-modell/', $kw ), 'Aktive Sitzung ist markiert' );
+pruefe( 1 === preg_match( '/mxab-ks on" href="[^"]*kein-selbstbewusstsein/', $kw ), 'Aktive Sitzung ist markiert' );
 
 // Aspekt- und Ego-Abläufe
-$ra = mxtf_schritte( $alle['rebell'], false, array() ); $ta = implode( ' ', array_map( function ( $x ) { return $x[1] . ' ' . $x[2]; }, $ra ) );
+$ra = mxtf_schritte( $ha['rebell'], false, array() ); $ta = implode( ' ', array_map( function ( $x ) { return $x[1] . ' ' . $x[2]; }, $ra ) );
 pruefe( count( $ra ) === 10 && false === strpos( $ta, 'Welcher Aspekt spricht' ), 'Aspekt-Sitzung: 10 Schritte, keine Frage nach dem Aspekt' );
 pruefe( false !== strpos( $ta, 'Gegenpol' ) && false !== strpos( $ta, 'Beobachter steht für sich' ), 'Aspekt-Sitzung hat Gegenpol und Beobachter' );
-$re = mxtf_schritte( $alle['narzissmus'], false, array() ); $te = implode( ' ', array_map( function ( $x ) { return $x[2]; }, $re ) );
+$re = mxtf_schritte( $ha['narzissmus'], false, array() ); $te = implode( ' ', array_map( function ( $x ) { return $x[2]; }, $re ) );
 pruefe( count( $re ) === 9 && false === strpos( $te, 'Aspekt spricht' ), 'Ego-Muster: 9 Schritte ohne Aspekt-Frage' );
-pruefe( 'Aufgabe' !== '' && count( mxtf_schritte( $alle['rebell'], true, array() ) ) > 10, 'Wiederholung bleibt der bisherige Ablauf' );
+pruefe( 'Aufgabe' !== '' && count( mxtf_schritte( $ha['rebell'], true, array() ) ) > 10, 'Wiederholung bleibt der bisherige Ablauf' );
 if ( ! function_exists( 'wp_nonce_field' ) ) { function wp_nonce_field() { return ''; } }
 if ( ! function_exists( 'wp_create_nonce' ) ) { function wp_create_nonce() { return 'n'; } }
 if ( ! function_exists( 'esc_textarea' ) ) { function esc_textarea( $s ) { return htmlspecialchars( (string) $s ); } }
 if ( ! function_exists( 'selected' ) ) { function selected( $a, $b, $e = true ) { return (string) $a === (string) $b ? ' selected' : ''; } }
 if ( ! function_exists( 'admin_url' ) ) { function admin_url( $p = '' ) { return 'https://x.test/' . $p; } }
-$fo = mxab_sitzung_formular( 'rebell' );
+$fo = mxab_sitzung_formular( 'vergleichen' );
 pruefe( false !== strpos( $fo, 'name="sz"' ) && false !== strpos( $fo, 'f_sit' ), 'Formular unter der Sitzung' );
 pruefe( '' === mxab_sitzung_formular( 'ankommen' ) && false !== strpos( $fo, 'mxab_feldhilfe' ), 'Kein Formular bei Ankommen, Hilfe-Knopf im Formular' );
 

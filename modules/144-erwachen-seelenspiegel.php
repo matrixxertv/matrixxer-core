@@ -95,7 +95,7 @@ R.addEventListener("change",function(e){var s=e.target;if(s.hasAttribute&&s.hasA
 JS;
 	$h = '<div class="mxsp" data-sp data-aj="' . esc_url( $aj ) . '" data-nc="' . esc_attr( $nc ) . '">'
 		. '<div class="mxsp-r"><h4>Neuer Eintrag</h4>'
-		. '<p class="mxsp-hn">Ein <b>Aspekt</b> ist ein Anteil in dir mit eigener Haltung, zum Beispiel „Der Wütende“ oder „Der Helfer“. Weißt du den passenden noch nicht, lass das Feld offen, Cognitus macht dir später einen Vorschlag.</p>'
+		. '<p class="mxsp-hn">Ein <b>Aspekt</b> ist ein Anteil in dir mit eigener Haltung, zum Beispiel der „Wütende Aspekt“ oder der „Liebevolle Aspekt“. Weißt du den passenden noch nicht, lass das Feld offen, Cognitus macht dir später einen Vorschlag.</p>'
 		. '<label>Eigenschaft<input type="text" data-spt maxlength="80" placeholder="zum Beispiel: ungeduldig, weiche Konflikten aus"></label>'
 		. '<label>Art<select data-spart>' . $art . '</select></label>'
 		. '<label>Aspekt' . mxsp_aspekt_select( '', 'data-spasel' ) . '</label>'
