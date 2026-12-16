@@ -33,11 +33,11 @@ function ruf( $post ) { $_POST = $post + array( '_ajax_nonce' => 'n' ); $GLOBALS
 
 
 $items = mxkt_items(); $checks = array_keys( array_filter( $items, function ( $x ) { return 'checks' === $x['modul'] && 'training' === $x['typ'] && empty( $x['eigen'] ) && 'check' === $x['art'] && 'c0b' !== $x['id']; } ) );
-pruefe( 16 === count( $checks ), '16 Reality Checks im Plan (' . count( $checks ) . ')' );
+pruefe( 20 === count( $checks ), '20 Reality Checks im Plan (' . count( $checks ) . ')' );
 $reset = function () { $GLOBALS['UM'] = array(); update_user_meta( get_current_user_id(), 'mxkl_prog', array() ); };
 // Alle testen: je 2 Tage
 $reset(); list( $t, $m ) = mxkt_kern_lesen( 'Okay. [[KERN: ALLE]]', 'c0' ); $p = mxkt_prog();
-pruefe( 'Okay.' === $t && false !== strpos( $m, '16 Übungen' ) && false !== strpos( $m, 'je 2 Tage' ), 'Alle: 16 Übungen, je 2 Tage' );
+pruefe( 'Okay.' === $t && false !== strpos( $m, '20 Übungen' ) && false !== strpos( $m, 'je 2 Tage' ), 'Alle: 20 Übungen, je 2 Tage' );
 $ok = true; foreach ( $checks as $id ) { $ok = $ok && 2 === mxkt_tage_soll( mxkt_items()[ $id ] ); } pruefe( $ok, 'Alle: jeder Check 2 Testtage' );
 // Weniger: je 3 Tage
 $reset(); list( $t, $m ) = mxkt_kern_lesen( 'Gut. [[KERN: Finger durch die Handfläche | Spiegel | Lichtschalter]]', 'c0' );
@@ -53,6 +53,6 @@ $reset(); list( $t, $m ) = mxkt_kern_lesen( 'Hm. [[KERN: Gibt es nicht]]', 'c0' 
 $src = file_get_contents( dirname( __DIR__ ) . '/modules/77-klartraum.php' );
 pruefe( false === strpos( $src, "'Kernpfad', mxkt_kern" ) && false === strpos( $src, "'🗓', 'Wochenrückblick'" ), 'Kernpfad-Zeile und Wochenrückblick-Zeile sind aus dem Kurs entfernt' );
 $sys = mxkt_system_roh( 'c0' ); pruefe( false !== strpos( $sys, 'AUSWAHL' ) && false !== strpos( $sys, 'je 2 Testtage' ) && false === strpos( $sys, 'KERNPFAD' ), 'Luna-Anweisung: Person wählt, 2 bzw. 3 Testtage' );
-pruefe( false !== strpos( $sys, 'Finger durch die Handfläche' ) && false !== strpos( $sys, 'Gegen die Wand drücken' ), 'Luna kennt alle 16 Checks mit Titel' );
+pruefe( false !== strpos( $sys, 'Finger durch die Handfläche' ) && false !== strpos( $sys, 'Gegen die Wand drücken' ), 'Luna kennt alle 20 Checks mit Titel' );
 pruefe( false !== strpos( mxkt_notizen_html(), 'Wochenrückblick mit' ), 'Wochenrückblick steht unter Erkenntnisse' );
 echo $fehler ? "FEHLER (" . count( $fehler ) . " von $zahl):\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
