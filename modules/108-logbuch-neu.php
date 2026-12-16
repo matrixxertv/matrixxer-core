@@ -351,9 +351,13 @@ function mxln_zyklus_info( $d, $s ) {
 function mxln_zy_gf_aspekt() {
 	// seit 1.527.0 aus der zentralen Gefühle-Liste (data/gefuehle.php), Änderungen aus dem Admin gelten zuerst
 	$o = function_exists( 'mxgf_zuordnung' ) ? mxgf_zuordnung() : array();
-	return $o + array( 'Lethargisch' => 'Der Müde', 'Gedrückte Stimmung' => 'Der Pessimist', 'Antriebslos' => 'Der Müde', 'Überfordert' => 'Der Kontrollierende', 'Sensibel' => 'Das Kind', 'Optimistisch' => 'Der Optimist', 'Resignierend' => 'Der Pessimist' );
+	$n = function ( $a ) { return function_exists( 'mxha_norm' ) ? (string) mxha_norm( $a ) : $a; };
+	return $o + array_map( $n, array( 'Lethargisch' => 'Der Müde', 'Gedrückte Stimmung' => 'Der Pessimist', 'Antriebslos' => 'Der Müde', 'Überfordert' => 'Der Kontrollierende', 'Sensibel' => 'Das Kind', 'Optimistisch' => 'Der Optimist', 'Resignierend' => 'Der Pessimist' ) );
 }
 function mxln_zy_hg_aspekt( $w ) {
+	$a = mxln_zy_hg_aspekt_alt( $w ); return '' !== $a && function_exists( 'mxha_norm' ) ? (string) mxha_norm( $a ) : $a; // seit 1.887.0 die 12 Hauptaspekte
+}
+function mxln_zy_hg_aspekt_alt( $w ) {
 	$all = mxln_zy_gf_aspekt(); if ( isset( $all[ $w ] ) ) { return $all[ $w ]; }
 	$fest = array( 'Gereizt' => 'Der Wütende', 'Gedrückte Stimmung' => 'Der Pessimist', 'Ängstlich' => 'Der Ängstliche', 'Antriebslos' => 'Der Müde', 'Überfordert' => 'Der Kontrollierende', 'Sensibel' => 'Das Kind', 'Optimistisch' => 'Der Optimist', 'Ruhig' => '' );
 	if ( isset( $fest[ $w ] ) ) { return $fest[ $w ]; }
@@ -434,7 +438,7 @@ function mxln_zyt_zeilen( $tag ) {
 		elseif ( $d === $ov ) { $l = 'Eisprung'; $pn = 'Eisprung'; $i = 14; }
 		else { $k = $d - $ov; $l = 1 === $k ? '1 Tag nach Eisprung' : $k . ' Tage nach Eisprung'; $pn = 'Lutealphase'; $i = 14 + max( 1, min( 14, (int) round( $k * 14 / ( $len - $ov ) ) ) ); }
 		$ta = ''; foreach ( preg_split( '/\s*,\s*/', (string) $std[ $i ][0] ) as $w0 ) { $ta = mxln_zy_hg_aspekt( ucfirst( $w0 ) ); if ( '' === $ta ) { $ta = mxln_zy_hg_aspekt( $w0 ); } if ( '' !== $ta ) { break; } }
-		$sa = array(); foreach ( preg_split( '/\s*,\s*/', (string) $std[ $i ][0] ) as $w0 ) { $a0 = mxln_zy_hg_aspekt( ucfirst( $w0 ) ); if ( '' === $a0 ) { $a0 = mxln_zy_hg_aspekt( $w0 ); } $sa[] = '' !== $a0 ? $w0 . ' (Oberaspekt: ' . $a0 . ')' : $w0; }
+		$sa = array(); foreach ( preg_split( '/\s*,\s*/', (string) $std[ $i ][0] ) as $w0 ) { $a0 = mxln_zy_hg_aspekt( ucfirst( $w0 ) ); if ( '' === $a0 ) { $a0 = mxln_zy_hg_aspekt( $w0 ); } $sa[] = '' !== $a0 ? $w0 . ' (Hauptaspekt: ' . $a0 . ')' : $w0; }
 		$tw = array(); if ( function_exists( 'mxtp_finden' ) ) { foreach ( preg_split( '/\s*,\s*/', (string) $std[ $i ][0] ) as $w0 ) { $tf = mxtp_finden( 'gf', mxln_zyt_nah()[ $w0 ] ?? $w0 ); if ( $tf && $tf['bek'] && ! in_array( $tf['w'], $tw, true ) ) { $tw[] = $tf['w']; } } } // die typischen Gefühle als Wörter der Gefühle-Liste (für „Passt bei mir“)
 		$z[] = array( 'd' => $d, 'l' => $l, 'p' => $pn, 's' => $std[ $i ][0], 'sa' => implode( ', ', $sa ), 'n' => $std[ $i ][1], 'ta' => $ta, 'tw' => $tw );
 	}
@@ -479,7 +483,9 @@ function mxln_zyt_marken( $uid ) {
 	return $o;
 }
 // Der Gegenpol je Aspekt (die Stärke derselben Münze, z. B. Der Wütende: Entschlossenheit), für die eigene Spalte in der Zyklus-Tabelle
-function mxln_zyt_gegenpole() { $o = array(); if ( function_exists( 'mxbn_vorschlaege' ) ) { foreach ( (array) mxbn_vorschlaege() as $n => $x ) { if ( ! empty( $x['pol'] ) ) { $o[ (string) $n ] = (string) $x['pol']; } } } return $o; }
+function mxln_zyt_gegenpole() { $o = array(); if ( function_exists( 'mxbn_vorschlaege' ) ) { foreach ( (array) mxbn_vorschlaege() as $n => $x ) { if ( ! empty( $x['pol'] ) ) { $o[ (string) $n ] = (string) $x['pol']; } } } 
+	if ( function_exists( 'mxha_liste' ) ) { foreach ( mxha_liste() as $a ) { $o[ (string) $a['name'] ] = trim( (string) preg_split( '/[;,] Gewissheit/u', (string) $a['ke'] )[0] ); } } // seit 1.887.0 die 12 Hauptaspekte
+	return $o; }
 // Ein Tag: Stimmung, Stärke, Oberaspekt (Marke vor altem Hintergrund-Eintrag)
 function mxln_zyt_tag( $dat, $marken, $e ) {
 	$k = $marken[ $dat ] ?? null;
@@ -500,7 +506,9 @@ function mxln_zyt_zyklen( $s ) {
 	}
 	return array_reverse( $o );
 }
-function mxln_zyt_farben() { return array( 'Der Wütende' => '#c26a5f', 'Der Ängstliche' => '#c9a24f', 'Der Optimist' => '#7fb27a', 'Der Pessimist' => '#6f86a8', 'Der Tollpatsch' => '#b79a7c', 'Der Verliebte' => '#d08aa3', 'Der Streber' => '#5f9ea0', 'Der Clown' => '#e0a05a', 'Der Schüchterne' => '#9b8fb8', 'Der Lügner' => '#8f8f8f', 'Der Helfer' => '#79b8a3', 'Der Kontrollierende' => '#a0736b', 'Der Müde' => '#8a97a6', 'Das Kind' => '#e0a7a0', 'Die Chef-Rolle' => '#7a6a58', 'Die Partner-Rolle' => '#c98f6d' ); }
+function mxln_zyt_farben() { return array( 'Der Wütende' => '#c26a5f', 'Der Ängstliche' => '#c9a24f', 'Der Optimist' => '#7fb27a', 'Der Pessimist' => '#6f86a8', 'Der Tollpatsch' => '#b79a7c', 'Der Verliebte' => '#d08aa3', 'Der Streber' => '#5f9ea0', 'Der Clown' => '#e0a05a', 'Der Schüchterne' => '#9b8fb8', 'Der Lügner' => '#8f8f8f', 'Der Helfer' => '#79b8a3', 'Der Kontrollierende' => '#a0736b', 'Der Müde' => '#8a97a6', 'Das Kind' => '#e0a7a0', 'Die Chef-Rolle' => '#7a6a58', 'Die Partner-Rolle' => '#c98f6d',
+		'Ängstlicher Aspekt' => '#c9a24f', 'Wütender Aspekt' => '#c26a5f', 'Selbstmitleidiger Aspekt' => '#e0a7a0', 'Depressiver Aspekt' => '#6f86a8', 'Liebevoller Aspekt' => '#d08aa3', 'Fleißiger / Leistungs-Aspekt' => '#5f9ea0',
+		'Fauler / Vermeidender Aspekt' => '#8a97a6', 'Tollpatschiger / Unsicherer Aspekt' => '#9b8fb8', 'Spielerischer / Leichter Aspekt' => '#7fb27a', 'Intellektueller Aspekt' => '#7a6a58', 'Eitler / Selbstwert-Aspekt' => '#c98f6d', 'Kritischer / Urteils-Aspekt' => '#8f8f8f' ); }
 // Tabelle eines Zyklus + Vergleich der letzten Zyklen
 function mxln_zyt_auswertung( $uid, $start ) {
 	$s = function_exists( 'mxtb_set' ) ? mxtb_set() : array(); $zy = mxln_zyt_zyklen( $s ); $e = (array) mxtb_eintraege(); $mk = mxln_zyt_marken( $uid ); $heute = mxln_tag(); $mon = array(); $vg = array();
@@ -1298,7 +1306,7 @@ function mxln_js() {
     if(!m.s)return;var oz=m.s===2?(m.oa||""):(r.ta||""),g=oz?(GP[oz]||""):"",sg=document.createElement("select"),sp=function(){post({o:"zyts",d:zyD,zt:r.d,s:m.s,t:m.s===2?(m.t||""):"",st:sg.value,gp:m.gp||0,gv:m.gv||0},function(e3){if(e3)toast(e3,1);else toast("✓ Gespeichert")})};
     [["","Wie stark ist es heute? Bitte wählen"],["Leicht","Leicht: ist da, aber du bleibst gelassen"],["Mittel","Mittel: spürbar, beeinflusst deinen Tag"],["Stark","Stark: bestimmt gerade dein Erleben"]].forEach(function(x){var o=document.createElement("option");o.value=x[0];o.textContent=x[1];sg.appendChild(o)});sg.className="mxln-zq-i";sg.value=m.st||"";sg.setAttribute("aria-label","Wie stark ist es heute?");sg.onchange=sp;zyN.appendChild(sg);
     if(g){var gw=el("div","mxln-zq-g"),gb=el("div","mxln-zq-b"),gj=btn("mxln-zq-j"+(m.gp===1?" on":""),"✔ In den Gegenpol gewechselt"),gn=btn("mxln-zq-n"+(m.gp===2?" on":""),"Noch nicht"),gs=document.createElement("select");
-     gw.appendChild(el("p","mxln-zq-o","🔄 Oberaspekt (der innere Anteil dahinter): "+oz+". Sein Gegenpol, die Stärke auf der anderen Seite: "+g+". Wechselst du im Lauf des Tages dorthin, trag es hier ein."));
+     gw.appendChild(el("p","mxln-zq-o","🔄 Hauptaspekt (der innere Anteil dahinter): "+oz+". Sein Gegenpol, die Stärke auf der anderen Seite: "+g+". Wechselst du im Lauf des Tages dorthin, trag es hier ein."));
      gs.className="mxln-zq-i";gs.setAttribute("aria-label","Wann gewechselt");["Gewechselt am selben Tag","Gewechselt 1 Tag später","Gewechselt 2 Tage später","Gewechselt 3 Tage später","Gewechselt 4 Tage später","Gewechselt 5 Tage später","Gewechselt 6 Tage später","Gewechselt 7 Tage später"].forEach(function(x,i){var o=document.createElement("option");o.value=i;o.textContent=x;gs.appendChild(o)});gs.value=String(m.gv||0);gs.style.display=m.gp===1?"":"none";gs.style.marginTop="8px";
      var gz=function(){gj.className="mxln-zq-j"+(m.gp===1?" on":"");gn.className="mxln-zq-n"+(m.gp===2?" on":"");gs.style.display=m.gp===1?"":"none";if(m.gp!==1)m.gv=0;sp()};gj.onclick=function(){m.gp=m.gp===1?0:1;gz()};gn.onclick=function(){m.gp=m.gp===2?0:2;gz()};gs.onchange=function(){m.gv=parseInt(gs.value,10)||0;sp()};
      gb.appendChild(gj);gb.appendChild(gn);gw.appendChild(gb);gw.appendChild(gs);zyN.appendChild(gw)}})};zyLade()}

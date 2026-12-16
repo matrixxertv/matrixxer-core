@@ -5,11 +5,11 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  *
  * Überall, wo früher eine Liste aufging (Gefühle, Körper-Beschwerden, Zyklus-Beschwerden, „Was ist gerade da?“, Reaktion aufs Essen,
  * Trigger „Wodurch?“, Beziehung), steht nur noch ein Feld zum Tippen. Beim Tippen erscheinen ein paar passende Wörter.
- * Die bisherigen Listen bleiben im Hintergrund der Sortierschlüssel: Jedes Wort wird seiner Kategorie zugeordnet, Gefühle zusätzlich ihrem Oberaspekt.
+ * Die bisherigen Listen bleiben im Hintergrund der Sortierschlüssel: Jedes Wort wird seiner Kategorie zugeordnet, Gefühle zusätzlich ihrem Hauptaspekt.
  * Tippfehler und andere Schreibweisen werden dem richtigen Wort zugeordnet. Ein unbekanntes Wort sortiert die KI einmal ein;
  * es steht dann im Admin (Posteingang, Neue Wörter) unter „Neu, bitte prüfen“. Andere Mitglieder sehen ein neues Wort erst als Vorschlag, wenn es dort übernommen wurde.
  *
- * Gespeichert: Option mxtp_auto = array( Art => array( Schlüssel => array( w Wort, g Kategorie, a Oberaspekt, gl gleichbedeutendes Listenwort, ok 0 offen / 1 übernommen / -1 abgelehnt, ki 0/1, ts, u ) ) ).
+ * Gespeichert: Option mxtp_auto = array( Art => array( Schlüssel => array( w Wort, g Kategorie, a Hauptaspekt, gl gleichbedeutendes Listenwort, ok 0 offen / 1 übernommen / -1 abgelehnt, ki 0/1, ts, u ) ) ).
  */
 
 // Arten: Schlüssel => array( Name im Admin, Platzhalter im Feld )
@@ -77,7 +77,7 @@ function mxtp_aspekt( $art, $wort ) { if ( 'gf' !== $art || ! function_exists( '
 function mxtp_treffer( $art, $x ) { return array( 'w' => (string) $x[0], 'g' => (string) $x[1], 'a' => mxtp_aspekt( $art, (string) $x[0] ), 'neu' => 0, 'bek' => 1 ); }
 
 /*
- * Ein getipptes Wort nachschlagen (ohne KI). Rückgabe: array( w Wort, g Kategorie, a Oberaspekt, neu 0/1, bek 0/1 ).
+ * Ein getipptes Wort nachschlagen (ohne KI). Rückgabe: array( w Wort, g Kategorie, a Hauptaspekt, neu 0/1, bek 0/1 ).
  * Reihenfolge: genau die Liste, bekannte neue Wörter, Tippfehler (ein bis zwei Buchstaben daneben). bek = 0: das Wort ist noch nirgends einsortiert.
  */
 function mxtp_finden( $art, $roh ) {
@@ -118,7 +118,7 @@ function mxtp_merken( $art, $woerter ) {
 	foreach ( (array) $woerter as $w ) { $n = mxtp_norm( $w ); if ( '' === $n || isset( $a[ $art ][ $n ] ) ) { continue; } $a[ $art ][ $n ] = array( 'w' => (string) $w, 'g' => '', 'a' => '', 'gl' => '', 'ok' => 0, 'ki' => 0, 'ts' => time(), 'u' => function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0 ); $da = true; }
 	if ( $da ) { mxtp_auto_save( $a ); }
 }
-// Wort -> Oberaspekt für die neuen Gefühle (für mxgf_zuordnung) und Wort -> Kategorie (für die Gruppen im Logbuch)
+// Wort -> Hauptaspekt für die neuen Gefühle (für mxgf_zuordnung) und Wort -> Kategorie (für die Gruppen im Logbuch)
 function mxtp_auto_zu() { $o = array(); foreach ( (array) ( mxtp_auto()['gf'] ?? array() ) as $x ) { if ( '' === (string) ( $x['gl'] ?? '' ) && -1 !== (int) ( $x['ok'] ?? 0 ) ) { $o[ (string) $x['w'] ] = (string) ( $x['a'] ?? '' ); } } return $o; }
 function mxtp_auto_kat( $wort ) { $x = mxtp_auto()['gf'][ mxtp_norm( $wort ) ] ?? null; return is_array( $x ) ? (string) ( $x['g'] ?? '' ) : ''; }
 
@@ -145,7 +145,7 @@ function mxtp_ki( $art, $wort ) {
 		. "Die Kategorien und ihre Wörter:\n" . implode( "\n", $kat ) . "\n\n"
 		. "gleich: Nur wenn das getippte Wort dasselbe meint wie ein Wort der Liste und nur anders geschrieben oder gebeugt ist (zum Beispiel ein Hauptwort statt des Eigenschaftsworts, ein Tippfehler, mit „sehr“ oder „total“ davor), trage hier genau dieses Wort der Liste ein. Sonst leer lassen. Ein verwandtes, aber eigenes Wort ist NICHT gleich.\n"
 		. "kategorie: genau der Name der Kategorie, in die das Wort am besten passt. Passt das Wort in keine Kategorie oder ist es kein sinnvoller Eintrag, leer lassen.\n"
-		. ( 'gf' === $art ? 'aspekt: der innere Anteil (Oberaspekt), zu dem das Gefühl am ehesten gehört. Erlaubt ist genau einer von: ' . implode( '; ', function_exists( 'mxgf_ober' ) ? mxgf_ober() : array() ) . ". Orientiere dich daran, welchem Oberaspekt ähnliche Gefühle zugeordnet sind. Ruhige, weite oder spirituelle Zustände ohne inneren Anteil: leer lassen.\n" : '' );
+		. ( 'gf' === $art ? 'aspekt: der innere Anteil (Hauptaspekt), zu dem das Gefühl am ehesten gehört. Erlaubt ist genau einer von: ' . implode( '; ', function_exists( 'mxgf_ober' ) ? mxgf_ober() : array() ) . ". Orientiere dich daran, welchem Hauptaspekt ähnliche Gefühle zugeordnet sind. Ruhige, weite oder spirituelle Zustände ohne inneren Anteil: leer lassen.\n" : '' );
 	if ( 'gf' === $art && function_exists( 'mxgf_zuordnung' ) ) { $bsp = array(); foreach ( array_slice( mxgf_zuordnung(), 0, 400, true ) as $w => $a ) { if ( '' !== $a ) { $bsp[ $a ][] = $w; } } $t = array(); foreach ( $bsp as $a => $l ) { $t[] = '- ' . $a . ': ' . implode( ', ', array_slice( $l, 0, 14 ) ); } $sys .= "\nBeispiele für die Zuordnung:\n" . implode( "\n", $t ); }
 	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => $wort ) ), 120, 'tippfeld' );
 	if ( ! $ok ) { return null; }
@@ -178,7 +178,7 @@ add_action( 'wp_ajax_mxtp', function () {
 } );
 
 // ---------------------------------------------------------------------------
-// Recherche für die Admin-Prüfliste: die KI schlägt das Wort im Internet nach, erklärt es kurz und schlägt Kategorie (und Oberaspekt) vor.
+// Recherche für die Admin-Prüfliste: die KI schlägt das Wort im Internet nach, erklärt es kurz und schlägt Kategorie (und Hauptaspekt) vor.
 // Rückgabe: array( true, array( bed, g, a, grund, q ) ) oder array( false, Fehlertext ).
 // ---------------------------------------------------------------------------
 function mxtp_recherche( $art, $wort, $suche = true, $fremd = true ) {
@@ -196,11 +196,11 @@ function mxtp_recherche( $art, $wort, $suche = true, $fremd = true ) {
 		. ( $fremd ? 'feld: der Schlüssel des Feldes, in das das Wort wirklich gehört. Das Mitglied hat es unter „' . $art . '“ getippt, vielleicht aber im falschen Feld (z. B. eine Körperempfindung unter Gefühl). Erlaubt: ' . implode( '; ', array_map( function ( $k, $v ) { return $k . ' = ' . $v; }, array_keys( $was ), $was ) ) . ". Passt das aktuelle Feld, gib dessen Schlüssel an. Die Kategorie unten gilt nur für das aktuelle Feld; gehört das Wort in ein anderes Feld, lass kategorie, neue_kategorie und aspekt leer.\n" : '' )
 		. "kategorie: genau der Name der Kategorie, in die das Wort am besten passt (unten). Passt keine, leer lassen.\n"
 		. ( 'gf' === $art ? '' : "neue_kategorie: nur wenn wirklich keine bestehende Kategorie passt: ein kurzer neuer Kategoriename (höchstens 3 Wörter, wie die vorhandenen). Sonst leer lassen.\n" )
-		. ( $ober ? 'aspekt: der innere Anteil (Oberaspekt), zu dem das Gefühl am ehesten gehört. Erlaubt ist genau einer von: ' . implode( '; ', $ober ) . ". Passt keiner, leer lassen.\n" : '' )
-		. "grund: ein Satz: Warum passt das Wort in diese Kategorie" . ( $ober ? ' und zu diesem Oberaspekt' : '' ) . "?\n"
+		. ( $ober ? 'aspekt: der innere Anteil (Hauptaspekt), zu dem das Gefühl am ehesten gehört. Erlaubt ist genau einer von: ' . implode( '; ', $ober ) . ". Passt keiner, leer lassen.\n" : '' )
+		. "grund: ein Satz: Warum passt das Wort in diese Kategorie" . ( $ober ? ' und zu diesem Hauptaspekt' : '' ) . "?\n"
 		. "Schreibe keine Hinweise wie „ärztlich abklären“ oder „sprich mit einem Arzt“.\n\n"
 		. "Die Kategorien und ihre Wörter:\n" . implode( "\n", $kat ) . "\n";
-	if ( $ober && function_exists( 'mxgf_zuordnung' ) ) { $bsp = array(); foreach ( array_slice( mxgf_zuordnung(), 0, 400, true ) as $w => $a ) { if ( '' !== $a ) { $bsp[ $a ][] = $w; } } $t = array(); foreach ( $bsp as $a => $l ) { $t[] = '- ' . $a . ': ' . implode( ', ', array_slice( $l, 0, 14 ) ); } $sys .= "\nBeispiele, wie Gefühle den Oberaspekten zugeordnet sind:\n" . implode( "\n", $t ) . "\n"; }
+	if ( $ober && function_exists( 'mxgf_zuordnung' ) ) { $bsp = array(); foreach ( array_slice( mxgf_zuordnung(), 0, 400, true ) as $w => $a ) { if ( '' !== $a ) { $bsp[ $a ][] = $w; } } $t = array(); foreach ( $bsp as $a => $l ) { $t[] = '- ' . $a . ': ' . implode( ', ', array_slice( $l, 0, 14 ) ); } $sys .= "\nBeispiele, wie Gefühle den Hauptaspekten zugeordnet sind:\n" . implode( "\n", $t ) . "\n"; }
 	$body = array( 'model' => 'claude-sonnet-5', 'max_tokens' => 1500, 'system' => $sys, 'messages' => array( array( 'role' => 'user', 'content' => $wort ) ),
 		'thinking' => array( 'type' => 'disabled' ) ); if ( $suche ) { $body['tools'] = array( array( 'type' => 'web_search_20250305', 'name' => 'web_search', 'max_uses' => 3 ) ); }
 	$post = function ( $b ) use ( $key ) { return wp_remote_post( 'https://api.anthropic.com/v1/messages', array( 'timeout' => 100, 'headers' => array( 'x-api-key' => $key, 'anthropic-version' => '2023-06-01', 'content-type' => 'application/json' ), 'body' => wp_json_encode( $b ) ) ); };
@@ -266,11 +266,11 @@ function mxtp_admin_html( $n ) {
 	if ( ! $off ) { return $h . '<p class="mxk-small">Gerade ist nichts zu prüfen. Tippt jemand ein Wort, das es noch nicht gibt, sortiert die KI es ein und es erscheint hier.</p></details>'; }
 	$ohne = 0; foreach ( $off as $x0 ) { if ( empty( $x0['rg'] ) ) { $ohne++; } }
 	$alle = $ohne ? '<p style="margin:0 0 10px"><button type="submit" class="mxap-btn zw" data-w="alle" onclick="this.form.elements.tpki.value=this.getAttribute(\'data-w\')">🔎 Alle recherchieren (' . $ohne . ')</button> <span class="mxk-small">Die KI schlägt die Wörter im Internet nach, je 3 auf einmal.</span></p>' : '';
-	$h .= '<p class="mxk-small" style="margin:0 0 6px">Diese Wörter haben Mitglieder neu eingetippt. Die KI hat sie einsortiert. Weißt du nicht, was ein Wort bedeutet, tippe auf „KI recherchieren“. Prüfe Kategorie und Oberaspekt und wähle „Übernehmen“: Dann sehen alle das Wort als Vorschlag. „Ablehnen“: Das Wort bleibt nur im Eintrag der Person.</p>' . mxap_form_kopf( 'tppr', 0, $n ) . '<input type="hidden" name="tpki" value="">' . $alle . '<div style="padding:4px 0 10px">';
+	$h .= '<p class="mxk-small" style="margin:0 0 6px">Diese Wörter haben Mitglieder neu eingetippt. Die KI hat sie einsortiert. Weißt du nicht, was ein Wort bedeutet, tippe auf „KI recherchieren“. Prüfe Kategorie und Hauptaspekt und wähle „Übernehmen“: Dann sehen alle das Wort als Vorschlag. „Ablehnen“: Das Wort bleibt nur im Eintrag der Person.</p>' . mxap_form_kopf( 'tppr', 0, $n ) . '<input type="hidden" name="tpki" value="">' . $alle . '<div style="padding:4px 0 10px">';
 	$ober = function_exists( 'mxgf_ober' ) ? mxgf_ober() : array(); $arten = mxtp_arten(); $st = 'flex:1 1 150px;min-width:0;padding:10px;border-radius:10px;border:1px solid #c9c2e6;font-size:16px';
 	foreach ( array_slice( $off, 0, 60 ) as $x ) {
 		$art = $x['art']; $fo = ''; foreach ( $arten as $fk => $fv ) { $fo .= '<option value="' . esc_attr( $fk ) . '"' . selected( $art, $fk, false ) . '>Feld: ' . esc_html( $fv[0] ) . '</option>'; } $kat = '<option value="">Ohne Kategorie</option>'; $ng = (string) ( $x['ng'] ?? '' ); if ( '' !== $ng && '' === (string) ( $x['g'] ?? '' ) ) { $kat .= '<option value="__neu__" selected>➕ Neue Kategorie</option>'; } foreach ( mxtp_gruppen( $art ) as $g ) { $kat .= '<option value="' . esc_attr( $g[1] ) . '"' . selected( (string) ( $x['g'] ?? '' ), $g[1], false ) . '>' . esc_html( trim( $g[0] . ' ' . $g[1] ) ) . '</option>'; }
-		$asp = ''; if ( 'gf' === $art ) { $asp = '<select name="a[]" aria-label="Oberaspekt" style="' . $st . '"><option value="">Keinem Oberaspekt</option>'; foreach ( $ober as $a ) { $asp .= '<option value="' . esc_attr( $a ) . '"' . selected( (string) ( $x['a'] ?? '' ), $a, false ) . '>' . esc_html( $a ) . '</option>'; } $asp .= '</select>'; } else { $asp = '<input type="hidden" name="a[]" value="">'; }
+		$asp = ''; if ( 'gf' === $art ) { $asp = '<select name="a[]" aria-label="Hauptaspekt" style="' . $st . '"><option value="">Keinem Hauptaspekt</option>'; foreach ( $ober as $a ) { $asp .= '<option value="' . esc_attr( $a ) . '"' . selected( (string) ( $x['a'] ?? '' ), $a, false ) . '>' . esc_html( $a ) . '</option>'; } $asp .= '</select>'; } else { $asp = '<input type="hidden" name="a[]" value="">'; }
 		$rech = '<span style="flex:1 1 100%;display:flex;flex-direction:column;gap:6px">'; if ( ! empty( $x['rg'] ) ) { $qs = ''; foreach ( (array) ( $x['rq'] ?? array() ) as $q ) { $qs .= ' <a href="' . esc_url( (string) $q[1] ) . '" target="_blank" rel="noopener">' . esc_html( (string) $q[0] ) . '</a>'; } $rech .= '<span style="display:block;padding:8px 10px;border-radius:10px;background:#f5efe0;border:1px solid rgba(175,142,63,.35);font-size:14px;line-height:1.4">' . ( ! empty( $x['von'] ) && isset( $arten[ $x['von'] ] ) ? '<b>📍 Eingetippt unter „' . esc_html( $arten[ $x['von'] ][0] ) . '“, gehört aber eher zu „' . esc_html( $arten[ $art ][0] ) . '“.</b> Deshalb steht es jetzt dort.<br>' : '' ) . '<b>🔎 Bedeutung:</b> ' . esc_html( (string) $x['rg'] ) . ( '' !== (string) ( $x['rgr'] ?? '' ) ? '<br><b>Warum diese Einordnung:</b> ' . esc_html( (string) $x['rgr'] ) : '' ) . ( $qs ? '<br><span class="mxk-small">Quellen:' . $qs . '</span>' : '' ) . '</span>'; }
 		$rech .= '<span><button type="submit" class="mxap-btn zw" data-w="' . esc_attr( $art . '|' . $x['n'] ) . '" onclick="this.form.elements.tpki.value=this.getAttribute(\'data-w\')">' . ( empty( $x['rg'] ) ? '🔎 KI recherchieren' : '🔎 Noch einmal recherchieren' ) . '</button></span></span>';
 		$h .= '<div class="mxap-f" style="padding:8px 0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center"><span style="flex:1 1 100%;min-width:0"><b>' . esc_html( (string) $x['w'] ) . '</b> <span class="mxk-small">· ' . esc_html( $arten[ $art ][0] ) . ( empty( $x['ki'] ) ? ' · noch nicht einsortiert' : '' ) . '</span></span>'
@@ -384,7 +384,7 @@ window.mxTipp=function(bd,o){
  var sende=function(){var v=wert(),merk=sel.slice();if(laeuft){wartet=1;return}laeuft=1;
   o.chg(v,function(er){laeuft=0;if(er){sel=gut.slice();wartet=null;zeige();return}gut=merk;if(wartet){wartet=null;sende()}})};
  var zeige=function(){aus.innerHTML="";sel.forEach(function(q){var r=el("div","mxtp-e"),sp=el("span",""),x=el("button","mxtp-x","✕"),i=info(q),t=[];sp.appendChild(el("b","",q));
-   if(i){if(i.g)t.push(i.g);if(art==="gf"&&i.a)t.push("Oberaspekt: "+i.a)}else if(i===null&&nach===2)t.push("Wird noch einsortiert");
+   if(i){if(i.g)t.push(i.g);if(art==="gf"&&i.a)t.push("Hauptaspekt: "+i.a)}else if(i===null&&nach===2)t.push("Wird noch einsortiert");
    if(t.length)sp.appendChild(el("small","",t.join(" · ")));x.type="button";x.setAttribute("aria-label",q+" entfernen");
    x.onclick=function(){var k=sel.indexOf(q);if(k<0)return;sel.splice(k,1);zeige();sende()};r.appendChild(sp);r.appendChild(x);aus.appendChild(r)});
   if(!nach){var un=sel.filter(function(q){return !info(q)});if(un.length){nach=1;hole(art,un.join(","),1,function(l){nach=2;(l||[]).forEach(function(r){if(r.g||r.a)INFO[art+"|"+r.r]={w:r.r,g:r.g,a:r.a}});zeige()})}else nach=2}if(typeof ws==="function")ws()};
