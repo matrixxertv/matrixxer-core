@@ -219,6 +219,28 @@ function mxagk_html( $k = '' ) {
 }
 
 // Wissen für die Wissens-KI (Matrixxer AI Mind): die ganze Lehre des Grundkurses als Text (Theorie vollständig, Praxis als Überblick mit Verweis in den Kurs)
+// Gemeinsames Aspekte-Wissen aus dem Grundkurs (Master-PDF) für ALLE KI-Gespräche: Alma, Deep Dive, Matrixxer AI Mind. Eine Quelle, überall dieselbe Sprache.
+// Inhalt: Modell, die 12 Hauptaspekte mit Gefühlen, Handlungen, Kehrseite, Angst und Vorteil, Ego, Beobachter und seine Qualität, Gedanken als Programme, Widerstände, Traumaspekte.
+function mxagk_kernwissen() {
+	static $c = null; if ( null !== $c ) { return $c; }
+	$d = mxagk_daten(); $o = ( function_exists( 'mxha_modell_text' ) ? mxha_modell_text() : '' ) . "\n";
+	$o .= "KERNWISSEN ASPEKTE, EGO UND BEOBACHTER (aus dem Grundkurs von Nicki & Jonathan, überall gleich; nutze es in eigenen Worten, nur wenn es die Frage voranbringt, nie als Vortrag):\n";
+	if ( function_exists( 'mxha_liste' ) ) {
+		foreach ( mxha_liste() as $a ) {
+			$o .= $a['nr'] . '. ' . $a['name'] . ': Gefühle ' . ( $a['em'] ?? '' ) . '. Handlungen ' . ( $a['ha'] ?? '' ) . '. Kehrseite ' . ( $a['ke'] ?? '' ) . '. Tarnt die Angst: ' . ( $a['an'] ?? '' ) . '. Vorteil fürs Ego: ' . ( $a['wi'] ?? '' ) . '. Beobachterfrage: ' . ( $a['fr'] ?? '' ) . "\n";
+		}
+	}
+	foreach ( array( 'e6', 'bewusst', 'bq', 'gedanken', 'wid', 'trauma' ) as $k ) {
+		if ( empty( $d[ $k ]['bl'] ) ) { continue; }
+		$o .= '## ' . $d[ $k ]['titel'] . "\n";
+		foreach ( $d[ $k ]['bl'] as $b ) {
+			if ( 'h' === $b[0] ) { $o .= '### ' . $b[1] . "\n"; }
+			elseif ( 'p' === $b[0] || 'q' === $b[0] ) { $o .= $b[1] . "\n"; }
+			elseif ( 'ul' === $b[0] ) { foreach ( $b[1] as $x ) { $o .= '- ' . $x . "\n"; } }
+		}
+	}
+	return $c = trim( $o );
+}
 function mxagk_wissen() {
 	static $c = null; if ( null !== $c ) { return $c; }
 	$d = mxagk_daten(); $o = "Der Grundkurs in Wandel mit Alma (Bewusstseins- und Persönlichkeitstraining, Mentor Portal). Zentrale Aussage: Du bist Schöpfer Deiner eigenen Realität. Aufbau: Teil I Grundkurs (Module 1–8, jedes mit seinen Alltags-Werkzeugen), Teil III Modul 9 (Ego-Aspekte und Alltags-Charaktere). Die geführten Übungen mit Schritten, die Prompts und die Vorlagen stehen im Kurs im Mentor Portal (Wandel mit Alma, Reiter Grundkurs).\n\n";

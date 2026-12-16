@@ -454,7 +454,8 @@ function mxtf_system_teile( $t = '', $mit_tag = true ) {
 	$a = mxtf_system_fest();
 	$b = function_exists( 'mxan_al_prompt' ) ? mxan_al_prompt( 'Alma' ) : '';
 	$c = ( function_exists( 'mxfx_prompt' ) ? mxfx_prompt() : '' ) . ( $mit_tag && function_exists( 'mxwt_prompt' ) ? mxwt_prompt() : '' ) . mxtf_kontext( $t ) . ( function_exists( 'mxal_prompt' ) ? mxal_prompt() : '' );
-	return array( $a, $b, ( '' !== trim( $b ) ? "\n\n" : '' ) . $c );
+	$kw = function_exists( 'mxagk_kernwissen' ) ? "\n\n" . mxagk_kernwissen() : ''; // gemeinsames Aspekte-Wissen aus dem Grundkurs
+	return array( $a, $b, ( '' !== trim( $b ) ? "\n\n" : '' ) . $c . $kw );
 }
 function mxtf_system( $t = '', $mit_tag = true ) { return implode( '', mxtf_system_teile( $t, $mit_tag ) ); }
 function mxtf_system_fest() {
