@@ -1,6 +1,6 @@
 <?php
 /**
- * Matrixxer Core: Academy, Bereich Spirituelle Dissoziation (fester Text, in der Matrixxer-Lehre).
+ * Matrixxer Core: Academy, Bereich Spirituelle Dissoziation (fester Text von Nicki & Jonathan).
  */
 defined( 'ABSPATH' ) || exit;
 

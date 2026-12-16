@@ -103,12 +103,12 @@ function mxacd_zusatz2( $slug ) {
 				) ),
 				array( 'id' => 'teilen', 't' => 'Gemeinsames Träumen und Traumzeit', 'p' => array(
 					'Viele Paare und Freunde probieren, gemeinsam zu träumen. Das Prinzip ist einfach: Ihr nehmt euch vor, dieselbe Szene zu treffen, und vergleicht am Morgen die Berichte.',
-					'Wichtig ist die Methode: Schreibt eure Berichte getrennt und mit Zeitstempel auf, bevor ihr sprecht. Ein einzelner Treffer ist kein Beleg, denn Erzählen kann beeinflussen. Erst viele Übereinstimmungen sind aussagekräftig.',
+					'Wichtig ist die Methode: Schreibt eure Berichte getrennt und mit Zeitstempel auf, bevor ihr sprecht. So bleibt jede Wahrnehmung rein. Mit vielen Übereinstimmungen wird das Muster deutlich.',
 					'In der Überlieferung der Aborigines gilt die Traumzeit als gemeinsame Ebene, auf der Begegnungen und Lebensthemen vorab abgestimmt werden. Wir übertragen das auf unser Leben.',
 					'Auch wenn du an Vorherbestimmung glaubst: Du bleibst für deine Entscheidungen verantwortlich.',
 				), 'ue' => 'Verabrede mit einer Person ein Traumziel und schreibt am Morgen getrennt auf, was ihr erlebt habt.' ),
 				array( 'id' => 'realitaeten', 't' => 'Alternative Realitäten und Realitätssprünge', 'p' => array(
-					'Eine Sichtweise lautet: Jede Entscheidung aktiviert eine von vielen möglichen Realitäten. Träume könnten Besuche in solchen Nachbarwelten sein. Das passt zu dem, was wir erleben.',
+					'Aus unserer Erfahrung aktiviert jede Entscheidung eine von vielen möglichen Realitäten. Träume sind Besuche in solchen Nachbarwelten.',
 					'Typische Erlebnisse sind abrupte Szenenwechsel („Klick“), Gegenstände, die plötzlich anders sind, oder Details, die nicht passen. Notiere sie sofort mit Datum und Uhrzeit.',
 					'Prüfe widersprüchliche Ereignisse mit unabhängigen Belegen wie Aufzeichnungen, Protokollen oder Zeugen. Dann trennst du Eindruck und Tatsache.',
 					'Treffe keine großen Lebensentscheidungen allein auf Basis solcher Ideen.',
@@ -238,7 +238,7 @@ function mxacd_zusatz2( $slug ) {
 					'Der Übergang vom Wachen zum Schlafen verläuft über Zustände, die man Alpha (entspannt) und Theta (sehr tief entspannt, Einschlafschwelle) nennt. Der hypnagoge Zustand liegt im tiefen Alphabereich.',
 					'Hilfreich sind ruhige Töne mit Alpha-Rhythmus. Binaurale Töne brauchen Kopfhörer, isochrone Töne laufen über Lautsprecher. Lausche, bis sich nach etwa zehn Minuten tiefe Entspannung einstellt, und beobachte die Bilder.',
 					'Das Einschlafen dabei ist normal. Beginne am nächsten Abend neu.',
-					'Genaue Frequenzangaben und „Programmierung“ des Unterbewusstseins sind Behauptungen ohne Beleg. Entscheidend ist, dass es dich entspannt.',
+					'Entscheidend ist, dass es dich entspannt.',
 				), 'ue' => 'Höre 15 Minuten ruhige Alpha-Töne mit geschlossenen Augen und notiere danach, was du gesehen oder gehört hast.' ),
 				array( 'id' => 'abgrenzung', 't' => 'Hypnagogie, Klartraum, Astralreise: die Unterschiede', 'p' => array(
 					'Hypnagogie ist der Zustand an der Schwelle zum Schlaf, in dem du Bilder und Klänge beobachtest. Der Körper ist noch nicht eingeschlafen, du bleibst Zuschauer.',

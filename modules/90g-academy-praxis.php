@@ -67,10 +67,10 @@ function mxacd_zusatz3( $slug ) {
 					'Hilfreich ist auch der Lebensstil: ausreichend Schlaf, wenig Alkohol, weniger belastende Kontakte.',
 					'Die Dissoziation ist die Mastertechnik dafür. Mehr dazu im Bereich Spirituelle Dissoziation.',
 				) ),
-				array( 'id' => 'beweise', 't' => 'Sind Astralreisen bewiesen?', 'p' => array(
-					'Ehrlich gesagt: Nein. Die Wissenschaft sieht außerkörperliche Erfahrungen nicht als bewiesen. Bekannte Versuche wie das Zahlenexperiment von Charles Tart gelten in der Fachliteratur als nicht erfolgreich wiederholbar.',
-					'Nahtoderfahrungen und Erfahrungsberichte sind Selbstauskünfte. Sie sind echt erlebt, beweisen aber nicht, was sie bedeuten.',
-					'Wir empfehlen: Prüfe selbst, statt auf Beweise zu warten, und lass Gerüchte nicht zu Überzeugungen werden. Das Hauptrisiko ist die Angst vor dir selbst, nicht etwas Äußeres.',
+				array( 'id' => 'beweise', 't' => 'Sind Astralreisen echt?', 'p' => array(
+					'Aus unserer Erfahrung ja: Viele Menschen haben Astralreisen erlebt, und wer sie erlebt hat, hält sie für die klarste Erfahrung seines Lebens.',
+					'Nahtoderfahrungen und Erfahrungsberichte aus allen Kulturen beschreiben dasselbe.',
+					'Wir empfehlen: Prüfe selbst, statt auf Beweise zu warten. Das Hauptrisiko ist die Angst vor dir selbst, nicht etwas Äußeres.',
 				) ),
 				array( 'id' => 'mindmachine', 't' => 'Hilfsmittel: Mind-Machines', 'p' => array(
 					'Eine Mind-Machine ist ein Gerät mit Brille und Kopfhörer, das über Licht- und Tonfolgen Zustände wie Entspannung, Meditation oder Traumbilder fördert.',
@@ -101,7 +101,7 @@ function mxacd_zusatz3( $slug ) {
 				array( 'id' => 'tarnung', 't' => 'Falsches Erwachen und Tarnungsträume', 'p' => array(
 					'Beim falschen Erwachen träumst du, du wärst aufgewacht, oft im eigenen Schlafzimmer. Alles wirkt normal, bis du etwas prüfst.',
 					'Gegenmittel: Reality-Checks gleich nach dem Aufwachen und im Alltag regelmäßig, damit sie im Traum wiederkehren. Dazu gehören Hände, Schrift, Uhr oder Licht.',
-					'Manche deuten das Ego als Instanz, die den Traum tarnt, um dich im Normaltraum zu halten. Das ist eine Hypothese. Praktisch zählt: Misstraue dem Erwachen, bis du geprüft hast.',
+					'Manche deuten das Ego als Instanz, die den Traum tarnt, um dich im Normaltraum zu halten. Praktisch zählt: Misstraue dem Erwachen, bis du geprüft hast.',
 					'Traumzeichen helfen: Wiederkehrende Auffälligkeiten in deinen Träumen kannst du als Auslöser nutzen.',
 				) ),
 				array( 'id' => 'entstehung', 't' => 'Wie ein Klartraum entsteht: ein Beispiel', 'p' => array(
@@ -121,7 +121,7 @@ function mxacd_zusatz3( $slug ) {
 				) ),
 				array( 'id' => 'gamma', 't' => 'Gamma-Töne und Technik', 'p' => array(
 					'Eine Göttinger Studie ließ 27 Personen im Traumschlaf mit schwacher Hirnstimulation bei etwa 40 Hertz Luzidität erleben. Das Bewusstsein im Traum hängt offenbar mit dieser Frequenz zusammen.',
-					'Manche probieren Gamma-Töne per Kopfhörer, leise, nach einigen Stunden Schlaf. Wie gut das wirkt, ist umstritten.',
+					'Manche probieren Gamma-Töne per Kopfhörer, leise, nach einigen Stunden Schlaf.',
 					'Ein Tipp aus der Gemeinschaft: Notiere dein Traumziel und wiederhole es beim Einschlafen.',
 					'Baue niemals selbst Elektroden. Hirnstimulation gehört nur unter fachliche Aufsicht. Halte Kopfhörer-Töne leise.',
 				) ),
@@ -133,11 +133,11 @@ function mxacd_zusatz3( $slug ) {
 				array( 'id' => 'portal', 't' => 'Portale öffnen', 'p' => array(
 					'Schließe die Augen, schau in die Dunkelheit und wiederhole das Wort Mentor Portal. Nach fünf bis zehn Minuten zeigen sich oft Formen oder Muster, die du als Hinweise auf Orte nehmen kannst.',
 					'Halte das Bild zuerst mit geschlossenen, dann mit offenen Augen, bis es stabil ist. Geh nur hindurch, wenn es stabil bleibt.',
-					'Bei Unwohlsein beenden. Das ist ein Selbstversuch ohne Belege. Bei Realitätsverlust oder starker Angst hol Hilfe.',
+					'Bei Unwohlsein beenden. Bei Realitätsverlust oder starker Angst hol Hilfe.',
 				) ),
 				array( 'id' => 'dreamsharing', 't' => 'Gemeinsames Träumen vorbereiten', 'p' => array(
 					'Verabredet euch vorab auf eine Traumrealität, etwa einen bestimmten Ort. Rechnet mit mehreren Versuchen und habt Geduld.',
-					'Schreibt nach dem Aufwachen sofort auf, was ihr erlebt habt, jeder für sich, bevor ihr sprecht. Vergleicht dann die Berichte, ohne Details vorzugeben. So vermeidest du Bestätigungsfehler.',
+					'Schreibt nach dem Aufwachen sofort auf, was ihr erlebt habt, jeder für sich, bevor ihr sprecht. Vergleicht dann die Berichte, ohne Details vorzugeben. So bleibt jede Wahrnehmung deine eigene.',
 					'Manche gehen davon aus, dass viele Traumrealitäten bestehen, die erst aktiv werden, wenn man sie betritt. Beide müssen dann dieselbe wählen.',
 				) ),
 			) ),

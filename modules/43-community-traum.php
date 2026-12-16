@@ -557,7 +557,7 @@ function mxtr_vorsatz_auswertung( $v ) {
 		$beste = reset( $nach_text );
 		if ( $beste['ok'] > 0 ) { $h .= '<p>Am besten hat bei dir bisher <b>„' . esc_html( $beste['label'] ) . '“</b> geklappt.</p>'; }
 	} else { $h .= '<p class="mxk-small">Setzt du dieselbe Formulierung mindestens zweimal, vergleicht die Seite auch einzelne Formulierungen.</p>'; }
-	return $h . '<p class="mxk-small">Als geklappt zählt bei Klartraum, Astralreise und Hypnagogem Zustand genau diese Erfahrung am Morgen danach, sonst jede erinnerte Nacht. Das ist ein Muster in deinen eigenen Einträgen und kein Beweis für eine Wirkung.</p></div>';
+	return $h . '<p class="mxk-small">Als geklappt zählt bei Klartraum, Astralreise und Hypnagogem Zustand genau diese Erfahrung am Morgen danach, sonst jede erinnerte Nacht. Das ist ein Muster in deinen eigenen Einträgen.</p></div>';
 }
 
 // Traumzeichen: EINE Liste für Traumjournal, Nachtlabor und Klartraum-Unterricht (user_meta mxnl_zeichen, je Eintrag n = Name, b = Notiz).
@@ -764,7 +764,7 @@ function mxtr_auswertung( $uid ) {
 		$h .= '<h4>Essenzen im Vergleich</h4>';
 		if ( $zeilen ) { foreach ( array_slice( $zeilen, 0, 3 ) as $z ) { $h .= '<p>' . $z[1] . '</p>'; } }
 		else { $h .= '<p>Bisher zeigt sich noch kein klarer Unterschied. Das ist normal. Trage weiter die Essenz mit ein, dann wird der Vergleich genauer.</p>'; }
-		$h .= '<p class="mxk-small">Das ist nur ein Muster in deinen eigenen Einträgen und kein Beweis für eine Wirkung. Schlaf, Stress und Zufall spielen immer mit.</p>';
+		$h .= '<p class="mxk-small">Das ist ein Muster in deinen eigenen Einträgen.</p>';
 	} else {
 		$h .= '<p class="mxk-small">Ab 15 Einträgen vergleicht die Seite auch, wie du dich mit und ohne bestimmte Essenzen erinnerst. Du hast ' . (int) count( $alle ) . '.</p>';
 	}

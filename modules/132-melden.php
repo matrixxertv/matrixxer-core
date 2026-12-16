@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 function mxmd_arten() {
 	return array(
 		'falsch'  => array( 'Sachlich falsch', 'Die Antwort enthält eine falsche oder erfundene Aussage.' ),
-		'lehre'   => array( 'Passt nicht zur Matrixxer-Lehre', 'Das widerspricht dem, was Nicki & Jonathan vermitteln.' ),
+		'lehre'   => array( 'Passt nicht zu dem, was wir vermitteln', 'Das widerspricht dem, was Nicki & Jonathan vermitteln.' ),
 		'technik' => array( 'Technischer Fehler', 'Etwas wird falsch angezeigt, bricht ab oder funktioniert nicht.' ),
 		'sonst'   => array( 'Etwas anderes', 'Alles, was in keine der anderen Auswahlen passt.' ),
 	);

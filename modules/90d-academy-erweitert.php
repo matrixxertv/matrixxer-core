@@ -36,7 +36,7 @@ function mxacd_zusatz( $slug ) {
 			), 'ue' => 'Schreibe am Sonntag auf, welches Thema in dieser Woche in deinen Träumen oder im Alltag am meisten auftauchte und was es dir sagen könnte.' ),
 			array( 'id' => 'psi', 't' => 'Psi-Fähigkeiten im Traum', 'p' => array(
 				'Viele Träumer berichten von Erlebnissen, die über Phantasie hinausgehen: Telepathie, Vorahnungen, Träume, die später Wirklichkeit werden, oder Informationen, die sich als wahr herausstellen.',
-				'Ob das Zufall, Intuition oder etwas Weitergehendes ist, lässt sich nicht beweisen. Eine gute Haltung ist offene Neugier mit Überprüfung: Schreibe Eindrücke mit Datum auf und vergleiche später mit dem, was geschah.',
+				'Aus unserer Erfahrung öffnet der Traum den Zugang zu Wissen jenseits des Alltags. Schreibe Eindrücke mit Datum auf und vergleiche später mit dem, was geschah.',
 				'Ein verwandtes Experiment ist „Dream Snapping“: Du suchst im Klartraum einen Gegenstand und versuchst, ihn mit in den Wachzustand zu nehmen. Das ist schwierig und gelingt nach den Berichten nur selten. Betrachte es als Experiment, nicht als Versprechen.',
 				'Übe Psi spielerisch und ohne Erwartungsdruck. Wer sich unter Druck setzt, blockiert sich meist.',
 			), 'ue' => 'Nimm dir vor, im nächsten Klartraum nach einer Information zu fragen, die du am nächsten Tag prüfen kannst, zum Beispiel einer Farbe oder einer Zahl. Notiere beides.' ),
@@ -55,7 +55,7 @@ function mxacd_zusatz( $slug ) {
 		) ),
 		'astral' => array( 'Körper, Welten und Begegnungen', array(
 			array( 'id' => 'koerper', 't' => 'Die Körper im Überblick', 'p' => array(
-				'In vielen esoterischen Lehren wird der Mensch als mehrere Körper auf verschiedenen Frequenzen beschrieben. Das ist ein Modell, keine bewiesene Tatsache, aber es hilft beim Verstehen der Erfahrungen.',
+				'In vielen esoterischen Lehren wird der Mensch als mehrere Körper auf verschiedenen Frequenzen beschrieben. Das hilft beim Verstehen der Erfahrungen.',
 				'Der physische Körper ist der Körper im Alltag. Der Astralkörper (auch Geistkörper oder Doppelgänger genannt) soll eine höhere Frequenz haben, Wände durchdringen und leicht sein. Er erscheint wie ein Abbild des Körpers.',
 				'Der Mentalkörper gilt als noch feiner. Er hat keine feste Form, wirkt wie ein Nebel und soll weiter reichen, bis zu Planeten und darüber hinaus. Darüber steht in manchen Lehren ein ganzheitlicher Körper.',
 				'Ein praktischer Hinweis: Wenn du dich bewusst gelöst hast und zurück aufs Bett schaust, siehst du deinen Körper, dann bist du im Astralkörper. Ist das Bett leer, nennt man es einen Mentalkörper-Zustand.',
@@ -99,7 +99,7 @@ function mxacd_zusatz( $slug ) {
 			array( 'id' => 'teleport', 't' => 'Teleportation', 'p' => array(
 				'Teleportation bedeutet, ohne den Weg dazwischen an einem anderen Ort zu erscheinen.',
 				'Du übst sie, indem du dir das Ziel klar vorstellst und innerlich „Ich bin dort“ sagst. Eine Tür, ein Spiegel oder das Schließen der Augen helfen als Übergang.',
-				'Manche Lehrer sehen Teleportation als eine „vergessene Fähigkeit“, die jeder in sich trägt. Ob das so ist, bleibt offen. Als Übung ist sie auf jeden Fall nützlich, weil sie Vorstellung und Vertrauen schult.',
+				'Manche Lehrer sehen Teleportation als eine „vergessene Fähigkeit“, die jeder in sich trägt. Als Übung ist sie auf jeden Fall nützlich, weil sie Vorstellung und Vertrauen schult.',
 				'Beginne mit nahen Zielen, zum Beispiel einem anderen Zimmer. Fernere Ziele folgen mit Übung.',
 			), 'ue' => 'Teleportiere dich im nächsten Klartraum oder in der Astralübung in einen anderen Raum deines Hauses und beschreibe danach, was du gespürt hast.' ),
 		) ),

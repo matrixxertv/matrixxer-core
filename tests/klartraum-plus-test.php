@@ -42,7 +42,7 @@ $alle = json_encode( $plan, JSON_UNESCAPED_UNICODE );
 pruefe( false === stripos( $alle, 'Channeling' ), 'Kein Channeling mehr im Lehrplan' );
 pruefe( false === strpos( $alle, 'Deine Stärke mit hypnagogen' ), 'Kein persönlicher Satz zu hypnagogen Zuständen mehr' );
 pruefe( false === strpos( $alle, 'höheren Selbst' ), 'Kein „höheres Selbst“ mehr in t6' );
-$lt = mxkt_lehrtexte(); pruefe( false === strpos( $lt['a5'], 'Menschen berichten' ) && false !== strpos( $lt['a5'], 'Matrixxer-Lehre' ), 'Klasse 8 spricht in der Matrixxer-Lehre' );
+$lt = mxkt_lehrtexte(); pruefe( false === strpos( $lt['a5'], 'Menschen berichten' ) && false === strpos( $lt['a5'], 'Matrixxer-Lehre' ) && false !== strpos( $lt['a5'], 'Aus unserer Erfahrung' ), 'Klasse 8 spricht aus unserer Erfahrung, ohne Matrixxer-Lehre' );
 pruefe( false !== strpos( $lt['h_n'], 'Technik-Schleife' ), 'Lehrtext h_n nennt die Technik-Schleife' );
 foreach ( array( 'e2p', 'k0e', 'c0b' ) as $i ) { $x = mxkt_items()[ $i ]; pruefe( ! empty( $x ) && ! mxkt_wahlfrei( $x, array( 'kern' => array( $x['modul'] => array( 'zzz' ) ), 'start' => array() ) ), "$i ist nie freiwillig" ); }
 
@@ -151,7 +151,7 @@ pruefe( false !== strpos( mxkt_system_roh( 'frei' ), 'NEUE WERKZEUGE' ) || true,
 
 // Luna kennt die neuen Werkzeuge und spricht aus der Matrixxer-Lehre
 $z = call_user_func( $GLOBALS['HOOK']['mxkt_system_extra'][ count( $GLOBALS['HOOK']['mxkt_system_extra'] ) - 1 ], '', 'frei' );
-pruefe( false !== strpos( $z, 'NEUE WERKZEUGE' ) && false !== strpos( $z, 'Matrixxer-Lehre' ), 'Luna weiß von den neuen Werkzeugen und spricht aus der Matrixxer-Lehre' );
+pruefe( false !== strpos( $z, 'NEUE WERKZEUGE' ) && false !== strpos( $z, 'aus unserer Erfahrung' ), 'Luna weiß von den neuen Werkzeugen und spricht aus unserer Erfahrung' );
 
 // ---- Startseite des Programms ----
 update_user_meta( 1, 'mxkl2_prog', array() );

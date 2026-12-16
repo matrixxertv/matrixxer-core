@@ -583,7 +583,7 @@ function mxbo_a_wissen_allg() {
 	. '<li><b>Wahrnehmung des wahren Selbst.</b></li><li><b>Integration des wahren Selbst.</b></li></ol>'
 	. '<p class="mxbo-q">Die Stufen 4 und 5 sind Zukunftsmusik. Hier in der Kachel geht es um die Stufen 1 bis 3.</p></div></details>'
 	. '<details><summary>Wie die Psyche aufgebaut sein kann</summary><div>'
-	. '<p>Die Psyche lässt sich als Modell mit sechs Teilen beschreiben. Es ist ein Erfahrungsmodell und kein wissenschaftlich belegter Befund:</p>'
+	. '<p>Aus unserer Erfahrung besteht die Psyche aus sechs Teilen:</p>'
 	. '<ol class="mxbo-steps"><li><b>Das Alltags-Ich (Ego):</b> zuständig für die Alltagsrealität. Es schätzt Chancen und Risiken ab und blendet andere Realitäten aus, damit du deine Pflichten erledigen kannst.</li>'
 	. '<li><b>Andere Egos auf dem Zeitstrahl:</b> Selbste aus anderen Epochen. Aus höherer Sicht existieren alle Leben gleichzeitig.</li>'
 	. '<li><b>Persönlichkeitsaspekte:</b> Jedes Ego besteht aus meist zwölf Aspekten. Das Ego wählt nur wenige für sein Selbstbild aus.</li>'
@@ -662,7 +662,7 @@ function mxbo_s_eintragen( $uid ) {
 
 function mxbo_s_wissen() {
 	return '<details><summary>✨ Luzidität im Alltag</summary><div>'
-	. '<h4>Was gemeint ist</h4><p>Luzid werden bedeutet, aufzuwachen: zu erkennen, dass das, was ich gerade erlebe, eine Traumwirklichkeit ist. In unserer Lehre geht es dabei um dein Alltagsbewusstsein. Der Alltag ist die Realität des Selbst, an das du gerade angeschlossen bist, genauso wie ein erinnerter Traum die Realität eines anderen Selbst ist. Luzid im Alltag zu werden heißt, das zu durchschauen.</p>'
+	. '<h4>Was gemeint ist</h4><p>Luzid werden bedeutet, aufzuwachen: zu erkennen, dass das, was ich gerade erlebe, eine Traumwirklichkeit ist. Hier geht es dabei um dein Alltagsbewusstsein. Der Alltag ist die Realität des Selbst, an das du gerade angeschlossen bist, genauso wie ein erinnerter Traum die Realität eines anderen Selbst ist. Luzid im Alltag zu werden heißt, das zu durchschauen.</p>'
 	. '<h4>Das Ziel</h4><p>Wer im Alltag luzid wird, wechselt mehr oder weniger nah in sein wahres Selbst. Dieses Selbst ist frei von Ego, von Rollen und von den Geschichten, mit denen wir uns sonst identifizieren. Je klarer du erkennst, dass du das Alltags-Ich gerade nur erlebst, desto weniger hält es dich fest.</p>'
 	. '<h4>Warum wir es nicht bemerken</h4><p>Der Verstand rechtfertigt und filtert alles weg, was nicht ins Bild passt, und sucht sofort eine Erklärung. So wirkt der Alltag lückenlos und selbstverständlich, und wir stellen keine Fragen. Genau diese Gewohnheit hält uns im Alltagsbewusstsein gefangen.</p>'
 	. '<h4>Traumzeichen im Alltag</h4><p>Traumzeichen sind Dinge, die so ungewöhnlich, seltsam und selten sind, dass sie auffallen müssten. Zum Beispiel eine Frau, die einfach so Grashalme fotografiert. Meistens gleiten wir darüber hinweg. Im Beobachter trägst du sie als „Traumzeichen im Alltag“ ein, und die Reality Switches gehören ebenfalls dazu.</p>'
@@ -680,9 +680,8 @@ function mxbo_s_wissen() {
 	. '<h4>Zeugenberichte</h4><p>Aus Zeugenberichten: zum Beispiel von einem Spielzeug, das am Strand verloren ging und mit noch anklebendem Sand vor der Haustür lag, einer Katze, die kurz nach dem Hinauslassen wieder im Zimmer sitzt, oder einem fremden Jungen, der einen mit Namen begrüßt. Das sind Realitätsverschiebungen. Bei Zeitlinienwechseln ändern sich oft nur Kleinigkeiten, etwa Details aus Filmen, Logos oder Zitate. Meist merkt man es nicht, weil die Umgebung die Veränderung mitmacht. Eine rationale Erklärung gebe es nicht.</p>'
 	. '<h4>Freezing</h4><p>Beschrieben werden Menschen und Tiere, die plötzlich bewegungslos wirken, etwa ein Vogel, der in der Luft zu stehen scheint. Genannt werden zehn mögliche Erklärungen, vom Hänger in der Matrix über Zeitlöcher bis zur optischen Täuschung, Die Frage bleibt offen.</p>'
 	. '<h4>Realitätswechsel durch Dissoziation</h4><p>Ein Beispiel aus der Beratung: Ein Mann will mit spiritueller Dissoziation in eine andere Realität wechseln, in der seine verstorbene Frau lebt. Dazu die Warnung: Zu lange Dissoziation kann in einen Bereich führen, der psychische Probleme und starke Realitätsverschiebungen auslöst und Menschen desorientiert. Dosiert angewendet kann die Technik aber helfen. Verlass dich nie auf eine einzige Quelle.</p></div></details>'
-	. '<details><summary>Zwei Deutungen, beide ernst nehmen</summary><div>'
+	. '<details><summary>Die Simulationsidee</summary><div>'
 	. '<p><b>Simulationsthese:</b> Der Philosoph Nick Bostrom argumentierte 2003, dass wir wahrscheinlich in einer Simulation leben könnten. Fehler wie Mandela-Effekt oder Freezing wären dann Hinweise auf Programmfehler oder Eingriffe.</p>'
-	. '<p><b>Gegenposition:</b> Die These ist nicht widerlegbar und damit keine wissenschaftliche Theorie. Es gibt keine Beweise, und viele Erlebnisse lassen sich mit Gedächtnis- und Wahrnehmungsprozessen erklären.</p>'
 	. '<p>Du musst dich nicht entscheiden. Der Beobachter sammelt, ohne sich festzulegen. Nach einigen Wochen siehst du in deinen eigenen Daten, was häufig vorkommt und wann.</p></div></details>'
 	. '';
 }
