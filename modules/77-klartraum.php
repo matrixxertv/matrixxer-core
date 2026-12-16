@@ -31,7 +31,7 @@ function mxkt_plan() {
 	$P = function ( $art, $titel, $text ) { return array( 'pruefung', $art, $titel, $text, 0 ); };
 	return array(
 		'kapitel1' => array( 'titel' => 'Kapitel 1: Grundlagen', 'ziel' => 'Verstehen, wie dein Kurs funktioniert, was Klarträume sind, wie Schlaf und Träume aufgebaut sind, welche Arten von Träumen es gibt und wozu du das alles tust.', 'items' => array(
-			'l1_1' => $L( '1.1 So funktioniert dein Kurs', 'Aufbau von Theorie und Praxis, die vier Spuren, Rhythmus und Haltung. Dazu die ersten drei Übungen: Stilles Aufwachen, Abendrückblick rückwärts und Tägliche Achtsamkeit.' ),
+			'l1_1' => $L( '1.1 So funktioniert dein Kurs', 'Aufbau von Theorie und Praxis, die vier Spuren, Rhythmus und Haltung. Dazu die ersten drei Übungen: Stilles Aufwachen, Abendrückblick rückwärts und Tägliche Achtsamkeit, und die vier Übungen, die von Anfang an mitlaufen.' ),
 			'l1_2' => $L( '1.2 Was ist ein Klartraum?', 'Definition, Wortherkunft, wissenschaftlicher Nachweis und die drei Ebenen des Bewusstseins im Traum.' ),
 			'l1_3' => $L( '1.3 Schlaf, Schlafphasen und hypnagoger Zustand', 'Wie der Schlaf aufgebaut ist, warum die zweite Nachthälfte die Traumzeit ist und was an der Schwelle zum Schlaf geschieht.' ),
 			'l1_4' => $L( '1.4 Arten der Träume I', 'Symbolische Träume, therapeutische Träume, Lernträume, wiederkehrende Träume und Albträume.' ),

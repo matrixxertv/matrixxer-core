@@ -33,7 +33,7 @@ function ruf( $post ) { $_POST = $post + array( '_ajax_nonce' => 'n' ); $GLOBALS
 
 $plan = mxkt_plan(); pruefe( isset( $plan['kapitel1'] ) && ! isset( $plan['diagnose'] ) && ! isset( $plan['grundlagen'] ), 'Plan hat Kapitel 1 statt Klasse 0 und 1' );
 pruefe( array_keys( $plan['kapitel1']['items'] ) === mxkt_kap_ids(), 'Lektions-IDs stimmen' );
-$erw = array( 'l1_1' => 6, 'l1_2' => 2, 'l1_3' => 2, 'l1_4' => 5, 'l1_5' => 5, 'l1_6' => 4, 'l1_7' => 8 );
+$erw = array( 'l1_1' => 7, 'l1_2' => 2, 'l1_3' => 2, 'l1_4' => 5, 'l1_5' => 5, 'l1_6' => 4, 'l1_7' => 8 );
 foreach ( $erw as $id => $nt ) {
 	$d = mxkt_kap_lesen( $id ); pruefe( count( $d['teile'] ) === $nt, "$id hat $nt Teile (" . count( $d['teile'] ) . ')' );
 	foreach ( $d['teile'] as $i => $t ) { pruefe( '' !== $t['frage'], "$id Teil $i hat Fragenrunde" ); pruefe( count( $t['abschnitte'] ) >= 1, "$id Teil $i hat Abschnitte" ); foreach ( $t['abschnitte'] as $a ) { pruefe( '' !== trim( $a['text'] ), "$id Teil $i: Abschnitt „{$a['h']}“ nicht leer" ); } }
