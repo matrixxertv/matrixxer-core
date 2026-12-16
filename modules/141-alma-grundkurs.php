@@ -14,7 +14,9 @@ function mxagk_daten() {
 
 // Ordnung der Seiten (Schlüssel => Teil-Überschrift im Menü)
 function mxagk_teil1() { return array( 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8' ); }
-function mxagk_reihenfolge() { return array_merge( array( 'einfuehrung' ), mxagk_teil1(), array( 'modul9', 'sonder', 'aspekte', 'beobachter', 'theorie', 'praxis9', 'anhang' ) ); }
+// Teil III: alle Seiten zu Ego-Aspekten und Beobachter in logischer Reihenfolge
+function mxagk_teil3() { return array( 'modul9', 'sonder', 'aspekte', 'theorie', 'beobachter', 'praxis9' ); }
+function mxagk_reihenfolge() { return array_merge( array( 'einfuehrung' ), mxagk_teil1(), mxagk_teil3(), array( 'anhang' ) ); }
 // Die 10 Alltags-Werkzeuge gehören zu den Modulen von Teil I (Nummer = Platz in data/alma-grundkurs.php, werkzeuge/tools)
 function mxagk_werkzeug_zuordnung() { return array( 'm1' => array( 0, 8 ), 'm2' => array( 1 ), 'm3' => array( 2, 9 ), 'm4' => array( 3 ), 'm5' => array( 4 ), 'm6' => array( 5 ), 'm7' => array( 6 ), 'm8' => array( 7 ) ); }
 
@@ -34,7 +36,10 @@ function mxagk_menu_html() {
 	foreach ( mxagk_teil1() as $i => $k ) { $m .= $a( $d[ $k ]['icon'], $d[ $k ]['kurz'], $k, '', ' mxb-s' ); }
 	$h .= '<a class="mxb-i" data-p="' . esc_attr( mxagk_p( 'teil1' ) ) . '" href="' . esc_url( mxagk_url( 'teil1' ) ) . '"><i>🧱</i><span>Teil I – Grundkurs<small>Theorie, Praxis &amp; Werkzeuge, Module 1–8</small></span></a>';
 	$h .= '<details class="mxb-m"><summary><b>Module 1–8</b><em>8</em></summary>' . $m . '</details>';
-	foreach ( array( 'modul9', 'sonder', 'aspekte', 'beobachter', 'theorie', 'praxis9', 'anhang' ) as $k ) { $h .= $a( $d[ $k ]['icon'], $d[ $k ]['titel'], $k ); }
+	$m3 = ''; foreach ( mxagk_teil3() as $k ) { $m3 .= $a( $d[ $k ]['icon'], preg_replace( '/^Teil III – /u', '', $d[ $k ]['titel'] ), $k, '', ' mxb-s' ); }
+	$h .= '<a class="mxb-i" data-p="' . esc_attr( mxagk_p( 'teil3' ) ) . '" href="' . esc_url( mxagk_url( 'teil3' ) ) . '"><i>🎭</i><span>Teil III – Aspekte &amp; Beobachter<small>Ego-Aspekte, Alltags-Charaktere, Beobachter</small></span></a>';
+	$h .= '<details class="mxb-m"><summary><b>Teil III im Überblick</b><em>' . count( mxagk_teil3() ) . '</em></summary>' . $m3 . '</details>';
+	$h .= $a( $d['anhang']['icon'], $d['anhang']['titel'], 'anhang' );
 	return $h;
 }
 
@@ -142,17 +147,12 @@ function mxagk_html( $k = '' ) {
 	$d = mxagk_daten(); $nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma';
 	if ( 'werkzeuge' === $k ) { $k = 'teil1'; } // die Werkzeuge stehen jetzt in den Modulen
 	$h = mxagk_css() . '<div class="mxagk">';
-	if ( '' === $k || ( ! isset( $d[ $k ] ) && 'teil1' !== $k ) ) {
+	if ( '' === $k || ( ! isset( $d[ $k ] ) && 'teil1' !== $k && 'teil3' !== $k ) ) {
 		$h .= mxagk_kopf( 'Wandel mit ' . $nm . ' · Grundkurs', 'Bewusstseins- und Persönlichkeitstraining', '„Du bist Schöpfer Deiner eigenen Realität.“ Wähle einen Teil, er öffnet hier auf der Seite.' );
 		$h .= '<div class="agk-kacheln">'
 			. mxagk_kachel( 'einfuehrung', '📘', 'Einführung & Gesamtkonzept', 'Worum es geht und wie der Kurs aufgebaut ist' )
 			. mxagk_kachel( 'teil1', '🧱', 'Teil I – Grundkurs', 'Theorie, Praxis & Alltags-Werkzeuge in 8 Modulen' )
-			. mxagk_kachel( 'modul9', '🎭', 'Teil III – Modul 9', 'Ego-Aspekte & Alltags-Charaktere' )
-			. mxagk_kachel( 'sonder', '👁️', 'Sonderlektion', 'Wer ist der Beobachter?' )
-			. mxagk_kachel( 'aspekte', '🎨', 'Die 12 Hauptaspekte', 'Gruppen, Emotionen, Handlungen, Kehrseiten' )
-			. mxagk_kachel( 'beobachter', '🔭', 'Beobachter-Qualität', 'Stufen und 7 Techniken' )
-			. mxagk_kachel( 'theorie', '🧠', 'Theorie', 'Sind Aspekte bewusst? Wer denkt? Wer wählt?' )
-			. mxagk_kachel( 'praxis9', '🛠️', 'Praxis zu Teil III', 'Übungen und Prompts: Beobachter, Aspekte, Techniken' )
+			. mxagk_kachel( 'teil3', '🎭', 'Teil III – Aspekte & Beobachter', 'Ego-Aspekte, 12 Hauptaspekte, Beobachter-Qualität & Praxis' )
 			. mxagk_kachel( 'anhang', '📎', 'Anhang', 'Vorlagen (Inventur, Rollen-Tagebuch) & AI-Prompts' )
 			. '</div>';
 		return $h . '</div>';
@@ -162,9 +162,14 @@ function mxagk_html( $k = '' ) {
 		foreach ( mxagk_teil1() as $m ) { $h .= mxagk_kachel( $m, $d[ $m ]['icon'], $d[ $m ]['titel'], $d[ $m ]['unter'] ); }
 		return $h . '</div>' . mxagk_nav( 'einfuehrung' ) . '</div>';
 	}
+	if ( 'teil3' === $k ) {
+		$h .= mxagk_kopf( 'Teil III', 'Aspekte & Beobachter', 'Ego-Aspekte und Alltags-Charaktere, die 12 Hauptaspekte, der Beobachter und die Praxis dazu, in dieser Reihenfolge.' ) . '<div class="agk-kacheln">';
+		foreach ( mxagk_teil3() as $m ) { $h .= mxagk_kachel( $m, $d[ $m ]['icon'], preg_replace( '/^Teil III – /u', '', $d[ $m ]['titel'] ), $d[ $m ]['unter'] ?? '' ); }
+		return $h . '</div>' . mxagk_nav( 'modul9' ) . '</div>';
+	}
 	$s = $d[ $k ];
 	$teil = '';
-	if ( ! empty( $s['teil'] ) ) { $teil = 'Teil I · Grundkurs'; } elseif ( 'modul9' === $k ) { $teil = 'Teil III'; } else { $teil = 'Grundkurs'; }
+	if ( ! empty( $s['teil'] ) ) { $teil = 'Teil I · Grundkurs'; } elseif ( in_array( $k, mxagk_teil3(), true ) ) { $teil = 'Teil III'; } else { $teil = 'Grundkurs'; }
 	$h .= mxagk_kopf( $teil, $s['titel'], $s['unter'] ?? '' );
 	if ( ! empty( $s['tx'] ) ) { $h .= mxagk_theorie( $s['tx'], $s['kern'] ?? '' ); }
 	if ( isset( $s['ex'] ) ) { // Modul
