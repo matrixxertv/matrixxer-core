@@ -55,7 +55,7 @@ function mxkt_plan() {
 			'e_a' => $A( 'erinnerung', 'Auswertung: Deine besten Erinnerungs-Methoden' ),
 			'e_p' => $P( 'erinnerung', 'Meilenstein Klasse 2: Traumerinnerung', 'Trage 7 Tage lang jeden Morgen etwas ins Traumprotokoll ein (auch „nichts erinnert“). Bestanden, wenn du dich an mindestens 4 von 7 Morgen an etwas erinnert hast.' ),
 		) ),
-		'checks' => array( 'titel' => 'Klasse 3: Reality Checks', 'ziel' => 'Viele Checks kennenlernen, jeden einzeln trainieren und die 2 finden, die dich wirklich wach machen und im Traum auftauchen.', 'items' => array(
+		'checks' => array( 'titel' => 'Klasse 3: Reality Checks', 'ziel' => 'Alle 16 Checks kennenlernen, die du willst einzeln testen und die 2 finden, die dich wirklich wach machen und im Traum auftauchen.', 'items' => array(
 			'c0' => $L( 'Warum die meisten Reality Checks nicht wirken', 'Ein Check wirkt nur, wenn er mit echter Erwartung gemacht wird („es könnte wirklich ein Traum sein“), an einen Auslöser gebunden ist und kurz die ganze Situation hinterfragt. Mechanisch nebenbei gemacht, taucht er im Traum genauso mechanisch auf, ohne dass du klar wirst. Luna erklärt, wie du jeden Check machst: anhalten, prüfen, die Umgebung genau ansehen, die Frage ernst stellen, kurz überlegen, wie du hierher gekommen bist. Ziel pro Tag: etwa 20 echte Checks.' ),
 			'c0a' => $T( 'achtsam', 'Tägliche Achtsamkeit (3 bis 5 Minuten)', 'Einmal am Tag 3 bis 5 Minuten ruhig sitzen oder gehen und nur wahrnehmen: Atem, Körper, Geräusche. Wenn Gedanken kommen, sie bemerken und sanft zurückkehren. Das schärft die Wachheit und Aufmerksamkeit, die ein Reality Check braucht. Wer lange meditiert, hat in Studien öfter Klarträume, ein kurzer Kurs allein reicht dafür nicht: am besten dauerhaft. Mach sie parallel zu den Checks und behalte sie auch danach bei.', 7 ),
 			'c0b' => $T( 'check', 'Traumprobe mit Luna (traumartige Szenen)', 'Im Wachleben ist der Check oft zu „normal“. Unter Heute → Traumprobe schreibt dir Luna kurze traumartige Szenen mit Unmöglichem (drei zur Auswahl, aus deinen Traumzeichen). Du gehst hinein, machst mitten in der Szene den Check und suchst, was nicht stimmt. 2 Mal pro Woche, 5 Minuten. So lernt dein Gehirn, den Check dort zu machen, wo er im Traum gebraucht wird.', 7 ),
@@ -113,7 +113,7 @@ function mxkt_plan() {
 		) ),
 		'protokoll' => array( 'titel' => 'Klasse 6: Dein persönliches Protokoll', 'ziel' => 'Alles, was bei dir wirkt, zu einem festen Ablauf verbinden und vier Wochen lang anwenden.', 'items' => array(
 			'p1' => $L( 'Dein Klartraum-Protokoll', 'Luna stellt aus allen Ergebnissen deinen persönlichen Ablauf zusammen: deine beste Erinnerungsmethode, deine 2 Checks, deine Auslöser und deinen Satz, deine Technik mit Nachtplan pro Woche und, sobald du sie in Klasse 7 gelernt hast, deine Stabilisierung. Dazu: wie du dranbleibst und was du bei einem Durchhänger tust.' ),
-			'p2' => $T( 'technik', 'Woche 1: Dein Ablauf', 'Wende dein Protokoll in 2 bis 3 Nächten dieser Woche an, an den anderen Abenden nur Erinnerung und Absicht. Ändere noch nichts. Am Ende der Woche: Wochenrückblick mit Luna (auf der Start-Seite).', 7 ),
+			'p2' => $T( 'technik', 'Woche 1: Dein Ablauf', 'Wende dein Protokoll in 2 bis 3 Nächten dieser Woche an, an den anderen Abenden nur Erinnerung und Absicht. Ändere noch nichts. Am Ende der Woche: Wochenrückblick mit Luna (unter Erkenntnisse).', 7 ),
 			'p3' => $T( 'technik', 'Woche 2: Eine Sache ändern', 'Wähle genau eine Stellschraube (Weckerzeit, Technik, Satz oder Dauer des Wachfensters) und ändere nur diese. Alles andere bleibt gleich, damit du siehst, was wirkt. 2 bis 3 Nächte.', 7 ),
 			'p4' => $T( 'technik', 'Woche 3: Verdichten', 'Behalte, was Nächte mit hypnagogen Bildern, „fast klar“ oder Klarheit gebracht hat, und lass weg, was nichts bewirkt. 2 bis 3 Nächte, vor freien Morgen.', 7 ),
 			'p5' => $T( 'technik', 'Woche 4: Dein fester Ablauf', 'Dein verdichtetes Protokoll als Routine: feste Abende pro Woche, fester Mini-Ablauf an den anderen Tagen. So bleibst du dran, auch wenn es mal nicht klappt.', 7 ),
@@ -173,7 +173,7 @@ function mxkt_items() {
 	}
 	return $o;
 }
-// Kernpfad (seit 1.617.0): In Klasse 3 und 5 wählt Luna die Übungen, die zu dir passen. Die übrigen Übungen der Reihe sind freiwillig (sie bleiben alle erhalten und können jederzeit gemacht werden)
+// Auswahl (seit 1.879.0, vorher Kernpfad): In Klasse 3 und 5 sagt die Person Luna, welche Übungen sie testen will. Die übrigen Übungen der Reihe sind freiwillig (sie bleiben alle erhalten und können jederzeit gemacht werden)
 function mxkt_kern_arten() { return array( 'checks' => 'check', 'techniken' => 'technik' ); }
 function mxkt_wahlfrei( $it, $p = null ) {
 	$p = $p ?? mxkt_prog(); $k = $p['kern'][ $it['modul'] ] ?? array();
@@ -351,7 +351,7 @@ function mxkt_lehrtexte() {
 		'b5' => "Die Idee: Das Unterbewusstsein hält verworfene Entscheidungen fest, sodass es Versionen von uns gibt, in denen wir anders gewählt haben. Im Traum können wir an diese Versionen andocken und Einblicke bekommen, wie sie verlaufen sind.\n\nDu kannst das als Erfahrung erkunden: Notiere, was du in einem Traum über „andere Versionen“ von dir erlebst, und prüfe am Tag, ob es dir etwas zeigt.",
 		'b6' => "Im tibetischen Traumyoga wird das Bewusstsein über den ganzen Tag und die ganze Nacht gehalten. Am Tag übt man, das Erleben als traumartig zu sehen. Beim Einschlafen hält man die Aufmerksamkeit an einem Anker, und im Schlaf wird man so klar.\n\nDer Kern, den du im Alltag üben kannst: Mehrmals am Tag bewusst „da sein“ und den Moment als Erleben sehen, statt in Gedanken zu versinken. Das braucht Wochen, es gibt keine Abkürzung.",
 		'b8' => "Das Doppelfenster-Protokoll verbindet die wirksamsten Bausteine: Die zweite Nachthälfte hat die längsten REM-Phasen, und ein Wachfenster davor steigert die Chance deutlich. Dazu kommen zwei Versuche pro Nacht statt einem, ein Anker beim Einschlafen und eine Absicht mit Gewissheit statt Wunsch.\n\nWenn dir hypnagoge Zustände oder das Loslösen vom Körper liegen, ist der direkte Einstieg (WILD) dein stärkster Weg: Du hältst die Aufmerksamkeit am Anker, während der Körper einschläft, und gehst in die erste stabile Szene. Klappt das nicht, fängt MILD im zweiten Fenster dich auf.\n\nÄndere pro Woche nur eine Sache, damit du siehst, was wirkt. Dein Check-in zeigt, wie viele Nächte bewusst waren.",
-		'd0' => "Du lernst Klarträume Schritt für Schritt, wie in einer Schule. Jede Klasse hat vier Teile: erst Theorie, dann eine einfache Übung, dann eine schwerere, am Ende ein Meilenstein. Wenn du ihn schaffst, kommst du in die nächste Klasse.\n\nSchaffst du ihn nicht, ist das kein Misserfolg: Luna sucht mit dir den Grund und gibt dir einen anderen Weg. In Klasse 3 und 5 schlägt dir Luna einen Kernpfad vor: die Übungen, die am besten zu dir passen. Die anderen sind freiwillig, du kannst sie jederzeit trotzdem machen. Du brauchst keine Vorkenntnisse. Wenn du schon Klarträume hattest, kannst du nach dem Startgespräch Klassen überspringen.\n\nUnsere Empfehlung ab dem ersten Tag: Nutze die Klarheits-Nachtspur (Heute → Klarheits-Nachtspur) immer, nicht erst später. Unter Heute → Binaurale Beats findest du zwei Klänge in voller Länge (einen binauralen Beat und die Klartraum-Frequenz) und wählst den, der dir besser tut. Täglich 5 Minuten als Anker mit dem Gefühl „Ich bin klar und wach“, nachts ganz leise im zweiten Fenster.",
+		'd0' => "Du lernst Klarträume Schritt für Schritt, wie in einer Schule. Jede Klasse hat vier Teile: erst Theorie, dann eine einfache Übung, dann eine schwerere, am Ende ein Meilenstein. Wenn du ihn schaffst, kommst du in die nächste Klasse.\n\nSchaffst du ihn nicht, ist das kein Misserfolg: Luna sucht mit dir den Grund und gibt dir einen anderen Weg. In Klasse 3 und 5 erklärt dir Luna alle Übungen, und du sagst ihr, welche du testen möchtest oder ob du alle testen willst. Die anderen sind freiwillig, du kannst sie jederzeit trotzdem machen. Du brauchst keine Vorkenntnisse. Wenn du schon Klarträume hattest, kannst du nach dem Startgespräch Klassen überspringen.\n\nUnsere Empfehlung ab dem ersten Tag: Nutze die Klarheits-Nachtspur (Heute → Klarheits-Nachtspur) immer, nicht erst später. Unter Heute → Binaurale Beats findest du zwei Klänge in voller Länge (einen binauralen Beat und die Klartraum-Frequenz) und wählst den, der dir besser tut. Täglich 5 Minuten als Anker mit dem Gefühl „Ich bin klar und wach“, nachts ganz leise im zweiten Fenster.",
 		'd1' => "Luna fragt dich: Hattest du schon einmal einen Klartraum? Wie oft erinnerst du dich an Träume? Wie schläfst du? Was erwartest du von dem Kurs?\n\nDaraus entsteht dein Startplan. Es gibt keine falschen Antworten.",
 		'd2' => "Träume entstehen vor allem in den REM-Phasen. Ist dein Schlaf kurz oder unruhig, fehlen sie. Wichtig sind: gleichbleibende Zeiten, 7 bis 8 Stunden, wenig Alkohol und spätes Essen, kein Bildschirm direkt vor dem Einschlafen.\n\nManche Medikamente und Nahrungsergänzungen verändern Träume.",
 		'd3' => "Die häufigsten inneren Bremsen sind Druck („ich muss das jetzt schaffen“), Ungeduld und der Gedanke „Träume sind nicht wichtig“. Wer sich entspannt dafür interessiert, lernt schneller.\n\nLuna fragt dich nach deinen Bremsen und hilft dir, sie zu finden.",
@@ -888,8 +888,8 @@ function mxkt_html_roh() {
 	if ( 'gespraech' === $v ) {
 		$k = sanitize_key( wp_unslash( $_GET['k'] ?? '' ) );
 		$ak = mxkt_aktuell(); if ( '' === $k ) { $k = $ak ? $ak['id'] : 'woche'; }
-		if ( 'woche' !== $k && 'kern' !== $k && 'zusatz' !== $k && ! isset( $items[ $k ] ) ) { $k = $ak ? $ak['id'] : 'woche'; }
-		if ( 'kern' === $k || 'zusatz' === $k ) { return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( $k ), mxkt_kern_zusatz_seite( $k ) ) . '</div>'; }
+		if ( 'woche' !== $k && 'zusatz' !== $k && ! isset( $items[ $k ] ) ) { $k = $ak ? $ak['id'] : 'woche'; }
+		if ( 'zusatz' === $k ) { return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( $k ), mxkt_kern_zusatz_seite( $k ) ) . '</div>'; }
 		if ( isset( $items[ $k ] ) && ! mxkt_frei( $k ) ) { return $h . $zur . '<div class="mxk-card"><h3>Noch gesperrt</h3><p>Diese Lektion öffnet sich, sobald du die davor abgeschlossen hast. Aktuell ist dran: <b>' . esc_html( ( mxkt_aktuell()['titel'] ?? '' ) ) . '</b>.</p></div></div>'; }
 		if ( isset( $items[ $k ] ) && in_array( $items[ $k ]['typ'], array( 'lektion', 'auswertung', 'pruefung', 'training' ), true ) && ! mxkt_chat( $k ) && ! isset( $_GET['los'] ) ) { return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( $k ), mxkt_stufe_html( $items[ $k ] ) . mxkt_start_karte( $items[ $k ], $k ) ) . '</div>'; }
 		return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( $k ), ( isset( $items[ $k ] ) ? mxkt_stufe_html( $items[ $k ] ) . mxkt_kacheln( $k ) : '' ) . mxkt_gespraech_html( $k ) ) . '</div>';
@@ -926,7 +926,7 @@ function mxkt_start_uebersicht( $it, $items, $p, $plan, $fertig, $ges ) {
 		array( 'ol', '☀️', 'Heute', $ht, mxkt_url( array( 'v' => 'heute' ) ) ),
 		array( 'or', '🧑‍🏫', 'Lehrplan', 'Lektionen und Gespräche', mxkt_url( array( 'v' => 'gespraech' ) ) ),
 		array( 'ul', '📌', 'Erkenntnisse', count( $n ) . ' festgehalten', mxkt_url( array( 'v' => 'notizen' ) ) ),
-		array( 'ur', '🗓', 'Rückblick', 'Die letzten 7 Tage', mxkt_url( array( 'v' => 'gespraech', 'k' => 'woche' ) ) ),
+		array( 'ur', '💡', 'Extra', mxkt_zusatz_zeile(), mxkt_url( array( 'v' => 'gespraech', 'k' => 'zusatz' ) ) ),
 	);
 	$ph = mxkt_phase( $it, $plan ); $bild = mxkt_bild( $ph );
 	$h = mxkt_start_css() . mxkt_welt_css() . '<div class="mxor-welt" style="--bg:url(' . esc_url( mxkt_bild( 'bg' ) ) . ')"><p class="mxor-hi">' . esc_html( mxkt_hallo() ) . '</p><div class="mxor"><div class="mxor-mond"><svg viewBox="0 0 240 240" aria-hidden="true"><defs><clipPath id="mxorc"><circle cx="120" cy="120" r="82"/></clipPath></defs>'
@@ -1187,7 +1187,7 @@ function mxkt_l_gespraeche( $k ) {
 		$t = $frei ? '<a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $id ) ) ) . '">' . esc_html( $titel ) . '</a>' : '<span class="mxlu-g">' . esc_html( $titel ) . '</span>';
 		return '<div class="mxlu-r' . ( $id === $k ? ' mxlu-an' : '' ) . '"><span class="mxlu-d" aria-hidden="true">' . $ico . '</span><div class="mxlu-t">' . $t . ( '' !== $sub ? '<small>' . esc_html( $sub ) . '</small>' : '' ) . '</div></div>';
 	};
-	$b = ( $akt ? '<a class="mxk-btn mxlu-weiter" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $akt['id'] ) ) ) . '">👉 Jetzt dran: ' . esc_html( $akt['titel'] ) . '</a>' : '' ) . $row( 'woche', '🗓', 'Wochenrückblick', 'Auf die letzten sieben Tage schauen' ) . $row( 'kern', '⭐', 'Kernpfad', mxkt_kern_zeile() ) . $row( 'zusatz', '💡', 'Zusatzübungen von ' . $nm, mxkt_zusatz_zeile() );
+	$b = ( $akt ? '<a class="mxk-btn mxlu-weiter" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $akt['id'] ) ) ) . '">👉 Jetzt dran: ' . esc_html( $akt['titel'] ) . '</a>' : '' ) . $row( 'zusatz', '💡', 'Zusatzübungen von ' . $nm, mxkt_zusatz_zeile() );
 	$offen = isset( $items[ $k ] ) ? $items[ $k ]['modul'] : ( $akt ? $akt['modul'] : '' );
 	$ge = 0;
 	foreach ( mxkt_plan() as $mid => $m ) {
@@ -1215,7 +1215,7 @@ function mxkt_lg_wrap( $liste, $rechts ) {
 function mxkt_l_mobil() {
 	$items = mxkt_items(); $p = mxkt_prog(); $akt = mxkt_aktuell();
 	$k = isset( $_GET['k'] ) ? sanitize_key( wp_unslash( $_GET['k'] ) ) : '';
-	$lb = isset( $items[ $k ] ) ? $items[ $k ]['titel'] : ( 'woche' === $k ? 'Wochenrückblick' : ( 'kern' === $k ? 'Kernpfad' : ( 'zusatz' === $k ? 'Zusatzübungen' : ( 'frei' === $k ? 'Frei sprechen' : ( $akt ? $akt['titel'] : 'Lektionen' ) ) ) ) );
+	$lb = isset( $items[ $k ] ) ? $items[ $k ]['titel'] : ( 'woche' === $k ? 'Wochenrückblick' : ( 'zusatz' === $k ? 'Zusatzübungen' : ( 'frei' === $k ? 'Frei sprechen' : ( $akt ? $akt['titel'] : 'Lektionen' ) ) ) );
 	$row = function ( $id, $ico, $titel, $sub, $frei = true ) use ( $k ) {
 		$in = '<span class="mxlm-i" aria-hidden="true">' . $ico . '</span><span class="mxlm-t"><b>' . esc_html( $titel ) . '</b>' . ( '' !== $sub ? '<small>' . esc_html( $sub ) . '</small>' : '' ) . '</span>';
 		return $frei ? '<a class="mxlm-r' . ( $id === $k ? ' an' : '' ) . '" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $id ) ) ) . '">' . $in . '</a>' : '<span class="mxlm-r zu">' . $in . '</span>';
@@ -1223,7 +1223,7 @@ function mxkt_l_mobil() {
 	$bt = function ( $id, $ico, $titel, $sub ) use ( $k ) {
 		return '<a class="mxlm-bt' . ( $id === $k ? ' an' : '' ) . '" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $id ) ) ) . '"><span aria-hidden="true">' . $ico . '</span><b>' . esc_html( $titel ) . '</b></a>';
 	};
-	$bts = '<div class="mxlm-bts">' . $bt( 'woche', '🗓', 'Wochenrückblick', '' ) . '</div>'; $b = $row( 'kern', '⭐', 'Kernpfad', mxkt_kern_zeile() ) . $row( 'zusatz', '💡', 'Zusatzübungen', mxkt_zusatz_zeile() );
+	$bts = ''; $b = $row( 'zusatz', '💡', 'Zusatzübungen', mxkt_zusatz_zeile() );
 	$offen = isset( $items[ $k ] ) ? $items[ $k ]['modul'] : ( $akt ? $akt['modul'] : '' ); $ge = 0;
 	foreach ( mxkt_plan() as $mid => $m ) {
 		$z = ''; $n = 0; $g = 0;
@@ -1334,7 +1334,7 @@ function mxkt_system_roh( $k ) {
 		. ( '' !== $erg ? "\nErgebnisse ihrer bisherigen Trainings:\n" . $erg : '' )
 		. ( '' !== $g ? "\nDein Gedächtnis über deine Schülerin (von dir fortgeschrieben, nutze es aktiv):\n" . $g . "\n" : '' )
 		. ( '' !== $o ? "\nIhre letzten Einträge im Traumprotokoll (neueste zuerst):\n" . $o : "\nIm Traumprotokoll steht aus den letzten 30 Tagen noch nichts.\n" ) . mxkt_deutung_wissen()
-		. ( $it && in_array( $it['id'], array( 'c0', 'k0' ), true ) ? "\n\nKERNPFAD: " . ( 'c0' === $it['id'] ? 'Es gibt 16 Reality Checks. Finde im Gespräch heraus, was zu ihr passt (Körpergespür, Alltag, Handy, Sehen), und wähle genau 2 bis 3 Checks, die du ihr empfiehlst.' : 'Es gibt viele Techniken. Wähle anhand ihres Blockaden-Profils, ihrer Erinnerung und ihrer Stärken genau 3 bis 4 Techniken, mit denen sie startet (zum Beispiel Wach-zurück-ins-Bett mit MILD, dazu eine, die zu ihr passt).' ) . ' Sag ihr kurz, warum, und dass die anderen freiwillig bleiben. Wenn sie einverstanden ist, schreibe am Ende genau eine Zeile: [[KERN: Titel | Titel | Titel]] mit den genauen Titeln aus dem Lehrplan. Sie sieht die Zeile nicht als Code.' : '' )
+		. ( $it && in_array( $it['id'], array( 'c0', 'k0' ), true ) ? "\n\nAUSWAHL: " . ( 'c0' === $it['id'] ? 'Es gibt 16 Reality Checks. Erkläre sie ihr in dieser Stunde lebendig und in kleinen Gruppen und frage sie dann, welche sie testen möchte oder ob sie alle testen will. Sie entscheidet, nicht du; du darfst sagen, was zu ihr passen könnte (Körpergespür, Alltag, Handy, Sehen). Testtage: Will sie alle 16, sind es je 2 Testtage. Wählt sie weniger, sind es je 3 Testtage. Wünscht sie eine andere Dauer, richte dich danach (1 bis 14 Tage pro Check). Die Checks: ' . implode( ' | ', array_map( function ( $x ) { return $x['titel'] . ' (' . ( $x['text'] ?? '' ) . ')'; }, array_filter( mxkt_items(), function ( $x ) { return 'checks' === $x['modul'] && 'training' === $x['typ'] && 'check' === $x['art'] && empty( $x['eigen'] ) && ! in_array( $x['id'], array( 'c0b' ), true ); } ) ) ) . '.' : 'Es gibt viele Techniken. Erkläre sie ihr, schlage anhand ihres Blockaden-Profils, ihrer Erinnerung und ihrer Stärken passende vor und frage, welche sie testen möchte. Sie entscheidet. Frage nach der Dauer pro Technik, wenn sie dazu einen Wunsch hat.' ) . ' Die nicht gewählten bleiben freiwillig und jederzeit machbar. Wenn sie sich entschieden hat, schreibe am Ende genau eine Zeile: [[KERN: Titel | Titel | Titel | TAGE=3]] mit den genauen Titeln aus dem Lehrplan, oder [[KERN: ALLE | TAGE=2]], wenn sie alle testen will. Lass TAGE bei Techniken weg, wenn es bei der Standarddauer bleibt. Sie sieht die Zeile nicht als Code.' : '' )
 		. ( $it && in_array( $it['id'], array( 'k_f', 'h_n' ), true ) ? "\n\nNACHTPLAN: Gehe ihre Daten durch (Check-ins, Traumprotokoll, Logbuch) und finde die eine Stelle, die jetzt am meisten bringt. Gib ihr danach per [[UEBUNG: …]] einen konkreten Nachtplan für zwei Wochen (Art technik, 7 Tage), wenn sie einverstanden ist. Ändere nur eine Sache auf einmal." : '' )
 		. ( $it && 't0b' === $it['id'] ? "\n\nERWARTUNG: Hilf ihr, das Gefühl von Gewissheit zu finden und in ihren Satz zu bringen. Frage nach etwas, bei dem sie sich ganz sicher ist, und verbinde das Gefühl mit dem Satz." : '' )
 		. ( $it && in_array( $it['typ'], array( 'lektion', 'auswertung' ), true ) && ! ( function_exists( 'mxkt_kap_ist' ) && mxkt_kap_ist( $it['id'] ) ) ? "\n\nSTUNDENENDE: Du leitest diese Stunde und beendest sie selbst. Eine Stunde hat einen klaren Anfang (die Begrüßung) und ein klares Ende. Sobald das Ziel der Stunde erreicht ist und sie die Kernpunkte verstanden hat (meist nach etwa 8 bis 14 Nachrichten von ihr), sprichst du eine kurze Schlussrunde: höchstens 3 Sätze, was sie mitnimmt und was sie bis zur nächsten Stunde tut. Setze danach als allerletzte Zeile genau: [[ENDE]]. Setze [[ENDE]] nie zu früh, nie mitten in einer Erklärung und nie, solange sie noch eine offene Frage hat. Fragt sie nach der Schlussrunde noch etwas, beantworte es und setze kein zweites [[ENDE]]." : '' )
@@ -1405,19 +1405,26 @@ function mxkt_notizen_html() {
 	return mxkt_l_wrap( '#c0566f', 'Was ' . esc_html( $nm ) . ' im Gespräch für dich festhält, dein Fortschritt und deine Traumzeichen. Deine Sätze erscheinen auch bei „Entspannen“.', $h );
 }
 
-// [[KERN: Titel | Titel | …]] aus der Antwort lösen: Kernpfad für die Klasse des aktuellen Gesprächs
+// [[KERN: Titel | Titel | … | TAGE=3]] oder [[KERN: ALLE | TAGE=2]] aus der Antwort lösen: die Übungen (Checks, Techniken), die die Person testen will
 function mxkt_kern_lesen( $text, $k ) {
 	if ( ! preg_match( '/\[\[\s*KERN\s*:(.+?)\]\]/su', $text, $m ) ) { return array( $text, '' ); }
 	$t = trim( preg_replace( '/\s*\[\[\s*KERN\s*:.+?\]\]/su', '', $text ) ); $it = mxkt_items()[ $k ] ?? null;
 	if ( ! $it || ! isset( mxkt_kern_arten()[ $it['modul'] ] ) ) { return array( $t, '' ); }
-	$ids = array();
+	$art = mxkt_kern_arten()[ $it['modul'] ]; $alle = array(); $ids = array(); $tage = 0; $all = false;
+	foreach ( mxkt_items() as $id => $x ) { if ( $x['modul'] === $it['modul'] && 'training' === $x['typ'] && empty( $x['eigen'] ) && $x['art'] === $art && ! in_array( $id, array( 'c0b', 'k0e', 'k0s', 'k0b' ), true ) ) { $alle[ $id ] = $x; } }
 	foreach ( array_map( 'trim', explode( '|', $m[1] ) ) as $w ) {
 		if ( '' === $w ) { continue; }
-		foreach ( mxkt_items() as $id => $x ) { if ( $x['modul'] === $it['modul'] && 'training' === $x['typ'] && empty( $x['eigen'] ) && $x['art'] === mxkt_kern_arten()[ $it['modul'] ] && false !== mb_stripos( $x['titel'], $w ) ) { $ids[ $id ] = $id; break; } }
+		if ( preg_match( '/^TAGE\s*=\s*(\d+)$/iu', $w, $tm ) ) { $tage = max( 1, min( 14, (int) $tm[1] ) ); continue; }
+		if ( 0 === mb_stripos( $w, 'alle' ) ) { $all = true; continue; }
+		foreach ( $alle as $id => $x ) { if ( false !== mb_stripos( $x['titel'], $w ) ) { $ids[ $id ] = $id; break; } }
 	}
-	if ( count( $ids ) < 2 ) { return array( $t, '' ); }
-	$p = mxkt_prog(); $p['kern'][ $it['modul'] ] = array_values( $ids ); mxkt_prog_save( $p );
-	return array( $t, '⭐ Dein Kernpfad steht: ' . count( $ids ) . ' Übungen. Die anderen sind freiwillig.' );
+	if ( $all ) { $ids = array_combine( array_keys( $alle ), array_keys( $alle ) ); }
+	if ( ! $ids ) { return array( $t, '' ); }
+	if ( ! $tage && 'checks' === $it['modul'] ) { $tage = count( $ids ) >= count( $alle ) ? 2 : 3; }
+	$p = mxkt_prog(); $p['kern'][ $it['modul'] ] = array_values( $ids );
+	if ( $tage ) { foreach ( $ids as $id ) { if ( ! isset( $p['done'][ $id ] ) && ! isset( $p['start'][ $id ] ) ) { $p['plus'][ $id ] = $tage - (int) $alle[ $id ]['tage']; } } }
+	mxkt_prog_save( $p );
+	return array( $t, '⭐ Deine Auswahl steht: ' . count( $ids ) . ' Übungen' . ( $tage ? ', je ' . $tage . ' Tage' : '' ) . '. Die anderen bleiben freiwillig.' );
 }
 add_action( 'admin_post_mxkt_kern_aus', function () {
 	mxkt_post_ok(); $m = sanitize_key( $_POST['modul'] ?? '' ); $p = mxkt_prog(); unset( $p['kern'][ $m ] ); mxkt_prog_save( $p ); mxkt_zurueck( array( 'v' => 'gespraech', 'k' => 'kern' ) );
@@ -2119,20 +2126,6 @@ function mxkt_morgen_felder_html() {
 }
 
 // Kernpfad und Zusatzübungen (jetzt im Lehrplan)
-function mxkt_kern_html() {
-	$p = mxkt_prog(); $items = mxkt_items(); $nm = mxkt_name();
-	$kz = '<p class="mxkp-e">Dein <b>Kernpfad</b> ist deine kleine, persönliche Auswahl: ' . esc_html( $nm ) . ' sucht mit dir wenige Übungen aus, die zu dir passen. Nur diese machst du der Reihe nach. Alle anderen bleiben erhalten und sind freiwillig.</p>';
-	foreach ( mxkt_kern_arten() as $mid => $art ) {
-		$mt = mxkt_plan()[ $mid ]['titel'] ?? $mid; $ids = (array) ( $p['kern'][ $mid ] ?? array() ); $lek = 'checks' === $mid ? 'c0' : 'k0';
-		$tt = array(); foreach ( $ids as $kid ) { if ( isset( $items[ $kid ] ) ) { $tt[] = $items[ $kid ]['titel']; } }
-		if ( $tt ) {
-			$kz .= '<div class="mxkp"><div class="mxkp-h"><b>' . esc_html( $mt ) . '</b><span class="mxkp-s ok">✓ ausgewählt</span></div><ol class="mxkp-l"><li>' . implode( '</li><li>', array_map( 'esc_html', $tt ) ) . '</li></ol>' . mxkt_form( 'mxkt_kern_aus', array( 'modul' => $mid ), 'Lieber alle Übungen machen', 'mxk-btn mxk-btn2 mxco-sm' ) . '<p class="mxkp-n">Damit sind wieder alle Übungen dieser Klasse Pflicht und kommen der Reihe nach.</p></div>';
-		} else {
-			$kz .= '<div class="mxkp"><div class="mxkp-h"><b>' . esc_html( $mt ) . '</b><span class="mxkp-s">Noch nicht gewählt</span></div>' . ( isset( $items[ $lek ] ) ? '<p class="mxkp-n" style="margin:0 0 10px">' . esc_html( $nm ) . ' wählt das mit dir in der Lektion „' . esc_html( $items[ $lek ]['titel'] ) . '“.</p><a class="mxkp-b" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $lek ) ) ) . '">Mit ' . esc_html( $nm ) . ' auswählen</a>' : '' ) . '</div>';
-		}
-	}
-	return $kz;
-}
 function mxkt_zusatz_html() {
 	$p = mxkt_prog(); $items = mxkt_items(); $akt = mxkt_aktuell(); $at = mxkt_arten_text(); $nm = mxkt_name(); $z = '';
 	foreach ( $items as $id => $it ) {
@@ -2146,9 +2139,9 @@ function mxkt_zusatz_html() {
 	return $z ?: '<p class="mxlu-k">Noch keine. Wenn ' . esc_html( $nm ) . ' dir im Gespräch eine zusätzliche Übung vorschlägt, steht sie hier mit dem Grund dazu.</p>';
 }
 function mxkt_kern_zusatz_seite( $k ) {
-	if ( 'kern' === $k ) { mxkt_l_panel( '⭐', 'Dein Kernpfad', '', mxkt_kern_html(), true ); }
-	else { $n = 0; foreach ( mxkt_items() as $it ) { if ( 'training' === $it['typ'] && ! empty( $it['eigen'] ) ) { $n++; } } mxkt_l_panel( '💡', 'Zusatzübungen von ' . mxkt_name(), $n ? (string) $n : '', mxkt_zusatz_html(), true ); }
-	return mxkt_l_wrap( '#d9b95f', 'kern' === $k ? 'Hier siehst du, welche Übungen für dich verpflichtend sind und welche freiwillig bleiben.' : 'Übungen, die ' . esc_html( mxkt_name() ) . ' dir zusätzlich vorschlägt.', '' );
+	$n = 0; foreach ( mxkt_items() as $it ) { if ( 'training' === $it['typ'] && ! empty( $it['eigen'] ) ) { $n++; } }
+	mxkt_l_panel( '💡', 'Zusatzübungen von ' . mxkt_name(), $n ? (string) $n : '', mxkt_zusatz_html(), true );
+	return mxkt_l_wrap( '#d9b95f', 'Übungen, die ' . esc_html( mxkt_name() ) . ' dir zusätzlich vorschlägt, nur für dich und außerhalb des Kurses.', '' );
 }
 
 function mxkt_heute_stand() {
@@ -2156,7 +2149,6 @@ function mxkt_heute_stand() {
 	foreach ( mxkt_aktive() as $id => $it ) { $g++; if ( isset( $lg[ $id ] ) && is_array( $lg[ $id ] ) && 'nein' !== ( $lg[ $id ]['g'] ?? '' ) ) { $f++; } }
 	return array( $f, $g );
 }
-function mxkt_kern_zeile() { $n = 0; foreach ( (array) ( mxkt_prog()['kern'] ?? array() ) as $ids ) { $n += count( (array) $ids ); } return $n ? $n . ' Übungen gewählt' : 'Noch nicht gewählt'; }
 function mxkt_zusatz_zeile() { $n = 0; foreach ( mxkt_items() as $it ) { if ( 'training' === $it['typ'] && ! empty( $it['eigen'] ) ) { $n++; } } return $n ? $n . ( 1 === $n ? ' Übung' : ' Übungen' ) : 'Noch keine'; }
 
 // Stile für Heute (laufen nach den Flieder-Stilen, deshalb die lange Kette)
