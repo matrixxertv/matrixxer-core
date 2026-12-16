@@ -18,8 +18,9 @@ return array(
 		array( 'p', 'Der Kurs verbindet angewandte Bewusstseinsforschung mit praktischer Gefühlsarbeit. Theorie wird bewusst kurz gehalten – der Schwerpunkt liegt auf Übungen, die direkt im Alltag anwendbar sind. Die KI-Begleitung unterstützt dich während der Übungen mit beobachtenden Fragen.' ),
 		array( 'h', 'Aufbau des Kurses' ),
 		array( 'ul', array(
-			'Teil I – Grundkurs (Module 1–8): Grundlagen des Fühlens, Widerstände, Schöpferbewusstsein, Angst, Beziehungen, Fülle, Intuition und Gesundheit. Zu jedem Modul gehören kurze, sofort anwendbare Alltags-Werkzeuge (1–5 Minuten).',
-			'Teil III – Aspekte-Modul: Die Aspekte-Lehre nach Jonathan Dilas / Matrixxer. Ego als Hybrid aus 12 Persönlichkeitsaspekten, Beobachter/Schauspieler/Pirscher, bewusste Steuerung.',
+			'Teil I – Einstieg (Kapitel 1–5): Ankommen, Fundament, Gefühle und Körper, Lebenslinie und der erste Prüfstein.',
+			'Teil II – Grundkurs (Module 1–8): Grundlagen des Fühlens, Widerstände, Schöpferbewusstsein, Angst, Beziehungen, Fülle, Intuition und Gesundheit. Zu jedem Modul gehören kurze, sofort anwendbare Alltags-Werkzeuge (1–5 Minuten).',
+			'Teil III – Aspekte & Beobachter (Kapitel 6–8, Ego, Lektionen und Vertiefungen): Das Ego als Hybrid aus den 12 Hauptaspekten, der Beobachter, bewusste Steuerung.',
 		) ),
 	),
 ),
@@ -117,7 +118,7 @@ return array(
 
 // ---------------------------------------------------------------------------
 'werkzeuge' => array(
-	'titel' => 'Teil II – Alltags-Werkzeuge & Methoden', 'icon' => '🧰',
+	'titel' => 'Alltags-Werkzeuge & Methoden', 'icon' => '🧰',
 	'unter' => 'Kurze, sofort anwendbare Werkzeuge, die auf dem Grundkurs aufbauen. Jedes Werkzeug ist in 1–5 Minuten machbar und direkt im Alltag nutzbar.',
 	'tools' => array(
 		array( 'Der 60-Sekunden-Körper-Check', 'Schnell wieder in den Körper kommen, wenn du im Kopf feststeckst.', array( 'Stopp.', 'Spüre 60 Sekunden deine Füße oder Hände.', 'Atme einmal bewusst aus.', 'Weiter im Alltag.' ) ),
@@ -278,7 +279,7 @@ return array(
 
 // ---------------------------------------------------------------------------
 'anhang' => array(
-	'titel' => 'Anhang: Vorlagen & AI-Prompts', 'icon' => '📎',
+	'titel' => 'Anhang: Vorlagen', 'icon' => '📎',
 	'unter' => 'Aspekt-Inventur, Rollen-Tagebuch und die wichtigsten Prompts',
 	'bl' => array(
 		array( 'h', 'Aspekt-Inventur-Vorlage' ),
@@ -295,15 +296,7 @@ return array(
 			array( 'Morgen', '', '', '', '', '', '' ), array( 'Vormittag', '', '', '', '', '', '' ), array( 'Mittag', '', '', '', '', '', '' ), array( 'Nachmittag', '', '', '', '', '', '' ), array( 'Abend', '', '', '', '', '', '' ),
 		) ),
 		array( 'p', 'Abend-Reflexion: Welche 2–3 Charaktere/Aspekte waren heute am stärksten? Wann habe ich bewusst gesteuert? Was will ich morgen bewusst anwählen?' ),
-		array( 'h', 'Wichtige AI-Prompts (Auswahl)' ),
-		array( 'ul', array(
-			'Allgemeiner Aspekt-Prompt: „Ich habe gerade den [Name des Aspekts] aktiv. Stelle mir nur beobachtende Fragen: Wer beobachtet diesen Aspekt gerade? Was will dieser Aspekt? Welche Kehrseite steckt darin?“',
-			'Kehrseite + Beobachter: „Der [Aspekt-Name] ist gerade aktiv. Stelle mir nacheinander: 1. Wer beobachtet diesen Aspekt? 2. Welche belastende Seite zeigt er? 3. Welche Kehrseite steckt darin? 4. Wie kann ich die Beobachter-Qualität erhöhen?“',
-			'Kernfrage-Prompt: „Stelle mir wiederholt nur die Frage: Wer beobachtet das gerade? Warte auf meine Antwort und stelle die Frage dann erneut. Gib keine Erklärungen.“',
-			'Inventur-Prompt: „Ich habe meine Aspekt-Inventur ausgefüllt. Meine Top-3 sind: […]. Stelle mir 5 beobachtende Fragen, die mir helfen, diese drei Aspekte besser zu steuern und den Beobachter zu stärken.“',
-			'Tages-Integrations-Prompt: „Heute waren folgende Aspekte aktiv: [Liste]. Stelle mir 5 beobachtende Fragen, die mir helfen, die Steuerung zu verbessern und den Beobachter zu stärken.“',
-		) ),
-		array( 'q', 'Ende des Mentor-Portal-Materials. Viel Freude und Klarheit bei der Anwendung. – Matrixxer' ),
+		array( 'q', 'Ende des Mentor-Portal-Materials. Viel Freude und Klarheit bei der Anwendung. – Nicki & Jonathan' ),
 	),
 ),
 

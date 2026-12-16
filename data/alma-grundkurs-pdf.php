@@ -286,7 +286,7 @@ return array(
 		'ki' => array(  ),
 	),
 	't3intro' => array(
-		'titel' => 'Teil III – So arbeitest du hier',
+		'titel' => 'Teil III – So arbeitest du in Teil III',
 		'kurz' => 'So arbeitest du in Teil III',
 		'icon' => '🎭',
 		'unter' => 'Ego-Aspekte und Alltags-Charaktere: das Aspekte-Modul von Nicki & Jonathan.',
@@ -305,11 +305,11 @@ return array(
 				'So ist Teil III aufgebaut. Arbeite in dieser Reihenfolge:',
 				array(
 					'Einstieg in die Aspekte (Kapitel 6–8): das Modell und der Beobachter, die Stimmen im Kopf mit Glaubenssätzen und Triggern, die inneren Anteile des Egos',
-					'Das Ego: ausführliche Grundlagen in acht Kapiteln (Theorie)',
+					'Das Ego: ausführliche Grundlagen in acht Bausteinen (Theorie)',
 					'Die sieben Lektionen: Lektion 0 „Wer ist der Beobachter?“ zieht sich durch alles; Lektion 2 Inventur, 3 Alltagsbeobachtung, 4 Aspekt-Wechsel (Praxis)',
 					'Praxis-Variante mit Alma: dieselben Inhalte in fünf kompakten Lektionen mit Alma als Begleiterin',
 					'Vertiefungen: Wer denkt?, die 12 Hauptaspekte im Detail, Gedanken als Programme, Sind Aspekte bewusst?, Beobachter-Qualität, die Widerstände und die Traumaspekte',
-					'Anhang: Vorlagen, Prompts, Begriffsverzeichnis',
+					'Anhang: Vorlagen und Begriffsverzeichnis',
 				),
 			),
 			array( 'h', 'Auf einen Blick' ),
@@ -660,9 +660,9 @@ return array(
 		'titel' => 'Das Ego – ausführliche Grundlagen',
 		'kurz' => 'Das Ego',
 		'icon' => '🧩',
-		'unter' => 'Aufbau, Struktur, Funktion und Zweck des Alltags-Egos in acht Kapiteln.',
+		'unter' => 'Aufbau, Struktur, Funktion und Zweck des Alltags-Egos in acht Bausteinen.',
 		'bl' => array(
-			array( 'h', 'Ego-Kapitel 1: Was ist das Alltags-Ego?' ),
+			array( 'h', 'Ego-Baustein 1: Was ist das Alltags-Ego?' ),
 			array(
 				'p',
 				'Das Alltags-Ego (auch äußeres Ich, Matrix-Ich oder rechtes Selbst genannt) ist kein festes Wesen und kein unveränderlicher Kern der Person. Es ist ein Konstrukt, das man beim Eintritt in die Matrix erhält. Es dient dazu, in der dichten, linearen Realität der Matrix überhaupt funktionieren zu können.',
@@ -676,7 +676,7 @@ return array(
 				'Die Identifikation ist der entscheidende Punkt. Solange das Ego mit den Lieblingsaspekten verschmolzen ist, fühlt es sich so an, als sei man dieser Aspekt. Man sagt „Ich bin wütend“, „Ich bin der Fleißige“, „Ich bin die Liebevolle“. In Wahrheit ist der Aspekt aktiv und das Ego hat sich mit ihm identifiziert. Der Beobachter (Schauspieler, inneres Ich, Pirscher) ist derjenige, der diese Identifikation sehen und lösen kann. Er ist nicht Teil des Egos.',
 			),
 			array( 'q', 'Das Alltags-Ego ist ein notwendiges Konstrukt für das Leben in der Matrix. Es ist ein Hybrid aus wenigen ausgewählten Aspekten und lebt von der Identifikation mit diesen Aspekten.' ),
-			array( 'h', 'Ego-Kapitel 2: Aufbau und Struktur des Egos' ),
+			array( 'h', 'Ego-Baustein 2: Aufbau und Struktur des Egos' ),
 			array( 'p', 'Die Struktur des Egos ist einfach und gleichzeitig wirkungsvoll. Es besteht aus drei grundlegenden Elementen:' ),
 			array(
 				'ex',
@@ -700,7 +700,7 @@ return array(
 				'Der Beobachter steht außerhalb dieser Struktur. Er sieht die Aspekte, sieht die Auswahl und sieht die Identifikation. Er kann die Identifikation lösen und die Auswahl bewusst verändern. Das Ego kann das nicht von selbst, weil es die Identifikation ist.',
 			),
 			array( 'q', 'Das Ego besteht aus der Auswahl weniger Aspekte und der Identifikation mit ihnen. Die Aspekte sind die Bausteine, das Ego ist die Identifikation.' ),
-			array( 'h', 'Ego-Kapitel 3: Was das Ego macht' ),
+			array( 'h', 'Ego-Baustein 3: Was das Ego macht' ),
 			array( 'p', 'Das Ego hat mehrere zentrale Funktionen im Alltag der Matrix:' ),
 			array(
 				'p',
@@ -723,7 +723,7 @@ return array(
 				'Es begrenzt die Wahrnehmung. Durch die Identifikation mit wenigen Aspekten wird die volle Bandbreite der 12 Aspekte nicht genutzt. Das Ego hält die anderen Aspekte für „nicht ich“ oder aktiviert sie nur unter Druck. Dadurch bleibt viel Potenzial ungenutzt.',
 			),
 			array( 'q', 'Das Ego erzeugt Stabilität und Orientierung, filtert die Wahrnehmung und steuert automatische Reaktionen. Der Preis dafür ist Begrenzung und Identifikation.' ),
-			array( 'h', 'Ego-Kapitel 4: Wofür das Ego da ist' ),
+			array( 'h', 'Ego-Baustein 4: Wofür das Ego da ist' ),
 			array(
 				'p',
 				'Das Ego ist nicht dazu da, überwunden oder zerstört zu werden. Es ist dazu da, in der Matrix funktionieren zu können. Die Matrix ist eine dichte Realität mit klaren Regeln. Ohne eine stabile Schnittstelle wäre es schwer, Beziehungen zu führen, zu arbeiten, zu planen oder überhaupt ein kontinuierliches Leben zu führen. Das Ego ermöglicht Handlung. Durch die Identifikation mit Aspekten entstehen klare Impulse und Rollen. Der Fleißige Aspekt kann handeln, der Liebevolle Aspekt kann unterstützen, der Kritische Aspekt kann prüfen. Ohne diese Rollen wäre vieles im Alltag diffus.',
@@ -741,7 +741,7 @@ return array(
 				'Der Zweck des Egos ist also pragmatisch: Es ist die Bedienoberfläche für die Matrix. Es ist nicht die Wahrheit über dich. Es ist das Werkzeug, mit dem du in der Matrix agierst. Der Beobachter kann das Ego nutzen, ohne sich mit ihm zu verwechseln. Er kann die Aspekte anwählen, die gerade gebraucht werden, und die Identifikation lösen, wenn sie nicht mehr nützlich ist.',
 			),
 			array( 'q', 'Das Ego ist die notwendige Schnittstelle zur Matrix. Es ermöglicht Orientierung, Handlung und Stabilität. Es wird problematisch nur durch die Identifikation, nicht durch seine Existenz.' ),
-			array( 'h', 'Ego-Kapitel 5: Ego, Aspekte und Beobachter – Das Zusammenspiel' ),
+			array( 'h', 'Ego-Baustein 5: Ego, Aspekte und Beobachter – Das Zusammenspiel' ),
 			array( 'p', 'Das Zusammenspiel ist klar, sobald man die Ebenen unterscheidet:' ),
 			array( 'p', 'Die Aspekte sind die Werkzeuge. Es gibt 12 davon (plus Traumaspekte). Sie tragen Gedankenmuster, emotionale Ladungen und Handlungsimpulse. Sie sind flexibel.' ),
 			array( 'p', 'Das Ego ist die Identifikation mit einer kleinen Auswahl dieser Werkzeuge. Es wählt 2–3 Aspekte als Lieblingsaspekte und hält sie für „mich“. Dadurch entsteht das Alltags-Ich.' ),
@@ -754,7 +754,7 @@ return array(
 				'Das Ziel ist nicht, das Ego abzuschaffen. Das Ziel ist, die Identifikation zu lösen, sodass das Ego wieder zum Werkzeug wird. Die Aspekte bleiben verfügbar. Der Beobachter entscheidet, welche genutzt werden. Das Ego verliert die automatische Steuerung, behält aber seine Funktion als Schnittstelle zur Matrix.',
 			),
 			array( 'q', 'Aspekte sind Werkzeuge. Das Ego ist die Identifikation mit einer Auswahl davon. Der Beobachter sieht beides und kann wählen. Das Ego wird zum Werkzeug, sobald die Identifikation gelöst ist.' ),
-			array( 'h', 'Ego-Kapitel 6: Entstehung des Egos' ),
+			array( 'h', 'Ego-Baustein 6: Entstehung des Egos' ),
 			array(
 				'p',
 				'Das Ego entsteht nicht als fertiges Konstrukt. Es formt sich schrittweise nach dem Eintritt in die Matrix. In den ersten Lebensjahren werden die Aspekte durch Wiederholung und Prägung ausgewählt und verfestigt. Was in der frühen Umgebung belohnt, bestraft oder als überlebenswichtig erlebt wird, wird zu den Lieblingsaspekten. Die Identifikation entsteht durch Wiederholung. Ein Aspekt wird immer wieder aktiviert, bestätigt und mit „ich“ verbunden. Mit der Zeit fühlt es sich so an, als sei dieser Aspekt die eigene Natur. Andere Aspekte werden weniger genutzt und bleiben im Hintergrund. Das Ego stabilisiert sich, indem es die Auswahl der Lieblingsaspekte verteidigt und alternative Aspekte als „nicht ich“ behandelt.',
@@ -765,7 +765,7 @@ return array(
 			),
 			array( 'q', 'Das Ego entsteht durch Prägung und Wiederholung. Die Lieblingsaspekte werden früh' ),
 			array( 'p', 'ausgewählt und durch Identifikation verfestigt.' ),
-			array( 'h', 'Ego-Kapitel 7: Ego und Realitätsschöpfung' ),
+			array( 'h', 'Ego-Baustein 7: Ego und Realitätsschöpfung' ),
 			array(
 				'p',
 				'Das Ego erschafft Realität, indem es die Wahrnehmung filtert und automatische Reaktionen steuert. Was durch die Brille der Lieblingsaspekte gesehen wird, wird verstärkt. Was nicht passt, wird abgewertet oder ausgeblendet. Dadurch entsteht eine subjektive Realität, die zum Selbstbild passt.',
@@ -779,7 +779,7 @@ return array(
 				'Mit dem Beobachter verändert sich die Schöpfung. Sobald Distanz da ist, kann der Aspekt gesehen und abgewählt werden. Die automatische Schöpfung wird unterbrochen. Neue Aspekte können bewusst angewählt werden. Die Realität wird nicht mehr ausschließlich durch die Identifikation des Egos bestimmt, sondern durch die Wahl des Beobachters.',
 			),
 			array( 'q', 'Das Ego erschafft Realität durch Filterung und automatische Aspekt-Aktivierung. Der Beobachter unterbricht diese automatische Schöpfung und ermöglicht bewusste Wahl.' ),
-			array( 'h', 'Ego-Kapitel 8: Ego und Widerstand' ),
+			array( 'h', 'Ego-Baustein 8: Ego und Widerstand' ),
 			array(
 				'p',
 				'Widerstände entstehen oft aus der Identifikation des Egos. Wenn ein Aspekt oder das Selbstbild bedroht wird, reagiert das Ego mit Widerstand. Der Widerstand ist der Versuch, die Stabilität der Identifikation zu bewahren. Er kann sich als Ablehnung, Rechtfertigung, Angst oder Kampf zeigen.',
@@ -1012,7 +1012,7 @@ return array(
 		),
 	),
 	'alma5' => array(
-		'titel' => 'Praxis-Variante mit Alma: die fünf Lektionen',
+		'titel' => 'Die fünf Alma-Lektionen',
 		'kurz' => 'Die fünf Alma-Lektionen',
 		'icon' => '🦋',
 		'unter' => 'Dieselben Inhalte wie in den sieben Lektionen, kompakt in fünf Lektionen mit „Jetzt üben“, Reflexion und optionaler Begleitung durch Alma. Die Nummerierung gilt nur für diese fünf (Alma-Lektion 1 bis 5).',
@@ -1220,7 +1220,7 @@ return array(
 		'ki' => array(  ),
 	),
 	'haupt12' => array(
-		'titel' => 'Die 12 Hauptaspekte im Detail',
+		'titel' => 'Vertiefung: Die 12 Hauptaspekte',
 		'kurz' => 'Die 12 Hauptaspekte',
 		'icon' => '🎨',
 		'unter' => '',
@@ -1665,7 +1665,7 @@ return array(
 		),
 	),
 	'gedanken' => array(
-		'titel' => 'Gedanken als Programme',
+		'titel' => 'Vertiefung: Gedanken als Programme',
 		'kurz' => 'Gedanken als Programme',
 		'icon' => '💡',
 		'unter' => 'Dieses Kapitel verbindet das Ego, die Aspekte und den Beobachter zu einem durchgehenden Bild: Wie ein Gedanke entsteht, wer den Aspekt wählt und warum Gedanke und Gefühl immer gemeinsam kommen.',
@@ -1801,7 +1801,7 @@ return array(
 		),
 	),
 	'bewusst' => array(
-		'titel' => 'Sind Aspekte bewusst? Wer denkt? Wer wählt?',
+		'titel' => 'Vertiefung: Sind Aspekte bewusst?',
 		'kurz' => 'Sind Aspekte bewusst?',
 		'icon' => '🪞',
 		'unter' => 'Diese Fragen gehören zum Kern der Aspekte-Lehre und der Beobachter-Arbeit.',
@@ -1850,7 +1850,7 @@ return array(
 		'ki' => array(  ),
 	),
 	'bq' => array(
-		'titel' => 'Beobachter-Qualität, Techniken und Praxis',
+		'titel' => 'Vertiefung: Beobachter-Qualität',
 		'kurz' => 'Beobachter-Qualität',
 		'icon' => '👁',
 		'unter' => '',
@@ -1979,7 +1979,7 @@ return array(
 		),
 	),
 	'wid' => array(
-		'titel' => 'Widerstände – der gesamte Prozess',
+		'titel' => 'Vertiefung: Widerstände',
 		'kurz' => 'Widerstände',
 		'icon' => '🧱',
 		'unter' => 'Nur wer seine inneren Widerstände kennt, hört auf, gegen sie anzukämpfen. Gefühle unterdrücken, verdrängen oder schönreden ist Widerstand, und Widerstand ist die Tarnung für die Angst dahinter.',
@@ -2082,7 +2082,7 @@ return array(
 		),
 	),
 	'trauma' => array(
-		'titel' => 'Die Traumaspekte',
+		'titel' => 'Vertiefung: Die Traumaspekte',
 		'kurz' => 'Traumaspekte',
 		'icon' => '🌑',
 		'unter' => '',
@@ -2159,37 +2159,6 @@ return array(
 					'Etikettieren: das innere Benennen („Gedanke“, „Aspekt“, „Wut“), das Abstand schafft.',
 					'Aspekt-Stopp: Aspekt erkennen, drei Atemzüge, Kernfrage, Entscheidung.',
 					'Kernfrage: „Wer beobachtet das gerade?“',
-				),
-			),
-		),
-		'ki' => array(  ),
-	),
-	'umrechnung' => array(
-		'titel' => 'Umrechnung der bisherigen 16 Oberaspekte',
-		'kurz' => 'Umrechnung der 16 Oberaspekte',
-		'icon' => '🔁',
-		'unter' => '',
-		'bl' => array(
-			array( 'p', 'Die früheren 16 Oberaspekte sind auf die 12 Hauptaspekte umgestellt. Einträge, die du früher gemacht hast, werden entsprechend übernommen.' ),
-			array(
-				'ul',
-				array(
-					'Der Wütende → Wütender Aspekt',
-					'Der Ängstliche → Ängstlicher Aspekt',
-					'Der Optimist → Spielerischer / Leichter Aspekt',
-					'Der Pessimist → Depressiver Aspekt',
-					'Der Tollpatsch → Tollpatschiger / Unsicherer Aspekt',
-					'Der Verliebte → Liebevoller Aspekt',
-					'Der Streber → Fleißiger / Leistungs-Aspekt',
-					'Der Clown → Spielerischer / Leichter Aspekt',
-					'Der Schüchterne → Tollpatschiger / Unsicherer Aspekt',
-					'Der Lügner → Eitler / Selbstwert-Aspekt',
-					'Der Helfer → Liebevoller Aspekt',
-					'Der Kontrollierende → Ängstlicher Aspekt',
-					'Der Müde → Fauler / Vermeidender Aspekt',
-					'Das Kind → Selbstmitleidiger Aspekt',
-					'Die Chef-Rolle → Eitler / Selbstwert-Aspekt',
-					'Die Partner-Rolle → Liebevoller Aspekt',
 				),
 			),
 		),
