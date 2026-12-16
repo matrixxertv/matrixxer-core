@@ -17,5 +17,19 @@ foreach ( array_merge( mxagk_reihenfolge(), array( 'teil1', 'teil3' ) ) as $k ) 
 $t( false !== strpos( mxagk_menu_html(), 'gk=m8' ), 'Menü enthält Modul 8' );
 foreach ( array( 'm1','m2','m3','m4','m5','m6','m7','m8','modul9','sonder','aspekte','beobachter','theorie' ) as $k ) { $t( ! empty( $d[ $k ]['tx'] ), "Theorie $k" ); }
 foreach ( mxagk_teil1() as $k ) { $t( ! empty( $d[ $k ]['kern'] ) && false !== strpos( mxagk_html( $k ), 'Kernaussage' ), "Kernaussage $k" ); }
+// Geführte Lektion (Alma): Schritte, Zustände, Abläufe
+if ( ! function_exists( 'sanitize_textarea_field' ) ) { function sanitize_textarea_field( $s ) { return trim( strip_tags( (string) $s ) ); } }
+$st = mxagk_les_schritte( 'm1' ); $t( 10 === count( $st ), 'Lektion Modul 1: 10 Schritte (3 Theorie, Kernaussage, 4 Übungen, 2 Werkzeuge)' );
+$o = mxagk_html( 'm1' ); $t( false !== strpos( $o, 'Lektion beginnen' ) && false !== strpos( $o, 'Zum Nachlesen' ) && false === strpos( $o, 'KI-Prompts' ), 'Startkarte, Nachlesen, keine Prompts im Lehrtext' );
+$GLOBALS['MXT_META'][1]['mxagk_les'] = array( 'm1' => array( 'step' => 1, 'gest' => 1, 'done' => 0, 'msgs' => array() ) );
+$o = mxagk_html( 'm1' ); $t( false !== strpos( $o, 'Schritt 2 von 10' ) && false !== strpos( $o, 'Verstanden, weiter' ), 'Lektion läuft: Schritt 2' );
+$GLOBALS['MXT_META'][1]['mxagk_les']['m1']['done'] = 1; $o = mxagk_html( 'm1' ); $t( false !== strpos( $o, 'Lektion beendet' ) && 6 === substr_count( $o, 'class="agk-ul"' ), 'Abschlusskarte mit 6 Übungen und Werkzeugen' );
+$GLOBALS['MXT_META'] = array();
+$lauf = function ( $a, $post ) { $_POST = $post; try { foreach ( $GLOBALS['MXT_HOOKS'][ 'wp_ajax_' . $a ] as $cb ) { $cb(); } } catch ( MxtStop $e ) { return $e->payload; } return null; };
+$r = $lauf( 'mxagk_start', array( 'k' => 'm1' ) ); $t( ! empty( $r['success'] ), 'Start' );
+$r = $lauf( 'mxagk_weiter', array( 'k' => 'm1' ) ); $t( 1 === (int) $GLOBALS['MXT_META'][1]['mxagk_les']['m1']['step'], 'Weiter: Schritt 2' );
+$r = $lauf( 'mxagk_senden', array( 'k' => 'm1', 'msg' => 'Was heißt das?' ) ); $t( ! empty( $r['success'] ) && 2 === count( $GLOBALS['MXT_META'][1]['mxagk_les']['m1']['msgs'] ), 'Zwischenfrage wird gespeichert und beantwortet' );
+for ( $q = 0; $q < 10; $q++ ) { $lauf( 'mxagk_weiter', array( 'k' => 'm1' ) ); } $t( ! empty( $GLOBALS['MXT_META'][1]['mxagk_les']['m1']['done'] ), 'Lektion lässt sich abschließen' );
+$lauf( 'mxagk_neu', array( 'k' => 'm1' ) ); $t( 0 === (int) $GLOBALS['MXT_META'][1]['mxagk_les']['m1']['step'] && empty( $GLOBALS['MXT_META'][1]['mxagk_les']['m1']['done'] ), 'Noch einmal durchgehen setzt zurück' );
 echo $f ? "$f Fehler\n" : "Alle Tests bestanden\n";
 exit( $f ? 1 : 0 );
