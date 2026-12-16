@@ -180,3 +180,29 @@ function mxagk_html( $k = '' ) {
 	}
 	return $h . mxagk_nav( $k ) . '</div>';
 }
+
+// Wissen für die Wissens-KI (Matrixxer AI Mind): die ganze Lehre des Grundkurses als Text (Theorie vollständig, Praxis als Überblick mit Verweis in den Kurs)
+function mxagk_wissen() {
+	static $c = null; if ( null !== $c ) { return $c; }
+	$d = mxagk_daten(); $o = "Der Grundkurs in Wandel mit Alma (Bewusstseins- und Persönlichkeitstraining, Mentor Portal). Zentrale Aussage: Du bist Schöpfer Deiner eigenen Realität. Aufbau: Teil I Grundkurs (Module 1–8), Teil II Alltags-Werkzeuge, Teil III Modul 9 (Ego-Aspekte und Alltags-Charaktere). Die geführten Übungen mit Schritten, die Prompts und die Vorlagen stehen im Kurs im Mentor Portal (Wandel mit Alma, Reiter Grundkurs).\n\n";
+	foreach ( mxagk_reihenfolge() as $k ) {
+		if ( empty( $d[ $k ] ) ) { continue; }
+		$s = $d[ $k ]; $o .= '## ' . $s['titel'] . "\n";
+		if ( ! empty( $s['unter'] ) ) { $o .= $s['unter'] . "\n"; }
+		foreach ( (array) ( $s['tx'] ?? array() ) as $a ) { $o .= '### ' . $a[0] . "\n" . implode( "\n", $a[1] ) . "\n"; }
+		if ( ! empty( $s['kern'] ) ) { $o .= 'Kernaussage: ' . $s['kern'] . "\n"; }
+		if ( isset( $s['ex'] ) ) { $o .= 'Übungen im Kurs: ' . implode( '; ', array_map( function ( $e ) { return preg_replace( '/^Übung \d+:\s*/u', '', $e[0] ); }, $s['ex'] ) ) . "\n"; }
+		if ( isset( $s['tools'] ) ) { foreach ( $s['tools'] as $t ) { $o .= '- ' . $t[0] . ': ' . $t[1] . "\n"; } }
+		foreach ( (array) ( $s['bl'] ?? array() ) as $b ) {
+			if ( 'anhang' === $k ) { break; } // Vorlagen und Prompts bleiben im Kurs
+			if ( 'h' === $b[0] ) { $o .= '### ' . $b[1] . "\n"; }
+			elseif ( 'p' === $b[0] || 'q' === $b[0] ) { $o .= $b[1] . "\n"; }
+			elseif ( 'ul' === $b[0] ) { foreach ( $b[1] as $x ) { $o .= '- ' . $x . "\n"; } }
+			elseif ( 'ex' === $b[0] ) { $o .= 'Übung: ' . $b[1] . " (Schritte im Kurs)\n"; }
+			elseif ( 'tab' === $b[0] && 'aspekte' === $k ) { $o .= implode( ' | ', $b[1] ) . "\n"; foreach ( $b[2] as $z ) { $o .= implode( ' | ', $z ) . "\n"; } }
+			elseif ( 'tab' === $b[0] && 'theorie' === $k ) { foreach ( $b[2] as $z ) { $o .= '- Aspekt denkt: ' . $z[0] . ' / Beobachter beobachtet: ' . $z[1] . "\n"; } }
+		}
+		$o .= "\n";
+	}
+	return $c = trim( $o );
+}

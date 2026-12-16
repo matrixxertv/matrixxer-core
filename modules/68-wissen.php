@@ -610,6 +610,7 @@ function mxw_kurswissen() {
 		'COGNITUS, Erwachen' => function_exists( 'mxew_wissen' ) ? mxew_wissen() : '',
 		'COGNITUS, Dissoziation' => ( function_exists( 'mxdz_wissen' ) ? mxdz_wissen() : '' ) . ( function_exists( 'mxdu_wissen' ) ? mxdu_wissen() : '' ),
 		'ALMA, Wandel und Deep Dive' => function_exists( 'mxam_wissen' ) ? mxam_wissen( 'alma' ) : '',
+		'ALMA, Grundkurs (Bewusstseins- und Persönlichkeitstraining)' => function_exists( 'mxagk_wissen' ) ? mxagk_wissen() : '',
 	);
 	$o = '';
 	foreach ( $q as $k => $v ) { $v = trim( (string) $v ); if ( '' !== $v ) { $o .= "### " . $k . "\n" . $v . "\n\n"; } }
