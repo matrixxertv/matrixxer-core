@@ -1107,11 +1107,34 @@ function mxkt_start_karte( $it, $k ) {
 	return $st . '<div class="mxkt-sk"><small>' . ( $tr ? '🏋 Worum es in dieser Übung geht' : '🔔 Worum es in dieser Stunde geht' ) . '</small><h3>' . esc_html( $it['titel'] ) . '</h3><p>' . esc_html( $it['text'] ) . '</p><p>' . $min . esc_html( mxkt_name() ) . ( $tr ? ' erklärt dir zuerst kurz die Theorie und begleitet dich dann beim Üben. Mit „Pause“ kannst du jederzeit unterbrechen.' : ( function_exists( 'mxkt_kap_ist' ) && mxkt_kap_ist( $it['id'] ) ? ' trägt dir den Stoff Teil für Teil vor. Nach jedem Teil kannst du Fragen stellen. Du kannst jederzeit aufhören und später genau hier weitermachen.' : ' begrüßt dich, erklärt Schritt für Schritt, fragt nach und beendet die Stunde selbst, sobald das Ziel erreicht ist. Mit „Pause“ kannst du jederzeit unterbrechen und später genau hier weitermachen.' ) ) . '</p>' . $emp
 		. '<a class="mxk-btn" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $k, 'los' => 1 ) ) ) . '">' . ( $tr ? '▶ Übung beginnen' : '▶ Stunde beginnen' ) . '</a>' . $par . '</div>';
 }
-function mxkt_ende_karte( $it, $k ) {
-	$nx = mxkt_aktuell(); $zu = ( $nx && $nx['id'] !== $k ) ? '<div class="mxtf-fn"><small>Als Nächstes</small><b>' . esc_html( $nx['titel'] ) . '</b></div>' : '';
-	return ( function_exists( 'mxtf_sitzung_css' ) ? mxtf_sitzung_css() : '' ) . '<div class="mxk-card mxtf-fertig"><div class="mxtf-fh" style="color:#fff!important;-webkit-text-fill-color:#fff!important">✔ Stunde beendet</div><div class="mxtf-fb"><h3>' . esc_html( $it['titel'] ) . '</h3><p>Diese Stunde ist abgeschlossen. ' . esc_html( mxkt_name() ) . ' hat sich das Wichtige gemerkt. Das Gespräch steht oben zum Nachlesen da.</p></div>' . $zu
-		. '<div class="mxtf-fk">' . ( $nx && $nx['id'] !== $k ? '<a class="mxk-btn" style="display:block;text-align:center;margin:12px 0 8px" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $nx['id'] ) ) ) . '">Nächste Stunde ansehen</a>' : '' ) . '<a class="mxk-btn mxk-btn2" style="display:block;text-align:center;margin:8px 0" href="' . esc_url( mxkt_url() ) . '">Zur Übersicht</a><p class="mxk-small" style="text-align:center;margin:6px 0 0"><a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $k, 'offen' => 1 ) ) ) . '">Noch etwas zu dieser Stunde fragen</a></p></div></div>';
+// Übungen, die zu einer Lektion gehören (zeigt die Abschlusskarte der Stunde)
+function mxkt_lektion_uebungen( $k ) { $m = array( 'l1_1' => array( 'e1', 'e10', 'c0a' ) ); return $m[ $k ] ?? array(); }
+function mxkt_kurz( $t, $max = 150 ) {
+	$t = trim( preg_replace( '/\s+/u', ' ', (string) $t ) ); if ( mb_strlen( $t ) <= $max ) { return $t; }
+	$z = mb_substr( $t, 0, $max ); $p = mb_strrpos( $z, '. ' ); if ( false !== $p && $p > 50 ) { return mb_substr( $z, 0, $p + 1 ); }
+	return rtrim( mb_substr( $z, 0, (int) mb_strrpos( $z, ' ' ) ), ',;:' ) . ' …';
 }
+function mxkt_ende_karte( $it, $k ) {
+	$nx = mxkt_aktuell(); $items = mxkt_items();
+	$css = '<style>.mxkt .mxkt-ende,.mxkt-ende{margin:12px 0;border-radius:18px;overflow:hidden;border:1px solid #c4b8ec;background:#ece6f9;color:#241a4a!important;-webkit-text-fill-color:#241a4a!important}.mxkt-ende *{color:#241a4a!important;-webkit-text-fill-color:#241a4a!important}.mxkt-ende .mxkt-eh{background:#2f8a5f;padding:14px 18px;font-weight:800;font-size:1.05rem}.mxkt-ende .mxkt-eh,.mxkt-ende .mxkt-eh *{color:#fff!important;-webkit-text-fill-color:#fff!important}.mxkt-ende .mxkt-eb{padding:16px 18px}.mxkt-ende h3{margin:0 0 8px;font-size:1.25rem;line-height:1.25}.mxkt-ende p{margin:0 0 10px;line-height:1.5}.mxkt-ende .mxkt-eu{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:#f8f4ff;border:1px solid #d6cdf2}.mxkt-ende .mxkt-eu b{display:block;margin:0 0 4px}.mxkt-ende .mxkt-eu span{display:block;font-size:.92rem;color:#4a3a8a!important;-webkit-text-fill-color:#4a3a8a!important;margin-top:4px}.mxkt-ende .mxkt-ef form{display:block!important;margin:0!important}.mxkt-ende button.mxkt-el{width:100%;cursor:pointer;font-size:1rem;background:#d9b95f!important}.mxkt-ende .mxkt-el{display:block;margin:14px 0 0;padding:13px 16px;border-radius:14px;background:#d9b95f;border:1px solid #b8932f;text-align:center;font-weight:700;text-decoration:none}.mxkt-ende .mxkt-en{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:#f8f4ff;border:1px solid #d6cdf2}.mxkt-ende .mxkt-en small{display:block;color:#4a3a8a!important;-webkit-text-fill-color:#4a3a8a!important;font-weight:700}.mxkt-ende a{text-decoration:underline}.mxkt-ende a.mxkt-el{text-decoration:none}</style>';
+	$wann = array( 'morgen' => 'gleich nach dem Aufwachen', 'abend' => 'abends vor dem Einschlafen', 'nacht' => 'nachts', 'tag' => 'tagsüber, zwischendurch' );
+	$u = ''; $ids = mxkt_lektion_uebungen( $k );
+	foreach ( $ids as $id ) {
+		if ( ! isset( $items[ $id ] ) ) { continue; } $x = $items[ $id ]; $z = mxkt_zeit( $id, $x ); $d = (int) mxkt_tage_soll( $x );
+		$u .= '<div class="mxkt-eu"><b>' . esc_html( $x['titel'] ) . '</b>' . esc_html( mxkt_kurz( $x['text'] ) ) . '<span>Wann: ' . esc_html( $wann[ $z ] ?? 'tagsüber' ) . ' · Dauer: ' . $d . ( 'technik' === $x['art'] ? ( 1 === $d ? ' Nacht' : ' Nächte' ) : ( 1 === $d ? ' Tag' : ' Tage' ) ) . '</span></div>';
+	}
+	if ( '' !== $u ) { $u = '<p style="margin-top:14px"><b>Deine Übungen zu dieser Stunde</b></p>' . $u . '<div class="mxkt-ef">' . mxkt_form( 'mxkt_lektion_start', array( 'k' => $k ), 'Zu meinen Übungen', 'mxkt-el' ) . '</div>'; }
+	$zu = ( $nx && $nx['id'] !== $k ) ? '<div class="mxkt-en"><small>Als Nächstes</small><a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $nx['id'] ) ) ) . '">' . esc_html( $nx['titel'] ) . '</a></div>' : '';
+	return $css . '<div class="mxkt-ende"><div class="mxkt-eh">✔ Stunde beendet</div><div class="mxkt-eb"><h3>' . esc_html( $it['titel'] ) . '</h3><p>Diese Stunde ist abgeschlossen. ' . esc_html( mxkt_name() ) . ' hat sich das Wichtige gemerkt. Das Gespräch steht oben zum Nachlesen da.</p>' . $u . $zu
+		. '<p style="text-align:center;margin:14px 0 0"><a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $k, 'offen' => 1 ) ) ) . '">Noch etwas zu dieser Stunde fragen</a></p></div></div>';
+}
+
+// Übungen einer Lektion starten (laufen parallel, stehen unter Heute) und dorthin springen
+add_action( 'admin_post_mxkt_lektion_start', function () {
+	mxkt_post_ok(); $k = sanitize_key( $_POST['k'] ?? '' ); $p = mxkt_prog(); $it = mxkt_items(); $l = (array) ( $p['aktiv'] ?? array() );
+	foreach ( mxkt_lektion_uebungen( $k ) as $id ) { if ( isset( $it[ $id ] ) && ! isset( $p['done'][ $id ] ) && ! in_array( $id, $l, true ) ) { $l[] = $id; } }
+	$p['aktiv'] = array_values( $l ); mxkt_prog_save( $p ); mxkt_zurueck( array( 'v' => 'heute', 't' => 'tag', 'm' => 'parallel' ) );
+} );
 function mxkt_ende_chat( $c ) { $l = $c ? end( $c ) : null; return $l && 's' === ( $l['r'] ?? '' ) && 0 === strpos( (string) $l['t'], '✔ Die Stunde ist beendet' ); }
 
 // Der aktuelle Schritt: Lektion, Training mit Check-in oder Auswertung
