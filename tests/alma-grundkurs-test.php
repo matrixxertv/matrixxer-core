@@ -8,12 +8,12 @@ if ( ! function_exists( 'mxtf_url' ) ) { function mxtf_url( $q = array() ) { ret
 if ( ! function_exists( 'mxtf_name' ) ) { function mxtf_name() { return 'Alma'; } }
 require dirname( __DIR__ ) . '/modules/141-alma-grundkurs.php';
 $f = 0; $t = function ( $ok, $n ) use ( &$f ) { if ( ! $ok ) { $f++; echo "FEHLER: $n\n"; } };
-$d = mxgk_daten();
-foreach ( mxgk_reihenfolge() as $k ) { $t( isset( $d[ $k ] ), "Seite $k fehlt" ); }
-foreach ( mxgk_teil1() as $k ) { $t( 4 === count( $d[ $k ]['ex'] ) && 6 === count( $d[ $k ]['pr'] ), "Modul $k: 4 Übungen, 6 Prompts" ); }
+$d = mxagk_daten();
+foreach ( mxagk_reihenfolge() as $k ) { $t( isset( $d[ $k ] ), "Seite $k fehlt" ); }
+foreach ( mxagk_teil1() as $k ) { $t( 4 === count( $d[ $k ]['ex'] ) && 6 === count( $d[ $k ]['pr'] ), "Modul $k: 4 Übungen, 6 Prompts" ); }
 $t( 10 === count( $d['werkzeuge']['tools'] ), '10 Werkzeuge' );
-$o = mxgk_html(); $t( 9 === substr_count( $o, 'class="gk-k"' ), 'Übersicht: 9 Kacheln' );
-foreach ( array_merge( mxgk_reihenfolge(), array( 'teil1' ) ) as $k ) { $h = mxgk_html( $k ); $t( strlen( $h ) > 400 && false === stripos( $h, 'ärztlich' ), "Render $k" ); }
-$t( false !== strpos( mxgk_menu_html(), 'gk=m8' ), 'Menü enthält Modul 8' );
+$o = mxagk_html(); $t( 9 === substr_count( $o, 'class="gk-k"' ), 'Übersicht: 9 Kacheln' );
+foreach ( array_merge( mxagk_reihenfolge(), array( 'teil1' ) ) as $k ) { $h = mxagk_html( $k ); $t( strlen( $h ) > 400 && false === stripos( $h, 'ärztlich' ), "Render $k" ); }
+$t( false !== strpos( mxagk_menu_html(), 'gk=m8' ), 'Menü enthält Modul 8' );
 echo $f ? "$f Fehler\n" : "Alle Tests bestanden\n";
 exit( $f ? 1 : 0 );

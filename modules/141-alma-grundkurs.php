@@ -4,37 +4,37 @@
    Alles öffnet auf der Bühne (kein Seitenwechsel): Kacheln als Übersicht, Inhalte klappen auf der Seite auf. Menü links, Bühne in der Mitte. */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-function mxgk_daten() {
+function mxagk_daten() {
 	static $d = null;
 	if ( null === $d ) { $d = include dirname( __DIR__ ) . '/data/alma-grundkurs.php'; if ( ! is_array( $d ) ) { $d = array(); } }
 	return $d;
 }
 
 // Ordnung der Seiten (Schlüssel => Teil-Überschrift im Menü)
-function mxgk_teil1() { return array( 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8' ); }
-function mxgk_reihenfolge() { return array_merge( array( 'einfuehrung' ), mxgk_teil1(), array( 'werkzeuge', 'modul9', 'sonder', 'aspekte', 'beobachter', 'theorie', 'anhang' ) ); }
+function mxagk_teil1() { return array( 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8' ); }
+function mxagk_reihenfolge() { return array_merge( array( 'einfuehrung' ), mxagk_teil1(), array( 'werkzeuge', 'modul9', 'sonder', 'aspekte', 'beobachter', 'theorie', 'anhang' ) ); }
 
-function mxgk_url( $k = '' ) {
+function mxagk_url( $k = '' ) {
 	$q = array( 'v' => 'grundkurs' ); if ( '' !== $k ) { $q['gk'] = $k; }
 	return function_exists( 'mxtf_url' ) ? mxtf_url( $q ) : add_query_arg( $q );
 }
-function mxgk_p( $k = '' ) { return 'v=grundkurs' . ( '' !== $k ? '&gk=' . $k : '' ); }
+function mxagk_p( $k = '' ) { return 'v=grundkurs' . ( '' !== $k ? '&gk=' . $k : '' ); }
 
 // Menü links (Gruppe "gk")
-function mxgk_menu_html() {
-	$d = mxgk_daten();
-	$a = function ( $ic, $t, $k, $s = '', $cl = '' ) { return '<a class="mxb-i' . $cl . '" data-p="' . esc_attr( mxgk_p( $k ) ) . '" href="' . esc_url( mxgk_url( $k ) ) . '"><i>' . $ic . '</i><span>' . esc_html( $t ) . ( '' !== $s ? '<small>' . esc_html( $s ) . '</small>' : '' ) . '</span></a>'; };
+function mxagk_menu_html() {
+	$d = mxagk_daten();
+	$a = function ( $ic, $t, $k, $s = '', $cl = '' ) { return '<a class="mxb-i' . $cl . '" data-p="' . esc_attr( mxagk_p( $k ) ) . '" href="' . esc_url( mxagk_url( $k ) ) . '"><i>' . $ic . '</i><span>' . esc_html( $t ) . ( '' !== $s ? '<small>' . esc_html( $s ) . '</small>' : '' ) . '</span></a>'; };
 	$h = $a( '📚', 'Grundkurs-Übersicht', '', 'Alle Teile als Kacheln' );
 	$h .= $a( $d['einfuehrung']['icon'], 'Einführung & Gesamtkonzept', 'einfuehrung' );
 	$m = '';
-	foreach ( mxgk_teil1() as $i => $k ) { $m .= $a( $d[ $k ]['icon'], $d[ $k ]['kurz'], $k, '', ' mxb-s' ); }
-	$h .= '<a class="mxb-i" data-p="' . esc_attr( mxgk_p( 'teil1' ) ) . '" href="' . esc_url( mxgk_url( 'teil1' ) ) . '"><i>🧱</i><span>Teil I – Grundkurs<small>Theorie &amp; Praxis, Module 1–8</small></span></a>';
+	foreach ( mxagk_teil1() as $i => $k ) { $m .= $a( $d[ $k ]['icon'], $d[ $k ]['kurz'], $k, '', ' mxb-s' ); }
+	$h .= '<a class="mxb-i" data-p="' . esc_attr( mxagk_p( 'teil1' ) ) . '" href="' . esc_url( mxagk_url( 'teil1' ) ) . '"><i>🧱</i><span>Teil I – Grundkurs<small>Theorie &amp; Praxis, Module 1–8</small></span></a>';
 	$h .= '<details class="mxb-m"><summary><b>Module 1–8</b><em>8</em></summary>' . $m . '</details>';
 	foreach ( array( 'werkzeuge', 'modul9', 'sonder', 'aspekte', 'beobachter', 'theorie', 'anhang' ) as $k ) { $h .= $a( $d[ $k ]['icon'], $d[ $k ]['titel'], $k ); }
 	return $h;
 }
 
-function mxgk_css() {
+function mxagk_css() {
 	return '<style>'
 		. '.mxgk{color:#2b2210;font-size:1rem;line-height:1.6}'
 		. '.mxgk *{box-sizing:border-box}'
@@ -69,23 +69,23 @@ function mxgk_css() {
 		. '</style>';
 }
 
-function mxgk_kopf( $kl, $titel, $unter = '' ) {
+function mxagk_kopf( $kl, $titel, $unter = '' ) {
 	return '<div class="gk-kopf"><small>' . esc_html( $kl ) . '</small><h3>' . esc_html( $titel ) . '</h3>' . ( '' !== $unter ? '<p>' . esc_html( $unter ) . '</p>' : '' ) . '</div>';
 }
-function mxgk_kachel( $k, $ic, $t, $s ) {
-	return '<a class="gk-k" data-p="' . esc_attr( mxgk_p( $k ) ) . '" href="' . esc_url( mxgk_url( $k ) ) . '"><i>' . $ic . '</i><b>' . esc_html( $t ) . '</b><span>' . esc_html( $s ) . '</span></a>';
+function mxagk_kachel( $k, $ic, $t, $s ) {
+	return '<a class="gk-k" data-p="' . esc_attr( mxagk_p( $k ) ) . '" href="' . esc_url( mxagk_url( $k ) ) . '"><i>' . $ic . '</i><b>' . esc_html( $t ) . '</b><span>' . esc_html( $s ) . '</span></a>';
 }
-function mxgk_uebung( $titel, $schritte, $offen = false ) {
+function mxagk_uebung( $titel, $schritte, $offen = false ) {
 	$h = '<details class="gk-d"' . ( $offen ? ' open' : '' ) . '><summary>' . esc_html( $titel ) . '</summary><div><ol>';
 	foreach ( (array) $schritte as $s ) { $h .= '<li>' . esc_html( $s ) . '</li>'; }
 	return $h . '</ol></div></details>';
 }
-function mxgk_prompts( $titel, $liste ) {
+function mxagk_prompts( $titel, $liste ) {
 	$h = '<details class="gk-d"><summary>' . esc_html( $titel ) . '</summary><div>';
 	foreach ( (array) $liste as $s ) { $h .= '<div class="gk-pr">' . esc_html( $s ) . '</div>'; }
 	return $h . '</div></details>';
 }
-function mxgk_tabelle( $kopf, $zeilen ) {
+function mxagk_tabelle( $kopf, $zeilen ) {
 	$h = '<div class="gk-tab"><table><thead><tr>';
 	foreach ( $kopf as $c ) { $h .= '<th>' . esc_html( $c ) . '</th>'; }
 	$h .= '</tr></thead><tbody>';
@@ -93,7 +93,7 @@ function mxgk_tabelle( $kopf, $zeilen ) {
 	return $h . '</tbody></table></div>';
 }
 // Blöcke einer Seite: Überschrift öffnet einen Abschnitt, bis die nächste Überschrift kommt (klappt auf der Seite auf)
-function mxgk_blocks( $bl ) {
+function mxagk_blocks( $bl ) {
 	$h = ''; $offen = false;
 	$zu = function () use ( &$h, &$offen ) { if ( $offen ) { $h .= '</div></details>'; $offen = false; } };
 	foreach ( $bl as $b ) {
@@ -104,57 +104,57 @@ function mxgk_blocks( $bl ) {
 			case 'ex': $h .= '<p><b>' . esc_html( $b[1] ) . '</b></p><ol>'; foreach ( $b[2] as $x ) { $h .= '<li>' . esc_html( $x ) . '</li>'; } $h .= '</ol>'; break;
 			case 'pr': foreach ( $b[1] as $x ) { $h .= '<div class="gk-pr">' . esc_html( $x ) . '</div>'; } break;
 			case 'q': $zu(); $h .= '<div class="gk-q">' . esc_html( $b[1] ) . '</div>'; break;
-			case 'tab': $h .= mxgk_tabelle( $b[1], $b[2] ); break;
+			case 'tab': $h .= mxagk_tabelle( $b[1], $b[2] ); break;
 		}
 	}
 	$zu();
 	return $h;
 }
-function mxgk_nav( $k ) {
-	$r = mxgk_reihenfolge(); $d = mxgk_daten(); $i = array_search( $k, $r, true ); $h = '<div class="gk-nav">';
-	if ( false !== $i && $i > 0 ) { $h .= '<a data-p="' . esc_attr( mxgk_p( $r[ $i - 1 ] ) ) . '" href="' . esc_url( mxgk_url( $r[ $i - 1 ] ) ) . '">‹ Zurück</a>'; }
-	$h .= '<a data-p="' . esc_attr( mxgk_p() ) . '" href="' . esc_url( mxgk_url() ) . '">📚 Übersicht</a>';
-	if ( false !== $i && $i < count( $r ) - 1 ) { $h .= '<a class="nx" data-p="' . esc_attr( mxgk_p( $r[ $i + 1 ] ) ) . '" href="' . esc_url( mxgk_url( $r[ $i + 1 ] ) ) . '">Weiter ›</a>'; }
+function mxagk_nav( $k ) {
+	$r = mxagk_reihenfolge(); $d = mxagk_daten(); $i = array_search( $k, $r, true ); $h = '<div class="gk-nav">';
+	if ( false !== $i && $i > 0 ) { $h .= '<a data-p="' . esc_attr( mxagk_p( $r[ $i - 1 ] ) ) . '" href="' . esc_url( mxagk_url( $r[ $i - 1 ] ) ) . '">‹ Zurück</a>'; }
+	$h .= '<a data-p="' . esc_attr( mxagk_p() ) . '" href="' . esc_url( mxagk_url() ) . '">📚 Übersicht</a>';
+	if ( false !== $i && $i < count( $r ) - 1 ) { $h .= '<a class="nx" data-p="' . esc_attr( mxagk_p( $r[ $i + 1 ] ) ) . '" href="' . esc_url( mxagk_url( $r[ $i + 1 ] ) ) . '">Weiter ›</a>'; }
 	return $h . '</div>';
 }
 
-function mxgk_html( $k = '' ) {
-	$d = mxgk_daten(); $nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma';
-	$h = mxgk_css() . '<div class="mxgk">';
+function mxagk_html( $k = '' ) {
+	$d = mxagk_daten(); $nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma';
+	$h = mxagk_css() . '<div class="mxgk">';
 	if ( '' === $k || ( ! isset( $d[ $k ] ) && 'teil1' !== $k ) ) {
-		$h .= mxgk_kopf( 'Wandel mit ' . $nm . ' · Grundkurs', 'Bewusstseins- und Persönlichkeitstraining', '„Du bist Schöpfer Deiner eigenen Realität.“ Wähle einen Teil, er öffnet hier auf der Seite.' );
+		$h .= mxagk_kopf( 'Wandel mit ' . $nm . ' · Grundkurs', 'Bewusstseins- und Persönlichkeitstraining', '„Du bist Schöpfer Deiner eigenen Realität.“ Wähle einen Teil, er öffnet hier auf der Seite.' );
 		$h .= '<div class="gk-kacheln">'
-			. mxgk_kachel( 'einfuehrung', '📘', 'Einführung & Gesamtkonzept', 'Worum es geht und wie der Kurs aufgebaut ist' )
-			. mxgk_kachel( 'teil1', '🧱', 'Teil I – Grundkurs', 'Theorie & Praxis in 8 Modulen' )
-			. mxgk_kachel( 'werkzeuge', '🧰', 'Teil II – Alltags-Werkzeuge', '10 Methoden in 1–5 Minuten' )
-			. mxgk_kachel( 'modul9', '🎭', 'Teil III – Modul 9', 'Ego-Aspekte & Alltags-Charaktere' )
-			. mxgk_kachel( 'sonder', '👁️', 'Sonderlektion', 'Wer ist der Beobachter?' )
-			. mxgk_kachel( 'aspekte', '🎨', 'Die 12 Hauptaspekte', 'Gruppen, Emotionen, Handlungen, Kehrseiten' )
-			. mxgk_kachel( 'beobachter', '🔭', 'Beobachter-Qualität', 'Stufen und 7 Techniken' )
-			. mxgk_kachel( 'theorie', '🧠', 'Theorie', 'Sind Aspekte bewusst? Wer denkt? Wer wählt?' )
-			. mxgk_kachel( 'anhang', '📎', 'Anhang', 'Vorlagen (Inventur, Rollen-Tagebuch) & AI-Prompts' )
+			. mxagk_kachel( 'einfuehrung', '📘', 'Einführung & Gesamtkonzept', 'Worum es geht und wie der Kurs aufgebaut ist' )
+			. mxagk_kachel( 'teil1', '🧱', 'Teil I – Grundkurs', 'Theorie & Praxis in 8 Modulen' )
+			. mxagk_kachel( 'werkzeuge', '🧰', 'Teil II – Alltags-Werkzeuge', '10 Methoden in 1–5 Minuten' )
+			. mxagk_kachel( 'modul9', '🎭', 'Teil III – Modul 9', 'Ego-Aspekte & Alltags-Charaktere' )
+			. mxagk_kachel( 'sonder', '👁️', 'Sonderlektion', 'Wer ist der Beobachter?' )
+			. mxagk_kachel( 'aspekte', '🎨', 'Die 12 Hauptaspekte', 'Gruppen, Emotionen, Handlungen, Kehrseiten' )
+			. mxagk_kachel( 'beobachter', '🔭', 'Beobachter-Qualität', 'Stufen und 7 Techniken' )
+			. mxagk_kachel( 'theorie', '🧠', 'Theorie', 'Sind Aspekte bewusst? Wer denkt? Wer wählt?' )
+			. mxagk_kachel( 'anhang', '📎', 'Anhang', 'Vorlagen (Inventur, Rollen-Tagebuch) & AI-Prompts' )
 			. '</div>';
 		return $h . '</div>';
 	}
 	if ( 'teil1' === $k ) {
-		$h .= mxgk_kopf( 'Teil I', 'Grundkurs: Theorie & Praxis', 'Jedes Modul hat eine kurze Theorie, vier Praxis-Übungen und sechs KI-Prompts.' ) . '<div class="gk-kacheln">';
-		foreach ( mxgk_teil1() as $m ) { $h .= mxgk_kachel( $m, $d[ $m ]['icon'], $d[ $m ]['titel'], $d[ $m ]['unter'] ); }
-		return $h . '</div>' . mxgk_nav( 'einfuehrung' ) . '</div>';
+		$h .= mxagk_kopf( 'Teil I', 'Grundkurs: Theorie & Praxis', 'Jedes Modul hat eine kurze Theorie, vier Praxis-Übungen und sechs KI-Prompts.' ) . '<div class="gk-kacheln">';
+		foreach ( mxagk_teil1() as $m ) { $h .= mxagk_kachel( $m, $d[ $m ]['icon'], $d[ $m ]['titel'], $d[ $m ]['unter'] ); }
+		return $h . '</div>' . mxagk_nav( 'einfuehrung' ) . '</div>';
 	}
 	$s = $d[ $k ];
 	$teil = '';
 	if ( ! empty( $s['teil'] ) ) { $teil = 'Teil I · Grundkurs'; } elseif ( 'werkzeuge' === $k ) { $teil = 'Teil II'; } elseif ( 'modul9' === $k ) { $teil = 'Teil III'; } else { $teil = 'Grundkurs'; }
-	$h .= mxgk_kopf( $teil, $s['titel'], $s['unter'] ?? '' );
+	$h .= mxagk_kopf( $teil, $s['titel'], $s['unter'] ?? '' );
 	if ( isset( $s['ex'] ) ) { // Modul
 		$h .= '<div class="gk-box"><h4>Kurze Theorie</h4><ul>';
 		foreach ( $s['theorie'] as $t ) { $h .= '<li>' . esc_html( $t ) . '</li>'; }
 		$h .= '</ul></div>';
-		$i = 0; foreach ( $s['ex'] as $e ) { $h .= mxgk_uebung( $e[0], $e[1], 0 === $i ); $i++; }
-		$h .= mxgk_prompts( 'KI-Prompts für dieses Modul', $s['pr'] );
+		$i = 0; foreach ( $s['ex'] as $e ) { $h .= mxagk_uebung( $e[0], $e[1], 0 === $i ); $i++; }
+		$h .= mxagk_prompts( 'KI-Prompts für dieses Modul', $s['pr'] );
 	} elseif ( isset( $s['tools'] ) ) { // Werkzeuge
 		$i = 1; foreach ( $s['tools'] as $t ) { $h .= '<details class="gk-d"><summary>' . $i . '. ' . esc_html( $t[0] ) . '</summary><div><p>' . esc_html( $t[1] ) . '</p><ol>'; foreach ( $t[2] as $x ) { $h .= '<li>' . esc_html( $x ) . '</li>'; } $h .= '</ol></div></details>'; $i++; }
 	} else {
-		$h .= mxgk_blocks( $s['bl'] );
+		$h .= mxagk_blocks( $s['bl'] );
 	}
-	return $h . mxgk_nav( $k ) . '</div>';
+	return $h . mxagk_nav( $k ) . '</div>';
 }

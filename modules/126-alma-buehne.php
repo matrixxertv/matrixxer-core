@@ -308,7 +308,7 @@ function mxb_raum_html( $q ) {
 	if ( 'ddasp' === $raum ) { return mxb_ddmodus_html( 'asp' ); }
 	if ( 'ddws' === $raum ) { return mxb_ddmodus_html( 'ws' ); }
 	if ( 'lehrplan' === ( $q['v'] ?? '' ) && function_exists( 'mxlp_liste_html' ) ) { return mxlp_liste_html( 'wandel' ); }
-	if ( 'grundkurs' === ( $q['v'] ?? '' ) && function_exists( 'mxgk_html' ) ) { return mxgk_html( (string) ( $q['gk'] ?? '' ) ); }
+	if ( 'grundkurs' === ( $q['v'] ?? '' ) && function_exists( 'mxagk_html' ) ) { return mxagk_html( (string) ( $q['gk'] ?? '' ) ); }
 	if ( 'heute' === $raum || ( empty( $q['v'] ) && empty( $q['t'] ) && empty( $q['sz'] ) ) ) { return mxb_heute_html(); }
 	// Seit 1.683.0: alte Adressen führen zu den neuen Punkten in Mein Raum
 	$vv = $q['v'] ?? '';
@@ -402,7 +402,7 @@ function mxb_weg_html() {
 	$h .= $a( '🕰', 'Verlauf', 'v=weg&wt=verlauf', 'Tage, Trigger, Rückfälle, Muster' );
 	$h .= $a( '📏', 'Beweise & Stand', 'v=beweis', 'Werte, vorher/nachher, Wo ich stehe' );
 	$h .= $a( '🧠', 'Gedächtnis', 'v=gedaechtnis', 'Das weiß ' . $nm . ' über dich' );
-	$h .= '</div><div class="mxb-grp" data-g="gk" style="display:none">' . ( function_exists( 'mxgk_menu_html' ) ? mxgk_menu_html() : '' );
+	$h .= '</div><div class="mxb-grp" data-g="gk" style="display:none">' . ( function_exists( 'mxagk_menu_html' ) ? mxagk_menu_html() : '' );
 	$h .= '</div><div class="mxb-grp" data-g="l" style="display:none">';
 	$h .= $a( '📋', 'Lehrplan kompakt', 'v=lehrplan', 'Alle Kapitel und Lektionen' );
 	return $h . '</div>';
