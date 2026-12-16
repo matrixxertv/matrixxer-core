@@ -33,8 +33,8 @@ for ( $q = 0; $q < 10; $q++ ) { $lauf( 'mxagk_weiter', array( 'k' => 'm1' ) ); }
 $lauf( 'mxagk_neu', array( 'k' => 'm1' ) ); $t( 0 === (int) $GLOBALS['MXT_META'][1]['mxagk_les']['m1']['step'] && empty( $GLOBALS['MXT_META'][1]['mxagk_les']['m1']['done'] ), 'Noch einmal durchgehen setzt zurück' );
 // Lektionen für alle Module und Teil III, Mitleid-Abschnitt
 $GLOBALS['MXT_META'] = array();
-foreach ( array_merge( mxagk_teil1(), mxagk_teil3() ) as $kk ) { $n = count( mxagk_les_schritte( $kk ) ); $t( $n > 0, "Lektion $kk hat Schritte ($n)" ); $o = mxagk_html( $kk ); $t( false !== strpos( $o, 'Lektion beginnen' ), "Lektion $kk: Startkarte" ); }
-$u3 = array_filter( mxagk_les_schritte( 'praxis9' ), function ( $x ) { return 'u' === $x[0]; } ); $t( count( $u3 ) >= 4, 'Praxis Teil III: Übungen als Übungsschritte' );
+foreach ( mxagk_teil1() as $kk ) { $n = count( mxagk_les_schritte( $kk ) ); $t( $n > 0, "Lektion $kk hat Schritte ($n)" ); $o = mxagk_html( $kk ); $t( false !== strpos( $o, 'Lektion beginnen' ), "Lektion $kk: Startkarte" ); }
+$t( ! mxagk_les_schritte( 'modul9' ), 'Teil III hat noch keine Lektion (folgt später)' );
 $m3 = array_map( function ( $x ) { return $x[1]; }, mxagk_les_schritte( 'm3' ) ); $t( in_array( 'Auch die anderen sind Schöpfer – Mitleid und Anerkennung', $m3, true ), 'Modul 3 enthält den Abschnitt Mitleid und Anerkennung' );
 $t( false !== strpos( mxagk_html( 'm5' ), 'Auch die anderen sind Schöpfer' ) && false === strpos( mxagk_wissen(), 'ärztlich' ), 'Hinweis in Modul 5 vorhanden' );
 $t( false !== strpos( mxagk_wissen(), 'Mitleid' ), 'Wissens-KI kennt den Mitleid-Abschnitt' );

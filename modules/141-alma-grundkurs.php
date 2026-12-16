@@ -231,7 +231,7 @@ function mxagk_les_stand() { $u = get_user_meta( get_current_user_id(), 'mxagk_l
 function mxagk_les_save( $a ) { update_user_meta( get_current_user_id(), 'mxagk_les', $a ); }
 // Schritte: array( Art (t Theorie, k Kernaussage, u Übung, w Werkzeug), Titel, Inhalt, Zweck (nur w) )
 function mxagk_les_schritte( $k ) {
-	if ( ! in_array( $k, array_merge( mxagk_teil1(), mxagk_teil3() ), true ) ) { return array(); }
+	if ( ! in_array( $k, mxagk_teil1(), true ) ) { return array(); } // Teil III folgt später, wenn das weitere Material da ist
 	$d = mxagk_daten(); $s = $d[ $k ] ?? array(); $o = array();
 	foreach ( (array) ( $s['tx'] ?? array() ) as $a ) { $o[] = array( 't', (string) $a[0], implode( "\n\n", (array) $a[1] ) ); }
 	if ( ! empty( $s['kern'] ) ) { $o[] = array( 'k', 'Kernaussage', (string) $s['kern'] ); }
