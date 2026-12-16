@@ -39,6 +39,13 @@ function mxkt_plan() {
 			'l1_6' => $L( '1.6 Klartraum und verwandte Zustände', 'Die Skala der Traumklarheit, falsches Erwachen, Schlaflähmung sowie Mythen und Sicherheit.' ),
 			'l1_7' => $L( '1.7 Sinn der Träume und dein Ziel', 'Wozu wir träumen, warum du luzid träumen willst, realistische Erwartungen und dein Startpunkt.' ),
 		) ),
+		'kapitel2' => array( 'titel' => 'Kapitel 2: Traumerinnerung', 'ziel' => 'Verstehen, warum Träume verschwinden, ein Traumtagebuch führen und mit klassischen Techniken und Hilfsmitteln deine Erinnerung Schritt für Schritt steigern.', 'items' => array(
+			'l2_1' => $L( '2.1 Warum wir Träume vergessen', 'Wie Erinnerung funktioniert und was sie bremst: Alkohol, Marihuana, kreisende Gedanken, Müdigkeit, Schlaftabletten, Ängste und Depressionen.' ),
+			'l2_2' => $L( '2.2 Das Traumtagebuch', 'Aufschreiben und Aufbau, die fünf Tagebücher und die Übungen Gefühl zuerst, Laut erzählen und Der Faden rückwärts.' ),
+			'l2_3' => $L( '2.3 Erinnerung steigern: klassische Techniken', 'Suggestion, Meditation, Nord-Süd-Achse, Body Freeze, Assoziation, Traumwache, WBTB und die Traumnacht, dazu vier Übungen.' ),
+			'l2_4' => $L( '2.4 Hilfsmittel', 'Magnetkissen, Leuchtstift, Schlummerwecker, Handy, Binaurale Beats, Voice-Recorder, Mantras und die Übung Duft als Anker.' ),
+			'l2_5' => $L( '2.5 Zusatz: Kräuter und Nahrungsergänzung (freiwillig)', 'Calea, Silene capensis, Passionsblume, Entada rheedii sowie Melatonin, Cholin, Centrophenoxin und Gotu Kola als freiwilliges Angebot.' ),
+		) ),
 		'erinnerung' => array( 'titel' => 'Klasse 2: Traumerinnerung trainieren', 'ziel' => 'Jede Methode einzeln testen und herausfinden, welche deine Erinnerung am stärksten zurückbringt.', 'items' => array(
 			'e0' => $L( 'Wie Erinnerung funktioniert', 'Warum Träume in Sekunden verblassen (das Gehirn speichert im REM-Schlaf kaum ins Langzeitgedächtnis), warum die ersten 60 Sekunden entscheiden, warum Bewegung und Gedanken an den Tag den Traum überschreiben, kontextabhängiges Erinnern (gleiche Körperlage, gleicher Duft, gleiches Gefühl), wann in der Nacht die langen Träume kommen. Luna erklärt, wie die nächsten Trainings aufgebaut sind und worauf du achten sollst.' ),
 			'e2p' => $T( 'technik', 'Probenacht: Wach-zurück-ins-Bett mit MILD (läuft ab Tag 1 nebenher)', 'Das ist die wirksamste Übung im ganzen Kurs, deshalb startest du sie jetzt und nicht erst in Klasse 5. In einer großen Studie hatten Teilnehmende so schon in der zweiten Woche an etwa jedem sechsten Morgen einen Klartraum. So geht es: Wecker auf etwa 5 bis 6 Stunden nach dem Einschlafen, kurz aufschreiben, was du geträumt hast, 15 Minuten wach bleiben (zum Beispiel ein paar Seiten über Klarträume lesen), dann mit dem Satz „Beim nächsten Traum erkenne ich, dass ich träume“ wieder einschlafen. 2 Nächte pro Woche, am besten vor einem freien Morgen. Die Übung läuft ab sofort neben allen anderen, egal in welcher Klasse du bist: Unter Heute zählt dein Sofort-Pfad die Nächte. Unsere Empfehlung dazu: Nutze von Anfang an die Klarheits-Nachtspur (Heute → Klarheits-Nachtspur, die Klänge dazu findest du unter Binaurale Beats), tagsüber als 5-Minuten-Anker und in der Probenacht ganz leise im zweiten Fenster.', 7 ),
@@ -564,7 +571,7 @@ function mxkt_reiter( $v ) {
 }
 // Reiter „Lehrplan“ (seit 1.862.0, schlicht seit 1.862.1): nur Überschriften und darunter die Titel als Aufzählung, wie im Transformations-Lehrplan
 function mxkt_lehrplan_tab_html() {
-	$ic = array( 'kapitel1' => '📚', 'diagnose' => '🧭', 'grundlagen' => '📚', 'erinnerung' => '📓', 'checks' => '🔍', 'trigger' => '🎯', 'techniken' => '🌀', 'protokoll' => '🗂️', 'halten' => '🌟', 'anwenden' => '🚀', 'besondere' => '✨' );
+	$ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'diagnose' => '🧭', 'grundlagen' => '📚', 'erinnerung' => '📓', 'checks' => '🔍', 'trigger' => '🎯', 'techniken' => '🌀', 'protokoll' => '🗂️', 'halten' => '🌟', 'anwenden' => '🚀', 'besondere' => '✨' );
 	$o = ''; $items = mxkt_items();
 	$tn = array( 'lektion' => '📖 Lektion', 'training' => '🏋️ Übung', 'auswertung' => '📊 Auswertung', 'pruefung' => '🏆 Meilenstein' );
 	foreach ( mxkt_plan() as $mid => $m ) {
@@ -1108,7 +1115,7 @@ function mxkt_start_karte( $it, $k ) {
 		. '<a class="mxk-btn" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $k, 'los' => 1 ) ) ) . '">' . ( $tr ? '▶ Übung beginnen' : '▶ Stunde beginnen' ) . '</a>' . $par . '</div>';
 }
 // Übungen, die zu einer Lektion gehören (zeigt die Abschlusskarte der Stunde)
-function mxkt_lektion_uebungen( $k ) { $m = array( 'l1_1' => array( 'e1', 'e10', 'c0a' ) ); return $m[ $k ] ?? array(); }
+function mxkt_lektion_uebungen( $k ) { $m = array( 'l1_1' => array( 'e1', 'e10', 'c0a' ), 'l2_2' => array( 'e4', 'e7', 'e2' ), 'l2_3' => array( 'e3', 'e5', 'e6', 'e9' ), 'l2_4' => array( 'e8' ) ); return $m[ $k ] ?? array(); }
 function mxkt_kurz( $t, $max = 150 ) {
 	$t = trim( preg_replace( '/\s+/u', ' ', (string) $t ) ); if ( mb_strlen( $t ) <= $max ) { return $t; }
 	$z = mb_substr( $t, 0, $max ); $p = mb_strrpos( $z, '. ' ); if ( false !== $p && $p > 50 ) { return mb_substr( $z, 0, $p + 1 ); }

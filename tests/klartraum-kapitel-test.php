@@ -32,12 +32,12 @@ function wp_send_json_error( $d = null ) { $GLOBALS['JSON'] = array( 'success' =
 function ruf( $post ) { $_POST = $post + array( '_ajax_nonce' => 'n' ); $GLOBALS['JSON'] = null; try { call_user_func( $GLOBALS['HOOK']['wp_ajax_mxkt_kap'][0] ); } catch ( Exception $e ) { } return $GLOBALS['JSON']; }
 
 $plan = mxkt_plan(); pruefe( isset( $plan['kapitel1'] ) && ! isset( $plan['diagnose'] ) && ! isset( $plan['grundlagen'] ), 'Plan hat Kapitel 1 statt Klasse 0 und 1' );
-pruefe( array_keys( $plan['kapitel1']['items'] ) === mxkt_kap_ids(), 'Lektions-IDs stimmen' );
-$erw = array( 'l1_1' => 7, 'l1_2' => 2, 'l1_3' => 2, 'l1_4' => 5, 'l1_5' => 5, 'l1_6' => 4, 'l1_7' => 8 );
+pruefe( array_merge( array_keys( $plan['kapitel1']['items'] ), array_keys( $plan['kapitel2']['items'] ) ) === mxkt_kap_ids(), 'Lektions-IDs stimmen' );
+$erw = array( 'l1_1' => 7, 'l1_2' => 2, 'l1_3' => 2, 'l1_4' => 5, 'l1_5' => 5, 'l1_6' => 4, 'l1_7' => 8, 'l2_1' => 2, 'l2_2' => 5, 'l2_3' => 12, 'l2_4' => 9, 'l2_5' => 6 );
 foreach ( $erw as $id => $nt ) {
 	$d = mxkt_kap_lesen( $id ); pruefe( count( $d['teile'] ) === $nt, "$id hat $nt Teile (" . count( $d['teile'] ) . ')' );
 	foreach ( $d['teile'] as $i => $t ) { pruefe( '' !== $t['frage'], "$id Teil $i hat Fragenrunde" ); pruefe( count( $t['abschnitte'] ) >= 1, "$id Teil $i hat Abschnitte" ); foreach ( $t['abschnitte'] as $a ) { pruefe( '' !== trim( $a['text'] ), "$id Teil $i: Abschnitt „{$a['h']}“ nicht leer" ); } }
-	$roh = file_get_contents( mxkt_kap_dir() . $id . '.txt' ); pruefe( ! preg_match( '/ärztlich|Ärztin|zum Arzt|Arzt aufsuch|Untersuchung brauchst/iu', $roh ), "$id enthält keinen Arzt-Hinweis" );
+	$roh = file_get_contents( mxkt_kap_dir( $id ) . $id . '.txt' ); pruefe( ! preg_match( '/ärztlich|Ärztin|zum Arzt|Arzt aufsuch|Untersuchung brauchst/iu', $roh ), "$id enthält keinen Arzt-Hinweis" );
 }
 pruefe( false !== strpos( mxkt_kap_minuten( 'l1_1' ), 'Minuten' ), 'Minutenangabe' );
 

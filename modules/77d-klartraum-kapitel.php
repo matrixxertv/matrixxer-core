@@ -9,9 +9,9 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 if ( ! function_exists( 'mxkt_ok' ) ) { return; }
 
-function mxkt_kap_ids() { return array( 'l1_1', 'l1_2', 'l1_3', 'l1_4', 'l1_5', 'l1_6', 'l1_7' ); }
+function mxkt_kap_ids() { return array( 'l1_1', 'l1_2', 'l1_3', 'l1_4', 'l1_5', 'l1_6', 'l1_7', 'l2_1', 'l2_2', 'l2_3', 'l2_4', 'l2_5' ); }
 function mxkt_kap_ist( $id ) { return in_array( (string) $id, mxkt_kap_ids(), true ); }
-function mxkt_kap_dir() { return ( defined( 'MXC_DIR' ) ? rtrim( MXC_DIR, '/' ) : dirname( __DIR__ ) ) . '/data/klartraum-kap1/'; }
+function mxkt_kap_dir( $id = '' ) { $n = preg_match( '/^l(\d+)_/', (string) $id, $m ) ? (int) $m[1] : 1; return ( defined( 'MXC_DIR' ) ? rtrim( MXC_DIR, '/' ) : dirname( __DIR__ ) ) . '/data/klartraum-kap' . $n . '/'; }
 
 // Text aus der Datei lesen und in Teile, Abschnitte und Fragenrunde zerlegen
 function mxkt_kap_parse( $roh ) {
@@ -41,7 +41,7 @@ function mxkt_kap_parse( $roh ) {
 function mxkt_kap_lesen( $id ) {
 	static $c = array();
 	if ( ! mxkt_kap_ist( $id ) ) { return array( 'titel' => '', 'teile' => array() ); }
-	if ( ! isset( $c[ $id ] ) ) { $f = mxkt_kap_dir() . $id . '.txt'; $c[ $id ] = is_readable( $f ) ? mxkt_kap_parse( (string) file_get_contents( $f ) ) : array( 'titel' => '', 'teile' => array() ); }
+	if ( ! isset( $c[ $id ] ) ) { $f = mxkt_kap_dir( $id ) . $id . '.txt'; $c[ $id ] = is_readable( $f ) ? mxkt_kap_parse( (string) file_get_contents( $f ) ) : array( 'titel' => '', 'teile' => array() ); }
 	return $c[ $id ];
 }
 function mxkt_kap_woerter( $id ) { $n = 0; foreach ( mxkt_kap_lesen( $id )['teile'] as $t ) { foreach ( $t['abschnitte'] as $a ) { $n += str_word_count( preg_replace( '/[^\p{L}\p{N}\s]/u', '', $a['text'] ) . ' ', 0 ) ?: count( preg_split( '/\s+/u', trim( $a['text'] ) ) ); } } return $n; }
