@@ -51,6 +51,7 @@ function mxagk_css() {
 		. '.mxgk a.gk-k i{font-style:normal;font-size:1.6rem}'
 		. '.mxgk a.gk-k span{display:block;font-size:.88rem;color:#5b4a22}'
 		. '.mxgk .gk-box{padding:16px 18px;border-radius:16px;background:#f6efdc;border:1px solid #d9b95f;margin:0 0 12px}'
+		. '.mxgk .gk-box,.mxgk .gk-box p,.mxgk .gk-box li,.mxgk details.gk-d p,.mxgk details.gk-d li{color:#2b2210!important;background-color:transparent}.mxgk .gk-box{background:#f6efdc!important}'
 		. '.mxgk .gk-box h4{margin:0 0 6px;font-size:1.08rem;color:#3a2b08}'
 		. '.mxgk .gk-box p{margin:0 0 8px}.mxgk .gk-box ul,.mxgk .gk-box ol{margin:0 0 6px;padding-left:1.3em}.mxgk .gk-box li{margin:0 0 4px}'
 		. '.mxgk details.gk-d{margin:0 0 10px;border-radius:14px;background:#f6efdc;border:1px solid #d9b95f;overflow:hidden}'
@@ -97,16 +98,18 @@ function mxagk_tabelle( $kopf, $zeilen ) {
 }
 // Blöcke einer Seite: Überschrift öffnet einen Abschnitt, bis die nächste Überschrift kommt (klappt auf der Seite auf)
 function mxagk_blocks( $bl ) {
-	$h = ''; $offen = false;
-	$zu = function () use ( &$h, &$offen ) { if ( $offen ) { $h .= '</div></details>'; $offen = false; } };
+	$h = ''; $offen = false; $lose = false;
+	$zu = function () use ( &$h, &$offen, &$lose ) { if ( $offen ) { $h .= '</div></details>'; $offen = false; } if ( $lose ) { $h .= '</div>'; $lose = false; } };
 	foreach ( $bl as $b ) {
+		if ( 'h' === $b[0] || 'q' === $b[0] ) { $zu(); }
+		elseif ( ! $offen && ! $lose ) { $h .= '<div class="gk-box">'; $lose = true; } // Text ohne Abschnitt steht immer auf einer hellen Karte (lesbar)
 		switch ( $b[0] ) {
-			case 'h': $zu(); $h .= '<details class="gk-d" open><summary>' . esc_html( $b[1] ) . '</summary><div>'; $offen = true; break;
+			case 'h': $h .= '<details class="gk-d" open><summary>' . esc_html( $b[1] ) . '</summary><div>'; $offen = true; break;
 			case 'p': $h .= '<p>' . esc_html( $b[1] ) . '</p>'; break;
 			case 'ul': $h .= '<ul>'; foreach ( $b[1] as $x ) { $h .= '<li>' . esc_html( $x ) . '</li>'; } $h .= '</ul>'; break;
 			case 'ex': $h .= '<p><b>' . esc_html( $b[1] ) . '</b></p><ol>'; foreach ( $b[2] as $x ) { $h .= '<li>' . esc_html( $x ) . '</li>'; } $h .= '</ol>'; break;
 			case 'pr': foreach ( $b[1] as $x ) { $h .= '<div class="gk-pr">' . esc_html( $x ) . '</div>'; } break;
-			case 'q': $zu(); $h .= '<div class="gk-q">' . esc_html( $b[1] ) . '</div>'; break;
+			case 'q': $h .= '<div class="gk-q">' . esc_html( $b[1] ) . '</div>'; break;
 			case 'tab': $h .= mxagk_tabelle( $b[1], $b[2] ); break;
 		}
 	}
