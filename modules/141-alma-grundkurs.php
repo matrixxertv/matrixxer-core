@@ -6,7 +6,9 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 function mxagk_daten() {
 	static $d = null;
-	if ( null === $d ) { $d = include dirname( __DIR__ ) . '/data/alma-grundkurs.php'; if ( ! is_array( $d ) ) { $d = array(); } }
+	if ( null === $d ) { $d = include dirname( __DIR__ ) . '/data/alma-grundkurs.php'; if ( ! is_array( $d ) ) { $d = array(); }
+		$t = include dirname( __DIR__ ) . '/data/alma-grundkurs-theorie.php'; // ausführliche Theorie (Stilvorlage)
+		if ( is_array( $t ) ) { foreach ( $t as $k => $v ) { if ( isset( $d[ $k ] ) ) { $d[ $k ] = array_merge( $d[ $k ], $v ); } } } }
 	return $d;
 }
 
@@ -63,6 +65,7 @@ function mxagk_css() {
 		. '.mxgk .gk-tab table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}'
 		. '.mxgk .gk-tab th{background:#241a5a;color:#f6e2a0;text-align:left;padding:8px 10px}'
 		. '.mxgk .gk-tab td{padding:8px 10px;border-top:1px solid #e6d8a8;vertical-align:top}'
+		. '.mxgk h4.gk-ueb{margin:16px 0 8px;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:#d9b95f}'
 		. '.mxgk .gk-nav{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 0}'
 		. '.mxgk .gk-nav a{flex:1;min-width:140px;padding:10px 14px;border-radius:999px;border:1px solid #d9b95f;background:#241a5a;color:#fff!important;text-decoration:none!important;text-align:center;font-weight:700;font-size:.92rem}'
 		. '.mxgk .gk-nav a.nx{background:linear-gradient(135deg,#f6e2a0,#d9b95f);color:#241800!important}'
@@ -110,6 +113,17 @@ function mxagk_blocks( $bl ) {
 	$zu();
 	return $h;
 }
+// Ausführliche Theorie: jeder Abschnitt klappt auf der Seite auf, am Ende die Kernaussage
+function mxagk_theorie( $tx, $kern ) {
+	$h = '<h4 class="gk-ueb">Theorie</h4>';
+	foreach ( $tx as $a ) {
+		$h .= '<details class="gk-d" open><summary>' . esc_html( $a[0] ) . '</summary><div>';
+		foreach ( $a[1] as $p ) { $h .= '<p>' . esc_html( $p ) . '</p>'; }
+		$h .= '</div></details>';
+	}
+	if ( '' !== $kern ) { $h .= '<div class="gk-q">Kernaussage: ' . esc_html( $kern ) . '</div>'; }
+	return $h;
+}
 function mxagk_nav( $k ) {
 	$r = mxagk_reihenfolge(); $d = mxagk_daten(); $i = array_search( $k, $r, true ); $h = '<div class="gk-nav">';
 	if ( false !== $i && $i > 0 ) { $h .= '<a data-p="' . esc_attr( mxagk_p( $r[ $i - 1 ] ) ) . '" href="' . esc_url( mxagk_url( $r[ $i - 1 ] ) ) . '">‹ Zurück</a>'; }
@@ -145,10 +159,14 @@ function mxagk_html( $k = '' ) {
 	$teil = '';
 	if ( ! empty( $s['teil'] ) ) { $teil = 'Teil I · Grundkurs'; } elseif ( 'werkzeuge' === $k ) { $teil = 'Teil II'; } elseif ( 'modul9' === $k ) { $teil = 'Teil III'; } else { $teil = 'Grundkurs'; }
 	$h .= mxagk_kopf( $teil, $s['titel'], $s['unter'] ?? '' );
+	if ( ! empty( $s['tx'] ) ) { $h .= mxagk_theorie( $s['tx'], $s['kern'] ?? '' ); }
 	if ( isset( $s['ex'] ) ) { // Modul
-		$h .= '<div class="gk-box"><h4>Kurze Theorie</h4><ul>';
-		foreach ( $s['theorie'] as $t ) { $h .= '<li>' . esc_html( $t ) . '</li>'; }
-		$h .= '</ul></div>';
+		if ( empty( $s['tx'] ) ) {
+			$h .= '<div class="gk-box"><h4>Kurze Theorie</h4><ul>';
+			foreach ( $s['theorie'] as $t ) { $h .= '<li>' . esc_html( $t ) . '</li>'; }
+			$h .= '</ul></div>';
+		}
+		$h .= '<h4 class="gk-ueb">Praxis</h4>';
 		$i = 0; foreach ( $s['ex'] as $e ) { $h .= mxagk_uebung( $e[0], $e[1], 0 === $i ); $i++; }
 		$h .= mxagk_prompts( 'KI-Prompts für dieses Modul', $s['pr'] );
 	} elseif ( isset( $s['tools'] ) ) { // Werkzeuge
