@@ -62,4 +62,24 @@ pruefe( false !== strpos( $ek, 'Wann: gleich nach dem Aufwachen' ) && false !== 
 pruefe( false === strpos( $ek, 'Nächste Stunde ansehen' ) && false === strpos( $ek, 'Zur Übersicht' ) && false !== strpos( $ek, 'Zu meinen Übungen' ), 'Knöpfe Nächste Stunde und Zur Übersicht sind weg, Link zu den Übungen da' );
 pruefe( false !== strpos( $ek, '-webkit-text-fill-color:#241a4a!important' ), 'Abschlusskarte hat feste, lesbare Farben' );
 file_put_contents( $ziel . '/ende-karte.html', '<body style="background:#0b0820;padding:20px;max-width:700px">' . $ek );
+// Rückblicke: Wochenrückblick nach 7 Tagen, Meilenstein-Gespräch nach Woche 4/8/12, Archiv unter Erkenntnisse, Klassen-Meilenstein ohne Durchfallen
+$GLOBALS['M'] = array(); $heute0 = $GLOBALS['NOW'];
+pruefe( 0 === mxkt_kurswochen() && array() === mxkt_rueck_faellig(), 'Ohne Kursbeginn nichts fällig' );
+update_user_meta( 1, 'mxkl_prog', array( 'done' => array( 'l1_1' => array( 'ts' => $heute0 - 6 * 86400, 'score' => null, 'res' => 'x' ) ) ) );
+pruefe( 0 === mxkt_kurswochen() && array() === mxkt_rueck_faellig(), 'Nach 6 Tagen noch kein Rückblick' );
+update_user_meta( 1, 'mxkl_prog', array( 'done' => array( 'l1_1' => array( 'ts' => $heute0 - 7 * 86400, 'score' => null, 'res' => 'x' ) ) ) );
+$f = mxkt_rueck_faellig(); pruefe( 1 === mxkt_kurswochen() && 1 === count( $f ) && 'woche' === $f[0][0], 'Nach 7 Tagen ist der Wochenrückblick fällig' );
+pruefe( false !== strpos( mxkt_rueck_hinweis(), 'Dein Wochenrückblick ist da' ), 'Hinweis auf der Startseite' );
+$id = mxkt_rueck_speichern( 'woche', 1, array( array( 'r' => 'a', 't' => 'Was lief gut?' ), array( 'r' => 'u', 't' => 'Die Achtsamkeit.' ) ) );
+pruefe( '' !== $id && array() === mxkt_rueck_faellig(), 'Nach dem Rückblick nichts mehr fällig' );
+mxkt_rueck_zusammen( $id ); pruefe( '' !== mxkt_rueck_liste()[0]['s'], 'Zusammenfassung wird gespeichert (auch ohne KI)' );
+$hh = mxkt_rueck_html(); pruefe( false !== strpos( $hh, 'Wochenrückblick, Woche 1' ) && false !== strpos( $hh, 'Gespräch lesen' ), 'Archiv zeigt den Rückblick mit Gespräch' );
+pruefe( false !== strpos( mxkt_notizen_html(), 'Meine Rückblicke' ), 'Erkenntnisse zeigen Meine Rückblicke' );
+update_user_meta( 1, 'mxkl_prog', array( 'done' => array( 'l1_1' => array( 'ts' => $heute0 - 28 * 86400, 'score' => null, 'res' => 'x' ) ) ) );
+$f = mxkt_rueck_faellig(); $ks = array_column( $f, 0 ); pruefe( in_array( 'woche', $ks, true ) && in_array( 'mw4', $ks, true ), 'Nach 4 Wochen: Wochenrückblick und Meilenstein 4' );
+pruefe( false !== strpos( mxkt_system_roh( 'mw4' ), 'KEINE Prüfung' ) && false !== strpos( mxkt_system_roh( 'woche' ), 'drei Fragen' ), 'Luna kennt Meilenstein-Gespräch und Wochenrückblick' );
+pruefe( 4 === mxkt_mw_nr( 'mw4' ) && 12 === mxkt_mw_nr( 'mw12' ) && 0 === mxkt_mw_nr( 'mw5' ), 'Kanäle mw4, mw8, mw12' );
+$src = file_get_contents( dirname( __DIR__ ) . '/modules/77-klartraum.php' );
+pruefe( false !== strpos( $src, '$ok = true; $nok = 0;' ) && false !== strpos( $src, 'Meilenstein abschließen' ) && false === strpos( $src, 'Meilenstein abgeben' ), 'Klassen-Meilenstein schließt immer ab (keine Prüfung)' );
+$GLOBALS['NOW'] = $heute0; $GLOBALS['M'] = array();
 echo $fehler ? "FEHLER (" . count( $fehler ) . " von $zahl):\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
