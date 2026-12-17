@@ -58,7 +58,8 @@ function mxb_heute_html() {
 	}
 	// Weiter-Knopf
 	if ( $nx ) { list( $s, $wdh ) = $nx; $weiter = $ln( 'v=sitzung&sz=' . $s['id'], 'mxg-btn gold', ( $wdh ? 'Wiederholung' : 'Weiter' ) . ': Sitzung ' . (int) $s['nr'] . ' · ' . esc_html( mb_strimwidth( trim( explode( ':', (string) $s['titel'] )[0] ), 0, 30, '…' ) ) . ' ›' ); }
-	else { $weiter = $ln( 'v=pfad', 'mxg-btn gold', 'Zum Kurs-Start ›' ); }
+	else { $weiter = $ln( 'v=pfad', 'mxg-btn gold', 'Zum Themen-Kurs ›' ); }
+	if ( function_exists( 'mxb_themen_gesperrt' ) && mxb_themen_gesperrt() ) { $weiter = $ln( 'v=grundkurs&gk=einfuehrung', 'mxg-btn gold', 'Weiter im Grundkurs ›' ); }
 	// Schmetterling: vier Flügel
 	$sa = function_exists( 'mxen_aktuell' ) ? mxen_aktuell( 'tragsatz' ) : null; $st_ = function_exists( 'mxen_aktuell' ) ? mxen_aktuell( 'staerken' ) : null;
 	$gel = 0; if ( function_exists( 'mxtf_sitzungen' ) ) { $al = mxtf_sitzungen(); $pp = mxtf_prog(); foreach ( (array) $pp['done'] as $id => $d ) { if ( ! empty( $d['geloest'] ) && in_array( $al[ $id ]['typ'] ?? '', array( 'sitzung', 'positiv' ), true ) ) { $gel++; } } }
@@ -122,8 +123,9 @@ function mxb_heute_html() {
 	$h .= '<style>.mxg .mxg-h3.mxg-h4{grid-template-columns:repeat(2,minmax(0,1fr))}.mxg .mxg-lock{opacity:.6;cursor:default}.mxg .mxfa-grid{grid-template-columns:1fr}.mxg .mxg-un{margin-top:12px}</style>';
 	$h .= '<div class="mxg" data-v="foto" style="--bg:url(\'' . $bg . '\')">'
 		. '<section class="mxg-hero"><div class="mxg-gr"><h2>Hallo' . ( '' !== $vn ? ' ' . esc_html( $vn ) : '' ) . '</h2><p>Schön, dass du da bist. Dein Garten wächst, Schritt für Schritt.</p></div>'
+		. ( function_exists( 'mxp_intro_html' ) ? mxp_intro_html( 'alma' ) : '' )
+		. '<div class="mxg-weg mxg-wk"><div class="mxg-wk1"><div class="mxg-wkm"><div class="mxg-ring" style="--w:' . (int) round( 360 * $fr ) . 'deg"><span class="mxg-bild"><img src="' . esc_url( mxb_bild( $phn[ $ph ][2] ) ) . '" alt="" loading="lazy"><i>' . $phn[ $ph ][3] . '</i></span></div><b>' . esc_html( $phn[ $ph ][0] ) . '</b><small>' . (int) $fg . ' von ' . (int) $ges . '</small></div><div class="mxg-wkr"><div class="mxg-wkl"><h3>Dein Wandel</h3>' . $weiter . '</div><div class="mxg-wkt2"><h4>🌟 Das trägt mich schon</h4>' . ( '' !== $tz ? '<ul class="mxg-el">' . $tz2 . '</ul>' : '<p class="mxg-s">Sobald du einen Satz bestätigt hast, steht er hier.</p>' ) . '</div></div></div>'
 		. '<div class="mxg-h3 mxg-h4">' . $mk( '💬', 'Mit ' . $nm . ' sprechen', 'Frei oder zu einem Eintrag', 'v=begleiter' ) . $gk . $tk . $mk( '🌿', 'Mein Raum', 'Sätze, Stärken, Verlauf', 'v=weg' ) . '</div>'
-		. ( function_exists( 'mxfa_kacheln_html' ) ? '<div class="mxg-un">' . mxfa_kacheln_html() . '</div>' : '' )
 		. '</section></div>';
 
 	return $h;
