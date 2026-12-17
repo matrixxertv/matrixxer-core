@@ -876,6 +876,7 @@ function mxkt_l_css() {
 	. $y . '.mxtf-faden{background:#171036!important;border:1px solid #6b5a30!important;color:' . $cr . '!important}' . $y . '.mxtf-faden>b,' . $y . '.mxtf-fz p{color:' . $cr . '!important}' . $y . '.mxtf-faden>small,' . $y . '.mxtf-fz span{color:' . $go . '!important}' . $y . '.mxtf-fz{border-top-color:#3a3050!important}'
 	. $q . '.mxlg-l .mxlu-r{align-items:center;padding:8px 0}' . $q . '.mxlg-l .mxlu-r.mxlu-an{padding:8px 8px}' . $q . '.mxlg-l .mxlu-d{line-height:1.2;font-size:1rem}' . $q . '.mxlg-l .mxlu-t{display:flex;align-items:center;gap:8px}' . $q . '.mxlg-l .mxlu-t a,' . $q . '.mxlg-l .mxlu-g{flex:1;min-width:0;font-size:.92rem;line-height:1.3}' . $q . '.mxlg-l .mxlu-t small{flex:none;margin:0;font-size:.72rem;line-height:1.2;white-space:nowrap}'
 	. $q . '.mxlg-l details.mxlg-kl>summary{padding:9px 0}' . $q . '.mxlg-l details.mxlg-kl>summary .mxpf-t{display:block}' . $q . '.mxlg-l details.mxlg-kl>summary .mxpf-t b,' . $q . '.mxlg-l details.mxlg-kl>summary .mxpf-t small{display:inline;font-size:.88rem;line-height:1.3}' . $q . '.mxlg-l details.mxlg-kl>summary .mxpf-t small:not(:empty)::before{content:"· "}' . $q . '.mxlg-l details.mxlg-kl>.mxlu-z{margin:2px 0 4px!important;font-size:.78rem;line-height:1.35}'
+	. $q . '.mxlg-l .mxlg-top{margin:0 0 10px;padding:0 0 8px;border-bottom:2px solid #8a7440}' . $qm . '.mxlm-top{margin:0 0 10px;padding:0 0 6px;border-bottom:2px solid #8a7440}'
 	. $qm . '.mxlm-r{padding:9px 12px;margin:0 0 5px;gap:8px}' . $qm . '.mxlm-r .mxlm-t{display:flex;align-items:center;gap:8px;flex:1}' . $qm . '.mxlm-r b{flex:1;font-size:.9rem;line-height:1.25}' . $qm . '.mxlm-r small{flex:none;font-size:.72rem;white-space:nowrap}' . $qm . 'details.mxlm-k>summary{padding:10px 12px}' . $qm . 'details.mxlm-k>summary .mxlm-t{display:block}' . $qm . 'details.mxlm-k>summary b,' . $qm . 'details.mxlm-k>summary small{display:inline!important;font-size:.88rem}' . $qm . 'details.mxlm-k>summary small:not(:empty)::before{content:"· "}'
 	. '@media(max-width:899px){' . $q . '.mxlg{display:flex;flex-direction:column}' . $q . '.mxlg-r{order:1}' . $q . '.mxlg-l{order:2;position:static;max-height:none;overflow:visible}' . $q . '.mxlu-md{display:block}' . $q . '.mxlu-nav{display:none}' . $q . '.mxlu-pn{display:block;margin:0 0 10px}' . $q . '.mxlu-pb{display:none}' . $q . '.mxlu-pn.on .mxlu-pb{display:block}' . $q . 'button.mxlu-ph{cursor:pointer;pointer-events:auto}' . $q . '.mxlu-pf{display:block}}'
 	. '@media(max-width:560px){' . $q . '.mxlu-n{gap:6px}' . $q . '.mxlu-n>div{padding:7px 8px}' . $q . '.mxlu-n b{font-size:.85rem}' . $q . 'button.mxlu-ph{padding:11px 12px}' . $q . '.mxlu-pb{padding:0 12px 12px}}'
@@ -1262,7 +1263,7 @@ function mxkt_l_gespraeche( $k ) {
 		$t = $frei ? '<a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $id ) ) ) . '">' . esc_html( $titel ) . '</a>' : '<span class="mxlu-g">' . esc_html( $titel ) . '</span>';
 		return '<div class="mxlu-r' . ( $id === $k ? ' mxlu-an' : '' ) . '"' . ( '' !== $tip ? ' title="' . esc_attr( $tip ) . '"' : '' ) . '><span class="mxlu-d" aria-hidden="true">' . $ico . '</span><div class="mxlu-t">' . $t . ( '' !== $sub ? '<small>' . esc_html( $sub ) . '</small>' : '' ) . '</div></div>';
 	};
-	$b = $row( 'lehrplan', '📋', 'Lehrplan', '' ) . $row( 'zusatz', '💡', 'Zusatzübungen von ' . $nm, '' );
+	$b = '<div class="mxlg-top">' . $row( 'lehrplan', '📋', 'Lehrplan', '' ) . $row( 'zusatz', '💡', 'Zusatzübungen von ' . $nm, '' ) . '</div>';
 	$offen = isset( $items[ $k ] ) ? $items[ $k ]['modul'] : ( $akt ? $akt['modul'] : '' );
 	$ge = 0;
 	foreach ( mxkt_plan() as $mid => $m ) {
@@ -1299,7 +1300,7 @@ function mxkt_l_mobil() {
 	$bt = function ( $id, $ico, $titel, $sub ) use ( $k ) {
 		return '<a class="mxlm-bt' . ( $id === $k ? ' an' : '' ) . '" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $id ) ) ) . '"><span aria-hidden="true">' . $ico . '</span><b>' . esc_html( $titel ) . '</b></a>';
 	};
-	$bts = ''; $b = $row( 'lehrplan', '📋', 'Lehrplan', '' ) . $row( 'zusatz', '💡', 'Zusatzübungen', '' );
+	$bts = ''; $b = '<div class="mxlm-top">' . $row( 'lehrplan', '📋', 'Lehrplan', '' ) . $row( 'zusatz', '💡', 'Zusatzübungen', '' ) . '</div>';
 	$offen = isset( $items[ $k ] ) ? $items[ $k ]['modul'] : ( $akt ? $akt['modul'] : '' ); $ge = 0;
 	foreach ( mxkt_plan() as $mid => $m ) {
 		$z = ''; $n = 0; $g = 0;
