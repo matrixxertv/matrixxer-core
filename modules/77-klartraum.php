@@ -1276,7 +1276,7 @@ function mxkt_l_gespraeche( $k ) {
 		$z = ''; $n = 0; $g = 0;
 		foreach ( $items as $id => $it ) {
 			if ( $it['modul'] !== $mid ) { continue; }
-			if ( 'training' === $it['typ'] && ! in_array( $mid, array( 'kapitel1', 'kapitel2' ), true ) ) { continue; }
+			if ( 'training' === $it['typ'] ) { continue; } // seit 1.916.2 stehen Übungen nur im Reiter Übungen
 			$n++; $dn = isset( $p['done'][ $id ] ); $fr = mxkt_frei( $id ); $c = mxkt_chat( $id ); $ist = $akt && $akt['id'] === $id;
 			$ico = $dn ? '✅' : ( $ist ? '👉' : ( $c ? '💬' : ( $fr ? ( 'training' === $it['typ'] ? '🏋' : '○' ) : '🔒' ) ) );
 			$typ = 'lektion' === $it['typ'] ? 'Lektion' : ( 'pruefung' === $it['typ'] ? 'Meilenstein' : ( 'training' === $it['typ'] ? 'Übung · ' . (int) mxkt_tage_soll( $it ) . ( 'technik' === $it['art'] ? ' Nächte' : ' Tage' ) . ( mxkt_wahlfrei( $it, $p ) ? ' · freiwillig' : '' ) : 'Auswertung' ) );
@@ -1313,7 +1313,7 @@ function mxkt_l_mobil() {
 		$z = ''; $n = 0; $g = 0;
 		foreach ( $items as $id => $it ) {
 			if ( $it['modul'] !== $mid ) { continue; }
-			if ( 'training' === $it['typ'] && ! in_array( $mid, array( 'kapitel1', 'kapitel2' ), true ) ) { continue; }
+			if ( 'training' === $it['typ'] ) { continue; } // seit 1.916.2 stehen Übungen nur im Reiter Übungen
 			$n++; $dn = isset( $p['done'][ $id ] ); $fr = mxkt_frei( $id ); $ist = $akt && $akt['id'] === $id;
 			$ico = $dn ? '✅' : ( $ist ? '👉' : ( $fr ? '○' : '🔒' ) );
 			$typ = 'lektion' === $it['typ'] ? 'Lektion' : ( 'pruefung' === $it['typ'] ? 'Meilenstein' : ( 'training' === $it['typ'] ? 'Übung' : 'Auswertung' ) );
