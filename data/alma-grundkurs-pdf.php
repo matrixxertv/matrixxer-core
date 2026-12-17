@@ -286,8 +286,8 @@ return array(
 		'ki' => array(  ),
 	),
 	't3intro' => array(
-		'titel' => 'Teil III – So arbeitest du in Teil III',
-		'kurz' => 'So arbeitest du in Teil III',
+		'titel' => 'Teil 3 – So arbeitest du in Teil 3',
+		'kurz' => 'So arbeitest du in Teil 3',
 		'icon' => '🎭',
 		'unter' => 'Ego-Aspekte und Alltags-Charaktere: das Aspekte-Modul von Nicki & Jonathan.',
 		'bl' => array(

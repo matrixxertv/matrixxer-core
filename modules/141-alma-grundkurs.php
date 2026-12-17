@@ -48,9 +48,11 @@ function mxagk_menu_html() {
 	$p2 = ''; foreach ( mxagk_teil1() as $i => $k ) { $p2 .= $a( $d[ $k ]['icon'], $nm( $k, 'Modul ' . ( $i + 1 ) . ' · ' ), $k, '', ' mxb-s' ); }
 	$p3 = ''; foreach ( mxagk_teil3() as $k ) { $pre = in_array( $k, array( 'e6', 'e7', 'e8' ), true ) ? 'Kapitel ' . substr( $k, 1 ) . ' · ' : ( in_array( $k, array( 'wer', 'haupt12', 'gedanken', 'bewusst', 'bq', 'wid', 'trauma' ), true ) ? 'Vertiefung · ' : '' ); $p3 .= $a( $d[ $k ]['icon'], $nm( $k, $pre ), $k, '', ' mxb-s' ); }
 	$p4 = ''; foreach ( mxagk_anhang() as $k ) { $p4 .= $a( $d[ $k ]['icon'], $d[ $k ]['kurz'] ?? $d[ $k ]['titel'], $k, '', ' mxb-s' ); }
-	$t = array( array( '🌱', 'Teil 1', 'Einstieg', $p1 ), array( '🧱', 'Teil 2', 'Grundkurs', $p2 ), array( '🎭', 'Teil 3', 'Aspekte', $p3 ), array( '📎', 'Anhang', 'Vorlagen', $p4 ) );
-	$h .= '<div class="mxb-gk4">'; foreach ( $t as $i => $x ) { $h .= '<button type="button" class="mxb-gkt" data-gp="' . ( $i + 1 ) . '"><i>' . $x[0] . '</i><b>' . esc_html( $x[1] ) . '</b><small>' . esc_html( $x[2] ) . '</small></button>'; } $h .= '</div>';
-	foreach ( $t as $i => $x ) { $h .= '<details class="mxb-m mxb-gkp" data-gp="' . ( $i + 1 ) . '"><summary></summary>' . $x[3] . '</details>'; }
+	$t = array( array( '🌱', 'Teil 1', 'Einstieg', $p1 ), array( '🧱', 'Teil 2', 'Grundkurs', $p2 ), array( '🎭', 'Teil 3', 'Aspekte', $p3 ) );
+	$h .= '<div class="mxb-gk4">'; foreach ( $t as $i => $x ) { $h .= '<button type="button" class="mxb-gkt on" data-gp="' . ( $i + 1 ) . '"><i>' . $x[0] . '</i><b>' . esc_html( $x[1] ) . '</b><small>' . esc_html( $x[2] ) . '</small></button>'; } $h .= '</div>';
+	$h = str_replace( 'class="mxb-gkt on" data-gp="2"', 'class="mxb-gkt" data-gp="2"', str_replace( 'class="mxb-gkt on" data-gp="3"', 'class="mxb-gkt" data-gp="3"', $h ) );
+	$h .= '<div class="mxb-gkw">'; foreach ( $t as $i => $x ) { $h .= '<div class="mxb-gkp' . ( 0 === $i ? ' on' : '' ) . '" data-gp="' . ( $i + 1 ) . '">' . $x[3] . '</div>'; } $h .= '</div>';
+	$h .= '<button type="button" class="mxb-gkt mxb-gka" data-gp="4"><i>📎</i><span><b>Anhang</b><small>Vorlagen &amp; Begriffsverzeichnis</small></span></button><div class="mxb-gkp mxb-gkx" data-gp="4">' . $p4 . '</div>';
 	return $h;
 }
 
@@ -146,7 +148,8 @@ function mxagk_theorie( $tx, $kern, $vert = '' ) {
 	if ( '' !== $vert ) { $h .= '<details class="agk-d" open><summary>Vertiefung</summary><div><p>' . esc_html( $vert ) . '</p></div></details>'; }
 	return $h;
 }
-function mxagk_nav( $k ) {
+function mxagk_nav( $k ) { return ''; } // Zurück, Übersicht, Weiter entfallen (seit 1.901.1): das Menü links führt durch den Kurs
+function mxagk_nav_alt( $k ) {
 	$r = mxagk_reihenfolge(); $d = mxagk_daten(); $i = array_search( $k, $r, true ); $h = '<div class="agk-nav">';
 	if ( false !== $i && $i > 0 ) { $h .= '<a data-p="' . esc_attr( mxagk_p( $r[ $i - 1 ] ) ) . '" href="' . esc_url( mxagk_url( $r[ $i - 1 ] ) ) . '">‹ Zurück</a>'; }
 	$h .= '<a data-p="' . esc_attr( mxagk_p( 'einfuehrung' ) ) . '" href="' . esc_url( mxagk_url( 'einfuehrung' ) ) . '">📚 Übersicht</a>';

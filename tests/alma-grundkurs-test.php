@@ -13,7 +13,7 @@ foreach ( mxagk_reihenfolge() as $k ) { $t( isset( $d[ $k ] ), "Seite $k fehlt" 
 foreach ( mxagk_teil1() as $k ) { $t( 4 === count( $d[ $k ]['ex'] ) && 6 === count( $d[ $k ]['pr'] ), "Modul $k: 4 Übungen, 6 Prompts" ); }
 $t( 10 === count( $d['werkzeuge']['tools'] ), '10 Werkzeuge' );
 $o = mxagk_html(); $t( 0 === substr_count( $o, 'class="agk-k"' ) && false !== strpos( $o, 'Übersicht &amp; Einführung' ) && false !== strpos( $o, 'Du bist Schöpfer Deiner eigenen Realität' ) && false === strpos( $o, 'Aufbau des Kurses' ), 'Übersicht = Einführung mit dem festen Text, ohne Teile-Kacheln' );
-$mn = mxagk_menu_html(); $t( 4 === substr_count( $mn, 'class="mxb-gkt"' ) && 4 === substr_count( $mn, 'mxb-gkp' ) && false !== strpos( $mn, 'Kapitel 1 · ' ) && false !== strpos( $mn, 'Modul 8 · ' ) && false === strpos( $mn, 'Übersicht Teil' ), 'Menü: 4 Teil-Kacheln mit aufklappbaren Kapiteln, nummeriert' );
+$mn = mxagk_menu_html(); $t( 4 === substr_count( $mn, '<button' ) && 4 === substr_count( $mn, 'class="mxb-gkp' ) && false !== strpos( $mn, 'Kapitel 1 · ' ) && false !== strpos( $mn, 'Modul 8 · ' ) && false === strpos( $mn, 'Übersicht Teil' ), 'Menü: 4 Teil-Kacheln mit aufklappbaren Kapiteln, nummeriert' );
 foreach ( array_merge( mxagk_reihenfolge(), array( 'teil1', 'teil3' ) ) as $k ) { $h = mxagk_html( $k ); $t( strlen( $h ) > 400 && false === stripos( $h, 'ärztlich' ), "Render $k" ); }
 $t( false !== strpos( mxagk_menu_html(), 'gk=m8' ), 'Menü enthält Modul 8' );
 foreach ( array( 'm1','m2','m3','m4','m5','m6','m7','m8','modul9','sonder','aspekte','beobachter','theorie' ) as $k ) { $t( ! empty( $d[ $k ]['tx'] ), "Theorie $k" ); }
