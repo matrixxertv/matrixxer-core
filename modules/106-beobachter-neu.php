@@ -1194,10 +1194,10 @@ var farbe=function(ob){if(beob(ob))return GRUEN;var i=(C.std||[]).indexOf(ob);if
   bd.appendChild(tb);bd.appendChild(d);bs[0].onclick()};
  // seit 1.898.2: Wissen und Werkzeuge in einer Karte mit zwei Reitern
  var wwBlatt=function(){var B=blattC("#4f9a45","📖 Wissen & Werkzeuge","Aspekte verstehen, Übungen für den Alltag"),bd=B.bd;B.fu.className="mxbn-sf ein";var f=btn("mxbn-pr","Fertig");f.onclick=B.zu;B.fu.appendChild(f);
-  var tb=el("div","mxbn-wt"),a=el("div",""),T=[],bs=[];if(C.wia&&!C.mp)T.push(["📖 Wissen","w"]);if(C.wza)T.push(["🧰 Werkzeuge","z"]);
+  var tb=el("div","mxbn-wt"),a=el("div",""),T=[],bs=[];if(C.wia&&!C.mp)T.push(["📖 Wissen","w"]);if(C.wza)T.push(["🧰 Werkzeuge","z"]);tb.style.cssText="display:grid;grid-template-columns:repeat("+Math.max(1,T.length)+",minmax(0,1fr));gap:8px";
   var zeig=function(k){a.innerHTML="";if(k==="z"){var d=el("div","mxbn-wz");d.innerHTML=C.wza||"";a.appendChild(d);return}
-   var t2=el("div","mxbn-wt"),d2=el("div","mxbn-wz"),U=[["Aspekte",C.wia],["Stimmen in deinem Kopf: Wahrheit oder Lüge",C.stm]],b2=[];
-   U.forEach(function(t,i){var b=btn("mxbn-wtb",t[0]);b.onclick=function(){b2.forEach(function(x,j){x.className="mxbn-wtb"+(j===i?" on":"")});d2.innerHTML=t[1]||""};b2.push(b);t2.appendChild(b)});a.appendChild(t2);a.appendChild(d2);b2[0].onclick()};
+   var d1=el("div","mxbn-wz");d1.innerHTML=C.wia||"";a.appendChild(d1);
+   if(C.stm){var sb=btn("mxbn-wtb","🗣️ Stimmen in deinem Kopf: Wahrheit oder Lüge ▾"),sd=el("div","mxbn-wz");sd.innerHTML=C.stm;sd.hidden=true;sb.style.cssText="width:100%;margin-top:12px";sb.onclick=function(){sd.hidden=!sd.hidden;sb.textContent="🗣️ Stimmen in deinem Kopf: Wahrheit oder Lüge "+(sd.hidden?"▾":"▴")};a.appendChild(sb);a.appendChild(sd)}};
   T.forEach(function(t,i){var b=btn("mxbn-wtb",t[0]);b.onclick=function(){bs.forEach(function(x,j){x.className="mxbn-wtb"+(j===i?" on":"")});zeig(t[1])};bs.push(b);tb.appendChild(b)});
   bd.appendChild(tb);bd.appendChild(a);if(bs.length)bs[0].onclick()};
  var stimBlatt=function(){var B=blattC("#4f9a45","🗣️ Die Stimmen im Kopf","Wahrheit oder Lüge"),bd=B.bd;B.fu.className="mxbn-sf ein";var f=btn("mxbn-pr","Fertig");f.onclick=B.zu;B.fu.appendChild(f);var d=el("div","mxbn-wz");d.innerHTML=C.stm||"";bd.appendChild(d)};
