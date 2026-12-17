@@ -959,6 +959,13 @@ html body .mxnn .mxnn-pf.on.on{background:linear-gradient(180deg,#ebd38f,#d1ab56
 html body .mxnn .mxnn-pf.on :is(b,small){color:#2a1c00!important}
 html body .mxnn .mxnn-pf .mxnn-fb{background:rgba(222,200,146,.25)!important}html body .mxnn .mxnn-pf .mxnn-fb u{background:#ebd38f!important}
 html body .mxnn .mxnn-pf.mxnn-dg{opacity:.78}
+/* 1.897.1 Abschnitt Heute ueben und eintragen: Creme, damit man sieht, hier ist etwas zu tun (dunkle Schrift, Gold-Rand) */
+html body .mxnn .mxnn-fo .mxnn-cr .mxnn-pf.mxnn-pf{background:linear-gradient(180deg,#f9f0da,#efe0b8)!important;border:1px solid #c9a24a!important}
+html body .mxnn .mxnn-fo .mxnn-cr .mxnn-pf.mxnn-pfp.mxnn-pfp{background:linear-gradient(to right,rgba(201,138,11,.30) var(--p,0%),transparent var(--p,0%)),linear-gradient(180deg,#f9f0da,#efe0b8)!important}
+html body .mxnn .mxnn-fo .mxnn-cr .mxnn-pf b,html body .mxnn .mxnn-fo .mxnn-cr .mxnn-pf small{color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
+html body .mxnn .mxnn-fo .mxnn-cr .mxnn-pf>em{color:#a8741a!important;-webkit-text-fill-color:#a8741a!important}
+html body .mxnn .mxnn-fo .mxnn-cr .mxnn-pf .mxnn-fb{background:rgba(120,84,10,.22)!important}html body .mxnn .mxnn-fo .mxnn-cr .mxnn-pf .mxnn-fb u{background:#b07a14!important}
+
 html body .mxnn .mxfn-ek.mxfn-ek{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.6)!important;box-shadow:none!important}
 html body .mxnn .mxfn-ek :is(.tx b){color:#ebd38f!important}html body .mxnn .mxfn-ek .tx small{color:#f1ede4!important}
 html body .mxnn .mxnn-rh.mxnn-rh{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.25)!important}
