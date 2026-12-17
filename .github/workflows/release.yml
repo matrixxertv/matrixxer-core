@@ -23,6 +23,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: PHP prüfen (Syntax und doppelte Funktionsnamen)
+        run: php tools/pruefen.php
+
       - name: Version bestimmen und prüfen
         run: |
           HDR=$(grep -m1 -E '^ \* Version:' matrixxer-core.php | sed -E 's/^ \* Version:[[:space:]]*//; s/[[:space:]]+$//')
