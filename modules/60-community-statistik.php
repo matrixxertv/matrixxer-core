@@ -222,10 +222,8 @@ function mxcs_daten() {
 	$add( 'Nachtlabor', 'Traumjournal: Eintrag', $tr_e );
 	$add( 'Nachtlabor', 'Intention gesetzt', function_exists( 'mxtr_t' ) ? mxcs_tab( mxtr_t( 'vorsatz' ), 'datum' ) : $leer );
 	$add( 'Nachtlabor', 'Entspannung genutzt', mxcs_meta( 'mxnl_ent', 'mxcs_ts_tag', function ( $k, $x ) { return (int) $x > 0; } ) );
-	$add( 'Nachtlabor', 'Nachtlabor: irgendetwas gemacht (ohne Traumjournal-Einträge)', $ver( array(
-		function_exists( 'mxtr_t' ) ? mxcs_tab( mxtr_t( 'vorsatz' ), 'datum' ) : $leer,
+	$add( 'Nachtlabor', 'Nachtlabor: irgendetwas gemacht (ohne Traumjournal, Intention, Entspannung)', $ver( array(
 		mxcs_meta( 'mxnl_tag', 'mxcs_ts_tag', function ( $k, $x ) { return ! empty( $x ); } ),
-		mxcs_meta( 'mxnl_ent', 'mxcs_ts_tag', function ( $k, $x ) { return (int) $x > 0; } ),
 		mxcs_meta( 'mxnl_zeichen', function ( $k, $x ) { return 0; }, function ( $k, $x ) { return is_array( $x ) && '' !== trim( (string) ( $x['n'] ?? '' ) ); } ),
 		mxcs_meta( 'mxnl_rueck', function ( $k, $x ) { return 0; }, function ( $k, $x ) { return ! empty( $x ); } ),
 		mxcs_meta( 'mxnn_w', 'mxcs_ts_tag', function ( $k, $x ) { return true; } ),
