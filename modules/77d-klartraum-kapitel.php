@@ -119,7 +119,10 @@ function mxkt_kap_ui( $id, $st, $begonnen ) {
 	return '<div class="mxkap-ui"><div class="mxkap-bt"><button type="button" class="mxk-btn" data-op="weiter">' . esc_html( $lab ) . '</button></div></div>';
 }
 // Exakter Text bis zum aktuellen Stand
+function mxkt_kap_gesehen( $id ) { $s = get_user_meta( get_current_user_id(), 'mxkl_kapok', true ); return mxkt_kap_fertig( $id ) || ( is_array( $s ) && ! empty( $s[ $id ] ) ); }
+function mxkt_kap_gesehen_set( $id ) { $s = get_user_meta( get_current_user_id(), 'mxkl_kapok', true ); $s = is_array( $s ) ? $s : array(); $s[ $id ] = time(); update_user_meta( get_current_user_id(), 'mxkl_kapok', $s ); }
 function mxkt_kap_nachlesen( $id, $st ) {
+	if ( ! mxkt_kap_gesehen( $id ) ) { return ''; } // Lehrtext nachlesen erst, wenn die Lektion einmal durchgegangen wurde
 	$d = mxkt_kap_lesen( $id ); $fertig = mxkt_kap_fertig( $id ); $o = '';
 	foreach ( $d['teile'] as $ti => $t ) {
 		$bis = $fertig || $ti < $st['t'] ? count( $t['abschnitte'] ) : ( $ti === $st['t'] ? ( $st['fr'] ? count( $t['abschnitte'] ) : $st['a'] ) : 0 );
@@ -151,7 +154,7 @@ function mxkt_kap_html( $k ) {
 		// Der laufende Teil: schon vorgetragene Abschnitte und die Fragen dazu
 		$t = min( $st['t'], $n - 1 ); $teil = $d['teile'][ $t ]; $bis = $st['fr'] ? count( $teil['abschnitte'] ) : $st['a'];
 		if ( $bis > 0 || $st['fr'] ) { $h .= '<div class="mxtf-step">Teil ' . ( $t + 1 ) . ' von ' . $n . ': ' . esc_html( $teil['titel'] ) . '</div>'; }
-		if ( $st['t'] > 0 && 0 === $bis && ! $st['fr'] ) { $h .= '<div class="mxtf-step">Die früheren Teile findest du oben unter „Lehrtext nachlesen“.</div>'; }
+		if ( mxkt_kap_gesehen( $k ) && $st['t'] > 0 && 0 === $bis && ! $st['fr'] ) { $h .= '<div class="mxtf-step">Die früheren Teile findest du oben unter „Lehrtext nachlesen“.</div>'; }
 		for ( $i = 0; $i < $bis; $i++ ) { $h .= mxkt_kap_blase_a( $teil['abschnitte'][ $i ]['text'], $teil['abschnitte'][ $i ]['h'] ); }
 		if ( $st['fr'] ) { $h .= mxkt_kap_blase_a( 'Fragenrunde: ' . $teil['frage'] ); }
 		foreach ( mxkt_kap_qa( $k ) as $x ) { if ( (int) $x['t'] === $t && ( $st['fr'] || $st['a'] > 0 ) ) { $h .= mxkt_bubble( 'u', $x['q'] ) . mxkt_bubble( 'a', $x['a'] ); } }
@@ -196,6 +199,7 @@ add_action( 'wp_ajax_mxkt_kap', function () {
 		if ( $st['t'] >= $n ) {
 			mxkt_kap_stand_save( $k, $st );
 			$pg = mxkt_prog(); if ( ! isset( $pg['done'][ $k ] ) ) { $pg['done'][ $k ] = array( 'ts' => time(), 'score' => null, 'res' => 'Abgeschlossen am ' . wp_date( 'j.n.Y' ) . '.' ); mxkt_prog_save( $pg ); }
+			mxkt_kap_gesehen_set( $k );
 			$c = mxkt_chat( $k ); $c[] = array( 'r' => 's', 't' => '✔ Die Stunde ist beendet.', 'ts' => time() ); mxkt_chat_save( $k, $c );
 			$ende = true; $karte = mxkt_ende_karte( $it, $k );
 			$qa = array(); foreach ( mxkt_kap_qa( $k ) as $x ) { $qa[] = array( 'r' => 'u', 't' => $x['q'], 'ts' => $x['ts'] ); $qa[] = array( 'r' => 'a', 't' => $x['a'], 'ts' => $x['ts'] ); }

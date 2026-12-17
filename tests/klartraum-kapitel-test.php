@@ -51,7 +51,7 @@ for ( $i = 0; $i < $na; $i++ ) { $r = ruf( array( 'k' => $id, 'op' => 'weiter' )
 pruefe( 1 === mxkt_kap_stand( $id )['fr'], 'Nach letztem Abschnitt läuft die Fragenrunde' );
 pruefe( false !== strpos( $r['data']['html'], 'Fragenrunde:' ), 'Fragenrunde-Blase erscheint' );
 pruefe( false !== strpos( $r['data']['html'], $d['teile'][0]['abschnitte'][ $na - 1 ]['h'] ), 'Fallback liefert festen Text (Überschrift)' );
-$nach = mxkt_kap_nachlesen( $id, mxkt_kap_stand( $id ) ); pruefe( false !== strpos( $nach, esc_html( $d['teile'][0]['titel'] ) ) && false === strpos( $nach, esc_html( $d['teile'][1]['titel'] ) ), 'Nachlesen zeigt nur gehörte Teile' );
+$nach = mxkt_kap_nachlesen( $id, mxkt_kap_stand( $id ) ); pruefe( '' === $nach, 'Lehrtext nachlesen ist vor dem ersten Durchgang versteckt' );
 $r = ruf( array( 'k' => $id, 'op' => 'weiter' ) ); pruefe( ! $r['success'], 'Weiter in Fragenrunde abgelehnt' );
 $r = ruf( array( 'k' => $id, 'op' => 'frage', 'msg' => 'Was ist das?' ) ); pruefe( ! $r['success'], 'Frage ohne KI ergibt Fehler statt Absturz' );
 $r = ruf( array( 'k' => $id, 'op' => 'keine' ) ); pruefe( $r['success'] && 2 > mxkt_kap_stand( $id )['t'] && 1 === mxkt_kap_stand( $id )['t'], 'Keine Fragen: weiter zu Teil 2' );
@@ -59,6 +59,7 @@ pruefe( ! mxkt_kap_fertig( $id ), 'Noch nicht abgeschlossen' );
 $d1 = count( $d['teile'][1]['abschnitte'] ); for ( $i = 0; $i < $d1; $i++ ) { ruf( array( 'k' => $id, 'op' => 'weiter' ) ); }
 $r = ruf( array( 'k' => $id, 'op' => 'keine' ) );
 pruefe( $r['success'] && ! empty( $r['data']['ende'] ) && mxkt_kap_fertig( $id ), 'Lektion nach letzter Fragenrunde abgeschlossen' );
+$nach = mxkt_kap_nachlesen( $id, mxkt_kap_stand( $id ) ); pruefe( false !== strpos( $nach, esc_html( $d['teile'][0]['titel'] ) ) && false !== strpos( $nach, esc_html( $d['teile'][1]['titel'] ) ), 'Lehrtext nachlesen erscheint nach dem ersten Durchgang mit allen Teilen' );
 pruefe( mxkt_ende_chat( mxkt_chat( $id ) ), 'Ende-Marker im Chat' );
 $nach = mxkt_kap_nachlesen( $id, mxkt_kap_stand( $id ) ); pruefe( false !== strpos( $nach, esc_html( $d['teile'][1]['titel'] ) ), 'Nachlesen zeigt nach Abschluss alles' );
 $r = ruf( array( 'k' => $id, 'op' => 'weiter' ) ); pruefe( ! $r['success'], 'Nach Abschluss kein Weiter' );
