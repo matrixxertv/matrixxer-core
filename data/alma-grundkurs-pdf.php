@@ -238,21 +238,21 @@ return array(
 		'unter' => '',
 		'bl' => array(
 			array( 'h', 'Eine Landkarte deiner Einschnitte' ),
-			array( 'p', 'Ohne Details: Alter, was, Gewicht von 0 bis 10.' ),
+			array( 'p', 'Ohne Details: Alter, was, Gewichtung von 0 bis 10.' ),
 			array( 'h', 'Worum es geht' ),
 			array(
 				'p',
-				'Alma sammelt mit dir die Einschnitte deines Lebens: nur das Alter, ein Stichwort und wie schwer es wiegt, 0 bis 10. Daraus entsteht deine persönliche Landkarte und die Reihenfolge, in der du die Themen angehen kannst. Du erzählst keine Geschichten und musst nichts ausbreiten. Die Lebenslinie ist freiwillig und geschieht in deinem Tempo. Sie zeigt dir, wo viel Gewicht liegt, wo sich Themen häufen und welche Aspekte in welchem Lebensabschnitt entstanden sind. Wer sie kennt, entscheidet bewusst, womit er beginnt: meist mit dem, was leichter wiegt, und erst später mit dem Schweren.',
+				'Alma sammelt mit dir die Einschnitte deines Lebens: nur das Alter, ein Stichwort und wie schwer es wiegt, 0 bis 10. Daraus entsteht deine persönliche Landkarte und die Reihenfolge, in der du die Themen angehen kannst. Du erzählst keine Geschichten und musst nichts ausbreiten. Die Lebenslinie ist freiwillig und geschieht in deinem Tempo. Sie zeigt dir, wo die Gewichtung hoch ist, wo sich Themen häufen und welche Aspekte in welchem Lebensabschnitt entstanden sind. Wer sie kennt, entscheidet bewusst, womit er beginnt: meist mit dem, was leichter wiegt, und erst später mit dem Schweren.',
 			),
 			array(
 				'ex',
 				'Übung',
 				array(
 					'Zeichne oder schreibe eine Linie von der Geburt bis heute.',
-					'Trag die Einschnitte ein: Umzüge, Trennungen, Verluste, Brüche, Krankheiten, Neuanfänge, aber auch Wendepunkte zum Guten. Je Eintrag nur Alter, ein Stichwort und Gewicht (0 bis 10).',
+					'Trag die Einschnitte ein: Umzüge, Trennungen, Verluste, Brüche, Krankheiten, Neuanfänge, aber auch Wendepunkte zum Guten. Je Eintrag nur Alter, ein Stichwort und Gewichtung (0 bis 10).',
 					'Markiere, wo sich Einträge häufen.',
 					'Frag bei jedem Einschnitt: Welcher Aspekt ist damals entstanden oder stärker geworden, um mich zu schützen?',
-					'Wähle ein Thema mit niedrigem Gewicht als Einstieg, und ein Thema, das du vorerst nur anschaust und nicht öffnest.',
+					'Wähle ein Thema mit niedriger Gewichtung als Einstieg, und ein Thema, das du vorerst nur anschaust und nicht öffnest.',
 				),
 			),
 			array( 'q', 'Eine Lebenslinie ordnet, sie löst nichts auf. Sie zeigt dir den Weg und die Reihenfolge.' ),
