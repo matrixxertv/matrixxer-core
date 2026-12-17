@@ -38,15 +38,29 @@ function mxagk_url( $k = '' ) {
 }
 function mxagk_p( $k = '' ) { return 'v=grundkurs' . ( '' !== $k ? '&gk=' . $k : '' ); }
 
+// Anzeigename eines Kapitels/einer Lektion mit Nummer (Menü und Übersicht)
+function mxagk_kapname( $k ) {
+	$d = mxagk_daten(); $n = $d[ $k ]['kurz'] ?? $d[ $k ]['titel']; $e = array_search( $k, mxagk_einstieg(), true ); $m = array_search( $k, mxagk_teil1(), true );
+	if ( false !== $e ) { return 'Kapitel ' . ( $e + 1 ) . ' · ' . $n; } if ( false !== $m ) { return 'Modul ' . ( $m + 1 ) . ' · ' . $n; }
+	if ( in_array( $k, array( 'e6', 'e7', 'e8' ), true ) ) { return 'Kapitel ' . substr( $k, 1 ) . ' · ' . $n; }
+	if ( in_array( $k, array( 'wer', 'haupt12', 'gedanken', 'bewusst', 'bq', 'wid', 'trauma' ), true ) ) { return 'Vertiefung · ' . $n; }
+	return $n;
+}
+// Übersicht: drei Kacheln Teil 1, 2, 3; ein Tipp öffnet darunter die Kacheln der Kapitel bzw. Lektionen
+function mxagk_teil_kacheln() {
+	$d = mxagk_daten(); $t = array( array( '🌱', 'Teil 1', 'Einstieg', mxagk_einstieg() ), array( '🧱', 'Teil 2', 'Grundkurs', mxagk_teil1() ), array( '🎭', 'Teil 3', 'Aspekte & Beobachter', mxagk_teil3() ) );
+	$h = '<div class="agk-t3" id="agk-t3">'; foreach ( $t as $i => $x ) { $h .= '<button type="button" data-g="' . $i . '"><i>' . $x[0] . '</i><b>' . esc_html( $x[1] ) . '</b><small>' . esc_html( $x[2] ) . '</small></button>'; } $h .= '</div>';
+	foreach ( $t as $i => $x ) { $h .= '<div class="agk-t3p" data-g="' . $i . '"><div class="agk-kacheln">'; foreach ( $x[3] as $k ) { $h .= mxagk_kachel( $k, $d[ $k ]['icon'], mxagk_kapname( $k ), $d[ $k ]['unter'] ?? '' ); } $h .= '</div></div>'; }
+	return $h . '<script>(function(){var R=document.getElementById("agk-t3");if(!R||R._d)return;R._d=1;R.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){var g=b.getAttribute("data-g"),was=b.classList.contains("on");R.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});document.querySelectorAll(".agk-t3p").forEach(function(p){p.classList.remove("on")});if(!was){b.classList.add("on");var p=document.querySelector(".agk-t3p[data-g=\""+g+"\"]");if(p)p.classList.add("on")}})})})();</script>';
+}
 // Menü links (Gruppe "gk")
 function mxagk_menu_html() {
 	$d = mxagk_daten();
 	$a = function ( $ic, $t, $k, $s = '', $cl = '' ) { return '<a class="mxb-i' . $cl . '" data-p="' . esc_attr( mxagk_p( $k ) ) . '" href="' . esc_url( mxagk_url( $k ) ) . '"><i>' . $ic . '</i><span>' . esc_html( $t ) . ( '' !== $s ? '<small>' . esc_html( $s ) . '</small>' : '' ) . '</span></a>'; };
-	$nm = function ( $k, $pre ) use ( $d ) { return $pre . ( $d[ $k ]['kurz'] ?? $d[ $k ]['titel'] ); };
-	$h = $a( '📚', 'Übersicht & Einführung', 'einfuehrung', '', ' mxb-rt' ) . $a( '📎', 'Anhang', 'anhang', 'Vorlagen zum Ausfüllen & Begriffsverzeichnis', ' mxb-rt' );
-	$p1 = ''; foreach ( mxagk_einstieg() as $i => $k ) { $p1 .= $a( $d[ $k ]['icon'], $nm( $k, 'Kapitel ' . ( $i + 1 ) . ' · ' ), $k, '', ' mxb-s' ); }
-	$p2 = ''; foreach ( mxagk_teil1() as $i => $k ) { $p2 .= $a( $d[ $k ]['icon'], $nm( $k, 'Modul ' . ( $i + 1 ) . ' · ' ), $k, '', ' mxb-s' ); }
-	$p3 = ''; foreach ( mxagk_teil3() as $k ) { $pre = in_array( $k, array( 'e6', 'e7', 'e8' ), true ) ? 'Kapitel ' . substr( $k, 1 ) . ' · ' : ( in_array( $k, array( 'wer', 'haupt12', 'gedanken', 'bewusst', 'bq', 'wid', 'trauma' ), true ) ? 'Vertiefung · ' : '' ); $p3 .= $a( $d[ $k ]['icon'], $nm( $k, $pre ), $k, '', ' mxb-s' ); }
+	$h = $a( '📚', 'Übersicht & Einführung', 'einfuehrung', '', ' mxb-rt' ) . $a( '📎', 'Anhang', 'anhang', 'Vorlagen zum Ausfüllen', ' mxb-rt' ) . $a( '📖', 'Begriffsverzeichnis', 'glossar', '', ' mxb-rt' );
+	$p1 = ''; foreach ( mxagk_einstieg() as $k ) { $p1 .= $a( $d[ $k ]['icon'], mxagk_kapname( $k ), $k, '', ' mxb-s' ); }
+	$p2 = ''; foreach ( mxagk_teil1() as $k ) { $p2 .= $a( $d[ $k ]['icon'], mxagk_kapname( $k ), $k, '', ' mxb-s' ); }
+	$p3 = ''; foreach ( mxagk_teil3() as $k ) { $p3 .= $a( $d[ $k ]['icon'], mxagk_kapname( $k ), $k, '', ' mxb-s' ); }
 	$t = array( array( '🌱', 'Teil 1', 'Einstieg', $p1 ), array( '🧱', 'Teil 2', 'Grundkurs', $p2 ), array( '🎭', 'Teil 3', 'Aspekte', $p3 ) );
 	$h .= '<div class="mxb-gk4">'; foreach ( $t as $i => $x ) { $h .= '<button type="button" class="mxb-gkt on" data-gp="' . ( $i + 1 ) . '"><i>' . $x[0] . '</i><b>' . esc_html( $x[1] ) . '</b><small>' . esc_html( $x[2] ) . '</small></button>'; } $h .= '</div>';
 	$h = str_replace( 'class="mxb-gkt on" data-gp="2"', 'class="mxb-gkt" data-gp="2"', str_replace( 'class="mxb-gkt on" data-gp="3"', 'class="mxb-gkt" data-gp="3"', $h ) );
@@ -68,6 +82,7 @@ function mxagk_css() {
 		. '.mxagk a.agk-k b{display:block;font-size:1.05rem;line-height:1.25;margin:4px 0 2px}'
 		. '.mxagk a.agk-k i{font-style:normal;font-size:1.6rem}'
 		. '.mxagk a.agk-k span{display:block;font-size:.88rem;color:#5b4a22}'
+		. '.mxagk .agk-t3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 12px}.mxagk .agk-t3 button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border-radius:14px;border:1.5px solid #d9b95f;background:linear-gradient(135deg,#1d1450,#0b0818 80%);color:#fff;-webkit-text-fill-color:#fff;font:inherit;cursor:pointer}.mxagk .agk-t3 button i{font-style:normal;font-size:1.5rem}.mxagk .agk-t3 button b{font-size:1rem}.mxagk .agk-t3 button small{font-size:.78rem;color:#e9dfc2;-webkit-text-fill-color:#e9dfc2}.mxagk .agk-t3 button.on{background:linear-gradient(135deg,#e9cf86,#b88a2e);color:#241800;-webkit-text-fill-color:#241800}.mxagk .agk-t3 button.on small{color:#4b3a10;-webkit-text-fill-color:#4b3a10}.mxagk .agk-t3p{display:none}.mxagk .agk-t3p.on{display:block}'
 		. '.mxagk .agk-box{padding:16px 18px;border-radius:16px;background:#f6efdc;border:1px solid #d9b95f;margin:0 0 12px}'
 		. '.mxagk .agk-box,.mxagk .agk-box p,.mxagk .agk-box li,.mxagk details.agk-d p,.mxagk details.agk-d li{color:#2b2210!important;background-color:transparent}.mxagk .agk-box{background:#f6efdc!important}'
 		. '.mxagk .agk-box h4{margin:0 0 6px;font-size:1.08rem;color:#3a2b08}'
@@ -161,9 +176,11 @@ function mxagk_vorl_alle() { $x = get_user_meta( get_current_user_id(), 'mxagk_v
 function mxagk_vorl_html() {
 	$d = mxagk_daten(); $bl = $d['anhang']['bl']; $v = mxagk_vorl_alle(); $inv = $v['inv'] ?? array(); $rt = $v['rt'] ?? array();
 	$asp = $bl[2][2]; $zeit = $bl[5][2]; $e = function ( $x ) { return esc_attr( (string) $x ); };
-	$css = '<style>.mxagk .agk-vv .agk-vtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.mxagk .agk-vv .agk-vtabs button{padding:8px 12px;border-radius:12px;border:1px solid #d9b95f;background:#fffaf0;color:#2b2210;font:inherit;font-weight:700;cursor:pointer}.mxagk .agk-vv .agk-vtabs button.on{background:linear-gradient(135deg,#e9cf86,#b88a2e)}'
+	$css = '<style>.mxagk .agk-vv{padding:16px 18px;border-radius:16px;background:#f6efdc;border:1px solid #d9b95f}.mxagk .agk-vv,.mxagk .agk-vv h3,.mxagk .agk-vv p,.mxagk .agk-vv label,.mxagk .agk-vv b,.mxagk .agk-vv small,.mxagk .agk-vv em,.mxagk .agk-vv summary,.mxagk .agk-vv input,.mxagk .agk-vv select,.mxagk .agk-vv textarea{color:#2b2210!important;-webkit-text-fill-color:#2b2210!important}.mxagk .agk-vv h3{margin:0 0 6px}.mxagk .agk-vv a.agk-dl{display:inline-block;margin:8px 0 0;padding:8px 12px;border-radius:12px;border:1px solid #d9b95f;background:#fffaf0;color:#2b2210!important;font-weight:700;text-decoration:none}.mxagk .agk-vv .agk-vtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.mxagk .agk-vv .agk-vtabs button{padding:8px 12px;border-radius:12px;border:1px solid #d9b95f;background:#fffaf0;color:#2b2210;font:inherit;font-weight:700;cursor:pointer}.mxagk .agk-vv .agk-vtabs button.on{background:linear-gradient(135deg,#e9cf86,#b88a2e)}'
 		. '.mxagk .agk-vc{border:1px solid #e3cf95;border-radius:14px;background:#fffdf6;padding:10px 12px;margin:0 0 8px}.mxagk .agk-vh{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:0 0 6px;flex-wrap:wrap}.mxagk .agk-vh small{opacity:.75}'
 		. '.mxagk .agk-vg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.mxagk .agk-vg label{display:block;font-size:.8rem;font-weight:700;color:#2b2210}.mxagk .agk-vg input,.mxagk .agk-vg select,.mxagk .agk-vv textarea{width:100%;box-sizing:border-box;margin:3px 0 0;border-radius:10px;border:1px solid #d9b95f;background:#fffaf0;color:#2b2210;padding:8px 10px;font:inherit}.mxagk .agk-vv textarea{min-height:80px}.mxagk .agk-vs{font-size:.8rem;opacity:.8;min-height:1.2em;margin:4px 0}</style>';
+	$csv = function ( $kopf, $zeilen ) { $o = "\xEF\xBB\xBF"; foreach ( array_merge( array( $kopf ), $zeilen ) as $z ) { $o .= implode( ';', array_map( function ( $c ) { return '"' . str_replace( '"', '""', (string) $c ) . '"'; }, $z ) ) . "\r\n"; } return $o; };
+	$dl = function ( $titel, $name, $tb ) use ( $csv ) { return '<details class="agk-d"><summary>📋 ' . esc_html( $titel ) . '</summary><div>' . mxagk_tabelle( $tb[1], $tb[2] ) . '<a class="agk-dl" download="' . esc_attr( $name ) . '" href="data:text/csv;charset=utf-8,' . rawurlencode( $csv( $tb[1], $tb[2] ) ) . '">⬇ Als Datei herunterladen (Excel/CSV)</a></div></details>'; };
 	$h = $css . '<div class="agk-vv" id="agk-vv"><h3>' . esc_html( $bl[0][1] ) . '</h3><p>' . esc_html( $bl[1][1] ) . '</p><div class="agk-vtabs" data-grp="inv"><button type="button" class="on" data-s="a">Am Anfang</button><button type="button" data-s="b">Nach 7 Tagen</button></div>';
 	foreach ( array( 'a', 'b' ) as $set ) {
 		$h .= '<div class="agk-vset" data-grp="inv" data-s="' . $set . '"' . ( 'a' === $set ? '' : ' style="display:none"' ) . '>';
@@ -178,6 +195,7 @@ function mxagk_vorl_html() {
 		}
 		$h .= '</div>';
 	}
+	$h .= $dl( 'Aspekt-Inventur-Vorlage als Tabelle zum Ausdrucken', 'Aspekt-Inventur-Vorlage.csv', $bl[2] );
 	$h .= '<h3 style="margin-top:22px">' . esc_html( $bl[3][1] ) . '</h3><p>' . esc_html( $bl[4][1] ) . '</p><div class="agk-vtabs" data-grp="rt">';
 	for ( $t = 1; $t <= 7; $t++ ) { $h .= '<button type="button"' . ( 1 === $t ? ' class="on"' : '' ) . ' data-s="' . $t . '">Tag ' . $t . '</button>'; }
 	$h .= '</div>'; $hd = $bl[5][1];
@@ -192,6 +210,7 @@ function mxagk_vorl_html() {
 		}
 		$h .= '<div class="agk-vc"><div class="agk-vh"><b>Abend-Reflexion</b></div><p style="margin:0 0 6px;font-size:.88rem">' . esc_html( preg_replace( '/^Abend-Reflexion:\s*/u', '', (string) $bl[6][1] ) ) . '</p><textarea maxlength="2000" data-part="rt" data-set="' . $t . '" data-k="ref" data-f="t">' . esc_textarea( $rt[ $t ]['ref']['t'] ?? '' ) . '</textarea></div></div>';
 	}
+	$h .= $dl( 'Rollen-Tagebuch-Vorlage als Tabelle zum Ausdrucken', 'Rollen-Tagebuch-Vorlage.csv', $bl[5] );
 	$h .= '<div class="agk-vs" id="agk-vs"></div><p><em>' . esc_html( $bl[7][1] ) . '</em></p></div>';
 	return $h . '<script>(function(){var R=document.getElementById("agk-vv");if(!R||R._d)return;R._d=1;var U=' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',N=' . wp_json_encode( wp_create_nonce( 'mxagk' ) ) . ',S=document.getElementById("agk-vs"),T={};'
 		. 'R.querySelectorAll(".agk-vtabs button").forEach(function(b){b.addEventListener("click",function(){var g=b.parentNode.getAttribute("data-grp"),s=b.getAttribute("data-s");b.parentNode.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)});R.querySelectorAll(".agk-vset[data-grp="+g+"]").forEach(function(c){c.style.display=c.getAttribute("data-s")===s?"":"none"})})});'
@@ -252,7 +271,7 @@ function mxagk_html( $k = '' ) {
 		foreach ( mxagk_teil3() as $m ) { $h .= mxagk_kachel( $m, $d[ $m ]['icon'], preg_replace( '/^Teil III – /u', '', $d[ $m ]['titel'] ), $d[ $m ]['unter'] ?? '' ); }
 		return $h . '</div>' . mxagk_nav( 't3intro' ) . '</div>';
 	}
-	if ( 'anhang' === $k ) { return $h . mxagk_kopf( 'Anhang', $d['anhang']['titel'], 'Zum Ausfüllen: dein Fortschritt wird automatisch gespeichert.' ) . mxagk_vorl_html() . '<div class="agk-kacheln" style="margin-top:14px">' . mxagk_kachel( 'glossar', $d['glossar']['icon'], $d['glossar']['titel'], $d['glossar']['unter'] ?? '' ) . '</div></div>'; }
+	if ( 'anhang' === $k ) { return $h . mxagk_kopf( 'Anhang', $d['anhang']['titel'], 'Zum Ausfüllen: dein Fortschritt wird automatisch gespeichert.' ) . mxagk_vorl_html() . '</div>'; }
 	$s = $d[ $k ];
 	$teil = '';
 	if ( ! empty( $s['teil'] ) ) { $teil = 'Teil 2 · Grundkurs'; } elseif ( in_array( $k, mxagk_einstieg(), true ) ) { $teil = 'Teil 1 · Einstieg'; } elseif ( in_array( $k, mxagk_teil3(), true ) ) { $teil = 'Teil 3 · Aspekte & Beobachter'; } else { $teil = 'Grundkurs'; }
@@ -278,6 +297,7 @@ function mxagk_html( $k = '' ) {
 		$h .= mxagk_blocks( $s['bl'] );
 	}
 	if ( $mod ) { $h = $h0 . mxagk_vt_html( $k, $h ); }
+	if ( 'einfuehrung' === $k ) { $h .= mxagk_teil_kacheln(); }
 	return $h . mxagk_nav( $k ) . '</div>';
 }
 

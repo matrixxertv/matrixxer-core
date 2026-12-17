@@ -447,7 +447,7 @@ function mxb_css() {
 		. $f . 'button.mxb-gkt{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 2px;border-radius:12px;border:1px solid #6e5fb4;background:#1a1240;color:#fff!important;-webkit-text-fill-color:#fff!important;font:inherit;cursor:pointer;min-width:0}'
 		. $f . 'button.mxb-gkt i{font-style:normal;font-size:1.15rem;line-height:1.2}' . $f . 'button.mxb-gkt b{font-size:.84rem;color:inherit!important;-webkit-text-fill-color:inherit!important}' . $f . 'button.mxb-gkt small{font-size:.68rem;color:#cfc3f5!important;-webkit-text-fill-color:#cfc3f5!important}'
 		. $f . 'button.mxb-gkt.on{background:linear-gradient(135deg,#e9cf86,#b88a2e);border-color:#fff1bd;color:#241800!important;-webkit-text-fill-color:#241800!important}' . $f . 'button.mxb-gkt.on small{color:#4b3a10!important;-webkit-text-fill-color:#4b3a10!important}'
-		. $f . 'a.mxb-i.mxb-rt{margin:6px 0 0;padding:9px 12px;border:1px solid #6e5fb4;background:#1a1240}' . $f . 'a.mxb-i.mxb-rt.on{border-color:#fff1bd}' . $f . 'a.mxb-i.mxb-rt small{font-size:.7rem}'
+		. $f . 'a.mxb-i.mxb-rt{margin:6px 0 0;padding:9px 12px;border:1px solid #6e5fb4;background:#1a1240}' . $f . 'a.mxb-i.mxb-rt.on{border-color:#fff1bd;background:linear-gradient(135deg,#e9cf86,#b88a2e)}' . $f . 'a.mxb-i.mxb-rt small{font-size:.7rem}'
 		. $f . '.mxb-gkw{display:grid;margin:0}' . $f . '.mxb-gkw>.mxb-gkp{grid-area:1/1;visibility:hidden;align-self:start}' . $f . '.mxb-gkw>.mxb-gkp.on{visibility:visible}'
 		. $f . 'details.mxb-m{margin:4px 0;border:0;background:transparent}'
 		. $f . 'details.mxb-m>summary{display:flex;justify-content:space-between;gap:8px;padding:7px 8px;cursor:pointer;list-style:none;border-radius:12px;color:#fff}'
