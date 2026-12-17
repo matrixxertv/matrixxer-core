@@ -115,5 +115,22 @@ $lauf( 'mxagk_ps', array( 'k' => 'o', 'f' => 't', 'v' => 'Ich sehe es früher' )
 $r = $lauf( 'mxagk_ps', array( 'k' => 'zzz', 'f' => 'a', 'v' => '3' ) ); $t( empty( $r['success'] ), 'Prüfstein: unbekannter Bereich abgelehnt' );
 $r = $lauf( 'mxagk_ps', array( 'k' => 'selbstwert', 'f' => 'x', 'v' => '3' ) ); $t( empty( $r['success'] ), 'Prüfstein: unbekanntes Feld abgelehnt' );
 $GLOBALS['MXT_META'] = array(); $gesehen();
+// Eintragen in jeder Übung (allgemeines Formular mit Datum und Verlauf)
+$GLOBALS['MXT_ADMIN'] = true; $GLOBALS['MXT_META'] = array();
+$fe = mxagk_ue_felder( array( 'Schließ kurz die Augen.', 'Wo spürst du etwas? Beschreib es in einfachen Worten.', 'Wie stark ist es, 0 bis 10?', 'Atme drei Mal ein und aus.', 'Der Identifikation. Das Ego wählt aus.' ) );
+$t( 2 === count( $fe ) && 2 === $fe[0]['i'] && 3 === $fe[1]['i'] && $fe[1]['n'] && ! $fe[0]['n'], 'Übung: Felder nur für Schritte, in denen etwas benannt, beschrieben oder bewertet wird' );
+$t( array() === mxagk_ue_felder( array( 'Nimm drei langsame Atemzüge.', 'Spüre die Reaktion im Körper.' ) ), 'Übung: reine Spür- und Atemschritte bekommen kein Feld' );
+$o = mxagk_html( 'uebungen' ); $t( substr_count( $o, 'agk-ue-box' ) >= 40 && false !== strpos( $o, 'Übung als Formular zum Eintragen' ), 'Übungsübersicht: viele Übungen mit Eintragsformular' );
+$t( false === strpos( $o, '<details class="agk-fm agk-ue-box" open' ), 'Eintragsformulare sind eingeklappt' );
+$sc = array( 'Beschreib, wo du es spürst.', 'Wie stark ist es, 0 bis 10?' ); $id = mxagk_ue_id( 'm1', $sc );
+$fj = function ( $n, $tx ) { return json_encode( array( array( 'i' => 1, 'l' => 'Beschreib', 't' => $tx, 'n' => '' ), array( 'i' => 2, 'l' => 'Wie stark', 't' => '', 'n' => (string) $n ) ) ); };
+$r = $lauf( 'mxagk_ue', array( 'op' => 'add', 'id' => $id, 'd' => gmdate( 'Y-m-d' ), 'f' => $fj( 7, 'Enge in der Brust' ) ) ); $t( ! empty( $r['success'] ) && false !== strpos( $r['data']['html'], 'Enge in der Brust' ), 'Übung: Eintrag mit Datum speichern' );
+$r = $lauf( 'mxagk_ue', array( 'op' => 'add', 'id' => $id, 'd' => gmdate( 'Y-m-d' ), 'f' => $fj( 15, 'Weniger' ) ) ); $t( false !== strpos( $r['data']['html'], 'Verlauf deiner Zahlen' ) && false !== strpos( $r['data']['html'], 'Veränderung seit dem ersten Eintrag: Schritt 2: +3' ), 'Übung: Verlauf und Veränderung, Zahl auf 0 bis 10 begrenzt' );
+$r = $lauf( 'mxagk_ue', array( 'op' => 'add', 'id' => $id, 'd' => '1999-01-01', 'f' => $fj( 5, 'Alt' ) ) ); $t( false === strpos( $r['data']['html'], '01.01.1999' ), 'Übung: unmögliches Datum wird durch heute ersetzt' );
+$r = $lauf( 'mxagk_ue', array( 'op' => 'add', 'id' => $id, 'd' => gmdate( 'Y-m-d' ), 'f' => json_encode( array( array( 'i' => 1, 'l' => 'x', 't' => '', 'n' => '' ) ) ) ) ); $t( empty( $r['success'] ), 'Übung: leerer Eintrag wird abgelehnt' );
+$r = $lauf( 'mxagk_ue', array( 'op' => 'add', 'id' => '../zzz', 'd' => gmdate( 'Y-m-d' ), 'f' => $fj( 1, 'x' ) ) ); $t( empty( $r['success'] ), 'Übung: ungültige Kennung abgelehnt' );
+$n0 = count( $GLOBALS['MXT_META'][1]['mxagk_ue'][ $id ] ); $lauf( 'mxagk_ue', array( 'op' => 'del', 'id' => $id, 'eid' => '1' ) ); $t( count( $GLOBALS['MXT_META'][1]['mxagk_ue'][ $id ] ) === $n0 - 1, 'Übung: Eintrag entfernen' );
+preg_match_all( '#<script>(.*?)</script>#s', mxagk_ue_skript(), $mm ); file_put_contents( $argv[1] . '/ue.js', implode( "\n", $mm[1] ) ); $t( false !== strpos( $o, 'agk-ue-d' ) && false !== strpos( mxagk_ue_skript(), 'mxagkUe' ), 'Übung: Formular mit Datumsfeld, Skript einmal pro Seite' );
+$GLOBALS['MXT_META'] = array(); $gesehen();
 echo $f ? "$f Fehler\n" : "Alle Tests bestanden\n";
 exit( $f ? 1 : 0 );
