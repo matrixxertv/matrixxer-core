@@ -943,11 +943,18 @@ function mxkt_html_roh() {
 		$k = sanitize_key( wp_unslash( $_GET['k'] ?? '' ) );
 		$ak = mxkt_aktuell(); if ( '' === $k ) { $k = $ak ? $ak['id'] : 'woche'; }
 		if ( 'woche' !== $k && 'zusatz' !== $k && 'lehrplan' !== $k && ! mxkt_mw_nr( $k ) && ! isset( $items[ $k ] ) ) { $k = $ak ? $ak['id'] : 'woche'; }
-		if ( 'zusatz' === $k ) { return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( $k ), mxkt_kern_zusatz_seite( $k ) ) . '</div>'; }
+		if ( 'zusatz' === $k ) {
+			$u = sanitize_key( wp_unslash( $_GET['u'] ?? '' ) ); $kopf = '';
+			if ( '' !== $u && isset( $items[ $u ] ) && 'training' === $items[ $u ]['typ'] ) {
+				$kopf = ( mxkt_frei( $u ) ? mxkt_stufe_html( $items[ $u ] ) . mxkt_start_karte( $items[ $u ], $u ) : '<div class="mxk-card"><h3>Noch gesperrt</h3><p>Diese Übung öffnet sich, sobald du die davor abgeschlossen hast.</p></div>' )
+					. '<p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => 'zusatz' ) ) ) . '">‹ Alle Übungen</a></p>';
+			}
+			return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( $k ), $kopf . mxkt_kern_zusatz_seite( $k ) ) . '</div>';
+		}
 		if ( 'lehrplan' === $k ) { return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( $k ), mxkt_lehrplan_tab_html() ) . '</div>'; }
 		if ( isset( $items[ $k ] ) && ! mxkt_frei( $k ) ) { return $h . $zur . '<div class="mxk-card"><h3>Noch gesperrt</h3><p>Diese Lektion öffnet sich, sobald du die davor abgeschlossen hast. Aktuell ist dran: <b>' . esc_html( ( mxkt_aktuell()['titel'] ?? '' ) ) . '</b>.</p></div></div>'; }
 		if ( isset( $items[ $k ] ) && in_array( $items[ $k ]['typ'], array( 'lektion', 'auswertung', 'pruefung', 'training' ), true ) && ! mxkt_chat( $k ) && ! isset( $_GET['los'] ) ) { return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( $k ), mxkt_stufe_html( $items[ $k ] ) . mxkt_start_karte( $items[ $k ], $k ) ) . '</div>'; }
-		return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( $k ), ( isset( $items[ $k ] ) ? mxkt_stufe_html( $items[ $k ] ) . mxkt_kacheln( $k ) : '' ) . mxkt_gespraech_html( $k ) ) . '</div>';
+		return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( 'ue' === sanitize_key( wp_unslash( $_GET['von'] ?? '' ) ) ? 'zusatz' : $k ), ( isset( $items[ $k ] ) ? mxkt_stufe_html( $items[ $k ] ) . mxkt_kacheln( $k ) : '' ) . mxkt_gespraech_html( $k ) ) . '</div>';
 	}
 	if ( 'deutung' === $v ) { return $h . $zur . mxkt_deutung_html() . '</div>'; }
 	if ( 'heute' === $v ) { return $h . $zur . mxkt_heute_html() . '</div>'; }
@@ -1116,7 +1123,7 @@ function mxkt_start_karte( $it, $k ) {
 	$par = '';
 	if ( $tr && ! isset( mxkt_prog()['done'][ $k ] ) && mxkt_parallel_ok( $k ) && ! in_array( $k, (array) ( mxkt_prog()['aktiv'] ?? array() ), true ) && ( mxkt_aktuell()['id'] ?? '' ) !== $k ) { $par = mxkt_form( 'mxkt_parallel', array( 'id' => $k, 'was' => 'start' ), 'Parallel zu deiner aktuellen Übung üben', 'mxk-btn mxk-btn2' ); }
 	return $st . '<div class="mxkt-sk"><small>' . ( $tr ? '🏋 Worum es in dieser Übung geht' : '🔔 Worum es in dieser Stunde geht' ) . '</small><h3>' . esc_html( $it['titel'] ) . '</h3><p>' . esc_html( $it['text'] ) . '</p><p>' . $min . esc_html( mxkt_name() ) . ( $tr ? ' erklärt dir zuerst kurz die Theorie und begleitet dich dann beim Üben. Mit „Pause“ kannst du jederzeit unterbrechen.' : ( function_exists( 'mxkt_kap_ist' ) && mxkt_kap_ist( $it['id'] ) ? ' trägt dir den Stoff Teil für Teil vor. Nach jedem Teil kannst du Fragen stellen. Du kannst jederzeit aufhören und später genau hier weitermachen.' : ' begrüßt dich, erklärt Schritt für Schritt, fragt nach und beendet die Stunde selbst, sobald das Ziel erreicht ist. Mit „Pause“ kannst du jederzeit unterbrechen und später genau hier weitermachen.' ) ) . '</p>' . $emp
-		. '<a class="mxk-btn" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $k, 'los' => 1 ) ) ) . '">' . ( $tr ? '▶ Übung beginnen' : '▶ Stunde beginnen' ) . '</a>' . $par . '</div>';
+		. '<a class="mxk-btn" href="' . esc_url( mxkt_url( array_merge( array( 'v' => 'gespraech', 'k' => $k, 'los' => 1 ), isset( $_GET['u'] ) ? array( 'von' => 'ue' ) : array() ) ) ) . '">' . ( $tr ? '▶ Übung beginnen' : '▶ Stunde beginnen' ) . '</a>' . $par . '</div>';
 }
 // Übungen, die zu einer Lektion gehören (zeigt die Abschlusskarte der Stunde)
 function mxkt_lektion_uebungen( $k ) { $m = array( 'l1_1' => array( 'e1', 'e10', 'c0a' ), 'l2_2' => array( 'e4', 'e7', 'e2', 'e11', 'e12', 'e13' ), 'l2_3' => array( 'e3', 'e5', 'e6', 'e9', 'e14' ), 'l2_4' => array( 'e8', 'e15' ) ); return $m[ $k ] ?? array(); }
@@ -1293,7 +1300,7 @@ function mxkt_lg_wrap( $liste, $rechts ) {
 // Seit 1.633.4: am Handy statt der langen Liste eine aufklappbare Flieder-Auswahl (Frei sprechen, Wochenrückblick, Lektionen je Klasse); am Desktop ausgeblendet
 function mxkt_l_mobil() {
 	$items = mxkt_items(); $p = mxkt_prog(); $akt = mxkt_aktuell();
-	$k = isset( $_GET['k'] ) ? sanitize_key( wp_unslash( $_GET['k'] ) ) : '';
+	$k = isset( $_GET['k'] ) ? sanitize_key( wp_unslash( $_GET['k'] ) ) : ''; if ( 'ue' === sanitize_key( wp_unslash( $_GET['von'] ?? '' ) ) ) { $k = 'zusatz'; }
 	$lb = isset( $items[ $k ] ) ? $items[ $k ]['titel'] : ( 'woche' === $k ? 'Wochenrückblick' : ( mxkt_mw_nr( $k ) ? 'Meilenstein ' . mxkt_mw_nr( $k ) : ( 'lehrplan' === $k ? 'Lehrplan' : ( 'zusatz' === $k ? 'Übungen' : ( 'frei' === $k ? 'Frei sprechen' : ( $akt ? $akt['titel'] : 'Lektionen' ) ) ) ) ) );
 	$row = function ( $id, $ico, $titel, $sub, $frei = true, $tip = '', $ok = false ) use ( $k ) {
 		$in = '<span class="mxlm-i" aria-hidden="true">' . $ico . '</span><span class="mxlm-t"><b>' . esc_html( $titel ) . '</b>' . ( '' !== $sub ? '<small>' . esc_html( $sub ) . '</small>' : '' ) . '</span>';
@@ -2284,7 +2291,7 @@ function mxkt_zusatz_html() {
 		$dn = $p['done'][ $id ] ?? null; $ist = $akt && $akt['id'] === $id; $t = mxkt_tage_soll( $it );
 		$kl = ( 'technik' === $it['art'] ? $t . ' Nächte' : $t . ' Tage' ) . ' · ' . ( $at[ $it['art'] ] ?? '' );
 		$w = ! empty( $it['grund'] ) ? 'Warum: ' . $it['grund'] : 'Von ' . $nm . ' aus deinem Gespräch ergänzt.';
-		$z .= mxkt_l_zeile( $dn ? '✅' : ( $ist ? '👉' : '○' ), '<a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $id ) ) ) . '">' . esc_html( $it['titel'] ) . '</a>', esc_html( $kl . ' · ' . ( $dn ? $dn['res'] : $w ) ), $par );
+		$z .= mxkt_l_zeile( $dn ? '✅' : ( $ist ? '👉' : '○' ), '<a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => 'zusatz', 'u' => $id ) ) ) . '">' . esc_html( $it['titel'] ) . '</a>', esc_html( $kl . ' · ' . ( $dn ? $dn['res'] : $w ) ), $par );
 	}
 	return $z ?: '<p class="mxlu-k">Noch keine. Wenn ' . esc_html( $nm ) . ' dir im Gespräch eine zusätzliche Übung vorschlägt, steht sie hier mit dem Grund dazu.</p>';
 }
@@ -2299,7 +2306,7 @@ function mxkt_uebungen_nach_kapitel_html() {
 			if ( 'training' !== $it['typ'] || ! empty( $it['eigen'] ) ) { continue; }
 			$n++; $dn = $p['done'][ $id ] ?? null; if ( $dn ) { $g++; }
 			$t = mxkt_tage_soll( $it ); $kl = ( 'technik' === $it['art'] ? $t . ' Nächte' : $t . ' Tage' ) . ' · ' . ( $at[ $it['art'] ] ?? '' );
-			$ti = mxkt_frei( $id ) ? '<a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $id ) ) ) . '">' . esc_html( $it['titel'] ) . '</a>' : '<span class="mxlu-g">' . esc_html( $it['titel'] ) . '</span>';
+			$ti = mxkt_frei( $id ) ? '<a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => 'zusatz', 'u' => $id ) ) ) . '">' . esc_html( $it['titel'] ) . '</a>' : '<span class="mxlu-g">' . esc_html( $it['titel'] ) . '</span>';
 			$z .= '<div class="mxue-r' . ( $dn ? ' ok' : '' ) . '"><span aria-hidden="true">' . ( $dn ? '✅' : ( $akt && $akt['id'] === $id ? '👉' : '○' ) ) . '</span><div>' . $ti . '<small>' . esc_html( ( '' !== $lek ? 'Nach: ' . $lek . ' · ' : '' ) . $kl ) . '</small></div></div>';
 		}
 		if ( ! $n ) { continue; }
