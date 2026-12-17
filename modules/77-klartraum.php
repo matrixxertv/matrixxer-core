@@ -593,7 +593,7 @@ function mxkt_dock( $v ) {
 	$t = array(
 		array( 'start', '🌙', 'Start', 'Start', array() ),
 		array( 'gespraech', '💬', 'Kurs', 'Kurs', array( 'v' => 'gespraech' ) ),
-		array( 'heute', '☀️', 'Heute', 'Heute', array( 'v' => 'heute' ) ),
+		array( 'heute', '☀️', 'Training', 'Training', array( 'v' => 'heute' ) ),
 		array( 'notizen', '📌', 'Erkenntnisse', 'Notizen', array( 'v' => 'notizen' ) ),
 		array( 'deutung', '🔮', 'Träume deuten', 'Deuten', array( 'v' => 'deutung' ) ),
 	);
