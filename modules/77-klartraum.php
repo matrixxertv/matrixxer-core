@@ -935,7 +935,7 @@ function mxkt_html_roh() {
 	if ( 'uebungen' === $v ) { $v = 'heute'; if ( ! isset( $_GET['t'] ) ) { $_GET['t'] = 'tag'; } } // alte Adressen führen seit 1.645.0 zu Heute
 	if ( 'nacht' === $v ) { $v = 'heute'; }
 	if ( 'lehrplan' === $v ) { $v = 'gespraech'; $_GET['k'] = 'lehrplan'; } // seit 1.914.0 ist der Lehrplan eine Kachel im Kurs
-	if ( 'gespraech' === $v && '' !== ( $sp = mxc_sperre_pruefen( 'klartraum', 'Der Kurs Klartraum' ) ) ) { return $h . $sp . '</div>'; }
+	// Seit 1.917.0 ist der Kurs Klartraum (Kapitel 1 und 2) für alle Mentor-Portal-Mitglieder offen, die frühere Sperre entfällt
 	if ( 'gespraech' === $v ) {
 		$k = sanitize_key( wp_unslash( $_GET['k'] ?? '' ) );
 		$ak = mxkt_aktuell(); if ( '' === $k ) { $k = $ak ? $ak['id'] : 'woche'; }
