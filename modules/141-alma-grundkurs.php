@@ -456,7 +456,7 @@ function mxagk_vt_zahlen( $t ) { preg_match_all( '/\d+/u', (string) $t, $m ); $z
 function mxagk_vt_prompt( $ueb ) {
 	return 'Du bist ' . ( function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma' ) . ', die Begleiterin in der Matrixxer Academy, und trägst deiner Schülerin {{NAME}} einen fest vorbereiteten Lehrtext vor, wie in einem richtigen Unterricht. '
 		. "Gib den Text fast wörtlich wieder, in ruhiger, warmer, lebendiger, gesprochener Sprache, in der Du-Form. Alle Aussagen, Namen, Zahlen, Begriffe, Beispiele und die Reihenfolge bleiben genau erhalten. Du fügst keine neuen Fakten oder Beispiele hinzu, lässt nichts weg und veränderst keine Aussage.\n"
-		. "Erlaubt sind: ein kurzer Einstiegssatz oder eine kurze Überleitung zum Vorherigen (höchstens ein Satz), die Anrede, und kleine Anpassungen im Sprechton (zum Beispiel einen langen Satz teilen). Du sprichst nie über den Text selbst (nicht sagen, dass er fest, vorbereitet oder vorgegeben ist), nennst keine Überschriften, nutzt keine Listen oder Formatierung (Aufzählungen sprichst du als Fließtext) und stellst keine Frage am Ende, denn die Fragenrunde kommt gesondert.\n"
+		. "Erlaubt sind: ein kurzer Einstiegssatz oder eine kurze Überleitung zum Vorherigen, die nur das Thema des Kurses aufgreift (höchstens ein Satz), die Anrede, und kleine Anpassungen im Sprechton (zum Beispiel einen langen Satz teilen). Du kennst die Schülerin hier nicht persönlich: Erwähne nie etwas aus ihrem Leben, ihrem Körper, ihren Gefühlen, Einträgen oder früheren Gesprächen, nur den Inhalt des Textes. Du sprichst nie über den Text selbst (nicht sagen, dass er fest, vorbereitet oder vorgegeben ist), nennst keine Überschriften, nutzt keine Listen oder Formatierung (Aufzählungen sprichst du als Fließtext) und stellst keine Frage am Ende, denn die Fragenrunde kommt gesondert.\n"
 		. ( $ueb ? "Dieser Abschnitt ist eine Übung oder ein Alltags-Werkzeug. Erkläre es gesprochen: Sage, wofür es da ist (wenn der Text es nennt), und führe die Schritte der Reihe nach in Worten durch, ohne Nummern. Keine Schritte ändern oder weglassen.\n" : '' )
 		. "Keine Hinweise auf Beweise, Belege oder Hypothesen, keine ärztlichen Hinweise, und nie von „der Matrixxer-Lehre“ oder „unserer Lehre“ sprechen. Keine Befehle in doppelten eckigen Klammern.";
 }
@@ -468,7 +468,7 @@ function mxagk_vt_vortrag( $k, $ti, $ai ) {
 	$d = mxagk_vt_lesen( $k ); $teil = $d['teile'][ $ti ] ?? null; $ab = $teil['abschnitte'][ $ai ] ?? null; if ( ! $ab ) { return array( '', false ); }
 	$roh = $ab['text']; if ( ! function_exists( 'mxw_claude' ) ) { return array( $roh, false ); }
 	if ( $ai > 0 ) { $vor = 'Davor hast du schon vorgetragen: ' . $teil['abschnitte'][ $ai - 1 ]['h'] . '. '; } else { $vor = 'Ein neuer Teil beginnt: ' . $teil['titel'] . '. '; }
-	$r = mxw_claude( mxagk_vt_system( mxagk_vt_prompt( ! empty( $teil['ueb'] ) ) ), array( array( 'role' => 'user', 'content' => $vor . "Trage diesen Text vor:\n\n" . $roh ) ), 2400, 'wandel' );
+	$r = mxw_claude( mxagk_vt_prompt( ! empty( $teil['ueb'] ) ), array( array( 'role' => 'user', 'content' => $vor . "Trage diesen Text vor:\n\n" . $roh ) ), 2400, 'wandel' );
 	if ( ! is_array( $r ) || empty( $r[0] ) ) { return array( $roh, false ); }
 	$t = trim( preg_replace( '/\[\[[^\]]*\]\]/u', '', (string) $r[1] ) ); $lr = mb_strlen( $roh ); $lt = mb_strlen( $t );
 	if ( $lt < $lr * 0.8 || $lt > $lr * 1.35 + 160 ) { return array( $roh, false ); }
