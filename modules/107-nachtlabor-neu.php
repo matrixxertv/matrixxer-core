@@ -1505,9 +1505,8 @@ kachel(g1,fa[4],"💬","Meine Intention",H.int?(H.iw>-1?H.iw+" von "+C.iwz+" wie
   kachel(g1,fa[4],"🌀","Hypnose",H.hyp?"✓ heute geübt":"Heute noch offen",auf("hyp"),undefined,H.hyp?100:0);fg3(g1,1);fk.appendChild(g1);
   sub("Stufen & Techniken",2);var g2=gr(3);g2.classList.add("mxnn-c2");
 kachel(g2,fa[4],"🪜","Meine Stufen",wg?"Stufe "+nOk+" von "+wg.s.length+(wg.dran>-1&&wg.s[wg.dran]?" · Als Nächstes: "+wg.s[wg.dran].t:""):"Lädt …",auf("stufen"),wg?Math.round(100*nOk/Math.max(1,wg.s.length)):0);
-  kachel(g2,fa[4],"📖","Techniken im Überblick",techs().length+(techs().length===1?" Technik":" Techniken")+" kurz erklärt",function(){wissenListe()});fg3(g2,2);fk.appendChild(g2);
-  sub("Hypnose üben",3);var g3=gr(3);g3.classList.add("mxnn-c3");
-kachel(g3,fa[4],"⏰",f==="hypno"?"Wecker":"Wecker & Traumzeichen",x.wach?"✓ im Traumfenster wach gewesen":(f==="hypno"?"Deine Weckzeiten für die Nacht":"Weckzeiten und "+(zn.length?zn.length+" Zeichen":"deine Zeichen")),auf("wecker"),undefined,x.wach?100:0);fg3(g3,3);fk.appendChild(g3);P.appendChild(w);
+  kachel(g2,fa[4],"📖","Techniken im Überblick",techs().length+(techs().length===1?" Technik":" Techniken")+" kurz erklärt",function(){wissenListe()});kachel(g2,fa[4],"⏰",f==="hypno"?"Wecker":"Wecker & Traumzeichen",x.wach?"✓ im Traumfenster wach gewesen":(f==="hypno"?"Deine Weckzeiten für die Nacht":"Weckzeiten und "+(zn.length?zn.length+" Zeichen":"deine Zeichen")),auf("wecker"),undefined,x.wach?100:0);fg3(g2,2);fk.appendChild(g2);
+P.appendChild(w);
   if(!NK)return;
   // Die offene Karte
   var o=el("div","mxnn-ov mxnn-ovn"),c=el("div","mxnn-ovc mxnn-ovs"),xb=btn("mxnn-ovx","✕"),zu=function(){NK="";o.remove()};xb.setAttribute("aria-label","Schließen");xb.onclick=zu;o.addEventListener("click",function(e){if(e.target===o)zu()});c.appendChild(xb);
