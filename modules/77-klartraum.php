@@ -116,9 +116,17 @@ function mxkt_plan() {
 			'c_a' => $A( 'check', 'Auswertung: Deine 2 besten Reality Checks' ),
 			'c_p' => $P( 'check', 'Meilenstein Klasse 3: Reality Checks', 'Du hast mindestens 2 Reality Checks über mindestens 2 Tage ausprobiert, bei denen du im Schnitt wirklich wach warst (3 oder mehr von 5).' ),
 		) ),
-		'trigger' => array( 'titel' => 'Klasse 4: Auslöser und Absicht', 'ziel' => 'Dafür sorgen, dass die Frage „Träume ich?“ im Traum von selbst auftaucht.', 'items' => array(
-			't0' => $L( 'Prospektives Gedächtnis und Traumzeichen', 'Klarträumen ist vor allem prospektives Gedächtnis: sich im richtigen Moment an eine Absicht erinnern. Luna geht mit dir deine Träume aus dem Traumprotokoll durch und baut deinen Katalog an Traumzeichen (Orte, Personen, Handlungen, Gefühle, Unmögliches). Dazu: wie man Auslöser wählt, die es im Alltag und im Traum gibt.' ),
-			't0b' => $L( 'Erwartung und Gewissheit', 'Der Traum folgt deiner Erwartung. Luna zeigt dir, warum „ich würde gerne“ nicht reicht, wie sich echte Gewissheit anfühlt und wie du sie vor dem Einschlafen aufbaust. Das ist einer der stärksten Faktoren überhaupt.' ),
+		'kapitel4' => array( 'titel' => 'Kapitel 4: Absicht, Auslöser und Vorbereitung des Geistes', 'ziel' => 'Dafür sorgen, dass die Frage „Träume ich?“ im Traum von selbst auftaucht, und deinen Geist durch Absicht, Konzentration und Entspannung vorbereiten.', 'items' => array(
+			'l4_1' => $L( '4.1 Prospektives Gedächtnis und Traumzeichen', 'Klarträumen ist Erinnern an eine Absicht: Auslöser, Traumzeichen aus deinem Protokoll und Sätze beim Einschlafen.' ),
+			'l4_2' => $L( '4.2 Erwartung und Gewissheit', 'Der Traum folgt deiner Erwartung: wie sich Gewissheit anfühlt, warum Einstellung vor Technik kommt und was dich trägt.' ),
+			'l4_3' => $L( '4.3 Absicht und Suggestion richtig formulieren', 'Wünsche als Gegenwart und positiv formulieren, allgemeine Formeln, Zeitpunkt und die Sätze A, B und C.' ),
+			'l4_4' => $L( '4.4 Auslöser im Alltag', 'Feste Auslöser, Traumzeichen, Ungewöhnliches, Farbe des Tages, Türen, Handy, Wasser, Warten und Tagesszenen als Traum.' ),
+			'l4_5' => $L( '4.5 Der Weg der Entschlusskraft', 'Tagsüber „alles ist von der Art der Träume“, nachts der feste Entschluss.' ),
+			'l4_6' => $L( '4.6 Die Reflexions-Absichts-Technik', 'Prüfen im Alltag und das Klarwerden vorstellen: vier Schritte und deine Traumhandlung.' ),
+			'l4_7' => $L( '4.7 Konzentration, Visualisierung und Wille', 'Kerzenflamme, Nachbild und Willenstraining als Grundlage für starke Absichten.' ),
+			'l4_8' => $L( '4.8 Entspannung und ruhiger Geist', 'Muskelentspannung, Reise durch 61 Körperpunkte, Gedanken auf Wolken, Atmung und Körperliebe.' ),
+			'l4_9' => $L( '4.9 Das Abendritual und die Rückwärts-Tagesschau', 'Ein ruhiger Abend, die Tagesschau rückwärts und ein Lichtsymbol im Schlafzimmer.' ),
+			'l4_10' => $L( '4.10 Träume gezielt bestellen', 'Satz-, Bild- und Szenen-Methode, Thema ohne Druck und Dankbarkeit am Morgen.' ),
 			't1' => $T( 'trigger', 'Feste Auslöser', 'Wähle 3 feste Auslöser, die es oft gibt (zum Beispiel Türen, Wasser, das Handy) und mache bei jedem einen Check. Worauf achten: jedes Mal kurz anhalten, nicht im Vorbeigehen.', 3 ),
 			't2' => $T( 'trigger', 'Dein Traumzeichen als Auslöser', 'Nimm dein häufigstes Traumzeichen und mache im Alltag bei allem, was ihm ähnelt, einen Check. Abends: „Wenn ich das nächste Mal [Traumzeichen] sehe, erkenne ich, dass ich träume.“', 3 ),
 			't3' => $T( 'trigger', 'Ungewöhnliches als Signal', 'Jedes Mal, wenn etwas überraschend, seltsam, peinlich oder intensiv ist (auch ein starkes Gefühl), sofort ein Check. Im Traum sind genau diese Momente die Chance.', 3 ),
@@ -132,12 +140,24 @@ function mxkt_plan() {
 			't11' => $T( 'trigger', 'Wasser trinken', 'Jeder Schluck Wasser wird zum Moment der Frage: Träume ich? Spüre dabei bewusst, wie sich das Wasser anfühlt.', 3 ),
 			't12' => $T( 'trigger', 'Warten als Signal', 'An der Ampel, an der Kasse oder im Aufzug wartest du nicht, sondern prüfst, ob du träumst. So nutzt du Zeit, die sonst ungenutzt bleibt.', 3 ),
 			't13' => $T( 'trigger', 'Dein Name als Auslöser', 'Immer wenn du deinen Namen hörst oder liest, hältst du kurz an und fragst: Träume ich? Im Traum taucht dein Name oft an unerwarteter Stelle auf.', 3 ),
+			'k4a' => $T( 'trigger', 'Alles ist von der Art der Träume', 'Mehrmals am Tag kurz innehalten, dich umsehen und denken: Alles, was ich erlebe, ist von der Art der Träume. Abends fasst du den festen Entschluss, es im Traum zu erkennen. Ohne Zeitaufwand, ruhig und ohne Druck.', 7 ),
+			'k4b' => $T( 'trigger', 'Reflexions-Absichts-Technik', 'An 2 bis 3 Anlässen am Tag: anhalten, wirklich prüfen, dir vorstellen „wenn ich träumen würde“, wie du das Zeichen bemerkst und klar wirst, und deine Traumhandlung kurz vor dir sehen. Alle vier Schritte jedes Mal.', 7 ),
+			'k4c' => $T( 'achtsam', 'Die Kerzenflamme', 'Du schaust auf eine Kerzenflamme und hältst nur sie im Geist. Beginne mit etwa 5 Minuten und steigere dich auf 15 bis 20. Wenn die Augen anstrengen, schließe sie und stelle dir die Flamme vor. Entspannt bleiben, bei Abschweifen freundlich zurückkehren.', 7 ),
+			'k4d' => $T( 'achtsam', 'Nachbild und Gegenstand', 'Du siehst einen einfachen Gegenstand genau an, schließt die Augen und beobachtest das Nachbild, öffnest die Augen und wiederholst. Dann stellst du den Gegenstand vor dir im Raum und in dir vor und drehst ihn innerlich.', 7 ),
+			'k4e' => $T( 'achtsam', 'Willenstraining', 'Eine kleine, selbst gewählte Aufgabe täglich, nach einigen Tagen zwei, dann drei. Fällt eine aus, beginnst du von vorn. Fang bewusst klein an, damit du Erfolg hast.', 7 ),
+			'k4f' => $T( 'achtsam', 'Muskelentspannung nach Jacobson', 'Jede Muskelgruppe 5 bis 10 Sekunden anspannen, loslassen, noch einmal, dann 20 bis 30 Sekunden Pause mit einem tiefen Bauchatemzug. Von Hand und Arm über Stirn, Kiefer, Nacken, Rumpf bis zu den Füßen. Am Ende alles loslassen.', 7 ),
+			'k4g' => $T( 'achtsam', 'Die Reise durch 61 Punkte', 'Mit der Aufmerksamkeit nacheinander durch 61 Körperpunkte, erst die ersten 31, später alle. Bei jedem Punkt auf Wärme und Schwere warten. Verlierst du dich, kehrst du zum letzten Punkt zurück.', 7 ),
+			'k4h' => $T( 'achtsam', 'Gedanken auf Wolken', 'Du stellst dir einen blauen Himmel vor. Jeden Gedanken legst du auf eine weiße Wolke und lässt ihn ziehen. 5 bis 10 Minuten. Variante: jeden Gedanken einmal wie ein Echo wiederholen, ohne ihn zu bewerten, und beobachten.', 3 ),
+			'k4i' => $T( 'achtsam', 'Topfförmiges Atmen und Körperliebe', 'Hände auf den Bauch, langsam und tief atmen, der Bauch weitet sich wie ein Topf, der von unten gefüllt wird. Danach eine kleine Selbstmassage von Füßen, Händen oder Schultern und ein Dank an deinen Körper.', 3 ),
+			'k4j' => $T( 'achtsam', 'Die Rückwärts-Tagesschau', 'Abends aufrecht sitzen, entspannen und den Tag rückwärts durchgehen wie einen Film, bis zum Aufwachen und, wenn du magst, zum Traum der vorigen Nacht. Du bleibst Beobachter, ohne Urteil.', 7 ),
+			'k4k' => $T( 'achtsam', 'Das Lichtsymbol im Schlafzimmer', 'Du stellst oder hängst ein kleines Symbol, zum Beispiel ein sanftes Licht, so auf, dass du es beim Einschlafen und Aufwachen siehst, und verbindest es mit deiner Absicht und deinem Satz.', 7 ),
+			'k4l' => $T( 'trigger', 'Einen Traum bestellen', 'Wähle ein einfaches Thema ohne Gefühlsdruck und gib es deinem Traum mit: als Satz, als Bild oder als kleine Szene. Prüfe den Satz (Gegenwart, positiv, eindeutige Worte). Morgens danken und aufschreiben, wie das Thema vorkam.', 3 ),
 			'ab1' => $T( 'achtsam', 'Der Abend ohne Bildschirm', 'Du lässt eine Stunde vor dem Schlaf Handy und Fernseher weg. Aus unserer Erfahrung kommen die Träume dann klarer und lebendiger.', 3 ),
 			'ab2' => $T( 'achtsam', 'Der Raum zum Schlafen', 'Du machst dein Zimmer dunkel, kühl und ruhig und legst nichts Unruhiges in Sichtweite. Der Raum soll sagen: Hier darf ich träumen.', 3 ),
 			'ab3' => $T( 'achtsam', 'Der letzte Gedanke', 'Du wählst bewusst einen Gedanken, mit dem du einschläfst, am besten dein Traumzeichen. Er ist die erste Spur, wenn der Traum beginnt.', 3 ),
 			'ab4' => $T( 'achtsam', 'Die gleiche Zeit', 'Du gehst eine Woche lang zur gleichen Zeit ins Bett. Der Körper findet seinen Rhythmus und die Traumphasen werden verlässlicher.', 7 ),
 			't_a' => $A( 'trigger', 'Auswertung: Deine besten Auslöser und dein Satz' ),
-			't_p' => $P( 'trigger', 'Meilenstein Klasse 4: Auslöser', 'Du hast mindestens 3 Auslöser-Übungen gemacht und einen eigenen Satz festgehalten.' ),
+			't_p' => $P( 'trigger', 'Meilenstein Kapitel 4: Auslöser', 'Du hast mindestens 3 Auslöser-Übungen gemacht und einen eigenen Satz festgehalten.' ),
 		) ),
 		'techniken' => array( 'titel' => 'Klasse 5: Klartraum-Techniken', 'ziel' => 'Jede Technik einige Nächte testen und deine wirksamste finden.', 'items' => array(
 			'k0' => $L( 'Techniken im Überblick', 'Luna erklärt, was hinter den Techniken steckt: DILD (aus dem Traum heraus klar werden) und WILD (aus dem Wachsein direkt in den Traum), warum die zweite Nachthälfte und Wach-zurück-ins-Bett so viel bringen, und wie du die Nächte planst (nicht jede Nacht unterbrechen, am besten vor freien Morgen). Er schaut auf dein Blockaden-Profil und sagt, womit ihr anfangt.' ),
@@ -253,7 +273,7 @@ function mxkt_wahlfrei( $it, $p = null ) {
 	if ( ! $k || 'training' !== $it['typ'] || ! empty( $it['eigen'] ) || ( mxkt_kern_arten()[ $it['modul'] ] ?? '' ) !== $it['art'] ) { return false; }
 	return ! in_array( $it['id'], $k, true ) && ! isset( $p['start'][ $it['id'] ] ) && ! in_array( $it['id'], array( 'c0a', 'c0b', 'k0e', 'k0s', 'k0b' ), true );
 }
-function mxkt_aktuell() { $p = mxkt_prog(); foreach ( mxkt_items() as $id => $it ) { if ( ! in_array( $it['modul'], array( 'kapitel1', 'kapitel2', 'kapitel3' ), true ) && empty( $it['eigen'] ) ) { continue; } if ( 'training' === $it['typ'] && empty( $it['eigen'] ) ) { continue; } if ( ! isset( $p['done'][ $id ] ) && ! mxkt_wahlfrei( $it, $p ) ) { return $it; } } return null; }
+function mxkt_aktuell() { $p = mxkt_prog(); foreach ( mxkt_items() as $id => $it ) { if ( ! in_array( $it['modul'], array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4' ), true ) && empty( $it['eigen'] ) ) { continue; } if ( 'training' === $it['typ'] && empty( $it['eigen'] ) ) { continue; } if ( ! isset( $p['done'][ $id ] ) && ! mxkt_wahlfrei( $it, $p ) ) { return $it; } } return null; }
 // Parallele Übungen: Zusätzlich zur aktuellen Übung kannst du weitere Übungen aus DERSELBEN Klasse gleichzeitig üben
 function mxkt_aktive() {
 	$p = mxkt_prog(); $items = mxkt_items(); $o = array(); $a = mxkt_aktuell();
@@ -592,7 +612,7 @@ function mxkt_reiter( $v ) {
 }
 // Reiter „Lehrplan“ (seit 1.862.0, schlicht seit 1.862.1): nur Überschriften und darunter die Titel als Aufzählung, wie im Transformations-Lehrplan
 function mxkt_lehrplan_tab_html() {
-	$ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍', 'diagnose' => '🧭', 'grundlagen' => '📚', 'erinnerung' => '📓', 'checks' => '🔍', 'trigger' => '🎯', 'techniken' => '🌀', 'protokoll' => '🗂️', 'halten' => '🌟', 'anwenden' => '🚀', 'besondere' => '✨' );
+	$ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍', 'kapitel4' => '🎯', 'diagnose' => '🧭', 'grundlagen' => '📚', 'erinnerung' => '📓', 'checks' => '🔍', 'trigger' => '🎯', 'techniken' => '🌀', 'protokoll' => '🗂️', 'halten' => '🌟', 'anwenden' => '🚀', 'besondere' => '✨' );
 	$o = ''; $items = mxkt_items();
 	$tn = array( 'lektion' => '📖 Lektion', 'training' => '🏋️ Übung', 'auswertung' => '📊 Auswertung', 'pruefung' => '🏆 Meilenstein' );
 	foreach ( mxkt_plan() as $mid => $m ) {
@@ -1150,7 +1170,7 @@ function mxkt_start_karte( $it, $k ) {
 		. '<a class="mxk-btn" href="' . esc_url( mxkt_url( array_merge( array( 'v' => 'gespraech', 'k' => $k, 'los' => 1 ), isset( $_GET['u'] ) ? array( 'von' => 'ue' ) : array() ) ) ) . '">' . ( $tr ? '▶ Übung beginnen' : '▶ Stunde beginnen' ) . '</a>' . $par . '</div>';
 }
 // Übungen, die zu einer Lektion gehören (zeigt die Abschlusskarte der Stunde)
-function mxkt_lektion_uebungen( $k ) { $m = array( 'l1_1' => array( 'e1', 'e10', 'c0a' ), 'l1_7' => array( 'e18' ), 'l1_11' => array( 'e19' ), 'l2_6' => array( 'e16' ), 'l2_7' => array( 'e17' ), 'l3_8' => array( 'c21' ), 'l3_9' => array( 'c22', 'c23' ), 'l3_10' => array( 'c24' ), 'l3_12' => array( 'c25', 'c26' ), 'l2_2' => array( 'e4', 'e7', 'e2', 'e11', 'e12', 'e13' ), 'l2_3' => array( 'e3', 'e5', 'e6', 'e9', 'e14' ), 'l2_4' => array( 'e8', 'e15' ) ); return $m[ $k ] ?? array(); }
+function mxkt_lektion_uebungen( $k ) { $m = array( 'l1_1' => array( 'e1', 'e10', 'c0a' ), 'l4_3' => array( 't4', 't5', 't6' ), 'l4_4' => array( 't1', 't2', 't3', 't7', 't8', 't9', 't10', 't11', 't12', 't13' ), 'l4_5' => array( 'k4a' ), 'l4_6' => array( 'k4b' ), 'l4_7' => array( 'k4c', 'k4d', 'k4e' ), 'l4_8' => array( 'k4f', 'k4g', 'k4h', 'k4i' ), 'l4_9' => array( 'ab1', 'ab2', 'ab3', 'ab4', 'k4j', 'k4k' ), 'l4_10' => array( 'k4l' ), 'l1_7' => array( 'e18' ), 'l1_11' => array( 'e19' ), 'l2_6' => array( 'e16' ), 'l2_7' => array( 'e17' ), 'l3_8' => array( 'c21' ), 'l3_9' => array( 'c22', 'c23' ), 'l3_10' => array( 'c24' ), 'l3_12' => array( 'c25', 'c26' ), 'l2_2' => array( 'e4', 'e7', 'e2', 'e11', 'e12', 'e13' ), 'l2_3' => array( 'e3', 'e5', 'e6', 'e9', 'e14' ), 'l2_4' => array( 'e8', 'e15' ) ); return $m[ $k ] ?? array(); }
 function mxkt_kurz( $t, $max = 150 ) {
 	$t = trim( preg_replace( '/\s+/u', ' ', (string) $t ) ); if ( mb_strlen( $t ) <= $max ) { return $t; }
 	$z = mb_substr( $t, 0, $max ); $p = mb_strrpos( $z, '. ' ); if ( false !== $p && $p > 50 ) { return mb_substr( $z, 0, $p + 1 ); }
@@ -1313,7 +1333,7 @@ function mxkt_l_gespraeche( $k ) {
 			$z .= $row( $id, $ico, $it['titel'], '', $fr, '', $dn ); if ( $dn ) { $g++; }
 		}
 		if ( ! $n ) { continue; }
-		$ge += $g; $bald = ! in_array( $mid, array( 'kapitel1', 'kapitel2', 'kapitel3' ), true );
+		$ge += $g; $bald = ! in_array( $mid, array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4' ), true );
 		$kl = preg_match( '/Klasse\s*(\d+):?\s*(.*)/u', (string) $m['titel'], $mm ) ? array( 'Klasse ' . $mm[1], $mm[2] ) : array( (string) $m['titel'], '' );
 		$b .= '<details class="mxlg-kl' . ( $g >= $n ? ' fertig' : ( $g ? ' lauf' : '' ) ) . ( $akt && $akt['modul'] === $mid ? ' akt' : '' ) . '"' . ( $mid === $offen ? ' open' : '' ) . '><summary>' . mxkt_mond_svg( $n ? $g / $n : 0, 26, $g >= $n ) . '<span class="mxpf-t"><b>' . esc_html( $kl[0] ) . '</b><small>' . esc_html( $kl[1] ) . '</small></span><em>' . ( $bald ? 'bald' : (int) $g . '/' . (int) $n ) . '</em></summary>' . ( $bald ? '<p class="mxlg-bald">Wird bald verfügbar sein</p>' : '' ) . $z . '</details>';
 	}
@@ -1348,7 +1368,7 @@ function mxkt_l_mobil() {
 			$z .= $row( $id, $ico, $it['titel'], '', $fr, '', $dn ); if ( $dn ) { $g++; }
 		}
 		if ( ! $n ) { continue; }
-		$ge += $g; $bald = ! in_array( $mid, array( 'kapitel1', 'kapitel2', 'kapitel3' ), true );
+		$ge += $g; $bald = ! in_array( $mid, array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4' ), true );
 		$kl = preg_match( '/Klasse\s*(\d+):?\s*(.*)/u', (string) $m['titel'], $mm ) ? array( 'Klasse ' . $mm[1], $mm[2] ) : array( (string) $m['titel'], '' );
 		$b .= '<details class="mxlm-k' . ( $g >= $n ? ' fertig' : '' ) . '"' . ( $mid === $offen ? ' open' : '' ) . '><summary><span class="mxlm-t"><b>' . esc_html( $kl[0] ) . '</b><small>' . esc_html( $kl[1] ) . '</small></span><em>' . ( $bald ? 'bald' : (int) $g . '/' . (int) $n ) . '</em></summary>' . ( $bald ? '<p class="mxlm-bald">Wird bald verfügbar sein</p>' : '' ) . $z . '</details>';
 	}
@@ -1449,7 +1469,7 @@ function mxkt_system_roh( $k ) {
 		. ( '' !== $o ? "\nIhre letzten Einträge im Traumprotokoll (neueste zuerst):\n" . $o : "\nIm Traumprotokoll steht aus den letzten 30 Tagen noch nichts.\n" ) . mxkt_deutung_wissen()
 		. ( $it && in_array( $it['id'], array( 'c0', 'k0' ), true ) ? "\n\nAUSWAHL: " . ( 'c0' === $it['id'] ? 'Es gibt 20 Reality Checks. Erkläre sie ihr in dieser Stunde lebendig und in kleinen Gruppen und frage sie dann, welche sie testen möchte oder ob sie alle testen will. Sie entscheidet, nicht du; du darfst sagen, was zu ihr passen könnte (Körpergespür, Alltag, Handy, Sehen). Testtage: Will sie alle 20, sind es je 2 Testtage. Wählt sie weniger, sind es je 3 Testtage. Wünscht sie eine andere Dauer, richte dich danach (1 bis 14 Tage pro Check). Die Checks: ' . implode( ' | ', array_map( function ( $x ) { return $x['titel'] . ' (' . ( $x['text'] ?? '' ) . ')'; }, array_filter( mxkt_items(), function ( $x ) { return 'kapitel3' === $x['modul'] && 'training' === $x['typ'] && 'check' === $x['art'] && empty( $x['eigen'] ) && ! in_array( $x['id'], array( 'c0b' ), true ); } ) ) ) . '.' : 'Es gibt viele Techniken. Erkläre sie ihr, schlage anhand ihres Blockaden-Profils, ihrer Erinnerung und ihrer Stärken passende vor und frage, welche sie testen möchte. Sie entscheidet. Frage nach der Dauer pro Technik, wenn sie dazu einen Wunsch hat.' ) . ' Die nicht gewählten bleiben freiwillig und jederzeit machbar. Wenn sie sich entschieden hat, schreibe am Ende genau eine Zeile: [[KERN: Titel | Titel | Titel | TAGE=3]] mit den genauen Titeln aus dem Lehrplan, oder [[KERN: ALLE | TAGE=2]], wenn sie alle testen will. Lass TAGE bei Techniken weg, wenn es bei der Standarddauer bleibt. Sie sieht die Zeile nicht als Code.' : '' )
 		. ( $it && in_array( $it['id'], array( 'k_f', 'h_n' ), true ) ? "\n\nNACHTPLAN: Gehe ihre Daten durch (Check-ins, Traumprotokoll, Logbuch) und finde die eine Stelle, die jetzt am meisten bringt. Gib ihr danach per [[UEBUNG: …]] einen konkreten Nachtplan für zwei Wochen (Art technik, 7 Tage), wenn sie einverstanden ist. Ändere nur eine Sache auf einmal." : '' )
-		. ( $it && 't0b' === $it['id'] ? "\n\nERWARTUNG: Hilf ihr, das Gefühl von Gewissheit zu finden und in ihren Satz zu bringen. Frage nach etwas, bei dem sie sich ganz sicher ist, und verbinde das Gefühl mit dem Satz." : '' )
+		. ( $it && 'l4_2' === $it['id'] ? "\n\nERWARTUNG: Hilf ihr, das Gefühl von Gewissheit zu finden und in ihren Satz zu bringen. Frage nach etwas, bei dem sie sich ganz sicher ist, und verbinde das Gefühl mit dem Satz." : '' )
 		. ( $it && in_array( $it['typ'], array( 'lektion', 'auswertung' ), true ) && ! ( function_exists( 'mxkt_kap_ist' ) && mxkt_kap_ist( $it['id'] ) ) ? "\n\nSTUNDENENDE: Du leitest diese Stunde und beendest sie selbst. Eine Stunde hat einen klaren Anfang (die Begrüßung) und ein klares Ende. Sobald das Ziel der Stunde erreicht ist und sie die Kernpunkte verstanden hat (meist nach etwa 8 bis 14 Nachrichten von ihr), sprichst du eine kurze Schlussrunde: höchstens 3 Sätze, was sie mitnimmt und was sie bis zur nächsten Stunde tut. Setze danach als allerletzte Zeile genau: [[ENDE]]. Setze [[ENDE]] nie zu früh, nie mitten in einer Erklärung und nie, solange sie noch eine offene Frage hat. Fragt sie nach der Schlussrunde noch etwas, beantworte es und setze kein zweites [[ENDE]]." : '' )
 		. ( '' !== ( $lbt = mxkt_logbuch_text() ) ? "\nIHR LOGBUCH (hat sie selbst in der App eingetragen, du kannst es jederzeit nutzen):\n" . $lbt . "WICHTIG: Sie führt bereits ein Traumprotokoll (siehe oben) und im Logbuch Zyklus, Stimmung, Energie und Schlaf. Gib ihr deshalb KEINE Übung, bei der sie nur dasselbe aufschreiben oder beobachten soll (Traumtagebuch, Zyklus beobachten, Schlaf-, Stimmungs- oder Energieprotokoll). Frag auch nicht nach Daten, die dort schon stehen. Nutze sie stattdessen aktiv: verbinde ihre Träume mit Zyklusphase, Schlaf und Stimmung, und sag ihr, was dir auffällt.\n" : '' )
 		. ( function () { $s = mxkt_serie(); if ( ! $s['hat'] ) { return ''; } return "\nDRANBLEIBEN: Sie hat gerade " . $s['serie'] . ' Tage in Folge etwas gemacht (Rekord ' . $s['best'] . '), seit ' . $s['ohne'] . ' Tagen ohne Eintrag. ' . ( $s['ohne'] >= 5 ? 'Sie war eine Weile weg: Begrüße sie warm und ohne jeden Vorwurf, biete die Ein-Minuten-Version an (60 Sekunden still aufwachen, ein Wort aufschreiben, abends den Satz einmal sagen) statt des ganzen Plans.' : ( $s['serie'] >= 7 ? 'Würdige kurz, dass sie dranbleibt.' : '' ) ) . "\n"; } )()
@@ -1639,7 +1659,7 @@ function mxkt_dann( $daten, $fn ) { if ( function_exists( 'mxtf_senden_dann' ) )
 function mxkt_kanal() { $k = sanitize_key( $_POST['k'] ?? 'woche' ); return 'woche' === $k || mxkt_mw_nr( $k ) || ( isset( mxkt_items()[ $k ] ) && mxkt_frei( $k ) ) ? $k : 'woche'; }
 // Lektionen nacheinander: eine Lektion ist frei, wenn sie schon erledigt ist oder gerade dran ist. Die Admin-Person darf ueberall hin springen.
 // Seit 1.916.0: Klasse 3 bis 9 (alt) sind bis zu den neuen Kapiteln gesperrt, auch für Admins; nur die vier Dauerübungen aus Lektion 1.1 bleiben frei
-function mxkt_alt_gesperrt( $it ) { return $it && ! in_array( $it['modul'], array( 'kapitel1', 'kapitel2', 'kapitel3' ), true ) && 'training' !== $it['typ']; }
+function mxkt_alt_gesperrt( $it ) { return $it && ! in_array( $it['modul'], array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4' ), true ) && 'training' !== $it['typ']; }
 function mxkt_frei( $id ) {
 	$x0 = mxkt_items()[ $id ] ?? null; if ( mxkt_alt_gesperrt( $x0 ) ) { return false; }
 	if ( in_array( $id, array( 'c0a', 'k0e', 'k0s', 'k0b' ), true ) ) { return true; }
@@ -2328,15 +2348,15 @@ function mxkt_zusatz_html() {
 }
 function mxkt_uebungen_nach_kapitel_html() {
 	$p = mxkt_prog(); $items = mxkt_items(); $akt = mxkt_aktuell(); $at = mxkt_arten_text(); $o = '';
-	$plan = mxkt_plan(); $ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍' );
+	$plan = mxkt_plan(); $ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍', 'kapitel4' => '🎯' );
 	$k1 = array( 'e2p', 'e1', 'e10', 'c0a', 'k0e', 'k0s', 'k0b', 'e18', 'e19' ); $lekmap = array(); // Übung => Lektion, laut Lektionstexten
-	foreach ( array( 'l1_1', 'l1_7', 'l1_11', 'l2_2', 'l2_3', 'l2_4', 'l2_6', 'l2_7', 'l3_8', 'l3_9', 'l3_10', 'l3_12' ) as $lk ) { foreach ( mxkt_lektion_uebungen( $lk ) as $uid ) { $lekmap[ $uid ] = $lk; } }
-	foreach ( array( 'kapitel1', 'kapitel2', 'kapitel3' ) as $mid ) {
+	foreach ( array( 'l1_1', 'l1_7', 'l1_11', 'l2_2', 'l2_3', 'l2_4', 'l2_6', 'l2_7', 'l3_8', 'l3_9', 'l3_10', 'l3_12', 'l4_3', 'l4_4', 'l4_5', 'l4_6', 'l4_7', 'l4_8', 'l4_9', 'l4_10' ) as $lk ) { foreach ( mxkt_lektion_uebungen( $lk ) as $uid ) { $lekmap[ $uid ] = $lk; } }
+	foreach ( array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4' ) as $mid ) {
 		if ( ! isset( $plan[ $mid ] ) ) { continue; }
 		$z = ''; $n = 0; $g = 0;
 		foreach ( $items as $id => $it ) {
 			if ( 'training' !== $it['typ'] || ! empty( $it['eigen'] ) ) { continue; }
-			$ziel = in_array( $id, $k1, true ) ? 'kapitel1' : ( in_array( $it['modul'], array( 'kapitel2', 'kapitel3' ), true ) ? $it['modul'] : '' );
+			$ziel = in_array( $id, $k1, true ) ? 'kapitel1' : ( in_array( $it['modul'], array( 'kapitel2', 'kapitel3', 'kapitel4' ), true ) ? $it['modul'] : '' );
 			if ( $ziel !== $mid ) { continue; }
 			$n++; $dn = $p['done'][ $id ] ?? null; if ( $dn ) { $g++; }
 			$t = mxkt_tage_soll( $it ); $kl = ( 'technik' === $it['art'] ? $t . ' Nächte' : $t . ' Tage' ) . ' · ' . ( $at[ $it['art'] ] ?? '' );
