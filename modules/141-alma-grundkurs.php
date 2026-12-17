@@ -267,32 +267,37 @@ function mxagk_ll_felder() {
 	return array(
 		'a'   => array( 'Alter', 'text', 12, 'z. B. 7' ),
 		's'   => array( 'Stichwort', 'text', 120, 'Was ist passiert?' ),
-		'g'   => array( 'Gewichtung (0 bis 10)', 'zahl', 10, '' ),
-		'asp' => array( 'Welcher Aspekt ist damals entstanden oder stärker geworden, um mich zu schützen?', 'text', 160, 'Aspekt' ),
-		'h'   => array( 'Hier häufen sich Einträge', 'haken', 1, '' ),
+		'g'   => array( 'Gewichtung (0–10)', 'zahl', 10, '0–10' ),
+		'asp' => array( 'Welcher Aspekt ist damals entstanden oder stärker geworden, um mich zu schützen?', 'aspekt', 160, '' ),
+		'h'   => array( 'Häufung: In dieser Zeit liegen mehrere Einschnitte dicht beieinander', 'haken', 1, '' ),
 	);
 }
 function mxagk_ll_alle() { $x = get_user_meta( get_current_user_id(), 'mxagk_ll', true ); $x = is_array( $x ) ? $x : array(); $x['e'] = is_array( $x['e'] ?? null ) ? $x['e'] : array(); return $x; }
+function mxagk_ll_aspekte() { return function_exists( 'mxbo_aspekte' ) ? array_values( mxbo_aspekte() ) : array(); }
 function mxagk_ll_zeile( $id, $x ) {
-	$h = '<div class="agk-vc agk-ll-row" data-id="' . (int) $id . '"><div class="agk-vg">';
-	foreach ( mxagk_ll_felder() as $f => $m ) {
-		$v = (string) ( $x[ $f ] ?? '' );
-		if ( 'haken' === $m[1] ) { $h .= '<label style="display:flex;gap:8px;align-items:center;margin-top:18px"><input type="checkbox" style="width:auto;margin:0" data-f="' . $f . '"' . ( '1' === $v ? ' checked' : '' ) . '> ' . esc_html( $m[0] ) . '</label>'; }
-		elseif ( 'zahl' === $m[1] ) { $h .= '<label>' . esc_html( $m[0] ) . '<input type="number" min="0" max="10" data-f="' . $f . '" value="' . esc_attr( $v ) . '"></label>'; }
-		else { $h .= '<label>' . esc_html( $m[0] ) . '<input type="text" maxlength="' . (int) $m[2] . '" placeholder="' . esc_attr( $m[3] ) . '" data-f="' . $f . '" value="' . esc_attr( $v ) . '"></label>'; }
-	}
-	return $h . '</div><button type="button" class="agk-ll-del">Eintrag entfernen</button></div>';
+	$fe = mxagk_ll_felder(); $f1 = function ( $f ) use ( $x ) { return (string) ( $x[ $f ] ?? '' ); };
+	$h = '<div class="agk-vc agk-ll-row" data-id="' . (int) $id . '"><div class="agk-ll-g">';
+	$h .= '<label class="agk-ll-a">' . esc_html( $fe['a'][0] ) . '<input type="text" inputmode="numeric" maxlength="' . (int) $fe['a'][2] . '" placeholder="' . esc_attr( $fe['a'][3] ) . '" data-f="a" value="' . esc_attr( $f1( 'a' ) ) . '"></label>';
+	$h .= '<label class="agk-ll-s">' . esc_html( $fe['s'][0] ) . '<input type="text" maxlength="' . (int) $fe['s'][2] . '" placeholder="' . esc_attr( $fe['s'][3] ) . '" data-f="s" value="' . esc_attr( $f1( 's' ) ) . '"></label>';
+	$h .= '<label class="agk-ll-w">' . esc_html( $fe['g'][0] ) . '<input type="number" inputmode="numeric" min="0" max="10" placeholder="' . esc_attr( $fe['g'][3] ) . '" data-f="g" value="' . esc_attr( $f1( 'g' ) ) . '"></label>';
+	$o = '<option value="">Noch unklar</option>'; $cur = $f1( 'asp' ); $liste = mxagk_ll_aspekte();
+	if ( '' !== $cur && ! in_array( $cur, $liste, true ) ) { $liste[] = $cur; }
+	foreach ( $liste as $n ) { $o .= '<option value="' . esc_attr( $n ) . '"' . ( $cur === $n ? ' selected' : '' ) . '>' . esc_html( $n ) . '</option>'; }
+	$h .= '<label class="agk-ll-p">' . esc_html( $fe['asp'][0] ) . '<select data-f="asp">' . $o . '</select></label></div>';
+	$h .= '<div class="agk-ll-f"><label class="agk-ll-h"><input type="checkbox" data-f="h"' . ( '1' === $f1( 'h' ) ? ' checked' : '' ) . '><span>' . esc_html( $fe['h'][0] ) . '</span></label><button type="button" class="agk-ll-del">Entfernen</button></div></div>';
+	return $h;
 }
 function mxagk_ll_html() {
 	$a = mxagk_ll_alle(); $e = $a['e'];
 	uasort( $e, function ( $p, $q ) { $c = (float) str_replace( ',', '.', (string) ( $p['a'] ?? '' ) ) <=> (float) str_replace( ',', '.', (string) ( $q['a'] ?? '' ) ); return $c; } );
-	$css = '<style>.mxagk .agk-ll{padding:16px 18px;border-radius:16px;background:#f6efdc;border:1px solid #d9b95f;margin:14px 0}.mxagk .agk-ll,.mxagk .agk-ll h4,.mxagk .agk-ll p,.mxagk .agk-ll label,.mxagk .agk-ll small,.mxagk .agk-ll input,.mxagk .agk-ll select{color:#2b2210!important;-webkit-text-fill-color:#2b2210!important}.mxagk .agk-ll h4{margin:0 0 6px}'
-		. '.mxagk .agk-ll .agk-vc{border:1px solid #e3cf95;border-radius:14px;background:#fffdf6;padding:10px 12px;margin:0 0 8px}.mxagk .agk-ll .agk-vg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.mxagk .agk-ll .agk-vg label{display:block;font-size:.8rem;font-weight:700}'
+	$css = '<style>.mxagk .agk-ll{padding:16px 18px;border-radius:16px;background:#f6efdc;border:1px solid #d9b95f;margin:14px 0}.mxagk .agk-ll,.mxagk .agk-ll h4,.mxagk .agk-ll p,.mxagk .agk-ll label,.mxagk .agk-ll small,.mxagk .agk-ll input,.mxagk .agk-ll select{color:#2b2210!important;-webkit-text-fill-color:#2b2210!important}.mxagk .agk-ll h4{margin:0 0 6px}.mxagk .agk-ll .agk-ll-ex{margin:6px 0 12px;padding-left:20px;font-size:.88rem;line-height:1.45}.mxagk .agk-ll .agk-ll-ex li{margin:0 0 5px;color:#2b2210!important;-webkit-text-fill-color:#2b2210!important}.mxagk .agk-ll .agk-ll-hint{font-size:.8rem;margin:0 0 10px}'
+		. '.mxagk .agk-ll .agk-vc{border:1px solid #e3cf95;border-radius:14px;background:#fffdf6;padding:10px 12px;margin:0 0 8px}.mxagk .agk-ll .agk-vg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.mxagk .agk-ll label{display:block;font-size:.8rem;font-weight:700}.mxagk .agk-ll .agk-ll-g{display:grid;grid-template-columns:90px 1fr 110px;gap:10px;align-items:end}.mxagk .agk-ll .agk-ll-p{grid-column:1/-1}.mxagk .agk-ll .agk-ll-f{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;padding-top:8px;border-top:1px dashed #e3cf95}.mxagk .agk-ll .agk-ll-h{display:flex!important;gap:8px;align-items:flex-start;font-weight:400!important;font-size:.82rem!important;line-height:1.3;margin:0}.mxagk .agk-ll .agk-ll-h input{width:auto!important;margin:2px 0 0;flex:none}.mxagk .agk-ll .agk-ll-del{margin:0!important;flex:none;padding:6px 10px!important}@media(max-width:560px){.mxagk .agk-ll .agk-ll-g{grid-template-columns:1fr 1fr}.mxagk .agk-ll .agk-ll-s{grid-column:1/-1;order:3}.mxagk .agk-ll .agk-ll-w{order:2}}'
 		. '.mxagk .agk-ll input[type=text],.mxagk .agk-ll input[type=number],.mxagk .agk-ll select{width:100%;box-sizing:border-box;padding:8px;border:1px solid #d9b95f;border-radius:10px;background:#fffaf0;font:inherit}'
-		. '.mxagk .agk-ll button{padding:8px 12px;border-radius:12px;border:1px solid #d9b95f;background:#fffaf0;color:#2b2210!important;-webkit-text-fill-color:#2b2210!important;font:inherit;font-weight:700;cursor:pointer}.mxagk .agk-ll button.go{background:linear-gradient(135deg,#f6e2a0,#d9b95f)}.mxagk .agk-ll .agk-ll-del{margin-top:8px;font-weight:400;font-size:.8rem}.mxagk .agk-ll .agk-ll-st{font-size:.8rem;min-height:1.2em}</style>';
-	$h = $css . '<div class="agk-ll" id="agk-ll"><h4>Meine Lebenslinie</h4><p>Trage hier ein, was du bei der Übung findest. Je Eintrag Alter, Stichwort und Gewichtung, so viele du brauchst. Dein Stand wird automatisch gespeichert.</p><div class="agk-ll-list">';
+		. '.mxagk .agk-ll button{padding:8px 12px;border-radius:12px;border:1px solid #d9b95f;background:#fffaf0;color:#2b2210!important;-webkit-text-fill-color:#2b2210!important;font:inherit;font-weight:700;cursor:pointer}.mxagk .agk-ll button.go{background:linear-gradient(135deg,#f6e2a0,#d9b95f)}.mxagk .agk-ll .agk-ll-del{font-weight:400;font-size:.8rem}.mxagk .agk-ll .agk-ll-st{font-size:.8rem;min-height:1.2em}</style>';
+	$h = $css . '<div class="agk-ll" id="agk-ll"><h4>Meine Lebenslinie</h4><p><b>Hier trägst du deine Lebenslinie ein.</b> Sie ist deine persönliche Landkarte: Du siehst, in welchen Lebensphasen sich Einschnitte häufen und welche Aspekte damals entstanden oder stärker geworden sind, um dich zu schützen. Daraus ergibt sich, wo du ansetzen kannst und in welcher Reihenfolge.</p>'
+		. '<ul class="agk-ll-ex"><li><b>Eine Karte pro Einschnitt.</b> Alter und Stichwort reichen. Du musst nichts erzählen und nichts ausbreiten.</li><li><b>Gewichtung:</b> Wie stark wirkt der Einschnitt heute noch in dir, von 0 (kaum) bis 10 (sehr stark)? Spür kurz hin, die erste Zahl ist meist die richtige.</li><li><b>Aspekt:</b> Wähle aus den 12 Hauptaspekten den, der damals entstanden oder stärker geworden ist, um dich zu schützen. Weißt du es noch nicht, lass „Noch unklar“ stehen.</li><li><b>Häufung:</b> Setze den Haken, wenn in dieser Zeit mehrere Einschnitte dicht beieinander liegen. Solche Phasen zeigen, wo besonders viel Schutz aufgebaut wurde.</li><li><b>Unten wählst du zwei Themen:</b> Als Einstieg eines mit niedriger Gewichtung, das sich leicht anfühlt. Und eines, das du vorerst nur ansiehst und nicht öffnest. So lernst du den Ablauf an etwas Leichtem, und schwere Themen bekommen Zeit.</li></ul><p class="agk-ll-hint">So viele Einschnitte, wie du brauchst. Alles wird automatisch gespeichert und du kannst jederzeit ergänzen.</p><div class="agk-ll-list">';
 	foreach ( $e as $id => $x ) { $h .= mxagk_ll_zeile( $id, $x ); }
-	$h .= '</div><p><button type="button" class="go agk-ll-add">+ Eintrag hinzufügen</button></p>'
+	$h .= '</div><p><button type="button" class="go agk-ll-add">+ Einschnitt hinzufügen</button></p>'
 		. '<div class="agk-vc"><div class="agk-vg"><label>Mein Einstieg: ein Thema mit niedriger Gewichtung<select class="agk-ll-sel" data-w="ein"></select></label><label>Nur anschauen, vorerst nicht öffnen<select class="agk-ll-sel" data-w="an"></select></label></div></div>'
 		. '<div class="agk-ll-st"></div></div>';
 	$sel = array( 'ein' => (string) ( $a['ein'] ?? '' ), 'an' => (string) ( $a['an'] ?? '' ) );
@@ -301,7 +306,7 @@ function mxagk_ll_html() {
 function call(d,cb){var f=new FormData();f.append("action","mxagk_ll");f.append("_ajax_nonce",N);for(var k in d){f.append(k,d[k])}fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){S.textContent="Gespeichert";if(cb)cb(j)}else{S.textContent=(j&&j.data)||"Nicht gespeichert."}}).catch(function(){S.textContent="Nicht gespeichert, bitte noch einmal."})}
 function val(row,f){var i=row.querySelector("[data-f=\""+f+"\"]");return i?i.value.trim():""}
 function opts(){R.querySelectorAll(".agk-ll-sel").forEach(function(s){var w=s.getAttribute("data-w"),cur=SEL[w]||s.value;s.innerHTML="<option value=\"\">Bitte wählen</option>";L.querySelectorAll(".agk-ll-row").forEach(function(r){var s2=val(r,"s");if(!s2&&!val(r,"a"))return;var o=document.createElement("option");o.value=r.getAttribute("data-id");o.textContent=(val(r,"a")?val(r,"a")+" · ":"")+s2+(val(r,"g")!==""?" ("+val(r,"g")+")":"");s.appendChild(o)});s.value=cur;if(s.value!==cur){s.value=""}})}
-function bind(row){var id=row.getAttribute("data-id");row.querySelectorAll("[data-f]").forEach(function(i){var f=i.getAttribute("data-f");function go(){var v=i.type==="checkbox"?(i.checked?"1":"0"):i.value;clearTimeout(T[id+f]);T[id+f]=setTimeout(function(){call({op:"set",id:id,f:f,v:v});opts()},i.type==="checkbox"?0:500)}i.addEventListener(i.type==="checkbox"?"change":"input",go)});row.querySelector(".agk-ll-del").addEventListener("click",function(){if(!confirm("Diesen Eintrag entfernen?"))return;call({op:"del",id:id},function(){row.parentNode.removeChild(row);opts()})})}
+function bind(row){var id=row.getAttribute("data-id");row.querySelectorAll("[data-f]").forEach(function(i){var f=i.getAttribute("data-f");function go(){var v=i.type==="checkbox"?(i.checked?"1":"0"):i.value;clearTimeout(T[id+f]);T[id+f]=setTimeout(function(){call({op:"set",id:id,f:f,v:v});opts()},(i.type==="checkbox"||i.tagName==="SELECT")?0:500)}i.addEventListener(i.type==="checkbox"||i.tagName==="SELECT"?"change":"input",go)});row.querySelector(".agk-ll-del").addEventListener("click",function(){if(!confirm("Diesen Einschnitt entfernen?"))return;call({op:"del",id:id},function(){row.parentNode.removeChild(row);opts()})})}
 L.querySelectorAll(".agk-ll-row").forEach(bind);
 R.querySelector(".agk-ll-add").addEventListener("click",function(){call({op:"add"},function(j){var t=document.createElement("div");t.innerHTML=j.data.html;var r=t.firstChild;L.appendChild(r);bind(r);opts();var i=r.querySelector("input");if(i)i.focus()})});
 R.querySelectorAll(".agk-ll-sel").forEach(function(s){s.addEventListener("change",function(){SEL[s.getAttribute("data-w")]=s.value;call({op:"sel",w:s.getAttribute("data-w"),v:s.value})})});
@@ -327,6 +332,7 @@ add_action( 'wp_ajax_mxagk_ll', function () {
 		if ( ! isset( $a['e'][ $id ] ) || ! isset( $fe[ $f ] ) ) { wp_send_json_error( 'Ungültig.' ); }
 		if ( 'zahl' === $fe[ $f ][1] ) { $v = '' === $v ? '' : (string) max( 0, min( 10, (int) $v ) ); }
 		elseif ( 'haken' === $fe[ $f ][1] ) { $v = '1' === $v ? '1' : '0'; }
+		elseif ( 'aspekt' === $fe[ $f ][1] ) { $v = in_array( $v, mxagk_ll_aspekte(), true ) ? $v : ''; }
 		else { $v = mb_substr( sanitize_text_field( $v ), 0, (int) $fe[ $f ][2] ); }
 		$a['e'][ $id ][ $f ] = $v; update_user_meta( get_current_user_id(), 'mxagk_ll', $a ); wp_send_json_success();
 	}
