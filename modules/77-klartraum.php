@@ -1262,7 +1262,7 @@ function mxkt_l_gespraeche( $k ) {
 		$t = $frei ? '<a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $id ) ) ) . '">' . esc_html( $titel ) . '</a>' : '<span class="mxlu-g">' . esc_html( $titel ) . '</span>';
 		return '<div class="mxlu-r' . ( $id === $k ? ' mxlu-an' : '' ) . '"' . ( '' !== $tip ? ' title="' . esc_attr( $tip ) . '"' : '' ) . '><span class="mxlu-d" aria-hidden="true">' . $ico . '</span><div class="mxlu-t">' . $t . ( '' !== $sub ? '<small>' . esc_html( $sub ) . '</small>' : '' ) . '</div></div>';
 	};
-	$b = ( $akt ? '<a class="mxk-btn mxlu-weiter" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $akt['id'] ) ) ) . '">👉 Jetzt dran: ' . esc_html( $akt['titel'] ) . '</a>' : '' ) . $row( 'lehrplan', '📋', 'Lehrplan', '' ) . $row( 'zusatz', '💡', 'Zusatzübungen von ' . $nm, '' );
+	$b = $row( 'lehrplan', '📋', 'Lehrplan', '' ) . $row( 'zusatz', '💡', 'Zusatzübungen von ' . $nm, '' );
 	$offen = isset( $items[ $k ] ) ? $items[ $k ]['modul'] : ( $akt ? $akt['modul'] : '' );
 	$ge = 0;
 	foreach ( mxkt_plan() as $mid => $m ) {
@@ -1281,7 +1281,7 @@ function mxkt_l_gespraeche( $k ) {
 		$kl = preg_match( '/Klasse\s*(\d+):?\s*(.*)/u', (string) $m['titel'], $mm ) ? array( 'Klasse ' . $mm[1], $mm[2] ) : array( (string) $m['titel'], '' );
 		$b .= '<details class="mxlg-kl' . ( $g >= $n ? ' fertig' : ( $g ? ' lauf' : '' ) ) . ( $akt && $akt['modul'] === $mid ? ' akt' : '' ) . '"' . ( $mid === $offen ? ' open' : '' ) . '><summary>' . mxkt_mond_svg( $n ? $g / $n : 0, 26, $g >= $n ) . '<span class="mxpf-t"><b>' . esc_html( $kl[0] ) . '</b><small>' . esc_html( $kl[1] ) . '</small></span><em>' . (int) $g . '/' . (int) $n . '</em></summary>' . $z . '</details>';
 	}
-	return '<section class="mxlu-pn on mxlg-pn"><div class="mxlg-h"><i class="mxlu-i" aria-hidden="true">🧑‍🏫</i><b>Gespräche mit ' . esc_html( $nm ) . '</b><em>' . (int) $ge . ' geschafft</em></div><div class="mxlg-b">' . $b . '<p class="mxlu-z" style="margin:10px 0 0"><a href="' . esc_url( mxkt_url( array( 'v' => 'plan' ) ) ) . '">⚙ Rangliste, Klasse überspringen, Kurs neu beginnen</a></p></div></section>';
+	return '<section class="mxlu-pn on mxlg-pn"><div class="mxlg-b">' . $b . '<p class="mxlu-z" style="margin:10px 0 0"><a href="' . esc_url( mxkt_url( array( 'v' => 'plan' ) ) ) . '">⚙ Rangliste, Klasse überspringen, Kurs neu beginnen</a></p></div></section>';
 }
 // Seit 1.614.0: Gesprächsseite mit der Liste links (Klassen einklappbar) und dem Chat rechts; am Handy steht der Chat oben
 function mxkt_lg_wrap( $liste, $rechts ) {
