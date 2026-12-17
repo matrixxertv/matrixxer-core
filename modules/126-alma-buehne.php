@@ -124,7 +124,7 @@ function mxb_heute_html() {
 	$h .= '<div class="mxg" data-v="foto" style="--bg:url(\'' . $bg . '\')">'
 		. '<section class="mxg-hero"><div class="mxg-gr"><h2>Hallo' . ( '' !== $vn ? ' ' . esc_html( $vn ) : '' ) . '</h2><p>Schön, dass du da bist. Dein Garten wächst, Schritt für Schritt.</p></div>'
 		. ( function_exists( 'mxp_intro_html' ) ? mxp_intro_html( 'alma' ) : '' )
-		. '<div class="mxg-weg mxg-wk"><div class="mxg-wk1"><div class="mxg-wkm"><div class="mxg-ring" style="--w:' . (int) round( 360 * $fr ) . 'deg"><span class="mxg-bild"><img src="' . esc_url( mxb_bild( $phn[ $ph ][2] ) ) . '" alt="" loading="lazy"><i>' . $phn[ $ph ][3] . '</i></span></div><b>' . esc_html( $phn[ $ph ][0] ) . '</b><small>' . (int) $fg . ' von ' . (int) $ges . '</small></div><div class="mxg-wkr"><div class="mxg-wkl"><h3>Dein Wandel</h3>' . $weiter . '</div><div class="mxg-wkt2"><h4>🌟 Das trägt mich schon</h4>' . ( '' !== $tz ? '<ul class="mxg-el">' . $tz2 . '</ul>' : '<p class="mxg-s">Sobald du einen Satz bestätigt hast, steht er hier.</p>' ) . '</div></div></div>'
+		. '<div class="mxg-weg mxg-wk"><div class="mxg-wk1"><div class="mxg-wkm"><div class="mxg-ring" style="--w:' . (int) round( 360 * $fr ) . 'deg"><span class="mxg-bild"><img src="' . esc_url( mxb_bild( $phn[ $ph ][2] ) ) . '" alt="" loading="lazy"><i>' . $phn[ $ph ][3] . '</i></span></div><b>' . esc_html( $phn[ $ph ][0] ) . '</b><small>' . (int) $fg . ' von ' . (int) $ges . '</small></div><div class="mxg-wkr"><div class="mxg-wkl"><h3>Dein Wandel</h3>' . $weiter . '</div><div class="mxg-wkt2"><h4>🌟 Das trägt mich schon</h4>' . ( '' !== $tz ? '<ul class="mxg-el">' . $tz2 . '</ul>' : '<p class="mxg-s">Hier steht später dein tragender Satz, ein Satz, der dich trägt. Er entsteht im Gespräch mit Alma, und du bestätigst ihn selbst.</p>' ) . '</div></div></div>'
 		. '<div class="mxg-h3 mxg-h4">' . $gk . $tk . $mk( '💬', 'Mit ' . $nm . ' sprechen', 'Frei oder zu einem Eintrag', 'v=begleiter' ) . $mk( '🌿', 'Mein Raum', 'Sätze, Stärken, Verlauf', 'v=weg' ) . '</div>'
 		. '</section></div>';
 
@@ -263,7 +263,7 @@ function mxb_ernte_html() {
 			$a = mxen_aktuell( $k ); $p = mxen_punkte()[ $k ] ?? null; if ( ! $a || ! $p ) { continue; }
 			$z .= '<li><span>' . esc_html( $p[0] ) . '</span> <b>' . esc_html( $p[1] ) . '</b><br>' . esc_html( mb_strimwidth( str_replace( "\n", ' · ', (string) $a['t'] ), 0, 160, ' …' ) ) . '</li>';
 		}
-		$h .= '<div class="mxk-card mxb-ec">' . $kopf( '🌟 Das trägt mich schon' ) . ( '' !== $z ? '<ul class="mxb-el">' . $z . '</ul>' : '<p class="mxk-small">Sobald du einen Satz bestätigt hast, steht er hier.</p>' )
+		$h .= '<div class="mxk-card mxb-ec">' . $kopf( '🌟 Das trägt mich schon' ) . ( '' !== $z ? '<ul class="mxb-el">' . $z . '</ul>' : '<p class="mxk-small">Hier steht später dein tragender Satz, ein Satz, der dich trägt. Er entsteht im Gespräch mit Alma, und du bestätigst ihn selbst.</p>' )
 			. '<p class="mxk-small" style="margin:8px 0 0"><a data-p="v=weg" href="' . esc_url( mxtf_url( array( 'v' => 'weg' ) ) ) . '">Alles in Mein Raum ansehen ›</a></p></div>';
 	}
 	return $h;
