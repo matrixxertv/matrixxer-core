@@ -157,13 +157,21 @@ $eid = $GLOBALS['MXT_META'][1]['mxagk_ps']['h'][0]['id']; $lauf( 'mxagk_psh', ar
 $o = mxagk_html( 'e5' ); $t( false !== strpos( $o, 'agk-ps-add' ) && false !== strpos( $o, 'Mein Verlauf' ), 'Prüfstein-Formular: Knopf „Als Eintrag mit Datum speichern“ und Verlauf' );
 foreach ( array( 'ps' => $o, 'az' => mxagk_az_html() ) as $nm => $ht ) { preg_match_all( '#<script>(.*?)</script>#s', $ht, $mm ); file_put_contents( $argv[1] . '/' . $nm . '.js', implode( "\n", $mm[1] ) ); }
 $GLOBALS['MXT_META'] = array(); $gesehen();
-// Mein Themen-Kurs: gesperrt, bis der Grundkurs abgeschlossen ist
-$GLOBALS['MXT_ADMIN'] = false; $GLOBALS['MXT_META'] = array();
-$t( ! mxagk_abgeschlossen() && mxagk_themen_gesperrt( true ), 'Themen-Kurs: gesperrt, solange der Grundkurs nicht abgeschlossen ist (sobald der Grundkurs für alle offen ist)' );
-$t( ! mxagk_themen_gesperrt(), 'Themen-Kurs: solange der Grundkurs nur für Administratoren offen ist, bleibt der Themen-Kurs für alle offen' );
+// Mein Themen-Kurs: vorerst für alle außer Administratoren gesperrt (auch für Käufer); später per Option nach dem Grundkurs
+$GLOBALS['MXT_ADMIN'] = false; $GLOBALS['MXT_META'] = array(); $GLOBALS['MXT_OPT']['mxagk_themen_offen'] = 0;
+$t( mxagk_themen_gesperrt(), 'Themen-Kurs: für Nutzer vorerst gesperrt' );
 $GLOBALS['MXT_META'][1]['mxagk_vtok'] = array_fill_keys( mxagk_player(), 1 );
-$t( mxagk_abgeschlossen() && ! mxagk_themen_gesperrt( true ), 'Themen-Kurs: öffnet sich nach Abschluss des Grundkurses' );
-$GLOBALS['MXT_ADMIN'] = true; $t( ! mxagk_themen_gesperrt( true ), 'Themen-Kurs: Administratoren sehen immer alles' );
+$t( mxagk_abgeschlossen() && mxagk_themen_gesperrt(), 'Themen-Kurs: auch nach Abschluss des Grundkurses gesperrt, solange er nicht geöffnet ist' );
+$GLOBALS['MXT_ADMIN'] = true; $t( ! mxagk_themen_gesperrt(), 'Themen-Kurs: Administratoren sehen immer alles' );
+$GLOBALS['MXT_ADMIN'] = false; $GLOBALS['MXT_OPT']['mxagk_themen_offen'] = 1;
+$t( ! mxagk_themen_gesperrt(), 'Themen-Kurs (später geöffnet): nach Abschluss des Grundkurses offen' );
+$GLOBALS['MXT_META'] = array(); $t( mxagk_themen_gesperrt( true ), 'Themen-Kurs (später geöffnet): vor dem Abschluss gesperrt' );
+$GLOBALS['MXT_OPT']['mxagk_themen_offen'] = 0;
+// Grundkurs für alle mit Zugang zum Mentor Portal
+$GLOBALS['MXT_ADMIN'] = false; if ( ! function_exists( 'mxtf_ok' ) ) { function mxtf_ok() { return ! empty( $GLOBALS['MXT_KAEUFER'] ); } }
+$GLOBALS['MXT_KAEUFER'] = false; $t( ! mxagk_ok(), 'Grundkurs: ohne Zugang zum Mentor Portal nicht freigegeben' );
+$GLOBALS['MXT_KAEUFER'] = true; $t( mxagk_ok(), 'Grundkurs: für Käufer (Zugang zum Mentor Portal) freigegeben' );
+$GLOBALS['MXT_ADMIN'] = true; $GLOBALS['MXT_KAEUFER'] = false; $t( mxagk_ok(), 'Grundkurs: Administratoren behalten den Zugang' );
 $GLOBALS['MXT_META'] = array(); $gesehen();
 echo $f ? "$f Fehler\n" : "Alle Tests bestanden\n";
 exit( $f ? 1 : 0 );

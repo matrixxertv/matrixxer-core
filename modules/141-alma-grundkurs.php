@@ -95,7 +95,9 @@ function mxagk_frei( $k ) {
 function mxagk_stand( $keys ) { $n = 0; $f = 0; foreach ( $keys as $k ) { if ( mxagk_vt_lesen( $k )['teile'] ) { $n++; if ( mxagk_fertig( $k ) ) { $f++; } } } return array( $f, $n ); }
 // Grundkurs abgeschlossen = alle Lektionen mit Lehrteil sind durch. Erst danach öffnet sich "Mein Themen-Kurs" (Administratoren sehen immer alles).
 function mxagk_abgeschlossen() { $x = mxagk_stand( mxagk_player() ); return $x[1] > 0 && $x[0] >= $x[1]; }
-function mxagk_themen_gesperrt( $ok = null ) { if ( current_user_can( 'manage_options' ) || ! ( null === $ok ? mxagk_ok() : $ok ) ) { return false; } return ! mxagk_abgeschlossen(); }
+// Mein Themen-Kurs: vorerst nur für Administratoren offen, auch für Käufer gesperrt (sie machen zuerst den Grundkurs).
+// Später öffnen: Option mxagk_themen_offen auf 1 setzen, dann öffnet er sich für jede Person nach Abschluss des Grundkurses.
+function mxagk_themen_gesperrt( $ok = null ) { if ( current_user_can( 'manage_options' ) ) { return false; } if ( ! get_option( 'mxagk_themen_offen' ) ) { return true; } if ( ! ( null === $ok ? mxagk_ok() : $ok ) ) { return false; } return ! mxagk_abgeschlossen(); }
 function mxagk_menu_html() {
 	$d = mxagk_daten();
 	$a = function ( $ic, $t, $k, $s = '', $cl = '' ) { if ( ! mxagk_frei( $k ) ) { return '<a class="mxb-i mxb-lock' . $cl . '" aria-disabled="true"><i>🔒</i><span>' . esc_html( $t ) . '</span></a>'; } if ( in_array( $k, mxagk_player(), true ) && mxagk_fertig( $k ) ) { $cl .= ' mxb-ok'; $ic = '✓'; } return '<a class="mxb-i' . $cl . '" data-p="' . esc_attr( mxagk_p( $k ) ) . '" href="' . esc_url( mxagk_url( $k ) ) . '"><i>' . $ic . '</i><span>' . esc_html( $t ) . ( '' !== $s ? '<small>' . esc_html( $s ) . '</small>' : '' ) . '</span></a>'; };
@@ -735,7 +737,7 @@ function mxagk_wissen() {
 // Ablauf pro Modul: Theorie-Abschnitte (mit Frage "alles klar?"), Kernaussage, Übungen, Alltags-Werkzeuge, dann Abschlusskarte mit den Übungen.
 // Stand pro Nutzerin im User-Meta "mxagk_les" (Modul => step, gest, done, msgs). Die KI antwortet nur auf Zwischenfragen und Übungs-Beobachtungen.
 // ---------------------------------------------------------------------------
-function mxagk_ok() { return is_user_logged_in() && current_user_can( 'manage_options' ); } // bis zur Freigabe nur Administratoren
+function mxagk_ok() { return is_user_logged_in() && ( current_user_can( 'manage_options' ) || ( function_exists( 'mxtf_ok' ) && mxtf_ok() ) ); } // seit 1.912.0 für alle mit Zugang zum Mentor Portal (Käufer) und Administratoren
 function mxagk_les_stand() { $u = get_user_meta( get_current_user_id(), 'mxagk_les', true ); return is_array( $u ) ? $u : array(); }
 function mxagk_les_save( $a ) { update_user_meta( get_current_user_id(), 'mxagk_les', $a ); }
 // Schritte: array( Art (t Theorie, k Kernaussage, u Übung, w Werkzeug), Titel, Inhalt, Zweck (nur w) )
