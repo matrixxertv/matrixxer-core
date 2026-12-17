@@ -2324,7 +2324,7 @@ function mxkt_uebungen_nach_kapitel_html() {
 function mxkt_kern_zusatz_seite( $k ) {
 	$n = 0; foreach ( mxkt_items() as $it ) { if ( 'training' === $it['typ'] && ! empty( $it['eigen'] ) ) { $n++; } }
 	$q = 'html body .mxkt.mxkt.mxkt .mxue ';
-	$css = '<style>' . $q . '{margin:0 0 14px}' . $q . 'h3.mxue-h{margin:0;font-size:1.25rem;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}' . $q . 'p.mxue-s{margin:2px 0 12px;font-size:.92rem;color:#4b4263!important;-webkit-text-fill-color:#4b4263!important}' . $q . 'details.mxue-t{background:#ece6f9;border:1px solid #b7a9e3;border-left:4px solid #d9b95f;border-radius:16px;margin:0 0 12px;padding:0;color:#1b1530}'
+	$css = '<style>' . $q . '{margin:0 0 14px}' . $q . '.mxue-g{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}' . $q . '.mxue-g details.mxue-t{margin:0;min-width:0}' . $q . '.mxue-g details.mxue-t>summary{font-size:1rem;padding:16px 14px}@media(max-width:520px){' . $q . '.mxue-g{grid-template-columns:1fr}}' . $q . 'h3.mxue-h{margin:0;font-size:1.25rem;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}' . $q . 'p.mxue-s{margin:2px 0 12px;font-size:.92rem;color:#4b4263!important;-webkit-text-fill-color:#4b4263!important}' . $q . 'details.mxue-t{background:#ece6f9;border:1px solid #b7a9e3;border-left:4px solid #d9b95f;border-radius:16px;margin:0 0 12px;padding:0;color:#1b1530}'
 		. $q . 'details.mxue-t>summary{display:flex;align-items:center;gap:10px;padding:16px 18px;cursor:pointer;list-style:none;font-size:1.1rem;font-weight:800;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}'
 		. $q . 'summary::-webkit-details-marker{display:none}' . $q . 'details.mxue-t>summary::after{content:"+";margin-left:auto;font-size:1.4rem;color:#4a3a8a}' . $q . 'details.mxue-t[open]>summary::after{content:"–"}'
 		. $q . 'summary em{font-style:normal;font-size:.85rem;font-weight:700;color:#4a3a8a!important;-webkit-text-fill-color:#4a3a8a!important}'
@@ -2335,8 +2335,8 @@ function mxkt_kern_zusatz_seite( $k ) {
 		. $q . '.mxue-r a{font-weight:700;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important;text-decoration:none}' . $q . '.mxue-r small{display:block;font-size:.85rem;color:#4b4263!important;-webkit-text-fill-color:#4b4263!important}'
 		. $q . '.mxue-r .mxlu-g{font-weight:700;opacity:.6}</style>';
 	$kap = mxkt_uebungen_nach_kapitel_html();
-	$h = $css . '<div class="mxue"><h3 class="mxue-h">Übungen</h3><p class="mxue-s">Zusatzübungen mit ' . esc_html( mxkt_name() ) . ' und alle Übungen der Kapitel</p><details class="mxue-t"><summary><span aria-hidden="true">📚</span>Übungen nach Lektionen und Kapiteln</summary><div class="mxue-b">' . $kap . '</div></details>'
-		. '<details class="mxue-t"' . ( isset( $_GET['z'] ) ? ' open' : '' ) . '><summary><span aria-hidden="true">💡</span>Zusatzübungen mit ' . esc_html( mxkt_name() ) . ( $n ? '<em>' . (int) $n . '</em>' : '' ) . '</summary><div class="mxue-b">' . mxkt_zusatz_html() . '</div></details></div>';
+	$h = $css . '<div class="mxue"><h3 class="mxue-h">Übungen</h3><p class="mxue-s">Zusatzübungen mit ' . esc_html( mxkt_name() ) . ' und alle Übungen der Kapitel</p><div class="mxue-g"><details class="mxue-t"><summary><span aria-hidden="true">📚</span>Übungen nach Lektionen und Kapiteln</summary><div class="mxue-b">' . $kap . '</div></details>'
+		. '<details class="mxue-t"' . ( isset( $_GET['z'] ) ? ' open' : '' ) . '><summary><span aria-hidden="true">💡</span>Zusatzübungen mit ' . esc_html( mxkt_name() ) . ( $n ? '<em>' . (int) $n . '</em>' : '' ) . '</summary><div class="mxue-b">' . mxkt_zusatz_html() . '</div></details></div></div>';
 	return mxkt_l_wrap( '#d9b95f', '', $h );
 }
 
