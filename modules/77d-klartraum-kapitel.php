@@ -1,7 +1,7 @@
 <?php
 /**
  * Klartraum mit Luna: Kapitel 1 (neuer Kurs, 1.873.0)
- * Feste Lehrtexte (data/klartraum-kap1/l1_1.txt bis l1_7.txt). Luna trägt sie Abschnitt für Abschnitt vor (fast wörtlich, in lebendiger
+ * Feste Lehrtexte (data/klartraum-kap1/l1_1.txt bis l1_8.txt). Luna trägt sie Abschnitt für Abschnitt vor (fast wörtlich, in lebendiger
  * Sprache), nach jedem Teil folgt die feste Fragenrunde. Antworten in der Fragenrunde sind frei. "Lehrtext nachlesen" zeigt exakt den Text der Datei.
  * Dateiformat: "# Titel", "## Teil n: Titel" (Lernziel als erster Absatz), "### Zwischenüberschrift" (= ein Abschnitt), letzter Absatz "**Fragenrunde:** …".
  * Nur für Mitglieder mit Mentor-Portal-Zugang (mxkt_ok).
@@ -9,7 +9,7 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 if ( ! function_exists( 'mxkt_ok' ) ) { return; }
 
-function mxkt_kap_ids() { return array( 'l1_1', 'l1_2', 'l1_3', 'l1_4', 'l1_5', 'l1_6', 'l1_7', 'l2_1', 'l2_2', 'l2_3', 'l2_4', 'l2_5', 'l3_1', 'l3_2', 'l3_3', 'l3_4', 'l3_5' ); }
+function mxkt_kap_ids() { return array( 'l1_1', 'l1_2', 'l1_3', 'l1_4', 'l1_8', 'l1_5', 'l1_6', 'l1_7', 'l2_1', 'l2_2', 'l2_3', 'l2_4', 'l2_5', 'l3_6', 'l3_1', 'l3_2', 'l3_3', 'l3_4', 'l3_5' ); }
 function mxkt_kap_ist( $id ) { return in_array( (string) $id, mxkt_kap_ids(), true ); }
 function mxkt_kap_dir( $id = '' ) { $n = preg_match( '/^l(\d+)_/', (string) $id, $m ) ? (int) $m[1] : 1; return ( defined( 'MXC_DIR' ) ? rtrim( MXC_DIR, '/' ) : dirname( __DIR__ ) ) . '/data/klartraum-kap' . $n . '/'; }
 
