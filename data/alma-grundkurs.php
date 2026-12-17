@@ -9,19 +9,12 @@ return array(
 
 // ---------------------------------------------------------------------------
 'einfuehrung' => array(
-	'titel' => 'Einführung & Gesamtkonzept', 'icon' => '📘',
-	'unter' => 'Bewusstseins- und Persönlichkeitstraining · Mentor Portal Edition',
+	'titel' => 'Übersicht & Einführung', 'icon' => '📘',
+	'unter' => '',
 	'bl' => array(
-		array( 'q', '„Du bist Schöpfer Deiner eigenen Realität.“' ),
 		array( 'p', 'Mit Fokus auf angewandte Bewusstseinsforschung, Gefühlsarbeit und Aspekte-Lehre. Basierend auf der Lehre von Jonathan Dilas & Nicki (Matrixxer).' ),
 		array( 'p', 'Dieses Training ist für Menschen gedacht, die unbewusste Prägungen, emotionale Muster, Bewertungen und Blockaden erkennen, integrieren und ihre eigene Schöpferkraft freisetzen wollen. Zentrale Aussage: „Du bist Schöpfer Deiner eigenen Realität.“' ),
 		array( 'p', 'Der Kurs verbindet angewandte Bewusstseinsforschung mit praktischer Gefühlsarbeit. Theorie wird bewusst kurz gehalten – der Schwerpunkt liegt auf Übungen, die direkt im Alltag anwendbar sind. Die KI-Begleitung unterstützt dich während der Übungen mit beobachtenden Fragen.' ),
-		array( 'h', 'Aufbau des Kurses' ),
-		array( 'ul', array(
-			'Teil I – Einstieg (Kapitel 1–5): Ankommen, Fundament, Gefühle und Körper, Lebenslinie und der erste Prüfstein.',
-			'Teil II – Grundkurs (Module 1–8): Grundlagen des Fühlens, Widerstände, Schöpferbewusstsein, Angst, Beziehungen, Fülle, Intuition und Gesundheit. Zu jedem Modul gehören kurze, sofort anwendbare Alltags-Werkzeuge (1–5 Minuten).',
-			'Teil III – Aspekte & Beobachter (Kapitel 6–8, Ego, Lektionen und Vertiefungen): Das Ego als Hybrid aus den 12 Hauptaspekten, der Beobachter, bewusste Steuerung.',
-		) ),
 	),
 ),
 
