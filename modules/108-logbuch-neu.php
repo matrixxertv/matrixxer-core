@@ -977,6 +977,8 @@ add_action( 'wp_ajax_mxln', function () {
 		$tg = mxen_wsatz_tage_merken( (int) ( $_POST['tg'] ?? 0 ) ); if ( ! mxen_wsatz_setzen( $sa, $tg ) ) { wp_send_json_error( 'Der Satz konnte nicht gespeichert werden.' ); }
 	} elseif ( 'satzziel' === $o && function_exists( 'mxen_satz_ziel_merken' ) ) { $zl = (int) ( $_POST['zl'] ?? 0 ); if ( $zl < 1 || $zl > 99 ) { wp_send_json_error( 'Bitte wähle, wie oft am Tag.' ); } mxen_satz_ziel_merken( $zl ); // wie oft am Tag, auch bei laufendem Satz
 	} elseif ( 'satzplus' === $o && function_exists( 'mxen_satz_plus' ) && function_exists( 'mxen_wsatz' ) && mxen_wsatz( true ) ) { $r['satz_n'] = (int) mxen_satz_plus(); $r['satz_z'] = (int) mxen_satz_ziel(); // zählt mit demselben Zähler wie die Zähler-Karte (seit 1.561.0 auch im Fenster)
+	} elseif ( 'intplus' === $o && function_exists( 'mxmr_iw_plus' ) && function_exists( 'mxmr_intention' ) ) { // seit 1.898.3: +1 für die Intention direkt in der Daily-Karte, gleicher Zähler wie in der Zähler-Karte
+		if ( '' === mxmr_intention( $uid )['text'] ) { wp_send_json_error( 'Setz zuerst deine Intention für heute.' ); } mxmr_iw_plus( $uid );
 	} elseif ( 'satzweg' === $o && function_exists( 'mxen_wsatz' ) ) { delete_user_meta( $uid, 'mxen_wsatz' );
 	} else { wp_send_json_error(); }
 	if ( function_exists( 'mxcb_pruefe' ) ) { mxcb_pruefe( $uid ); }
@@ -1566,6 +1568,7 @@ function mxln_js() {
    if(zl){var mi=btn("mxln-dnb","−"),pl=btn("mxln-pr","+1");mi.setAttribute("aria-label","Eins weniger");mi.disabled=a.n<1;
     var los=function(akt,d){mi.disabled=pl.disabled=true;zp(a.sl,akt,function(ok){if(!ok){toast("Kurz warten und noch einmal tippen.",1);mi.disabled=a.n<1;pl.disabled=false;return}a.n=Math.max(0,a.n+d);a.ok=a.g>0?(a.n>=a.g?1:0):(a.n>0?1:0);try{document.dispatchEvent(new CustomEvent("mx:zahl",{detail:{k:a.sl,n:a.n}}))}catch(zx){}WEG=keep;zeichne()})};
     mi.onclick=function(){los("mxz_zurueck",-1)};pl.onclick=function(){los("mxz_plus",1)};r.appendChild(mi);r.appendChild(pl)}
+   if(!dyEdit&&(a.sl==="x_int"||a.sl==="x_satz")){var pz=btn("mxln-pr","+1");pz.onclick=function(){pz.disabled=true;sav({o:a.sl==="x_int"?"intplus":"satzplus"},function(f){pz.disabled=false;WEG=keep;if(!f)zeichne()},1)};r.appendChild(pz)}
    if(dyEdit){var xa=btn("mxln-dx","✕");xa.setAttribute("aria-label","Ausblenden");xa.onclick=function(){sav({o:"dauto",nm:a.sl,v:1},function(f){if(!f)zeichne()},1)};r.appendChild(xa)}
    k.appendChild(r)});
   var mal=function(v){var se=el("select","mxln-sel");[1,2,3,4,5,6,8,10].forEach(function(n){var o=el("option","",n===1?"1× am Tag":n+"× am Tag");o.value=String(n);se.appendChild(o)});se.value=String(v>=2?v:1);se.setAttribute("aria-label","Wie oft am Tag");return se};
