@@ -696,17 +696,17 @@ function mxkt_lehrplan_tab_html() {
 	$tn = array( 'lektion' => '📖 Lektion', 'training' => '🏋️ Übung', 'auswertung' => '📊 Auswertung', 'pruefung' => '🏆 Meilenstein' );
 	foreach ( mxkt_plan() as $mid => $m ) {
 		if ( in_array( $mid, mxkt_alt_klassen(), true ) ) { continue; }
-		$o .= '<h3>' . ( $ic[ $mid ] ?? '📖' ) . ' ' . esc_html( (string) $m['titel'] ) . '</h3><ul>';
+		$o .= '<details class="mxlt-d"><summary><h3>' . ( $ic[ $mid ] ?? '📖' ) . ' ' . esc_html( (string) $m['titel'] ) . '</h3></summary><ul>';
 		foreach ( $items as $it ) {
 			if ( $it['modul'] !== $mid ) { continue; }
 			$t = (string) $it['text']; $k = preg_split( '/(?<=[.!?])\s+/u', $t, 2 ); $k = (string) ( $k[0] ?? '' ); if ( mb_strlen( $k ) > 170 ) { $k = mb_substr( $k, 0, 167 ) . '…'; }
 			$o .= '<li><b>' . ( $it['eigen'] ? '💡 ' : '' ) . esc_html( (string) $it['titel'] ) . '</b> <em>' . esc_html( $tn[ $it['typ'] ] ?? '🏋️ Übung' ) . ( 'training' === $it['typ'] && (int) $it['tage'] > 0 ? ' · ' . (int) $it['tage'] . ' Tage' : '' ) . '</em>' . ( '' !== $k ? '<span>' . esc_html( $k ) . '</span>' : '' ) . '</li>';
 		}
-		$o .= '</ul>';
+		$o .= '</ul></details>';
 	}
-	foreach ( mxkt_ausblick() as $c ) { $o .= '<h3>🗓️ ' . esc_html( $c[0] ) . ' <em style="font-style:normal;font-size:.8rem;color:#4a3a8a">· wird gebaut</em></h3><ul>'; foreach ( $c[1] as $l ) { $o .= '<li><b>' . esc_html( $l ) . '</b> <em>📖 Lektion</em></li>'; } $o .= '</ul>'; }
+	foreach ( mxkt_ausblick() as $c ) { $o .= '<details class="mxlt-d"><summary><h3>🗓️ ' . esc_html( $c[0] ) . ' <em style="font-style:normal;font-size:.8rem;color:#4a3a8a">· wird gebaut</em></h3></summary><ul>'; foreach ( $c[1] as $l ) { $o .= '<li><b>' . esc_html( $l ) . '</b> <em>📖 Lektion</em></li>'; } $o .= '</ul></details>'; }
 	$q = 'html body .mxkt.mxkt.mxkt .mxlt ';
-	return '<style>' . $q . '{background:#ece6f9;border:1px solid #b7a9e3;border-top:4px solid #d9b95f;color:#1b1530;border-radius:16px;padding:18px 22px;margin:0 0 14px;box-sizing:border-box}' . $q . 'h3{margin:18px 0 6px;font-size:1.15rem;line-height:1.3;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}' . $q . 'h3:first-child{margin-top:0}'
+	return '<style>' . $q . '{background:#ece6f9;border:1px solid #b7a9e3;border-top:4px solid #d9b95f;color:#1b1530;border-radius:16px;padding:18px 22px;margin:0 0 14px;box-sizing:border-box}' . $q . 'h3{margin:18px 0 6px;font-size:1.15rem;line-height:1.3;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}' . $q . 'h3:first-child{margin-top:0}' . $q . 'summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;margin:0}' . $q . 'summary::-webkit-details-marker{display:none}' . $q . 'summary::after{content:"▾";margin-left:auto;color:#4a3a8a;transition:transform .15s}' . $q . 'details[open]>summary::after{transform:rotate(180deg)}' . $q . 'summary h3{margin:10px 0 6px}' . $q . 'details{border-bottom:1px solid #d6cdf0}'
 		. $q . 'ul{margin:0;padding:0 0 0 22px;list-style:disc}' . $q . 'li{margin:0 0 8px;font-size:1rem;line-height:1.4;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important;display:list-item}' . $q . 'li em{font-style:normal;font-size:.8rem;color:#4a3a8a!important;-webkit-text-fill-color:#4a3a8a!important;margin-left:6px}' . $q . 'li span{display:block;font-size:.88rem;color:#4b4263!important;-webkit-text-fill-color:#4b4263!important}</style><div class="mxlt">' . $o . '</div>';
 }
 
