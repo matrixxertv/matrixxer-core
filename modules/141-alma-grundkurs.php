@@ -42,9 +42,19 @@ function mxagk_p( $k = '' ) { return 'v=grundkurs' . ( '' !== $k ? '&gk=' . $k :
 function mxagk_uebungen_html() {
 	$d = mxagk_daten(); $h = mxagk_kopf( 'Übungsübersicht', 'Alle Übungen auf einen Blick', 'Zum Wiederholen, so oft du willst: Übung antippen und loslegen.' );
 	foreach ( mxagk_reihenfolge() as $k ) {
-		if ( empty( $d[ $k ]['ex'] ) ) { continue; }
+		if ( in_array( $k, array( 'anhang', 'glossar', 'uebungen', 't3intro', 'einfuehrung' ), true ) ) { continue; }
+		$li = array(); $kopf = ''; $n = 0;
+		foreach ( (array) ( $d[ $k ]['ex'] ?? array() ) as $e ) { $li[] = array( $e[0], $e[1] ); }
+		foreach ( (array) ( $d[ $k ]['bl'] ?? array() ) as $bl ) {
+			if ( 'h' === $bl[0] ) { $kopf = (string) $bl[1]; continue; }
+			if ( 'ex' !== $bl[0] ) { continue; }
+			$t = trim( (string) $bl[1] ); $n++;
+			if ( preg_match( '/^(Übung|Schritte|Jetzt üben)$/u', $t ) ) { $t = ( 0 === strpos( $kopf, 'Lektion' ) ) ? $kopf : 'Übung ' . $n; }
+			$li[] = array( $t, (array) $bl[2] );
+		}
+		if ( ! $li ) { continue; }
 		$h .= '<h4 class="agk-ueb">' . $d[ $k ]['icon'] . ' ' . esc_html( mxagk_kapname( $k ) ) . '</h4>';
-		foreach ( $d[ $k ]['ex'] as $e ) { $h .= mxagk_uebung( $e[0], $e[1], false ); }
+		foreach ( $li as $e ) { $h .= mxagk_uebung( $e[0], $e[1], false ); }
 	}
 	return $h;
 }
