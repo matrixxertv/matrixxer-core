@@ -32,8 +32,20 @@ function wp_send_json_error( $d = null ) { $GLOBALS['JSON'] = array( 'success' =
 function ruf( $post ) { $_POST = $post + array( '_ajax_nonce' => 'n' ); $GLOBALS['JSON'] = null; try { call_user_func( $GLOBALS['HOOK']['wp_ajax_mxkt_kap'][0] ); } catch ( Exception $e ) { } return $GLOBALS['JSON']; }
 
 $plan = mxkt_plan(); pruefe( isset( $plan['kapitel1'] ) && ! isset( $plan['diagnose'] ) && ! isset( $plan['grundlagen'] ), 'Plan hat Kapitel 1 statt Klasse 0 und 1' );
-pruefe( array_merge( array_keys( $plan['kapitel1']['items'] ), array_filter( array_keys( $plan['kapitel2']['items'] ), function ( $i ) { return 0 === strpos( $i, 'l2_' ); } ) ) === mxkt_kap_ids(), 'Lektions-IDs stimmen' );
-$erw = array( 'l1_1' => 7, 'l1_2' => 2, 'l1_3' => 2, 'l1_4' => 5, 'l1_5' => 5, 'l1_6' => 4, 'l1_7' => 8, 'l2_1' => 2, 'l2_2' => 5, 'l2_3' => 12, 'l2_4' => 9, 'l2_5' => 6 );
+pruefe( array_merge( array_keys( $plan['kapitel1']['items'] ), array_filter( array_keys( $plan['kapitel2']['items'] ), function ( $i ) { return 0 === strpos( $i, 'l2_' ); } ), array_filter( array_keys( $plan['kapitel3']['items'] ), function ( $i ) { return 0 === strpos( $i, 'l3_' ); } ) ) === mxkt_kap_ids(), 'Lektions-IDs stimmen' );
+$erw = array( 'l1_1' => 7, 'l1_2' => 2, 'l1_3' => 2, 'l1_4' => 5, 'l1_5' => 5, 'l1_6' => 4, 'l1_7' => 8, 'l2_1' => 2, 'l2_2' => 5, 'l2_3' => 12, 'l2_4' => 9, 'l2_5' => 6, 'l3_1' => 5, 'l3_2' => 4, 'l3_3' => 5, 'l3_4' => 6, 'l3_5' => 4 );
+// Kapitel 3: alle 20 Checks stehen mit Titel in 3.3, die Folien-Begriffe stehen in den Lektionen
+$t33 = file_get_contents( dirname( __DIR__ ) . '/data/klartraum-kap3/l3_3.txt' ); $it3 = mxkt_items();
+foreach ( $it3 as $cid => $cx ) { if ( 'kapitel3' === $cx['modul'] && 'training' === $cx['typ'] && empty( $cx['eigen'] ) && 'check' === $cx['art'] && 'c0b' !== $cid ) { pruefe( false !== mb_stripos( $t33, '### ' . ( 'c9' === $cid ? 'Die kritische Frage nach Tholey' : $cx['titel'] ) ), 'Check ' . $cx['titel'] . ' steht in 3.3' ); } }
+$alleK3 = ''; foreach ( array( 'l3_1', 'l3_2', 'l3_3', 'l3_4', 'l3_5' ) as $lk ) { $alleK3 .= file_get_contents( dirname( __DIR__ ) . '/data/klartraum-kap3/' . $lk . '.txt' ) . "\n"; }
+foreach ( array( 'Ego-Aktion', 'Ego-Rolle', 'Traumpersönlichkeitsaktion', 'Audielle Aktion', 'Zeitumgebung', 'Szenenveränderung', 'Objektveränderung', 'Objektplatzierung', 'Trübträumer', 'Enterprise', 'Märchenschloss', 'Zauberbohne', 'Hubschrauber', 'Kutte', 'Gaffen', 'Traumenergie', 'Fokusverschiebung', 'Fokusverlagerung', 'Schlittschuh', 'Simulationsübungen', 'Imaginationsübungen', 'Realitätstests', 'Kritisches Denken', 'Gaom Raom om. Bour bu mamapapa', 'Dynamite of the Dream State', 'Tholey', 'Mnemonic Induced', 'Wake Induced' ) as $w ) { pruefe( false !== mb_stripos( $alleK3, $w ), 'Kapitel 3 enthält: ' . $w ); }
+// Kapitel 3 öffnet nach Kapitel 2, Übungen blockieren die Lektionen nicht, Checks öffnen nach 3.3
+$dn = array(); foreach ( array_merge( array_keys( $plan['kapitel1']['items'] ), array( 'l2_1', 'l2_2', 'l2_3', 'l2_4', 'l2_5' ) ) as $x ) { $dn[ $x ] = array( 'ts' => time(), 'score' => null, 'res' => 'x' ); }
+update_user_meta( get_current_user_id(), 'mxkl_prog', array( 'done' => $dn ) ); $ak = mxkt_aktuell(); pruefe( $ak && 'l3_1' === $ak['id'], 'Nach Kapitel 2 ist 3.1 dran, nicht eine Übung (' . ( $ak['id'] ?? '-' ) . ')' );
+foreach ( array( 'l3_1', 'l3_2', 'l3_3' ) as $x ) { $dn[ $x ] = array( 'ts' => time(), 'score' => null, 'res' => 'x' ); }
+update_user_meta( get_current_user_id(), 'mxkl_prog', array( 'done' => $dn ) ); pruefe( mxkt_frei( 'c1' ) && mxkt_frei( 'c20' ) && mxkt_frei( 'c0b' ), 'Nach Stunde 3.3 sind alle Checks und die Traumprobe frei' );
+pruefe( 'l3_4' === mxkt_aktuell()['id'], 'Nach 3.3 ist 3.4 dran' );
+update_user_meta( get_current_user_id(), 'mxkl_prog', array() );
 foreach ( $erw as $id => $nt ) {
 	$d = mxkt_kap_lesen( $id ); pruefe( count( $d['teile'] ) === $nt, "$id hat $nt Teile (" . count( $d['teile'] ) . ')' );
 	foreach ( $d['teile'] as $i => $t ) { pruefe( '' !== $t['frage'], "$id Teil $i hat Fragenrunde" ); pruefe( count( $t['abschnitte'] ) >= 1, "$id Teil $i hat Abschnitte" ); foreach ( $t['abschnitte'] as $a ) { pruefe( '' !== trim( $a['text'] ), "$id Teil $i: Abschnitt „{$a['h']}“ nicht leer" ); } }

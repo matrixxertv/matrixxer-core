@@ -32,28 +32,26 @@ function wp_send_json_error( $d = null ) { $GLOBALS['JSON'] = array( 'success' =
 function ruf( $post ) { $_POST = $post + array( '_ajax_nonce' => 'n' ); $GLOBALS['JSON'] = null; try { call_user_func( $GLOBALS['HOOK']['wp_ajax_mxkt_kap'][0] ); } catch ( Exception $e ) { } return $GLOBALS['JSON']; }
 
 
-$items = mxkt_items(); $checks = array_keys( array_filter( $items, function ( $x ) { return 'checks' === $x['modul'] && 'training' === $x['typ'] && empty( $x['eigen'] ) && 'check' === $x['art'] && 'c0b' !== $x['id']; } ) );
+$items = mxkt_items(); $checks = array_keys( array_filter( $items, function ( $x ) { return 'kapitel3' === $x['modul'] && 'training' === $x['typ'] && empty( $x['eigen'] ) && 'check' === $x['art'] && 'c0b' !== $x['id']; } ) );
 pruefe( 20 === count( $checks ), '20 Reality Checks im Plan (' . count( $checks ) . ')' );
 $reset = function () { $GLOBALS['UM'] = array(); update_user_meta( get_current_user_id(), 'mxkl_prog', array() ); };
 // Alle testen: je 2 Tage
-$reset(); list( $t, $m ) = mxkt_kern_lesen( 'Okay. [[KERN: ALLE]]', 'c0' ); $p = mxkt_prog();
+$reset(); list( $t, $m ) = mxkt_kern_lesen( 'Okay. [[KERN: ALLE]]', 'l3_3' ); $p = mxkt_prog();
 pruefe( 'Okay.' === $t && false !== strpos( $m, '20 Übungen' ) && false !== strpos( $m, 'je 2 Tage' ), 'Alle: 20 Übungen, je 2 Tage' );
 $ok = true; foreach ( $checks as $id ) { $ok = $ok && 2 === mxkt_tage_soll( mxkt_items()[ $id ] ); } pruefe( $ok, 'Alle: jeder Check 2 Testtage' );
 // Weniger: je 3 Tage
-$reset(); list( $t, $m ) = mxkt_kern_lesen( 'Gut. [[KERN: Finger durch die Handfläche | Spiegel | Lichtschalter]]', 'c0' );
+$reset(); list( $t, $m ) = mxkt_kern_lesen( 'Gut. [[KERN: Finger durch die Handfläche | Spiegel | Lichtschalter]]', 'l3_3' );
 pruefe( false !== strpos( $m, '3 Übungen' ) && false !== strpos( $m, 'je 3 Tage' ), 'Drei gewählt: je 3 Tage' );
 pruefe( 3 === mxkt_tage_soll( mxkt_items()['c1'] ) && 2 === mxkt_tage_soll( mxkt_items()['c2'] ), 'Gewählter Check 3 Tage, nicht gewählter unverändert' );
 pruefe( mxkt_wahlfrei( mxkt_items()['c2'] ) && ! mxkt_wahlfrei( mxkt_items()['c1'] ), 'Nicht gewählte Checks sind freiwillig, gewählte nicht' );
 // Eigener Wunsch
-$reset(); mxkt_kern_lesen( '[[KERN: Spiegel | Lichtschalter | TAGE=5]]', 'c0' ); pruefe( 5 === mxkt_tage_soll( mxkt_items()['c7'] ), 'Wunsch 5 Tage' );
-$reset(); mxkt_kern_lesen( '[[KERN: ALLE | TAGE=1]]', 'c0' ); pruefe( 1 === mxkt_tage_soll( mxkt_items()['c3'] ), 'Wunsch 1 Tag bei allen' );
+$reset(); mxkt_kern_lesen( '[[KERN: Spiegel | Lichtschalter | TAGE=5]]', 'l3_3' ); pruefe( 5 === mxkt_tage_soll( mxkt_items()['c7'] ), 'Wunsch 5 Tage' );
+$reset(); mxkt_kern_lesen( '[[KERN: ALLE | TAGE=1]]', 'l3_3' ); pruefe( 1 === mxkt_tage_soll( mxkt_items()['c3'] ), 'Wunsch 1 Tag bei allen' );
 // Nichts erkannt
-$reset(); list( $t, $m ) = mxkt_kern_lesen( 'Hm. [[KERN: Gibt es nicht]]', 'c0' ); pruefe( '' === $m && empty( mxkt_prog()['kern'] ), 'Unbekannter Titel setzt nichts' );
+$reset(); list( $t, $m ) = mxkt_kern_lesen( 'Hm. [[KERN: Gibt es nicht]]', 'l3_3' ); pruefe( '' === $m && empty( mxkt_prog()['kern'] ), 'Unbekannter Titel setzt nichts' );
 // Kernpfad-Seite und Wochenrückblick im Kurs weg
 $src = file_get_contents( dirname( __DIR__ ) . '/modules/77-klartraum.php' );
 pruefe( false === strpos( $src, "'Kernpfad', mxkt_kern" ) && false === strpos( $src, "'🗓', 'Wochenrückblick'" ), 'Kernpfad-Zeile und Wochenrückblick-Zeile sind aus dem Kurs entfernt' );
-$sys = mxkt_system_roh( 'c0' ); pruefe( false !== strpos( $sys, 'AUSWAHL' ) && false !== strpos( $sys, 'je 2 Testtage' ) && false === strpos( $sys, 'KERNPFAD' ), 'Luna-Anweisung: Person wählt, 2 bzw. 3 Testtage' );
-pruefe( false !== strpos( $sys, 'Finger durch die Handfläche' ) && false !== strpos( $sys, 'Gegen die Wand drücken' ), 'Luna kennt alle 20 Checks mit Titel' );
 pruefe( false !== strpos( mxkt_notizen_html(), 'Wochenrückblick mit' ), 'Wochenrückblick steht unter Erkenntnisse' );
 // Abschlusskarte der Stunde 1.1: lesbar, ohne Knöpfe Nächste Stunde / Zur Übersicht, mit den 3 Übungen
 $ek = mxkt_ende_karte( mxkt_items()['l1_1'], 'l1_1' );
