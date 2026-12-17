@@ -19,22 +19,26 @@ foreach ( array( 'm1','m2','m3','m4','m5','m6','m7','m8','modul9','sonder','aspe
 foreach ( mxagk_teil1() as $k ) { $t( ! empty( $d[ $k ]['kern'] ) && false !== strpos( mxagk_html( $k ), 'Kernaussage' ), "Kernaussage $k" ); }
 // Geführte Lektion (Alma): Schritte, Zustände, Abläufe
 if ( ! function_exists( 'sanitize_textarea_field' ) ) { function sanitize_textarea_field( $s ) { return trim( strip_tags( (string) $s ) ); } }
-$st = mxagk_les_schritte( 'm1' ); $t( 11 === count( $st ), 'Lektion Modul 1: 11 Schritte (3 Theorie, Kernaussage, Vertiefung, 4 Übungen, 2 Werkzeuge)' );
-$o = mxagk_html( 'm1' ); $t( false !== strpos( $o, 'Beginnen' ) && false !== strpos( $o, 'Zum Nachlesen' ) && false === strpos( $o, 'KI-Prompts' ), 'Startkarte, Nachlesen, keine Prompts im Lehrtext' );
-$GLOBALS['MXT_META'][1]['mxagk_les'] = array( 'm1' => array( 'step' => 1, 'gest' => 1, 'done' => 0, 'msgs' => array() ) );
-$o = mxagk_html( 'm1' ); $t( false !== strpos( $o, 'Schritt 2 von 11' ) && false !== strpos( $o, 'Verstanden, weiter' ), 'Lektion läuft: Schritt 2' );
-$GLOBALS['MXT_META'][1]['mxagk_les']['m1']['done'] = 1; $o = mxagk_html( 'm1' ); $t( false !== strpos( $o, 'Abgeschlossen' ) && 6 === substr_count( $o, 'class="agk-ul"' ), 'Abschlusskarte mit 6 Übungen und Werkzeugen' );
+$vt = mxagk_vt_lesen( 'm1' );
+$t( 3 === count( $vt['teile'] ) && 3 === count( $vt['teile'][0]['abschnitte'] ) && 2 === count( $vt['teile'][1]['abschnitte'] ) && 6 === count( $vt['teile'][2]['abschnitte'] ) && 1 === $vt['teile'][2]['ueb'], 'Modul 1: 2 Theorie-Teile (3 + 2 Abschnitte, mit Kernaussage und Vertiefung), 1 Übungs-Teil mit 6 Übungen und Werkzeugen' );
+$o = mxagk_html( 'm1' ); $t( false !== strpos( $o, 'Los geht’s' ) && false !== strpos( $o, 'Lehrtext nachlesen' ) && false === strpos( $o, 'KI-Prompts' ), 'Startansicht, Nachlesen, keine Prompts im Lehrtext' );
 $GLOBALS['MXT_META'] = array();
 $lauf = function ( $a, $post ) { $_POST = $post; try { foreach ( $GLOBALS['MXT_HOOKS'][ 'wp_ajax_' . $a ] as $cb ) { $cb(); } } catch ( MxtStop $e ) { return $e->payload; } return null; };
-$r = $lauf( 'mxagk_start', array( 'k' => 'm1' ) ); $t( ! empty( $r['success'] ), 'Start' );
-$r = $lauf( 'mxagk_weiter', array( 'k' => 'm1' ) ); $t( 1 === (int) $GLOBALS['MXT_META'][1]['mxagk_les']['m1']['step'], 'Weiter: Schritt 2' );
-$r = $lauf( 'mxagk_senden', array( 'k' => 'm1', 'msg' => 'Was heißt das?' ) ); $t( ! empty( $r['success'] ) && 2 === count( $GLOBALS['MXT_META'][1]['mxagk_les']['m1']['msgs'] ), 'Zwischenfrage wird gespeichert und beantwortet' );
-for ( $q = 0; $q < 10; $q++ ) { $lauf( 'mxagk_weiter', array( 'k' => 'm1' ) ); } $t( ! empty( $GLOBALS['MXT_META'][1]['mxagk_les']['m1']['done'] ), 'Lektion lässt sich abschließen' );
-$lauf( 'mxagk_neu', array( 'k' => 'm1' ) ); $t( 0 === (int) $GLOBALS['MXT_META'][1]['mxagk_les']['m1']['step'] && empty( $GLOBALS['MXT_META'][1]['mxagk_les']['m1']['done'] ), 'Noch einmal durchgehen setzt zurück' );
+$r = $lauf( 'mxagk_vt', array( 'k' => 'm1', 'op' => 'weiter' ) ); $t( ! empty( $r['success'] ) && false !== strpos( $r['data']['html'], esc_html( trim( explode( "\n\n", $vt['teile'][0]['abschnitte'][0]['text'] )[0] ) ) ) && 1 === (int) $GLOBALS['MXT_META'][1]['mxagk_vt']['m1']['a'], 'Alma trägt den ersten Abschnitt vor (Text unverändert)' );
+$r = $lauf( 'mxagk_vt', array( 'k' => 'm1', 'op' => 'keine' ) ); $t( empty( $r['success'] ), 'Keine Fragenrunde mitten im Teil' );
+$GLOBALS['MXT_META'] = array(); $n = count( $vt['teile'][0]['abschnitte'] ); for ( $q = 0; $q < $n; $q++ ) { $r = $lauf( 'mxagk_vt', array( 'k' => 'm1', 'op' => 'weiter' ) ); }
+$t( 1 === (int) $GLOBALS['MXT_META'][1]['mxagk_vt']['m1']['fr'] && false !== strpos( $r['data']['html'], 'Fragenrunde' ), 'Nach dem letzten Abschnitt kommt die Fragenrunde' );
+if ( ! function_exists( 'mxw_claude' ) ) { function mxw_claude( $s, $m, $x = 0, $t = '' ) { return array( true, 'Das ist eine Antwort.' ); } }
+$r = $lauf( 'mxagk_vt', array( 'k' => 'm1', 'op' => 'frage', 'msg' => 'Was heißt das?' ) ); $t( ! empty( $r['success'] ) && 1 === count( $GLOBALS['MXT_META'][1]['mxagk_vtqa']['m1'] ), 'Frage wird beantwortet und gespeichert' );
+$r = $lauf( 'mxagk_vt', array( 'k' => 'm1', 'op' => 'keine' ) ); $t( 1 === (int) $GLOBALS['MXT_META'][1]['mxagk_vt']['m1']['t'] && 0 === (int) $GLOBALS['MXT_META'][1]['mxagk_vt']['m1']['fr'], 'Keine Fragen: weiter zum nächsten Teil' );
+foreach ( array( 2, 6 ) as $anz ) { for ( $q = 0; $q < $anz; $q++ ) { $lauf( 'mxagk_vt', array( 'k' => 'm1', 'op' => 'weiter' ) ); } $r = $lauf( 'mxagk_vt', array( 'k' => 'm1', 'op' => 'keine' ) ); }
+$t( ! empty( $r['data']['ende'] ) && ! empty( $GLOBALS['MXT_META'][1]['mxagk_vt']['m1']['done'] ), 'Lektion lässt sich abschließen' );
+$o = mxagk_html( 'm1' ); $t( false !== strpos( $o, 'Lektion abgeschlossen' ) && 6 === substr_count( $o, 'class="agk-ul"' ), 'Abschlusskarte mit 6 Übungen und Werkzeugen' );
+$lauf( 'mxagk_vt', array( 'k' => 'm1', 'op' => 'neu' ) ); $t( 0 === (int) $GLOBALS['MXT_META'][1]['mxagk_vt']['m1']['t'] && empty( $GLOBALS['MXT_META'][1]['mxagk_vt']['m1']['done'] ), 'Noch einmal durchgehen setzt zurück' );
 // Lektionen für alle Module und Teil III, Mitleid-Abschnitt
 $GLOBALS['MXT_META'] = array();
-foreach ( mxagk_teil1() as $kk ) { $n = count( mxagk_les_schritte( $kk ) ); $t( $n > 0, "Lektion $kk hat Schritte ($n)" ); $o = mxagk_html( $kk ); $t( false !== strpos( $o, 'Beginnen' ), "Lektion $kk: Startkarte" ); }
-$t( count( mxagk_les_schritte( 'e1' ) ) > 0 && ! mxagk_les_schritte( 'ego' ), 'Einstieg und Kapitel 6–8 als Lektion, Rest zum Lesen' );
+foreach ( mxagk_player() as $kk ) { $n = count( mxagk_vt_lesen( $kk )['teile'] ); $t( $n > 0, "Lektion $kk hat Teile ($n)" ); $o = mxagk_html( $kk ); $t( false !== strpos( $o, 'Los geht’s' ), "Lektion $kk: Startansicht" ); }
+$t( count( mxagk_vt_lesen( 'e1' )['teile'] ) > 0 && count( mxagk_vt_lesen( 'ego' )['teile'] ) > 0 && ! in_array( 'anhang', mxagk_player(), true ), 'Einstieg, Teil I bis III als Lektion, Anhang zum Lesen' );
 $t( false === strpos( mxagk_html( 'm1' ), 'KI-Fragen' ) && false !== strpos( mxagk_wissen(), 'Persönliche Fragen' ), 'KI-Fragen nicht sichtbar, aber bei Alma' );
 $m3 = array_map( function ( $x ) { return $x[1]; }, mxagk_les_schritte( 'm3' ) ); $t( in_array( 'Auch die anderen sind Schöpfer – Mitleid und Anerkennung', $m3, true ), 'Modul 3 enthält den Abschnitt Mitleid und Anerkennung' );
 $t( false !== strpos( mxagk_html( 'm5' ), 'Auch die anderen sind Schöpfer' ) && false === strpos( mxagk_wissen(), 'ärztlich' ), 'Hinweis in Modul 5 vorhanden' );

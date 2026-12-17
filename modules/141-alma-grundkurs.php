@@ -27,7 +27,7 @@ function mxagk_teil3() { return array( 't3intro', 'e6', 'e7', 'e8', 'ego', 'lek'
 // Anhang: Vorlagen (bestehende Seite) und Begriffsverzeichnis
 function mxagk_anhang() { return array( 'anhang', 'glossar' ); }
 // Seiten, die als geführte Geführt mit Alma laufen
-function mxagk_player() { return array_merge( mxagk_einstieg(), mxagk_teil1(), array( 'e6', 'e7', 'e8' ) ); }
+function mxagk_player() { return array_merge( mxagk_einstieg(), mxagk_teil1(), mxagk_teil3() ); }
 function mxagk_reihenfolge() { return array_merge( array( 'einfuehrung' ), mxagk_einstieg(), mxagk_teil1(), mxagk_teil3(), mxagk_anhang() ); }
 // Die 10 Alltags-Werkzeuge gehören zu den Modulen von Teil I (Nummer = Platz in data/alma-grundkurs.php, werkzeuge/tools)
 function mxagk_werkzeug_zuordnung() { return array( 'm1' => array( 0, 8 ), 'm2' => array( 1 ), 'm3' => array( 2, 9 ), 'm4' => array( 3 ), 'm5' => array( 4 ), 'm6' => array( 5 ), 'm7' => array( 6 ), 'm8' => array( 7 ) ); }
@@ -194,7 +194,7 @@ function mxagk_html( $k = '' ) {
 	$teil = '';
 	if ( ! empty( $s['teil'] ) ) { $teil = 'Teil II · Grundkurs'; } elseif ( in_array( $k, mxagk_einstieg(), true ) ) { $teil = 'Teil I · Einstieg'; } elseif ( in_array( $k, mxagk_teil3(), true ) ) { $teil = 'Teil III · Aspekte & Beobachter'; } else { $teil = 'Grundkurs'; }
 	$h .= mxagk_kopf( $teil, $s['titel'], $s['unter'] ?? '' );
-	$mod = (bool) mxagk_les_schritte( $k ); $h0 = $h; if ( $mod ) { $h = ''; } // Module: Geführt mit Alma oben, Theorie und Übungen zum Nachlesen darunter
+	$mod = in_array( $k, mxagk_player(), true ) && (bool) mxagk_vt_lesen( $k )['teile']; $h0 = $h; if ( $mod ) { $h = ''; } // Module: Geführt mit Alma oben, Theorie und Übungen zum Nachlesen darunter
 	if ( ! empty( $s['tx'] ) ) { $h .= mxagk_theorie( $s['tx'], $s['kern'] ?? '', (string) ( $s['vert'] ?? '' ) ); }
 	if ( isset( $s['ex'] ) ) { // Modul
 		if ( empty( $s['tx'] ) ) {
@@ -214,7 +214,7 @@ function mxagk_html( $k = '' ) {
 	} else {
 		$h .= mxagk_blocks( $s['bl'] );
 	}
-	if ( $mod ) { $h = $h0 . mxagk_les_html( $k, $h ); }
+	if ( $mod ) { $h = $h0 . mxagk_vt_html( $k, $h ); }
 	return $h . mxagk_nav( $k ) . '</div>';
 }
 
@@ -412,4 +412,162 @@ add_action( 'wp_ajax_mxagk_senden', function () {
 	$reply = ( $r[0] && '' !== trim( (string) $r[1] ) ) ? trim( (string) $r[1] ) : 'Ich bin gerade nicht erreichbar. Deine Nachricht ist gespeichert, du kannst trotzdem weitermachen.';
 	$z['msgs'][] = array( 's' => $i, 'r' => 'a', 't' => $reply, 'ts' => time() ); $all[ $k ] = $z; mxagk_les_save( $all );
 	wp_send_json_success( array( 'reply' => $reply ) );
+} );
+
+// ---------------------------------------------------------------------------
+// Unterricht mit Alma, aufgebaut wie "Klartraum mit Luna" (seit 1.900.0): Alma trägt die festen Lehrtexte Teil für Teil vor
+// (fast wörtlich, mit kurzen Überleitungen), nach jedem Teil eine Fragenrunde, am Ende erklärt sie die Übungen und Alltags-Werkzeuge.
+// Die Texte selbst bleiben unverändert (data/alma-grundkurs*.php); "Lehrtext nachlesen" zeigt die Seite in voller Länge.
+// Stand: User-Meta "mxagk_vt" (Seite => t Teil, a Abschnitt, fr Fragenrunde, done), Fragen und Antworten: "mxagk_vtqa".
+// ---------------------------------------------------------------------------
+function mxagk_vt_tabelle( $kopf, $zeilen ) {
+	$o = array(); foreach ( (array) $zeilen as $z ) { $p = array(); foreach ( (array) $z as $i => $c ) { $kk = (string) ( $kopf[ $i ] ?? '' ); $p[] = '' !== $kk ? $kk . ': ' . $c : (string) $c; } $o[] = implode( '; ', $p ); }
+	return implode( "\n\n", $o );
+}
+// Aufbau einer Lektion: Teile mit Abschnitten (h, text) und fester Frage; der letzte Teil sind die Übungen und Alltags-Werkzeuge
+function mxagk_vt_lesen( $k ) {
+	static $c = array(); if ( isset( $c[ $k ] ) ) { return $c[ $k ]; }
+	$d = mxagk_daten(); $s = $d[ $k ] ?? array(); $ab = array(); $ex = array();
+	foreach ( (array) ( $s['tx'] ?? array() ) as $a ) { $ab[] = array( 'h' => (string) $a[0], 'text' => implode( "\n\n", (array) $a[1] ) ); }
+	if ( ! empty( $s['kern'] ) ) { $ab[] = array( 'h' => 'Kernaussage', 'text' => (string) $s['kern'] ); }
+	if ( ! empty( $s['vert'] ) ) { $ab[] = array( 'h' => 'Vertiefung', 'text' => (string) $s['vert'] ); }
+	foreach ( (array) ( $s['ex'] ?? array() ) as $e ) { $ex[] = array( 'h' => 'Übung: ' . (string) $e[0], 'text' => implode( "\n\n", array_map( 'strval', (array) $e[1] ) ) ); }
+	if ( empty( $s['tx'] ) ) {
+		$hk = ''; $tx = array();
+		$flush = function () use ( &$ab, &$hk, &$tx, $s ) { if ( $tx ) { $ab[] = array( 'h' => '' !== $hk ? $hk : (string) $s['titel'], 'text' => implode( "\n\n", $tx ) ); } $tx = array(); };
+		foreach ( (array) ( $s['bl'] ?? array() ) as $b ) {
+			if ( 'ex' === $b[0] ) { $ex[] = array( 'h' => 'Übung: ' . (string) $b[1], 'text' => implode( "\n\n", array_map( 'strval', (array) $b[2] ) ) ); continue; }
+			if ( 'h' === $b[0] ) { $flush(); $hk = (string) $b[1]; }
+			elseif ( 'p' === $b[0] ) { $tx[] = (string) $b[1]; }
+			elseif ( 'q' === $b[0] ) { $tx[] = 'Kernaussage: ' . $b[1]; }
+			elseif ( 'ul' === $b[0] ) { foreach ( (array) $b[1] as $x ) { $tx[] = '• ' . $x; } }
+			elseif ( 'tab' === $b[0] ) { $tx[] = mxagk_vt_tabelle( (array) $b[1], (array) $b[2] ); }
+		}
+		$flush();
+	}
+	foreach ( mxagk_werkzeug_zuordnung()[ $k ] ?? array() as $n ) { $t = $d['werkzeuge']['tools'][ $n ] ?? null; if ( $t ) { $ex[] = array( 'h' => 'Alltags-Werkzeug: ' . (string) $t[0], 'text' => trim( (string) $t[1] . "\n\n" . implode( "\n\n", array_map( 'strval', (array) $t[2] ) ) ) ); } }
+	$teile = array(); $gr = array_chunk( $ab, 3 );
+	if ( count( $gr ) > 1 && 1 === count( end( $gr ) ) ) { $l = array_pop( $gr ); $gr[ count( $gr ) - 1 ][] = $l[0]; }
+	foreach ( $gr as $g ) { $teile[] = array( 'titel' => $g[0]['h'] . ( count( $g ) > 1 ? ' u. a.' : '' ), 'abschnitte' => $g, 'frage' => 'Möchtest du dazu etwas fragen, bevor wir weitergehen?', 'ueb' => 0 ); }
+	if ( $ex ) { $teile[] = array( 'titel' => 'Deine Übungen', 'abschnitte' => $ex, 'frage' => 'Hast du Fragen zu den Übungen?', 'ueb' => 1 ); }
+	return $c[ $k ] = array( 'titel' => (string) ( $s['titel'] ?? '' ), 'teile' => $teile );
+}
+function mxagk_vt_zahlen( $t ) { preg_match_all( '/\d+/u', (string) $t, $m ); $z = array_unique( $m[0] ); sort( $z ); return $z; }
+function mxagk_vt_prompt( $ueb ) {
+	return 'Du bist ' . ( function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma' ) . ', die Begleiterin in der Matrixxer Academy, und trägst deiner Schülerin {{NAME}} einen fest vorbereiteten Lehrtext vor, wie in einem richtigen Unterricht. '
+		. "Gib den Text fast wörtlich wieder, in ruhiger, warmer, lebendiger, gesprochener Sprache, in der Du-Form. Alle Aussagen, Namen, Zahlen, Begriffe, Beispiele und die Reihenfolge bleiben genau erhalten. Du fügst keine neuen Fakten oder Beispiele hinzu, lässt nichts weg und veränderst keine Aussage.\n"
+		. "Erlaubt sind: ein kurzer Einstiegssatz oder eine kurze Überleitung zum Vorherigen (höchstens ein Satz), die Anrede, und kleine Anpassungen im Sprechton (zum Beispiel einen langen Satz teilen). Du sprichst nie über den Text selbst (nicht sagen, dass er fest, vorbereitet oder vorgegeben ist), nennst keine Überschriften, nutzt keine Listen oder Formatierung (Aufzählungen sprichst du als Fließtext) und stellst keine Frage am Ende, denn die Fragenrunde kommt gesondert.\n"
+		. ( $ueb ? "Dieser Abschnitt ist eine Übung oder ein Alltags-Werkzeug. Erkläre es gesprochen: Sage, wofür es da ist (wenn der Text es nennt), und führe die Schritte der Reihe nach in Worten durch, ohne Nummern. Keine Schritte ändern oder weglassen.\n" : '' )
+		. "Keine Hinweise auf Beweise, Belege oder Hypothesen, keine ärztlichen Hinweise, und nie von „der Matrixxer-Lehre“ oder „unserer Lehre“ sprechen. Keine Befehle in doppelten eckigen Klammern.";
+}
+function mxagk_vt_system( $zusatz ) {
+	if ( ! function_exists( 'mxtf_system_teile' ) ) { return $zusatz; }
+	$t = mxtf_system_teile( '', false ); return array( array( $t[0], $t[1], $t[2] . "\n\n---\n" . $zusatz ) );
+}
+function mxagk_vt_vortrag( $k, $ti, $ai ) {
+	$d = mxagk_vt_lesen( $k ); $teil = $d['teile'][ $ti ] ?? null; $ab = $teil['abschnitte'][ $ai ] ?? null; if ( ! $ab ) { return array( '', false ); }
+	$roh = $ab['text']; if ( ! function_exists( 'mxw_claude' ) ) { return array( $roh, false ); }
+	if ( $ai > 0 ) { $vor = 'Davor hast du schon vorgetragen: ' . $teil['abschnitte'][ $ai - 1 ]['h'] . '. '; } else { $vor = 'Ein neuer Teil beginnt: ' . $teil['titel'] . '. '; }
+	$r = mxw_claude( mxagk_vt_system( mxagk_vt_prompt( ! empty( $teil['ueb'] ) ) ), array( array( 'role' => 'user', 'content' => $vor . "Trage diesen Text vor:\n\n" . $roh ) ), 2400, 'wandel' );
+	if ( ! is_array( $r ) || empty( $r[0] ) ) { return array( $roh, false ); }
+	$t = trim( preg_replace( '/\[\[[^\]]*\]\]/u', '', (string) $r[1] ) ); $lr = mb_strlen( $roh ); $lt = mb_strlen( $t );
+	if ( $lt < $lr * 0.8 || $lt > $lr * 1.35 + 160 ) { return array( $roh, false ); }
+	if ( array_diff( mxagk_vt_zahlen( $roh ), mxagk_vt_zahlen( $t ) ) ) { return array( $roh, false ); }
+	return array( $t, true );
+}
+function mxagk_vt_stand( $k ) { $s = get_user_meta( get_current_user_id(), 'mxagk_vt', true ); $x = is_array( $s ) && isset( $s[ $k ] ) && is_array( $s[ $k ] ) ? $s[ $k ] : array(); return array( 't' => (int) ( $x['t'] ?? 0 ), 'a' => (int) ( $x['a'] ?? 0 ), 'fr' => (int) ( $x['fr'] ?? 0 ), 'done' => (int) ( $x['done'] ?? 0 ) ); }
+function mxagk_vt_save( $k, $st ) { $s = get_user_meta( get_current_user_id(), 'mxagk_vt', true ); $s = is_array( $s ) ? $s : array(); $s[ $k ] = $st; update_user_meta( get_current_user_id(), 'mxagk_vt', $s ); }
+function mxagk_vt_qa( $k ) { $s = get_user_meta( get_current_user_id(), 'mxagk_vtqa', true ); return is_array( $s ) && isset( $s[ $k ] ) && is_array( $s[ $k ] ) ? $s[ $k ] : array(); }
+function mxagk_vt_qa_add( $k, $t, $q, $a ) { $s = get_user_meta( get_current_user_id(), 'mxagk_vtqa', true ); $s = is_array( $s ) ? $s : array(); $s[ $k ][] = array( 't' => $t, 'q' => $q, 'a' => $a, 'ts' => time() ); $s[ $k ] = array_slice( $s[ $k ], -60 ); update_user_meta( get_current_user_id(), 'mxagk_vtqa', $s ); }
+function mxagk_vt_antwort( $k, $ti, $q ) {
+	if ( ! function_exists( 'mxw_claude' ) ) { return array( false, 'Die KI-Verbindung ist nicht aktiv (Modul Wissens-Assistent).' ); }
+	$d = mxagk_vt_lesen( $k ); $teil = $d['teile'][ $ti ] ?? null; if ( ! $teil ) { return array( false, 'Teil nicht gefunden.' ); }
+	$ctx = ''; foreach ( $teil['abschnitte'] as $a ) { $ctx .= $a['h'] . ":\n" . $a['text'] . "\n\n"; }
+	$extra = 'FRAGENRUNDE: {{NAME}} hat gerade im Teil „' . $teil['titel'] . '“ der Lektion „' . $d['titel'] . "“ den folgenden Lehrtext gehört und stellt eine Frage dazu. Hier ist der Text:\n\n" . $ctx
+		. 'Antworte jetzt frei, persönlich und ruhig, in höchstens 5 Sätzen. Widersprich dem Lehrtext nicht und ändere seine Aussagen nicht. Sprich aus der Erfahrung heraus, ruhig und zuversichtlich. Erwähne keine Beweise, Belege, Hypothesen oder Zweifel an der Lehre, gib keine ärztlichen Hinweise und sprich nie von „der Matrixxer-Lehre“ oder „unserer Lehre“. Erfinde keine Studien, Zahlen oder Namen. Keine Befehle in doppelten eckigen Klammern. Sage nie, die Lektion sei beendet.';
+	$msgs = array(); foreach ( array_slice( array_filter( mxagk_vt_qa( $k ), function ( $x ) use ( $ti ) { return (int) $x['t'] === (int) $ti; } ), -4 ) as $x ) { $msgs[] = array( 'role' => 'user', 'content' => $x['q'] ); $msgs[] = array( 'role' => 'assistant', 'content' => $x['a'] ); }
+	$msgs[] = array( 'role' => 'user', 'content' => $q );
+	$r = mxw_claude( mxagk_vt_system( $extra ), $msgs, 1600, 'wandel' );
+	if ( ! is_array( $r ) || empty( $r[0] ) ) { return array( false, is_array( $r ) ? (string) ( $r[1] ?? 'Das hat leider nicht geklappt.' ) : 'Das hat leider nicht geklappt.' ); }
+	return array( true, trim( preg_replace( '/\[\[[^\]]*\]\]/u', '', (string) $r[1] ) ) );
+}
+function mxagk_vt_para( $t ) { $o = ''; foreach ( preg_split( '/\n{2,}/', (string) $t ) as $p ) { if ( '' !== trim( $p ) ) { $o .= '<p>' . esc_html( trim( $p ) ) . '</p>'; } } return $o; }
+function mxagk_vt_blase( $t, $h = '' ) { return ( '' !== $h ? '<div class="agk-step">' . esc_html( $h ) . '</div>' : '' ) . '<div class="agk-row"><span class="agk-av">🦋</span><div class="agk-m">' . mxagk_vt_para( $t ) . '</div></div>'; }
+function mxagk_vt_blase_u( $t ) { return '<div class="agk-row u"><div class="agk-m">' . mxagk_vt_para( $t ) . '</div></div>'; }
+function mxagk_vt_kopfzeile( $k, $st ) {
+	$d = mxagk_vt_lesen( $k ); $n = count( $d['teile'] ); $t = min( $st['t'], max( 0, $n - 1 ) ); $teil = $d['teile'][ $t ] ?? null; if ( ! $teil ) { return ''; } $as = count( $teil['abschnitte'] );
+	return 'Teil ' . ( $t + 1 ) . ' von ' . $n . ' · ' . $teil['titel'] . ( $st['fr'] ? ' · Fragenrunde' : ' · Abschnitt ' . min( $st['a'] + 1, $as ) . ' von ' . $as );
+}
+function mxagk_vt_ui( $k, $st, $begonnen ) {
+	$d = mxagk_vt_lesen( $k ); $n = count( $d['teile'] );
+	if ( $st['fr'] ) {
+		$letzt = $st['t'] >= $n - 1;
+		return '<textarea id="agk-q" maxlength="2000" placeholder="Deine Frage zu diesem Teil …"></textarea><button type="button" class="agk-btn" data-op="frage">Frage stellen</button><button type="button" class="agk-btn go" data-op="keine">' . ( $letzt ? 'Keine Fragen, Lektion abschließen' : 'Keine Fragen, weiter' ) . '</button>';
+	}
+	$lab = ! $begonnen ? 'Los geht’s' : ( 0 === $st['a'] ? 'Nächsten Teil beginnen' : 'Weiter' );
+	return '<button type="button" class="agk-btn go" data-op="weiter">' . esc_html( $lab ) . '</button>';
+}
+function mxagk_vt_html( $k, $nachlesen ) {
+	$d = mxagk_vt_lesen( $k ); $n = count( $d['teile'] ); if ( ! $n ) { return $nachlesen; }
+	$all = mxagk_daten(); $st = mxagk_vt_stand( $k ); $qa = mxagk_vt_qa( $k );
+	$nl = '<details class="agk-d" id="agk-nl"><summary>📖 Lehrtext nachlesen</summary><div>' . $nachlesen . '</div></details>';
+	$fr = ''; if ( $qa ) { $fr = '<details class="agk-d"><summary>💬 Meine Fragen und Antworten</summary><div>'; foreach ( $qa as $x ) { $fr .= '<p><small>' . esc_html( $d['teile'][ (int) $x['t'] ]['titel'] ?? '' ) . '</small><br><b>Du:</b> ' . esc_html( $x['q'] ) . '<br><b>Alma:</b> ' . esc_html( $x['a'] ) . '</p>'; } $fr .= '</div></details>'; }
+	$css = mxagk_les_css() . '<style>.mxagk .agk-step{font-size:.85rem;font-weight:700;opacity:.8;margin:0 0 6px;color:#2b2210!important}.mxagk .agk-pr2{font-size:.85rem;opacity:.85;margin:0 0 8px}.mxagk .agk-ui2{margin-top:10px}.mxagk .agk-ui2 textarea{width:100%;box-sizing:border-box;min-height:70px;border-radius:12px;border:1px solid #d9b95f;background:#fffaf0;color:#2b2210;padding:10px 12px;font:inherit;margin:0 0 8px}</style>';
+	$js_kopf = '<script>(function(){var U=' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',N=' . wp_json_encode( wp_create_nonce( 'mxagk' ) ) . ',K=' . wp_json_encode( $k ) . ',busy=false;function neu(){(window.mxbNav||function(){location.reload()})()}';
+	if ( $st['done'] ) {
+		$u = ''; foreach ( end( $d['teile'] )['ueb'] ? end( $d['teile'] )['abschnitte'] : array() as $x ) { $u .= '<div class="agk-ul"><b>' . ( 0 === strpos( $x['h'], 'Alltags' ) ? '🧰' : '🧘' ) . ' ' . esc_html( $x['h'] ) . '</b><span>' . esc_html( mb_strimwidth( strtok( $x['text'], "\n" ), 0, 130, ' …' ) ) . '</span></div>'; }
+		$r = mxagk_reihenfolge(); $p = array_search( $k, $r, true ); $nx = ( false !== $p && isset( $r[ $p + 1 ] ) ) ? $r[ $p + 1 ] : '';
+		$weiter = '' !== $nx && isset( $all[ $nx ] ) ? '<a class="agk-btn go" style="text-decoration:none" data-p="' . esc_attr( mxagk_p( $nx ) ) . '" href="' . esc_url( mxagk_url( $nx ) ) . '">Weiter: ' . esc_html( $all[ $nx ]['kurz'] ?? $all[ $nx ]['titel'] ) . ' ›</a>' : '';
+		return $css . '<div class="agk-les"><div class="agk-lh ok">✔ Lektion abgeschlossen</div><div class="agk-lb"><h3>' . esc_html( $d['titel'] ) . '</h3>' . ( '' !== $u ? '<p>Das sind deine Übungen zu dieser Lektion:</p>' . $u . '<button type="button" class="agk-btn" id="agk-zu">Zu den Übungen</button>' : '' )
+			. '<button type="button" class="agk-btn" id="agk-neu">🔁 Noch einmal durchgehen</button>' . $weiter . '</div></div>' . $nl . $fr
+			. $js_kopf . 'var b=document.getElementById("agk-neu");if(b)b.addEventListener("click",function(){if(busy)return;busy=true;b.disabled=true;var f=new FormData();f.append("action","mxagk_vt");f.append("_ajax_nonce",N);f.append("k",K);f.append("op","neu");fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(){neu()})});var zu=document.getElementById("agk-zu");if(zu)zu.addEventListener("click",function(){var e=document.getElementById("agk-nl");if(e){e.open=true;e.scrollIntoView({behavior:"smooth",block:"start"})}})})();</script>';
+	}
+	$begonnen = $st['t'] > 0 || $st['a'] > 0 || $st['fr']; $t = min( $st['t'], $n - 1 ); $teil = $d['teile'][ $t ];
+	$h = $css . '<div class="agk-les"><div class="agk-lh">🦋 Unterricht mit Alma</div><div class="agk-lb"><p class="agk-pr2" id="agk-pr">' . esc_html( mxagk_vt_kopfzeile( $k, $st ) ) . '</p><div id="agk-chat">';
+	if ( ! $begonnen ) { $h .= mxagk_vt_blase( 'Schön, dass du da bist. Wir beginnen die Lektion „' . $d['titel'] . '“. Ich trage dir den Stoff Teil für Teil vor, nach jedem Teil hast du Zeit für Fragen, und am Ende erkläre ich dir die Übungen. Wollen wir?' ); }
+	else {
+		$bis = $st['fr'] ? count( $teil['abschnitte'] ) : $st['a'];
+		if ( $bis > 0 || $st['fr'] ) { $h .= '<div class="agk-step">Teil ' . ( $t + 1 ) . ' von ' . $n . ': ' . esc_html( $teil['titel'] ) . '</div>'; }
+		if ( $st['t'] > 0 && 0 === $bis && ! $st['fr'] ) { $h .= '<div class="agk-step">Die früheren Teile findest du oben unter „Lehrtext nachlesen“.</div>'; }
+		for ( $i = 0; $i < $bis; $i++ ) { $h .= mxagk_vt_blase( $teil['abschnitte'][ $i ]['text'], $teil['abschnitte'][ $i ]['h'] ); }
+		if ( $st['fr'] ) { $h .= mxagk_vt_blase( 'Fragenrunde: ' . $teil['frage'] ); }
+		foreach ( $qa as $x ) { if ( (int) $x['t'] === $t && ( $st['fr'] || $st['a'] > 0 ) ) { $h .= mxagk_vt_blase_u( $x['q'] ) . mxagk_vt_blase( $x['a'] ); } }
+	}
+	$h .= '</div><div class="agk-ui2" id="agk-ui">' . mxagk_vt_ui( $k, $st, $begonnen ) . '</div><p style="margin:10px 0 0;font-size:.85rem;opacity:.85">Du kannst jederzeit aufhören. Beim nächsten Mal geht es genau hier weiter.</p></div></div>' . $nl . $fr;
+	return $h . $js_kopf . 'var B=document.getElementById("agk-chat"),UI=document.getElementById("agk-ui"),PR=document.getElementById("agk-pr");'
+		. 'function typ(){var r=document.createElement("div");r.className="agk-row";var a=document.createElement("span");a.className="agk-av";a.textContent="🦋";r.appendChild(a);var m=document.createElement("div");m.className="agk-m";m.textContent="…";r.appendChild(m);B.appendChild(r);return r}'
+		. 'function frei(){UI.querySelectorAll("button").forEach(function(b){b.disabled=false});busy=false}'
+		. 'function go(op){if(busy)return;var Q=document.getElementById("agk-q"),q="";if(op==="frage"){q=Q?Q.value.trim():"";if(!q)return}busy=true;UI.querySelectorAll("button").forEach(function(b){b.disabled=true});'
+		. 'if(op==="frage"){var u=document.createElement("div");u.className="agk-row u";var m=document.createElement("div");m.className="agk-m";var p=document.createElement("p");p.textContent=q;m.appendChild(p);u.appendChild(m);B.appendChild(u);Q.value=""}'
+		. 'var w=typ(),f=new FormData();f.append("action","mxagk_vt");f.append("_ajax_nonce",N);f.append("k",K);f.append("op",op);f.append("msg",q);'
+		. 'fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(w.parentNode)w.parentNode.removeChild(w);if(j&&j.success){if(j.data.ende){neu();return}var t=document.createElement("div");t.innerHTML=j.data.html||"";while(t.firstChild)B.appendChild(t.firstChild);if(j.data.pr)PR.textContent=j.data.pr;UI.innerHTML=j.data.ui||"";bind();busy=false}else{alert((j&&j.data)||"Das hat leider nicht geklappt.");frei()}}).catch(function(){if(w.parentNode)w.parentNode.removeChild(w);alert("Das hat leider nicht geklappt.");frei()})}'
+		. 'function bind(){UI.querySelectorAll("button[data-op]").forEach(function(b){b.addEventListener("click",function(){go(b.getAttribute("data-op"))})})}bind()})();</script>';
+}
+add_action( 'wp_ajax_mxagk_vt', function () {
+	check_ajax_referer( 'mxagk' ); if ( ! mxagk_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
+	$k = sanitize_key( $_POST['k'] ?? '' ); $d = mxagk_vt_lesen( $k ); $n = count( $d['teile'] ); if ( ! $n || ! in_array( $k, mxagk_player(), true ) ) { wp_send_json_error( 'Lektion nicht gefunden.' ); }
+	$op = sanitize_key( $_POST['op'] ?? '' ); $st = mxagk_vt_stand( $k ); $html = ''; $ende = false;
+	if ( 'neu' === $op ) { mxagk_vt_save( $k, array( 't' => 0, 'a' => 0, 'fr' => 0, 'done' => 0 ) ); wp_send_json_success( array( 'ende' => true ) ); }
+	if ( $st['done'] ) { wp_send_json_error( 'Diese Lektion ist schon abgeschlossen. Du kannst sie unter „Lehrtext nachlesen“ wiederholen oder noch einmal durchgehen.' ); }
+	$teil = $d['teile'][ min( $st['t'], $n - 1 ) ];
+	if ( 'weiter' === $op ) {
+		if ( $st['fr'] ) { wp_send_json_error( 'Die Fragenrunde läuft noch.' ); }
+		$ab = $teil['abschnitte'][ $st['a'] ] ?? null; if ( ! $ab ) { wp_send_json_error( 'Abschnitt nicht gefunden.' ); }
+		if ( 0 === $st['a'] ) { $html .= '<div class="agk-step">Teil ' . ( $st['t'] + 1 ) . ' von ' . $n . ': ' . esc_html( $teil['titel'] ) . '</div>'; }
+		list( $text ) = mxagk_vt_vortrag( $k, $st['t'], $st['a'] );
+		$html .= mxagk_vt_blase( $text, $ab['h'] ); $st['a']++;
+		if ( $st['a'] >= count( $teil['abschnitte'] ) ) { $st['fr'] = 1; $html .= mxagk_vt_blase( 'Fragenrunde: ' . $teil['frage'] ); }
+		mxagk_vt_save( $k, $st );
+	} elseif ( 'frage' === $op ) {
+		if ( ! $st['fr'] ) { wp_send_json_error( 'Fragen sind nach jedem Teil möglich.' ); }
+		$q = mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['msg'] ?? '' ) ) ), 0, 2000 ); if ( '' === $q ) { wp_send_json_error( 'Schreib bitte deine Frage.' ); }
+		$r = mxagk_vt_antwort( $k, $st['t'], $q ); if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
+		mxagk_vt_qa_add( $k, $st['t'], $q, $r[1] ); $html .= mxagk_vt_blase( $r[1] ) . '<div class="agk-step">Noch eine Frage dazu, oder weiter?</div>';
+	} elseif ( 'keine' === $op ) {
+		if ( ! $st['fr'] ) { wp_send_json_error( 'Die Fragenrunde läuft nicht.' ); }
+		$st['fr'] = 0; $st['a'] = 0; $st['t']++;
+		if ( $st['t'] >= $n ) { $st['t'] = $n - 1; $st['done'] = time(); $ende = true; }
+		mxagk_vt_save( $k, $st );
+	} else { wp_send_json_error( 'Unbekannte Aktion.' ); }
+	wp_send_json_success( array( 'html' => $html, 'ui' => $ende ? '' : mxagk_vt_ui( $k, $st, true ), 'pr' => $ende ? '' : mxagk_vt_kopfzeile( $k, $st ), 'ende' => $ende ) );
 } );
