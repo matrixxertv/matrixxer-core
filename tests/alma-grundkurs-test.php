@@ -56,5 +56,20 @@ $m3 = array_map( function ( $x ) { return $x[1]; }, mxagk_les_schritte( 'm3' ) )
 $t( false !== strpos( mxagk_html( 'm5' ), 'Auch die anderen sind Schöpfer' ) && false === strpos( mxagk_wissen(), 'ärztlich' ), 'Hinweis in Modul 5 vorhanden' );
 $t( false !== strpos( mxagk_wissen(), 'Mitleid' ), 'Wissens-KI kennt den Mitleid-Abschnitt' );
 $o = mxagk_html( 'uebungen' ); $t( false !== strpos( $o, 'id="agk-t3u"' ) && 3 === substr_count( $o, 'class="agk-t3p"' ) && 3 === substr_count( $o, '<button type="button" data-g=' ) && substr_count( $o, 'class="agk-ueb"' ) >= 20 && substr_count( $o, '<details class="agk-d"' ) >= 80 && false !== strpos( $o, 'Modul 1 · ' ) && false !== strpos( $o, 'Lektion 8.1' ) && false === strpos( $o, 'So ist Teil III aufgebaut' ), 'Übungsübersicht: Kacheln Teil 1, 2, 3, darunter die Übungen' );
+// Freischaltung der Reihe nach
+$GLOBALS['MXT_ADMIN'] = false; $GLOBALS['MXT_META'] = array();
+$mn = mxagk_menu_html(); $t( false !== strpos( $mn, 'data-p="v=grundkurs&amp;gk=e1"' ) && false === strpos( $mn, 'data-p="v=grundkurs&amp;gk=e2"' ) && false !== strpos( $mn, 'mxb-lock' ) && false === strpos( $mn, 'data-p="v=grundkurs&amp;gk=m1"' ), 'Freischaltung: nur Kapitel 1 offen, der Rest mit Schloss' );
+$t( false !== strpos( mxagk_html( 'e2' ), 'Noch geschlossen' ) && false === strpos( mxagk_html( 'e2' ), 'Lehrtext nachlesen' ) && false === strpos( mxagk_html( 'm1' ), 'Los geht' ), 'Gesperrte Lektion zeigt nur den Hinweis' );
+$t( false === strpos( mxagk_html( 'e1' ), 'Noch geschlossen' ), 'Kapitel 1 ist offen' );
+$o = mxagk_html( 'uebungen' ); $t( false !== strpos( $o, 'sobald du sie abgeschlossen' ) && false === strpos( $o, 'class="agk-ueb"' ), 'Übungsübersicht leer, solange nichts abgeschlossen ist' );
+$GLOBALS['MXT_META'][1]['mxagk_vtok'] = array( 'e1' => 1 );
+$mn = mxagk_menu_html(); $t( false !== strpos( $mn, 'data-p="v=grundkurs&amp;gk=e2"' ) && false === strpos( $mn, 'data-p="v=grundkurs&amp;gk=e3"' ), 'Nach Kapitel 1 öffnet sich nur Kapitel 2' );
+$o = mxagk_html( 'uebungen' ); $t( false === strpos( $o, 'Schritt 1 – Ankommen' ) && false === strpos( $o, 'Kapitel 2 · ' ), 'Übungen erscheinen erst nach Abschluss; Schritt 1 – Ankommen nie' );
+$GLOBALS['MXT_META'][1]['mxagk_vtok'] = array( 'e1' => 1, 'e2' => 1 );
+$o = mxagk_html( 'uebungen' ); $t( false !== strpos( $o, 'Kapitel 2 · ' ) && false === strpos( $o, 'Kapitel 3 · ' ) && false === strpos( $o, 'Modul 1 · ' ), 'Nach Kapitel 2 erscheinen genau dessen Übungen' );
+$GLOBALS['MXT_META'][1]['mxagk_vtok'] = array( 'e1' => 1, 'e2' => 1, 'e3' => 1, 'e4' => 1, 'e5' => 1, 'm1' => 1 );
+$mn = mxagk_menu_html(); $t( false !== strpos( $mn, 'data-p="v=grundkurs&amp;gk=m2"' ) && false === strpos( $mn, 'data-p="v=grundkurs&amp;gk=m3"' ), 'Nach Kapitel 5 öffnet sich Modul 1, nach Modul 1 Modul 2' );
+$GLOBALS['MXT_ADMIN'] = true; $GLOBALS['MXT_META'] = array(); $gesehen();
+$mn = mxagk_menu_html(); $t( false === strpos( $mn, 'mxb-lock' ), 'Administratoren sehen alles offen' );
 echo $f ? "$f Fehler\n" : "Alle Tests bestanden\n";
 exit( $f ? 1 : 0 );
