@@ -1113,7 +1113,7 @@ function mxkt_start_karte( $it, $k ) {
 		. '<a class="mxk-btn" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $k, 'los' => 1 ) ) ) . '">' . ( $tr ? '▶ Übung beginnen' : '▶ Stunde beginnen' ) . '</a>' . $par . '</div>';
 }
 // Übungen, die zu einer Lektion gehören (zeigt die Abschlusskarte der Stunde)
-function mxkt_lektion_uebungen( $k ) { $m = array( 'l1_1' => array( 'e1', 'e10', 'c0a' ), 'l2_2' => array( 'e4', 'e7', 'e2' ), 'l2_3' => array( 'e3', 'e5', 'e6', 'e9' ), 'l2_4' => array( 'e8' ) ); return $m[ $k ] ?? array(); }
+function mxkt_lektion_uebungen( $k ) { $m = array( 'l1_1' => array( 'e1', 'e10', 'c0a' ), 'l2_2' => array( 'e4', 'e7', 'e2', 'e11', 'e12', 'e13' ), 'l2_3' => array( 'e3', 'e5', 'e6', 'e9', 'e14' ), 'l2_4' => array( 'e8', 'e15' ) ); return $m[ $k ] ?? array(); }
 function mxkt_kurz( $t, $max = 150 ) {
 	$t = trim( preg_replace( '/\s+/u', ' ', (string) $t ) ); if ( mb_strlen( $t ) <= $max ) { return $t; }
 	$z = mb_substr( $t, 0, $max ); $p = mb_strrpos( $z, '. ' ); if ( false !== $p && $p > 50 ) { return mb_substr( $z, 0, $p + 1 ); }
