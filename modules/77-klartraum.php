@@ -874,9 +874,9 @@ function mxkt_l_css() {
 	. $y . '.mxtf-k{background:#120c2e!important;border:1px solid #6b5a30!important;color:' . $cr . '!important}' . $y . '.mxtf-k.on{background:#d9b95f!important;border-color:#d9b95f!important;color:#1a1405!important;box-shadow:none}'
 	. $y . '.mxtf-panel{background:#0f0a26!important;border:1px solid #6b5a30!important;color:' . $cr . '!important}' . $y . '.mxtf-bz p,' . $y . '.mxtf-sl.ok{color:' . $cr . '!important}' . $y . '.mxtf-bz small,' . $y . '.mxtf-sl b{color:' . $go . '!important}' . $y . '.mxtf-sl{color:' . $mu . '!important;border-top-color:#3a3050!important}' . $y . '.mxtf-sl.on{background:#d9b95f!important;color:#1a1405!important}' . $y . '.mxtf-sl.on b{color:#1a1405!important}'
 	. $y . '.mxtf-faden{background:#171036!important;border:1px solid #6b5a30!important;color:' . $cr . '!important}' . $y . '.mxtf-faden>b,' . $y . '.mxtf-fz p{color:' . $cr . '!important}' . $y . '.mxtf-faden>small,' . $y . '.mxtf-fz span{color:' . $go . '!important}' . $y . '.mxtf-fz{border-top-color:#3a3050!important}'
-	. $q . '.mxlg-l .mxlu-r{align-items:center;padding:4px 0}' . $q . '.mxlg-l .mxlu-r.mxlu-an{padding:4px 8px}' . $q . '.mxlg-l .mxlu-d{line-height:1.2;font-size:.9rem}' . $q . '.mxlg-l .mxlu-t{display:flex;align-items:center;gap:8px}' . $q . '.mxlg-l .mxlu-t a,' . $q . '.mxlg-l .mxlu-g{flex:1;min-width:0;font-size:.85rem;line-height:1.25}' . $q . '.mxlg-l .mxlu-t small{flex:none;margin:0;font-size:.72rem;line-height:1.2;white-space:nowrap}'
-	. $q . '.mxlg-l details.mxlg-kl>summary{padding:5px 0}' . $q . '.mxlg-l details.mxlg-kl>summary .mxpf-t{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px}' . $q . '.mxlg-l details.mxlg-kl>summary .mxpf-t b,' . $q . '.mxlg-l details.mxlg-kl>summary .mxpf-t small{display:inline;font-size:.82rem}' . $q . '.mxlg-l details.mxlg-kl>summary .mxpf-t small:not(:empty)::before{content:"· "}' . $q . '.mxlg-l details.mxlg-kl>.mxlu-z{margin:2px 0 4px!important;font-size:.78rem;line-height:1.35}'
-	. $qm . '.mxlm-r{padding:6px 10px;margin:0 0 4px;gap:8px}' . $qm . '.mxlm-r .mxlm-t{display:flex;align-items:center;gap:8px;flex:1}' . $qm . '.mxlm-r b{flex:1;font-size:.9rem;line-height:1.25}' . $qm . '.mxlm-r small{flex:none;font-size:.72rem;white-space:nowrap}' . $qm . 'details.mxlm-k>summary{padding:7px 12px}' . $qm . 'details.mxlm-k>summary .mxlm-t{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px}' . $qm . 'details.mxlm-k>summary b,' . $qm . 'details.mxlm-k>summary small{display:inline!important;font-size:.88rem}' . $qm . 'details.mxlm-k>summary small:not(:empty)::before{content:"· "}'
+	. $q . '.mxlg-l .mxlu-r{align-items:center;padding:8px 0}' . $q . '.mxlg-l .mxlu-r.mxlu-an{padding:8px 8px}' . $q . '.mxlg-l .mxlu-d{line-height:1.2;font-size:1rem}' . $q . '.mxlg-l .mxlu-t{display:flex;align-items:center;gap:8px}' . $q . '.mxlg-l .mxlu-t a,' . $q . '.mxlg-l .mxlu-g{flex:1;min-width:0;font-size:.92rem;line-height:1.3}' . $q . '.mxlg-l .mxlu-t small{flex:none;margin:0;font-size:.72rem;line-height:1.2;white-space:nowrap}'
+	. $q . '.mxlg-l details.mxlg-kl>summary{padding:9px 0}' . $q . '.mxlg-l details.mxlg-kl>summary .mxpf-t{display:block}' . $q . '.mxlg-l details.mxlg-kl>summary .mxpf-t b,' . $q . '.mxlg-l details.mxlg-kl>summary .mxpf-t small{display:inline;font-size:.88rem;line-height:1.3}' . $q . '.mxlg-l details.mxlg-kl>summary .mxpf-t small:not(:empty)::before{content:"· "}' . $q . '.mxlg-l details.mxlg-kl>.mxlu-z{margin:2px 0 4px!important;font-size:.78rem;line-height:1.35}'
+	. $qm . '.mxlm-r{padding:9px 12px;margin:0 0 5px;gap:8px}' . $qm . '.mxlm-r .mxlm-t{display:flex;align-items:center;gap:8px;flex:1}' . $qm . '.mxlm-r b{flex:1;font-size:.9rem;line-height:1.25}' . $qm . '.mxlm-r small{flex:none;font-size:.72rem;white-space:nowrap}' . $qm . 'details.mxlm-k>summary{padding:10px 12px}' . $qm . 'details.mxlm-k>summary .mxlm-t{display:block}' . $qm . 'details.mxlm-k>summary b,' . $qm . 'details.mxlm-k>summary small{display:inline!important;font-size:.88rem}' . $qm . 'details.mxlm-k>summary small:not(:empty)::before{content:"· "}'
 	. '@media(max-width:899px){' . $q . '.mxlg{display:flex;flex-direction:column}' . $q . '.mxlg-r{order:1}' . $q . '.mxlg-l{order:2;position:static;max-height:none;overflow:visible}' . $q . '.mxlu-md{display:block}' . $q . '.mxlu-nav{display:none}' . $q . '.mxlu-pn{display:block;margin:0 0 10px}' . $q . '.mxlu-pb{display:none}' . $q . '.mxlu-pn.on .mxlu-pb{display:block}' . $q . 'button.mxlu-ph{cursor:pointer;pointer-events:auto}' . $q . '.mxlu-pf{display:block}}'
 	. '@media(max-width:560px){' . $q . '.mxlu-n{gap:6px}' . $q . '.mxlu-n>div{padding:7px 8px}' . $q . '.mxlu-n b{font-size:.85rem}' . $q . 'button.mxlu-ph{padding:11px 12px}' . $q . '.mxlu-pb{padding:0 12px 12px}}'
 	. '</style>';
@@ -1262,7 +1262,7 @@ function mxkt_l_gespraeche( $k ) {
 		$t = $frei ? '<a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $id ) ) ) . '">' . esc_html( $titel ) . '</a>' : '<span class="mxlu-g">' . esc_html( $titel ) . '</span>';
 		return '<div class="mxlu-r' . ( $id === $k ? ' mxlu-an' : '' ) . '"' . ( '' !== $tip ? ' title="' . esc_attr( $tip ) . '"' : '' ) . '><span class="mxlu-d" aria-hidden="true">' . $ico . '</span><div class="mxlu-t">' . $t . ( '' !== $sub ? '<small>' . esc_html( $sub ) . '</small>' : '' ) . '</div></div>';
 	};
-	$b = ( $akt ? '<a class="mxk-btn mxlu-weiter" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $akt['id'] ) ) ) . '">👉 Jetzt dran: ' . esc_html( $akt['titel'] ) . '</a>' : '' ) . $row( 'lehrplan', '📋', 'Lehrplan', 'Alle Kapitel' ) . $row( 'lehrplan', '📋', 'Lehrplan', 'Alle Kapitel' ) . $row( 'zusatz', '💡', 'Zusatzübungen von ' . $nm, mxkt_zusatz_zeile() );
+	$b = ( $akt ? '<a class="mxk-btn mxlu-weiter" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $akt['id'] ) ) ) . '">👉 Jetzt dran: ' . esc_html( $akt['titel'] ) . '</a>' : '' ) . $row( 'lehrplan', '📋', 'Lehrplan', '' ) . $row( 'zusatz', '💡', 'Zusatzübungen von ' . $nm, '' );
 	$offen = isset( $items[ $k ] ) ? $items[ $k ]['modul'] : ( $akt ? $akt['modul'] : '' );
 	$ge = 0;
 	foreach ( mxkt_plan() as $mid => $m ) {
@@ -1274,13 +1274,12 @@ function mxkt_l_gespraeche( $k ) {
 			$typ = 'lektion' === $it['typ'] ? 'Lektion' : ( 'pruefung' === $it['typ'] ? 'Meilenstein' : ( 'training' === $it['typ'] ? 'Übung · ' . (int) mxkt_tage_soll( $it ) . ( 'technik' === $it['art'] ? ' Nächte' : ' Tage' ) . ( mxkt_wahlfrei( $it, $p ) ? ' · freiwillig' : '' ) : 'Auswertung' ) );
 			$sub = $typ . ( $dn ? ' · geschafft' : ( $c ? ' · begonnen' : ( $fr ? '' : ' · noch gesperrt' ) ) );
 			// Seit 1.913.0: eine Zeile je Eintrag, der Stand steht im Symbol; nur bei Übungen bleibt die Dauer als kleines Etikett
-			$kurz = 'training' === $it['typ'] ? (int) mxkt_tage_soll( $it ) . ( 'technik' === $it['art'] ? ' N.' : ' T.' ) : '';
-			$z .= $row( $id, $ico, $it['titel'], $kurz, $fr, $sub ); if ( $dn ) { $g++; }
+			$z .= $row( $id, $ico, $it['titel'], '', $fr ); if ( $dn ) { $g++; }
 		}
 		if ( ! $n ) { continue; }
 		$ge += $g;
 		$kl = preg_match( '/Klasse\s*(\d+):?\s*(.*)/u', (string) $m['titel'], $mm ) ? array( 'Klasse ' . $mm[1], $mm[2] ) : array( (string) $m['titel'], '' );
-		$b .= '<details class="mxlg-kl' . ( $g >= $n ? ' fertig' : ( $g ? ' lauf' : '' ) ) . ( $akt && $akt['modul'] === $mid ? ' akt' : '' ) . '"' . ( $mid === $offen ? ' open' : '' ) . '><summary>' . mxkt_mond_svg( $n ? $g / $n : 0, 26, $g >= $n ) . '<span class="mxpf-t"><b>' . esc_html( $kl[0] ) . '</b><small>' . esc_html( $kl[1] ) . '</small></span><em>' . (int) $g . '/' . (int) $n . '</em></summary><p class="mxlu-z" style="margin:6px 0">' . esc_html( $m['ziel'] ) . '</p>' . $z . '</details>';
+		$b .= '<details class="mxlg-kl' . ( $g >= $n ? ' fertig' : ( $g ? ' lauf' : '' ) ) . ( $akt && $akt['modul'] === $mid ? ' akt' : '' ) . '"' . ( $mid === $offen ? ' open' : '' ) . '><summary>' . mxkt_mond_svg( $n ? $g / $n : 0, 26, $g >= $n ) . '<span class="mxpf-t"><b>' . esc_html( $kl[0] ) . '</b><small>' . esc_html( $kl[1] ) . '</small></span><em>' . (int) $g . '/' . (int) $n . '</em></summary>' . $z . '</details>';
 	}
 	return '<section class="mxlu-pn on mxlg-pn"><div class="mxlg-h"><i class="mxlu-i" aria-hidden="true">🧑‍🏫</i><b>Gespräche mit ' . esc_html( $nm ) . '</b><em>' . (int) $ge . ' geschafft</em></div><div class="mxlg-b">' . $b . '<p class="mxlu-z" style="margin:10px 0 0"><a href="' . esc_url( mxkt_url( array( 'v' => 'plan' ) ) ) . '">⚙ Rangliste, Klasse überspringen, Kurs neu beginnen</a></p></div></section>';
 }
@@ -1300,7 +1299,7 @@ function mxkt_l_mobil() {
 	$bt = function ( $id, $ico, $titel, $sub ) use ( $k ) {
 		return '<a class="mxlm-bt' . ( $id === $k ? ' an' : '' ) . '" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $id ) ) ) . '"><span aria-hidden="true">' . $ico . '</span><b>' . esc_html( $titel ) . '</b></a>';
 	};
-	$bts = ''; $b = $row( 'lehrplan', '📋', 'Lehrplan', 'Alle Kapitel' ) . $row( 'zusatz', '💡', 'Zusatzübungen', mxkt_zusatz_zeile() );
+	$bts = ''; $b = $row( 'lehrplan', '📋', 'Lehrplan', '' ) . $row( 'zusatz', '💡', 'Zusatzübungen', '' );
 	$offen = isset( $items[ $k ] ) ? $items[ $k ]['modul'] : ( $akt ? $akt['modul'] : '' ); $ge = 0;
 	foreach ( mxkt_plan() as $mid => $m ) {
 		$z = ''; $n = 0; $g = 0;
@@ -1309,7 +1308,7 @@ function mxkt_l_mobil() {
 			$n++; $dn = isset( $p['done'][ $id ] ); $fr = mxkt_frei( $id ); $ist = $akt && $akt['id'] === $id;
 			$ico = $dn ? '✅' : ( $ist ? '👉' : ( $fr ? '○' : '🔒' ) );
 			$typ = 'lektion' === $it['typ'] ? 'Lektion' : ( 'pruefung' === $it['typ'] ? 'Meilenstein' : ( 'training' === $it['typ'] ? 'Übung' : 'Auswertung' ) );
-			$z .= $row( $id, $ico, $it['titel'], 'training' === $it['typ'] ? (int) mxkt_tage_soll( $it ) . ( 'technik' === $it['art'] ? ' N.' : ' T.' ) : '', $fr ); if ( $dn ) { $g++; }
+			$z .= $row( $id, $ico, $it['titel'], '', $fr ); if ( $dn ) { $g++; }
 		}
 		if ( ! $n ) { continue; }
 		$ge += $g;
