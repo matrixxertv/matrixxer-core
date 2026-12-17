@@ -101,5 +101,19 @@ $lauf( 'mxagk_ll', array( 'op' => 'sel', 'w' => 'ein', 'v' => '1' ) ); $lauf( 'm
 $o = mxagk_html( 'e4' ); $t( false !== strpos( $o, 'value="Umzug"' ) && false !== strpos( $o, '{"ein":"1","an":"2"}' ), 'Lebenslinie: Stand wird beim Laden wiederhergestellt' );
 $lauf( 'mxagk_ll', array( 'op' => 'del', 'id' => '1' ) ); $t( ! isset( $GLOBALS['MXT_META'][1]['mxagk_ll']['e'][1] ) && '' === $GLOBALS['MXT_META'][1]['mxagk_ll']['ein'], 'Lebenslinie: Eintrag entfernen löscht auch die Auswahl' );
 $GLOBALS['MXT_ADMIN'] = true; $GLOBALS['MXT_META'] = array(); $gesehen();
+// Prüfstein-Formular (Kapitel 5) und Einklappen
+$GLOBALS['MXT_ADMIN'] = false; $GLOBALS['MXT_META'] = array();
+$t( false === strpos( mxagk_html( 'e5' ), 'agk-ps-row' ), 'Prüfstein-Formular erst nach Abschluss der Lektion' );
+$GLOBALS['MXT_META'][1]['mxagk_vtok'] = array( 'e1' => 1, 'e2' => 1, 'e3' => 1, 'e4' => 1, 'e5' => 1 );
+$o = mxagk_html( 'e5' ); $t( false !== strpos( $o, 'agk-ps-row' ) && false !== strpos( $o, '<details class="agk-fm"' ) && false === strpos( $o, '<details class="agk-fm" open' ) && false !== strpos( $o, 'Übung als Formular zum Eintragen' ), 'Prüfstein-Formular eingeklappt mit Kachel-Text' );
+$o = mxagk_html( 'e4' ); $t( false !== strpos( $o, '<details class="agk-fm"' ) && false !== strpos( $o, 'Meine Lebenslinie' ), 'Lebenslinie ist eingeklappt' );
+$t( false !== strpos( mxagk_html( 'uebungen' ), 'agk-ps-row' ), 'Prüfstein-Formular auch in der Übungsübersicht' );
+$GLOBALS['MXT_ADMIN'] = true;
+$lauf( 'mxagk_ps', array( 'k' => 'selbstwert', 'f' => 'a', 'v' => '4' ) ); $lauf( 'mxagk_ps', array( 'k' => 'selbstwert', 'f' => 'j', 'v' => '15' ) ); $lauf( 'mxagk_ps', array( 'k' => 'selbstwert', 'f' => 'b', 'v' => 'Am Montag' ) );
+$z = $GLOBALS['MXT_META'][1]['mxagk_ps']['z']['selbstwert']; $t( '4' === $z['a'] && '10' === $z['j'] && 'Am Montag' === $z['b'], 'Prüfstein: Zahlen (1–10 begrenzt) und Beleg gespeichert' );
+$lauf( 'mxagk_ps', array( 'k' => 'o', 'f' => 't', 'v' => 'Ich sehe es früher' ) ); $t( 'Ich sehe es früher' === $GLOBALS['MXT_META'][1]['mxagk_ps']['t']['o'], 'Prüfstein: Textfeld gespeichert' );
+$r = $lauf( 'mxagk_ps', array( 'k' => 'zzz', 'f' => 'a', 'v' => '3' ) ); $t( empty( $r['success'] ), 'Prüfstein: unbekannter Bereich abgelehnt' );
+$r = $lauf( 'mxagk_ps', array( 'k' => 'selbstwert', 'f' => 'x', 'v' => '3' ) ); $t( empty( $r['success'] ), 'Prüfstein: unbekanntes Feld abgelehnt' );
+$GLOBALS['MXT_META'] = array(); $gesehen();
 echo $f ? "$f Fehler\n" : "Alle Tests bestanden\n";
 exit( $f ? 1 : 0 );
