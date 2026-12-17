@@ -582,8 +582,8 @@ function mxkt_lehrplan_tab_html() {
 		$o .= '</ul>';
 	}
 	$q = 'html body .mxkt.mxkt.mxkt .mxlt ';
-	return '<style>' . $q . '{background:#fbf7ec;color:#1b1530;border-radius:16px;padding:18px 22px;margin:0 0 14px;box-sizing:border-box}' . $q . 'h3{margin:18px 0 6px;font-size:1.15rem;line-height:1.3;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}' . $q . 'h3:first-child{margin-top:0}'
-		. $q . 'ul{margin:0;padding:0 0 0 22px;list-style:disc}' . $q . 'li{margin:0 0 8px;font-size:1rem;line-height:1.4;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important;display:list-item}' . $q . 'li em{font-style:normal;font-size:.8rem;color:#6b5a1c!important;-webkit-text-fill-color:#6b5a1c!important;margin-left:6px}' . $q . 'li span{display:block;font-size:.88rem;color:#4b4263!important;-webkit-text-fill-color:#4b4263!important}</style><div class="mxlt">' . $o . '</div>';
+	return '<style>' . $q . '{background:#ece6f9;border:1px solid #b7a9e3;border-top:4px solid #d9b95f;color:#1b1530;border-radius:16px;padding:18px 22px;margin:0 0 14px;box-sizing:border-box}' . $q . 'h3{margin:18px 0 6px;font-size:1.15rem;line-height:1.3;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}' . $q . 'h3:first-child{margin-top:0}'
+		. $q . 'ul{margin:0;padding:0 0 0 22px;list-style:disc}' . $q . 'li{margin:0 0 8px;font-size:1rem;line-height:1.4;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important;display:list-item}' . $q . 'li em{font-style:normal;font-size:.8rem;color:#4a3a8a!important;-webkit-text-fill-color:#4a3a8a!important;margin-left:6px}' . $q . 'li span{display:block;font-size:.88rem;color:#4b4263!important;-webkit-text-fill-color:#4b4263!important}</style><div class="mxlt">' . $o . '</div>';
 }
 
 // Navigation (seit 1.629.0): fünf Felder. Am Desktop direkt unter dem Titel, am Handy fest unten am Bildschirm.
