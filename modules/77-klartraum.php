@@ -45,8 +45,6 @@ function mxkt_plan() {
 			'l2_3' => $L( '2.3 Erinnerung steigern: klassische Techniken', 'Suggestion, Meditation, Nord-Süd-Achse, Body Freeze, Assoziation, Traumwache, WBTB und die Traumnacht, dazu vier Übungen.' ),
 			'l2_4' => $L( '2.4 Hilfsmittel', 'Magnetkissen, Leuchtstift, Schlummerwecker, Handy, Binaurale Beats, Voice-Recorder, Mantras und die Übung Duft als Anker.' ),
 			'l2_5' => $L( '2.5 Zusatz: Kräuter und Nahrungsergänzung (freiwillig)', 'Calea, Silene capensis, Passionsblume, Entada rheedii sowie Melatonin, Cholin, Centrophenoxin und Gotu Kola als freiwilliges Angebot.' ),
-		) ),
-		'erinnerung' => array( 'titel' => 'Klasse 2: Traumerinnerung trainieren', 'ziel' => 'Jede Methode einzeln testen und herausfinden, welche deine Erinnerung am stärksten zurückbringt.', 'items' => array(
 			'e2p' => $T( 'technik', 'Probenacht: Wach-zurück-ins-Bett mit MILD (läuft ab Tag 1 nebenher)', 'Das ist die wirksamste Übung im ganzen Kurs, deshalb startest du sie jetzt und nicht erst in Klasse 5. In einer großen Studie hatten Teilnehmende so schon in der zweiten Woche an etwa jedem sechsten Morgen einen Klartraum. So geht es: Wecker auf etwa 5 bis 6 Stunden nach dem Einschlafen, kurz aufschreiben, was du geträumt hast, 15 Minuten wach bleiben (zum Beispiel ein paar Seiten über Klarträume lesen), dann mit dem Satz „Beim nächsten Traum erkenne ich, dass ich träume“ wieder einschlafen. 2 Nächte pro Woche, am besten vor einem freien Morgen. Die Übung läuft ab sofort neben allen anderen, egal in welcher Klasse du bist: Unter Heute zählt dein Sofort-Pfad die Nächte. Unsere Empfehlung dazu: Nutze von Anfang an die Klarheits-Nachtspur (Heute → Klarheits-Nachtspur, die Klänge dazu findest du unter Binaurale Beats), tagsüber als 5-Minuten-Anker und in der Probenacht ganz leise im zweiten Fenster.', 7 ),
 			'e1' => $T( 'erinnerung', 'Stilles Aufwachen', 'Beim Aufwachen: nicht bewegen, Augen zu, nicht an den Tag denken. 60 bis 120 Sekunden einfach fragen „Was war gerade?“ und warten, ohne zu suchen. Erst dann aufschreiben. Worauf achten: Schon ein Augenaufschlag oder ein Gedanke an Termine kann den Faden reißen lassen.', 3 ),
 			'e2' => $T( 'erinnerung', 'Der Faden rückwärts', 'Nimm das letzte Bild, das noch da ist, und frage: „Was war direkt davor?“ Schritt für Schritt rückwärts, wie wenn du ein Band zurückspulst. Jede Szene kurz festhalten. Worauf achten: Nicht nach dem Anfang suchen, sondern nur nach dem jeweils Vorherigen.', 3 ),
@@ -63,8 +61,6 @@ function mxkt_plan() {
 			'e13' => $T( 'erinnerung', 'Der Ort zuerst', 'Beschreib in einem Satz, wo du warst, bevor du irgendetwas anderes aufschreibst. Orte tragen den Traum und ziehen die Handlung nach.', 3 ),
 			'e14' => $T( 'erinnerung', 'Mittags noch einmal hineinsinken', 'Nimm dir mittags zwei Minuten, schließ die Augen und geh den Traum der Nacht noch einmal durch. Oft kommen jetzt Teile, die am Morgen fehlten.', 3 ),
 			'e15' => $T( 'erinnerung', 'Stift und Licht bereitlegen', 'Leg Heft und Stift so hin, dass du sie im Dunkeln mit einer Hand greifst, am besten mit einem kleinen warmen Licht. Wer nicht erst suchen muss, schreibt schneller und verliert weniger.', 3 ),
-			'e_a' => $A( 'erinnerung', 'Auswertung: Deine besten Erinnerungs-Methoden' ),
-			'e_p' => $P( 'erinnerung', 'Meilenstein Klasse 2: Traumerinnerung', 'Trage 7 Tage lang jeden Morgen etwas ins Traumprotokoll ein (auch „nichts erinnert“). Ziel sind mindestens 4 von 7 Morgen mit einer Erinnerung. Es ist keine Prüfung, sondern ein ehrlicher Blick auf deinen Stand.' ),
 		) ),
 		'checks' => array( 'titel' => 'Klasse 3: Reality Checks', 'ziel' => 'Alle 20 Checks kennenlernen, die du willst einzeln testen und die 2 finden, die dich wirklich wach machen und im Traum auftauchen.', 'items' => array(
 			'c0' => $L( 'Warum die meisten Reality Checks nicht wirken', 'Ein Check wirkt nur, wenn er mit echter Erwartung gemacht wird („es könnte wirklich ein Traum sein“), an einen Auslöser gebunden ist und kurz die ganze Situation hinterfragt. Mechanisch nebenbei gemacht, taucht er im Traum genauso mechanisch auf, ohne dass du klar wirst. Luna erklärt, wie du jeden Check machst: anhalten, prüfen, die Umgebung genau ansehen, die Frage ernst stellen, kurz überlegen, wie du hierher gekommen bist. Ziel pro Tag: etwa 20 echte Checks.' ),
@@ -230,7 +226,7 @@ function mxkt_wahlfrei( $it, $p = null ) {
 	if ( ! $k || 'training' !== $it['typ'] || ! empty( $it['eigen'] ) || ( mxkt_kern_arten()[ $it['modul'] ] ?? '' ) !== $it['art'] ) { return false; }
 	return ! in_array( $it['id'], $k, true ) && ! isset( $p['start'][ $it['id'] ] ) && ! in_array( $it['id'], array( 'c0a', 'c0b', 'k0e', 'k0s', 'k0b' ), true );
 }
-function mxkt_aktuell() { $p = mxkt_prog(); foreach ( mxkt_items() as $id => $it ) { if ( ! isset( $p['done'][ $id ] ) && ! mxkt_wahlfrei( $it, $p ) ) { return $it; } } return null; }
+function mxkt_aktuell() { $p = mxkt_prog(); foreach ( mxkt_items() as $id => $it ) { if ( ! in_array( $it['modul'], array( 'kapitel1', 'kapitel2' ), true ) && empty( $it['eigen'] ) ) { continue; } if ( ! isset( $p['done'][ $id ] ) && ! mxkt_wahlfrei( $it, $p ) ) { return $it; } } return null; }
 // Parallele Übungen: Zusätzlich zur aktuellen Übung kannst du weitere Übungen aus DERSELBEN Klasse gleichzeitig üben
 function mxkt_aktive() {
 	$p = mxkt_prog(); $items = mxkt_items(); $o = array(); $a = mxkt_aktuell();
@@ -952,7 +948,7 @@ function mxkt_html_roh() {
 			return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( $k ), $kopf . mxkt_kern_zusatz_seite( $k ) ) . '</div>';
 		}
 		if ( 'lehrplan' === $k ) { return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( $k ), mxkt_lehrplan_tab_html() ) . '</div>'; }
-		if ( isset( $items[ $k ] ) && ! mxkt_frei( $k ) ) { return $h . $zur . '<div class="mxk-card"><h3>Noch gesperrt</h3><p>Diese Lektion öffnet sich, sobald du die davor abgeschlossen hast. Aktuell ist dran: <b>' . esc_html( ( mxkt_aktuell()['titel'] ?? '' ) ) . '</b>.</p></div></div>'; }
+		if ( isset( $items[ $k ] ) && ! mxkt_frei( $k ) ) { return $h . $zur . '<div class="mxk-card"><h3>Noch gesperrt</h3>' . ( mxkt_alt_gesperrt( $items[ $k ] ) ? '<p>Dieser Teil des Kurses wird gerade neu geschrieben und öffnet sich, sobald er fertig ist.</p>' : '<p>Diese Lektion öffnet sich, sobald du die davor abgeschlossen hast. Aktuell ist dran: <b>' . esc_html( ( mxkt_aktuell()['titel'] ?? '' ) ) . '</b>.</p>' ) . '</div></div>'; }
 		if ( isset( $items[ $k ] ) && in_array( $items[ $k ]['typ'], array( 'lektion', 'auswertung', 'pruefung', 'training' ), true ) && ! mxkt_chat( $k ) && ! isset( $_GET['los'] ) ) { return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( $k ), mxkt_stufe_html( $items[ $k ] ) . mxkt_start_karte( $items[ $k ], $k ) ) . '</div>'; }
 		return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( 'ue' === sanitize_key( wp_unslash( $_GET['von'] ?? '' ) ) ? 'zusatz' : $k ), ( isset( $items[ $k ] ) ? mxkt_stufe_html( $items[ $k ] ) . mxkt_kacheln( $k ) : '' ) . mxkt_gespraech_html( $k ) ) . '</div>';
 	}
@@ -1279,6 +1275,7 @@ function mxkt_l_gespraeche( $k ) {
 		$z = ''; $n = 0; $g = 0;
 		foreach ( $items as $id => $it ) {
 			if ( $it['modul'] !== $mid ) { continue; }
+			if ( 'training' === $it['typ'] && ! in_array( $mid, array( 'kapitel1', 'kapitel2' ), true ) ) { continue; }
 			$n++; $dn = isset( $p['done'][ $id ] ); $fr = mxkt_frei( $id ); $c = mxkt_chat( $id ); $ist = $akt && $akt['id'] === $id;
 			$ico = $dn ? '✅' : ( $ist ? '👉' : ( $c ? '💬' : ( $fr ? ( 'training' === $it['typ'] ? '🏋' : '○' ) : '🔒' ) ) );
 			$typ = 'lektion' === $it['typ'] ? 'Lektion' : ( 'pruefung' === $it['typ'] ? 'Meilenstein' : ( 'training' === $it['typ'] ? 'Übung · ' . (int) mxkt_tage_soll( $it ) . ( 'technik' === $it['art'] ? ' Nächte' : ' Tage' ) . ( mxkt_wahlfrei( $it, $p ) ? ' · freiwillig' : '' ) : 'Auswertung' ) );
@@ -1315,6 +1312,7 @@ function mxkt_l_mobil() {
 		$z = ''; $n = 0; $g = 0;
 		foreach ( $items as $id => $it ) {
 			if ( $it['modul'] !== $mid ) { continue; }
+			if ( 'training' === $it['typ'] && ! in_array( $mid, array( 'kapitel1', 'kapitel2' ), true ) ) { continue; }
 			$n++; $dn = isset( $p['done'][ $id ] ); $fr = mxkt_frei( $id ); $ist = $akt && $akt['id'] === $id;
 			$ico = $dn ? '✅' : ( $ist ? '👉' : ( $fr ? '○' : '🔒' ) );
 			$typ = 'lektion' === $it['typ'] ? 'Lektion' : ( 'pruefung' === $it['typ'] ? 'Meilenstein' : ( 'training' === $it['typ'] ? 'Übung' : 'Auswertung' ) );
@@ -1611,7 +1609,11 @@ function mxkt_ged_update( $titel, $msgs ) {
 function mxkt_dann( $daten, $fn ) { if ( function_exists( 'mxtf_senden_dann' ) ) { mxtf_senden_dann( $daten, $fn ); } $fn(); wp_send_json_success( $daten ); }
 function mxkt_kanal() { $k = sanitize_key( $_POST['k'] ?? 'woche' ); return 'woche' === $k || mxkt_mw_nr( $k ) || ( isset( mxkt_items()[ $k ] ) && mxkt_frei( $k ) ) ? $k : 'woche'; }
 // Lektionen nacheinander: eine Lektion ist frei, wenn sie schon erledigt ist oder gerade dran ist. Die Admin-Person darf ueberall hin springen.
+// Seit 1.916.0: Klasse 3 bis 9 (alt) sind bis zu den neuen Kapiteln gesperrt, auch für Admins; nur die vier Dauerübungen aus Lektion 1.1 bleiben frei
+function mxkt_alt_gesperrt( $it ) { return $it && ! in_array( $it['modul'], array( 'kapitel1', 'kapitel2' ), true ) && 'training' !== $it['typ']; }
 function mxkt_frei( $id ) {
+	$x0 = mxkt_items()[ $id ] ?? null; if ( mxkt_alt_gesperrt( $x0 ) ) { return false; }
+	if ( in_array( $id, array( 'c0a', 'k0e', 'k0s', 'k0b' ), true ) ) { return true; }
 	if ( current_user_can( 'manage_options' ) ) { return true; }
 	$p = mxkt_prog(); $a = mxkt_aktuell();
 	$x = mxkt_items()[ $id ] ?? null;
@@ -2297,20 +2299,24 @@ function mxkt_zusatz_html() {
 }
 function mxkt_uebungen_nach_kapitel_html() {
 	$p = mxkt_prog(); $items = mxkt_items(); $akt = mxkt_aktuell(); $at = mxkt_arten_text(); $o = '';
-	$ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'diagnose' => '🧭', 'grundlagen' => '📚', 'erinnerung' => '📓', 'checks' => '🔍', 'trigger' => '🎯', 'techniken' => '🌀', 'protokoll' => '🗂️', 'halten' => '🌟' );
-	foreach ( mxkt_plan() as $mid => $m ) {
-		$z = ''; $n = 0; $g = 0; $lek = '';
+	$plan = mxkt_plan(); $ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓' );
+	$k1 = array( 'e2p', 'e1', 'e10', 'c0a', 'k0e', 'k0s', 'k0b' ); $lekmap = array(); // Übung => Lektion, laut Lektionstexten
+	foreach ( array( 'l1_1', 'l2_2', 'l2_3', 'l2_4' ) as $lk ) { foreach ( mxkt_lektion_uebungen( $lk ) as $uid ) { $lekmap[ $uid ] = $lk; } }
+	foreach ( array( 'kapitel1', 'kapitel2' ) as $mid ) {
+		if ( ! isset( $plan[ $mid ] ) ) { continue; }
+		$z = ''; $n = 0; $g = 0;
 		foreach ( $items as $id => $it ) {
-			if ( $it['modul'] !== $mid ) { continue; }
-			if ( 'lektion' === $it['typ'] ) { $lek = (string) $it['titel']; continue; }
 			if ( 'training' !== $it['typ'] || ! empty( $it['eigen'] ) ) { continue; }
+			$ziel = in_array( $id, $k1, true ) ? 'kapitel1' : ( 'kapitel2' === $it['modul'] ? 'kapitel2' : '' );
+			if ( $ziel !== $mid ) { continue; }
 			$n++; $dn = $p['done'][ $id ] ?? null; if ( $dn ) { $g++; }
 			$t = mxkt_tage_soll( $it ); $kl = ( 'technik' === $it['art'] ? $t . ' Nächte' : $t . ' Tage' ) . ' · ' . ( $at[ $it['art'] ] ?? '' );
+			$lek = isset( $lekmap[ $id ], $items[ $lekmap[ $id ] ] ) ? 'Nach: ' . $items[ $lekmap[ $id ] ]['titel'] . ' · ' : '';
 			$ti = mxkt_frei( $id ) ? '<a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => 'zusatz', 'u' => $id ) ) ) . '">' . esc_html( $it['titel'] ) . '</a>' : '<span class="mxlu-g">' . esc_html( $it['titel'] ) . '</span>';
-			$z .= '<div class="mxue-r' . ( $dn ? ' ok' : '' ) . '"><span aria-hidden="true">' . ( $dn ? '✅' : ( $akt && $akt['id'] === $id ? '👉' : '○' ) ) . '</span><div>' . $ti . '<small>' . esc_html( ( '' !== $lek ? 'Nach: ' . $lek . ' · ' : '' ) . $kl ) . '</small></div></div>';
+			$z .= '<div class="mxue-r' . ( $dn ? ' ok' : '' ) . '"><span aria-hidden="true">' . ( $dn ? '✅' : ( $akt && $akt['id'] === $id ? '👉' : '○' ) ) . '</span><div>' . $ti . '<small>' . esc_html( $lek . $kl ) . '</small></div></div>';
 		}
 		if ( ! $n ) { continue; }
-		$o .= '<details class="mxue-k' . ( $g === $n ? ' fertig' : '' ) . '"><summary><span class="mxue-i" aria-hidden="true">' . ( $ic[ $mid ] ?? '📖' ) . '</span><b>' . esc_html( (string) $m['titel'] ) . '</b><em>' . $g . '/' . $n . '</em></summary><div class="mxue-in">' . $z . '</div></details>';
+		$o .= '<details class="mxue-k' . ( $g === $n ? ' fertig' : '' ) . '"><summary><span class="mxue-i" aria-hidden="true">' . ( $ic[ $mid ] ?? '📖' ) . '</span><b>' . esc_html( (string) $plan[ $mid ]['titel'] ) . '</b><em>' . $g . '/' . $n . '</em></summary><div class="mxue-in">' . $z . '</div></details>';
 	}
 	return $o;
 }
