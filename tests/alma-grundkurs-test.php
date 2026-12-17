@@ -80,5 +80,6 @@ $GLOBALS['MXT_META'][1]['mxagk_vtok'] = array_fill_keys( mxagk_einstieg(), 1 );
 $mn = mxagk_menu_html(); $t( false !== strpos( $mn, '5 von 5' ) && false !== strpos( $mn, 'mxb-gkd' ), 'Teil 1 komplett: grün markiert' );
 $o = mxagk_html( 'einfuehrung' ); $t( false !== strpos( $o, 'agk-fin' ) && false !== strpos( $o, '5 von 5' ), 'Übersichtsseite: Häkchen und Fortschritt' );
 $GLOBALS['MXT_ADMIN'] = true; $GLOBALS['MXT_META'] = array(); $gesehen();
+$o = mxagk_html( 'anhang' ); $t( 2 === substr_count( $o, '<button type="button" class="on" data-m=' ) + substr_count( $o, '<button type="button" data-m=' ) && 2 === substr_count( $o, 'class="agk-vpane"' ) && 1 === substr_count( $o, 'class="agk-vpane" data-m="rt" style="display:none"' ) && 24 === substr_count( $o, 'data-f="top"' ), 'Anhang: zwei Reiter Aspekt-Inventur und Rollen-Tagebuch, nur einer offen' );
 echo $f ? "$f Fehler\n" : "Alle Tests bestanden\n";
 exit( $f ? 1 : 0 );
