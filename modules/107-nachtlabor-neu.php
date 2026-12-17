@@ -878,11 +878,11 @@ html.mxnn-lock,html.mxnn-lock body{overflow:hidden!important}
 @media(min-width:980px){.mxnn.mxnn-gf>.mxnn-rs>.mxnn-fw>.mxnn-fo4{grid-auto-rows:1fr}}
 /* 1.899.7: oben zwei große Knöpfe, darunter Fokus-Wahl 2x2 und 3 schmale cremefarbene Übungs-Kacheln */
 .mxnn .mxnn-rs>.mxnn-rc.mxnn-rcx{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;flex:none}
-html body .mxnn .mxnn-rcx .mxnn-zn.mxnn-zn.mxnn-zn{margin:0!important;background:linear-gradient(180deg,#2d3c8c,#121738)!important;border:1px solid #8497ee!important;color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:0 0 14px rgba(110,130,255,.35),0 4px 14px rgba(0,0,0,.35)!important}
-html body .mxnn .mxnn-rcx .mxnn-zn b,html body .mxnn .mxnn-rcx .mxnn-zn small{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .mxnn .mxnn-rcx .mxnn-zn.mxnn-zn.mxnn-zn{margin:0!important;background:linear-gradient(180deg,#f9f0da,#efe0b8)!important;border:1px solid #c9a24a!important;color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important}
+html body .mxnn .mxnn-rcx .mxnn-zn b,html body .mxnn .mxnn-rcx .mxnn-zn small{color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
 html body .mxnn .mxnn-rcx .mxnn-zn{box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;width:100%!important;height:78px!important;min-height:78px!important;max-height:78px!important;margin:0!important;padding:8px 12px!important;border-radius:18px!important;align-self:stretch!important;transform:none!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important}
 .mxnn .mxnn-rcx .mxnn-zn b{font-size:19px!important;font-weight:800!important;line-height:1.15!important}
-.mxnn .mxnn-rcx .mxnn-zl small{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.mxnn .mxnn-rcx .mxnn-zl small{color:#4a3610!important;-webkit-text-fill-color:#4a3610!important}
 .mxnn .mxnn-rcx .mxnn-zn small{display:block!important;font-size:11px!important;font-weight:700!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .mxnn .mxnn-rs>.mxnn-fw>.mxnn-fo4{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:1fr!important;gap:10px!important;flex:1 1 auto!important;padding:12px 12px 8px!important}
 .mxnn .mxnn-rs .mxnn-fp .mxnn-pi{flex:1 1 auto!important;min-height:52px!important;margin:0 0 6px!important}
