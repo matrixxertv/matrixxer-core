@@ -26,7 +26,7 @@ function wp_die( $m = '' ) { die( $m ); } function wp_safe_redirect( $u ) { $GLO
 if ( getenv( 'MXSTUB' ) ) { require getenv( 'MXSTUB' ); }
 require "$R/modules/77-klartraum.php";
 $tag = function ( $n ) { return gmdate( 'Y-m-d', $GLOBALS['NOW'] - $n * DAY_IN_SECONDS ); };
-$done = array(); $ids = array( 'l1_1', 'l1_2', 'l1_3', 'l1_4', 'l1_5', 'l1_6', 'l1_7', 'l2_1', 'l2_2', 'l2_3', 'l2_4', 'l2_5', 'e0', 'e1', 'e2', 'e2p', 'e3', 'e4', 'e5', 'e6', 'e7', 'e8', 'e9', 'e10', 'e_a', 'e_p' );
+$done = array(); $ids = array( 'l1_1', 'l1_2', 'l1_3', 'l1_4', 'l1_5', 'l1_6', 'l1_7', 'l2_1', 'l2_2', 'l2_3', 'l2_4', 'l2_5', 'e1', 'e2', 'e2p', 'e3', 'e4', 'e5', 'e6', 'e7', 'e8', 'e9', 'e10', 'e_a', 'e_p' );
 if ( 'b' === $sz ) { $ids = array_merge( $ids, array( 'c0', 'c0a', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12', 'c13', 'c14', 'c15', 'c16', 'c_a', 'c_p', 't0', 't0b', 't1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 't_a', 't_p', 'k0' ) ); }
 foreach ( $ids as $i ) { $done[ $i ] = array( 'ts' => 1, 'score' => 3, 'res' => 'Geschafft.' ); }
 $prog = array( 'done' => $done, 'start' => array(), 'plus' => array(), 'extra' => array( array( 'id' => 'x1', 'nach' => 'c3', 'art' => 'check', 'titel' => 'Blick auf die Hände beim Gehen', 'text' => 'Beim Gehen kurz auf die Hände schauen.', 'tage' => 3, 'grund' => 'Du magst Körper-Checks.' ) ), 'kern' => array() );

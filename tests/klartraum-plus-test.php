@@ -32,7 +32,7 @@ $tg = function ( $n ) { return gmdate( 'Y-m-d', $GLOBALS['NOW'] - $n * 86400 ); 
 // ---- Lehrplan ----
 $plan = mxkt_plan();
 $ids = function ( $k ) use ( $plan ) { return array_keys( $plan[ $k ]['items'] ); };
-$e = $ids( 'erinnerung' ); pruefe( array_search( 'e2p', $e ) === array_search( 'e0', $e ) + 1, 'Probenacht steht direkt nach der Lektion e0' );
+$e = $ids( 'erinnerung' ); pruefe( array_search( 'e2p', $e ) === 0, 'Probenacht steht am Anfang von Klasse 2' );
 $k = $ids( 'techniken' ); pruefe( array_search( 'k0e', $k ) === array_search( 'k0', $k ) + 1, 'Einschlaf-Labor steht direkt nach k0' );
 pruefe( array_search( 'k0s', $k ) === array_search( 'k0e', $k ) + 1 && array_search( 'k0b', $k ) === array_search( 'k0s', $k ) + 1, 'Nachtspur und Binaurale Beats stehen als Techniken nach dem Einschlaf-Labor' );
 $c = $ids( 'checks' ); pruefe( array_search( 'c0b', $c ) === array_search( 'c0a', $c ) + 1, 'Traumprobe steht direkt nach der Achtsamkeit' );
