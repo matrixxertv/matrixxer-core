@@ -152,6 +152,7 @@ function mxbn_w12_teile() {
 function mxbn_wissen_mit_12( $h ) {
 	$t = mxbn_w12_teile(); if ( '' === $t['intro'] ) { return $h; }
 	$bl = '<h3 class="mxbo-wh" style="margin:30px 0 12px;padding:12px 16px;border-radius:14px;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;font-size:18px;text-align:left">🎨 Die 12 Aspekte</h3><div class="mxbn-w12">' . $t['intro'] . '<p><a class="mxbn-lk mxbn-w12lk" href="#">Alle 12 Aspekte in der Tabelle ansehen ↓</a></p></div>';
+	$st = function_exists( 'mxbn_stimmen_html' ) ? mxbn_stimmen_html() : ''; if ( '' !== $st ) { $bl .= '<h3 class="mxbo-wh" style="margin:30px 0 12px;padding:12px 16px;border-radius:14px;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;font-size:18px;text-align:left">🗣️ Stimmen in deinem Kopf: Wahrheit oder Lüge</h3><div class="mxbn-wz">' . $st . '</div>'; }
 	$n = preg_replace( '/<h3 class="mxbo-wh"[^>]*>💭 Wissen zu Glaubenssätzen/u', $bl . '$0', $h, 1, $c );
 	return $c ? $n : $h . $bl;
 }
@@ -1215,7 +1216,6 @@ var farbe=function(ob){if(beob(ob))return GRUEN;var i=(C.std||[]).indexOf(ob);if
   var tb=el("div","mxbn-wt"),a=el("div",""),T=[],bs=[];if(C.wia&&!C.mp)T.push(["📖 Wissen","w"]);if(C.wza)T.push(["🧰 Werkzeuge","z"]);tb.style.cssText="display:grid;grid-template-columns:repeat("+Math.max(1,T.length)+",minmax(0,1fr));gap:8px";
   var zeig=function(k){a.innerHTML="";if(k==="z"){var d=el("div","mxbn-wz");d.innerHTML=C.wza||"";a.appendChild(d);return}
    var d1=el("div","mxbn-wz");d1.innerHTML=C.wia||"";a.appendChild(d1);
-   if(C.stm){var sb=btn("mxbn-wtb","🗣️ Stimmen in deinem Kopf: Wahrheit oder Lüge ▾"),sd=el("div","mxbn-wz");sd.innerHTML=C.stm;sd.hidden=true;sb.style.cssText="width:100%;margin-top:12px";sb.onclick=function(){sd.hidden=!sd.hidden;sb.textContent="🗣️ Stimmen in deinem Kopf: Wahrheit oder Lüge "+(sd.hidden?"▾":"▴")};a.appendChild(sb);a.appendChild(sd)}
    if(C.w12){var s12=btn("mxbn-wtb","🎨 Alle 12 Aspekte als Tabelle ▾"),d12=el("div","mxbn-wz");d12.innerHTML=C.w12;d12.hidden=true;s12.style.cssText="width:100%;margin-top:12px";s12.onclick=function(){d12.hidden=!d12.hidden;s12.textContent="🎨 Alle 12 Aspekte als Tabelle "+(d12.hidden?"▾":"▴")};a.appendChild(s12);a.appendChild(d12);var lk=d1.querySelector(".mxbn-w12lk");if(lk)lk.onclick=function(e){e.preventDefault();if(d12.hidden)s12.onclick();var sc=function(){try{s12.scrollIntoView({behavior:"smooth",block:"start"})}catch(x){s12.scrollIntoView()}};sc();setTimeout(sc,60)}}};
   T.forEach(function(t,i){var b=btn("mxbn-wtb",t[0]);b.onclick=function(){bs.forEach(function(x,j){x.className="mxbn-wtb"+(j===i?" on":"")});zeig(t[1])};bs.push(b);tb.appendChild(b)});
   bd.appendChild(tb);bd.appendChild(a);if(bs.length)bs[0].onclick()};
