@@ -601,6 +601,8 @@ function mxco_shortcode() {
 	if ( 'geschenke' === $ans && function_exists( 'mxcx_geschenke_tab' ) ) { return $h . mxco_tabs( 'geschenke' ) . mxcx_geschenke_tab( $uid ) . '</div>'; }
 	$fx = apply_filters( 'mxco_ansicht', null, $ans, $uid );
 	if ( is_string( $fx ) ) { return $h . mxco_tabs( $ans ) . $fx . '</div>'; }
+	// seit 1.899.15: wird ein Bereich nicht geladen, landet niemand mehr still im 52-Wochen-Programm, sondern bekommt einen Hinweis
+	if ( '' !== $ans && ! in_array( $ans, array_merge( array( 'woche', 'programm', 'tagebuch', 'lesen' ), array_keys( apply_filters( 'mxco_panes_namen', array() ) ) ), true ) ) { return $h . mxco_tabs( $ans ) . '<div class="mxk-card"><h3>Diese Seite kann gerade nicht geladen werden</h3><p>Bitte melde es dem Administrator oder versuche es später noch einmal.</p></div></div>'; }
 	$w = isset( $_GET['woche'] ) ? max( 1, min( $max, (int) $_GET['woche'] ) ) : $cur;
 	if ( ! isset( $weeks[ $w ] ) ) { $w = $cur; }
 	$wk = $weeks[ $w ]; $streak = mxco_streak( $uid );
