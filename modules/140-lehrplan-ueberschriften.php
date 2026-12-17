@@ -9,7 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 function mxlp_daten() {
 	$o = array();
 	if ( function_exists( 'mxkt_ok' ) && mxkt_ok() && function_exists( 'mxkt_plan' ) ) {
-		$k = array(); foreach ( mxkt_plan() as $m ) { $l = array(); foreach ( $m['items'] as $it ) { $l[] = (string) $it[2]; } $k[] = array( (string) $m['titel'], $l ); }
+		$k = array(); foreach ( mxkt_plan() as $mid => $m ) { if ( function_exists( 'mxkt_alt_klassen' ) && in_array( $mid, mxkt_alt_klassen(), true ) ) { continue; } $l = array(); foreach ( $m['items'] as $it ) { $l[] = (string) $it[2]; } $k[] = array( (string) $m['titel'], $l ); }
+		if ( function_exists( 'mxkt_ausblick' ) ) { foreach ( mxkt_ausblick() as $c ) { $k[] = array( $c[0], $c[1] ); } }
 		$o['klartraum'] = $k;
 	}
 	if ( function_exists( 'mxas_ok' ) && mxas_ok() && function_exists( 'mxas_klassen' ) ) {

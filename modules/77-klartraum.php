@@ -611,11 +611,91 @@ function mxkt_reiter( $v ) {
 	return '<div class="mxkt-gr"><div><small>Mentor Portal</small><h2>🌙 Klartraum mit ' . esc_html( mxkt_name() ) . '</h2></div>' . $chip . '</div>';
 }
 // Reiter „Lehrplan“ (seit 1.862.0, schlicht seit 1.862.1): nur Überschriften und darunter die Titel als Aufzählung, wie im Transformations-Lehrplan
+// Neuer Gesamt-Lehrplan: Kapitel 5 bis 11 als Überschriften (seit 1.923.0). Die alten Klassen 5 bis 9 laufen im Kurs weiter, bis jedes Kapitel gebaut ist.
+function mxkt_ausblick() { return array(
+		array( 'Kapitel 5: Einschlaf-Techniken', array(
+			'5.1 Techniken im Überblick',
+			'5.2 Der Nachtplan: Frühwecker und Wach-zurück-ins-Bett',
+			'5.3 MILD',
+			'5.4 Hypnagoge Bilder beobachten',
+			'5.5 Sinne, Orte, Zählen',
+			'5.6 Körpertechniken',
+			'5.7 Hilfsmittel und Partner',
+			'5.8 Fehlersuche',
+		) ),
+		array( 'Kapitel 6: Dein Protokoll', array(
+			'6.1 Dein Klartraum-Protokoll',
+			'6.2 Das 30-Tage-Programm als Vorlage',
+			'6.3 Dein eigenes Trainingsprogramm',
+			'6.4 Zahlen und Rückschau',
+			'6.5 Dein Lebensstil als Klarträumer',
+		) ),
+		array( 'Kapitel 7: Der erste Klartraum und Halten', array(
+			'7.1 Warum Klarträume enden',
+			'7.2 Die ersten Sekunden',
+			'7.3 Stabilisieren: Hände, Boden, Drehen',
+			'7.4 Sprache im Traum',
+			'7.5 Wenn der Traum verblasst oder kippt',
+			'7.6 Aufwachen mit Absicht und falsche Erwachen',
+			'7.7 Mehrere Klarträume in einer Nacht',
+			'7.8 Nachbereitung und Traumenergie',
+			'7.9 Tipps und Tricks für den nächsten Klartraum',
+		) ),
+		array( 'Kapitel 8: Anwenden', array(
+			'8.1 Kontrolle, Fliegen und Erkunden',
+			'8.2 Traumfiguren und Schatten',
+			'8.3 Fragen an das Unterbewusstsein',
+			'8.4 Albträume verwandeln',
+			'8.5 Heilung und Wachstum',
+			'8.6 Üben, Sport und Auftreten',
+			'8.7 Kreativität und Problemlösung',
+			'8.8 Wunsch, Abenteuer und Genuss',
+			'8.9 Klartraum, AKE und Astralreise',
+		) ),
+		array( 'Kapitel 9: Besondere Wege', array(
+			'9.1 Die fünf Stufen des Träumens',
+			'9.2 Toltekisches Träumen und der Montagepunkt',
+			'9.3 Traumyoga',
+			'9.4 Traumwelten sind Parallelwelten',
+			'9.5 Der innere Dialog als Tor',
+			'9.6 Heil-, PSI- und DNA-Ebene',
+			'9.7 Ferne Welten und benachbarte Realitäten',
+			'9.8 Traumpersönlichkeiten und Späher',
+			'9.9 Klartraum und außerkörperliche Erfahrung',
+			'9.10 Dissoziation und Warnung',
+			'9.11 Energetische Nutzung',
+			'9.12 Das Doppelfenster-Protokoll',
+			'9.13 Präkognitive, telepathische und gemeinsame Träume',
+			'9.14 Reisen durch Raum und Zeit',
+		) ),
+		array( 'Kapitel 10: Blick, Traumkörper und Bewusstsein', array(
+			'10.1 Wie wir im Traum sehen',
+			'10.2 Der weiche Blick',
+			'10.3 Der magische Blick',
+			'10.4 Panorama, Kugel und Tunnel',
+			'10.5 Der außerkörperliche Blick und der Ich-Punkt',
+			'10.6 Mikro-, Röntgen- und Kamerablick, doppelter Blick',
+			'10.7 Der erleuchtete Blick',
+			'10.8 Eintritt in die Traumszenerie',
+			'10.9 Der Weg des Kriegers',
+			'10.10 Illumination des Träumens',
+		) ),
+		array( 'Kapitel 11: Dein Leben als Klarträumer', array(
+			'11.1 Langzeitpraxis',
+			'11.2 Schlaf- und Traumprobleme',
+			'11.3 Das Leben als Traum',
+			'11.4 Gemeinsam träumen',
+			'11.5 Dein Abschluss und dein weiterer Weg',
+		) ),
+	);
+}
+function mxkt_alt_klassen() { return array( 'techniken', 'protokoll', 'halten', 'anwenden', 'besondere' ); }
 function mxkt_lehrplan_tab_html() {
 	$ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍', 'kapitel4' => '🎯', 'diagnose' => '🧭', 'grundlagen' => '📚', 'erinnerung' => '📓', 'checks' => '🔍', 'trigger' => '🎯', 'techniken' => '🌀', 'protokoll' => '🗂️', 'halten' => '🌟', 'anwenden' => '🚀', 'besondere' => '✨' );
 	$o = ''; $items = mxkt_items();
 	$tn = array( 'lektion' => '📖 Lektion', 'training' => '🏋️ Übung', 'auswertung' => '📊 Auswertung', 'pruefung' => '🏆 Meilenstein' );
 	foreach ( mxkt_plan() as $mid => $m ) {
+		if ( in_array( $mid, mxkt_alt_klassen(), true ) ) { continue; }
 		$o .= '<h3>' . ( $ic[ $mid ] ?? '📖' ) . ' ' . esc_html( (string) $m['titel'] ) . '</h3><ul>';
 		foreach ( $items as $it ) {
 			if ( $it['modul'] !== $mid ) { continue; }
@@ -624,6 +704,7 @@ function mxkt_lehrplan_tab_html() {
 		}
 		$o .= '</ul>';
 	}
+	foreach ( mxkt_ausblick() as $c ) { $o .= '<h3>🗓️ ' . esc_html( $c[0] ) . ' <em style="font-style:normal;font-size:.8rem;color:#4a3a8a">· wird gebaut</em></h3><ul>'; foreach ( $c[1] as $l ) { $o .= '<li><b>' . esc_html( $l ) . '</b> <em>📖 Lektion</em></li>'; } $o .= '</ul>'; }
 	$q = 'html body .mxkt.mxkt.mxkt .mxlt ';
 	return '<style>' . $q . '{background:#ece6f9;border:1px solid #b7a9e3;border-top:4px solid #d9b95f;color:#1b1530;border-radius:16px;padding:18px 22px;margin:0 0 14px;box-sizing:border-box}' . $q . 'h3{margin:18px 0 6px;font-size:1.15rem;line-height:1.3;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}' . $q . 'h3:first-child{margin-top:0}'
 		. $q . 'ul{margin:0;padding:0 0 0 22px;list-style:disc}' . $q . 'li{margin:0 0 8px;font-size:1rem;line-height:1.4;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important;display:list-item}' . $q . 'li em{font-style:normal;font-size:.8rem;color:#4a3a8a!important;-webkit-text-fill-color:#4a3a8a!important;margin-left:6px}' . $q . 'li span{display:block;font-size:.88rem;color:#4b4263!important;-webkit-text-fill-color:#4b4263!important}</style><div class="mxlt">' . $o . '</div>';
