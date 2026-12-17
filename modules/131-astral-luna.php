@@ -440,6 +440,6 @@ function mxas_html() {
 	$h .= '<div class="mxas-p" data-p="prot"><div class="mxas-2"><div class="mxas-l pr" id="mxas-rl"></div><div class="mxas-c" id="mxas-rv"></div></div></div></div>';
 	if ( function_exists( 'mxan_panel' ) ) { $h = str_replace( '</div></div>', '</div></div>', $h ); $h = preg_replace( '/<\/div>$/', '', $h ); foreach ( array( 'nacht', 'ueben', 'weg' ) as $t ) { $h .= '<div class="mxas-p" data-p="' . $t . '">' . mxan_panel( $t ) . '</div>'; } $h .= '</div>'; }
 	$o = $h . '<script>' . str_replace( '__D__', wp_json_encode( $js ), mxas_js() ) . '</script>';
-	if ( function_exists( 'mxan_js' ) ) { $o = mxan_css() . $o . '<script>' . str_replace( '__D__', mxan_js_data(), mxan_js() ) . '</script>'; }
+	if ( function_exists( 'mxan_js' ) ) { $o = mxan_nacht_css() . $o . '<script>' . str_replace( '__D__', mxan_js_data(), mxan_js() ) . '</script>'; }
 	return $o;
 }

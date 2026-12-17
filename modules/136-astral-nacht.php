@@ -528,7 +528,7 @@ function mxan_train_html( $id ) {
 function mxan_reise_html() {
 	return '<div class="mxas-c mxan-box"><h3>Audio-Reise: ohne Tippen</h3><p>Der Bildschirm wird dunkel, die Stimme führt dich Schritt für Schritt bis zur Rückkehr, eine Glocke begleitet dich. Wähle unten Technik und Ziel und starte.</p><button type="button" class="mxas-b" data-play="reise">Audio-Reise starten</button> <button type="button" class="mxas-b s" data-nav="nacht:welle">Zur Wellen-Treppe</button></div>';
 }
-function mxan_css() { return <<<'CSS'
+function mxan_nacht_css() { return <<<'CSS'
 <style>
 .mxan-r{min-width:0}.mxan-pane{display:none}.mxan-pane.an{display:block}.mxan-l button.an{border-color:#d9b95f;box-shadow:0 0 14px rgba(217,185,95,.3)}
 .mxan-box h3{margin:0 0 8px}.mxan-box h4{margin:14px 0 6px;color:#2b3a86;font-size:1rem}.mxan-box ul.mxan-wd{margin:6px 0 10px;padding-left:20px}.mxan-box ul.mxan-wd li{margin:3px 0;line-height:1.45}.mxan-box ol.mxan-tr{margin:6px 0 10px;padding-left:22px;line-height:1.55}

@@ -2,12 +2,12 @@
 /**
  * Plugin Name: Matrixxer Core
  * Description: Alle eigenen Matrixxer-Funktionen an einem Ort: Module mit Uebersicht, Schalter, eigene Module (PHP/CSS) und Zugangsdaten.
- * Version: 1.899.16
+ * Version: 1.899.17
  * Author: Matrixxer
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'MXC_VERSION', '1.899.16' ); // gleich wie 'Version:' oben
+define( 'MXC_VERSION', '1.899.17' ); // gleich wie 'Version:' oben
 define( 'MXC_FILE', __FILE__ );
 define( 'MXC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MXC_CUSTOM_DIR', WP_CONTENT_DIR . '/mxc-custom/' );
@@ -75,6 +75,8 @@ function mxc_modules() {
 }
 
 function mxc_is_on( $mod ) {
+	// seit 1.899.17: Klartraum mit Luna gehört zum Mentor Portal und bleibt immer an (ein Fehler bei einem Update schaltet es nicht mehr ab)
+	if ( in_array( $mod['slug'] ?? '', array( 'klartraum', 'klartraum-plus', 'klartraum-kapitel', 'alma-design' ), true ) ) { return true; }
 	if ( 'tagebuch-privat' === ( $mod['slug'] ?? '' ) ) { return true; } // Logbuch ist Kernfunktion: bleibt immer an (auch wenn es einmal wegen eines Fehlers abgeschaltet wurde)
 	$st = get_option( 'mxc_state', array() );
 	if ( isset( $st[ $mod['slug'] ] ) ) { return (bool) $st[ $mod['slug'] ]; }
@@ -96,6 +98,7 @@ function mxc_run_module( $mod ) {
 	if ( $dup ) { $GLOBALS['mxc_dups'][ $mod['slug'] ] = $dup; return; }
 	try {
 		( function () use ( $mod ) { include $mod['path']; } )();
+		$err = get_option( 'mxc_errors', array() ); if ( isset( $err[ $mod['slug'] ] ) ) { unset( $err[ $mod['slug'] ] ); update_option( 'mxc_errors', $err, false ); } // lief jetzt fehlerfrei: alte Fehlermeldung weg
 	} catch ( \Throwable $e ) {
 		$err = get_option( 'mxc_errors', array() );
 		$err[ $mod['slug'] ] = $e->getMessage() . ' (Zeile ' . $e->getLine() . ')';
