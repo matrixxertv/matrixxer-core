@@ -72,7 +72,7 @@ function mxagk_kapname( $k ) {
 // Übersicht: drei Kacheln Teil 1, 2, 3; ein Tipp öffnet darunter die Kacheln der Kapitel bzw. Lektionen
 function mxagk_teil_kacheln( $id = 'agk-t3', $panels = null ) {
 	$d = mxagk_daten(); $t = array( array( '🌱', 'Teil 1', 'Einstieg', mxagk_einstieg() ), array( '🧱', 'Teil 2', 'Grundkurs', mxagk_teil1() ), array( '🎭', 'Teil 3', 'Aspekte & Beobachter', mxagk_teil3() ) );
-	$h = '<div class="agk-t3" id="' . $id . '">'; foreach ( $t as $i => $x ) { $h .= '<button type="button" data-g="' . $i . '"><i>' . $x[0] . '</i><b>' . esc_html( $x[1] ) . '</b><small>' . esc_html( $x[2] ) . '</small></button>'; } $h .= '</div>';
+	$h = '<div class="agk-t3" id="' . $id . '">'; foreach ( $t as $i => $x ) { $sd = mxagk_stand( $x[3] ); $h .= '<button type="button"' . ( $sd[1] && $sd[0] >= $sd[1] ? ' class="agk-gd"' : '' ) . ' data-g="' . $i . '"><i>' . $x[0] . '</i><b>' . esc_html( $x[1] ) . '</b><small>' . esc_html( $x[2] ) . '</small><small>' . $sd[0] . ' von ' . $sd[1] . '</small></button>'; } $h .= '</div>';
 	foreach ( $t as $i => $x ) {
 		if ( null !== $panels ) { $h .= '<div class="agk-t3p" data-g="' . $i . '">' . ( $panels[ $i ] ?? '' ) . '</div>'; continue; }
 		$h .= '<div class="agk-t3p" data-g="' . $i . '"><div class="agk-kacheln">'; foreach ( $x[3] as $k ) { $h .= mxagk_kachel( $k, $d[ $k ]['icon'], mxagk_kapname( $k ), $d[ $k ]['unter'] ?? '' ); } $h .= '</div></div>';
@@ -92,15 +92,16 @@ function mxagk_frei( $k ) {
 	if ( mxagk_fertig( $k ) ) { return true; }
 	$v = mxagk_vorher( $k ); return '' === $v || mxagk_fertig( $v );
 }
+function mxagk_stand( $keys ) { $n = 0; $f = 0; foreach ( $keys as $k ) { if ( mxagk_vt_lesen( $k )['teile'] ) { $n++; if ( mxagk_fertig( $k ) ) { $f++; } } } return array( $f, $n ); }
 function mxagk_menu_html() {
 	$d = mxagk_daten();
-	$a = function ( $ic, $t, $k, $s = '', $cl = '' ) { if ( ! mxagk_frei( $k ) ) { return '<a class="mxb-i mxb-lock' . $cl . '" aria-disabled="true"><i>🔒</i><span>' . esc_html( $t ) . '</span></a>'; } return '<a class="mxb-i' . $cl . '" data-p="' . esc_attr( mxagk_p( $k ) ) . '" href="' . esc_url( mxagk_url( $k ) ) . '"><i>' . $ic . '</i><span>' . esc_html( $t ) . ( '' !== $s ? '<small>' . esc_html( $s ) . '</small>' : '' ) . '</span></a>'; };
+	$a = function ( $ic, $t, $k, $s = '', $cl = '' ) { if ( ! mxagk_frei( $k ) ) { return '<a class="mxb-i mxb-lock' . $cl . '" aria-disabled="true"><i>🔒</i><span>' . esc_html( $t ) . '</span></a>'; } if ( in_array( $k, mxagk_player(), true ) && mxagk_fertig( $k ) ) { $cl .= ' mxb-ok'; $ic = '✓'; } return '<a class="mxb-i' . $cl . '" data-p="' . esc_attr( mxagk_p( $k ) ) . '" href="' . esc_url( mxagk_url( $k ) ) . '"><i>' . $ic . '</i><span>' . esc_html( $t ) . ( '' !== $s ? '<small>' . esc_html( $s ) . '</small>' : '' ) . '</span></a>'; };
 	$h = $a( '📚', 'Übersicht & Einführung', 'einfuehrung', '', ' mxb-rt' ) . $a( '📎', 'Anhang', 'anhang', 'Vorlagen zum Ausfüllen', ' mxb-rt' ) . $a( '📖', 'Begriffsverzeichnis', 'glossar', '', ' mxb-rt' ) . $a( '🧘', 'Übungsübersicht', 'uebungen', 'Alle Übungen zum Wiederholen', ' mxb-rt' );
 	$p1 = ''; foreach ( mxagk_einstieg() as $k ) { $p1 .= $a( $d[ $k ]['icon'], mxagk_kapname( $k ), $k, '', ' mxb-s' ); }
 	$p2 = ''; foreach ( mxagk_teil1() as $k ) { $p2 .= $a( $d[ $k ]['icon'], mxagk_kapname( $k ), $k, '', ' mxb-s' ); }
 	$p3 = ''; foreach ( mxagk_teil3() as $k ) { $p3 .= $a( $d[ $k ]['icon'], mxagk_kapname( $k ), $k, '', ' mxb-s' ); }
-	$t = array( array( '🌱', 'Teil 1', 'Einstieg', $p1 ), array( '🧱', 'Teil 2', 'Grundkurs', $p2 ), array( '🎭', 'Teil 3', 'Aspekte', $p3 ) );
-	$h .= '<div class="mxb-gk4">'; foreach ( $t as $i => $x ) { $h .= '<button type="button" class="mxb-gkt on" data-gp="' . ( $i + 1 ) . '"><i>' . $x[0] . '</i><b>' . esc_html( $x[1] ) . '</b><small>' . esc_html( $x[2] ) . '</small></button>'; } $h .= '</div>';
+	$t = array( array( '🌱', 'Teil 1', 'Einstieg', $p1, mxagk_stand( mxagk_einstieg() ) ), array( '🧱', 'Teil 2', 'Grundkurs', $p2, mxagk_stand( mxagk_teil1() ) ), array( '🎭', 'Teil 3', 'Aspekte', $p3, mxagk_stand( mxagk_teil3() ) ) );
+	$h .= '<div class="mxb-gk4">'; foreach ( $t as $i => $x ) { $h .= '<button type="button" class="mxb-gkt on' . ( $x[4][1] && $x[4][0] >= $x[4][1] ? ' mxb-gkd' : '' ) . '" data-gp="' . ( $i + 1 ) . '"><i>' . $x[0] . '</i><b>' . esc_html( $x[1] ) . '</b><small>' . esc_html( $x[2] ) . '</small><small class="mxb-pg">' . $x[4][0] . ' von ' . $x[4][1] . '</small></button>'; } $h .= '</div>';
 	$h = str_replace( 'class="mxb-gkt on" data-gp="2"', 'class="mxb-gkt" data-gp="2"', str_replace( 'class="mxb-gkt on" data-gp="3"', 'class="mxb-gkt" data-gp="3"', $h ) );
 	$h .= '<div class="mxb-gkw">'; foreach ( $t as $i => $x ) { $h .= '<div class="mxb-gkp' . ( 0 === $i ? ' on' : '' ) . '" data-gp="' . ( $i + 1 ) . '">' . $x[3] . '</div>'; } $h .= '</div>';
 	return $h;
@@ -120,6 +121,7 @@ function mxagk_css() {
 		. '.mxagk a.agk-k b{display:block;font-size:1.05rem;line-height:1.25;margin:4px 0 2px}'
 		. '.mxagk a.agk-k i{font-style:normal;font-size:1.6rem}'
 		. '.mxagk a.agk-k span{display:block;font-size:.88rem;color:#5b4a22}'
+		. '.mxagk a.agk-fin{border-color:#4fae7b}.mxagk .agk-hk{float:right;font-style:normal;font-weight:900;color:#14663a;background:#c9f0d9;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;font-size:.8rem}.mxagk .agk-t3 button.agk-gd{border-color:#6fe3a0}.mxagk .agk-t3 button.agk-gd b{color:#6fe3a0;-webkit-text-fill-color:#6fe3a0}'
 		. '.mxagk .agk-lock{opacity:.55;cursor:default}.mxagk span.agk-k{display:block;padding:14px 16px;border-radius:16px;background:#f6efdc;border:1px solid #d9b95f;color:#2b2210}.mxagk span.agk-k b{display:block}.mxagk span.agk-k i{font-style:normal;font-size:1.6rem}'
 		. '.mxagk .agk-t3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 12px}.mxagk .agk-t3 button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border-radius:14px;border:1.5px solid #d9b95f;background:linear-gradient(135deg,#1d1450,#0b0818 80%);color:#fff;-webkit-text-fill-color:#fff;font:inherit;cursor:pointer}.mxagk .agk-t3 button i{font-style:normal;font-size:1.5rem}.mxagk .agk-t3 button b{font-size:1rem}.mxagk .agk-t3 button small{font-size:.78rem;color:#e9dfc2;-webkit-text-fill-color:#e9dfc2}.mxagk .agk-t3 button.on{background:linear-gradient(135deg,#e9cf86,#b88a2e);color:#241800;-webkit-text-fill-color:#241800}.mxagk .agk-t3 button.on small{color:#4b3a10;-webkit-text-fill-color:#4b3a10}.mxagk .agk-t3p{display:none}.mxagk .agk-t3p.on{display:block}'
 		. '.mxagk .agk-box{padding:16px 18px;border-radius:16px;background:#f6efdc;border:1px solid #d9b95f;margin:0 0 12px}'
@@ -151,7 +153,8 @@ function mxagk_kopf( $kl, $titel, $unter = '' ) {
 }
 function mxagk_kachel( $k, $ic, $t, $s ) {
 	if ( ! mxagk_frei( $k ) ) { return '<span class="agk-k agk-lock"><i>🔒</i><b>' . esc_html( $t ) . '</b><span>Öffnet nach der vorherigen Lektion</span></span>'; }
-	return '<a class="agk-k" data-p="' . esc_attr( mxagk_p( $k ) ) . '" href="' . esc_url( mxagk_url( $k ) ) . '"><i>' . $ic . '</i><b>' . esc_html( $t ) . '</b><span>' . esc_html( $s ) . '</span></a>';
+	$fin = in_array( $k, mxagk_player(), true ) && mxagk_fertig( $k );
+	return '<a class="agk-k' . ( $fin ? ' agk-fin' : '' ) . '" data-p="' . esc_attr( mxagk_p( $k ) ) . '" href="' . esc_url( mxagk_url( $k ) ) . '">' . ( $fin ? '<em class="agk-hk">✓</em>' : '' ) . '<i>' . $ic . '</i><b>' . esc_html( $t ) . '</b><span>' . esc_html( $s ) . '</span></a>';
 }
 function mxagk_uebung( $titel, $schritte, $offen = false ) {
 	$h = '<details class="agk-d"' . ( $offen ? ' open' : '' ) . '><summary>' . esc_html( $titel ) . '</summary><div><ol>';
@@ -672,7 +675,7 @@ function mxagk_vt_html( $k, $nachlesen ) {
 		. 'function go(op){if(busy)return;var Q=document.getElementById("agk-q"),q="";if(op==="frage"){q=Q?Q.value.trim():"";if(!q)return}busy=true;UI.querySelectorAll("button").forEach(function(b){b.disabled=true});'
 		. 'if(op==="frage"){var u=document.createElement("div");u.className="agk-row u";var m=document.createElement("div");m.className="agk-m";var p=document.createElement("p");p.textContent=q;m.appendChild(p);u.appendChild(m);B.appendChild(u);Q.value=""}'
 		. 'var w=typ(),f=new FormData();f.append("action","mxagk_vt");f.append("_ajax_nonce",N);f.append("k",K);f.append("op",op);f.append("msg",q);'
-		. 'fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(w.parentNode)w.parentNode.removeChild(w);if(j&&j.success){if(j.data.ende){neu();return}var t=document.createElement("div");t.innerHTML=j.data.html||"";while(t.firstChild)B.appendChild(t.firstChild);if(j.data.pr)PR.textContent=j.data.pr;UI.innerHTML=j.data.ui||"";bind();busy=false}else{alert((j&&j.data)||"Das hat leider nicht geklappt.");frei()}}).catch(function(){if(w.parentNode)w.parentNode.removeChild(w);alert("Das hat leider nicht geklappt.");frei()})}'
+		. 'fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(w.parentNode)w.parentNode.removeChild(w);if(j&&j.success){if(j.data.ende){if(j.data.menu&&window.mxagkMenu){window.mxagkMenu(j.data.menu)}neu();return}var t=document.createElement("div");t.innerHTML=j.data.html||"";while(t.firstChild)B.appendChild(t.firstChild);if(j.data.pr)PR.textContent=j.data.pr;UI.innerHTML=j.data.ui||"";bind();busy=false}else{alert((j&&j.data)||"Das hat leider nicht geklappt.");frei()}}).catch(function(){if(w.parentNode)w.parentNode.removeChild(w);alert("Das hat leider nicht geklappt.");frei()})}'
 		. 'function bind(){UI.querySelectorAll("button[data-op]").forEach(function(b){b.addEventListener("click",function(){go(b.getAttribute("data-op"))})})}bind()})();</script>';
 }
 add_action( 'wp_ajax_mxagk_vt', function () {
@@ -701,5 +704,5 @@ add_action( 'wp_ajax_mxagk_vt', function () {
 		if ( $st['t'] >= $n ) { $st['t'] = $n - 1; $st['done'] = time(); $ende = true; mxagk_vt_gesehen_set( $k ); }
 		mxagk_vt_save( $k, $st );
 	} else { wp_send_json_error( 'Unbekannte Aktion.' ); }
-	wp_send_json_success( array( 'html' => $html, 'ui' => $ende ? '' : mxagk_vt_ui( $k, $st, true ), 'pr' => $ende ? '' : mxagk_vt_kopfzeile( $k, $st ), 'ende' => $ende ) );
+	wp_send_json_success( array( 'html' => $html, 'ui' => $ende ? '' : mxagk_vt_ui( $k, $st, true ), 'pr' => $ende ? '' : mxagk_vt_kopfzeile( $k, $st ), 'ende' => $ende, 'menu' => $ende ? mxagk_menu_html() : '' ) );
 } );

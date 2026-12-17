@@ -13,7 +13,7 @@ $d = mxagk_daten(); $gesehen = function () { $GLOBALS['MXT_META'][1]['mxagk_vtok
 foreach ( mxagk_reihenfolge() as $k ) { $t( isset( $d[ $k ] ), "Seite $k fehlt" ); }
 foreach ( mxagk_teil1() as $k ) { $t( 4 === count( $d[ $k ]['ex'] ) && 6 === count( $d[ $k ]['pr'] ), "Modul $k: 4 Übungen, 6 Prompts" ); }
 $t( 10 === count( $d['werkzeuge']['tools'] ), '10 Werkzeuge' );
-$o = mxagk_html(); $t( false !== strpos( $o, 'id="agk-t3"' ) && 3 === substr_count( $o, 'class="agk-t3p"' ) && 3 === substr_count( $o, '<button type="button" data-g=' ) && false !== strpos( $o, 'Kapitel 1 · Ankommen' ) && false !== strpos( $o, 'Modul 8 · ' ) && false !== strpos( $o, 'Du bist Schöpfer Deiner eigenen Realität' ) && false === strpos( $o, 'Aufbau des Kurses' ), 'Übersicht = Einführung mit dem festen Text und den Kacheln Teil 1, 2, 3 mit Kapiteln' );
+$o = mxagk_html(); $t( false !== strpos( $o, 'id="agk-t3"' ) && 3 === substr_count( $o, 'class="agk-t3p"' ) && 3 === substr_count( $o, '<button type="button"' ) && false !== strpos( $o, 'Kapitel 1 · Ankommen' ) && false !== strpos( $o, 'Modul 8 · ' ) && false !== strpos( $o, 'Du bist Schöpfer Deiner eigenen Realität' ) && false === strpos( $o, 'Aufbau des Kurses' ), 'Übersicht = Einführung mit dem festen Text und den Kacheln Teil 1, 2, 3 mit Kapiteln' );
 $mn = mxagk_menu_html(); $t( 3 === substr_count( $mn, '<button' ) && 3 === substr_count( $mn, 'class="mxb-gkp' ) && 4 === substr_count( $mn, 'mxb-rt' ) && false !== strpos( $mn, 'Übungsübersicht' ) && false !== strpos( $mn, 'Begriffsverzeichnis' ) && false !== strpos( $mn, 'Kapitel 1 · ' ) && false !== strpos( $mn, 'Modul 8 · ' ) && false === strpos( $mn, 'Übersicht Teil' ), 'Menü: Übersicht, Anhang und Begriffsverzeichnis als Reiter, Teil 1 bis 3 als Kacheln mit Kapiteln, nummeriert' );
 foreach ( array_merge( mxagk_reihenfolge(), array( 'teil1', 'teil3' ) ) as $k ) { $h = mxagk_html( $k ); $t( strlen( $h ) > 400 && false === stripos( $h, 'ärztlich' ), "Render $k" ); }
 $t( false !== strpos( mxagk_menu_html(), 'gk=m8' ), 'Menü enthält Modul 8' );
@@ -55,7 +55,7 @@ $t( false === strpos( mxagk_html( 'm1' ), 'KI-Fragen' ) && false !== strpos( mxa
 $m3 = array_map( function ( $x ) { return $x[1]; }, mxagk_les_schritte( 'm3' ) ); $t( in_array( 'Auch die anderen sind Schöpfer – Mitleid und Anerkennung', $m3, true ), 'Modul 3 enthält den Abschnitt Mitleid und Anerkennung' );
 $t( false !== strpos( mxagk_html( 'm5' ), 'Auch die anderen sind Schöpfer' ) && false === strpos( mxagk_wissen(), 'ärztlich' ), 'Hinweis in Modul 5 vorhanden' );
 $t( false !== strpos( mxagk_wissen(), 'Mitleid' ), 'Wissens-KI kennt den Mitleid-Abschnitt' );
-$o = mxagk_html( 'uebungen' ); $t( false !== strpos( $o, 'id="agk-t3u"' ) && 3 === substr_count( $o, 'class="agk-t3p"' ) && 3 === substr_count( $o, '<button type="button" data-g=' ) && substr_count( $o, 'class="agk-ueb"' ) >= 20 && substr_count( $o, '<details class="agk-d"' ) >= 80 && false !== strpos( $o, 'Modul 1 · ' ) && false !== strpos( $o, 'Lektion 8.1' ) && false === strpos( $o, 'So ist Teil III aufgebaut' ), 'Übungsübersicht: Kacheln Teil 1, 2, 3, darunter die Übungen' );
+$o = mxagk_html( 'uebungen' ); $t( false !== strpos( $o, 'id="agk-t3u"' ) && 3 === substr_count( $o, 'class="agk-t3p"' ) && 3 === substr_count( $o, '<button type="button"' ) && substr_count( $o, 'class="agk-ueb"' ) >= 20 && substr_count( $o, '<details class="agk-d"' ) >= 80 && false !== strpos( $o, 'Modul 1 · ' ) && false !== strpos( $o, 'Lektion 8.1' ) && false === strpos( $o, 'So ist Teil III aufgebaut' ), 'Übungsübersicht: Kacheln Teil 1, 2, 3, darunter die Übungen' );
 // Freischaltung der Reihe nach
 $GLOBALS['MXT_ADMIN'] = false; $GLOBALS['MXT_META'] = array();
 $mn = mxagk_menu_html(); $t( false !== strpos( $mn, 'data-p="v=grundkurs&amp;gk=e1"' ) && false === strpos( $mn, 'data-p="v=grundkurs&amp;gk=e2"' ) && false !== strpos( $mn, 'mxb-lock' ) && false === strpos( $mn, 'data-p="v=grundkurs&amp;gk=m1"' ), 'Freischaltung: nur Kapitel 1 offen, der Rest mit Schloss' );
@@ -71,5 +71,14 @@ $GLOBALS['MXT_META'][1]['mxagk_vtok'] = array( 'e1' => 1, 'e2' => 1, 'e3' => 1, 
 $mn = mxagk_menu_html(); $t( false !== strpos( $mn, 'data-p="v=grundkurs&amp;gk=m2"' ) && false === strpos( $mn, 'data-p="v=grundkurs&amp;gk=m3"' ), 'Nach Kapitel 5 öffnet sich Modul 1, nach Modul 1 Modul 2' );
 $GLOBALS['MXT_ADMIN'] = true; $GLOBALS['MXT_META'] = array(); $gesehen();
 $mn = mxagk_menu_html(); $t( false === strpos( $mn, 'mxb-lock' ), 'Administratoren sehen alles offen' );
+// Häkchen und Fortschritt
+$GLOBALS['MXT_ADMIN'] = false; $GLOBALS['MXT_META'] = array();
+$mn = mxagk_menu_html(); $t( false !== strpos( $mn, '0 von 5' ) && false === strpos( $mn, 'mxb-ok' ), 'Menü ohne Abschluss: 0 von 5, kein Häkchen' );
+$GLOBALS['MXT_META'][1]['mxagk_vtok'] = array( 'e1' => 1, 'e2' => 1 );
+$mn = mxagk_menu_html(); $t( false !== strpos( $mn, '2 von 5' ) && 2 === substr_count( $mn, 'mxb-ok' ) && false !== strpos( $mn, '<i>✓</i>' ), 'Nach zwei Kapiteln: zwei Häkchen, 2 von 5' );
+$GLOBALS['MXT_META'][1]['mxagk_vtok'] = array_fill_keys( mxagk_einstieg(), 1 );
+$mn = mxagk_menu_html(); $t( false !== strpos( $mn, '5 von 5' ) && false !== strpos( $mn, 'mxb-gkd' ), 'Teil 1 komplett: grün markiert' );
+$o = mxagk_html( 'einfuehrung' ); $t( false !== strpos( $o, 'agk-fin' ) && false !== strpos( $o, '5 von 5' ), 'Übersichtsseite: Häkchen und Fortschritt' );
+$GLOBALS['MXT_ADMIN'] = true; $GLOBALS['MXT_META'] = array(); $gesehen();
 echo $f ? "$f Fehler\n" : "Alle Tests bestanden\n";
 exit( $f ? 1 : 0 );
