@@ -220,6 +220,8 @@ function mxcs_daten() {
 	// Nachtlabor
 	$tr_e = function_exists( 'mxtr_t' ) ? mxcs_tab( mxtr_t( 'eintrag' ), 'datum' ) : $leer;
 	$add( 'Nachtlabor', 'Traumjournal: Eintrag', $tr_e );
+	$add( 'Nachtlabor', 'Intention gesetzt', function_exists( 'mxtr_t' ) ? mxcs_tab( mxtr_t( 'vorsatz' ), 'datum' ) : $leer );
+	$add( 'Nachtlabor', 'Entspannung genutzt', mxcs_meta( 'mxnl_ent', 'mxcs_ts_tag', function ( $k, $x ) { return (int) $x > 0; } ) );
 	$add( 'Nachtlabor', 'Nachtlabor: irgendetwas gemacht (ohne Traumjournal-Einträge)', $ver( array(
 		function_exists( 'mxtr_t' ) ? mxcs_tab( mxtr_t( 'vorsatz' ), 'datum' ) : $leer,
 		mxcs_meta( 'mxnl_tag', 'mxcs_ts_tag', function ( $k, $x ) { return ! empty( $x ); } ),
