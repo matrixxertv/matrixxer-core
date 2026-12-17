@@ -336,27 +336,27 @@ function mxse_hilfe() {
 function mxse_zu_form( $typ, $id, $btn, $conf ) {
 	return '<form method="post" class="mxse-gf" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="return confirm(\'' . esc_js( $conf ) . '\')"><input type="hidden" name="action" value="mxse_zurueck"><input type="hidden" name="typ" value="' . esc_attr( $typ ) . '"><input type="hidden" name="id" value="' . (int) $id . '">' . wp_nonce_field( 'mxse_zurueck', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2 mxco-sm">' . esc_html( $btn ) . '</button></form>';
 }
-function mxes_kurz( $t ) { $t = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( (string) $t ) ) ); return function_exists( 'mb_strlen' ) && mb_strlen( $t ) > 90 ? mb_substr( $t, 0, 90 ) . '…' : $t; }
+function mxeinst_kurz( $t ) { $t = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( (string) $t ) ) ); return function_exists( 'mb_strlen' ) && mb_strlen( $t ) > 90 ? mb_substr( $t, 0, 90 ) . '…' : $t; }
 function mxse_geteilt_html( $uid ) {
 	global $wpdb; $gr = array(); $max = 40;
 	if ( function_exists( 'mxco_t' ) && $wpdb->get_var( "SHOW TABLES LIKE '" . esc_sql( mxco_t( 'eintrag' ) ) . "'" ) ) {
 		foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, woche, tag, text FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d AND geteilt=1 ORDER BY datum DESC LIMIT ' . $max, $uid ) ) as $r ) {
-			$gr['woche'][] = array( '<small>' . esc_html( date_i18n( 'j. M Y', strtotime( $r->tag ) ) ) . ' · Woche ' . (int) $r->woche . '</small>', mxes_kurz( $r->text ), mxse_zu_form( 'woche', $r->id, 'Nicht mehr teilen', 'Diesen Eintrag nicht mehr mit dem BaseCamp teilen? Er bleibt in deinem Journal.' ) );
+			$gr['woche'][] = array( '<small>' . esc_html( date_i18n( 'j. M Y', strtotime( $r->tag ) ) ) . ' · Woche ' . (int) $r->woche . '</small>', mxeinst_kurz( $r->text ), mxse_zu_form( 'woche', $r->id, 'Nicht mehr teilen', 'Diesen Eintrag nicht mehr mit dem BaseCamp teilen? Er bleibt in deinem Journal.' ) );
 		}
 	}
 	if ( function_exists( 'mxer_t' ) && function_exists( 'mxax_t' ) ) {
 		foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT t.id, t.anon, t.datum, p.text FROM ' . mxer_t( 'teil' ) . ' t JOIN ' . mxax_t( 'post' ) . ' p ON p.id=t.post_id WHERE t.user_id=%d AND p.geloescht IS NULL ORDER BY t.datum DESC LIMIT ' . $max, $uid ) ) as $r ) {
-			$gr['erleb'][] = array( '<small>' . esc_html( date_i18n( 'j. M Y', strtotime( $r->datum ) ) ) . ( $r->anon ? ' · anonym' : '' ) . '</small>', mxes_kurz( $r->text ), mxse_zu_form( 'erleb', $r->id, 'Zurücknehmen', 'Den Beitrag im Austausch entfernen? Dein Eintrag im Beobachter bleibt.' ) );
+			$gr['erleb'][] = array( '<small>' . esc_html( date_i18n( 'j. M Y', strtotime( $r->datum ) ) ) . ( $r->anon ? ' · anonym' : '' ) . '</small>', mxeinst_kurz( $r->text ), mxse_zu_form( 'erleb', $r->id, 'Zurücknehmen', 'Den Beitrag im Austausch entfernen? Dein Eintrag im Beobachter bleibt.' ) );
 		}
 	}
 	foreach ( (array) get_posts( array( 'post_type' => 'mx_flux_woche', 'post_status' => 'publish', 'author' => $uid, 'numberposts' => $max, 'meta_key' => 'mxcb_fq_pub', 'meta_value' => '1' ) ) as $p ) {
-		$gr['frage'][] = array( '<small>' . esc_html( get_the_date( 'j. M Y', $p ) ) . ( 'vorname' === get_post_meta( $p->ID, 'mxcb_fq_name', true ) ? '' : ' · anonym' ) . '</small>', mxes_kurz( $p->post_title ), mxse_zu_form( 'frage', $p->ID, 'Wieder nur für mich', 'Frage und Antwort wieder nur für dich sichtbar machen?' ) );
+		$gr['frage'][] = array( '<small>' . esc_html( get_the_date( 'j. M Y', $p ) ) . ( 'vorname' === get_post_meta( $p->ID, 'mxcb_fq_name', true ) ? '' : ' · anonym' ) . '</small>', mxeinst_kurz( $p->post_title ), mxse_zu_form( 'frage', $p->ID, 'Wieder nur für mich', 'Frage und Antwort wieder nur für dich sichtbar machen?' ) );
 	}
 	if ( function_exists( 'mxax_t' ) && $wpdb->get_var( "SHOW TABLES LIKE '" . esc_sql( mxax_t( 'post' ) ) . "'" ) ) {
 		$ohne = function_exists( 'mxer_t' ) ? ' AND id NOT IN (SELECT post_id FROM ' . mxer_t( 'teil' ) . ')' : '';
 		$th = function_exists( 'mxax_themen' ) ? mxax_themen() : array();
 		foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, thema, text, datum FROM ' . mxax_t( 'post' ) . ' WHERE user_id=%d AND geloescht IS NULL' . $ohne . ' ORDER BY datum DESC LIMIT ' . $max, $uid ) ) as $r ) {
-			$gr['beitrag'][] = array( '<small>' . esc_html( date_i18n( 'j. M Y', strtotime( $r->datum ) ) . ' · ' . ( $th[ $r->thema ] ?? 'Austausch' ) ) . '</small>', mxes_kurz( $r->text ), mxse_zu_form( 'beitrag', $r->id, 'Entfernen', 'Diesen Beitrag im Austausch löschen? Antworten darunter verschwinden auch.' ) );
+			$gr['beitrag'][] = array( '<small>' . esc_html( date_i18n( 'j. M Y', strtotime( $r->datum ) ) . ' · ' . ( $th[ $r->thema ] ?? 'Austausch' ) ) . '</small>', mxeinst_kurz( $r->text ), mxse_zu_form( 'beitrag', $r->id, 'Entfernen', 'Diesen Beitrag im Austausch löschen? Antworten darunter verschwinden auch.' ) );
 		}
 	}
 	$tit = array( 'woche' => '📅 52-Wochen-Journal', 'erleb' => '🌍 Erlebnisse im Austausch', 'frage' => '🔮 FLUX-Fragen', 'beitrag' => '💬 Beiträge im Austausch' );
