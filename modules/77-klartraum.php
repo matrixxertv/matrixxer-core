@@ -39,6 +39,9 @@ function mxkt_plan() {
 			'l1_5' => $L( '1.6 Arten der Träume II', 'Parallelräume, Reinkarnationsträume, Heilträume, Doppelträume und PSI-Träume: was die Forschung zeigt und was wir selbst erlebt haben.' ),
 			'l1_6' => $L( '1.7 Klartraum und verwandte Zustände', 'Die Skala der Traumklarheit, falsches Erwachen, Schlaflähmung sowie Mythen und Sicherheit.' ),
 			'l1_7' => $L( '1.8 Sinn der Träume und dein Ziel', 'Wozu wir träumen, warum du luzid träumen willst, realistische Erwartungen und dein Startpunkt.' ),
+			'l1_9' => $L( '1.9 Geschichte und Forschung des Klarträumens', 'Aristoteles und Tibet, Saint-Denys, Tholeys Selbstversuch von 1959, der Nachweis im Schlaflabor mit Augensignalen und der Traum als Quelle von Einfällen.' ),
+			'l1_10' => $L( '1.10 Die sieben Klarheiten und was einen Klartraum ausmacht', 'Klartraum, Fantasie und geführte Bilder, die sieben Klarheiten, hohe Klarheit und wie dein Traum aus Erwartung entsteht.' ),
+			'l1_11' => $L( '1.11 Fragen, Ängste und Sicherheit', 'Ist Klarträumen gefährlich, du kannst jederzeit aufwachen, Angst vor dem Klartraum, Balance zwischen Lenken und Lassen, zwei freie Nächte und kein Druck.' ),
 		) ),
 		'kapitel2' => array( 'titel' => 'Kapitel 2: Traumerinnerung', 'ziel' => 'Verstehen, warum Träume verschwinden, ein Traumtagebuch führen und mit klassischen Techniken und Hilfsmitteln deine Erinnerung Schritt für Schritt steigern.', 'items' => array(
 			'l2_1' => $L( '2.1 Warum wir Träume vergessen', 'Wie Erinnerung funktioniert und was sie bremst: Alkohol, Marihuana, kreisende Gedanken, Müdigkeit, Schlaftabletten, Ängste und Depressionen.' ),
@@ -46,6 +49,8 @@ function mxkt_plan() {
 			'l2_3' => $L( '2.3 Erinnerung steigern: klassische Techniken', 'Suggestion, Meditation, Nord-Süd-Achse, Body Freeze, Assoziation, Traumwache, WBTB und die Traumnacht, dazu vier Übungen.' ),
 			'l2_4' => $L( '2.4 Hilfsmittel', 'Magnetkissen, Leuchtstift, Schlummerwecker, Handy, Binaurale Beats, Voice-Recorder, Mantras und die Übung Duft als Anker.' ),
 			'l2_5' => $L( '2.5 Zusatz: Kräuter und Nahrungsergänzung (freiwillig)', 'Calea, Silene capensis, Passionsblume, Entada rheedii sowie Melatonin, Cholin, Centrophenoxin und Gotu Kola als freiwilliges Angebot.' ),
+			'l2_6' => $L( '2.6 Sanft aufwachen und im Traum bleiben', 'Warum ein lauter Wecker Träume löscht, im Traum bleiben, den Traum mehrmals durchgehen, abends fortsetzen und dein sanfter Morgen.' ),
+			'l2_7' => $L( '2.7 Dein Traumprofil: auswerten und Ziele setzen', 'Zahlen aus dem Tagebuch, vier Regeln für gute Ziele, Kurve und Traumprofil.' ),
 			'e2p' => $T( 'technik', 'Probenacht: Wach-zurück-ins-Bett mit MILD (läuft ab Tag 1 nebenher)', 'Das ist die wirksamste Übung im ganzen Kurs, deshalb startest du sie jetzt und nicht erst in Klasse 5. In einer großen Studie hatten Teilnehmende so schon in der zweiten Woche an etwa jedem sechsten Morgen einen Klartraum. So geht es: Wecker auf etwa 5 bis 6 Stunden nach dem Einschlafen, kurz aufschreiben, was du geträumt hast, 15 Minuten wach bleiben (zum Beispiel ein paar Seiten über Klarträume lesen), dann mit dem Satz „Beim nächsten Traum erkenne ich, dass ich träume“ wieder einschlafen. 2 Nächte pro Woche, am besten vor einem freien Morgen. Die Übung läuft ab sofort neben allen anderen, egal in welcher Klasse du bist: Unter Heute zählt dein Sofort-Pfad die Nächte. Unsere Empfehlung dazu: Nutze von Anfang an die Klarheits-Nachtspur (Heute → Klarheits-Nachtspur, die Klänge dazu findest du unter Binaurale Beats), tagsüber als 5-Minuten-Anker und in der Probenacht ganz leise im zweiten Fenster.', 7 ),
 			'e1' => $T( 'erinnerung', 'Stilles Aufwachen', 'Beim Aufwachen: nicht bewegen, Augen zu, nicht an den Tag denken. 60 bis 120 Sekunden einfach fragen „Was war gerade?“ und warten, ohne zu suchen. Erst dann aufschreiben. Worauf achten: Schon ein Augenaufschlag oder ein Gedanke an Termine kann den Faden reißen lassen.', 3 ),
 			'e2' => $T( 'erinnerung', 'Der Faden rückwärts', 'Nimm das letzte Bild, das noch da ist, und frage: „Was war direkt davor?“ Schritt für Schritt rückwärts, wie wenn du ein Band zurückspulst. Jede Szene kurz festhalten. Worauf achten: Nicht nach dem Anfang suchen, sondern nur nach dem jeweils Vorherigen.', 3 ),
@@ -62,6 +67,10 @@ function mxkt_plan() {
 			'e13' => $T( 'erinnerung', 'Der Ort zuerst', 'Beschreib in einem Satz, wo du warst, bevor du irgendetwas anderes aufschreibst. Orte tragen den Traum und ziehen die Handlung nach.', 3 ),
 			'e14' => $T( 'erinnerung', 'Mittags noch einmal hineinsinken', 'Nimm dir mittags zwei Minuten, schließ die Augen und geh den Traum der Nacht noch einmal durch. Oft kommen jetzt Teile, die am Morgen fehlten.', 3 ),
 			'e15' => $T( 'erinnerung', 'Stift und Licht bereitlegen', 'Leg Heft und Stift so hin, dass du sie im Dunkeln mit einer Hand greifst, am besten mit einem kleinen warmen Licht. Wer nicht erst suchen muss, schreibt schneller und verliert weniger.', 3 ),
+			'e16' => $T( 'erinnerung', 'Traum am Abend fortsetzen', 'Lies abends deinen Eintrag der letzten Nacht, schließ die Augen, stell dir Ort und Menschen mit allen Sinnen vor und lass die Geschichte im Kopf ein Stück weitergehen. Schlaf mit diesem Bild ein. Erwarte nichts, die Absicht genügt.', 3 ),
+			'e17' => $T( 'erinnerung', 'Ziel der Woche', 'Setz dir für die Woche ein konkretes, messbares Ziel zu deinen Träumen (zum Beispiel an fünf Morgen etwas aufschreiben), schwer aber machbar. Am Wochenende zählst du nach und setzt das nächste Ziel. Bei Frust wird das Ziel kleiner, nicht aufgegeben.', 7 ),
+			'e18' => $T( 'erinnerung', 'Meine Erwartung aufschreiben', 'Schreib auf, was du dir vom Klarträumen erwartest und bis wann. Lies es nach vier Wochen noch einmal und vergleiche mit dem, was wirklich war. So siehst du, wie sich deine Erwartung und dein Weg verändern.', 1 ),
+			'e19' => $T( 'erinnerung', 'Zwei freie Nächte pro Woche', 'Gönn dir zwei Nächte pro Woche ohne Üben und ohne Lenken. Du träumst einfach und schreibst am Morgen auf, was kommt. So bleibt der Kontakt zu dem offen, was dein Unbewusstes von sich aus zeigen will.', 7 ),
 		) ),
 		'kapitel3' => array( 'titel' => 'Kapitel 3: Wachheit und Reality Checks', 'ziel' => 'Dein Bewusstsein trainieren, Kritisches Denken, Reality Checks und Traumzeichen kennenlernen und die 2 Checks finden, die dich wirklich wach machen und im Traum auftauchen.', 'items' => array(
 			'l3_6' => $L( '3.1 Was sind Reality Checks?', 'Was ein Reality Check ist, warum du ihn machst, woher die Idee kommt (Tholey, LaBerge), wie er im Traum wirkt, welche Arten es gibt und wie du anfängst.' ),
@@ -70,6 +79,12 @@ function mxkt_plan() {
 			'l3_3' => $L( '3.4 Die 20 Reality Checks', 'Alle 20 Checks einzeln erklärt: Körper-Checks, Sehen und Lesen, Alltag und Technik, Hören, Gedächtnis und Denken, dazu die Traumprobe mit Luna und deine Auswahl.' ),
 			'l3_4' => $L( '3.5 Traumzeichen: Das Unbewusste sendet Hinweise', 'Die acht Arten von Traumzeichen: Ego-Aktionen, Ego-Rollen, Traumpersönlichkeitsaktionen, audielle Aktionen, Zeitumgebung, Szenenveränderungen, Objektveränderungen und Objektplatzierung.' ),
 			'l3_5' => $L( '3.6 Simulation, Imagination und das Mantra Traumdynamit', 'Simulationsübungen, Imaginationsübungen, das Klartraum-Mantra Traumdynamit und dein Übungsplan.' ),
+			'l3_7' => $L( '3.7 Aktives und passives Bewusstheitstraining', 'Erst bewusst fragen, dann wird Wachheit zur Gewohnheit: das Beispiel vom Skifahrer und die handlungsbezogene Absicht.' ),
+			'l3_8' => $L( '3.8 Der Prüfplan: wann du prüfst', 'Fünf bis zehn feste Anlässe am Tag, ein Beispieltag und wie du richtig prüfst.' ),
+			'l3_9' => $L( '3.9 Weitere Prüffragen und der Check nach dem Aufwachen', 'Logik-Test, Reality Breaking, Lichtschalter und Spiegel, Wie bin ich hergekommen? und die Zeitkontinuität nach dem Aufwachen.' ),
+			'l3_10' => $L( '3.10 Selbsterinnerung und die vier Bewusstseinsstufen', 'Warum wir im Alltag halb schlafen, die vier Stufen, Selbsterinnern im Alltag und die Gegenwartsmeditation in zehn Schritten.' ),
+			'l3_11' => $L( '3.11 Dein Traumzeichen-Inventar', 'Vier Gruppen von Traumzeichen, dein Katalog, die Wirksamkeit je Gruppe und deine Zielgruppe.' ),
+			'l3_12' => $L( '3.12 Prospektives Gedächtnis: die Wochenübung', 'Sich an eine Absicht erinnern, die Wochenübung mit Zielereignissen und drei Zufallshandlungen.' ),
 			'c0a' => $T( 'achtsam', 'Tägliche Achtsamkeit (3 bis 5 Minuten)', 'Einmal am Tag 3 bis 5 Minuten ruhig sitzen oder gehen und nur wahrnehmen: Atem, Körper, Geräusche. Wenn Gedanken kommen, sie bemerken und sanft zurückkehren. Das schärft die Wachheit und Aufmerksamkeit, die ein Reality Check braucht. Wer lange meditiert, hat in Studien öfter Klarträume, ein kurzer Kurs allein reicht dafür nicht: am besten dauerhaft. Mach sie parallel zu den Checks und behalte sie auch danach bei.', 7 ),
 			'c0b' => $T( 'check', 'Traumprobe mit Luna (traumartige Szenen)', 'Im Wachleben ist der Check oft zu „normal“. Unter Heute → Traumprobe schreibt dir Luna kurze traumartige Szenen mit Unmöglichem (drei zur Auswahl, aus deinen Traumzeichen). Du gehst hinein, machst mitten in der Szene den Check und suchst, was nicht stimmt. 2 Mal pro Woche, 5 Minuten. So lernt dein Gehirn, den Check dort zu machen, wo er im Traum gebraucht wird.', 7 ),
 			'c1' => $T( 'check', 'Finger durch die Handfläche', 'Mit dem Zeigefinger fest gegen die andere Handfläche drücken und erwarten, dass er durchgeht. Im Traum rutscht er oft hindurch.', 2 ),
@@ -92,6 +107,12 @@ function mxkt_plan() {
 			'c18' => $T( 'check', 'Kopfrechnen', 'Rechne im Kopf eine kleine Aufgabe, zum Beispiel 17 plus 26, und rechne sie noch einmal. Im Traum verändert sich das Ergebnis oder die Zahlen verschwimmen.', 2 ),
 			'c19' => $T( 'check', 'Die Tür und was dahinter liegt', 'Bevor du eine Tür öffnest, frag dich: Ist dahinter wirklich das, was ich erwarte? Im Traum wartet dort oft etwas ganz anderes.', 2 ),
 			'c20' => $T( 'check', 'Gehörtes prüfen', 'Halte kurz inne und lausche, ob die Geräusche zum Ort passen und ob sie gleich bleiben. Im Traum klingt vieles dumpf, doppelt oder unpassend.', 2 ),
+			'c21' => $T( 'achtsam', 'Prüfplan des Tages', 'Schreib dir fünf feste Anlässe für den Tag auf (zum Beispiel Aufzug, Gespräch, Tippfehler, Toilette, Handy) und prüfe bei jedem erst und antworte dann, nie „klar bin ich wach“. Am Abend streichst du, was nicht klappte, und tauschst es aus.', 7 ),
+			'c22' => $T( 'achtsam', 'Logik-Test', 'Einmal bis zweimal am Tag fragst du dich nach vollem Namen, Datum, Telefonnummer und rechnest 5 mal 5. Achte darauf, ob es flüssig geht oder etwas hakt. Im Traum geht das oft schief.', 3 ),
+			'c23' => $T( 'achtsam', 'Reality Breaking', 'Tu ein paar Mal am Tag absichtlich etwas Unerwartetes (einen Gegenstand verkehrt tragen, anders durch den Raum gehen) und beobachte, wie die Welt reagiert. Im Traum führt das oft zum Klarwerden.', 3 ),
+			'c24' => $T( 'achtsam', 'Gegenwartsmeditation in zehn Schritten', 'Einmal am Tag 10 bis 15 Minuten: nacheinander Sehen, Hören, Fühlen, Schmecken, Riechen, Atem, Gefühle, Gedanken, das Ich und das Bewusstsein selbst bemerken. Du merkst, dass du Erleben hast, ohne es zu sein.', 7 ),
+			'c25' => $T( 'achtsam', 'Wochenübung Zielereignisse', 'Sieben Tage lang wählst du jeden Tag drei Alltagsereignisse (zum Beispiel „das nächste Mal, wenn ich eine Tür öffne“) und prüfst bei jedem den Traumzustand. Am Abend zählst du die Treffer.', 7 ),
+			'c26' => $T( 'achtsam', 'Drei Zufallshandlungen', 'Tag 1 eine, Tag 2 zwei, Tag 3 alle drei: hundertmal „Ich träume“ schreiben, einen Raum zehnmal umrunden, die Schuhe fünfmal öffnen und binden. Vergisst du eine, beginnst du von vorn. Das trainiert, dich später an eine Absicht zu erinnern.', 3 ),
 			'c_a' => $A( 'check', 'Auswertung: Deine 2 besten Reality Checks' ),
 			'c_p' => $P( 'check', 'Meilenstein Klasse 3: Reality Checks', 'Du hast mindestens 2 Reality Checks über mindestens 2 Tage ausprobiert, bei denen du im Schnitt wirklich wach warst (3 oder mehr von 5).' ),
 		) ),
@@ -1129,7 +1150,7 @@ function mxkt_start_karte( $it, $k ) {
 		. '<a class="mxk-btn" href="' . esc_url( mxkt_url( array_merge( array( 'v' => 'gespraech', 'k' => $k, 'los' => 1 ), isset( $_GET['u'] ) ? array( 'von' => 'ue' ) : array() ) ) ) . '">' . ( $tr ? '▶ Übung beginnen' : '▶ Stunde beginnen' ) . '</a>' . $par . '</div>';
 }
 // Übungen, die zu einer Lektion gehören (zeigt die Abschlusskarte der Stunde)
-function mxkt_lektion_uebungen( $k ) { $m = array( 'l1_1' => array( 'e1', 'e10', 'c0a' ), 'l2_2' => array( 'e4', 'e7', 'e2', 'e11', 'e12', 'e13' ), 'l2_3' => array( 'e3', 'e5', 'e6', 'e9', 'e14' ), 'l2_4' => array( 'e8', 'e15' ) ); return $m[ $k ] ?? array(); }
+function mxkt_lektion_uebungen( $k ) { $m = array( 'l1_1' => array( 'e1', 'e10', 'c0a' ), 'l1_7' => array( 'e18' ), 'l1_11' => array( 'e19' ), 'l2_6' => array( 'e16' ), 'l2_7' => array( 'e17' ), 'l3_8' => array( 'c21' ), 'l3_9' => array( 'c22', 'c23' ), 'l3_10' => array( 'c24' ), 'l3_12' => array( 'c25', 'c26' ), 'l2_2' => array( 'e4', 'e7', 'e2', 'e11', 'e12', 'e13' ), 'l2_3' => array( 'e3', 'e5', 'e6', 'e9', 'e14' ), 'l2_4' => array( 'e8', 'e15' ) ); return $m[ $k ] ?? array(); }
 function mxkt_kurz( $t, $max = 150 ) {
 	$t = trim( preg_replace( '/\s+/u', ' ', (string) $t ) ); if ( mb_strlen( $t ) <= $max ) { return $t; }
 	$z = mb_substr( $t, 0, $max ); $p = mb_strrpos( $z, '. ' ); if ( false !== $p && $p > 50 ) { return mb_substr( $z, 0, $p + 1 ); }
@@ -2308,8 +2329,8 @@ function mxkt_zusatz_html() {
 function mxkt_uebungen_nach_kapitel_html() {
 	$p = mxkt_prog(); $items = mxkt_items(); $akt = mxkt_aktuell(); $at = mxkt_arten_text(); $o = '';
 	$plan = mxkt_plan(); $ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍' );
-	$k1 = array( 'e2p', 'e1', 'e10', 'c0a', 'k0e', 'k0s', 'k0b' ); $lekmap = array(); // Übung => Lektion, laut Lektionstexten
-	foreach ( array( 'l1_1', 'l2_2', 'l2_3', 'l2_4' ) as $lk ) { foreach ( mxkt_lektion_uebungen( $lk ) as $uid ) { $lekmap[ $uid ] = $lk; } }
+	$k1 = array( 'e2p', 'e1', 'e10', 'c0a', 'k0e', 'k0s', 'k0b', 'e18', 'e19' ); $lekmap = array(); // Übung => Lektion, laut Lektionstexten
+	foreach ( array( 'l1_1', 'l1_7', 'l1_11', 'l2_2', 'l2_3', 'l2_4', 'l2_6', 'l2_7', 'l3_8', 'l3_9', 'l3_10', 'l3_12' ) as $lk ) { foreach ( mxkt_lektion_uebungen( $lk ) as $uid ) { $lekmap[ $uid ] = $lk; } }
 	foreach ( array( 'kapitel1', 'kapitel2', 'kapitel3' ) as $mid ) {
 		if ( ! isset( $plan[ $mid ] ) ) { continue; }
 		$z = ''; $n = 0; $g = 0;
