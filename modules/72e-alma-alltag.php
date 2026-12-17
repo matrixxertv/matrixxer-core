@@ -338,10 +338,10 @@ function mxfa_kacheln_html( $extra = array() ) {
 	if ( ! function_exists( 'mxtf_ok' ) || ! mxtf_ok() ) { return ''; }
 	$st = mxfa_status(); $k = ''; $p = '';
 	foreach ( $extra as $e ) { $k .= mxfa_kachel( $e['id'], $e['ic'], $e['t'], $e['st'], ! empty( $e['an'] ) ); $p .= mxfa_pop( $e['id'], $e['t'], $e['html'] ); }
-	$k .= mxfa_kachel( 'fenster', '⚡', 'Fenster', $st['fenster'][0], $st['fenster'][1] ) . mxfa_kachel( 'nacht', '🌙', 'Nachtschicht', $st['nacht'][0], false, $st['nacht'][2] )
-		. mxfa_kachel( 'radar', '🧭', 'Muster-Radar', $st['radar'][0], $st['radar'][1] ) . mxfa_kachel( 'audio', '🎧', 'Mein Audio', $st['audio'][0], $st['audio'][1] );
-	$p .= mxfa_pop( 'fenster', 'Alma im Alltag', mxfa_karte_inner() ) . mxfa_pop( 'nacht', 'Nachtschicht', mxfa_nacht_html() ) . mxfa_pop( 'radar', 'Muster-Radar', mxfa_radar_html() ) . mxfa_pop( 'audio', 'Mein Audio', mxfa_audio_html() );
-	return mxfa_css() . '<div class="mxfa-wrap"><div class="mxfa-grid">' . $k . '</div>' . $p . '</div>' . mxfa_js() . mxfa_audio_js() . mxfa_popjs();
+	// Seit 1.910.0 nur noch Fenster; Muster-Radar, Nachtschicht und Mein Audio sind von der Startseite entfernt
+	$k .= mxfa_kachel( 'fenster', '⚡', 'Fenster', $st['fenster'][0], $st['fenster'][1] );
+	$p .= mxfa_pop( 'fenster', 'Alma im Alltag', mxfa_karte_inner() );
+	return mxfa_css() . '<div class="mxfa-wrap"><div class="mxfa-grid">' . $k . '</div>' . $p . '</div>' . mxfa_js() . mxfa_popjs();
 }
 
 add_action( 'wp_ajax_mxfa_aktion', function () {

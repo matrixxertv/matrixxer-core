@@ -132,5 +132,13 @@ $r = $lauf( 'mxagk_ue', array( 'op' => 'add', 'id' => '../zzz', 'd' => gmdate( '
 $n0 = count( $GLOBALS['MXT_META'][1]['mxagk_ue'][ $id ] ); $lauf( 'mxagk_ue', array( 'op' => 'del', 'id' => $id, 'eid' => '1' ) ); $t( count( $GLOBALS['MXT_META'][1]['mxagk_ue'][ $id ] ) === $n0 - 1, 'Übung: Eintrag entfernen' );
 preg_match_all( '#<script>(.*?)</script>#s', mxagk_ue_skript(), $mm ); file_put_contents( $argv[1] . '/ue.js', implode( "\n", $mm[1] ) ); $t( false !== strpos( $o, 'agk-ue-d' ) && false !== strpos( mxagk_ue_skript(), 'mxagkUe' ), 'Übung: Formular mit Datumsfeld, Skript einmal pro Seite' );
 $GLOBALS['MXT_META'] = array(); $gesehen();
+// Mein Themen-Kurs: gesperrt, bis der Grundkurs abgeschlossen ist
+$GLOBALS['MXT_ADMIN'] = false; $GLOBALS['MXT_META'] = array();
+$t( ! mxagk_abgeschlossen() && mxagk_themen_gesperrt( true ), 'Themen-Kurs: gesperrt, solange der Grundkurs nicht abgeschlossen ist (sobald der Grundkurs für alle offen ist)' );
+$t( ! mxagk_themen_gesperrt(), 'Themen-Kurs: solange der Grundkurs nur für Administratoren offen ist, bleibt der Themen-Kurs für alle offen' );
+$GLOBALS['MXT_META'][1]['mxagk_vtok'] = array_fill_keys( mxagk_player(), 1 );
+$t( mxagk_abgeschlossen() && ! mxagk_themen_gesperrt( true ), 'Themen-Kurs: öffnet sich nach Abschluss des Grundkurses' );
+$GLOBALS['MXT_ADMIN'] = true; $t( ! mxagk_themen_gesperrt( true ), 'Themen-Kurs: Administratoren sehen immer alles' );
+$GLOBALS['MXT_META'] = array(); $gesehen();
 echo $f ? "$f Fehler\n" : "Alle Tests bestanden\n";
 exit( $f ? 1 : 0 );
