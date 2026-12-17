@@ -25,7 +25,7 @@ function mxagk_einstieg() { return array( 'e1', 'e2', 'e3', 'e4', 'e5' ); }
 // Teil III in der Reihenfolge des Master-PDF: Einstieg in die Aspekte (Kapitel 6–8), Ego, sieben Lektionen, Alma-Lektionen, Vertiefungen
 function mxagk_teil3() { return array( 't3intro', 'e6', 'e7', 'e8', 'ego', 'lek', 'alma5', 'wer', 'haupt12', 'gedanken', 'bewusst', 'bq', 'wid', 'trauma' ); }
 // Anhang: Vorlagen (bestehende Seite) und Begriffsverzeichnis
-function mxagk_anhang() { return array( 'anhang', 'glossar' ); }
+function mxagk_anhang() { return array( 'anhang', 'glossar', 'uebungen' ); }
 // Seiten, die als geführte Geführt mit Alma laufen
 function mxagk_player() { return array_merge( mxagk_einstieg(), mxagk_teil1(), mxagk_teil3() ); }
 function mxagk_reihenfolge() { return array_merge( array( 'einfuehrung' ), mxagk_einstieg(), mxagk_teil1(), mxagk_teil3(), mxagk_anhang() ); }
@@ -38,6 +38,16 @@ function mxagk_url( $k = '' ) {
 }
 function mxagk_p( $k = '' ) { return 'v=grundkurs' . ( '' !== $k ? '&gk=' . $k : '' ); }
 
+// Übungsübersicht: alle Übungen nach Modul, zum Aufklappen und immer wieder Üben
+function mxagk_uebungen_html() {
+	$d = mxagk_daten(); $h = mxagk_kopf( 'Übungsübersicht', 'Alle Übungen auf einen Blick', 'Zum Wiederholen, so oft du willst: Übung antippen und loslegen.' );
+	foreach ( mxagk_reihenfolge() as $k ) {
+		if ( empty( $d[ $k ]['ex'] ) ) { continue; }
+		$h .= '<h4 class="agk-ueb">' . $d[ $k ]['icon'] . ' ' . esc_html( mxagk_kapname( $k ) ) . '</h4>';
+		foreach ( $d[ $k ]['ex'] as $e ) { $h .= mxagk_uebung( $e[0], $e[1], false ); }
+	}
+	return $h;
+}
 // Anzeigename eines Kapitels/einer Lektion mit Nummer (Menü und Übersicht)
 function mxagk_kapname( $k ) {
 	$d = mxagk_daten(); $n = $d[ $k ]['kurz'] ?? $d[ $k ]['titel']; $e = array_search( $k, mxagk_einstieg(), true ); $m = array_search( $k, mxagk_teil1(), true );
@@ -57,7 +67,7 @@ function mxagk_teil_kacheln() {
 function mxagk_menu_html() {
 	$d = mxagk_daten();
 	$a = function ( $ic, $t, $k, $s = '', $cl = '' ) { return '<a class="mxb-i' . $cl . '" data-p="' . esc_attr( mxagk_p( $k ) ) . '" href="' . esc_url( mxagk_url( $k ) ) . '"><i>' . $ic . '</i><span>' . esc_html( $t ) . ( '' !== $s ? '<small>' . esc_html( $s ) . '</small>' : '' ) . '</span></a>'; };
-	$h = $a( '📚', 'Übersicht & Einführung', 'einfuehrung', '', ' mxb-rt' ) . $a( '📎', 'Anhang', 'anhang', 'Vorlagen zum Ausfüllen', ' mxb-rt' ) . $a( '📖', 'Begriffsverzeichnis', 'glossar', '', ' mxb-rt' );
+	$h = $a( '📚', 'Übersicht & Einführung', 'einfuehrung', '', ' mxb-rt' ) . $a( '📎', 'Anhang', 'anhang', 'Vorlagen zum Ausfüllen', ' mxb-rt' ) . $a( '📖', 'Begriffsverzeichnis', 'glossar', '', ' mxb-rt' ) . $a( '🧘', 'Übungsübersicht', 'uebungen', 'Alle Übungen zum Wiederholen', ' mxb-rt' );
 	$p1 = ''; foreach ( mxagk_einstieg() as $k ) { $p1 .= $a( $d[ $k ]['icon'], mxagk_kapname( $k ), $k, '', ' mxb-s' ); }
 	$p2 = ''; foreach ( mxagk_teil1() as $k ) { $p2 .= $a( $d[ $k ]['icon'], mxagk_kapname( $k ), $k, '', ' mxb-s' ); }
 	$p3 = ''; foreach ( mxagk_teil3() as $k ) { $p3 .= $a( $d[ $k ]['icon'], mxagk_kapname( $k ), $k, '', ' mxb-s' ); }
@@ -272,6 +282,7 @@ function mxagk_html( $k = '' ) {
 		foreach ( mxagk_teil3() as $m ) { $h .= mxagk_kachel( $m, $d[ $m ]['icon'], preg_replace( '/^Teil III – /u', '', $d[ $m ]['titel'] ), $d[ $m ]['unter'] ?? '' ); }
 		return $h . '</div>' . mxagk_nav( 't3intro' ) . '</div>';
 	}
+	if ( 'uebungen' === $k ) { return $h . mxagk_uebungen_html() . '</div>'; }
 	if ( 'anhang' === $k ) { return $h . mxagk_kopf( 'Anhang', $d['anhang']['titel'], 'Zum Ausfüllen: dein Fortschritt wird automatisch gespeichert.' ) . mxagk_vorl_html() . '</div>'; }
 	$s = $d[ $k ];
 	$teil = '';

@@ -2134,6 +2134,7 @@ return array(
 		),
 		'ki' => array(  ),
 	),
+	'uebungen' => array( 'titel' => 'Übungsübersicht', 'kurz' => 'Übungsübersicht', 'icon' => '🧘', 'unter' => '', 'bl' => array() ),
 	'glossar' => array(
 		'titel' => 'Begriffsverzeichnis',
 		'kurz' => 'Begriffsverzeichnis',
