@@ -277,7 +277,7 @@ function mxagk_blocks( $bl, $k = '' ) {
 		elseif ( ! $offen && ! $lose ) { $h .= '<div class="agk-box">'; $lose = true; } // Text ohne Abschnitt steht immer auf einer hellen Karte (lesbar)
 		switch ( $b[0] ) {
 			case 'h': $h .= '<details class="agk-d" open><summary>' . esc_html( $b[1] ) . '</summary><div>'; $offen = true; break;
-			case 'p': $h .= '<p>' . esc_html( $b[1] ) . '</p>'; break;
+			case 'p': $h .= '<p>' . esc_html( $b[1] ) . '</p>'; if ( 'e1' === $k && 0 === strpos( (string) $b[1], 'Du kannst die Zahlen einfach hintereinander' ) ) { $h .= mxagk_az_html(); } break;
 			case 'ul': $h .= '<ul>'; foreach ( $b[1] as $x ) { $h .= '<li>' . esc_html( $x ) . '</li>'; } $h .= '</ul>'; break;
 			case 'ex': $h .= '<p><b>' . esc_html( $b[1] ) . '</b></p><ol>'; foreach ( $b[2] as $x ) { $h .= '<li>' . esc_html( $x ) . '</li>'; } $h .= '</ol>' . ( 0 === strpos( trim( (string) $b[1] ), 'Schritt 1 – Ankommen' ) ? '' : mxagk_uebung_form( $k, $b[2] ) ); break;
 			case 'pr': foreach ( $b[1] as $x ) { $h .= '<div class="agk-pr">' . esc_html( $x ) . '</div>'; } break;
@@ -377,7 +377,7 @@ function mxagk_ps_texte() {
 }
 function mxagk_ps_alle() { $x = get_user_meta( get_current_user_id(), 'mxagk_ps', true ); $x = is_array( $x ) ? $x : array(); $x['z'] = is_array( $x['z'] ?? null ) ? $x['z'] : array(); $x['t'] = is_array( $x['t'] ?? null ) ? $x['t'] : array(); return $x; }
 function mxagk_ps_html() {
-	$a = mxagk_ps_alle(); $st = function_exists( 'mxab_start' ) ? (array) ( mxab_start()['w'] ?? array() ) : array();
+	$a = mxagk_ps_alle(); $st = mxagk_az_start()['w'];
 	$h = '<div class="agk-ps" id="agk-ps"><h4>Prüfstein 1: Wo stehe ich nach zwei Wochen?</h4>'
 		. '<p><b>Hier trägst du deinen Prüfstein ein.</b> Ein Prüfstein misst, er löst nichts. Du gibst dir noch einmal für dieselben sechs Bereiche eine Zahl von 1 (sehr belastet) bis 10 (ganz in Ordnung) und siehst so schwarz auf weiß, was sich bewegt hat.</p>'
 		. '<ul class="agk-ll-ex"><li><b>Ausgangszahl:</b> Das sind die Zahlen aus Kapitel 1, Schritt „Wo stehe ich?“. Hast du sie damals nur gesagt und nicht notiert, trag sie hier nach, die erste Zahl, die dir einfällt.</li><li><b>Jetzt:</b> Deine Zahl von heute, ehrlich und ohne Druck. Es geht nicht darum, höher zu liegen, sondern zu sehen, wo du stehst.</li><li><b>Beleg:</b> Ein Satz dazu, wann dir die Veränderung aufgefallen ist. Aus dem Alltag, nicht aus der Theorie.</li></ul><div class="agk-ps-l">';
@@ -391,16 +391,25 @@ function mxagk_ps_html() {
 	}
 	$h .= '</div>';
 	foreach ( mxagk_ps_texte() as $k => $l ) { $h .= '<div class="agk-vc"><label>' . esc_html( $l ) . '<textarea rows="3" maxlength="1500" data-t="' . esc_attr( $k ) . '">' . esc_textarea( (string) ( $a['t'][ $k ] ?? '' ) ) . '</textarea></label></div>'; }
-	$css = '<style>.mxagk .agk-ps{padding:16px 18px;background:#f6efdc;margin:0}.mxagk .agk-ps,.mxagk .agk-ps h4,.mxagk .agk-ps p,.mxagk .agk-ps label,.mxagk .agk-ps b,.mxagk .agk-ps li,.mxagk .agk-ps input,.mxagk .agk-ps textarea,.mxagk .agk-ps span{color:#2b2210!important;-webkit-text-fill-color:#2b2210!important}.mxagk .agk-ps h4{margin:0 0 6px}.mxagk .agk-ps .agk-ll-ex{margin:6px 0 12px;padding-left:20px;font-size:.88rem;line-height:1.45}.mxagk .agk-ps .agk-vc{border:1px solid #e3cf95;border-radius:14px;background:#fffdf6;padding:10px 12px;margin:0 0 8px}.mxagk .agk-ps label{display:block;font-size:.8rem;font-weight:700}.mxagk .agk-ps input,.mxagk .agk-ps textarea{width:100%;box-sizing:border-box;padding:8px;border:1px solid #d9b95f;border-radius:10px;background:#fffaf0;font:inherit;margin-top:3px}.mxagk .agk-ps .agk-ps-g{display:grid;grid-template-columns:1fr 1fr 70px;gap:10px;align-items:end;margin-top:6px}.mxagk .agk-ps .agk-ps-b{grid-column:1/-1}.mxagk .agk-ps .agk-ps-d{font-weight:800;text-align:center;padding-bottom:10px}.mxagk .agk-ps-st{font-size:.8rem;min-height:1.2em}</style>';
+	$css = '<style>.mxagk .agk-ps{padding:16px 18px;background:#f6efdc;margin:0}.mxagk .agk-ps,.mxagk .agk-ps h4,.mxagk .agk-ps p,.mxagk .agk-ps label,.mxagk .agk-ps b,.mxagk .agk-ps li,.mxagk .agk-ps input,.mxagk .agk-ps textarea,.mxagk .agk-ps span{color:#2b2210!important;-webkit-text-fill-color:#2b2210!important}.mxagk .agk-ps h4{margin:0 0 6px}.mxagk .agk-ps .agk-ll-ex{margin:6px 0 12px;padding-left:20px;font-size:.88rem;line-height:1.45}.mxagk .agk-ps .agk-vc{border:1px solid #e3cf95;border-radius:14px;background:#fffdf6;padding:10px 12px;margin:0 0 8px}.mxagk .agk-ps label{display:block;font-size:.8rem;font-weight:700}.mxagk .agk-ps input,.mxagk .agk-ps textarea{width:100%;box-sizing:border-box;padding:8px;border:1px solid #d9b95f;border-radius:10px;background:#fffaf0;font:inherit;margin-top:3px}.mxagk .agk-ps .agk-ps-g{display:grid;grid-template-columns:1fr 1fr 70px;gap:10px;align-items:end;margin-top:6px}.mxagk .agk-ps .agk-ps-b{grid-column:1/-1}.mxagk .agk-ps .agk-ps-d{font-weight:800;text-align:center;padding-bottom:10px}.mxagk .agk-ps-st{font-size:.8rem;min-height:1.2em}.mxagk .agk-ps button{padding:10px 16px;border:0;border-radius:12px;background:linear-gradient(135deg,#f6e2a0,#e3c675);font-weight:800;cursor:pointer;font:inherit;font-weight:800}.mxagk .agk-ps .agk-ps-hint{font-size:.8rem;margin:8px 0 0}.mxagk .agk-ps .agk-ps-tw{overflow-x:auto}.mxagk .agk-ps table{width:100%;border-collapse:collapse;font-size:.85rem;background:#fffdf6}.mxagk .agk-ps th,.mxagk .agk-ps td{color:#2b2210!important;-webkit-text-fill-color:#2b2210!important;padding:6px 6px;border-bottom:1px solid #e3cf95;text-align:center}.mxagk .agk-ps th:first-child,.mxagk .agk-ps td:first-child{text-align:left}.mxagk .agk-ps details.agk-ps-e{border:1px solid #e3cf95;border-radius:12px;background:#fffdf6;padding:8px 10px;margin:8px 0 0}.mxagk .agk-ps details.agk-ps-e summary{cursor:pointer}.mxagk .agk-ps small{color:#2b2210!important;-webkit-text-fill-color:#2b2210!important}</style>';
 	$js = <<<'JS'
 (function(){var R=document.getElementById("agk-ps");if(!R||R._d)return;R._d=1;var U=%U%,N=%N%,S=R.querySelector(".agk-ps-st"),T={};
 function call(d){var f=new FormData();f.append("action","mxagk_ps");f.append("_ajax_nonce",N);for(var k in d){f.append(k,d[k])}fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){S.textContent=j&&j.success?"Gespeichert":((j&&j.data)||"Nicht gespeichert.")}).catch(function(){S.textContent="Nicht gespeichert, bitte noch einmal."})}
 function dl(row){var a=parseInt(row.querySelector("[data-f=a]").value,10),j=parseInt(row.querySelector("[data-f=j]").value,10),d=row.querySelector(".agk-ps-d");d.textContent=(isNaN(a)||isNaN(j))?"":((j-a>0?"+":"")+(j-a))}
 R.querySelectorAll(".agk-ps-row").forEach(function(row){var k=row.getAttribute("data-k");dl(row);row.querySelectorAll("[data-f]").forEach(function(i){var f=i.getAttribute("data-f");i.addEventListener("input",function(){dl(row);clearTimeout(T[k+f]);T[k+f]=setTimeout(function(){call({k:k,f:f,v:i.value})},500)})})});
-R.querySelectorAll("[data-t]").forEach(function(i){var k=i.getAttribute("data-t");i.addEventListener("input",function(){clearTimeout(T[k]);T[k]=setTimeout(function(){call({k:k,f:"t",v:i.value})},700)})})})();
+R.querySelectorAll("[data-t]").forEach(function(i){var k=i.getAttribute("data-t");i.addEventListener("input",function(){clearTimeout(T[k]);T[k]=setTimeout(function(){call({k:k,f:"t",v:i.value})},700)})});
+var H=R.querySelector(".agk-ps-hl"),B=R.querySelector(".agk-ps-add"),DD=R.querySelector(".agk-ps-dt");
+function loc(){var d=new Date(),m=d.getMonth()+1,t=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(t<10?"0":"")+t}
+if(DD&&!DD.value)DD.value=loc();
+function h2(d,done){var f=new FormData();f.append("action","mxagk_psh");f.append("_ajax_nonce",N);for(var k in d){f.append(k,d[k])}S.textContent="Speichert …";fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){S.textContent="Gespeichert ✓";H.innerHTML=j.data.html;if(done)done()}else{S.textContent=(j&&j.data)||"Nicht gespeichert."}}).catch(function(){S.textContent="Nicht gespeichert, bitte noch einmal."})}
+if(B)B.addEventListener("click",function(){var z={},t={},any=false;R.querySelectorAll(".agk-ps-row").forEach(function(row){var k=row.getAttribute("data-k"),g=function(f){return row.querySelector("[data-f="+f+"]").value.trim()};z[k]={a:g("a"),j:g("j"),b:g("b")};if(z[k].j||z[k].b)any=true});R.querySelectorAll("[data-t]").forEach(function(i){t[i.getAttribute("data-t")]=i.value.trim();if(i.value.trim())any=true});if(!any){S.textContent="Trag zuerst etwas ein.";return}for(var x in T)clearTimeout(T[x]);h2({op:"add",d:(DD&&DD.value)?DD.value:loc(),z:JSON.stringify(z),t:JSON.stringify(t)},function(){R.querySelectorAll(".agk-ps-row").forEach(function(row){row.querySelector("[data-f=j]").value="";row.querySelector("[data-f=b]").value="";dl(row)});R.querySelectorAll("[data-t]").forEach(function(i){i.value=""})})});
+R.addEventListener("click",function(e){var b=e.target.closest?e.target.closest(".agk-ps-del"):null;if(!b)return;if(!confirm("Diesen Eintrag entfernen?"))return;h2({op:"del",eid:b.getAttribute("data-id")})});
+})();
 JS;
 	$js = str_replace( array( '%U%', '%N%' ), array( wp_json_encode( admin_url( 'admin-ajax.php' ) ), wp_json_encode( wp_create_nonce( 'mxagk' ) ) ), $js );
-	return mxagk_fm_wrap( 'Prüfstein 1', $css . $h . '<div class="agk-ps-st"></div></div><script>' . $js . '</script>' );
+	$neu = '<div class="agk-vc"><label>Datum<input type="date" class="agk-ps-dt" value=""></label><p style="margin:8px 0 0"><button type="button" class="agk-ps-add">Als Eintrag mit Datum speichern</button></p>'
+		. '<p class="agk-ps-hint">Damit hältst du diesen Prüfstein fest. Danach sind die Felder wieder leer. Beim nächsten Prüfstein (Prüfstein 2 und 3 wiederholen ihn) trägst du neu ein und siehst unten den Verlauf.</p></div>';
+	return mxagk_fm_wrap( 'Prüfstein 1, 2 und 3', $css . $h . $neu . '<div class="agk-ps-st"></div><h4 style="margin-top:12px">Mein Verlauf</h4><div class="agk-ps-hl">' . mxagk_ps_verlauf_html() . '</div></div><script>' . $js . '</script>' );
 }
 add_action( 'wp_ajax_mxagk_ps', function () {
 	check_ajax_referer( 'mxagk' ); if ( ! mxagk_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
@@ -413,6 +422,95 @@ add_action( 'wp_ajax_mxagk_ps', function () {
 		$a['z'][ $k ][ $f ] = 'b' === $f ? mb_substr( sanitize_text_field( $v ), 0, 300 ) : ( '' === $v ? '' : (string) max( 1, min( 10, (int) $v ) ) );
 	}
 	update_user_meta( get_current_user_id(), 'mxagk_ps', $a ); wp_send_json_success();
+} );
+// Kapitel 1, Schritt 2: Formular für die Ausgangszahlen. Sie liegen dort, wo Alma Basis sie sucht (mxab_z.start), und der Prüfstein füllt sie vor.
+function mxagk_az_start() {
+	if ( function_exists( 'mxab_start' ) ) { $x = (array) mxab_start(); return array( 'ts' => (int) ( $x['ts'] ?? 0 ), 'w' => (array) ( $x['w'] ?? array() ) ); }
+	$m = get_user_meta( get_current_user_id(), 'mxab_z', true ); $x = is_array( $m ) && is_array( $m['start'] ?? null ) ? $m['start'] : array();
+	return array( 'ts' => (int) ( $x['ts'] ?? 0 ), 'w' => (array) ( $x['w'] ?? array() ) );
+}
+function mxagk_az_html() {
+	$st = mxagk_az_start(); $w = $st['w'];
+	$h = '<div class="agk-ps agk-az" id="agk-az"><h4>Meine Ausgangszahlen</h4>'
+		. '<p><b>Hier trägst du deine Ausgangszahlen ein.</b> Für jeden Bereich eine Zahl von 1 (sehr belastet) bis 10 (ganz in Ordnung), die erste, die dir einfällt. Es gibt kein Richtig und kein Falsch.</p>'
+		. '<p style="font-size:.86rem">Die Zahlen werden beim Eintippen gespeichert. Im Prüfstein (Kapitel 5) stehen sie dann schon als Ausgangszahlen da, und du siehst, was sich bewegt hat. Du kannst sie später jederzeit ändern.</p><div class="agk-ps-l">';
+	foreach ( mxagk_ps_bereiche() as $k => $n ) {
+		$h .= '<div class="agk-vc agk-az-row" data-k="' . esc_attr( $k ) . '"><label>' . esc_html( $n ) . '<input type="number" inputmode="numeric" min="1" max="10" data-f="a" value="' . esc_attr( isset( $w[ $k ] ) ? (string) (int) $w[ $k ] : '' ) . '"></label></div>';
+	}
+	$css = '<style>.mxagk .agk-az{padding:16px 18px;background:#f6efdc;margin:0}.mxagk .agk-az,.mxagk .agk-az h4,.mxagk .agk-az p,.mxagk .agk-az label,.mxagk .agk-az b,.mxagk .agk-az input,.mxagk .agk-az span{color:#2b2210!important;-webkit-text-fill-color:#2b2210!important}.mxagk .agk-az h4{margin:0 0 6px}.mxagk .agk-az .agk-ps-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mxagk .agk-az .agk-vc{border:1px solid #e3cf95;border-radius:14px;background:#fffdf6;padding:10px 12px;margin:0}.mxagk .agk-az label{display:block;font-size:.82rem;font-weight:700}.mxagk .agk-az input{width:100%;box-sizing:border-box;padding:8px;border:1px solid #d9b95f;border-radius:10px;background:#fffaf0;font:inherit;margin-top:3px}.mxagk .agk-az .agk-ps-st{font-size:.8rem;min-height:1.2em;margin-top:8px}@media(max-width:560px){.mxagk .agk-az .agk-ps-l{grid-template-columns:1fr}}</style>';
+	$js = <<<'JS'
+(function(){var R=document.getElementById("agk-az");if(!R||R._d)return;R._d=1;var U=%U%,N=%N%,S=R.querySelector(".agk-ps-st"),T={};
+function call(d){var f=new FormData();f.append("action","mxagk_az");f.append("_ajax_nonce",N);for(var k in d){f.append(k,d[k])}S.textContent="Speichert …";fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){S.textContent=j&&j.success?"Gespeichert ✓":((j&&j.data)||"Nicht gespeichert.")}).catch(function(){S.textContent="Nicht gespeichert, bitte noch einmal."})}
+R.querySelectorAll(".agk-az-row").forEach(function(row){var k=row.getAttribute("data-k"),i=row.querySelector("input");i.addEventListener("input",function(){clearTimeout(T[k]);T[k]=setTimeout(function(){call({k:k,v:i.value})},500)})})})();
+JS;
+	$js = str_replace( array( '%U%', '%N%' ), array( wp_json_encode( admin_url( 'admin-ajax.php' ) ), wp_json_encode( wp_create_nonce( 'mxagk' ) ) ), $js );
+	return mxagk_fm_wrap( 'Meine Ausgangszahlen (Kapitel 1)', $css . $h . '</div><div class="agk-ps-st"></div></div><script>' . $js . '</script>' );
+}
+add_action( 'wp_ajax_mxagk_az', function () {
+	check_ajax_referer( 'mxagk' ); if ( ! mxagk_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
+	$k = sanitize_key( $_POST['k'] ?? '' ); $v = trim( (string) wp_unslash( $_POST['v'] ?? '' ) );
+	if ( ! isset( mxagk_ps_bereiche()[ $k ] ) ) { wp_send_json_error( 'Ungültig.' ); }
+	$m = get_user_meta( get_current_user_id(), 'mxab_z', true ); $m = is_array( $m ) ? $m : array();
+	$st = mxagk_az_start(); $w = $st['w'];
+	if ( '' === $v ) { unset( $w[ $k ] ); } else { $w[ $k ] = max( 1, min( 10, (int) $v ) ); }
+	if ( $w ) { $m['start'] = array( 'ts' => $st['ts'] ?: time(), 'w' => $w ); } else { unset( $m['start'] ); }
+	update_user_meta( get_current_user_id(), 'mxab_z', $m );
+	// Der Prüfstein folgt der geänderten Ausgangszahl
+	$ps = mxagk_ps_alle(); if ( isset( $ps['z'][ $k ]['a'] ) ) { unset( $ps['z'][ $k ]['a'] ); update_user_meta( get_current_user_id(), 'mxagk_ps', $ps ); }
+	wp_send_json_success();
+} );
+// Prüfstein: Einträge mit Datum (Prüfstein 1, 2 und 3 wiederholen dasselbe), dazu der Verlauf aller Zahlen
+function mxagk_ps_verlauf_html() {
+	$a = mxagk_ps_alle(); $e = array_values( (array) ( $a['h'] ?? array() ) );
+	if ( ! $e ) { return '<p class="agk-ps-leer">Noch kein Eintrag. Sobald du speicherst, steht er hier mit Datum.</p>'; }
+	usort( $e, function ( $x, $y ) { return strcmp( (string) ( $x['d'] ?? '' ), (string) ( $y['d'] ?? '' ) ) ?: ( (int) ( $x['id'] ?? 0 ) <=> (int) ( $y['id'] ?? 0 ) ); } );
+	$aus = mxagk_az_start()['w'];
+	foreach ( $e as $x ) { foreach ( (array) ( $x['z'] ?? array() ) as $k => $z ) { if ( ! isset( $aus[ $k ] ) && isset( $z['a'] ) ) { $aus[ $k ] = (int) $z['a']; } } }
+	$h = '<div class="agk-ps-tw"><table class="agk-ps-t"><thead><tr><th>Bereich</th><th>Ausgang</th>';
+	foreach ( $e as $x ) { $h .= '<th>' . esc_html( mxagk_ue_datum( (string) ( $x['d'] ?? '' ) ) ) . '</th>'; }
+	$h .= '<th>Veränderung</th></tr></thead><tbody>';
+	foreach ( mxagk_ps_bereiche() as $k => $n ) {
+		$h .= '<tr><td>' . esc_html( $n ) . '</td><td>' . ( isset( $aus[ $k ] ) ? (int) $aus[ $k ] : '–' ) . '</td>'; $letzte = null;
+		foreach ( $e as $x ) { $j = $x['z'][ $k ]['j'] ?? ''; if ( '' !== (string) $j ) { $letzte = (int) $j; } $h .= '<td>' . ( '' !== (string) $j ? (int) $j : '–' ) . '</td>'; }
+		$d = ( null !== $letzte && isset( $aus[ $k ] ) ) ? $letzte - (int) $aus[ $k ] : null;
+		$h .= '<td><b>' . ( null === $d ? '–' : ( $d > 0 ? '+' : '' ) . $d ) . '</b></td></tr>';
+	}
+	$h .= '</tbody></table></div><p class="agk-ps-hint">Veränderung: dein letzter Wert im Vergleich zur Ausgangszahl.</p>';
+	$tx = mxagk_ps_texte();
+	foreach ( array_reverse( $e ) as $x ) {
+		$in = '';
+		foreach ( (array) ( $x['z'] ?? array() ) as $k => $z ) {
+			if ( ! isset( mxagk_ps_bereiche()[ $k ] ) ) { continue; }
+			$in .= '<p><b>' . esc_html( mxagk_ps_bereiche()[ $k ] ) . '</b>: ' . ( isset( $z['j'] ) ? (int) $z['j'] . ' von 10' : '' ) . ( '' !== (string) ( $z['b'] ?? '' ) ? '<br><small>' . esc_html( (string) $z['b'] ) . '</small>' : '' ) . '</p>';
+		}
+		foreach ( (array) ( $x['t'] ?? array() ) as $k => $v ) { if ( isset( $tx[ $k ] ) && '' !== (string) $v ) { $in .= '<p><small>' . esc_html( $tx[ $k ] ) . '</small><br>' . esc_html( (string) $v ) . '</p>'; } }
+		$h .= '<details class="agk-ps-e"><summary><b>' . esc_html( mxagk_ue_datum( (string) ( $x['d'] ?? '' ) ) ) . '</b> · Prüfstein-Eintrag</summary><div>' . $in . '<button type="button" class="agk-ps-del" data-id="' . (int) ( $x['id'] ?? 0 ) . '">Eintrag entfernen</button></div></details>';
+	}
+	return $h;
+}
+add_action( 'wp_ajax_mxagk_psh', function () {
+	check_ajax_referer( 'mxagk' ); if ( ! mxagk_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
+	$a = mxagk_ps_alle(); $h = array_values( (array) ( $a['h'] ?? array() ) ); $op = sanitize_key( $_POST['op'] ?? '' );
+	if ( 'add' === $op ) {
+		if ( count( $h ) >= 60 ) { wp_send_json_error( 'Das sind genug Einträge.' ); }
+		$d = (string) ( $_POST['d'] ?? '' ); $ts = strtotime( $d . ' 12:00:00 UTC' ); if ( ! preg_match( '/^\d{4}-\d\d-\d\d$/', $d ) || ! $ts || abs( $ts - time() ) > 3 * DAY_IN_SECONDS ) { $d = gmdate( 'Y-m-d' ); }
+		$zr = json_decode( (string) wp_unslash( $_POST['z'] ?? '{}' ), true ); $zr = is_array( $zr ) ? $zr : array(); $tr = json_decode( (string) wp_unslash( $_POST['t'] ?? '{}' ), true ); $tr = is_array( $tr ) ? $tr : array();
+		$z = array();
+		foreach ( mxagk_ps_bereiche() as $k => $n ) {
+			$x = is_array( $zr[ $k ] ?? null ) ? $zr[ $k ] : array(); $e = array();
+			foreach ( array( 'a', 'j' ) as $f ) { $v = trim( (string) ( $x[ $f ] ?? '' ) ); if ( '' !== $v ) { $e[ $f ] = (string) max( 1, min( 10, (int) $v ) ); } }
+			$b = mb_substr( sanitize_text_field( (string) ( $x['b'] ?? '' ) ), 0, 300 ); if ( '' !== $b ) { $e['b'] = $b; }
+			if ( isset( $e['j'] ) || isset( $e['b'] ) ) { $z[ $k ] = $e; }
+		}
+		$t = array(); foreach ( mxagk_ps_texte() as $k => $l ) { $v = mb_substr( sanitize_textarea_field( (string) ( $tr[ $k ] ?? '' ) ), 0, 1500 ); if ( '' !== $v ) { $t[ $k ] = $v; } }
+		if ( ! $z && ! $t ) { wp_send_json_error( 'Trag zuerst etwas ein.' ); }
+		$nid = $h ? max( array_map( function ( $x ) { return (int) ( $x['id'] ?? 0 ); }, $h ) ) + 1 : 1; $h[] = array( 'id' => $nid, 'd' => $d, 'z' => $z, 't' => $t );
+		// Die Eingabefelder beginnen für den nächsten Prüfstein neu, die Ausgangszahlen bleiben
+		foreach ( array_keys( mxagk_ps_bereiche() ) as $k ) { unset( $a['z'][ $k ]['j'], $a['z'][ $k ]['b'] ); } $a['t'] = array();
+	} elseif ( 'del' === $op ) {
+		$del = (int) ( $_POST['eid'] ?? 0 ); $h = array_values( array_filter( $h, function ( $x ) use ( $del ) { return (int) ( $x['id'] ?? 0 ) !== $del; } ) );
+	} else { wp_send_json_error( 'Unbekannte Aktion.' ); }
+	$a['h'] = $h; update_user_meta( get_current_user_id(), 'mxagk_ps', $a ); wp_send_json_success( array( 'html' => mxagk_ps_verlauf_html() ) );
 } );
 // Übungsformular: Meine Lebenslinie (Kapitel 4, Übung 1). Einträge unbegrenzt, Felder in mxagk_ll_felder() leicht erweiterbar.
 function mxagk_ll_felder() {

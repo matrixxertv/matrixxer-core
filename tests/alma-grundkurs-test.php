@@ -132,6 +132,31 @@ $r = $lauf( 'mxagk_ue', array( 'op' => 'add', 'id' => '../zzz', 'd' => gmdate( '
 $n0 = count( $GLOBALS['MXT_META'][1]['mxagk_ue'][ $id ] ); $lauf( 'mxagk_ue', array( 'op' => 'del', 'id' => $id, 'eid' => '1' ) ); $t( count( $GLOBALS['MXT_META'][1]['mxagk_ue'][ $id ] ) === $n0 - 1, 'Übung: Eintrag entfernen' );
 preg_match_all( '#<script>(.*?)</script>#s', mxagk_ue_skript(), $mm ); file_put_contents( $argv[1] . '/ue.js', implode( "\n", $mm[1] ) ); $t( false !== strpos( $o, 'agk-ue-d' ) && false !== strpos( mxagk_ue_skript(), 'mxagkUe' ), 'Übung: Formular mit Datumsfeld, Skript einmal pro Seite' );
 $GLOBALS['MXT_META'] = array(); $gesehen();
+// Kapitel 1: Ausgangszahlen als Formular; Prüfstein mit Datum und Verlauf
+$GLOBALS['MXT_ADMIN'] = true; $GLOBALS['MXT_META'] = array(); $gesehen();
+$o = mxagk_html( 'e1' ); $t( false !== strpos( $o, 'agk-az-row' ) && false !== strpos( $o, 'Meine Ausgangszahlen' ) && false !== strpos( $o, '<details class="agk-fm"' ), 'Kapitel 1: Formular für die Ausgangszahlen (eingeklappt)' );
+$t( 6 === substr_count( $o, 'agk-az-row' ) - substr_count( $o, '.agk-az-row' ), 'Kapitel 1: sechs Bereiche' );
+$r = $lauf( 'mxagk_az', array( 'k' => 'selbstwert', 'v' => '4' ) ); $lauf( 'mxagk_az', array( 'k' => 'beziehung', 'v' => '15' ) );
+$m = $GLOBALS['MXT_META'][1]['mxab_z']['start']; $t( ! empty( $r['success'] ) && 4 === $m['w']['selbstwert'] && 10 === $m['w']['beziehung'] && $m['ts'] > 0, 'Ausgangszahlen werden gespeichert (1–10 begrenzt, mit Zeitpunkt)' );
+$r = $lauf( 'mxagk_az', array( 'k' => 'zzz', 'v' => '3' ) ); $t( empty( $r['success'] ), 'Ausgangszahlen: unbekannter Bereich abgelehnt' );
+$o = mxagk_html( 'e5' ); $t( preg_match( '/data-k="selbstwert".*?data-f="a"[^>]*value="4"/s', $o ) === 1, 'Prüfstein: Ausgangszahl kommt aus Kapitel 1' );
+$lauf( 'mxagk_ps', array( 'k' => 'selbstwert', 'f' => 'a', 'v' => '7' ) ); $lauf( 'mxagk_az', array( 'k' => 'selbstwert', 'v' => '3' ) );
+$t( ! isset( $GLOBALS['MXT_META'][1]['mxagk_ps']['z']['selbstwert']['a'] ) && 3 === $GLOBALS['MXT_META'][1]['mxab_z']['start']['w']['selbstwert'], 'Geänderte Ausgangszahl aus Kapitel 1 ersetzt die alte im Prüfstein' );
+$lauf( 'mxagk_az', array( 'k' => 'beziehung', 'v' => '' ) ); $t( ! isset( $GLOBALS['MXT_META'][1]['mxab_z']['start']['w']['beziehung'] ), 'Ausgangszahl lässt sich wieder leeren' );
+$lauf( 'mxagk_ps', array( 'k' => 'selbstwert', 'f' => 'j', 'v' => '6' ) ); $lauf( 'mxagk_ps', array( 'k' => 'o', 'f' => 't', 'v' => 'Ich sehe es früher' ) );
+$zj = json_encode( array( 'selbstwert' => array( 'a' => '3', 'j' => '6', 'b' => 'Am Montag ruhig geblieben' ), 'geld' => array( 'a' => '', 'j' => '', 'b' => '' ) ) ); $tj = json_encode( array( 'o' => 'Ich sehe es früher', 'u' => '' ) );
+$r = $lauf( 'mxagk_psh', array( 'op' => 'add', 'd' => gmdate( 'Y-m-d' ), 'z' => $zj, 't' => $tj ) );
+$a = $GLOBALS['MXT_META'][1]['mxagk_ps']; $t( ! empty( $r['success'] ) && 1 === count( $a['h'] ) && '6' === $a['h'][0]['z']['selbstwert']['j'] && ! isset( $a['h'][0]['z']['geld'] ) && 'Ich sehe es früher' === $a['h'][0]['t']['o'], 'Prüfstein: Eintrag mit Datum gespeichert (leere Bereiche weggelassen)' );
+$t( ! isset( $a['z']['selbstwert']['j'] ) && empty( $a['t'] ), 'Prüfstein: Felder beginnen nach dem Speichern neu' );
+$t( false !== strpos( $r['data']['html'], 'Prüfstein-Eintrag' ) && false !== strpos( $r['data']['html'], '+3' ), 'Prüfstein: Verlauf zeigt Veränderung zur Ausgangszahl (3 → 6 = +3)' );
+$zj2 = json_encode( array( 'selbstwert' => array( 'a' => '3', 'j' => '9', 'b' => '' ) ) ); $r = $lauf( 'mxagk_psh', array( 'op' => 'add', 'd' => '1999-01-01', 'z' => $zj2, 't' => '{}' ) );
+$t( 2 === count( $GLOBALS['MXT_META'][1]['mxagk_ps']['h'] ) && false === strpos( $r['data']['html'], '01.01.1999' ) && false !== strpos( $r['data']['html'], '+6' ), 'Prüfstein: zweiter Eintrag, Verlauf mit zwei Spalten, unmögliches Datum ersetzt' );
+$r = $lauf( 'mxagk_psh', array( 'op' => 'add', 'd' => gmdate( 'Y-m-d' ), 'z' => '{}', 't' => '{}' ) ); $t( empty( $r['success'] ), 'Prüfstein: leerer Eintrag abgelehnt' );
+$r = $lauf( 'mxagk_psh', array( 'op' => 'blub' ) ); $t( empty( $r['success'] ), 'Prüfstein: unbekannte Aktion abgelehnt' );
+$eid = $GLOBALS['MXT_META'][1]['mxagk_ps']['h'][0]['id']; $lauf( 'mxagk_psh', array( 'op' => 'del', 'eid' => (string) $eid ) ); $t( 1 === count( $GLOBALS['MXT_META'][1]['mxagk_ps']['h'] ), 'Prüfstein: Eintrag entfernen' );
+$o = mxagk_html( 'e5' ); $t( false !== strpos( $o, 'agk-ps-add' ) && false !== strpos( $o, 'Mein Verlauf' ), 'Prüfstein-Formular: Knopf „Als Eintrag mit Datum speichern“ und Verlauf' );
+foreach ( array( 'ps' => $o, 'az' => mxagk_az_html() ) as $nm => $ht ) { preg_match_all( '#<script>(.*?)</script>#s', $ht, $mm ); file_put_contents( $argv[1] . '/' . $nm . '.js', implode( "\n", $mm[1] ) ); }
+$GLOBALS['MXT_META'] = array(); $gesehen();
 // Mein Themen-Kurs: gesperrt, bis der Grundkurs abgeschlossen ist
 $GLOBALS['MXT_ADMIN'] = false; $GLOBALS['MXT_META'] = array();
 $t( ! mxagk_abgeschlossen() && mxagk_themen_gesperrt( true ), 'Themen-Kurs: gesperrt, solange der Grundkurs nicht abgeschlossen ist (sobald der Grundkurs für alle offen ist)' );
