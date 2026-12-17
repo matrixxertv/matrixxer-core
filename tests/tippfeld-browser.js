@@ -44,7 +44,7 @@ const PORT = 8799, B = 'http://127.0.0.1:' + PORT, SH = process.env.SHOTS || '';
 			const kz = p.locator( '.mxtp input' ).nth( 1 ); await kz.scrollIntoViewIfNeeded(); await kz.type( 'brustsp' ); await kz.press( 'Enter' ); await wart( 1, 'Brustspannen' ); ok( name + ': Zyklus-Beschwerde bei „Was meldet dein Körper?“', true ); await p.waitForTimeout( 400 );
 
 			// Traum: Wort der Liste wird Schlagwort, anderes bleibt in eigenen Worten (auch ohne Enter, direkt vor „Speichern“)
-			await p.goto( B + '/?seite=nl' ); await p.waitForSelector( 'button:has-text("+ Traum eintragen")' ); await p.click( 'button:has-text("+ Traum eintragen")' ); await p.waitForSelector( '.mxnn-breit textarea' ); await p.fill( '.mxnn-breit textarea >> nth=0', 'Ich flog über ein Meer.' );
+			await p.goto( B + '/?seite=nl' ); await p.waitForSelector( 'button:has-text("Eintrag machen")' ); await p.click( 'button:has-text("Eintrag machen")' ); await p.waitForSelector( '.mxnn-breit textarea' ); await p.fill( '.mxnn-breit textarea >> nth=0', 'Ich flog über ein Meer.' );
 			await p.click( 'button:has-text("Gefühle & Bilder")' ); await p.waitForSelector( '.mxnn-breit .mxtp' ); ok( name + ': Traum: Gefühle ohne Liste', 0 === await t( '[].filter.call(document.querySelectorAll(".mxnn-breit select"),function(s){return /Gefühl/.test(s.options[0].textContent)}).length' ) );
 			const tg = p.locator( '.mxnn-breit .mxtp input' ); await tg.type( 'ängst' ); await tg.press( 'Enter' ); await p.waitForFunction( () => /Ängstlich/.test( document.querySelector( '.mxnn-breit .mxtp-aus' ).textContent ) ); await tg.type( 'schwebend frei' ); await foto( '4-traum' );
 			await p.click( '.mxnn-breit button:has-text("Speichern")' ); await p.waitForTimeout( 1200 );
