@@ -267,8 +267,18 @@ function mxco_vorschlag_html( $uid, $s, $max ) {
 	if ( time() < $ab ) { return $m; }
 	$weeks = mxco_weeks(); $nx = $weeks[ $cur + 1 ]['titel'] ?? '';
 	return $m . '<div class="mxk-card mxco-vs" style="margin:0 0 12px;padding:12px 16px"><p style="margin:0 0 8px"><b>Bereit für Woche ' . ( $cur + 1 ) . '?</b>' . ( $nx ? ' <span class="mxk-small">' . esc_html( $nx ) . '</span>' : '' ) . '</p><p class="mxk-small" style="margin:0 0 10px">Du entscheidest. Wenn du Woche ' . (int) $cur . ' noch nicht fertig hast, bleibe einfach hier.</p><div style="display:flex;gap:8px;flex-wrap:wrap">'
-		. mxco_form( 'mxco_weiter', array(), 'Weiter zu Woche ' . ( $cur + 1 ), 'mxk-btn' ) . mxco_form( 'mxco_bleib', array(), 'Ich bleibe in dieser Woche', 'mxk-btn mxk-btn2' ) . '</div></div>';
+		. mxco_form( 'mxco_weiter', array(), 'Weiter zu Woche ' . ( $cur + 1 ), 'mxk-btn' ) . mxco_form( 'mxco_bleib', array(), 'Ich bleibe in dieser Woche', 'mxk-btn mxk-btn2' ) . mxco_neustart_form() . '</div></div>';
 }
+// seit 1.899.15: Programm neu beginnen (Woche 1 von vorn); deine Journal-Einträge bleiben erhalten
+function mxco_neustart_form() {
+	return '<form class="mxco-mini" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="return confirm(\'Das 52-Wochen-Programm neu beginnen? Du startest wieder in Woche 1. Deine bisherigen Journal-Einträge bleiben erhalten.\')"><input type="hidden" name="action" value="mxco_neustart">' . wp_nonce_field( 'mxco_neustart', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2">Programm neu beginnen</button></form>';
+}
+add_action( 'admin_post_mxco_neustart', function () {
+	mxco_need_login(); check_admin_referer( 'mxco_neustart' );
+	$uid = get_current_user_id();
+	if ( mxco_stand( $uid ) && mxco_weeks() ) { update_user_meta( $uid, 'mxco_stand', array( time() ) ); delete_user_meta( $uid, 'mxco_bleib' ); delete_transient( 'mxco_wz' ); }
+	mxco_back( array( 'z' => time() ) );
+} );
 function mxco_form( $action, $fields, $btn, $cls = 'mxk-btn mxk-btn2', $extra = '' ) {
 	$h = '<form class="mxco-mini" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="' . esc_attr( $action ) . '">' . wp_nonce_field( 'mxco_' . ( 'mxco_act' === $action ? 'act' : substr( $action, 5 ) ), '_wpnonce', true, false );
 	foreach ( $fields as $k => $v ) { $h .= '<input type="hidden" name="' . esc_attr( $k ) . '" value="' . esc_attr( $v ) . '">'; }
