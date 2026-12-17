@@ -121,7 +121,21 @@ function mxqe_speichern( $uid, $id, $a, $tx, $p ) {
 	if ( 'traum' === $a || 'hyp' === $a ) {
 		if ( ! function_exists( 'mxnn_save_traum' ) || ! function_exists( 'mxnn_ok' ) || ! mxnn_ok() ) { return array( mxqe_fehlt(), '', false, '' ); }
 		$ok = array(); foreach ( mxqe_wahl()[ $a ] as $x ) { $ok[] = $x[0]; } $ta = in_array( (string) ( $p['ta'] ?? '' ), $ok, true ) ? (string) $p['ta'] : $ok[0]; list( $art, $wann ) = explode( '|', $ta );
-		$alt = $_POST; $_POST = array( 'text' => function_exists( 'wp_slash' ) ? wp_slash( $tx ) : $tx, 'art' => $art, 'wann' => $wann ); // das Traumjournal liest die Felder selbst
+		$ex = array(); $z = (array) ( $p['zu'] ?? array() );
+		$li = function ( $k, $n = 30 ) use ( $z ) { $o = array(); foreach ( (array) ( $z[ $k ] ?? array() ) as $v ) { if ( is_scalar( $v ) && '' !== trim( (string) $v ) ) { $o[] = mxqe_len( sanitize_text_field( (string) $v ), 120 ); } } return array_slice( $o, 0, $n ); };
+		$zl = function ( $k, $n ) use ( $z ) { return mxqe_len( trim( sanitize_text_field( (string) ( is_scalar( $z[ $k ] ?? '' ) ? ( $z[ $k ] ?? '' ) : '' ) ) ), $n ); };
+		if ( (int) ( $z['kl'] ?? 0 ) >= 1 && (int) $z['kl'] <= 5 ) { $ex['kl'] = (int) $z['kl']; }
+		if ( '' !== $zl( 'titel', 80 ) ) { $ex['titel'] = $zl( 'titel', 80 ); }
+		if ( $li( 'gf' ) || $li( 'bi' ) || $li( 'si' ) ) { $ex += array( 'tgda' => 1, 'sida' => 1, 'gf' => $li( 'gf' ), 'bi' => $li( 'bi' ), 'si' => $li( 'si' ) ); }
+		if ( $li( 'tz' ) ) { $ex += array( 'tzda' => 1, 'tz' => $li( 'tz' ) ); }
+		foreach ( array( 'orte', 'personen' ) as $k ) { if ( '' !== $zl( $k, 300 ) ) { $ex[ $k ] = $zl( $k, 300 ); } }
+		if ( (int) ( $z['intens'] ?? 0 ) >= 1 && (int) $z['intens'] <= 5 ) { $ex['intens'] = (int) $z['intens']; }
+		if ( '' !== $zl( 'fig', 200 ) ) { $ex['fig'] = $zl( 'fig', 200 ); }
+		if ( preg_match( '/^([01]?\d|2[0-3]):[0-5]\d$/', $zl( 'uhr', 5 ) ) ) { $ex['uhr'] = $zl( 'uhr', 5 ); }
+		$sl = array(); foreach ( (array) ( $z['sl'] ?? array() ) as $k => $v ) { if ( is_scalar( $v ) && '' !== (string) $v ) { $sl[ sanitize_key( (string) $k ) ] = sanitize_key( (string) $v ); } } if ( $sl ) { $ex += array( 'slda' => 1, 'sl' => $sl ); }
+		if ( $li( 'pr' ) ) { $ex += array( 'prda' => 1, 'pr' => $li( 'pr' ) ); }
+		if ( $ex && function_exists( 'wp_slash' ) ) { $ex = wp_slash( $ex ); }
+		$alt = $_POST; $_POST = array( 'text' => function_exists( 'wp_slash' ) ? wp_slash( $tx ) : $tx, 'art' => $art, 'wann' => $wann ) + $ex; // das Traumjournal liest die Felder selbst
 		try { list( $f, $tid ) = mxnn_save_traum( $uid ); } finally { $_POST = $alt; }
 		if ( '' !== (string) $f || ! $tid ) { return array( '' !== (string) $f ? (string) $f : 'Das Speichern hat nicht geklappt. Bitte noch einmal.', '', false, '' ); }
 		return array( '', (string) (int) $tid, false, '' );
@@ -262,6 +276,8 @@ add_action( 'wp_ajax_mxqe', function () {
 	$p = array( 'w' => mxqe_zeile( 'w' ), 'ak' => sanitize_key( wp_unslash( $_POST['ak'] ?? '' ) ), 'ta' => preg_replace( '/[^a-z_|]/', '', (string) wp_unslash( $_POST['ta'] ?? '' ) ), 'u' => mxqe_zeile( 'u', 40 ), 'b' => sanitize_key( wp_unslash( $_POST['b'] ?? '' ) ), 'd' => preg_replace( '/[^0-9-]/', '', (string) ( $_POST['d'] ?? '' ) ), 'z' => preg_replace( '/[^0-9:]/', '', (string) ( $_POST['z'] ?? '' ) ) );
 	$finde = function () use ( $uid, $id ) { foreach ( mxqe_liste( $uid ) as $x ) { if ( '' !== $id && (string) ( $x['id'] ?? '' ) === $id ) { return $x; } } return null; };
 	if ( 'stand' === $o ) { wp_send_json_success( array( 's' => mxqe_stand( $uid ) ) ); }
+	if ( 'zus' === $o ) { wp_send_json_success( array( 'z' => mxqe_zus( $uid ) ) ); }
+	$zj = json_decode( (string) wp_unslash( $_POST['zu'] ?? '' ), true ); $p['zu'] = is_array( $zj ) ? $zj : array();
 	if ( 'karte' === $o ) { $g = sanitize_key( wp_unslash( $_POST['g'] ?? '' ) ); if ( ! isset( mxqe_kinder()[ $g ] ) ) { wp_send_json_error(); } wp_send_json_success( array( 'l' => mxqe_karte( $uid, $g ) ) ); }
 	if ( 'neu' === $o ) { // Schnelleintrag: Art und ein Satz
 		$a = sanitize_key( wp_unslash( $_POST['a'] ?? '' ) ); $tx = mxqe_text( 'tx', 5000 );
@@ -309,6 +325,15 @@ add_action( 'wp_ajax_mxqe', function () {
 // ---------------------------------------------------------------------------
 // Oberfläche: wird auf den BaseCamp-Seiten einmal in den Fuß der Seite gesetzt
 // ---------------------------------------------------------------------------
+/** Auswahllisten für die Zusatz-Infos beim Traum (Klarheit, Gefühle, Bilder, Sinne, Zeichen, Schlaf, Protokoll): kommen aus dem Nachtlabor-Formular, werden erst beim Öffnen der Karte geladen */
+function mxqe_zus( $uid ) {
+	if ( ! function_exists( 'mxtr_kat' ) ) { return array(); }
+	$kat = mxtr_kat(); $pa = function ( $a ) { $o = array(); foreach ( (array) $a as $k => $l ) { $o[] = array( (string) $k, (string) $l ); } return $o; };
+	$fc = function_exists( 'mxnn_form_cfg' ) ? (array) mxnn_form_cfg( $uid ) : array();
+	$gf = function_exists( 'mxgf_traum_paare' ) && function_exists( 'mxtr_kat_roh' ) ? mxgf_traum_paare( mxtr_kat_roh()['gefuehl'][1] ?? array() ) : $pa( $kat['gefuehl'][1] ?? array() );
+	return array( 'gf' => $gf, 'bi' => $pa( $kat['bild'][1] ?? array() ), 'si' => (array) ( $fc['si'] ?? array() ), 'sl' => (array) ( $fc['sl'] ?? array() ), 'pr' => (array) ( $fc['pr'] ?? array() ),
+		'tz' => function_exists( 'mxtr_zeichen_namen' ) ? array_values( (array) mxtr_zeichen_namen( $uid ) ) : array() );
+}
 function mxqe_hier() {
 	if ( ! mxqe_ok() || is_admin() ) { return false; }
 	if ( ! ( ( function_exists( 'mxco_is_page' ) && mxco_is_page() ) || ( function_exists( 'mxa_seite_hat' ) && mxa_seite_hat() ) ) ) { return false; }
@@ -371,6 +396,7 @@ function mxqe_css() {
 	// Kachel in „Im Überblick“ (Medialität, Logbuch): breite Zeile wie die anderen Kacheln dort
 	. '.mxqe-ut,.mxqe-ut:hover,.mxqe-ut:focus{all:unset;box-sizing:border-box;grid-column:1/-1;display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;column-gap:10px;min-width:0;margin:0;padding:9px 12px;border:2px solid color-mix(in srgb,var(--rc,#1f8a63) 40%,#fff);border-radius:14px;background:color-mix(in srgb,var(--rc,#1f8a63) 7%,#fff);color:#14112b;text-align:left;cursor:pointer;font-family:inherit}.mxqe-ut i{grid-row:1/span 2;font-style:normal;font-size:22px}.mxqe-ut b{font-size:14px;line-height:1.2;color:#14112b}.mxqe-ut small{grid-column:2;font-size:12px;line-height:1.25;color:#4a4663}.mxqe-ut em{grid-column:3;grid-row:1/span 2;font-style:normal;font-size:20px;color:#4a4663}.mxqe-ut:focus-visible{outline:3px solid #4b2fd0;outline-offset:1px}'
 	. '@media(min-width:900px){.mxqe-ov{align-items:center}.mxqe-sh{border-radius:22px;max-height:calc(100vh - 60px)}.mxqe-sh.breit{max-width:1000px}.mxqe-sh.breit .mxqe-bd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.mxqe-sp{min-width:0}.mxqe-sp.re{position:sticky;top:0;padding:12px;border:2px solid #d8d2ec;border-radius:16px;background:#faf9fd}.mxqe-k{min-height:84px}.mxqe-k i{font-size:27px}.mxqe-k b{font-size:12.5px}}'
+	. '.mxqe-chs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.mxqe-chs:empty{display:none}.mxqe-chip{margin:0;min-height:36px;padding:0 12px;border-radius:999px;border:2px solid #d19a2e;background:#fff8e6;color:#3a2a08;font:inherit;font-size:14px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}'
 	. '</style>';
 }
 function mxqe_js() {
@@ -378,7 +404,7 @@ function mxqe_js() {
 (function(){
  var W=document.getElementById("mxqe");if(!W||W.getAttribute("data-i"))return;W.setAttribute("data-i","1");
  var C={};try{C=JSON.parse(W.getAttribute("data-c")||"{}")}catch(e){}
- var S=C.s||{o:[],h:[]},A=C.arten||{},BR=C.ber||{},OV=null,SH=null,KP=null,BD=null,FU=null,TS=null,tt=0,sicht="",offenId="",KL={};
+ var S=C.s||{o:[],h:[]},A=C.arten||{},BR=C.ber||{},OV=null,SH=null,KP=null,BD=null,FU=null,TS=null,tt=0,sicht="",offenId="",KL={},Zs={},ZUS=null;
  var el=function(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
  var btn=function(c,x){var b=el("button",c,x);b.type="button";return b};
  var breit=function(){return !!(window.matchMedia&&window.matchMedia("(min-width:900px)").matches)};
@@ -406,7 +432,7 @@ function mxqe_js() {
  // Karte auf und zu
  var esc=function(e){if(e.key==="Escape"&&OV)zu()};
  var auf=function(){if(OV)return;OV=el("div","mxqe-ov");var bg=el("div","mxqe-bg");bg.onclick=zu;SH=el("div","mxqe-sh");SH.setAttribute("role","dialog");SH.setAttribute("aria-modal","true");SH.setAttribute("aria-label","Schnelleintrag");KP=el("div","mxqe-kp");BD=el("div","mxqe-bd");FU=el("div","mxqe-fu");SH.appendChild(KP);SH.appendChild(BD);SH.appendChild(FU);OV.appendChild(bg);OV.appendChild(SH);document.body.appendChild(OV);document.documentElement.classList.add("mxqe-lock");document.addEventListener("keydown",esc)};
- var zu=function(){if(!OV)return;document.removeEventListener("keydown",esc);if(OV.parentNode)OV.parentNode.removeChild(OV);OV=null;sicht="";offenId="";document.documentElement.classList.remove("mxqe-lock")};
+ var zu=function(){if(!OV)return;Zs={};document.removeEventListener("keydown",esc);if(OV.parentNode)OV.parentNode.removeChild(OV);OV=null;sicht="";offenId="";document.documentElement.classList.remove("mxqe-lock")};
  var kopf=function(titel,unter,zurueck){KP.innerHTML="";if(zurueck){var zb=btn("mxqe-zb","‹");zb.setAttribute("aria-label","Zurück");zb.onclick=zurueck;KP.appendChild(zb)}var m=el("span","");m.appendChild(el("b","",titel));if(unter)m.appendChild(el("small","",unter));KP.appendChild(m);var x=btn("mxqe-x","✕");x.setAttribute("aria-label","Schließen");x.onclick=zu;KP.appendChild(x)};
  var leer=function(b){BD.innerHTML="";FU.innerHTML="";SH.className="mxqe-sh"+(b?" breit":"");BD.scrollTop=0};
  var geht=function(a){var u=C.aus||{};if(a==="traum"||a==="hyp")return !!u.traum;if(a==="koe"||a==="gef")return !!u.lo;if(a==="lb")return !!u.lb;if(a==="asp"||a==="trig"||a==="gs"||a==="ws"||a==="tz"||a==="rs")return !!u.bo;return true};
@@ -423,11 +449,39 @@ function mxqe_js() {
   if(a==="wahr")return {k:"u",s:wahlFeld(box,"Art der Wahrnehmung",w.slice(1),"",w[0][1])};
   if(a==="erf")return {k:"b",s:wahlFeld(box,"Für welchen Bereich?",w,w[0][0],null)};return null};
  // 2) Eingabe: ein Satz, speichern
- var zeigeEingabe=function(a){var x=A[a];if(!x)return;auf();sicht="e";leer(false);kopf(x[1]+" "+x[0],"Liegt gleich in: "+((BR[x[2]]||[])[0]||""),zeigeKacheln);
-  var zs=zusatz(BD,a),ta=textFeld(BD,zs?x[3]:"",'',zs?"":x[3]),je=el("p","mxqe-je");BD.appendChild(je);
+ var zs0=function(){return {kl:0,titel:"",gf:[],bi:[],si:[],tz:[],pr:[],orte:"",personen:"",intens:0,sl:{},fig:"",uhr:""}};
+ var zN=function(Z){var n=0;if(!Z)return 0;["kl","intens"].forEach(function(k){if(Z[k])n++});["titel","orte","personen","fig","uhr"].forEach(function(k){if(String(Z[k]||"").trim())n++});["gf","bi","si","tz","pr"].forEach(function(k){n+=(Z[k]||[]).length});Object.keys(Z.sl||{}).forEach(function(k){if(Z.sl[k])n++});return n};
+ // Mehrfachauswahl als Dropdown: gewählte Einträge stehen darunter und lassen sich antippen zum Entfernen
+ var mehrFeld=function(box,label,opts,sel,ph){if(label)box.appendChild(el("label","mxqe-lb",label));var s=el("select","mxqe-sel"),ch=el("div","mxqe-chs"),nm={},o0=document.createElement("option");o0.value="";o0.textContent=ph||"Auswählen …";s.appendChild(o0);
+  (opts||[]).forEach(function(x){var v=typeof x==="string"?x:x[0],t=typeof x==="string"?x:x[1],o=document.createElement("option");nm[v]=t;o.value=v;o.textContent=t;s.appendChild(o)});
+  var z=function(){ch.innerHTML="";sel.forEach(function(v){var c=btn("mxqe-chip",(nm[v]||v)+"  ✕");c.setAttribute("aria-label",(nm[v]||v)+" entfernen");c.onclick=function(){var i=sel.indexOf(v);if(i>-1)sel.splice(i,1);z()};ch.appendChild(c)});[].forEach.call(s.options,function(o){o.hidden=o.value!==""&&sel.indexOf(o.value)>-1})};
+  s.addEventListener("change",function(){if(s.value&&sel.indexOf(s.value)<0)sel.push(s.value);s.value="";z()});s.setAttribute("aria-label",label||ph||"Auswahl");box.appendChild(s);box.appendChild(ch);z();return s};
+ // Zusatz-Infos beim Traum: eine Karte mit allen Angaben; gespeichert wird erst im Eintrag
+ var zeigeZusatz=function(a,vor){var x=A[a];if(!x)return;var Z=Zs[a]||(Zs[a]=zs0()),Zd=ZUS||{};auf();sicht="z";leer(false);kopf("📝 Zusatz-Infos",x[1]+" "+x[0],function(){zeigeEingabe(a,vor)});
+  BD.appendChild(el("p","mxqe-info","Alles freiwillig. Gespeichert wird erst im Eintrag, wenn du zurück bist und auf „Speichern“ tippst."));
+  var tf=zeileFeld(BD,"Überschrift",Z.titel,"Titel für diesen Eintrag");tf.maxLength=80;tf.addEventListener("input",function(){Z.titel=tf.value});
+  var ty=(vor&&/^(hypno|astral)/.test(vor.ta||""))?(/^astral/.test(vor.ta)?"astral":"hypno"):"";
+  if(ty&&((Zd.pr||{})[ty]||[]).length)mehrFeld(BD,ty==="astral"?"🌌 Wie weit bist du gekommen?":"🌀 Was ist aufgetaucht?",Zd.pr[ty],Z.pr,"Auswählen …");
+  var kl=wahlFeld(BD,"🔆 Wie klar ist die Erinnerung?",[["1","1 · verschwommen"],["2","2"],["3","3"],["4","4"],["5","5 · ganz klar"]],Z.kl?String(Z.kl):"","Auswählen (freiwillig)");kl.addEventListener("change",function(){Z.kl=+kl.value||0});
+  mehrFeld(BD,"💜 Gefühle im Traum",Zd.gf||[],Z.gf,"Gefühl auswählen …");
+  var st=wahlFeld(BD,"Wie stark war das Gefühl?",[["1","1 · kaum"],["2","2"],["3","3"],["4","4"],["5","5 · sehr stark"]],Z.intens?String(Z.intens):"","Auswählen (freiwillig)");st.addEventListener("change",function(){Z.intens=+st.value||0});
+  mehrFeld(BD,"🖼️ Bilder",Zd.bi||[],Z.bi,"Bild auswählen …");
+  mehrFeld(BD,"🌬️ Geruch, Klang, Körper",Zd.si||[],Z.si,"Auswählen …");
+  mehrFeld(BD,"✨ Traumzeichen",Zd.tz||[],Z.tz,"Traumzeichen auswählen …");
+  var of=zeileFeld(BD,"📍 Orte",Z.orte,"Orte, mit Komma getrennt");of.maxLength=200;of.addEventListener("input",function(){Z.orte=of.value});
+  var pf=zeileFeld(BD,"👥 Personen",Z.personen,"Personen, mit Komma getrennt");pf.maxLength=200;pf.addEventListener("input",function(){Z.personen=pf.value});
+  if((C.asp||[]).length){var fg=wahlFeld(BD,"🎭 Wer warst du im Traum? (Aspekt)",(C.asp||[]).map(function(n){return [n,String(n).replace(/\s*\(Hauptaspekt\)$/,""),""]}),Z.fig,"Auswählen (freiwillig)");fg.addEventListener("change",function(){Z.fig=fg.value})}
+  (Zd.sl||[]).forEach(function(q){var f=wahlFeld(BD,"😴 "+q[1],(q[2]||[]).map(function(o){return [o[0],o[1],""]}),(Z.sl||{})[q[0]]||"","Auswählen (freiwillig)");f.addEventListener("change",function(){Z.sl[q[0]]=f.value})});
+  var uf=zeileFeld(BD,"🕒 Uhrzeit",Z.uhr,"");uf.type="time";uf.addEventListener("input",function(){Z.uhr=uf.value});
+  var ok=btn("mxqe-pr","Übernehmen");ok.onclick=function(){zeigeEingabe(a,vor)};FU.appendChild(ok)};
+ // 2) Eingabe: ein Satz, speichern (beim Traum auch: weiter mit Zusatz-Infos)
+ var zeigeEingabe=function(a,vor){var x=A[a];if(!x)return;var tr=(a==="traum"||a==="hyp");if(!vor||!tr)Zs[a]=zs0();auf();sicht="e";leer(false);kopf(x[1]+" "+x[0],"Liegt gleich in: "+((BR[x[2]]||[])[0]||""),zeigeKacheln);
+  var zs=zusatz(BD,a),ta=textFeld(BD,zs?x[3]:"",'',zs?"":x[3]),je=el("p","mxqe-je");if(vor){ta.value=vor.tx||"";if(zs&&vor.ta){zs.s.value=vor.ta;try{zs.s.dispatchEvent(new Event("change"))}catch(e){}}}
+  var zn=tr?zN(Zs[a]):0;if(zn){var hz=el("p","mxqe-info","✓ Zusatz-Infos ergänzt ("+zn+(zn===1?" Angabe":" Angaben")+")");hz.style.fontWeight="700";BD.appendChild(hz)}BD.appendChild(je);
   var sp=btn("mxqe-pr","Speichern"),los=function(){var p={o:"neu",a:a,tx:ta.value};if(zs)p[zs.k]=zs.s.value;if(a==="asp"&&!zs.s.value){je.textContent="Bitte wähle aus, wer gerade am Steuer ist.";return}if(a!=="asp"&&!ta.value.trim()){je.textContent="Bitte schreib kurz auf, was war.";ta.focus();return}
-   sp.disabled=true;je.textContent="";post(p,function(er){sp.disabled=false;if(er){je.textContent=er;return}zu();toast("✓ "+x[0]+" festgehalten");melde(a)})};
-  sp.onclick=los;FU.appendChild(sp);try{if(a==="asp")zs.s.focus();else ta.focus()}catch(e){}};
+   if(tr&&zN(Zs[a]))p.zu=JSON.stringify(Zs[a]);
+   sp.disabled=true;je.textContent="";post(p,function(er){sp.disabled=false;if(er){je.textContent=er;return}Zs[a]=zs0();zu();toast("✓ "+x[0]+" festgehalten");melde(a)})};
+  sp.onclick=los;if(tr){var zb=btn("mxqe-gh","Weiter mit Zusatz-Infos ›");zb.onclick=function(){zb.disabled=true;var d={tx:ta.value,ta:zs?zs.s.value:""};if(ZUS){zeigeZusatz(a,d);return}post({o:"zus"},function(er,r){zb.disabled=false;if(er){je.textContent=er;return}ZUS=(r&&r.z)||{};zeigeZusatz(a,d)})};FU.appendChild(zb)}FU.appendChild(sp);try{if(a==="asp")zs.s.focus();else if(!vor)ta.focus()}catch(e){}};
  // 3) Sammelstelle
  var zeileOffen=function(x,c){var a=A[x.a]||["Eintrag","📝"],r=el("div","mxqe-r"+(offenId===x.id?" on":""));r.style.setProperty("--c",c);r.setAttribute("data-id",x.id);r.appendChild(el("i","",a[1]));r.appendChild(el("small","",a[0]+" · "+wann(x.ts)));r.appendChild(el("p","",x.tx||"(ohne Text)"));
   var k=el("div","mxqe-rk"),e=btn("e",x.a==="notiz"?"Zuordnen":"Ergänzen"),p=btn("p","Passt so");e.onclick=function(){zeigeForm(x)};p.onclick=function(){p.disabled=true;post({o:"fertig",id:x.id},function(er){if(er){p.disabled=false;toast(er,1);return}toast("✓ Abgehakt");if(offenId===x.id)offenId="";zeigeSammel()})};k.appendChild(e);if(x.a!=="notiz")k.appendChild(p);r.appendChild(k);return r};
