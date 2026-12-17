@@ -2,12 +2,12 @@
 /**
  * Plugin Name: Matrixxer Core
  * Description: Alle eigenen Matrixxer-Funktionen an einem Ort: Module mit Uebersicht, Schalter, eigene Module (PHP/CSS) und Zugangsdaten.
- * Version: 1.899.17
+ * Version: 1.899.18
  * Author: Matrixxer
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'MXC_VERSION', '1.899.17' ); // gleich wie 'Version:' oben
+define( 'MXC_VERSION', '1.899.18' ); // gleich wie 'Version:' oben
 define( 'MXC_FILE', __FILE__ );
 define( 'MXC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MXC_CUSTOM_DIR', WP_CONTENT_DIR . '/mxc-custom/' );
@@ -75,7 +75,7 @@ function mxc_modules() {
 }
 
 function mxc_is_on( $mod ) {
-	// seit 1.899.17: Klartraum mit Luna gehört zum Mentor Portal und bleibt immer an (ein Fehler bei einem Update schaltet es nicht mehr ab)
+	// seit 1.899.18: Klartraum mit Luna gehört zum Mentor Portal und bleibt immer an (ein Fehler bei einem Update schaltet es nicht mehr ab)
 	if ( in_array( $mod['slug'] ?? '', array( 'klartraum', 'klartraum-plus', 'klartraum-kapitel', 'alma-design' ), true ) ) { return true; }
 	if ( 'tagebuch-privat' === ( $mod['slug'] ?? '' ) ) { return true; } // Logbuch ist Kernfunktion: bleibt immer an (auch wenn es einmal wegen eines Fehlers abgeschaltet wurde)
 	$st = get_option( 'mxc_state', array() );
