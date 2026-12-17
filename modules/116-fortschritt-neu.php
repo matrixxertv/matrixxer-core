@@ -1329,8 +1329,18 @@ function mxfn_k_nacht( $uid ) {
 	// Deine Übungen im Nachtlabor, mit Hypnose
 	list( $ub, $utn, $hy ) = mxfn_nacht_uebungen( $uid, $v30, $heute ); list( , $utv ) = mxfn_nacht_uebungen( $uid, $v60, $b60 );
 	if ( $ub ) { $d4 .= mxfn_s( 'Deine Übungen · 30 Tage', '<p class="mxfn-zy">An <b>' . $utn . ' von 30 Tagen</b> geübt, ' . esc_html( mxfn_gegen( $utn, $utv ) ) . '.</p>' . mxfn_balken( array_slice( $ub, 0, 8, true ) ), 'Abgehakte Übungen im Nachtlabor. Hypnose und geführte Meditation zählen je Tag.' ); }
+	// Die drei Grundlagen, die bei jedem Fokus gleich sind: Intention gesetzt, Entspannung genutzt, Traum eingetragen (Tage in 30 Tagen, mit den 30 davor verglichen)
+	$gr = function ( $von, $bis ) use ( $uid, $tg ) {
+		$ti = array(); if ( function_exists( 'mxtr_vorsaetze' ) ) { foreach ( (array) mxtr_vorsaetze( $uid, 400 ) as $r ) { $d = (string) $r->tag; if ( $d >= $von && $d <= $bis && '' !== trim( (string) ( $r->text ?? '' ) . (string) ( $r->art ?? '' ) ) ) { $ti[ $d ] = 1; } } }
+		$te = array(); $em = get_user_meta( $uid, 'mxnl_ent', true ); foreach ( is_array( $em ) ? $em : array() as $d => $n ) { if ( (string) $d >= $von && (string) $d <= $bis && (int) $n > 0 ) { $te[ (string) $d ] = 1; } }
+		$tj = 0; foreach ( (array) $tg as $d => $x ) { if ( (string) $d >= $von && (string) $d <= $bis ) { $tj++; } }
+		return array( count( $ti ), count( $te ), $tj );
+	};
+	$g1 = $gr( $v30, $heute ); $g0 = $gr( $v60, $b60 ); $gz = '';
+	foreach ( array( array( '💡 Intention gesetzt', 0 ), array( '🌀 Entspannung genutzt', 1 ), array( '📓 Traumjournal-Eintrag', 2 ) ) as $x ) { $gz .= '<div class="mxfn-b"><span>' . esc_html( $x[0] ) . '</span><i><u style="width:' . (int) round( 100 * $g1[ $x[1] ] / 30 ) . '%"></u></i><b>' . (int) $g1[ $x[1] ] . ' / 30</b></div>'; }
+	$gl = mxfn_s( 'Deine Grundlagen · 30 Tage', '<div class="mxfn-bs">' . $gz . '</div><p class="mxfn-zy">' . ( $g1[0] + $g1[1] + $g1[2] > $g0[0] + $g0[1] + $g0[2] ? 'Mehr' : ( $g1[0] + $g1[1] + $g1[2] < $g0[0] + $g0[1] + $g0[2] ? 'Weniger' : 'So viel' ) ) . ' als in den 30 Tagen davor (Intention ' . (int) $g0[0] . ', Entspannung ' . (int) $g0[1] . ', Eintrag ' . (int) $g0[2] . ').</p>', 'In so vielen von 30 Tagen hast du es gemacht. Gilt für alle vier Wege: Erinnerung, Luzid, Hypnagog und Astral.' );
 	// Aufbau in Themenblöcken (seit 1.551.0), wie in Selbsterkenntnis
-	$ub = $ft . mxfb_blk( '#0e9aa7', '📈', 'Deine Traumkurve', '30 Tage, ein Kästchen je Traum', $ent( $ub2 ) ) . mxfb_blk( '#d9822b', '🧪', 'Was bei dir wirkt', 'Technik und Intention', $ent( $ub3 ) );
+	$ub = $ft .  mxfb_blk( '#0e9aa7', '📈', 'Deine Traumkurve', '30 Tage, ein Kästchen je Traum', $ent( $ub2 ) ) . mxfb_blk( '#d9822b', '🧪', 'Was bei dir wirkt', 'Technik und Intention', $ent( $ub3 ) ) . mxfb_blk( '#3f6fb5', '🧱', 'Deine Grundlagen', 'Intention, Entspannung, Traumjournal', $ent( $gl ) );
 	$u = '' === trim( $ub ) ? '' : '<div class="mxfb-grid">' . $ub . '</div>';
 	$dg = mxfb_blk( '#4f9a45', '🌙', 'Was du erlebt hast', 'Erlebnisse, Klarheit, Nacht und Mittagsschlaf', $d1 ) . mxfb_blk( '#d9822b', '🗺️', 'Was wiederkehrt', 'Aus deinem Traumatlas', $ent( $d2 ) ) . mxfb_blk( '#3f6fb5', '📅', 'Verlauf pro Monat', 'Die letzten 6 Monate', $d3 ) . mxfb_blk( '#0e9aa7', '🧘', 'Deine Übungen', '30 Tage', $ent( $d4 ) );
 	$det = '' === trim( $dg ) ? '' : '<div class="mxfb-grid">' . $dg . '</div>';
