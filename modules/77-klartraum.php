@@ -798,6 +798,7 @@ function mxkt_l_css() {
 	$q = 'html body .mxkt.mxkt.mxkt '; $qm = 'html body .mxkt.mxkt.mxkt.mxkt.mxkt.mxkt.mxkt ';
 	$cr = '#f3ead2'; $mu = '#c9c0e6'; $go = '#ebd38f'; $y = $q . '.mxlg-r.mxlg-r ';
 	return '<style>'
+	. $q . 'p.mxlg-bald,' . $q . 'p.mxlm-bald{margin:0;padding:6px 14px 8px;font-size:.88rem;font-weight:700;color:#d9b95f!important;-webkit-text-fill-color:#d9b95f!important}'
 	. $q . '.mxlu-z{margin:0 0 10px;color:' . $go . '!important;-webkit-text-fill-color:' . $go . '!important;font-size:.9rem;line-height:1.4}'
 	. $q . '.mxlu-n{display:grid;gap:8px;margin:0 0 12px}' . $q . '.mxlu-n>div{min-width:0;padding:8px 10px;border-radius:14px;background:#d9b95f;border:1px solid #b8932f}'
 	. $q . 'a.mxlu-weiter{background:transparent!important;color:' . $go . '!important;-webkit-text-fill-color:' . $go . '!important;border:1px solid #8a7440!important;display:block;margin:0 0 10px;padding:12px 14px;border-radius:14px;text-align:center;text-decoration:none!important;line-height:1.3}' . $q . '.mxlu-n small{overflow-wrap:anywhere;display:block;color:#3a2c08!important;-webkit-text-fill-color:#3a2c08!important;font-weight:600;font-size:.72rem;line-height:1.2}' . $q . '.mxlu-n b{display:block;margin-top:2px;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important;font-size:.95rem;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
@@ -948,7 +949,7 @@ function mxkt_html_roh() {
 			return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( $k ), $kopf . mxkt_kern_zusatz_seite( $k ) ) . '</div>';
 		}
 		if ( 'lehrplan' === $k ) { return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( $k ), mxkt_lehrplan_tab_html() ) . '</div>'; }
-		if ( isset( $items[ $k ] ) && ! mxkt_frei( $k ) ) { return $h . $zur . '<div class="mxk-card"><h3>Noch gesperrt</h3>' . ( mxkt_alt_gesperrt( $items[ $k ] ) ? '<p>Dieser Teil des Kurses wird gerade neu geschrieben und öffnet sich, sobald er fertig ist.</p>' : '<p>Diese Lektion öffnet sich, sobald du die davor abgeschlossen hast. Aktuell ist dran: <b>' . esc_html( ( mxkt_aktuell()['titel'] ?? '' ) ) . '</b>.</p>' ) . '</div></div>'; }
+		if ( isset( $items[ $k ] ) && ! mxkt_frei( $k ) ) { return $h . $zur . '<div class="mxk-card"><h3>Noch gesperrt</h3>' . ( mxkt_alt_gesperrt( $items[ $k ] ) ? '<p>Dieser Teil des Kurses wird gerade neu geschrieben und wird bald verfügbar sein.</p>' : '<p>Diese Lektion öffnet sich, sobald du die davor abgeschlossen hast. Aktuell ist dran: <b>' . esc_html( ( mxkt_aktuell()['titel'] ?? '' ) ) . '</b>.</p>' ) . '</div></div>'; }
 		if ( isset( $items[ $k ] ) && in_array( $items[ $k ]['typ'], array( 'lektion', 'auswertung', 'pruefung', 'training' ), true ) && ! mxkt_chat( $k ) && ! isset( $_GET['los'] ) ) { return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( $k ), mxkt_stufe_html( $items[ $k ] ) . mxkt_start_karte( $items[ $k ], $k ) ) . '</div>'; }
 		return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( 'ue' === sanitize_key( wp_unslash( $_GET['von'] ?? '' ) ) ? 'zusatz' : $k ), ( isset( $items[ $k ] ) ? mxkt_stufe_html( $items[ $k ] ) . mxkt_kacheln( $k ) : '' ) . mxkt_gespraech_html( $k ) ) . '</div>';
 	}
@@ -1284,9 +1285,9 @@ function mxkt_l_gespraeche( $k ) {
 			$z .= $row( $id, $ico, $it['titel'], '', $fr, '', $dn ); if ( $dn ) { $g++; }
 		}
 		if ( ! $n ) { continue; }
-		$ge += $g;
+		$ge += $g; $bald = ! in_array( $mid, array( 'kapitel1', 'kapitel2' ), true );
 		$kl = preg_match( '/Klasse\s*(\d+):?\s*(.*)/u', (string) $m['titel'], $mm ) ? array( 'Klasse ' . $mm[1], $mm[2] ) : array( (string) $m['titel'], '' );
-		$b .= '<details class="mxlg-kl' . ( $g >= $n ? ' fertig' : ( $g ? ' lauf' : '' ) ) . ( $akt && $akt['modul'] === $mid ? ' akt' : '' ) . '"' . ( $mid === $offen ? ' open' : '' ) . '><summary>' . mxkt_mond_svg( $n ? $g / $n : 0, 26, $g >= $n ) . '<span class="mxpf-t"><b>' . esc_html( $kl[0] ) . '</b><small>' . esc_html( $kl[1] ) . '</small></span><em>' . (int) $g . '/' . (int) $n . '</em></summary>' . $z . '</details>';
+		$b .= '<details class="mxlg-kl' . ( $g >= $n ? ' fertig' : ( $g ? ' lauf' : '' ) ) . ( $akt && $akt['modul'] === $mid ? ' akt' : '' ) . '"' . ( $mid === $offen ? ' open' : '' ) . '><summary>' . mxkt_mond_svg( $n ? $g / $n : 0, 26, $g >= $n ) . '<span class="mxpf-t"><b>' . esc_html( $kl[0] ) . '</b><small>' . esc_html( $kl[1] ) . '</small></span><em>' . ( $bald ? 'bald' : (int) $g . '/' . (int) $n ) . '</em></summary>' . ( $bald ? '<p class="mxlg-bald">Wird bald verfügbar sein</p>' : '' ) . $z . '</details>';
 	}
 	return '<section class="mxlu-pn on mxlg-pn"><div class="mxlg-b">' . $b . '<p class="mxlu-z" style="margin:10px 0 0"><a href="' . esc_url( mxkt_url( array( 'v' => 'plan' ) ) ) . '">⚙ Rangliste, Klasse überspringen, Kurs neu beginnen</a></p></div></section>';
 }
@@ -1319,9 +1320,9 @@ function mxkt_l_mobil() {
 			$z .= $row( $id, $ico, $it['titel'], '', $fr, '', $dn ); if ( $dn ) { $g++; }
 		}
 		if ( ! $n ) { continue; }
-		$ge += $g;
+		$ge += $g; $bald = ! in_array( $mid, array( 'kapitel1', 'kapitel2' ), true );
 		$kl = preg_match( '/Klasse\s*(\d+):?\s*(.*)/u', (string) $m['titel'], $mm ) ? array( 'Klasse ' . $mm[1], $mm[2] ) : array( (string) $m['titel'], '' );
-		$b .= '<details class="mxlm-k' . ( $g >= $n ? ' fertig' : '' ) . '"' . ( $mid === $offen ? ' open' : '' ) . '><summary><span class="mxlm-t"><b>' . esc_html( $kl[0] ) . '</b><small>' . esc_html( $kl[1] ) . '</small></span><em>' . (int) $g . '/' . (int) $n . '</em></summary>' . $z . '</details>';
+		$b .= '<details class="mxlm-k' . ( $g >= $n ? ' fertig' : '' ) . '"' . ( $mid === $offen ? ' open' : '' ) . '><summary><span class="mxlm-t"><b>' . esc_html( $kl[0] ) . '</b><small>' . esc_html( $kl[1] ) . '</small></span><em>' . ( $bald ? 'bald' : (int) $g . '/' . (int) $n ) . '</em></summary>' . ( $bald ? '<p class="mxlm-bald">Wird bald verfügbar sein</p>' : '' ) . $z . '</details>';
 	}
 	return '<div class="mxlm' . ( '' === $k ? ' auf start' : '' ) . '">' . $bts . '<button type="button" class="mxlm-tg" aria-expanded="false" onclick="var w=this.parentNode;w.classList.toggle(\'auf\');this.setAttribute(\'aria-expanded\',w.classList.contains(\'auf\'))"><span class="mxlm-t"><small>Lektionen &amp; Gespräche</small><b>' . esc_html( $lb ) . '</b></span><em>' . (int) $ge . ' geschafft</em><i aria-hidden="true">▾</i></button><div class="mxlm-b">' . $b . '</div></div>';
 }
