@@ -40,7 +40,7 @@ function mxagk_p( $k = '' ) { return 'v=grundkurs' . ( '' !== $k ? '&gk=' . $k :
 
 // Übungsübersicht: alle Übungen nach Modul, zum Aufklappen und immer wieder Üben
 function mxagk_uebungen_html() {
-	$d = mxagk_daten(); $h = mxagk_kopf( 'Übungsübersicht', 'Alle Übungen auf einen Blick', 'Zum Wiederholen, so oft du willst: Übung antippen und loslegen.' );
+	$d = mxagk_daten(); $h = mxagk_kopf( 'Übungsübersicht', 'Alle Übungen auf einen Blick', 'Zum Wiederholen, so oft du willst: Teil wählen, dann die Übung antippen.' ); $pn = array( '', '', '' );
 	foreach ( mxagk_reihenfolge() as $k ) {
 		if ( in_array( $k, array( 'anhang', 'glossar', 'uebungen', 't3intro', 'einfuehrung' ), true ) ) { continue; }
 		$li = array(); $kopf = ''; $n = 0;
@@ -53,10 +53,11 @@ function mxagk_uebungen_html() {
 			$li[] = array( $t, (array) $bl[2] );
 		}
 		if ( ! $li ) { continue; }
-		$h .= '<h4 class="agk-ueb">' . $d[ $k ]['icon'] . ' ' . esc_html( mxagk_kapname( $k ) ) . '</h4>';
-		foreach ( $li as $e ) { $h .= mxagk_uebung( $e[0], $e[1], false ); }
+		$g = in_array( $k, mxagk_einstieg(), true ) ? 0 : ( in_array( $k, mxagk_teil1(), true ) ? 1 : 2 );
+		$pn[ $g ] .= '<h4 class="agk-ueb">' . $d[ $k ]['icon'] . ' ' . esc_html( mxagk_kapname( $k ) ) . '</h4>';
+		foreach ( $li as $e ) { $pn[ $g ] .= mxagk_uebung( $e[0], $e[1], false ); }
 	}
-	return $h;
+	return $h . mxagk_teil_kacheln( 'agk-t3u', $pn );
 }
 // Anzeigename eines Kapitels/einer Lektion mit Nummer (Menü und Übersicht)
 function mxagk_kapname( $k ) {
@@ -67,11 +68,14 @@ function mxagk_kapname( $k ) {
 	return $n;
 }
 // Übersicht: drei Kacheln Teil 1, 2, 3; ein Tipp öffnet darunter die Kacheln der Kapitel bzw. Lektionen
-function mxagk_teil_kacheln() {
+function mxagk_teil_kacheln( $id = 'agk-t3', $panels = null ) {
 	$d = mxagk_daten(); $t = array( array( '🌱', 'Teil 1', 'Einstieg', mxagk_einstieg() ), array( '🧱', 'Teil 2', 'Grundkurs', mxagk_teil1() ), array( '🎭', 'Teil 3', 'Aspekte & Beobachter', mxagk_teil3() ) );
-	$h = '<div class="agk-t3" id="agk-t3">'; foreach ( $t as $i => $x ) { $h .= '<button type="button" data-g="' . $i . '"><i>' . $x[0] . '</i><b>' . esc_html( $x[1] ) . '</b><small>' . esc_html( $x[2] ) . '</small></button>'; } $h .= '</div>';
-	foreach ( $t as $i => $x ) { $h .= '<div class="agk-t3p" data-g="' . $i . '"><div class="agk-kacheln">'; foreach ( $x[3] as $k ) { $h .= mxagk_kachel( $k, $d[ $k ]['icon'], mxagk_kapname( $k ), $d[ $k ]['unter'] ?? '' ); } $h .= '</div></div>'; }
-	return $h . '<script>(function(){var R=document.getElementById("agk-t3");if(!R||R._d)return;R._d=1;R.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){var g=b.getAttribute("data-g"),was=b.classList.contains("on");R.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});document.querySelectorAll(".agk-t3p").forEach(function(p){p.classList.remove("on")});if(!was){b.classList.add("on");var p=document.querySelector(".agk-t3p[data-g=\""+g+"\"]");if(p)p.classList.add("on")}})})})();</script>';
+	$h = '<div class="agk-t3" id="' . $id . '">'; foreach ( $t as $i => $x ) { $h .= '<button type="button" data-g="' . $i . '"><i>' . $x[0] . '</i><b>' . esc_html( $x[1] ) . '</b><small>' . esc_html( $x[2] ) . '</small></button>'; } $h .= '</div>';
+	foreach ( $t as $i => $x ) {
+		if ( null !== $panels ) { $h .= '<div class="agk-t3p" data-g="' . $i . '">' . ( $panels[ $i ] ?? '' ) . '</div>'; continue; }
+		$h .= '<div class="agk-t3p" data-g="' . $i . '"><div class="agk-kacheln">'; foreach ( $x[3] as $k ) { $h .= mxagk_kachel( $k, $d[ $k ]['icon'], mxagk_kapname( $k ), $d[ $k ]['unter'] ?? '' ); } $h .= '</div></div>';
+	}
+	return $h . '<script>(function(){var R=document.getElementById("' . $id . '");if(!R||R._d)return;R._d=1;R.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){var g=b.getAttribute("data-g"),was=b.classList.contains("on");R.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});document.querySelectorAll(".agk-t3p").forEach(function(p){p.classList.remove("on")});if(!was){b.classList.add("on");var p=document.querySelector(".agk-t3p[data-g=\""+g+"\"]");if(p)p.classList.add("on")}})})})();</script>';
 }
 // Menü links (Gruppe "gk")
 function mxagk_menu_html() {

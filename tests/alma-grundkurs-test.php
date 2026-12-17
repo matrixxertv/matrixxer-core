@@ -55,6 +55,6 @@ $t( false === strpos( mxagk_html( 'm1' ), 'KI-Fragen' ) && false !== strpos( mxa
 $m3 = array_map( function ( $x ) { return $x[1]; }, mxagk_les_schritte( 'm3' ) ); $t( in_array( 'Auch die anderen sind Schöpfer – Mitleid und Anerkennung', $m3, true ), 'Modul 3 enthält den Abschnitt Mitleid und Anerkennung' );
 $t( false !== strpos( mxagk_html( 'm5' ), 'Auch die anderen sind Schöpfer' ) && false === strpos( mxagk_wissen(), 'ärztlich' ), 'Hinweis in Modul 5 vorhanden' );
 $t( false !== strpos( mxagk_wissen(), 'Mitleid' ), 'Wissens-KI kennt den Mitleid-Abschnitt' );
-$o = mxagk_html( 'uebungen' ); $t( substr_count( $o, 'class="agk-ueb"' ) >= 20 && substr_count( $o, '<details class="agk-d"' ) >= 80 && false !== strpos( $o, 'Modul 1 · ' ) && false !== strpos( $o, 'Kapitel 2 · ' ) && false !== strpos( $o, 'Lektion 8.1' ) && false === strpos( $o, 'So ist Teil III aufgebaut' ), 'Übungsübersicht: Übungen aus Teil 1, 2 und 3 aufklappbar' );
+$o = mxagk_html( 'uebungen' ); $t( false !== strpos( $o, 'id="agk-t3u"' ) && 3 === substr_count( $o, 'class="agk-t3p"' ) && 3 === substr_count( $o, '<button type="button" data-g=' ) && substr_count( $o, 'class="agk-ueb"' ) >= 20 && substr_count( $o, '<details class="agk-d"' ) >= 80 && false !== strpos( $o, 'Modul 1 · ' ) && false !== strpos( $o, 'Lektion 8.1' ) && false === strpos( $o, 'So ist Teil III aufgebaut' ), 'Übungsübersicht: Kacheln Teil 1, 2, 3, darunter die Übungen' );
 echo $f ? "$f Fehler\n" : "Alle Tests bestanden\n";
 exit( $f ? 1 : 0 );
