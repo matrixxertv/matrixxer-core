@@ -1333,7 +1333,7 @@ return array(
 					),
 				),
 			),
-			array( 'p', '<p class="fn">Gruppe A = Emotionsträger · Gruppe B = Handlungsorientiert · Gruppe C = Kognitiv / Selbstbild</p>' ),
+			array( 'p', 'Gruppe A = Emotionsträger · Gruppe B = Handlungsorientiert · Gruppe C = Kognitiv / Selbstbild' ),
 			array( 'h', '1. Ängstlicher Aspekt' ),
 			array( 'p', 'Gruppe A: Emotionsträger' ),
 			array( 'p', 'Emotionen: Angst, Unruhe, Besorgnis, Anspannung' ),
