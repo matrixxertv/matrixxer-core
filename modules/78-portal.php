@@ -910,7 +910,8 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	$map = array( 'klartraum' => 'luna', 'wissen' => 'aimind', 'analyse' => 'analyse' );
 	if ( ! is_string( $x ) || ! isset( $map[ $ans ] ) || ! mxp_ok() || false !== strpos( $x, 'noch geschlossen' ) ) { return $x; }
 	// Seit 1.881.2: auf dem Kurs-Reiter von Klartraum mit Luna steht nur der Kurs, ohne die lange Einführung (weniger Scrollen)
-	if ( 'klartraum' === $ans && in_array( sanitize_key( wp_unslash( $_GET['v'] ?? '' ) ), array( 'gespraech', 'pfad' ), true ) ) { return $x; }
+	// Seit 1.914.2: die Einführung steht nur noch auf der Startseite von Klartraum mit Luna, auf allen anderen Reitern (Kurs, Training, Erkenntnisse, Träume deuten) nicht
+	if ( 'klartraum' === $ans && ! in_array( sanitize_key( wp_unslash( $_GET['v'] ?? '' ) ), array( '', 'start' ), true ) ) { return $x; }
 	return mxp_intro_html( $map[ $ans ] ) . $x;
 }, 60, 3 );
 // Deep Dive wohnt seit 1.689.0 in „Wandel mit Alma“ (Reiter Deep Dive)
