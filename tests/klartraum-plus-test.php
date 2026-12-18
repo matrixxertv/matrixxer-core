@@ -38,6 +38,7 @@ pruefe( array_search( 'k0s', $k ) === array_search( 'k0e', $k ) + 1 && array_sea
 $c = $ids( 'kapitel3' ); pruefe( array_search( 'c0b', $c ) === array_search( 'c0a', $c ) + 1, 'Traumprobe steht direkt nach der Achtsamkeit' );
 $h = $ids( 'kapitel7' ); pruefe( $h === array( 'l7_1', 'l7_2', 'l7_3', 'l7_4', 'l7_5', 'l7_6', 'l7_7', 'l7_8', 'l7_9', 'h0a', 'h5', 'h6', 'h7', 'h8', 'h_p', 'h1', 'h2', 'h3', 'h4', 'n1', 'n2', 'n3', 'n4', 'h_a' ), 'Kapitel 7: Lektionen, Vorübungen und Meilenstein vor dem Halten: ' . implode( ',', $h ) );
 pruefe( ! isset( $plan['halten'] ), 'Alte Klasse 7 ist gelöscht' );
+$a8 = $ids( 'kapitel8' ); pruefe( $a8 === array( 'l8_1', 'l8_2', 'l8_3', 'l8_4', 'l8_5', 'l8_6', 'l8_7', 'l8_8', 'l8_9', 'a6', 'a9', 'a7', 'a8', 'a10', 'a_a' ), 'Kapitel 8: Lektionen, Übungen und Auswertung: ' . implode( ',', $a8 ) );
 foreach ( array( 'h1', 'h2', 'h3', 'h4' ) as $i ) { pruefe( 4 === $plan['kapitel7']['items'][ $i ][4], "$i dauert 4 Tage statt 7" ); }
 $alle = json_encode( $plan, JSON_UNESCAPED_UNICODE );
 pruefe( false === stripos( $alle, 'Channeling' ), 'Kein Channeling mehr im Lehrplan' );

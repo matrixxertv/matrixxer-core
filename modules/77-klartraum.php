@@ -243,7 +243,7 @@ function mxkt_plan() {
 			'h_p' => $P( 'halten', 'Meilenstein Kapitel 7: Dein erster Klartraum', 'Du hattest mindestens einen Klartraum (im Traumprotokoll als Klartraum eingetragen oder im Check-in angegeben).' ),
 			'h1' => $T( 'halten', 'Hände reiben und Boden fühlen', 'Sobald du klar bist: Hände kräftig reiben und den Boden oder eine Wand anfassen. Berührung verankert dich im Traum. Du kannst alle vier Halten-Übungen gleichzeitig üben (parallel), sie gehören zusammen.', 4 ),
 			'h2' => $T( 'halten', 'Drehen', 'Wenn der Traum blass wird oder du merkst, dass du aufwachst: Dich im Traum um die eigene Achse drehen und erwarten, in einer stabilen Szene anzukommen.', 4 ),
-			'h3' => $T( 'halten', 'Klarheit jetzt', 'Laut im Traum sagen: „Klarheit jetzt!“ oder „Mehr Klarheit!“. Viele erleben, dass Farben und Schärfe sofort zunehmen.', 4 ),
+			'h3' => $T( 'halten', 'Klarheit jetzt', 'Laut im Traum sagen: „Klarheit jetzt!“ oder „Mehr Klarheit!“. Aus unserer Erfahrung nehmen Farben und Schärfe dann sofort zu.', 4 ),
 			'h4' => $T( 'halten', 'Ruhige Freude', 'Die Aufregung bewusst in ruhige Freude verwandeln: einmal tief im Traum atmen, lächeln, langsamer werden. Dann erst dein Ziel angehen.', 4 ),
 			'n1' => $T( 'erinnerung', 'Den Klartraum aufschreiben', 'Du schreibst jeden Klartraum sofort auf, mit Ort, Gefühl und dem Moment, in dem du es bemerkt hast. So lernst du, was bei dir funktioniert.', 3 ),
 			'n2' => $T( 'trigger', 'Was hat es ausgelöst?', 'Du suchst nach dem Zeichen, das dich im Traum aufwachen ließ, und trägst es als Auslöser ein. Das macht den nächsten Klartraum wahrscheinlicher.', 3 ),
@@ -251,17 +251,29 @@ function mxkt_plan() {
 			'n4' => $T( 'erinnerung', 'Die Botschaft in einem Satz', 'Du fasst zusammen, was dir der Traum zeigen wollte, in einem einzigen Satz. Dieser Satz gehört dir und kann dein tragender Satz werden.', 3 ),
 			'h_a' => $A( 'halten', 'Auswertung: So hältst du deine Klarträume' ),
 		) ),
+		'kapitel8' => array( 'titel' => 'Kapitel 8: Anwenden', 'ziel' => 'Klarträume bewusst nutzen: erkunden, Traumfiguren begegnen, fragen, Albträume verwandeln, heilen, üben, kreativ sein, genießen und in die Außerkörpererfahrung wechseln.', 'items' => array(
+			'l8_1' => $L( '8.1 Kontrolle, Fliegen und Erkunden', 'Wie viel Kontrolle du im Traum hast, Fliegen, Orte wechseln und Erkunden statt Kontrollieren.' ),
+			'l8_2' => $L( '8.2 Traumfiguren und Schatten', 'Wer die Traumfiguren sind, wie du sie ansprichst, dem Schatten begegnen und sicher bleiben.' ),
+			'l8_3' => $L( '8.3 Fragen an das Unterbewusstsein', 'Der Traum als Gesprächspartner, eine einzige klare Frage, Wege zur Antwort und Antworten verstehen.' ),
+			'l8_4' => $L( '8.4 Albträume verwandeln', 'Was Studien zu Klarträumen und Albträumen zeigen, im Albtraum klar werden, fünf Wege der Verwandlung und die Nachbereitung.' ),
+			'l8_5' => $L( '8.5 Heilung und Wachstum', 'Der Klartraum als Ort der Heilung, seelische und körperliche Heilung und Wachstum im Alltag.' ),
+			'l8_6' => $L( '8.6 Üben, Sport und Auftreten', 'Warum Üben im Traum im Wachen wirkt, was Studien zeigen, Lampenfieber und dein Übungsplan.' ),
+			'l8_7' => $L( '8.7 Kreativität und Problemlösung', 'Warum der Traum kreativ ist, die Methode Edison, kreative Orte im Klartraum und Ideen sichern.' ),
+			'l8_8' => $L( '8.8 Wunsch, Abenteuer und Genuss', 'Freude als Weg, Abenteuer und Grenzen überschreiten, Dream Snapping und deine Wunschliste.' ),
+			'l8_9' => $L( '8.9 Klartraum, AKE und Astralreise', 'Drei verwandte Erfahrungen, ihre Unterschiede, vom Klartraum in den Astralkörper und die Übung Der Gang in den Traumkörper.' ),
+			'a6' => $T( 'probe', 'Flug im Wachbild', 'Du stellst dir vor dem Einschlafen vor, wie du abhebst und über eine Landschaft gleitest. Wer es im Kopf kennt, tut sich im Traum leichter.', 3 ),
+			'a9' => $T( 'probe', 'Orte aus Wachbildern bauen', 'Du baust dir im Kopf einen Raum, schmückst ihn aus und betrittst ihn. Dieser Raum wird später zu deinem Zuhause im Traum.', 3 ),
+			'a7' => $T( 'probe', 'Der Traumfigur begegnen', 'Du stellst dir eine Figur vor, begrüßt sie und hörst, was sie dir sagt. Das übt die ruhige Begegnung für den echten Traum.', 3 ),
+			'a8' => $T( 'probe', 'Die Frage vorbereiten', 'Du schreibst eine Frage auf, die du im Klartraum stellen willst, und liest sie vor dem Einschlafen. So hast du sie parat, wenn es soweit ist.', 3 ),
+			'a10' => $T( 'probe', 'Der Gang in den Traumkörper', 'Du stellst dir vor, wie du aus deinem Körper aufstehst und leicht wirst. Eine ruhige Vorstufe für Klartraum und Astralreise.', 3 ),
+			'a_a' => $A( 'probe', 'Auswertung: So nutzt du deine Klarträume' ),
+		) ),
 		'anwenden' => array( 'titel' => 'Klasse 8: Anwenden, was du im Klartraum tust', 'ziel' => 'Klarträume bewusst nutzen: erkunden, dich selbst begegnen, heilen, kreativ sein.', 'items' => array(
 			'a1' => $L( 'Kontrolle, Fliegen und Erkunden', 'Luna zeigt dir, wie du im Klartraum die Szene beeinflusst, fliegst, Orte wechselst und neugierig erkundest, ohne dass der Traum kippt.' ),
 			'a2' => $L( 'Traumfiguren und Schatten ansprechen', 'Wie du Traumfiguren freundlich ansprichst, was sie dir zeigen können und wie du mit Schattenanteilen und Ängsten im Traum umgehst.' ),
 			'a3' => $L( 'Fragen an das Unterbewusstsein', 'Wie du im Klartraum gezielte Fragen stellst, Antworten wahrnimmst und sie danach im Wachzustand prüfst.' ),
 			'a4' => $L( 'Heilung, Üben und Kreativität', 'Albträume verwandeln, Ängste üben, Fähigkeiten trainieren, Ideen finden: wie Klarträume dein Wachleben unterstützen.' ),
 			'a5' => $L( 'Klartraum, Außerkörpererfahrung und Astralreise', 'Luna erklärt aus unserer Erfahrung Gemeinsamkeiten und Unterschiede dieser Erfahrungen und wie der Übergang aus einem Klartraum in eine Außerkörpererfahrung gelingen kann.' ),
-			'a6' => $T( 'probe', 'Flug im Wachbild', 'Du stellst dir vor dem Einschlafen vor, wie du abhebst und über eine Landschaft gleitest. Wer es im Kopf kennt, tut sich im Traum leichter.', 3 ),
-			'a7' => $T( 'probe', 'Der Traumfigur begegnen', 'Du stellst dir eine Figur vor, begrüßt sie und hörst, was sie dir sagt. Das übt die ruhige Begegnung für den echten Traum.', 3 ),
-			'a8' => $T( 'probe', 'Die Frage vorbereiten', 'Du schreibst eine Frage auf, die du im Klartraum stellen willst, und liest sie vor dem Einschlafen. So hast du sie parat, wenn es soweit ist.', 3 ),
-			'a9' => $T( 'probe', 'Orte aus Wachbildern bauen', 'Du baust dir im Kopf einen Raum, schmückst ihn aus und betrittst ihn. Dieser Raum wird später zu deinem Zuhause im Traum.', 3 ),
-			'a10' => $T( 'probe', 'Der Gang in den Traumkörper', 'Du stellst dir vor, wie du aus deinem Körper aufstehst und leicht wirst. Eine ruhige Vorstufe für Klartraum und Astralreise.', 3 ),
 		) ),
 		'besondere' => array( 'titel' => 'Klasse 9: Besondere Wege', 'ziel' => 'Ungewöhnliche, wenig bekannte Techniken und Überlieferungen ausprobieren und prüfen, was bei dir wirkt.', 'items' => array(
 			'b1' => $L( 'Die fünf Stufen des Träumens', 'Vom Trübtraum über den präluziden und den luziden Traum und den High-Level-Klartraum bis zum toltekischen Träumen: Luna erklärt die fünf Stufen und wo du gerade stehst.' ),
@@ -470,7 +482,7 @@ function mxkt_lehrtexte() {
 		'a2' => "Traumfiguren sind Teile deines eigenen Geistes. Begegne ihnen freundlich und neugierig: „Wer bist du, was möchtest du mir zeigen?“\n\nBei Angst nicht fliehen, sondern stehen bleiben, atmen und dich der Figur zuwenden. Schattenanteile verlieren Kraft, wenn du sie ansprichst. Du kannst jederzeit wegsehen oder aufwachen.",
 		'a3' => "Stelle im Klartraum eine einzige, klare Frage („Was muss ich jetzt verstehen?“) und warte offen auf eine Antwort als Bild, Wort oder Gefühl. Antworten sind oft symbolisch.\n\nSchreibe sie sofort auf und prüfe im Wachzustand, was stimmig ist. Es ist Selbsterkundung, kein Orakel.",
 		'a4' => "Albträume kannst du im Klartraum verwandeln: das Ende ändern, der Figur etwas geben, sie fragen, was sie will. Du kannst auch Fähigkeiten üben, denn erste Studien zeigen, dass motorisches Üben im Klartraum die Leistung im Wachleben verbessern kann.\n\nAußerdem lässt sich Kreativität nutzen: Stelle Fragen, lass dir Bilder, Melodien oder Ideen zeigen und halte sie am Morgen fest.",
-		'a5' => "Aus unserer Erfahrung fließen Klartraum, Außerkörpererfahrung und Astralreise ineinander: Viele wechseln bewusst aus einem Klartraum in eine Außerkörpererfahrung oder umgekehrt.\n\nDu lernst Gemeinsamkeiten (Vibrationen, hypnagoge Zustände, Gefühl der Klarheit) und Unterschiede (Körperbild, Wahrnehmung der Umgebung) kennen und beobachtest selbst.",
+		'a5' => "Aus unserer Erfahrung fließen Klartraum, Außerkörpererfahrung und Astralreise ineinander: Du kannst bewusst aus einem Klartraum in eine Außerkörpererfahrung oder umgekehrt.\n\nDu lernst Gemeinsamkeiten (Vibrationen, hypnagoge Zustände, Gefühl der Klarheit) und Unterschiede (Körperbild, Wahrnehmung der Umgebung) kennen und beobachtest selbst.",
 		'b1' => "Es gibt fünf Stufen: 1. Trübtraum: Der Traum existiert nur in der Erinnerung. 2. Präluzider Traum: Du ahnst, dass du träumst, bist dir aber nicht sicher. 3. Luzider Traum: Du weißt, dass du träumst und im Bett liegst, und kannst gestalten. 4. High-Level-Klartraum: so klar und real, dass er die Wachwelt übertrifft. 5. Toltekisches Träumen: Hier nimmt man in der Überlieferung den Körper mit in den Traum.\n\nDie Stufen 1 bis 4 sind erforscht. Stufe 5 gehört zur Überlieferung und ist wissenschaftlich nicht belegt. Du erkundest sie als Erfahrung.",
 		'b2' => "Das toltekische Träumen stammt aus den Büchern von Carlos Castaneda, der es seinem Lehrer Don Juan zuschreibt. Es geht um die „Traum-Aufmerksamkeit“: Im Traum bewusst werden und die Aufmerksamkeit führen.\n\nGenannt werden zum Beispiel: im Traum die eigenen Hände finden und ansehen, Traumobjekte ruhig betrachten und die Szene dadurch festhalten, zwischen Träumen wechseln und „Scouts“ begegnen, und am Ende den Körper mit in die Traumseite der Wirklichkeit nehmen.\n\nDas ist Überlieferung und nicht wissenschaftlich belegt, und die Quellen sind teils widersprüchlich. Du probierst die Übungen aus, prüfst, was passiert, und hältst Beobachtungen von Deutungen getrennt.",
 		'b5' => "Die Idee: Das Unterbewusstsein hält verworfene Entscheidungen fest, sodass es Versionen von uns gibt, in denen wir anders gewählt haben. Im Traum können wir an diese Versionen andocken und Einblicke bekommen, wie sie verlaufen sind.\n\nDu kannst das als Erfahrung erkunden: Notiere, was du in einem Traum über „andere Versionen“ von dir erlebst, und prüfe am Tag, ob es dir etwas zeigt.",
@@ -483,7 +495,7 @@ function mxkt_lehrtexte() {
 		'g1' => "Ein Klartraum ist ein Traum, in dem du weißt: Ich träume gerade. Du schläfst, aber dein Bewusstsein ist wach.\n\nDas ist wissenschaftlich belegt: Die Forscher Keith Hearne (1975) und Stephen LaBerge (Stanford) konnten es messen. Träumende gaben mit vorher vereinbarten Augenbewegungen ein Signal, während sie schliefen. Etwa jeder zweite Mensch hat in seinem Leben mindestens einen Klartraum, und er lässt sich üben.",
 		'g2' => "Eine Nacht hat 4 bis 6 Zyklen von je etwa 90 Minuten. In jedem Zyklus gibt es eine REM-Phase, in der die lebhaftesten Träume entstehen. Die erste ist kurz (5 bis 10 Minuten), die letzte am Morgen kann 30 bis 60 Minuten dauern.\n\nDeshalb sind die frühen Morgenstunden die beste Zeit für Klarträume, und deshalb arbeiten viele Techniken mit einem Aufwachen in der zweiten Nachthälfte.",
 		'g3' => "Du kannst im Traum nicht „stecken bleiben“: Du wachst von selbst auf, spätestens wenn die Schlafphase endet. Schlafparalyse (du wachst auf und kannst dich kurz nicht bewegen) ist harmlos, deine Atmung läuft normal weiter, und sie dauert meist unter einer Minute.\n\nAlbträume gehören zum Träumen, und im Klartraum kannst du lernen, sie zu verändern.",
-		'g4' => "Klarträume lernt man nicht an einem Abend. Viele erleben ihren ersten nach einigen Wochen regelmäßigen Übens, manche schneller, andere später. Der größte Fehler ist, zu viel auf einmal zu wollen.\n\nWichtiger als Perfektion: jeden Tag ein bisschen.",
+		'g4' => "Klarträume lernt man nicht an einem Abend. Aus unserer Erfahrung kommt der erste oft nach einigen Wochen regelmäßigen Übens, manchmal schneller, manchmal später. Der größte Fehler ist, zu viel auf einmal zu wollen.\n\nWichtiger als Perfektion: jeden Tag ein bisschen.",
 	);
 }
 function mxkt_wissensfragen() {
@@ -646,17 +658,6 @@ function mxkt_reiter( $v ) {
 // Reiter „Lehrplan“ (seit 1.862.0, schlicht seit 1.862.1): nur Überschriften und darunter die Titel als Aufzählung, wie im Transformations-Lehrplan
 // Neuer Gesamt-Lehrplan: Kapitel 5 bis 11 als Überschriften (seit 1.923.0). Die alten Klassen 5 bis 9 laufen im Kurs weiter, bis jedes Kapitel gebaut ist.
 function mxkt_ausblick() { return array(
-		array( 'Kapitel 8: Anwenden', array(
-			'8.1 Kontrolle, Fliegen und Erkunden',
-			'8.2 Traumfiguren und Schatten',
-			'8.3 Fragen an das Unterbewusstsein',
-			'8.4 Albträume verwandeln',
-			'8.5 Heilung und Wachstum',
-			'8.6 Üben, Sport und Auftreten',
-			'8.7 Kreativität und Problemlösung',
-			'8.8 Wunsch, Abenteuer und Genuss',
-			'8.9 Klartraum, AKE und Astralreise',
-		) ),
 		array( 'Kapitel 9: Besondere Wege', array(
 			'9.1 Die fünf Stufen des Träumens',
 			'9.2 Toltekisches Träumen und der Montagepunkt',
@@ -694,10 +695,10 @@ function mxkt_ausblick() { return array(
 		) ),
 	);
 }
-function mxkt_neue_kap() { return array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4', 'kapitel5', 'kapitel6', 'kapitel7' ); } // Kapitel im neuen Stil
+function mxkt_neue_kap() { return array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4', 'kapitel5', 'kapitel6', 'kapitel7', 'kapitel8' ); } // Kapitel im neuen Stil
 function mxkt_alt_klassen() { return array( 'anwenden', 'besondere' ); } // Klasse 6 seit 1.933.1 gelöscht, ihr Inhalt steht in Kapitel 6; Klasse 7 seit 1.934.1 gelöscht, ihr Inhalt steht in Kapitel 7; Übungen der Klasse 7 stehen seit 1.934.0 in Kapitel 7
 function mxkt_lehrplan_tab_html() {
-	$ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍', 'kapitel4' => '🎯', 'kapitel5' => '🌀', 'kapitel6' => '🗂️', 'kapitel7' => '🌙', 'diagnose' => '🧭', 'grundlagen' => '📚', 'erinnerung' => '📓', 'checks' => '🔍', 'trigger' => '🎯', 'techniken' => '🌀', 'halten' => '🌟', 'anwenden' => '🚀', 'besondere' => '✨' );
+	$ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍', 'kapitel4' => '🎯', 'kapitel5' => '🌀', 'kapitel6' => '🗂️', 'kapitel7' => '🌙', 'kapitel8' => '✨', 'diagnose' => '🧭', 'grundlagen' => '📚', 'erinnerung' => '📓', 'checks' => '🔍', 'trigger' => '🎯', 'techniken' => '🌀', 'halten' => '🌟', 'anwenden' => '🚀', 'besondere' => '✨' );
 	$o = ''; $items = mxkt_items();
 	$tn = array( 'lektion' => '📖 Lektion', 'training' => '🏋️ Übung', 'auswertung' => '📊 Auswertung', 'pruefung' => '🏆 Meilenstein' );
 	foreach ( mxkt_plan() as $mid => $m ) {
@@ -1271,7 +1272,7 @@ function mxkt_start_karte( $it, $k ) {
 		. '<a class="mxk-btn" href="' . esc_url( mxkt_url( array_merge( array( 'v' => 'gespraech', 'k' => $k, 'los' => 1 ), isset( $_GET['u'] ) ? array( 'von' => 'ue' ) : array() ) ) ) . '">' . ( $tr ? '▶ Übung beginnen' : '▶ Stunde beginnen' ) . '</a>' . $par . '</div>';
 }
 // Übungen, die zu einer Lektion gehören (zeigt die Abschlusskarte der Stunde)
-function mxkt_lektion_uebungen( $k ) { $m = array( 'l1_1' => array( 'e1', 'e10', 'c0a' ), 'l1_3' => array( 'w1', 'w2', 'w3', 'w4', 'w5' ), 'l5_2' => array( 'k2', 'k9', 'k13', 'k5a' ), 'l6_2' => array( 'p2' ), 'l7_2' => array( 'h0a', 'h4', 'h7' ), 'l7_3' => array( 'h1', 'h2', 'h5', 'h6' ), 'l7_4' => array( 'h3', 'h8' ), 'l7_8' => array( 'n1', 'n2', 'n3', 'n4' ), 'l6_4' => array( 'p6', 'p7', 'p8', 'p9' ), 'l5_3' => array( 'k1', 'k5b' ), 'l5_4' => array( 'k4', 'k5c', 'k5d' ), 'l5_5' => array( 'k3', 'k7', 'k8', 'k11', 'k12', 'k14', 'k15', 'k5e', 'k5f', 'k5g', 'k5h' ), 'l5_6' => array( 'k5i', 'k5j', 'k5k', 'k5l' ), 'l5_7' => array( 'k5', 'k6', 'k10', 'k5m', 'k5n' ), 'l4_3' => array( 't4', 't5', 't6' ), 'l4_4' => array( 't1', 't2', 't3', 't7', 't8', 't9', 't10', 't11', 't12', 't13' ), 'l4_5' => array( 'k4a' ), 'l4_6' => array( 'k4b' ), 'l4_7' => array( 'k4c', 'k4d', 'k4e' ), 'l4_8' => array( 'k4f', 'k4g', 'k4h', 'k4i' ), 'l4_9' => array( 'ab1', 'ab2', 'ab3', 'ab4', 'k4j', 'k4k' ), 'l4_10' => array( 'k4l' ), 'l1_7' => array( 'e18' ), 'l1_11' => array( 'e19' ), 'l2_6' => array( 'e16' ), 'l2_7' => array( 'e17' ), 'l3_8' => array( 'c21' ), 'l3_9' => array( 'c22', 'c23' ), 'l3_10' => array( 'c24' ), 'l3_12' => array( 'c25', 'c26' ), 'l2_2' => array( 'e4', 'e7', 'e2', 'e11', 'e12', 'e13' ), 'l2_3' => array( 'e3', 'e5', 'e6', 'e9', 'e14' ), 'l2_4' => array( 'e8', 'e15' ) ); return $m[ $k ] ?? array(); }
+function mxkt_lektion_uebungen( $k ) { $m = array( 'l1_1' => array( 'e1', 'e10', 'c0a' ), 'l1_3' => array( 'w1', 'w2', 'w3', 'w4', 'w5' ), 'l5_2' => array( 'k2', 'k9', 'k13', 'k5a' ), 'l6_2' => array( 'p2' ), 'l7_2' => array( 'h0a', 'h4', 'h7' ), 'l7_3' => array( 'h1', 'h2', 'h5', 'h6' ), 'l7_4' => array( 'h3', 'h8' ), 'l7_8' => array( 'n1', 'n2', 'n3', 'n4' ), 'l8_1' => array( 'a6', 'a9' ), 'l8_2' => array( 'a7' ), 'l8_3' => array( 'a8' ), 'l8_9' => array( 'a10' ), 'l6_4' => array( 'p6', 'p7', 'p8', 'p9' ), 'l5_3' => array( 'k1', 'k5b' ), 'l5_4' => array( 'k4', 'k5c', 'k5d' ), 'l5_5' => array( 'k3', 'k7', 'k8', 'k11', 'k12', 'k14', 'k15', 'k5e', 'k5f', 'k5g', 'k5h' ), 'l5_6' => array( 'k5i', 'k5j', 'k5k', 'k5l' ), 'l5_7' => array( 'k5', 'k6', 'k10', 'k5m', 'k5n' ), 'l4_3' => array( 't4', 't5', 't6' ), 'l4_4' => array( 't1', 't2', 't3', 't7', 't8', 't9', 't10', 't11', 't12', 't13' ), 'l4_5' => array( 'k4a' ), 'l4_6' => array( 'k4b' ), 'l4_7' => array( 'k4c', 'k4d', 'k4e' ), 'l4_8' => array( 'k4f', 'k4g', 'k4h', 'k4i' ), 'l4_9' => array( 'ab1', 'ab2', 'ab3', 'ab4', 'k4j', 'k4k' ), 'l4_10' => array( 'k4l' ), 'l1_7' => array( 'e18' ), 'l1_11' => array( 'e19' ), 'l2_6' => array( 'e16' ), 'l2_7' => array( 'e17' ), 'l3_8' => array( 'c21' ), 'l3_9' => array( 'c22', 'c23' ), 'l3_10' => array( 'c24' ), 'l3_12' => array( 'c25', 'c26' ), 'l2_2' => array( 'e4', 'e7', 'e2', 'e11', 'e12', 'e13' ), 'l2_3' => array( 'e3', 'e5', 'e6', 'e9', 'e14' ), 'l2_4' => array( 'e8', 'e15' ) ); return $m[ $k ] ?? array(); }
 function mxkt_kurz( $t, $max = 150 ) {
 	$t = trim( preg_replace( '/\s+/u', ' ', (string) $t ) ); if ( mb_strlen( $t ) <= $max ) { return $t; }
 	$z = mb_substr( $t, 0, $max ); $p = mb_strrpos( $z, '. ' ); if ( false !== $p && $p > 50 ) { return mb_substr( $z, 0, $p + 1 ); }
@@ -1768,7 +1769,7 @@ function mxkt_frei( $id ) {
 	if ( current_user_can( 'manage_options' ) ) { return true; }
 	$p = mxkt_prog(); $a = mxkt_aktuell();
 	$x = mxkt_items()[ $id ] ?? null;
-	return isset( $p['done'][ $id ] ) || ( $a && $a['id'] === $id ) || in_array( $id, (array) ( $p['aktiv'] ?? array() ), true ) || ( $x && mxkt_wahlfrei( $x, $p ) ) || ( $x && 'kapitel3' === $x['modul'] && 'training' === $x['typ'] && 'check' === $x['art'] && isset( $p['done']['l3_3'] ) ) || ( $x && 'kapitel1' === $x['modul'] && 'training' === $x['typ'] && 0 === strpos( $id, 'w' ) && isset( $p['done']['l1_3'] ) ) || ( $x && 'kapitel5' === $x['modul'] && 'training' === $x['typ'] && 'technik' === $x['art'] && isset( $p['done']['l5_1'] ) ) || ( $x && 'kapitel6' === $x['modul'] && 'training' === $x['typ'] && isset( $p['done']['l6_1'] ) ) || ( $x && 'kapitel7' === $x['modul'] && 'training' === $x['typ'] && isset( $p['done'][ in_array( $x['art'], array( 'probe', 'achtsam' ), true ) ? 'l7_1' : 'h_p' ] ) );
+	return isset( $p['done'][ $id ] ) || ( $a && $a['id'] === $id ) || in_array( $id, (array) ( $p['aktiv'] ?? array() ), true ) || ( $x && mxkt_wahlfrei( $x, $p ) ) || ( $x && 'kapitel3' === $x['modul'] && 'training' === $x['typ'] && 'check' === $x['art'] && isset( $p['done']['l3_3'] ) ) || ( $x && 'kapitel1' === $x['modul'] && 'training' === $x['typ'] && 0 === strpos( $id, 'w' ) && isset( $p['done']['l1_3'] ) ) || ( $x && 'kapitel5' === $x['modul'] && 'training' === $x['typ'] && 'technik' === $x['art'] && isset( $p['done']['l5_1'] ) ) || ( $x && 'kapitel6' === $x['modul'] && 'training' === $x['typ'] && isset( $p['done']['l6_1'] ) ) || ( $x && 'kapitel7' === $x['modul'] && 'training' === $x['typ'] && isset( $p['done'][ in_array( $x['art'], array( 'probe', 'achtsam' ), true ) ? 'l7_1' : 'h_p' ] ) ) || ( $x && 'kapitel8' === $x['modul'] && 'training' === $x['typ'] && isset( $p['done']['l8_1'] ) );
 }
 add_action( 'wp_ajax_mxkt_chat', function () {
 	check_ajax_referer( 'mxkt_chat' ); if ( ! mxkt_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
@@ -2450,9 +2451,9 @@ function mxkt_zusatz_html() {
 }
 function mxkt_uebungen_nach_kapitel_html() {
 	$p = mxkt_prog(); $items = mxkt_items(); $akt = mxkt_aktuell(); $at = mxkt_arten_text(); $o = '';
-	$plan = mxkt_plan(); $ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍', 'kapitel4' => '🎯', 'kapitel5' => '🌀', 'kapitel6' => '🗂️', 'kapitel7' => '🌙' );
+	$plan = mxkt_plan(); $ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍', 'kapitel4' => '🎯', 'kapitel5' => '🌀', 'kapitel6' => '🗂️', 'kapitel7' => '🌙', 'kapitel8' => '✨' );
 	$k1 = array( 'e2p', 'e1', 'e10', 'c0a', 'w1', 'w2', 'w3', 'w4', 'w5', 'k0e', 'k0s', 'k0b', 'e18', 'e19' ); $lekmap = array(); // Übung => Lektion, laut Lektionstexten
-	foreach ( array( 'l1_1', 'l1_3', 'l1_7', 'l1_11', 'l2_2', 'l2_3', 'l2_4', 'l2_6', 'l2_7', 'l3_8', 'l3_9', 'l3_10', 'l3_12', 'l4_3', 'l4_4', 'l4_5', 'l4_6', 'l4_7', 'l4_8', 'l4_9', 'l4_10', 'l5_2', 'l5_3', 'l5_4', 'l5_5', 'l5_6', 'l5_7', 'l6_2', 'l6_4', 'l7_2', 'l7_3', 'l7_4', 'l7_8' ) as $lk ) { foreach ( mxkt_lektion_uebungen( $lk ) as $uid ) { $lekmap[ $uid ] = $lk; } }
+	foreach ( array( 'l1_1', 'l1_3', 'l1_7', 'l1_11', 'l2_2', 'l2_3', 'l2_4', 'l2_6', 'l2_7', 'l3_8', 'l3_9', 'l3_10', 'l3_12', 'l4_3', 'l4_4', 'l4_5', 'l4_6', 'l4_7', 'l4_8', 'l4_9', 'l4_10', 'l5_2', 'l5_3', 'l5_4', 'l5_5', 'l5_6', 'l5_7', 'l6_2', 'l6_4', 'l7_2', 'l7_3', 'l7_4', 'l7_8', 'l8_1', 'l8_2', 'l8_3', 'l8_9' ) as $lk ) { foreach ( mxkt_lektion_uebungen( $lk ) as $uid ) { $lekmap[ $uid ] = $lk; } }
 	foreach ( mxkt_neue_kap() as $mid ) {
 		if ( ! isset( $plan[ $mid ] ) ) { continue; }
 		$z = ''; $n = 0; $g = 0;
