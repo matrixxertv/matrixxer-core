@@ -36,7 +36,11 @@ pruefe( false === strpos( implode( '', mxw_system_bloecke( true ) ), '{{NAME}}' 
 foreach ( array( 'Was lehrt Luna?', 'Wie ist der Kurs von Alma aufgebaut?', 'Was macht Cognitus?', 'Welche Übung hilft mir beim Einschlafen?', 'Wie übe ich das am besten?', 'Gibt es eine Technik für mehr Klarheit?', 'Was ist im Mentor Portal?', 'Erklär mir die Dissoziation', 'Wie lerne ich Klarträume?' ) as $q ) {
 	pruefe( mxw_kurs_passt( $q ), 'Kurswissen fehlt bei: ' . $q );
 }
-foreach ( array( 'Was sind Klarträume?', 'Wer ist FLUX?', 'Was sind NPCs?', 'Was ist die Matrix?' ) as $q ) {
+// Seit 1.935.3 (Testrunden mit echten Nutzerfragen): alles rund um Klartraum, Astral, Dissoziation, Aspekte, Gedanken und persönliche Themen bekommt das Kurswissen
+foreach ( array( 'Wie mache ich einen Reality Check?', 'Wie kann ich mich besser an meine Träume erinnern?', 'Was sind Klarträume?', 'Was ist Schlaflähmung und ist sie gefährlich?', 'Wie verlasse ich meinen Körper?', 'Wie kann ich meine Gedanken stoppen?', 'Was ist der Beobachter?', 'Wie gehe ich mit Triggern um?', 'Was sind Archonten?', 'Warum bin ich so wütend auf meinen Partner?', 'Wie lasse ich meine Geschichte los?', 'Ich habe nie Klarträume, was mache ich falsch?' ) as $q ) {
+	pruefe( mxw_kurs_passt( $q ), 'Kurswissen fehlt bei: ' . $q );
+}
+foreach ( array( 'Wer ist FLUX?', 'Was sind NPCs?', 'Was ist die Matrix?', 'Welche Essenz empfehlt ihr bei Stress?', 'Wie bestelle ich im Shop?', 'Wann kommt das nächste Video?', 'Wie lange dauert die Lieferung?', 'Kann ich mein Abo kündigen?', 'Wer ist Jonathan?' ) as $q ) {
 	pruefe( ! mxw_kurs_passt( $q ), 'Kurswissen unnötig bei: ' . $q );
 }
 pruefe( mxw_kurs_passt( 'Und wie lange dauert das?', array( array( 'role' => 'user', 'content' => 'Was lehrt Luna im Kurs?' ), array( 'role' => 'assistant', 'content' => '...' ) ) ), 'Folgefragen im selben Gespräch behalten das Kurswissen' );
