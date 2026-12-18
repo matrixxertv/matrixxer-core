@@ -46,6 +46,7 @@ pruefe( false === stripos( $alle, 'Channeling' ), 'Kein Channeling mehr im Lehrp
 pruefe( false === strpos( $alle, 'Deine Stärke mit hypnagogen' ), 'Kein persönlicher Satz zu hypnagogen Zuständen mehr' );
 pruefe( false === strpos( $alle, 'höheren Selbst' ), 'Kein „höheres Selbst“ mehr in t6' );
 $lt = mxkt_lehrtexte(); pruefe( ! isset( mxkt_plan()['anwenden'] ) && ! isset( $lt['a5'] ) && ! in_array( 'anwenden', mxkt_alt_klassen(), true ), 'Alte Klasse 8 ist gelöscht, ihr Inhalt steht in Kapitel 8' );
+pruefe( ! isset( mxkt_plan()['besondere'] ) && ! isset( $lt['b1'] ) && array() === mxkt_alt_klassen() && isset( mxkt_plan()['kapitel9']['items']['b9'] ), 'Alte Klasse 9 ist gelöscht, ihr Inhalt und ihre Übungen stehen in Kapitel 9' );
 pruefe( false !== strpos( (string) file_get_contents( dirname( __DIR__ ) . '/data/klartraum-kap7/l7_1.txt' ), 'Technik-Schleife' ), 'Lektion „Warum Klarträume enden“ nennt die Technik-Schleife' );
 foreach ( array( 'e2p', 'k0e', 'c0b' ) as $i ) { $x = mxkt_items()[ $i ]; pruefe( ! empty( $x ) && ! mxkt_wahlfrei( $x, array( 'kern' => array( $x['modul'] => array( 'zzz' ) ), 'start' => array() ) ), "$i ist nie freiwillig" ); }
 
