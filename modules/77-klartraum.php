@@ -749,7 +749,7 @@ document.addEventListener("click",function(e){var a=e.target.closest&&e.target.c
 var h=a.getAttribute("href");if(!h||h.charAt(0)==="#"||/^(mailto|tel|javascript):/i.test(h))return;var u;try{u=new URL(h,location.href)}catch(x){return}if(u.origin!==location.origin)return;
 var c=new URL(location.href);if(u.pathname!==c.pathname||u.searchParams.get("ansicht")!==c.searchParams.get("ansicht")||u.searchParams.get("mp")!==c.searchParams.get("mp")||u.searchParams.get("reihe")!==c.searchParams.get("reihe"))return;e.preventDefault();laden(u.href,null,true)});
 document.addEventListener("submit",function(e){var f=e.target;if(!f||!f.closest||!f.closest(".mxkt")||(f.method||"get").toLowerCase()!=="post")return;var ac=f.getAttribute("action")||"";if(ac.indexOf("admin-post.php")<0)return;e.preventDefault();var fd;try{fd=new FormData(f,e.submitter)}catch(x){fd=new FormData(f)}laden(ac,{method:"POST",body:fd,credentials:"same-origin"},true)});
-document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;var nb=t.closest(".mxkt button.mxlu-nb");if(nb){var m=nb.closest(".mxlu-md"),id=nb.getAttribute("data-mxd");m.querySelectorAll(".mxlu-nb").forEach(function(x){x.classList.toggle("on",x===nb)});m.querySelectorAll(".mxlu-pn").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-mxd")===id)});return}var ph=t.closest(".mxkt button.mxlu-ph");if(ph){var p=ph.parentNode,md=p.closest(".mxlu-md");if(md&&!md.classList.contains("mxlu-solo")&&window.matchMedia("(min-width:900px)").matches)return;p.classList.toggle("on")}});window.addEventListener("popstate",function(){if(wurzel()&&document.querySelector(".mxkt-rt"))laden(location.href,null,false)})})();</script>';
+document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;var nb=t.closest(".mxkt button.mxlu-nb");if(nb){var m=nb.closest(".mxlu-md"),id=nb.getAttribute("data-mxd");m.querySelectorAll(".mxlu-nb").forEach(function(x){x.classList.toggle("on",x===nb)});m.querySelectorAll(".mxlu-pn").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-mxd")===id)});return}var ph=t.closest(".mxkt button.mxlu-ph");if(ph){var p=ph.parentNode,md=p.closest(".mxlu-md");if(md&&!md.classList.contains("mxlu-solo")&&window.matchMedia("(min-width:900px)").matches)return;if(p.classList.contains("mxlu-dz")){p.classList.remove("mxlu-dz")}else{p.classList.toggle("on")}}});window.addEventListener("popstate",function(){if(wurzel()&&document.querySelector(".mxkt-rt"))laden(location.href,null,false)})})();</script>';
 	return $c . mxkt_l_css() . mxkt_baukasten_css() . mxkt_flieder_css() . $j;
 }
 // Rechte Inhaltsflächen überall hell in Flieder (seit 1.631.0): links dunkel zum Wählen, rechts hell zum Lesen. Kommt als allerletztes Stylesheet.
@@ -1018,6 +1018,7 @@ function mxkt_l_css() {
 	. $qm . '.mxlm-r{padding:9px 12px;margin:0 0 5px;gap:8px}' . $qm . '.mxlm-r .mxlm-t{display:flex;align-items:center;gap:8px;flex:1}' . $qm . '.mxlm-r b{flex:1;font-size:.9rem;line-height:1.25}' . $qm . '.mxlm-r small{flex:none;font-size:.72rem;white-space:nowrap}' . $qm . 'details.mxlm-k>summary{padding:10px 12px}' . $qm . 'details.mxlm-k>summary .mxlm-t{display:block}' . $qm . 'details.mxlm-k>summary b,' . $qm . 'details.mxlm-k>summary small{display:inline!important;font-size:.88rem}' . $qm . 'details.mxlm-k>summary small:not(:empty)::before{content:"· "}'
 	. '@media(max-width:899px){' . $q . '.mxlg{display:flex;flex-direction:column}' . $q . '.mxlg-r{order:1}' . $q . '.mxlg-l{order:2;position:static;max-height:none;overflow:visible}' . $q . '.mxlu-md{display:block}' . $q . '.mxlu-nav{display:none}' . $q . '.mxlu-pn{display:block;margin:0 0 10px}' . $q . '.mxlu-pb{display:none}' . $q . '.mxlu-pn.on .mxlu-pb{display:block}' . $q . 'button.mxlu-ph{cursor:pointer;pointer-events:auto}' . $q . '.mxlu-pf{display:block}}'
 	. '@media(max-width:560px){' . $q . '.mxlu-n{gap:6px}' . $q . '.mxlu-n>div{padding:7px 8px}' . $q . '.mxlu-n b{font-size:.85rem}' . $q . 'button.mxlu-ph{padding:11px 12px}' . $q . '.mxlu-pb{padding:0 12px 12px}}'
+	. '@media(max-width:899px){' . $q . '.mxlu-pn.mxlu-dz.on .mxlu-pb{display:none}' . $q . '.mxlu-pn.mxlu-dz.on .mxlu-pf{transform:rotate(45deg)}}'
 	. '</style>';
 }
 function mxkt_html() {
@@ -1392,13 +1393,14 @@ function mxkt_l_wrap( $akzent, $zeile, $inner ) {
 	$b = mxkt_l_buf( 'flush' ); $md = '';
 	if ( $b ) {
 		$solo = 1 === count( $b ); $an = 0;
-		if ( ! $solo ) { foreach ( $b as $i => $x ) { if ( $x[4] ) { $an = $i; break; } } }
+		$dfl = false;
+		if ( ! $solo ) { foreach ( $b as $i => $x ) { if ( $x[4] ) { $an = $i; break; } } $dfl = ! array_filter( array_column( $b, 4 ) ); }
 		$nav = ''; $pn = '';
 		foreach ( $b as $i => $x ) {
 			$on = $solo ? $x[4] : ( $i === $an );
 			$kopf = '<i class="mxlu-i" aria-hidden="true">' . $x[0] . '</i><b>' . esc_html( $x[1] ) . '</b>' . ( '' !== $x[2] ? '<em>' . esc_html( $x[2] ) . '</em>' : '' );
 			$nav .= '<button type="button" class="mxlu-nb' . ( $on ? ' on' : '' ) . '" data-mxd="' . (int) $i . '">' . $kopf . '</button>';
-			$pn .= '<section class="mxlu-pn' . ( $on ? ' on' : '' ) . '" data-mxd="' . (int) $i . '"><button type="button" class="mxlu-ph">' . $kopf . '<span class="mxlu-pf" aria-hidden="true"></span></button><div class="mxlu-pb">' . $x[3] . '</div></section>';
+			$pn .= '<section class="mxlu-pn' . ( $on ? ' on' : '' ) . ( $on && $dfl ? ' mxlu-dz' : '' ) . '" data-mxd="' . (int) $i . '"><button type="button" class="mxlu-ph">' . $kopf . '<span class="mxlu-pf" aria-hidden="true"></span></button><div class="mxlu-pb">' . $x[3] . '</div></section>';
 		}
 		$md = '<div class="mxlu-md' . ( $solo ? ' mxlu-solo' : '' ) . '">' . ( $solo ? '' : '<nav class="mxlu-nav">' . $nav . '</nav>' ) . '<div class="mxlu-pane">' . $pn . '</div></div>';
 	}
@@ -1513,7 +1515,7 @@ function mxkt_faktoren_html() {
 }
 function mxkt_lehrer_html() {
 	$g = trim( (string) get_user_meta( get_current_user_id(), 'mxkl_ged', true ) );
-	return mxkt_l_panel( '🧑‍🏫', 'Was ' . mxkt_name() . ' über dich weiß', '', '<p class="mxlu-k">' . esc_html( mxkt_name() ) . ' schreibt das nach jeder Lektion und nach längeren Gesprächen selbst fort: dein Blockaden-Profil, deine Traumzeichen, was wirkt und was nicht.</p><div class="mxlu-w">' . ( '' !== $g ? esc_html( $g ) : 'Noch nichts. Das füllt sich mit der ersten Lektion.' ) . '</div>', '' !== $g );
+	return mxkt_l_panel( '🧑‍🏫', 'Was ' . mxkt_name() . ' über dich weiß', '', '<p class="mxlu-k">' . esc_html( mxkt_name() ) . ' schreibt das nach jeder Lektion und nach längeren Gesprächen selbst fort: dein Blockaden-Profil, deine Traumzeichen, was wirkt und was nicht.</p><div class="mxlu-w">' . ( '' !== $g ? esc_html( $g ) : 'Noch nichts. Das füllt sich mit der ersten Lektion.' ) . '</div>', false );
 }
 
 // ---------------------------------------------------------------------------
