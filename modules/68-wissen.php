@@ -1395,6 +1395,51 @@ add_action( 'admin_post_mxw_save', function () {
 	), false );
 	wp_safe_redirect( admin_url( 'admin.php?page=matrixxer-core&tab=wissen&mxw=ok' ) ); exit;
 } );
+// ---------------------------------------------------------------------------
+// Video-Transkripte (data/videotexte.json.gz): alle Videos des Kanals als gleichwertige Wissensquelle
+// ---------------------------------------------------------------------------
+function mxw_video_daten() {
+	$f = dirname( __DIR__ ) . '/data/videotexte.json.gz';
+	if ( ! is_readable( $f ) ) { return array(); }
+	$raw = function_exists( 'gzdecode' ) ? gzdecode( (string) file_get_contents( $f ) ) : false;
+	$a = $raw ? json_decode( $raw, true ) : null;
+	return is_array( $a ) ? $a : array();
+}
+add_action( 'mxw_video_batch', function ( $off ) {
+	$off = (int) $off; $per = 6;
+	$all = mxw_video_daten(); $total = count( $all );
+	foreach ( array_slice( $all, $off, $per ) as $v ) {
+		if ( empty( $v['id'] ) || empty( $v['text'] ) ) { continue; }
+		$url = 'https://www.youtube.com/watch?v=' . rawurlencode( $v['id'] );
+		$titel = trim( (string) $v['titel'] ); if ( false === stripos( $titel, 'video' ) ) { $titel .= ' (Video)'; }
+		mxw_speichern( 'yt', abs( crc32( $url ) ), $titel, $url, 'de', $titel . "\n\n" . mxw_klartext( (string) $v['text'] ) );
+	}
+	$neu = $off + $per; $fertig = $neu >= $total;
+	update_option( 'mxw_video', array( 'state' => $fertig ? 'fertig' : 'läuft', 'off' => min( $neu, $total ), 'total' => $total, 'zeit' => time() ), false );
+	if ( ! $fertig ) {
+		wp_schedule_single_event( time() + 3, 'mxw_video_batch', array( $neu ) );
+		if ( function_exists( 'spawn_cron' ) ) { spawn_cron(); }
+	}
+}, 10, 1 );
+add_action( 'admin_post_mxw_video', function () {
+	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxw_video' );
+	update_option( 'mxw_video', array( 'state' => 'läuft', 'off' => 0, 'total' => count( mxw_video_daten() ), 'zeit' => time() ), false );
+	if ( ! wp_next_scheduled( 'mxw_video_batch', array( 0 ) ) ) { wp_schedule_single_event( time() + 2, 'mxw_video_batch', array( 0 ) ); }
+	if ( function_exists( 'spawn_cron' ) ) { spawn_cron(); }
+	wp_safe_redirect( admin_url( 'admin.php?page=matrixxer-core&tab=wissen&mxw=ok' ) ); exit;
+} );
+function mxw_video_status() {
+	$st = get_option( 'mxw_video', array() ); $tot = count( mxw_video_daten() );
+	if ( $tot < 1 ) { return 'Keine Videotexte im Plugin gefunden.'; }
+	if ( ! is_array( $st ) || empty( $st['state'] ) ) { return $tot . ' Videotexte liegen bereit, noch nicht eingelesen.'; }
+	if ( 'läuft' === $st['state'] ) {
+		// Haengt der Lauf (z. B. Cron blockiert), beim Aufruf der Seite weitermachen
+		if ( time() - (int) ( $st['zeit'] ?? 0 ) > 120 && ! wp_next_scheduled( 'mxw_video_batch', array( (int) $st['off'] ) ) ) { wp_schedule_single_event( time() + 2, 'mxw_video_batch', array( (int) $st['off'] ) ); }
+		return 'Läuft: ' . (int) $st['off'] . ' von ' . (int) $st['total'] . ' Videos eingelesen. Seite später neu laden.';
+	}
+	return 'Fertig: ' . (int) $st['total'] . ' Videos eingelesen.';
+}
+
 add_action( 'admin_post_mxw_text', function () {
 	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxw_text' );
 	$titel = sanitize_text_field( wp_unslash( $_POST['titel'] ?? '' ) ); $text = (string) wp_unslash( $_POST['text'] ?? '' );
@@ -1426,6 +1471,8 @@ function mxw_admin_page() {
 	$ytn = mxw_yt_index_zahl(); $ytmeta = mxw_yt_meta_zahl();
 	echo '<p><strong>Blog-Beiträge:</strong> ' . $posts . ' Beiträge eingelesen (' . $pch . ' Abschnitte).' . ( ! empty( $st['state'] ) ? ' Stand: ' . esc_html( $st['state'] ) . ( 'läuft' === $st['state'] ? ' (' . (int) ( $st['done'] ?? 0 ) . ' von ca. ' . (int) ( $st['total'] ?? 0 ) . ')' : '' ) . '.' : '' ) . ' Neue und geänderte Beiträge werden automatisch aufgenommen.</p>';
 	echo '<p><strong>YouTube-Transkripte:</strong> ' . $ytn . ' Videos im Index. An den Beiträgen gespeichert: ' . $ytmeta . '.</p>';
+	echo '<p><strong>Videotexte des Kanals:</strong> ' . esc_html( mxw_video_status() ) . '</p><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:0 0 12px">'; wp_nonce_field( 'mxw_video' );
+	echo '<input type="hidden" name="action" value="mxw_video"><button class="button">Videotexte jetzt einlesen</button></form>';
 	if ( $ytmeta < 1 ) {
 		echo '<p>Der gesprochene Text liegt bei den älteren Videos nicht am Beitrag, nur der umgeschriebene Artikel. Der Artikel ist oben bei den Blog-Beiträgen schon drin. Ein neues Video kommt hier dazu, sobald beim Erstellen ein Transkript von YouTube ankommt und am Entwurf gespeichert wird.</p>';
 	} elseif ( $ytn < $ytmeta ) {
