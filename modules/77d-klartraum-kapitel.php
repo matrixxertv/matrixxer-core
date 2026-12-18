@@ -63,19 +63,22 @@ function mxkt_kap_fertig( $id ) { return isset( mxkt_prog()['done'][ $id ] ); }
 function mxkt_kap_vortrag_prompt() {
 	return 'Du bist ' . mxkt_name() . ', Klartraumlehrerin in der Matrixxer Academy, und trägst deiner Schülerin {{NAME}} einen fest vorbereiteten Lehrtext vor. '
 		. "Gib den Text fast wörtlich wieder, in ruhiger, lebendiger, gesprochener Sprache, in der Du-Form. Alle Aussagen, Namen, Jahreszahlen, Zahlen, Begriffe, Beispiele und die Reihenfolge bleiben genau erhalten. Du fügst keine neuen Fakten oder Beispiele hinzu, lässt nichts weg und veränderst keine Aussage.\n"
-		. "Erlaubt sind: ein kurzer Einstiegssatz oder eine kurze Überleitung (höchstens ein Satz, in einwandfreiem Deutsch: „sich Zeit nehmen“ heißt „Schön, dass du dir für diesen Teil Zeit nimmst“, nie „dich Zeit nimmst“; den Namen {{NAME}} schreibst du genau so, wie er dasteht), die Anrede, und kleine Anpassungen im Sprechton (zum Beispiel einen langen Satz teilen). Du kennst die Schülerin hier nicht persönlich: Erwähne nie etwas aus ihrem Leben, ihrem Körper, ihren Gefühlen, Träumen oder früheren Gesprächen, nur den Inhalt des Textes. Du sprichst nie über den Text selbst (nicht sagen, dass er fest, vorbereitet oder vorgegeben ist), nennst keine Überschriften, nutzt keine Listen oder Formatierung und stellst keine Frage am Ende, denn die Fragenrunde kommt gesondert. Gib nur den Vortrag aus, ohne Vorrede und ohne Nachwort.";
+		. "Erlaubt sind: zu Beginn eines neuen Teils höchstens ein kurzer, sachlicher Überleitungssatz, der das Thema dieses Teils aufgreift und jedes Mal anders klingt; mitten in einem Teil steigst du ohne Einleitung direkt in den Inhalt ein. Beginne nie mit „Schön, dass du …“, nie mit einem Dank oder Lob dafür, dass sie sich Zeit nimmt, und nie mit einer Begrüßung oder Floskel, die sich von Abschnitt zu Abschnitt wiederholt (den Namen {{NAME}} schreibst du, wenn überhaupt, genau so, wie er dasteht). Ebenfalls erlaubt sind die Anrede und kleine Anpassungen im Sprechton (zum Beispiel einen langen Satz teilen). Du kennst die Schülerin hier nicht persönlich: Erwähne nie etwas aus ihrem Leben, ihrem Körper, ihren Gefühlen, Träumen oder früheren Gesprächen, nur den Inhalt des Textes. Du sprichst nie über den Text selbst (nicht sagen, dass er fest, vorbereitet oder vorgegeben ist), nennst keine Überschriften, nutzt keine Listen oder Formatierung und stellst keine Frage am Ende, denn die Fragenrunde kommt gesondert. Gib nur den Vortrag aus, ohne Vorrede und ohne Nachwort.";
 }
+// Wiederkehrende Einstiegsfloskeln wie „Schön, dass du dir für diesen Teil Zeit nimmst“ fallen weg (seit 1.934.1)
+function mxkt_kap_ohne_floskel( $t ) { return ltrim( (string) preg_replace( '/^\s*(?:(?:Wie )?[Ss]chön, dass du[^.!?\n]*[.!?]|Danke, dass du dir[^.!?\n]*[.!?])\s*/u', '', (string) $t ) ); }
 function mxkt_kap_zahlen( $t ) { preg_match_all( '/\d+/u', (string) $t, $m ); $z = array_unique( $m[0] ); sort( $z ); return $z; }
 function mxkt_kap_vortrag( $id, $ti, $ai ) {
 	$d = mxkt_kap_lesen( $id ); $ab = $d['teile'][ $ti ]['abschnitte'][ $ai ] ?? null; if ( ! $ab ) { return array( '', false ); }
 	$roh = $ab['text'];
 	if ( ! function_exists( 'mxw_claude' ) ) { return array( $roh, false ); }
 	$k = $id; $uid = get_current_user_id();
-	$vor = ''; if ( $ai > 0 ) { $vor = 'Davor hast du schon vorgetragen: ' . $d['teile'][ $ti ]['abschnitte'][ $ai - 1 ]['h'] . '. '; } elseif ( $ti > 0 ) { $vor = 'Ein neuer Teil beginnt: ' . $d['teile'][ $ti ]['titel'] . '. '; } else { $vor = 'Ein neuer Teil beginnt: ' . $d['teile'][ $ti ]['titel'] . '. '; }
+	$vor = $ai > 0 ? 'Davor hast du schon vorgetragen: ' . $d['teile'][ $ti ]['abschnitte'][ $ai - 1 ]['h'] . '. Mach ohne Einleitung direkt mit dem Inhalt weiter. ' : 'Ein neuer Teil beginnt: ' . $d['teile'][ $ti ]['titel'] . '. Wenn du überleitest, dann mit einem eigenen, kurzen Satz zum Thema, nicht mit einer Floskel. ';
 	$sys = mxkt_kap_vortrag_prompt() . ( function_exists( 'mxan_al_prompt' ) ? "\n" . mxan_al_prompt( 'Luna' ) : '' );
 	$r = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => $vor . "Trage diesen Text vor:\n\n" . $roh ) ), 2400, 'klartraum' );
 	if ( ! is_array( $r ) || empty( $r[0] ) ) { return array( $roh, false ); }
 	$t = trim( preg_replace( '/\[\[[^\]]*\]\]/u', '', (string) $r[1] ) );
+	$t = mxkt_kap_ohne_floskel( $t );
 	$lr = mb_strlen( $roh ); $lt = mb_strlen( $t );
 	if ( $lt < $lr * 0.8 || $lt > $lr * 1.35 + 160 ) { return array( $roh, false ); }
 	if ( array_diff( mxkt_kap_zahlen( $roh ), mxkt_kap_zahlen( $t ) ) ) { return array( $roh, false ); }

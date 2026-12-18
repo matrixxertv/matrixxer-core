@@ -81,6 +81,8 @@ $GLOBALS['M']['mxkl_kap'] = array(); $GLOBALS['M']['mxkl_prog']['done'] = array(
 $ab = $d['teile'][0]['abschnitte'][0]['text'];
 $GLOBALS['KI'] = array( true, 'Hallo. ' . $ab );
 list( $t, $ok ) = mxkt_kap_vortrag( $id, 0, 0 ); pruefe( $ok && false !== strpos( $t, 'Hallo.' ), 'Passender KI-Vortrag wird übernommen' );
+$GLOBALS['KI'] = array( true, 'Schön, dass du dir für diesen Teil Zeit nimmst. ' . $ab ); list( $t, $ok ) = mxkt_kap_vortrag( $id, 0, 0 ); pruefe( $ok && 0 !== strpos( $t, 'Schön' ) && false === strpos( $t, 'Zeit nimmst' ), 'Wiederkehrende Einstiegsfloskel fällt weg' );
+pruefe( false === strpos( mxkt_kap_vortrag_prompt(), 'Schön, dass du dir für diesen Teil' ) || false !== strpos( mxkt_kap_vortrag_prompt(), 'Beginne nie mit „Schön, dass du' ), 'Prompt gibt keine feste Einstiegsfloskel mehr vor' );
 $GLOBALS['KI'] = array( true, 'Kurz.' ); list( $t, $ok ) = mxkt_kap_vortrag( $id, 0, 0 ); pruefe( ! $ok && $t === $ab, 'Zu kurzer Vortrag: fester Text' );
 $GLOBALS['KI'] = array( true, 'Hallo. ' . preg_replace( '/\d+/', '77777', $ab ) ); list( $t, $ok ) = mxkt_kap_vortrag( $id, 0, 0 );
 pruefe( preg_match( '/\d/', $ab ) ? ( ! $ok && $t === $ab ) : true, 'Vortrag mit geänderten Zahlen: fester Text' );

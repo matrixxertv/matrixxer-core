@@ -37,14 +37,14 @@ $k = $ids( 'kapitel5' ); pruefe( in_array( 'k0e', $k, true ), 'Einschlaf-Labor s
 pruefe( array_search( 'k0s', $k ) === array_search( 'k0e', $k ) + 1 && array_search( 'k0b', $k ) === array_search( 'k0s', $k ) + 1, 'Nachtspur und Binaurale Beats stehen als Techniken nach dem Einschlaf-Labor' );
 $c = $ids( 'kapitel3' ); pruefe( array_search( 'c0b', $c ) === array_search( 'c0a', $c ) + 1, 'Traumprobe steht direkt nach der Achtsamkeit' );
 $h = $ids( 'kapitel7' ); pruefe( $h === array( 'l7_1', 'l7_2', 'l7_3', 'l7_4', 'l7_5', 'l7_6', 'l7_7', 'l7_8', 'l7_9', 'h0a', 'h5', 'h6', 'h7', 'h8', 'h_p', 'h1', 'h2', 'h3', 'h4', 'n1', 'n2', 'n3', 'n4', 'h_a' ), 'Kapitel 7: Lektionen, Vorübungen und Meilenstein vor dem Halten: ' . implode( ',', $h ) );
-pruefe( $ids( 'halten' ) === array( 'h0', 'h_n' ), 'Alte Klasse 7 hat nur noch ihre zwei Lektionen' );
+pruefe( ! isset( $plan['halten'] ), 'Alte Klasse 7 ist gelöscht' );
 foreach ( array( 'h1', 'h2', 'h3', 'h4' ) as $i ) { pruefe( 4 === $plan['kapitel7']['items'][ $i ][4], "$i dauert 4 Tage statt 7" ); }
 $alle = json_encode( $plan, JSON_UNESCAPED_UNICODE );
 pruefe( false === stripos( $alle, 'Channeling' ), 'Kein Channeling mehr im Lehrplan' );
 pruefe( false === strpos( $alle, 'Deine Stärke mit hypnagogen' ), 'Kein persönlicher Satz zu hypnagogen Zuständen mehr' );
 pruefe( false === strpos( $alle, 'höheren Selbst' ), 'Kein „höheres Selbst“ mehr in t6' );
 $lt = mxkt_lehrtexte(); pruefe( false === strpos( $lt['a5'], 'Menschen berichten' ) && false === strpos( $lt['a5'], 'Matrixxer-Lehre' ) && false !== strpos( $lt['a5'], 'Aus unserer Erfahrung' ), 'Klasse 8 spricht aus unserer Erfahrung, ohne Matrixxer-Lehre' );
-pruefe( false !== strpos( $lt['h_n'], 'Technik-Schleife' ), 'Lehrtext h_n nennt die Technik-Schleife' );
+pruefe( false !== strpos( (string) file_get_contents( dirname( __DIR__ ) . '/data/klartraum-kap7/l7_1.txt' ), 'Technik-Schleife' ), 'Lektion „Warum Klarträume enden“ nennt die Technik-Schleife' );
 foreach ( array( 'e2p', 'k0e', 'c0b' ) as $i ) { $x = mxkt_items()[ $i ]; pruefe( ! empty( $x ) && ! mxkt_wahlfrei( $x, array( 'kern' => array( $x['modul'] => array( 'zzz' ) ), 'start' => array() ) ), "$i ist nie freiwillig" ); }
 
 // ---- Parallel ab Tag 1 ----
