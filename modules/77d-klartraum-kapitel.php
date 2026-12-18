@@ -68,21 +68,14 @@ function mxkt_kap_vortrag_prompt() {
 // Wiederkehrende Einstiegsfloskeln wie „Schön, dass du dir für diesen Teil Zeit nimmst“ fallen weg (seit 1.934.1)
 function mxkt_kap_ohne_floskel( $t ) { return ltrim( (string) preg_replace( '/^\s*(?:(?:Wie )?[Ss]chön, dass du[^.!?\n]*[.!?]|Danke, dass du dir[^.!?\n]*[.!?])\s*/u', '', (string) $t ) ); }
 function mxkt_kap_zahlen( $t ) { preg_match_all( '/\d+/u', (string) $t, $m ); $z = array_unique( $m[0] ); sort( $z ); return $z; }
+// Seit 1.933.0: Der Lehrtext wird ohne KI vorgetragen (Kosten 0). Er erscheint unverändert in Lunas Sprechblase, am Anfang eines Teils mit einem festen Einstiegssatz.
+function mxkt_kap_einstieg( $ti ) {
+	$v = array( 'Wir beginnen mit dem ersten Teil dieser Lektion.', 'Gehen wir nun zum zweiten Teil.', 'Weiter geht es mit dem dritten Teil.', 'Nun folgt der vierte Teil.', 'Und nun der letzte Teil dieser Lektion.' );
+	return $v[ min( max( 0, (int) $ti ), count( $v ) - 1 ) ];
+}
 function mxkt_kap_vortrag( $id, $ti, $ai ) {
 	$d = mxkt_kap_lesen( $id ); $ab = $d['teile'][ $ti ]['abschnitte'][ $ai ] ?? null; if ( ! $ab ) { return array( '', false ); }
-	$roh = $ab['text'];
-	if ( ! function_exists( 'mxw_claude' ) ) { return array( $roh, false ); }
-	$k = $id; $uid = get_current_user_id();
-	$vor = $ai > 0 ? 'Davor hast du schon vorgetragen: ' . $d['teile'][ $ti ]['abschnitte'][ $ai - 1 ]['h'] . '. Mach ohne Einleitung direkt mit dem Inhalt weiter. ' : 'Ein neuer Teil beginnt: ' . $d['teile'][ $ti ]['titel'] . '. Wenn du überleitest, dann mit einem eigenen, kurzen Satz zum Thema, nicht mit einer Floskel. ';
-	$sys = mxkt_kap_vortrag_prompt() . ( function_exists( 'mxan_al_prompt' ) ? "\n" . mxan_al_prompt( 'Luna' ) : '' );
-	$r = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => $vor . "Trage diesen Text vor:\n\n" . $roh ) ), 2400, 'klartraum' );
-	if ( ! is_array( $r ) || empty( $r[0] ) ) { return array( $roh, false ); }
-	$t = trim( preg_replace( '/\[\[[^\]]*\]\]/u', '', (string) $r[1] ) );
-	$t = mxkt_kap_ohne_floskel( $t );
-	$lr = mb_strlen( $roh ); $lt = mb_strlen( $t );
-	if ( $lt < $lr * 0.8 || $lt > $lr * 1.35 + 160 ) { return array( $roh, false ); }
-	if ( array_diff( mxkt_kap_zahlen( $roh ), mxkt_kap_zahlen( $t ) ) ) { return array( $roh, false ); }
-	return array( $t, true );
+	return array( ( 0 === (int) $ai ? mxkt_kap_einstieg( $ti ) . "\n\n" : '' ) . $ab['text'], false );
 }
 
 // Freie Antwort in der Fragenrunde

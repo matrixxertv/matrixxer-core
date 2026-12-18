@@ -926,16 +926,11 @@ function mxagk_vt_system( $zusatz ) {
 	if ( ! function_exists( 'mxtf_system_teile' ) ) { return $zusatz; }
 	$t = mxtf_system_teile( '', false ); return array( array( $t[0], $t[1], $t[2] . "\n\n---\n" . $zusatz ) );
 }
+// Seit 1.933.0: Der Lehrtext wird ohne KI vorgetragen (Kosten 0). Er erscheint unverändert in Almas Sprechblase, am Anfang eines Teils mit einem festen Einstiegssatz.
 function mxagk_vt_vortrag( $k, $ti, $ai ) {
 	$d = mxagk_vt_lesen( $k ); $teil = $d['teile'][ $ti ] ?? null; $ab = $teil['abschnitte'][ $ai ] ?? null; if ( ! $ab ) { return array( '', false ); }
-	$roh = $ab['text']; if ( ! function_exists( 'mxw_claude' ) ) { return array( $roh, false ); }
-	if ( $ai > 0 ) { $vor = 'Davor hast du schon vorgetragen: ' . $teil['abschnitte'][ $ai - 1 ]['h'] . '. '; } else { $vor = 'Ein neuer Teil beginnt: ' . $teil['titel'] . '. '; }
-	$r = mxw_claude( mxagk_vt_prompt( ! empty( $teil['ueb'] ) ), array( array( 'role' => 'user', 'content' => $vor . "Trage diesen Text vor:\n\n" . $roh ) ), 2400, 'wandel' );
-	if ( ! is_array( $r ) || empty( $r[0] ) ) { return array( $roh, false ); }
-	$t = trim( preg_replace( '/\[\[[^\]]*\]\]/u', '', (string) $r[1] ) ); $lr = mb_strlen( $roh ); $lt = mb_strlen( $t );
-	if ( $lt < $lr * 0.8 || $lt > $lr * 1.35 + 160 ) { return array( $roh, false ); }
-	if ( array_diff( mxagk_vt_zahlen( $roh ), mxagk_vt_zahlen( $t ) ) ) { return array( $roh, false ); }
-	return array( $t, true );
+	$v = array( 'Wir beginnen mit dem ersten Teil.', 'Gehen wir nun zum zweiten Teil.', 'Weiter geht es mit dem dritten Teil.', 'Nun folgt der vierte Teil.', 'Und nun der letzte Teil.' );
+	return array( ( 0 === (int) $ai ? $v[ min( max( 0, (int) $ti ), count( $v ) - 1 ) ] . "\n\n" : '' ) . $ab['text'], false );
 }
 function mxagk_vt_stand( $k ) { $s = get_user_meta( get_current_user_id(), 'mxagk_vt', true ); $x = is_array( $s ) && isset( $s[ $k ] ) && is_array( $s[ $k ] ) ? $s[ $k ] : array(); return array( 't' => (int) ( $x['t'] ?? 0 ), 'a' => (int) ( $x['a'] ?? 0 ), 'fr' => (int) ( $x['fr'] ?? 0 ), 'done' => (int) ( $x['done'] ?? 0 ) ); }
 function mxagk_vt_save( $k, $st ) { $s = get_user_meta( get_current_user_id(), 'mxagk_vt', true ); $s = is_array( $s ) ? $s : array(); $s[ $k ] = $st; update_user_meta( get_current_user_id(), 'mxagk_vt', $s ); }
