@@ -1131,6 +1131,11 @@ html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fv-schlaf .mxnn-fb2>div.mxnn-f
 html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fb2 .mxnn-in,html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fb2 .mxnn-sel,html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fb2 .mxnn-dd{min-height:50px!important;font-size:16px!important}
 html body .mxnn-sh.mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fb2 button.mxnn-fc{max-width:52px!important;font-size:19px!important}
 }
+/*MXNN_SEQ_FIX*/
+html body .mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fv-traum .mxnn-t2 .mxnn-sqw{flex:none;min-height:0;display:block}
+html body .mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fb2 .mxnn-t2 .mxnn-sqw .mxnn-ta{flex:none;height:auto;min-height:130px!important;resize:none;overflow:hidden}
+html body .mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fv-traum:not(.zu){flex:none}
+@media(min-width:900px){html body .mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fv-traum:not(.zu){flex:1 0 auto}html body .mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fv-traum .mxnn-t2 .mxnn-sqw{flex:1 0 auto;display:flex;flex-direction:column}html body .mxnn-sh.mxnn-sh .mxnn-fm .mxnn-fb2 .mxnn-t2 .mxnn-sqw .mxnn-ta{flex:1 0 auto;min-height:200px!important}}
 CSS;
 	return '<style>' . ( function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, mxnn_klicks() ) : $css ) . '@media(min-width:980px){.mxnn .mxnn-pane{column-count:2;column-gap:12px}.mxnn .mxnn-pane>*{break-inside:avoid;margin:0 0 12px}.mxnn .mxnn-pane>.mxnn-nk,.mxnn .mxnn-pane>.mxnn-lade,.mxnn .mxnn-pane>:only-child{column-span:all}}</style>';
 }
@@ -1225,7 +1230,7 @@ function mxnn_js() {
   zfI.maxLength=400;zfI.style.minHeight="64px";zfI.placeholder="Verrückte Zeichen in deinen Worten, zum Beispiel: Ich konnte fliegen und fand es normal.";zfI.value=neu?"":(d.zfrei||"");
   var EW=[["bilder","Bilder"],["duft","Düfte"],["ton","Geräusche"],["gefuehl","Gefühl"]].map(function(a){return [a[0],a[1],inp(a[1],300,neu?"":((d.ew||{})[a[0]]||""),a[1]+" in deinen Worten")]});
   var initT=neu?[""]:(/^Sequenz 1:/.test(d.text||"")?(d.text||"").split(/(?:^|\n\n)Sequenz \d+:\s*/).filter(function(x){return x.trim()}):[d.text||""]);if(!initT.length)initT=[""];
-  var sqBau=function(){sqw.innerHTML="";sq.forEach(function(t,ix){if(sq.length>1)sqw.appendChild(el("p","mxnn-lb3","Sequenz "+(ix+1)));sqw.appendChild(t)})},sqAdd=function(v){var t=el("textarea","mxnn-ta");t.maxLength=5000;t.placeholder="Bilder, Gefühle, einzelne Worte …";t.value=v||"";sq.push(t);sqBau();return t};
+  var sqBau=function(){sqw.innerHTML="";sq.forEach(function(t,ix){if(sq.length>1)sqw.appendChild(el("p","mxnn-lb3","Sequenz "+(ix+1)));sqw.appendChild(t)})},sqAdd=function(v){var t=el("textarea","mxnn-ta");t.maxLength=5000;t.placeholder="Bilder, Gefühle, einzelne Worte …";t.value=v||"";t.style.overflow="hidden";var gr=function(){if(!t.offsetParent)return;t.style.height="auto";if(t.scrollHeight>40)t.style.height=(t.scrollHeight+2)+"px"};t.addEventListener("input",gr);t.mxGr=gr;sq.push(t);sqBau();setTimeout(gr,30);setTimeout(gr,300);return t};
   initT.forEach(function(v){sqAdd(v)});
   var SECS=[["traum","✍️","Traum","#a9822f"],["gef","💜","Gefühle & Bilder","#9a4a6e"],["orte","🗺️","Zeichen & Orte","#4a5fb0"],["schlaf","😴","Schlaf & mehr","#2f8a8a"]],wrapAll=el("div","mxnn-fa mxnn-fm"),nav=el("div","mxnn-fn"),cont=el("div","mxnn-fcn"),navB={},secs={},zeig=null;wrapAll.appendChild(nav);wrapAll.appendChild(cont);
   var grp=function(c,titel,kls){var g=el("div","mxnn-fc"+(kls?" "+kls:""));g.appendChild(el("p","mxnn-bt",titel));c.appendChild(g);return g},lab=function(g,t){g.appendChild(el("p","mxnn-lb3",t))};
@@ -1293,7 +1298,7 @@ function mxnn_js() {
    bd.appendChild(el("p","mxnn-lb","Uhrzeit (freiwillig)"));uhrI.type="time";if(edW)uhrI.value=d.uhr||"";bd.appendChild(uhrI)}
   var ti=el("input","mxnn-in");ti.type="text";ti.maxLength=80;ti.placeholder="Überschrift für diesen Traum";ti.setAttribute("aria-label","Überschrift (freiwillig)");ti.value=neu?"":d.titel;bd.appendChild(el("p","mxnn-lb","Überschrift (freiwillig)"));bd.appendChild(ti);
   bd.appendChild(el("p","mxnn-lb",neu?"Traumtext":"Dein Traum"));bd.appendChild(sqw);
-  var sqBau=function(){sqw.innerHTML="";sq.forEach(function(t,ix){var w=el("div","");if(sq.length>1)w.appendChild(el("p","mxnn-lb","Sequenz "+(ix+1)));w.appendChild(t);sqw.appendChild(w)})},sqAdd=function(v){var t=el("textarea","mxnn-ta");t.maxLength=5000;t.placeholder="Bilder, Gefühle, einzelne Worte …";t.value=v||"";sq.push(t);sqBau();return t};
+  var sqBau=function(){sqw.innerHTML="";sq.forEach(function(t,ix){var w=el("div","");if(sq.length>1)w.appendChild(el("p","mxnn-lb","Sequenz "+(ix+1)));w.appendChild(t);sqw.appendChild(w)})},sqAdd=function(v){var t=el("textarea","mxnn-ta");t.maxLength=5000;t.placeholder="Bilder, Gefühle, einzelne Worte …";t.value=v||"";t.style.overflow="hidden";var gr=function(){if(!t.offsetParent)return;t.style.height="auto";if(t.scrollHeight>40)t.style.height=(t.scrollHeight+2)+"px"};t.addEventListener("input",gr);t.mxGr=gr;sq.push(t);sqBau();setTimeout(gr,30);setTimeout(gr,300);return t};
   initT.forEach(function(v){sqAdd(v)});var ta=sq[0];var sb=btn("mxnn-gh","+ Weitere Traumsequenz");sb.style.cssText="margin-top:8px;width:100%";sb.onclick=function(){var t=sqAdd("");try{t.focus()}catch(e){}};bd.appendChild(sb);
   bd.appendChild(el("p","mxnn-lb","Was war es?"));ag=wahl((C.arten||[]).map(function(a){return [a[0],a[1]+" "+a[2]]}),art,false,0,function(){protoBau()});bd.appendChild(ag);bd.appendChild(pw);
   protoBau=function(){pw.innerHTML="";if(!V2)return;var a=art[0]||"",ty=(a==="astral"||a==="astral_v")?"astral":((a.indexOf("hypno")===0||(wn[0]||"").indexOf("hyp")===0)?"hypno":"");if(!ty)return;
