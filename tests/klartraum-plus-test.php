@@ -36,8 +36,9 @@ $e = $ids( 'kapitel2' ); pruefe( array_search( 'e2p', $e ) === array_search( 'l2
 $k = $ids( 'kapitel5' ); pruefe( in_array( 'k0e', $k, true ), 'Einschlaf-Labor steht in Kapitel 5' );
 pruefe( array_search( 'k0s', $k ) === array_search( 'k0e', $k ) + 1 && array_search( 'k0b', $k ) === array_search( 'k0s', $k ) + 1, 'Nachtspur und Binaurale Beats stehen als Techniken nach dem Einschlaf-Labor' );
 $c = $ids( 'kapitel3' ); pruefe( array_search( 'c0b', $c ) === array_search( 'c0a', $c ) + 1, 'Traumprobe steht direkt nach der Achtsamkeit' );
-$h = $ids( 'halten' ); pruefe( $h === array( 'h0', 'h0a', 'h_n', 'h_p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'h7', 'h8', 'n1', 'n2', 'n3', 'n4', 'h_a' ), 'Klasse 7: Technik-Schleife und Meilenstein vor dem Halten: ' . implode( ',', $h ) );
-foreach ( array( 'h1', 'h2', 'h3', 'h4' ) as $i ) { pruefe( 4 === $plan['halten']['items'][ $i ][4], "$i dauert 4 Tage statt 7" ); }
+$h = $ids( 'kapitel7' ); pruefe( $h === array( 'l7_1', 'l7_2', 'l7_3', 'l7_4', 'l7_5', 'l7_6', 'l7_7', 'l7_8', 'l7_9', 'h0a', 'h5', 'h6', 'h7', 'h8', 'h_p', 'h1', 'h2', 'h3', 'h4', 'n1', 'n2', 'n3', 'n4', 'h_a' ), 'Kapitel 7: Lektionen, Vorübungen und Meilenstein vor dem Halten: ' . implode( ',', $h ) );
+pruefe( $ids( 'halten' ) === array( 'h0', 'h_n' ), 'Alte Klasse 7 hat nur noch ihre zwei Lektionen' );
+foreach ( array( 'h1', 'h2', 'h3', 'h4' ) as $i ) { pruefe( 4 === $plan['kapitel7']['items'][ $i ][4], "$i dauert 4 Tage statt 7" ); }
 $alle = json_encode( $plan, JSON_UNESCAPED_UNICODE );
 pruefe( false === stripos( $alle, 'Channeling' ), 'Kein Channeling mehr im Lehrplan' );
 pruefe( false === strpos( $alle, 'Deine Stärke mit hypnagogen' ), 'Kein persönlicher Satz zu hypnagogen Zuständen mehr' );

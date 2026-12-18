@@ -9,7 +9,7 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 if ( ! function_exists( 'mxkt_ok' ) ) { return; }
 
-function mxkt_kap_ids() { return array( 'l1_1', 'l1_2', 'l1_3', 'l1_4', 'l1_8', 'l1_5', 'l1_6', 'l1_7', 'l1_9', 'l1_10', 'l1_11', 'l2_1', 'l2_2', 'l2_3', 'l2_4', 'l2_5', 'l2_6', 'l2_7', 'l3_6', 'l3_1', 'l3_2', 'l3_3', 'l3_4', 'l3_5', 'l3_7', 'l3_8', 'l3_9', 'l3_10', 'l3_11', 'l3_12', 'l4_1', 'l4_2', 'l4_3', 'l4_4', 'l4_5', 'l4_6', 'l4_7', 'l4_8', 'l4_9', 'l4_10', 'l5_1', 'l5_2', 'l5_3', 'l5_4', 'l5_5', 'l5_6', 'l5_7', 'l5_8', 'l6_1', 'l6_2', 'l6_3', 'l6_4', 'l6_5' ); }
+function mxkt_kap_ids() { return array( 'l1_1', 'l1_2', 'l1_3', 'l1_4', 'l1_8', 'l1_5', 'l1_6', 'l1_7', 'l1_9', 'l1_10', 'l1_11', 'l2_1', 'l2_2', 'l2_3', 'l2_4', 'l2_5', 'l2_6', 'l2_7', 'l3_6', 'l3_1', 'l3_2', 'l3_3', 'l3_4', 'l3_5', 'l3_7', 'l3_8', 'l3_9', 'l3_10', 'l3_11', 'l3_12', 'l4_1', 'l4_2', 'l4_3', 'l4_4', 'l4_5', 'l4_6', 'l4_7', 'l4_8', 'l4_9', 'l4_10', 'l5_1', 'l5_2', 'l5_3', 'l5_4', 'l5_5', 'l5_6', 'l5_7', 'l5_8', 'l6_1', 'l6_2', 'l6_3', 'l6_4', 'l6_5', 'l7_1', 'l7_2', 'l7_3', 'l7_4', 'l7_5', 'l7_6', 'l7_7', 'l7_8', 'l7_9' ); }
 function mxkt_kap_ist( $id ) { return in_array( (string) $id, mxkt_kap_ids(), true ); }
 function mxkt_kap_dir( $id = '' ) { $n = preg_match( '/^l(\d+)_/', (string) $id, $m ) ? (int) $m[1] : 1; return ( defined( 'MXC_DIR' ) ? rtrim( MXC_DIR, '/' ) : dirname( __DIR__ ) ) . '/data/klartraum-kap' . $n . '/'; }
 
