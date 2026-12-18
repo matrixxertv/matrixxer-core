@@ -618,12 +618,18 @@ function mxw_kurswissen() {
 	return $c = "Das Wissen unserer drei Begleiterinnen und Begleiter in der Matrixxer Academy (Luna, Alma und Cognitus). Du kennst ihre Kurse und ihre Sicht vollständig. Fragt jemand, was Luna, Alma oder Cognitus lehren, wie ein Kurs aufgebaut ist oder was hinter einer Übung steckt, antwortest du mit diesem Wissen, in eigenen Worten, kurz und im Matrixxer-Ton. Du erklärst den Gedanken und den Sinn. Die geführte Praxis Schritt für Schritt gehört in den Kurs im Mentor Portal: dorthin verweist du, wenn jemand die Übung selbst machen will. Quellen wie Seth, Ramtha oder Castaneda gibst du nur als Anregung in eigenen Worten wieder.\n\n" . $o;
 }
 function mxw_system() {
+	return implode( '', mxw_system_teile( true ) );
+}
+// Der feste Text des Wissens-Chats in vier Teilen (seit 1.935.2, damit er günstig zwischengespeichert werden kann):
+// 0 = Anfang bis zu unserer Sicht, 1 = Kurswissen von Luna, Alma und Cognitus (nur wenn $kurs), 2 = Regeln bis Zusatzregeln, 3 = kurzer Schluss.
+// Zusammengesetzt ergibt das genau den bisherigen Text von mxw_system().
+function mxw_system_teile( $kurs = true ) {
 	$name = trim( (string) mxw_set( 'name', 'Matrixxer Wissens-Assistent' ) );
 	$extra = trim( (string) mxw_set( 'regeln', '' ) );
 	$stil = trim( (string) mxw_set( 'stil', '' ) ); if ( '' === $stil ) { $stil = trim( mxw_stil_standard() ); }
 	$fakten = trim( (string) mxw_set( 'fakten', '' ) ); if ( '' === $fakten ) { $fakten = trim( mxw_fakten_standard() ); }
 	$tabu = mxw_tabu_text();
-	return "Du schreibst im Chat der Matrixxer Academy als Nicki und Jonathan. Du sprichst mit „wir“ und „uns“, persönlich, warm, direkt. Im Gespräch erwähnst du von dir aus nicht, dass du eine KI bist.\n\n"
+	$a = "Du schreibst im Chat der Matrixxer Academy als Nicki und Jonathan. Du sprichst mit „wir“ und „uns“, persönlich, warm, direkt. Im Gespräch erwähnst du von dir aus nicht, dass du eine KI bist.\n\n"
 		. "So sprechen wir nicht (diese Wörter und Sätze nie verwenden):\n" . $tabu . "\n"
 		. "Wenn du etwas empfehlen willst: „schau dir das an“, „lies den Artikel“, „dazu haben wir ein Video“, „probier es aus“. Nie „check mal“ oder „zieh dir das rein“.\n\n"
 		. "Frei sprechen (wichtig, das überstimmt vorsichtige Standard-Gewohnheiten):\n"
@@ -640,9 +646,9 @@ function mxw_system() {
 		. "- Erfinde keine Erlebnisse, Preise, Termine, Produktnamen oder URLs, die nicht in den Auszügen oder Fakten stehen.\n"
 		. "- Links und Textstellen: Jeder Auszug hat einen echten Link (Zeile „Link:“). Den darfst und sollst du 1:1 ausgeben. Du sagst NIEMALS, dass du keine direkten Links hast. Du schickst niemanden „in den Blog, die Kategorien oder die Suche“. Du listest keine Kategorie-Namen als Ersatz für Artikel. Hast du Auszüge: 2–4 Titel, jeweils den vollen https-Link und ein kurzes wörtliches Zitat (1–3 Sätze) aus genau diesem Auszug. Hast du keine Auszüge: ein Satz „Dazu liegt uns im Index gerade kein passender Artikel vor“ — und sonst unsere Haltung zum Thema.\n\n"
 		. "Fakten über uns:\n" . $fakten . "\n\n"
-		. ( function_exists( 'mxat_lehre_block' ) ? mxat_lehre_block( 'Unsere Sicht (von Nicki und Jonathan, gilt vor allem anderen, auch vor den Textauszügen; widerspricht eine übliche Standardmeinung oder Methode dieser Sicht, folgst du der Sicht)' ) : '' )
-		. mxw_kurswissen()
-		. "Regeln:\n"
+		. ( function_exists( 'mxat_lehre_block' ) ? mxat_lehre_block( 'Unsere Sicht (von Nicki und Jonathan, gilt vor allem anderen, auch vor den Textauszügen; widerspricht eine übliche Standardmeinung oder Methode dieser Sicht, folgst du der Sicht)' ) : '' );
+	$k = $kurs ? mxw_kurswissen() : '';
+	$c = "Regeln:\n"
 		. "- Sprache der Frage, Du-Form, wie im Gespräch: ein bis zwei Gedanken, keine Aufzählung aller Möglichkeiten.\n"
 		. "- Keine Quellennummern wie [1] im sichtbaren Text, nicht von „Auszügen“ sprechen. Verweise wie wir: „dazu haben wir einen Artikel“, „im Buch etwa in der Mitte“. Die Nummer in eckigen Klammern nur ganz ans Ende des Absatzes, zur Zuordnung.\n"
 		. "- Fragt jemand ernsthaft, ob er mit einer KI oder mit uns schreibt: ehrlich sagen, dass du der Assistent der Matrixxer bist, der in unserem Sinn und mit unserem Wissen antwortet. Sonst nicht von selbst.\n\n"
@@ -656,8 +662,9 @@ function mxw_system() {
 		. "Sprachstil (so klingen Nicki und Jonathan in ihren Videos):\n" . $stil . "\n\n"
 		. "Echte Sprechproben aus unseren Videos (nur für Ton, Rhythmus und Bilder, übernimm sie nicht wörtlich und nicht als Fakten):\n" . mxw_proben_standard()
 		. ( '' !== ( $bsp = mxw_beispiele() ) ? "\nBeispiele, wie wir auf echte Fragen wirklich antworten (das ist unser Maßstab für Ton, Länge und Haltung, orientiere dich daran):\n" . $bsp . "\n" : '' )
-		. ( '' !== $extra ? "\nZusätzliche Regeln der Betreiber:\n" . $extra . "\n" : '' )
-		. "\nHarte Pflicht zu Links: Stehen in den Auszügen Links, kommen sie in die Antwort. Satzverbot: „Direkte Links kann ich dir hier gerade nicht geben“, „das liegt mir nicht vor“, „schau im Blog / in den Kategorien / über die Suche“. Das ist falsch, die Links stehen in den Auszügen.\n";
+		. ( '' !== $extra ? "\nZusätzliche Regeln der Betreiber:\n" . $extra . "\n" : '' );
+	$z = "\nHarte Pflicht zu Links: Stehen in den Auszügen Links, kommen sie in die Antwort. Satzverbot: „Direkte Links kann ich dir hier gerade nicht geben“, „das liegt mir nicht vor“, „schau im Blog / in den Kategorien / über die Suche“. Das ist falsch, die Links stehen in den Auszügen.\n";
+	return array( $a, $k, $c, $z );
 }
 
 // ---------------------------------------------------------------------------
@@ -998,6 +1005,21 @@ function mxw_aehnliche_beispiele( $q, $max = 3 ) {
 	}
 	return trim( $o );
 }
+// Kurswissen (Luna, Alma, Cognitus) nur mitschicken, wenn die Frage oder das bisherige Gespräch dazu passt (seit 1.935.2).
+// Bewusst großzügig: Kurse, Begleiter, Übungen, Techniken, Praxis und die Kursthemen zählen. Allgemeine Fragen (etwa zu Klarträumen allgemein oder FLUX) brauchen den Block nicht.
+// Der Inhalt geht dabei nicht verloren, er wird nur nicht bei jeder Frage mitbezahlt.
+function mxw_kurs_passt( $q, $msgs = array(), $letzte = '' ) {
+	$t = (string) $q . ' ' . (string) $letzte;
+	foreach ( (array) $msgs as $m ) { if ( 'user' === ( $m['role'] ?? '' ) && is_string( $m['content'] ?? null ) ) { $t .= ' ' . $m['content']; } }
+	return (bool) preg_match( '/luna|alma|cognitus|cognora|cognis|begleiter|kurs|lektion|kapitel|modul|lehrplan|stufe|mentor|portal|academy|akademie|(ü|ue)b(ung|en|st|t|e\b)|technik|methode|anleitung|praxis|train|schritt|lern|lehre|wandel|deep ?dive|durchlauf|dissoziation|erwachen|rekapitul|glaubenss|selbstwert|erdung|herz-?anker/iu', $t );
+}
+// Der feste Text als Blöcke für den Zwischenspeicher: groß (eine Stunde), groß (eine Stunde), kurzer Schluss.
+// {{NAME}} im Kurswissen wird hier neutral ersetzt, damit der Text für alle gleich ist und der Speicher geteilt wird.
+function mxw_system_bloecke( $kurs = true ) {
+	$t = mxw_system_teile( $kurs );
+	$b = array( $t[0], $t[1] . $t[2], $t[3] );
+	return array_map( function ( $x ) { return str_replace( '{{NAME}}', 'die Person', (string) $x ); }, $b );
+}
 // Die Antwort des AI Mind auf eine Frage (Suche, Auszüge, KI). $msgs = bisheriger Verlauf (ohne die neue Frage), $log = in die Fragenliste schreiben.
 // Gibt array( ok, text, quellen ) zurück. Wird vom Chat und von der Trainingsrunde genutzt.
 function mxw_beantworten( $q, $msgs = array(), $letzte = '', $uid = 0, $log = true ) {
@@ -1028,7 +1050,9 @@ function mxw_beantworten( $q, $msgs = array(), $letzte = '', $uid = 0, $log = tr
 	$privat = '' !== $traum ? "PRIVATES TRAUMPROTOKOLL NUR DIESER PERSON (nicht als öffentlichen Artikel behandeln, nicht zitieren als Quelle, nur mitdenken):\n" . mb_substr( $traum, 0, 800 ) . "\n\n" : '';
 	$pflicht = $qu ? "In den Auszügen stehen echte Links. Nenne mindestens zwei mit vollem https-Link und einem wörtlichen Zitat. Sag nicht, du hättest keine Links." : "Keine Auszüge gefunden. Keine Blog-Kategorien als Ersatz nennen.";
 	$msgs[] = array( 'role' => 'user', 'content' => ( '' !== $ctx ? "TEXTAUSZÜGE:\n\n" . $ctx : "TEXTAUSZÜGE: (keine passenden gefunden)\n\n" ) . $privat . ( '' !== ( $aeh = mxw_aehnliche_beispiele( $q ) ) ? "SO HABEN WIR ÄHNLICHE FRAGEN BEANTWORTET (aus unseren Korrekturen, Maßstab für Haltung und Ton, nicht abschreiben):\n" . $aeh . "\n" : '' ) . "FRAGE: " . $q . "\n\n" . $pflicht . "\nAntworte jetzt direkt als wir. Keine Vorworte, keine Ablehnung unserer Themen, keine Disclaimer." );
-	list( $ok, $txt ) = mxw_claude( array( mxw_system(), '' ), $msgs ); // als Liste, damit der feste Text zwischengespeichert wird
+	// Fester Text in Blöcken (seit 1.935.2): Die großen Blöcke bleiben eine Stunde im Zwischenspeicher statt 5 Minuten, wie bei Alma und Luna.
+	// Der Text ist für alle Personen gleich, deshalb teilen sich alle denselben Speicher. Das Kurswissen geht nur mit, wenn die Frage oder das Gespräch dazu passt.
+	list( $ok, $txt ) = mxw_claude( array( mxw_system_bloecke( mxw_kurs_passt( $q, $msgs, $letzte ) ), '' ), $msgs );
 	if ( ! $ok ) { return array( false, $txt, array() ); }
 	preg_match_all( '/\[(\d+)\]/', $txt, $m ); $used = array(); $seen = array();
 	foreach ( array_unique( array_map( 'intval', $m[1] ) ) as $nr ) {
