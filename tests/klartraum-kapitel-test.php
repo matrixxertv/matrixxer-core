@@ -33,7 +33,7 @@ function ruf( $post ) { $_POST = $post + array( '_ajax_nonce' => 'n' ); $GLOBALS
 
 $plan = mxkt_plan(); pruefe( isset( $plan['kapitel1'] ) && ! isset( $plan['diagnose'] ) && ! isset( $plan['grundlagen'] ), 'Plan hat Kapitel 1 statt Klasse 0 und 1' );
 pruefe( array_merge( array_filter( array_keys( $plan['kapitel1']['items'] ), function ( $i ) { return 0 === strpos( $i, 'l1_' ); } ), array_filter( array_keys( $plan['kapitel2']['items'] ), function ( $i ) { return 0 === strpos( $i, 'l2_' ); } ), array_filter( array_keys( $plan['kapitel3']['items'] ), function ( $i ) { return 0 === strpos( $i, 'l3_' ); } ), array_filter( array_keys( $plan['kapitel4']['items'] ), function ( $i ) { return 0 === strpos( $i, 'l4_' ); } ), array_filter( array_keys( $plan['kapitel5']['items'] ), function ( $i ) { return 0 === strpos( $i, 'l5_' ); } ) ) === mxkt_kap_ids(), 'Lektions-IDs stimmen' );
-$erw = array( 'l1_1' => 7, 'l1_2' => 2, 'l1_3' => 7, 'l1_4' => 5, 'l1_5' => 5, 'l1_6' => 4, 'l1_7' => 8, 'l1_8' => 6, 'l1_9' => 4, 'l1_10' => 4, 'l1_11' => 4, 'l2_1' => 2, 'l2_2' => 5, 'l2_3' => 12, 'l2_4' => 9, 'l2_5' => 6, 'l2_6' => 4, 'l2_7' => 3, 'l3_1' => 5, 'l3_2' => 4, 'l3_3' => 5, 'l3_4' => 6, 'l3_5' => 4, 'l3_6' => 4, 'l3_7' => 3, 'l3_8' => 3, 'l3_9' => 4, 'l3_10' => 4, 'l3_11' => 3, 'l3_12' => 3, 'l4_1' => 4, 'l4_2' => 4, 'l4_3' => 4, 'l4_4' => 4, 'l4_5' => 3, 'l4_6' => 4, 'l4_7' => 4, 'l4_8' => 4, 'l4_9' => 4, 'l4_10' => 4, 'l5_1' => 4, 'l5_2' => 4, 'l5_3' => 4, 'l5_4' => 4, 'l5_5' => 4, 'l5_6' => 4, 'l5_7' => 4, 'l5_8' => 4 );
+$erw = array( 'l1_1' => 7, 'l1_2' => 4, 'l1_3' => 7, 'l1_4' => 5, 'l1_5' => 5, 'l1_6' => 4, 'l1_7' => 8, 'l1_8' => 6, 'l1_9' => 4, 'l1_10' => 4, 'l1_11' => 4, 'l2_1' => 2, 'l2_2' => 5, 'l2_3' => 12, 'l2_4' => 9, 'l2_5' => 6, 'l2_6' => 4, 'l2_7' => 3, 'l3_1' => 5, 'l3_2' => 4, 'l3_3' => 5, 'l3_4' => 6, 'l3_5' => 4, 'l3_6' => 4, 'l3_7' => 3, 'l3_8' => 3, 'l3_9' => 4, 'l3_10' => 4, 'l3_11' => 3, 'l3_12' => 3, 'l4_1' => 4, 'l4_2' => 4, 'l4_3' => 4, 'l4_4' => 4, 'l4_5' => 3, 'l4_6' => 4, 'l4_7' => 4, 'l4_8' => 4, 'l4_9' => 4, 'l4_10' => 4, 'l5_1' => 4, 'l5_2' => 4, 'l5_3' => 4, 'l5_4' => 4, 'l5_5' => 4, 'l5_6' => 4, 'l5_7' => 4, 'l5_8' => 4 );
 // Kapitel 3: alle 20 Checks stehen mit Titel in 3.3, die Folien-Begriffe stehen in den Lektionen
 $t33 = file_get_contents( dirname( __DIR__ ) . '/data/klartraum-kap3/l3_3.txt' ); $it3 = mxkt_items();
 foreach ( $it3 as $cid => $cx ) { if ( 'kapitel3' === $cx['modul'] && 'training' === $cx['typ'] && empty( $cx['eigen'] ) && 'check' === $cx['art'] && 'c0b' !== $cid ) { pruefe( false !== mb_stripos( $t33, '### ' . ( 'c9' === $cid ? 'Die kritische Frage nach Tholey' : $cx['titel'] ) ), 'Check ' . $cx['titel'] . ' steht in 3.3' ); } }
@@ -53,9 +53,9 @@ foreach ( $erw as $id => $nt ) {
 }
 pruefe( false !== strpos( mxkt_kap_minuten( 'l1_1' ), 'Minuten' ), 'Minutenangabe' );
 
-// Ablauf von l1_2 (2 Teile), ohne vorab erledigte Lektionen
+// Ablauf von l2_1 (2 Teile), ohne vorab erledigte Lektionen
 $GLOBALS['M']['mxkl_prog']['done'] = array(); $GLOBALS['M']['mxkl_kap'] = array(); $GLOBALS['M']['mxkl_chat'] = array();
-$id = 'l1_2'; $GLOBALS['KI'] = null; $d = mxkt_kap_lesen( $id );
+$id = 'l2_1'; $GLOBALS['KI'] = null; $d = mxkt_kap_lesen( $id );
 $h = mxkt_kap_html( $id ); pruefe( false !== strpos( $h, 'Los geht' ), 'Start zeigt „Los geht’s“' );
 $r = ruf( array( 'k' => $id, 'op' => 'frage', 'msg' => 'x' ) ); pruefe( ! $r['success'], 'Frage vor Fragenrunde wird abgelehnt' );
 $na = count( $d['teile'][0]['abschnitte'] );
