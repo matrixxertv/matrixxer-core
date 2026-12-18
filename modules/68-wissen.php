@@ -253,6 +253,32 @@ add_action( 'mxw_ext_batch', function () {
 	if ( $weiter ) { update_option( 'mxw_ext', $st, false ); wp_schedule_single_event( time() + 3, 'mxw_ext_batch' ); }
 	else { $st['state'] = 'fertig'; update_option( 'mxw_ext', $st, false ); }
 } );
+// Seit 1.939.0: einmal am Tag nur neue oder geänderte Artikel des fremden Blogs nachladen (es wird nichts gelöscht)
+function mxw_ext_neu_pruefen() {
+	$st = get_option( 'mxw_ext', array() );
+	if ( ! is_array( $st ) || empty( $st['base'] ) || 'fertig' !== ( $st['state'] ?? '' ) || 'rest' !== ( $st['modus'] ?? 'rest' ) ) { return 0; }
+	$seit = (int) get_option( 'mxw_ext_neu_zeit', 0 ); if ( $seit < 1 ) { $seit = (int) ( $st['zeit'] ?? time() ) - 2 * DAY_IN_SECONDS; }
+	$n = 0; $t0 = time(); $ok = false;
+	for ( $pg = 1; $pg <= 10 && time() - $t0 < 40; $pg++ ) {
+		list( $code, $body ) = mxw_ext_get( $st['base'] . '/wp-json/wp/v2/posts?per_page=25&page=' . $pg . '&orderby=modified&order=desc&modified_after=' . rawurlencode( gmdate( 'Y-m-d\TH:i:s', $seit ) ) . '&_fields=id,link,title,content,modified_gmt' );
+		$arr = json_decode( $body, true );
+		if ( 400 === $code && $pg > 1 ) { $ok = true; break; } // hinter der letzten Seite
+		if ( 200 !== $code || ! is_array( $arr ) ) { break; }
+		$stop = false;
+		foreach ( $arr as $p ) {
+			if ( ! empty( $p['modified_gmt'] ) && strtotime( $p['modified_gmt'] . ' UTC' ) < $seit ) { $stop = true; break; }
+			$titel = html_entity_decode( wp_strip_all_tags( (string) ( $p['title']['rendered'] ?? '' ) ), ENT_QUOTES, 'UTF-8' );
+			mxw_speichern( 'ext', (int) ( $p['id'] ?? 0 ), $titel, (string) ( $p['link'] ?? '' ), 'de', $titel . "\n\n" . mxw_klartext( (string) ( $p['content']['rendered'] ?? '' ) ) );
+			$n++;
+		}
+		if ( $stop || count( $arr ) < 25 ) { $ok = true; break; }
+	}
+	if ( $ok ) { update_option( 'mxw_ext_neu_zeit', time(), false ); } // bei einem Fehler bleibt der alte Stand, morgen neuer Versuch
+	update_option( 'mxw_ext_neu_log', array( 'zeit' => time(), 'n' => $n, 'ok' => $ok ? 1 : 0 ), false );
+	return $n;
+}
+add_action( 'mxw_ext_neu', 'mxw_ext_neu_pruefen' );
+add_action( 'init', function () { if ( ! wp_next_scheduled( 'mxw_ext_neu' ) ) { wp_schedule_event( time() + 600, 'daily', 'mxw_ext_neu' ); } } );
 // Beim ersten Admin-Besuch einmal automatisch starten
 add_action( 'init', function () {
 	if ( false !== get_option( 'mxw_ext' ) || ! current_user_can( 'manage_options' ) || wp_doing_ajax() ) { return; }
@@ -294,7 +320,11 @@ function mxw_ext_status() {
 	global $wpdb; $st = get_option( 'mxw_ext', array() ); $st = is_array( $st ) ? $st : array();
 	$n = (int) $wpdb->get_var( 'SELECT COUNT(DISTINCT qid) FROM ' . mxw_t() . " WHERE typ='ext'" );
 	if ( empty( $st['base'] ) ) { return 'Noch nicht gestartet.'; }
-	return esc_html( $st['base'] ) . ': ' . $n . ' Beiträge eingelesen' . ( ! empty( $st['total'] ) ? ' von ca. ' . (int) $st['total'] : '' ) . '. Stand: ' . esc_html( $st['state'] ?? '' ) . ( ! empty( $st['fehler'] ) ? ' (' . esc_html( $st['fehler'] ) . ')' : '' ) . '.';
+	return esc_html( $st['base'] ) . ': ' . $n . ' Beiträge eingelesen' . ( ! empty( $st['total'] ) ? ' von ca. ' . (int) $st['total'] : '' ) . '. Stand: ' . esc_html( $st['state'] ?? '' ) . ( ! empty( $st['fehler'] ) ? ' (' . esc_html( $st['fehler'] ) . ')' : '' ) . '.' . mxw_ext_neu_status();
+}
+function mxw_ext_neu_status() {
+	$l = get_option( 'mxw_ext_neu_log', array() ); if ( ! is_array( $l ) || empty( $l['zeit'] ) ) { return ' Tägliche Prüfung auf neue Artikel: noch nicht gelaufen.'; }
+	return ' Tägliche Prüfung auf neue Artikel: zuletzt vor ' . esc_html( human_time_diff( (int) $l['zeit'] ) ) . ', ' . (int) $l['n'] . ' neu oder geändert' . ( empty( $l['ok'] ) ? ' (nicht abgeschlossen, neuer Versuch folgt)' : '' ) . '.';
 }
 
 // ---------------------------------------------------------------------------
