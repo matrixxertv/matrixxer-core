@@ -268,22 +268,38 @@ function mxkt_plan() {
 			'a10' => $T( 'probe', 'Der Gang in den Traumkörper', 'Du stellst dir vor, wie du aus deinem Körper aufstehst und leicht wirst. Eine ruhige Vorstufe für Klartraum und Astralreise.', 3 ),
 			'a_a' => $A( 'probe', 'Auswertung: So nutzt du deine Klarträume' ),
 		) ),
+		'kapitel9' => array( 'titel' => 'Kapitel 9: Besondere Wege', 'ziel' => 'Die tieferen Wege des Träumens kennenlernen: Stufen und Tore, Traumyoga, Parallelwelten, Traumebenen, Späher, Außerkörpererfahrung, Dissoziation, Traumenergie, PSI-Träume und Reisen durch Raum und Zeit.', 'items' => array(
+			'l9_1' => $L( '9.1 Die fünf Stufen des Träumens', 'Die Stufen als Weg, der High-Level-Klartraum, die drei Schichten der 3D-Matrix und die Übung Das Traumtagebuch der Klarheit.' ),
+			'l9_2' => $L( '9.2 Toltekisches Träumen und der Montagepunkt', 'Die Überlieferung nach Castaneda, Montagepunkt und Fokusverlagerung, die Tore des Träumens und die Übungen Die Hände als Tor und Traum-Aufmerksamkeit halten.' ),
+			'l9_3' => $L( '9.3 Traumyoga', 'Die Wurzeln des Traumyoga, die vier Grundübungen für den Tag, die Übung für die Nacht und der Wachtraum-Tag.' ),
+			'l9_4' => $L( '9.4 Traumwelten sind Parallelwelten', 'Wohin du jede Nacht reist, der Apfelbaum der Selbste, die Zwiebel der Traumwelten und Parallelwelten bewusst erkunden.' ),
+			'l9_5' => $L( '9.5 Der innere Dialog als Tor', 'Was der innere Dialog ist, die Welt anhalten, die Portal-Atmung und aus der Stille in den Traum.' ),
+			'l9_6' => $L( '9.6 Heil-, PSI- und DNA-Ebene', 'Die Ebenen der Träume, die Heilebene, die PSI-Ebene und die DNA-Ebene.' ),
+			'l9_7' => $L( '9.7 Ferne Welten und benachbarte Realitäten', 'Die fernen Welten, Himmel und Höllen, Planeten, Energiewelten und höhere Existenzen und die Zugänge.' ),
+			'l9_8' => $L( '9.8 Traumpersönlichkeiten und Späher', 'Fünf Arten von Traumcharakteren, Mentoren und Traumwanderer, Späher und die Übungen Frage an die Traumfigur und Der Spiegel im Traumbild.' ),
+			'l9_9' => $L( '9.9 Klartraum und außerkörperliche Erfahrung', 'Zwei Wege aus dem Alltag, elf Unterschiede, Zugänge zur AKE und das AKE-Tagebuch.' ),
+			'l9_10' => $L( '9.10 Dissoziation und Warnung', 'Was Dissoziation bewirkt, ihre drei Arten, die Warnung und das Labyrinth von Penumbra und sicher bleiben in benachbarten Realitäten.' ),
+			'l9_11' => $L( '9.11 Energetische Nutzung', 'Aus Traumenergie wird psychische Kraft, die sechs Bereiche, Energie halten und dein Energieritual.' ),
+			'l9_12' => $L( '9.12 Das Doppelfenster-Protokoll', 'Zwei Chancen in einer Nacht, der Ablauf, die 7er-Kombinationstechnik und die Übungen Doppelfenster-Nacht und Zwischen den Träumen.' ),
+			'l9_13' => $L( '9.13 Präkognitive, telepathische und gemeinsame Träume', 'Träume, die die Zukunft zeigen, Telepathie im Traum, gemeinsame Träume und dein Traum-Experiment.' ),
+			'l9_14' => $L( '9.14 Reisen durch Raum und Zeit', 'Das vierte Tor, Fernwahrnehmung, Zeitreisen und Teleportation und die Übung Der Wunschort.' ),
+			'b14' => $T( 'erinnerung', 'Das Traumtagebuch der Klarheit', 'Du führst eine eigene Seite nur für Momente, in denen du im Traum etwas bemerkt hast. Auch kleine Zeichen zählen und werden mit der Zeit deutlicher.', 7 ),
+			'b3' => $T( 'trigger', 'Die Hände als Tor', 'Tagsüber: Bei jeder Handbewegung die Hände 3 Sekunden ruhig ansehen und denken: „Im Traum werde ich diese Hände finden.“ Abends als Satz vor dem Einschlafen. Im Traum: Hände ansehen und dabei wach werden. Worauf achten: ruhig schauen, nicht starren.', 7 ),
+			'b4' => $T( 'halten', 'Traum-Aufmerksamkeit halten', 'Tagsüber 1 Minute einen Gegenstand ruhig ansehen, 3 Sekunden wegschauen, wieder hinsehen, dann den Gegenstand wechseln. Im Klartraum genauso: Objekt ansehen, wegblicken, wieder hin, wechseln. So bleibt der Traum stabil, statt zu zerfallen.', 7 ),
+			'b7' => $T( 'check', 'Wachtraum-Tag', 'Alle ein bis zwei Stunden 3 Atemzüge lang spüren: „Ich bin jetzt bewusst.“ Dann die Umgebung ansehen, als wäre sie ein Traum: Wie fühlt sich dieser Moment an? Das übt das Gefühl, das du im Traum brauchst.', 7 ),
+			'b10' => $T( 'trigger', 'Frage an die Traumfigur', 'Wenn du im Traum klar bist oder jemanden triffst: Stelle eine einzige ruhige Frage („Wie kann ich jede Nacht bewusst träumen?“) und schreibe die Antwort sofort auf, auch wenn sie seltsam ist. Prüfe sie am Tag mit Luna.', 7 ),
+			'b11' => $T( 'probe', 'Der Spiegel im Traumbild', 'Du übst, dir im Wachbild selbst im Spiegel zu begegnen und ruhig zu bleiben. Wer sich im Traum im Spiegel sieht, erschrickt weniger.', 7 ),
+			'b9' => $T( 'technik', 'Doppelfenster-Nacht', 'Abend: 10 Minuten Rückblick rückwärts, dann den Satz mit Gewissheit sagen („Heute Nacht bin ich im Traum wach“) und zwei Wecker stellen, etwa 5 und 6,5 bis 7 Stunden nach dem Einschlafen. Erstes Fenster: kurz aufschreiben, 15 Minuten wach, Absicht erneuern. Zurück ins Bett: den Körper von den Füßen aufwärts durchgehen, dann das Gefühl für den Körper loslassen und die Aufmerksamkeit auf einen Anker legen (der Klang im Ohr oder der Atem). Hypnagoge Bilder nur beobachten. Wird eine Szene stabil, hineingehen und Hände reiben. Schläfst du einfach ein, nutze das zweite Fenster mit MILD. Morgens sofort: War ich irgendwann bewusst?', 7 ),
+			'b12' => $T( 'technik', 'Zwischen den Träumen', 'Du behältst beim Aufwachen den Körper still und bleibst im Bild, statt dich zu bewegen. So findest du oft in den nächsten Traum zurück.', 7 ),
+			'b13' => $T( 'trigger', 'Der Wunschort', 'Du wählst einen Ort, den du im Klartraum besuchen willst, und beschäftigst dich eine Woche lang mit ihm. Mit Absicht und Bildern kommt der Traum oft dorthin.', 7 ),
+			'b_a' => $A( 'technik', 'Auswertung: Deine besonderen Wege' ),
+		) ),
 		'besondere' => array( 'titel' => 'Klasse 9: Besondere Wege', 'ziel' => 'Ungewöhnliche, wenig bekannte Techniken und Überlieferungen ausprobieren und prüfen, was bei dir wirkt.', 'items' => array(
 			'b1' => $L( 'Die fünf Stufen des Träumens', 'Vom Trübtraum über den präluziden und den luziden Traum und den High-Level-Klartraum bis zum toltekischen Träumen: Luna erklärt die fünf Stufen und wo du gerade stehst.' ),
 			'b2' => $L( 'Toltekisches Träumen nach Castaneda', 'Was die Überlieferung des toltekischen Träumens beschreibt (Traum-Aufmerksamkeit, Hände finden, Traumobjekte, Scouts, den Körper mitnehmen) und wie du die Ideen als Experiment prüfst.' ),
-			'b3' => $T( 'trigger', 'Die Hände als Tor', 'Tagsüber: Bei jeder Handbewegung die Hände 3 Sekunden ruhig ansehen und denken: „Im Traum werde ich diese Hände finden.“ Abends als Satz vor dem Einschlafen. Im Traum: Hände ansehen und dabei wach werden. Worauf achten: ruhig schauen, nicht starren.', 7 ),
-			'b4' => $T( 'halten', 'Traum-Aufmerksamkeit halten', 'Tagsüber 1 Minute einen Gegenstand ruhig ansehen, 3 Sekunden wegschauen, wieder hinsehen, dann den Gegenstand wechseln. Im Klartraum genauso: Objekt ansehen, wegblicken, wieder hin, wechseln. So bleibt der Traum stabil, statt zu zerfallen.', 7 ),
 			'b5' => $L( 'Alternative Realitäten im Traum', 'Die Idee, dass Träume Einblicke in verworfene Entscheidungen und parallele Versionen von dir geben können. Luna zeigt dir, wie du das als Erfahrung erkundest.' ),
 			'b6' => $L( 'Traumyoga: Bewusstsein über Tag und Nacht halten', 'Im tibetischen Traumyoga wird das Bewusstsein über Wachsein, Einschlafen und Schlaf hinweg gehalten. Luna erklärt den Kern der Praxis und was du davon im Alltag üben kannst.' ),
-			'b7' => $T( 'check', 'Wachtraum-Tag', 'Alle ein bis zwei Stunden 3 Atemzüge lang spüren: „Ich bin jetzt bewusst.“ Dann die Umgebung ansehen, als wäre sie ein Traum: Wie fühlt sich dieser Moment an? Das übt das Gefühl, das du im Traum brauchst.', 7 ),
 			'b8' => $L( 'Das Doppelfenster-Protokoll', 'Luna stellt dir ein Protokoll zusammen, das mehrere der stärksten Methoden in einer Nacht verbindet: zwei Wachfenster, Loslösen vom Körper, ein Anker und Gewissheit. Es ist als Experiment gedacht, dein Check-in zeigt, was es bei dir bewirkt.' ),
-			'b9' => $T( 'technik', 'Doppelfenster-Nacht', 'Abend: 10 Minuten Rückblick rückwärts, dann den Satz mit Gewissheit sagen („Heute Nacht bin ich im Traum wach“) und zwei Wecker stellen, etwa 5 und 6,5 bis 7 Stunden nach dem Einschlafen. Erstes Fenster: kurz aufschreiben, 15 Minuten wach, Absicht erneuern. Zurück ins Bett: den Körper von den Füßen aufwärts durchgehen, dann das Gefühl für den Körper loslassen und die Aufmerksamkeit auf einen Anker legen (der Klang im Ohr oder der Atem). Hypnagoge Bilder nur beobachten. Wird eine Szene stabil, hineingehen und Hände reiben. Schläfst du einfach ein, nutze das zweite Fenster mit MILD. Morgens sofort: War ich irgendwann bewusst?', 7 ),
-			'b10' => $T( 'trigger', 'Frage an die Traumfigur', 'Wenn du im Traum klar bist oder jemanden triffst: Stelle eine einzige ruhige Frage („Wie kann ich jede Nacht bewusst träumen?“) und schreibe die Antwort sofort auf, auch wenn sie seltsam ist. Prüfe sie am Tag mit Luna.', 7 ),
-			'b11' => $T( 'probe', 'Der Spiegel im Traumbild', 'Du übst, dir im Wachbild selbst im Spiegel zu begegnen und ruhig zu bleiben. Wer sich im Traum im Spiegel sieht, erschrickt weniger.', 7 ),
-			'b12' => $T( 'technik', 'Zwischen den Träumen', 'Du behältst beim Aufwachen den Körper still und bleibst im Bild, statt dich zu bewegen. So findest du oft in den nächsten Traum zurück.', 7 ),
-			'b13' => $T( 'trigger', 'Der Wunschort', 'Du wählst einen Ort, den du im Klartraum besuchen willst, und beschäftigst dich eine Woche lang mit ihm. Mit Absicht und Bildern kommt der Traum oft dorthin.', 7 ),
-			'b14' => $T( 'erinnerung', 'Das Traumtagebuch der Klarheit', 'Du führst eine eigene Seite nur für Momente, in denen du im Traum etwas bemerkt hast. Auch kleine Zeichen zählen und werden mit der Zeit deutlicher.', 7 ),
-			'b_a' => $A( 'technik', 'Auswertung: Deine besonderen Wege' ),
 		) ),
 	);
 }
@@ -646,22 +662,6 @@ function mxkt_reiter( $v ) {
 // Reiter „Lehrplan“ (seit 1.862.0, schlicht seit 1.862.1): nur Überschriften und darunter die Titel als Aufzählung, wie im Transformations-Lehrplan
 // Neuer Gesamt-Lehrplan: Kapitel 5 bis 11 als Überschriften (seit 1.923.0). Die alten Klassen 5 bis 9 laufen im Kurs weiter, bis jedes Kapitel gebaut ist.
 function mxkt_ausblick() { return array(
-		array( 'Kapitel 9: Besondere Wege', array(
-			'9.1 Die fünf Stufen des Träumens',
-			'9.2 Toltekisches Träumen und der Montagepunkt',
-			'9.3 Traumyoga',
-			'9.4 Traumwelten sind Parallelwelten',
-			'9.5 Der innere Dialog als Tor',
-			'9.6 Heil-, PSI- und DNA-Ebene',
-			'9.7 Ferne Welten und benachbarte Realitäten',
-			'9.8 Traumpersönlichkeiten und Späher',
-			'9.9 Klartraum und außerkörperliche Erfahrung',
-			'9.10 Dissoziation und Warnung',
-			'9.11 Energetische Nutzung',
-			'9.12 Das Doppelfenster-Protokoll',
-			'9.13 Präkognitive, telepathische und gemeinsame Träume',
-			'9.14 Reisen durch Raum und Zeit',
-		) ),
 		array( 'Kapitel 10: Blick, Traumkörper und Bewusstsein', array(
 			'10.1 Wie wir im Traum sehen',
 			'10.2 Der weiche Blick',
@@ -683,10 +683,10 @@ function mxkt_ausblick() { return array(
 		) ),
 	);
 }
-function mxkt_neue_kap() { return array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4', 'kapitel5', 'kapitel6', 'kapitel7', 'kapitel8' ); } // Kapitel im neuen Stil
+function mxkt_neue_kap() { return array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4', 'kapitel5', 'kapitel6', 'kapitel7', 'kapitel8', 'kapitel9' ); } // Kapitel im neuen Stil
 function mxkt_alt_klassen() { return array( 'besondere' ); } // Klasse 6 seit 1.933.1 gelöscht (Inhalt in Kapitel 6), Klasse 7 seit 1.934.1 (Inhalt in Kapitel 7), Klasse 8 seit 1.937.1 (Inhalt in Kapitel 8)
 function mxkt_lehrplan_tab_html() {
-	$ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍', 'kapitel4' => '🎯', 'kapitel5' => '🌀', 'kapitel6' => '🗂️', 'kapitel7' => '🌙', 'kapitel8' => '✨', 'diagnose' => '🧭', 'grundlagen' => '📚', 'erinnerung' => '📓', 'checks' => '🔍', 'trigger' => '🎯', 'techniken' => '🌀', 'halten' => '🌟', 'anwenden' => '🚀', 'besondere' => '✨' );
+	$ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍', 'kapitel4' => '🎯', 'kapitel5' => '🌀', 'kapitel6' => '🗂️', 'kapitel7' => '🌙', 'kapitel8' => '✨', 'kapitel9' => '🔮', 'diagnose' => '🧭', 'grundlagen' => '📚', 'erinnerung' => '📓', 'checks' => '🔍', 'trigger' => '🎯', 'techniken' => '🌀', 'halten' => '🌟', 'anwenden' => '🚀', 'besondere' => '✨' );
 	$o = ''; $items = mxkt_items();
 	$tn = array( 'lektion' => '📖 Lektion', 'training' => '🏋️ Übung', 'auswertung' => '📊 Auswertung', 'pruefung' => '🏆 Meilenstein' );
 	foreach ( mxkt_plan() as $mid => $m ) {
@@ -1260,7 +1260,7 @@ function mxkt_start_karte( $it, $k ) {
 		. '<a class="mxk-btn" href="' . esc_url( mxkt_url( array_merge( array( 'v' => 'gespraech', 'k' => $k, 'los' => 1 ), isset( $_GET['u'] ) ? array( 'von' => 'ue' ) : array() ) ) ) . '">' . ( $tr ? '▶ Übung beginnen' : '▶ Stunde beginnen' ) . '</a>' . $par . '</div>';
 }
 // Übungen, die zu einer Lektion gehören (zeigt die Abschlusskarte der Stunde)
-function mxkt_lektion_uebungen( $k ) { $m = array( 'l1_1' => array( 'e1', 'e10', 'c0a' ), 'l1_3' => array( 'w1', 'w2', 'w3', 'w4', 'w5' ), 'l5_2' => array( 'k2', 'k9', 'k13', 'k5a' ), 'l6_2' => array( 'p2' ), 'l7_2' => array( 'h0a', 'h4', 'h7' ), 'l7_3' => array( 'h1', 'h2', 'h5', 'h6' ), 'l7_4' => array( 'h3', 'h8' ), 'l7_8' => array( 'n1', 'n2', 'n3', 'n4' ), 'l8_1' => array( 'a6', 'a9' ), 'l8_2' => array( 'a7' ), 'l8_3' => array( 'a8' ), 'l8_9' => array( 'a10' ), 'l6_4' => array( 'p6', 'p7', 'p8', 'p9' ), 'l5_3' => array( 'k1', 'k5b' ), 'l5_4' => array( 'k4', 'k5c', 'k5d' ), 'l5_5' => array( 'k3', 'k7', 'k8', 'k11', 'k12', 'k14', 'k15', 'k5e', 'k5f', 'k5g', 'k5h' ), 'l5_6' => array( 'k5i', 'k5j', 'k5k', 'k5l' ), 'l5_7' => array( 'k5', 'k6', 'k10', 'k5m', 'k5n' ), 'l4_3' => array( 't4', 't5', 't6' ), 'l4_4' => array( 't1', 't2', 't3', 't7', 't8', 't9', 't10', 't11', 't12', 't13' ), 'l4_5' => array( 'k4a' ), 'l4_6' => array( 'k4b' ), 'l4_7' => array( 'k4c', 'k4d', 'k4e' ), 'l4_8' => array( 'k4f', 'k4g', 'k4h', 'k4i' ), 'l4_9' => array( 'ab1', 'ab2', 'ab3', 'ab4', 'k4j', 'k4k' ), 'l4_10' => array( 'k4l' ), 'l1_7' => array( 'e18' ), 'l1_11' => array( 'e19' ), 'l2_6' => array( 'e16' ), 'l2_7' => array( 'e17' ), 'l3_8' => array( 'c21' ), 'l3_9' => array( 'c22', 'c23' ), 'l3_10' => array( 'c24' ), 'l3_12' => array( 'c25', 'c26' ), 'l2_2' => array( 'e4', 'e7', 'e2', 'e11', 'e12', 'e13' ), 'l2_3' => array( 'e3', 'e5', 'e6', 'e9', 'e14' ), 'l2_4' => array( 'e8', 'e15' ) ); return $m[ $k ] ?? array(); }
+function mxkt_lektion_uebungen( $k ) { $m = array( 'l1_1' => array( 'e1', 'e10', 'c0a' ), 'l1_3' => array( 'w1', 'w2', 'w3', 'w4', 'w5' ), 'l5_2' => array( 'k2', 'k9', 'k13', 'k5a' ), 'l6_2' => array( 'p2' ), 'l7_2' => array( 'h0a', 'h4', 'h7' ), 'l7_3' => array( 'h1', 'h2', 'h5', 'h6' ), 'l7_4' => array( 'h3', 'h8' ), 'l7_8' => array( 'n1', 'n2', 'n3', 'n4' ), 'l8_1' => array( 'a6', 'a9' ), 'l8_2' => array( 'a7' ), 'l8_3' => array( 'a8' ), 'l8_9' => array( 'a10' ), 'l9_1' => array( 'b14' ), 'l9_2' => array( 'b3', 'b4' ), 'l9_3' => array( 'b7' ), 'l9_8' => array( 'b10', 'b11' ), 'l9_12' => array( 'b9', 'b12' ), 'l9_14' => array( 'b13' ), 'l6_4' => array( 'p6', 'p7', 'p8', 'p9' ), 'l5_3' => array( 'k1', 'k5b' ), 'l5_4' => array( 'k4', 'k5c', 'k5d' ), 'l5_5' => array( 'k3', 'k7', 'k8', 'k11', 'k12', 'k14', 'k15', 'k5e', 'k5f', 'k5g', 'k5h' ), 'l5_6' => array( 'k5i', 'k5j', 'k5k', 'k5l' ), 'l5_7' => array( 'k5', 'k6', 'k10', 'k5m', 'k5n' ), 'l4_3' => array( 't4', 't5', 't6' ), 'l4_4' => array( 't1', 't2', 't3', 't7', 't8', 't9', 't10', 't11', 't12', 't13' ), 'l4_5' => array( 'k4a' ), 'l4_6' => array( 'k4b' ), 'l4_7' => array( 'k4c', 'k4d', 'k4e' ), 'l4_8' => array( 'k4f', 'k4g', 'k4h', 'k4i' ), 'l4_9' => array( 'ab1', 'ab2', 'ab3', 'ab4', 'k4j', 'k4k' ), 'l4_10' => array( 'k4l' ), 'l1_7' => array( 'e18' ), 'l1_11' => array( 'e19' ), 'l2_6' => array( 'e16' ), 'l2_7' => array( 'e17' ), 'l3_8' => array( 'c21' ), 'l3_9' => array( 'c22', 'c23' ), 'l3_10' => array( 'c24' ), 'l3_12' => array( 'c25', 'c26' ), 'l2_2' => array( 'e4', 'e7', 'e2', 'e11', 'e12', 'e13' ), 'l2_3' => array( 'e3', 'e5', 'e6', 'e9', 'e14' ), 'l2_4' => array( 'e8', 'e15' ) ); return $m[ $k ] ?? array(); }
 function mxkt_kurz( $t, $max = 150 ) {
 	$t = trim( preg_replace( '/\s+/u', ' ', (string) $t ) ); if ( mb_strlen( $t ) <= $max ) { return $t; }
 	$z = mb_substr( $t, 0, $max ); $p = mb_strrpos( $z, '. ' ); if ( false !== $p && $p > 50 ) { return mb_substr( $z, 0, $p + 1 ); }
@@ -2439,9 +2439,9 @@ function mxkt_zusatz_html() {
 }
 function mxkt_uebungen_nach_kapitel_html() {
 	$p = mxkt_prog(); $items = mxkt_items(); $akt = mxkt_aktuell(); $at = mxkt_arten_text(); $o = '';
-	$plan = mxkt_plan(); $ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍', 'kapitel4' => '🎯', 'kapitel5' => '🌀', 'kapitel6' => '🗂️', 'kapitel7' => '🌙', 'kapitel8' => '✨' );
+	$plan = mxkt_plan(); $ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍', 'kapitel4' => '🎯', 'kapitel5' => '🌀', 'kapitel6' => '🗂️', 'kapitel7' => '🌙', 'kapitel8' => '✨', 'kapitel9' => '🔮' );
 	$k1 = array( 'e2p', 'e1', 'e10', 'c0a', 'w1', 'w2', 'w3', 'w4', 'w5', 'k0e', 'k0s', 'k0b', 'e18', 'e19' ); $lekmap = array(); // Übung => Lektion, laut Lektionstexten
-	foreach ( array( 'l1_1', 'l1_3', 'l1_7', 'l1_11', 'l2_2', 'l2_3', 'l2_4', 'l2_6', 'l2_7', 'l3_8', 'l3_9', 'l3_10', 'l3_12', 'l4_3', 'l4_4', 'l4_5', 'l4_6', 'l4_7', 'l4_8', 'l4_9', 'l4_10', 'l5_2', 'l5_3', 'l5_4', 'l5_5', 'l5_6', 'l5_7', 'l6_2', 'l6_4', 'l7_2', 'l7_3', 'l7_4', 'l7_8', 'l8_1', 'l8_2', 'l8_3', 'l8_9' ) as $lk ) { foreach ( mxkt_lektion_uebungen( $lk ) as $uid ) { $lekmap[ $uid ] = $lk; } }
+	foreach ( array( 'l1_1', 'l1_3', 'l1_7', 'l1_11', 'l2_2', 'l2_3', 'l2_4', 'l2_6', 'l2_7', 'l3_8', 'l3_9', 'l3_10', 'l3_12', 'l4_3', 'l4_4', 'l4_5', 'l4_6', 'l4_7', 'l4_8', 'l4_9', 'l4_10', 'l5_2', 'l5_3', 'l5_4', 'l5_5', 'l5_6', 'l5_7', 'l6_2', 'l6_4', 'l7_2', 'l7_3', 'l7_4', 'l7_8', 'l8_1', 'l8_2', 'l8_3', 'l8_9', 'l9_1', 'l9_2', 'l9_3', 'l9_8', 'l9_12', 'l9_14' ) as $lk ) { foreach ( mxkt_lektion_uebungen( $lk ) as $uid ) { $lekmap[ $uid ] = $lk; } }
 	foreach ( mxkt_neue_kap() as $mid ) {
 		if ( ! isset( $plan[ $mid ] ) ) { continue; }
 		$z = ''; $n = 0; $g = 0;
