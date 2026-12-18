@@ -84,9 +84,37 @@ Alkohol drückt in der ersten Nachthälfte den REM-Schlaf und führt zu unruhige
 
 Lerne, was im Traumschlaf in Gehirn und Körper geschieht.
 
-### Das Gehirn
+### Das Gehirn: was im REM-Schlaf aktiv ist
 
-Im REM-Schlaf sind der Sehsinn, die Gefühlszentren und das Gedächtnis sehr aktiv. Der vordere Teil des Gehirns, der im Wachen für Logik, Planung und Selbstkontrolle zuständig ist, arbeitet gedämpft. Das erklärt, warum wir im Traum so vieles ungeprüft hinnehmen. Bei einem Klartraum wird dieser Bereich teilweise wieder aktiv. Das ist der Moment, in dem du bemerkst, dass du träumst.
+Im REM-Schlaf ist das Gehirn insgesamt fast so aktiv wie im Wachen, aber die Aktivität ist anders verteilt. Bildgebende Verfahren, vor allem die Positronen-Emissions-Tomografie (PET), zeigen ein recht stabiles Muster (Maquet und Kollegen 1996, Braun und Kollegen 1997 und 1998). Verstärkt aktiv sind:
+
+Die Mandelkerne (Amygdala). Sie bewerten Reize emotional, vor allem Bedrohliches und Gefühlsgeladenes. Das passt dazu, dass Träume so stark von Gefühlen geprägt sind.
+
+Der Hippocampus und die benachbarten Strukturen im Schläfenlappen. Sie sind für das Ablegen und Abrufen von Erinnerungen zuständig, und sie liefern das Material, aus dem Träume entstehen.
+
+Der vordere Gyrus cinguli, ein Teil des limbischen Systems, der an Gefühlen und Aufmerksamkeit beteiligt ist.
+
+Die visuellen Assoziationsareale im Hinterhaupts- und Schläfenlappen. Sie setzen Bilder zusammen und erkennen Gesichter und Objekte. Das erklärt die lebhaften Traumbilder. Braun und Kollegen (1998) fanden zudem, dass der primäre visuelle Kortex, der die Signale der Augen verarbeitet, im REM-Schlaf eher abgeschwächt ist: Die Bilder entstehen im Gehirn selbst und nicht durch den Blick nach außen.
+
+Der Thalamus und Teile des Hirnstamms (Brücke, Pons), die den REM-Schlaf auslösen und steuern.
+
+### Das Gehirn: was gedämpft ist
+
+Weniger aktiv als im Wachen sind vor allem die Stirnhirnbereiche, die man als Kontrollzentrale des Denkens beschreiben kann:
+
+Der dorsolaterale präfrontale Kortex (dlPFC), der seitliche obere Teil des Stirnhirns hinter der Stirn. Im Wachen ist er für Arbeitsgedächtnis, logisches Schlussfolgern, Planen und das Abwägen von Entscheidungen zuständig. Er ist es, der im Wachen bemerkt, wenn etwas nicht zusammenpasst.
+
+Der orbitofrontale Kortex über den Augenhöhlen, der mit Urteilen, Impulskontrolle und dem Bewerten von Situationen zu tun hat.
+
+Der untere Parietalkortex, der Wahrnehmung, Raumgefühl und Aufmerksamkeit verknüpft.
+
+Der Precuneus und der hintere Gyrus cinguli im Scheitellappen, die mit Selbstbezug und dem Gefühl für die eigene Person und Erinnerung zusammenhängen.
+
+So erklärt sich, was im Traum geschieht: Gefühle und Bilder sind stark, aber die Instanz, die prüft und widerspricht, ist abgeschwächt. Wir erleben unlogische Dinge als normal, haben kaum Zugriff auf Pläne und denken selten daran, dass wir träumen. Der Neurowissenschaftler Pierre Maquet und seine Kollegen beschrieben diese Verteilung 1996 in der Zeitschrift Nature, und sie wurde seitdem in mehreren Studien bestätigt.
+
+### Das Gehirn im Klartraum
+
+Bei einem Klartraum ändert sich dieses Bild. Dresler und Kollegen (2012) untersuchten Klarträumende im Magnetresonanztomografen (fMRT) und fanden im Klartraum stärkere Aktivität im rechten dorsolateralen präfrontalen Kortex, in den frontopolaren Regionen, die mit dem Bewerten eigener Gedanken und Gefühle verbunden werden, und im Precuneus. Genau diese Areale sind im gewöhnlichen REM-Schlaf gedämpft. Dazu passt ein Befund von Voss und Kollegen (2009): Im Klartraum zeigte die Hirnaktivität über dem Stirnhirn Merkmale sowohl des REM-Schlafs als auch des Wachens. Man muss dazu ehrlich sagen, dass die fMRT-Studie auf nur zwei verlässlich bestätigten Klartraumepisoden beruhte; spätere Arbeiten, etwa von Baird und Kollegen, stützen aber das Bild, dass häufiges Klarträumen mit einer stärkeren Vernetzung des vorderen Stirnhirns einhergeht. Der Moment, in dem du bemerkst, dass du träumst, ist also der Moment, in dem diese Kontrollareale zumindest teilweise wieder anspringen.
 
 ### Der Körper
 
