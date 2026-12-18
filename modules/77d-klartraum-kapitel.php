@@ -123,16 +123,20 @@ function mxkt_kap_ui( $id, $st, $begonnen ) {
 // Exakter Text bis zum aktuellen Stand
 function mxkt_kap_gesehen( $id ) { $s = get_user_meta( get_current_user_id(), 'mxkl_kapok', true ); return mxkt_kap_fertig( $id ) || ( is_array( $s ) && ! empty( $s[ $id ] ) ); }
 function mxkt_kap_gesehen_set( $id ) { $s = get_user_meta( get_current_user_id(), 'mxkl_kapok', true ); $s = is_array( $s ) ? $s : array(); $s[ $id ] = time(); update_user_meta( get_current_user_id(), 'mxkl_kapok', $s ); }
+// Admins lesen den ganzen Lehrtext jeder Lektion sofort (seit 1.946.0), alle anderen erst nach dem ersten Durchgang
+function mxkt_kap_admin_lesen() { return current_user_can( 'manage_options' ); }
 function mxkt_kap_nachlesen( $id, $st ) {
-	if ( ! mxkt_kap_gesehen( $id ) ) { return ''; } // Lehrtext nachlesen erst, wenn die Lektion einmal durchgegangen wurde
-	$d = mxkt_kap_lesen( $id ); $fertig = mxkt_kap_fertig( $id ); $o = '';
+	$adm = mxkt_kap_admin_lesen();
+	if ( ! $adm && ! mxkt_kap_gesehen( $id ) ) { return ''; } // Lehrtext nachlesen erst, wenn die Lektion einmal durchgegangen wurde
+	$d = mxkt_kap_lesen( $id ); $fertig = $adm || mxkt_kap_fertig( $id ); $o = '';
 	foreach ( $d['teile'] as $ti => $t ) {
 		$bis = $fertig || $ti < $st['t'] ? count( $t['abschnitte'] ) : ( $ti === $st['t'] ? ( $st['fr'] ? count( $t['abschnitte'] ) : $st['a'] ) : 0 );
 		if ( $bis <= 0 ) { continue; }
 		$o .= '<h4>' . esc_html( $t['titel'] ) . '</h4>';
 		for ( $i = 0; $i < $bis; $i++ ) { $o .= '<h5>' . esc_html( $t['abschnitte'][ $i ]['h'] ) . '</h5>' . mxkt_kap_para( $t['abschnitte'][ $i ]['text'] ); }
+		if ( $adm && '' !== (string) ( $t['frage'] ?? '' ) ) { $o .= '<p class="mxkap-afr"><b>Fragenrunde:</b> ' . esc_html( $t['frage'] ) . '</p>'; }
 	}
-	return '' === $o ? '' : '<details class="mxk-card mxkap-d"><summary>📖 Lehrtext nachlesen</summary><div class="mxkap-lt">' . $o . '</div></details>';
+	return '' === $o ? '' : '<details class="mxk-card mxkap-d"><summary>📖 Lehrtext nachlesen' . ( $adm ? ' <small class="mxkap-adm">Admin · ganzer Text</small>' : '' ) . '</summary><div class="mxkap-lt">' . $o . '</div></details>';
 }
 function mxkt_kap_fragen_panel( $id ) {
 	$qa = mxkt_kap_qa( $id ); if ( ! $qa ) { return ''; } $d = mxkt_kap_lesen( $id ); $o = '';
@@ -140,7 +144,7 @@ function mxkt_kap_fragen_panel( $id ) {
 	return '<details class="mxk-card mxkap-d"><summary>💬 Meine Fragen und Antworten</summary>' . $o . '</details>';
 }
 function mxkt_kap_css() {
-	return '<style>.mxkap-m p{margin:0 0 .7em}.mxkap-m p:last-child{margin:0}.mxkap-ui{margin-top:12px}.mxkap-ui textarea{width:100%;box-sizing:border-box;min-height:70px;margin:0 0 8px}.mxkap-bt{display:flex;gap:8px;flex-wrap:wrap}.mxkap-bt .mxk-btn{flex:1 1 200px;text-align:center}.mxkap-pr{margin:0 0 6px;font-size:.85rem;opacity:.8}.mxkap-d summary{cursor:pointer;font-weight:700}.mxkap-lt h4{margin:14px 0 4px}.mxkap-lt h5{margin:10px 0 2px;font-size:.95rem}.mxkap-lt p,.mxkap-qa p{margin:0 0 .6em}.mxkap-qa{padding:8px 0;border-top:1px solid rgba(128,128,128,.3)}.mxkap-qa small{opacity:.7}</style>';
+	return '<style>.mxkap-m p{margin:0 0 .7em}.mxkap-m p:last-child{margin:0}.mxkap-ui{margin-top:12px}.mxkap-ui textarea{width:100%;box-sizing:border-box;min-height:70px;margin:0 0 8px}.mxkap-bt{display:flex;gap:8px;flex-wrap:wrap}.mxkap-bt .mxk-btn{flex:1 1 200px;text-align:center}.mxkap-pr{margin:0 0 6px;font-size:.85rem;opacity:.8}.mxkap-d summary{cursor:pointer;font-weight:700}.mxkap-lt h4{margin:14px 0 4px}.mxkap-lt h5{margin:10px 0 2px;font-size:.95rem}.mxkap-lt p,.mxkap-qa p{margin:0 0 .6em}.mxkap-qa{padding:8px 0;border-top:1px solid rgba(128,128,128,.3)}.mxkap-qa small{opacity:.7}.mxkap-adm{font-weight:400;font-size:.8rem;opacity:.75;margin-left:6px}.mxkap-afr{font-style:italic;opacity:.85}</style>';
 }
 function mxkt_kap_html( $k ) {
 	$items = mxkt_items(); $it = $items[ $k ] ?? null; if ( ! $it ) { return ''; }

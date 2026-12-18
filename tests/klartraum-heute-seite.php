@@ -9,7 +9,7 @@ error_reporting( E_ALL ); date_default_timezone_set( 'UTC' ); define( 'ABSPATH',
 $R = dirname( __DIR__ ); $ziel = rtrim( (string) ( $argv[1] ?? sys_get_temp_dir() ), '/' ); $sz = (string) ( $argv[2] ?? 'a' );
 $GLOBALS['M'] = array(); $GLOBALS['O'] = array(); $GLOBALS['HOOK'] = array();
 function add_action( $n, $cb = null ) { $GLOBALS['HOOK'][ $n ][] = $cb; } function add_filter( $n, $cb = null ) { $GLOBALS['HOOK'][ $n ][] = $cb; }
-function is_user_logged_in() { return true; } function current_user_can() { return true; } function get_current_user_id() { return 1; }
+function is_user_logged_in() { return true; } function current_user_can( $c = "" ) { return $GLOBALS["MXT_ADMIN"] ?? true; } function get_current_user_id() { return 1; }
 function get_user_meta( $u, $k ) { return $GLOBALS['M'][ $k ] ?? ''; } function update_user_meta( $u, $k, $v ) { $GLOBALS['M'][ $k ] = $v; return true; }
 function get_option( $k, $d = false ) { return $GLOBALS['O'][ $k ] ?? $d; } function update_option( $k, $v ) { $GLOBALS['O'][ $k ] = $v; return true; }
 function esc_attr( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); } function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); } function esc_url( $s ) { return (string) $s; } function esc_textarea( $s ) { return htmlspecialchars( (string) $s ); }

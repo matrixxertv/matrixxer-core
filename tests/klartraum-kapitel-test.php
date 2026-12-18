@@ -66,7 +66,12 @@ for ( $i = 0; $i < $na; $i++ ) { $r = ruf( array( 'k' => $id, 'op' => 'weiter' )
 pruefe( 1 === mxkt_kap_stand( $id )['fr'], 'Nach letztem Abschnitt läuft die Fragenrunde' );
 pruefe( false !== strpos( $r['data']['html'], 'Fragenrunde:' ), 'Fragenrunde-Blase erscheint' );
 pruefe( false !== strpos( $r['data']['html'], $d['teile'][0]['abschnitte'][ $na - 1 ]['h'] ), 'Fallback liefert festen Text (Überschrift)' );
-$nach = mxkt_kap_nachlesen( $id, mxkt_kap_stand( $id ) ); pruefe( '' === $nach, 'Lehrtext nachlesen ist vor dem ersten Durchgang versteckt' );
+$GLOBALS['MXT_ADMIN'] = false; $nach = mxkt_kap_nachlesen( $id, mxkt_kap_stand( $id ) ); pruefe( '' === $nach, 'Lehrtext nachlesen ist vor dem ersten Durchgang versteckt' ); unset( $GLOBALS['MXT_ADMIN'] );
+$nach = mxkt_kap_nachlesen( $id, mxkt_kap_stand( $id ) ); $dl = end( $d['teile'] ); pruefe( false !== strpos( $nach, 'Admin' ) && false !== strpos( $nach, esc_html( $dl['abschnitte'][ count( $dl['abschnitte'] ) - 1 ]['h'] ) ) && false !== strpos( $nach, 'Fragenrunde:' ), 'Admin liest den ganzen Lehrtext sofort' );
+foreach ( array( 'l11_5', 'l9_4', 'l2_8' ) as $ax ) { $GLOBALS['M']['mxkl_kap'] = $GLOBALS['M']['mxkl_kap'] ?? array(); $an = mxkt_kap_nachlesen( $ax, mxkt_kap_stand( $ax ) ); pruefe( '' !== $an && false !== strpos( $an, esc_html( mxkt_kap_lesen( $ax )['teile'][0]['titel'] ) ), "Admin: $ax ohne Durchgang lesbar" ); pruefe( '' !== mxkt_admin_lehrtext( $ax ), "Admin: Lehrtext auf der Startkarte von $ax" ); }
+$GLOBALS['MXT_ADMIN'] = false; pruefe( '' === mxkt_admin_lehrtext( 'l11_5' ), 'Nutzer: kein Lehrtext auf der Startkarte' ); unset( $GLOBALS['MXT_ADMIN'] );
+$lp = mxkt_lehrplan_tab_html(); pruefe( false !== strpos( $lp, 'k=l11_5' ), 'Admin: Lehrplan verlinkt die Lektionen' );
+$GLOBALS['MXT_ADMIN'] = false; pruefe( false === strpos( mxkt_lehrplan_tab_html(), 'k=l11_5' ), 'Nutzer: Lehrplan ohne Links' ); unset( $GLOBALS['MXT_ADMIN'] );
 $r = ruf( array( 'k' => $id, 'op' => 'weiter' ) ); pruefe( ! $r['success'], 'Weiter in Fragenrunde abgelehnt' );
 $r = ruf( array( 'k' => $id, 'op' => 'frage', 'msg' => 'Was ist das?' ) ); pruefe( ! $r['success'], 'Frage ohne KI ergibt Fehler statt Absturz' );
 $r = ruf( array( 'k' => $id, 'op' => 'keine' ) ); pruefe( $r['success'] && 2 > mxkt_kap_stand( $id )['t'] && 1 === mxkt_kap_stand( $id )['t'], 'Keine Fragen: weiter zu Teil 2' );

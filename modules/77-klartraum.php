@@ -33,15 +33,15 @@ function mxkt_plan() {
 		'kapitel1' => array( 'titel' => 'Kapitel 1: Grundlagen', 'ziel' => 'Verstehen, wie dein Kurs funktioniert, was Klarträume sind, wie Schlaf und Träume aufgebaut sind, welche Arten von Träumen es gibt und wozu du das alles tust.', 'items' => array(
 			'l1_1' => $L( '1.1 So funktioniert dein Kurs', 'Aufbau von Theorie und Praxis, die vier Spuren, Rhythmus und Haltung. Dazu die ersten drei Übungen: Stilles Aufwachen, Abendrückblick rückwärts und Tägliche Achtsamkeit, und die vier Übungen, die von Anfang an mitlaufen.' ),
 			'l1_2' => $L( '1.2 Was ist ein Klartraum?', 'Definition, Wortherkunft, wissenschaftlicher Nachweis und die drei Ebenen des Bewusstseins im Traum.' ),
-			'l1_3' => $L( '1.3 Schlaf, Schlafphasen, Gehirnwellen und hypnagoger Zustand', 'Beta, Alpha, Theta, Delta und Gamma, die vier Schlafphasen mit Dauer, der Aufbau der Nacht, REM, der hypnagoge Zustand und Übungen für die einzelnen Zustände. Außerdem: wie der Schlaf aufgebaut ist, warum die zweite Nachthälfte die Traumzeit ist und was an der Schwelle zum Schlaf geschieht.' ),
-			'l1_4' => $L( '1.4 Arten der Träume I', 'Symbolische Träume, therapeutische Träume, Lernträume, wiederkehrende Träume und Albträume.' ),
-			'l1_8' => $L( '1.5 Traumsymbole lesen', 'Die vier Gruppen der Traumsymbole: Landschaft und Haus, Personen und Tiere, Situation, Assoziationen und Gefühle, Inhalt und Ende, dazu der Ablauf in vier Schritten und der Weg zu deinen Traumzeichen.' ),
-			'l1_5' => $L( '1.6 Arten der Träume II', 'Parallelräume, Reinkarnationsträume, Heilträume, Doppelträume und PSI-Träume: was die Forschung zeigt und was wir selbst erlebt haben.' ),
-			'l1_6' => $L( '1.7 Klartraum und verwandte Zustände', 'Die Skala der Traumklarheit, falsches Erwachen, Schlaflähmung sowie Mythen und Sicherheit.' ),
-			'l1_7' => $L( '1.8 Sinn der Träume und dein Ziel', 'Wozu wir träumen, warum du luzid träumen willst, realistische Erwartungen und dein Startpunkt.' ),
-			'l1_9' => $L( '1.9 Geschichte und Forschung des Klarträumens', 'Aristoteles und Tibet, Saint-Denys, Tholeys Selbstversuch von 1959, der Nachweis im Schlaflabor mit Augensignalen und der Traum als Quelle von Einfällen.' ),
+			'l1_3' => $L( '1.3 Schlaf, Schlafphasen, Gehirnwellen und hypnagoger Zustand', 'Gehirnwellen von Beta bis Gamma, die vier Schlafphasen und der Aufbau der Nacht, Randy Gardners elf Tage ohne Schlaf, das Gehirn im REM-Schlaf und der hypnagoge Zustand an der Schwelle. Dazu Sandmann, Pechmandl und der Affenmann als Hüter der Schwelle und Übungen für Alpha und Theta.' ),
+			'l1_4' => $L( '1.4 Arten der Träume I', 'Symbolische, therapeutische und Lernträume, wiederkehrende Träume und Albträume, dazu Katharsis im Traum, die Herkunft des Wortes Alb und die Mythen um ihn.' ),
+			'l1_8' => $L( '1.5 Traumsymbole lesen', 'Die vier Gruppen der Traumsymbole vom Schauplatz bis zum Ende, Archetypen und transpersonale Traumzeichen, der Ablauf in vier Schritten und der Weg zu deinen Traumzeichen.' ),
+			'l1_5' => $L( '1.6 Arten der Träume II', 'Parallelräume mit einem ersten Blick auf die Superposition, Reinkarnationsträume, Heilträume und die Heilebene, Doppel- und Dreifachträume und PSI-Träume mit der PSI-Ebene.' ),
+			'l1_6' => $L( '1.7 Klartraum und verwandte Zustände', 'Die Skala der Traumklarheit, der metakognitive Traum, Dissoziation am Tag, falsches Erwachen, Schlaflähmung als Tor, Schlafwandeln sowie Mythen und Sicherheit.' ),
+			'l1_7' => $L( '1.8 Sinn der Träume und dein Ziel', 'Wozu wir träumen, alternative Lebenssituationen und deine anderen Selbste, warum du luzid träumen willst, realistische Erwartungen und dein Startpunkt.' ),
+			'l1_9' => $L( '1.9 Geschichte und Forschung des Klarträumens', 'Von Aristoteles, Tibet und der Traumzeit der Aborigines über Saint-Denys und Tholeys Selbstversuch von 1959 bis zum Nachweis im Schlaflabor, dem Traum auf dem Bildschirm und Einfällen aus dem Schlaf.' ),
 			'l1_10' => $L( '1.10 Die sieben Klarheiten und was einen Klartraum ausmacht', 'Klartraum, Fantasie und geführte Bilder, die sieben Klarheiten, hohe Klarheit und wie dein Traum aus Erwartung entsteht.' ),
-			'l1_11' => $L( '1.11 Fragen, Ängste und Sicherheit', 'Ist Klarträumen gefährlich, du kannst jederzeit aufwachen, Angst vor dem Klartraum, Balance zwischen Lenken und Lassen, zwei freie Nächte und kein Druck.' ),
+			'l1_11' => $L( '1.11 Fragen, Ängste und Sicherheit', 'Ist Klarträumen gefährlich, du kannst jederzeit aufwachen, Angst vor dem Klartraum, Lenken und Lassen, zwei freie Nächte, Traum und Wirklichkeit auseinanderhalten und Wahrnehmungen aus anderen Realitäten.' ),
 			'w1' => $T( 'achtsam', 'Beta ins Alpha lösen (Abendatem)', 'Abends im Bett oder Sitzen fünf Minuten die Augen schließen und atmen: vier Sekunden ein, sechs bis acht Sekunden aus. Gedanken ziehen lassen. Das senkt die Alltagsanspannung (Beta) und führt in entspannte Wachheit (Alpha). Notiere kurz, wie ruhig du danach warst.', 7 ),
 			'w2' => $T( 'achtsam', 'Alpha vertiefen: Körperreise', 'Nach dem Abendatem die Aufmerksamkeit langsam von den Füßen bis zum Kopf durch den Körper führen und jede Region schwer werden lassen. Das ist der Weg in Alpha und weiter zur Schwelle. Notiere, wo du eingeschlafen bist oder welche Bilder kamen.', 7 ),
 			'w3' => $T( 'achtsam', 'Theta-Schwelle beobachten', 'Im Bett ruhig liegen und Bilder, Klänge und Vibrationen wie ein Zuschauer betrachten. Ein kleines Stück Aufmerksamkeit bleibt wach: Was sehe ich gerade? So bleibst du an der Schwelle, die für WILD, hypnagoge Zustände und Astralreisen der Zugang ist.', 7 ),
@@ -51,11 +51,11 @@ function mxkt_plan() {
 		) ),
 		'kapitel2' => array( 'titel' => 'Kapitel 2: Traumerinnerung', 'ziel' => 'Verstehen, warum Träume verschwinden, ein Traumtagebuch führen und mit klassischen Techniken und Hilfsmitteln deine Erinnerung Schritt für Schritt steigern.', 'items' => array(
 			'l2_1' => $L( '2.1 Warum wir Träume vergessen', 'Wie Erinnerung funktioniert und was sie bremst: Alkohol, Marihuana, kreisende Gedanken, Müdigkeit, Schlaftabletten, Ängste und Depressionen.' ),
-			'l2_2' => $L( '2.2 Das Traumtagebuch', 'Aufschreiben und Aufbau, die fünf Tagebücher und die Übungen Gefühl zuerst, Laut erzählen und Der Faden rückwärts.' ),
-			'l2_3' => $L( '2.3 Erinnerung steigern: klassische Techniken', 'Suggestion, Meditation und Visualisierung, die Nord-Süd-Achse, Body Freeze, die Assoziationstechnik und die Traumwache.' ),
+			'l2_2' => $L( '2.2 Das Traumtagebuch', 'Aufschreiben und Aufbau, alte Aufzeichnungen nach Mustern durchsuchen, die fünf Tagebücher und die Übungen Gefühl zuerst, Laut erzählen und Der Faden rückwärts.' ),
+			'l2_3' => $L( '2.3 Erinnerung steigern: klassische Techniken', 'Suggestion, Meditation und Visualisierung, die Nord-Süd-Achse, Body Freeze mit Abstand zur Steckdose, die Assoziationstechnik mit deiner Assoziationsliste und die Traumwache.' ),
 			'l2_8' => $L( '2.4 Erinnerung steigern: die Nacht nutzen', 'Die WBTB-Technik, die vierte Phase und die Traumnacht, dazu vier Übungen: Körperpositionen, ein Stichwort in der Nacht, der Wecker im Traumfenster und die Skizze.' ),
-			'l2_4' => $L( '2.5 Hilfsmittel', 'Magnetkissen, Leuchtstift, Schlummerwecker, Handy, Binaurale Beats, Voice-Recorder, Mantras und die Übung Duft als Anker.' ),
-			'l2_5' => $L( '2.6 Zusatz: Kräuter und Nahrungsergänzung (freiwillig)', 'Calea, Silene capensis, Passionsblume, Entada rheedii sowie Melatonin, Cholin, Centrophenoxin und Gotu Kola als freiwilliges Angebot.' ),
+			'l2_4' => $L( '2.5 Hilfsmittel', 'Magnetkissen, Leuchtstift, Schlummerwecker, Handy, Binaurale Beats, Voice-Recorder und Aufnahmen in der Nacht, Mantras und die Übung Duft als Anker.' ),
+			'l2_5' => $L( '2.6 Zusatz: Kräuter und Nahrungsergänzung (freiwillig)', 'Calea, Silene capensis, Passionsblume, Entada rheedii, Melatonin, Cholin, Centrophenoxin, Gotu Kola und Galantamin, dazu Ernährung und kleine Abendhelfer, alles als freiwilliges Angebot.' ),
 			'l2_6' => $L( '2.7 Sanft aufwachen und im Traum bleiben', 'Warum ein lauter Wecker Träume löscht, im Traum bleiben, den Traum mehrmals durchgehen, abends fortsetzen und dein sanfter Morgen.' ),
 			'l2_7' => $L( '2.8 Dein Traumprofil: auswerten und Ziele setzen', 'Zahlen aus dem Tagebuch, vier Regeln für gute Ziele, Kurve und Traumprofil.' ),
 			'e2p' => $T( 'technik', 'Probenacht: Wach-zurück-ins-Bett mit MILD (läuft ab Tag 1 nebenher)', 'Das ist die wirksamste Übung im ganzen Kurs, deshalb startest du sie jetzt und nicht erst bei den Einschlaf-Techniken. In einer großen Studie der Universität Adelaide hatten die Versuchspersonen so schon in der zweiten Woche an etwa jedem sechsten Morgen einen Klartraum. So geht es: Wecker auf etwa 5 bis 6 Stunden nach dem Einschlafen, kurz aufschreiben, was du geträumt hast, 15 Minuten wach bleiben (zum Beispiel ein paar Seiten über Klarträume lesen), dann mit dem Satz „Beim nächsten Traum erkenne ich, dass ich träume“ wieder einschlafen. 2 Nächte pro Woche, am besten vor einem freien Morgen. Die Übung läuft ab sofort neben allen anderen, egal in welchem Kapitel du bist: Unter Heute zählt dein Sofort-Pfad die Nächte. Unsere Empfehlung dazu: Nutze von Anfang an die Klarheits-Nachtspur (Heute → Klarheits-Nachtspur, die Klänge dazu findest du unter Binaurale Beats), tagsüber als 5-Minuten-Anker und in der Probenacht ganz leise im zweiten Fenster.', 7 ),
@@ -82,11 +82,11 @@ function mxkt_plan() {
 		) ),
 		'kapitel3' => array( 'titel' => 'Kapitel 3: Wachheit und Reality Checks', 'ziel' => 'Dein Bewusstsein trainieren, Kritisches Denken, Reality Checks und Traumzeichen kennenlernen und die 2 Checks finden, die dich wirklich wach machen und im Traum auftauchen.', 'items' => array(
 			'l3_6' => $L( '3.1 Was sind Reality Checks?', 'Was ein Reality Check ist, warum du ihn machst, woher die Idee kommt (Tholey, LaBerge), wie er im Traum wirkt, welche Arten es gibt und wie du anfängst.' ),
-			'l3_1' => $L( '3.2 Bewusstsein trainieren', 'Meditation und Bewusstseinsspiele für das luzide Träumen: die sieben Bausteine, der Muskel, Fokusverschiebungen, das Gaffen und die Fokusverlagerung.' ),
-			'l3_2' => $L( '3.3 Kritisches Denken und Realitätstests', 'Warum die meisten Reality Checks nicht wirken, die fünf Schritte eines echten Checks, die kritische Frage nach Tholey, wie viele Checks am Tag und wie du deine Wachheit bewertest.' ),
-			'l3_3' => $L( '3.4 Die 20 Reality Checks', 'Alle 20 Checks einzeln erklärt: Körper-Checks, Sehen und Lesen, Alltag und Technik, Hören, Gedächtnis und Denken, dazu die Traumprobe mit Luna und deine Auswahl.' ),
-			'l3_4' => $L( '3.5 Traumzeichen: Das Unbewusste sendet Hinweise', 'Die acht Arten von Traumzeichen: Ego-Aktionen, Ego-Rollen, Traumpersönlichkeitsaktionen, audielle Aktionen, Zeitumgebung, Szenenveränderungen, Objektveränderungen und Objektplatzierung.' ),
-			'l3_5' => $L( '3.6 Simulation, Imagination und das Mantra Traumdynamit', 'Simulationsübungen, Imaginationsübungen, das Klartraum-Mantra Traumdynamit und dein Übungsplan.' ),
+			'l3_1' => $L( '3.2 Bewusstsein trainieren', 'Die sieben Bausteine des Bewusstseins, Training wie bei einem Muskel, Fokusverschiebungen, das Gaffen, die Fokusverlagerung durch den Körper und die Sex-Technik als Energie für den Klartraum.' ),
+			'l3_2' => $L( '3.3 Kritisches Denken und Realitätstests', 'Warum viele Reality Checks nicht wirken, die fünf Schritte eines echten Checks, die kritische Frage nach Tholey, Traumselbst und Doppelperspektive, die leicht verschobene Realität und deine Wachheitsskala.' ),
+			'l3_3' => $L( '3.4 Die 20 Reality Checks', 'Alle 20 Checks einzeln erklärt, von den Körper-Checks über Spiegel und Lichtschalter bis zur kritischen Frage, dazu die Traumprobe mit Luna und deine zwei besten Checks.' ),
+			'l3_4' => $L( '3.5 Traumzeichen: Das Unbewusste sendet Hinweise', 'Die acht Arten von Traumzeichen von der Ego-Aktion bis zur Objektplatzierung, dein Katalog und Zeichen-Ranking, Zeichen mit einem Check verbinden und das Traumzeichen-Rätsel.' ),
+			'l3_5' => $L( '3.6 Simulation, Imagination und das Mantra Traumdynamit', 'Simulationsübungen, Imaginationsübungen, das Klartraum-Mantra Traumdynamit, Bija-Mantras mit der Zahl 108 und der Mala und dein Vier-Wochen-Plan.' ),
 			'l3_7' => $L( '3.7 Aktives und passives Bewusstheitstraining', 'Erst bewusst fragen, dann wird Wachheit zur Gewohnheit: das Beispiel vom Skifahrer und die handlungsbezogene Absicht.' ),
 			'l3_8' => $L( '3.8 Der Prüfplan: wann du prüfst', 'Fünf bis zehn feste Anlässe am Tag, ein Beispieltag und wie du richtig prüfst.' ),
 			'l3_9' => $L( '3.9 Weitere Prüffragen und der Check nach dem Aufwachen', 'Logik-Test, Reality Breaking, Lichtschalter und Spiegel, Wie bin ich hergekommen? und die Zeitkontinuität nach dem Aufwachen.' ),
@@ -128,7 +128,7 @@ function mxkt_plan() {
 			'l4_1' => $L( '4.1 Prospektives Gedächtnis und Traumzeichen', 'Klarträumen ist Erinnern an eine Absicht: Auslöser, Traumzeichen aus deinem Protokoll und Sätze beim Einschlafen.' ),
 			'l4_2' => $L( '4.2 Erwartung und Gewissheit', 'Der Traum folgt deiner Erwartung: wie sich Gewissheit anfühlt, warum Einstellung vor Technik kommt und was dich trägt.' ),
 			'l4_3' => $L( '4.3 Absicht und Suggestion richtig formulieren', 'Wünsche als Gegenwart und positiv formulieren, allgemeine Formeln, Zeitpunkt und die Sätze A, B und C.' ),
-			'l4_4' => $L( '4.4 Auslöser im Alltag', 'Feste Auslöser, Traumzeichen, Ungewöhnliches, Farbe des Tages, Türen, Handy, Wasser, Warten und Tagesszenen als Traum.' ),
+			'l4_4' => $L( '4.4 Auslöser im Alltag', 'Feste Auslöser, Traumzeichen, Ungewöhnliches, die Farbe des Tages, dein Name, das Déjà-vu, Türen, Handy, Wasser, Warten und Tagesszenen als Traum.' ),
 			'l4_5' => $L( '4.5 Der Weg der Entschlusskraft', 'Tagsüber „alles ist von der Art der Träume“, nachts der feste Entschluss.' ),
 			'l4_6' => $L( '4.6 Die Reflexions-Absichts-Technik', 'Prüfen im Alltag und das Klarwerden vorstellen: vier Schritte und deine Traumhandlung.' ),
 			'l4_7' => $L( '4.7 Konzentration, Visualisierung und Wille', 'Kerzenflamme, Nachbild und Willenstraining als Grundlage für starke Absichten.' ),
@@ -169,13 +169,13 @@ function mxkt_plan() {
 		) ),
 		'kapitel5' => array( 'titel' => 'Kapitel 5: Einschlaf-Techniken', 'ziel' => 'Jede Technik einige Nächte testen und deine wirksamste finden.', 'items' => array(
 			'l5_1' => $L( '5.1 Techniken im Überblick', 'Zwei Wege zum Klartraum (DILD und WILD), Klarheit gewinnen und bewahren, warum die zweite Nachthälfte zählt, wie du die Nächte planst und deine Techniken auswählst.' ),
-			'l5_2' => $L( '5.2 Der Nachtplan: Frühwecker und Wach-zurück-ins-Bett', 'Sieben Stunden als Basis, Wach-zurück-ins-Bett, der Frühwecker mit Absichtshalbstunde, Aufwachen nach drei Stunden, Mittagsschlaf und sanftes Wecken.' ),
+			'l5_2' => $L( '5.2 Der Nachtplan: Frühwecker und Wach-zurück-ins-Bett', 'Sieben Stunden als Basis, Wach-zurück-ins-Bett, deine eigene Weckzeit finden, der Frühwecker, Aufwachen nach drei Stunden, Mittagsschlaf, sanftes Wecken und der Schlaf unserer Vorfahren.' ),
 			'l5_3' => $L( '5.3 MILD', 'Die Absicht kurz vor dem Einschlafen: Ablauf in drei Schritten, Wiedereinstieg in den Traum, schnell einschlafen und einen Traum mit Szene bestellen.' ),
-			'l5_4' => $L( '5.4 Hypnagoge Bilder beobachten', 'Lichtblitze, Muster, Gegenstände und Szenen beim Einschlafen, passiv hineinsinken und die Fernsehabend-Übung.' ),
+			'l5_4' => $L( '5.4 Hypnagoge Bilder beobachten', 'Lichtblitze, Muster und Szenen beim Einschlafen, Alpha, Theta und Fokus 12, passiv hineinsinken, die Boden-Technik, das Standbild und die Begegnung mit deinem alternativen Selbst.' ),
 			'l5_5' => $L( '5.5 Sinne, Orte, Zählen', 'Sinneszyklen, Sinnesrausch, geistiges Auge, Traumorte, Orte-Sprung, Zählen und Selbstgespräch.' ),
-			'l5_6' => $L( '5.6 Körpertechniken', 'Zwei-Körper-, Ein-Körper- und Kein-Körper-Technik, Ich-Wolke, Herausdrehen, Szene vorstellen und die Schlaflähmung ohne Angst nutzen.' ),
-			'l5_7' => $L( '5.7 Hilfsmittel und Partner', 'Klänge, Nachtspur, Brille mit Lichtsignalen, Partner weckt sanft, Finger-Technik, Wach-Haltung, Schlafseite und Nasenzyklus.' ),
-			'l5_8' => $L( '5.8 Fehlersuche', 'Zu viel Druck, Schlafmangel, zu wenig Erinnerung, Protokoll prüfen und dein nächster Nachtplan.' ),
+			'l5_6' => $L( '5.6 Körpertechniken', 'Schwere, Vibration und Lähmung ohne Angst nutzen, Einschlafbefehle über Augen und Atem, Zwei-, Ein- und Kein-Körper-Technik, Ich-Wolke, Herausdrehen, Szene vorstellen und die 61-Punkte-Reise.' ),
+			'l5_7' => $L( '5.7 Hilfsmittel und Partner', 'Binaurale Beats, isochrone Töne und die Klarheits-Nachtspur, Programme und stille Botschaften, die Brille mit Lichtsignalen, sanftes Wecken durch den Partner, Finger-Technik, Wach-Haltung und Schlafseite.' ),
+			'l5_8' => $L( '5.8 Fehlersuche', 'Zu viel Druck, Schlafmangel, schlechte Nächte, zu wenig Erinnerung, eine Technik, die nicht passt, das Protokoll prüfen und dein nächster Nachtplan.' ),
 			'k0e' => $T( 'technik', 'Einschlaf-Labor: schnell wieder einschlafen', 'Nach dem Wach-zurück-ins-Bett musst du schnell wieder einschlafen, sonst bringt die beste Technik nichts (in einer großen Studie hatten die, die in unter 10 Minuten schliefen, deutlich öfter Klarträume). Im Einschlaf-Labor unter Heute übst du drei Wege: kognitives Mischen, Körperreise und ruhiges Atmen. Teste jeden an mindestens zwei Abenden und trage ein, wie lange du gebraucht hast. Das Labor zeigt dir, welcher Weg bei dir am schnellsten wirkt. Du kannst damit schon jetzt starten, es läuft nebenher. Viele schlafen mit dem leisen Klarheits-Klang (Binaural Beat, Kopfhörer) schneller ein, probiere ihn unter Heute → Binaurale Beats als vierten Weg aus.', 6 ),
 			'k0s' => $T( 'technik', 'Klarheits-Nachtspur: ein Klang als Anker', 'Du verbindest einen eigenen, kurzen Signalton (ein sanftes Glockenspiel, kein Beat) tagsüber mit dem Gefühl „Ich bin klar und wach“ und spielst ihn nachts im zweiten Fenster leise ab. So erinnert er dein Gehirn im Schlaf an dieses Gefühl. In einer Laborstudie von Carr und Kollegen 2023 gab es mit diesem Prinzip dreimal so viele Klarträume. So geht es: 1. Tagsüber 5 Minuten hören und das Gefühl halten. 2. Nachts beim Wach-zurück-ins-Bett leise starten, er erklingt etwa einmal pro Minute und schaltet sich nach 20 Minuten selbst ab. 3. Abends eintragen, dass du ihn diese Nacht nutzt. Du findest sie unter Heute → Klarheits-Nachtspur. Sie läuft ab sofort neben allen anderen Übungen, egal in welchem Kapitel du bist.', 7 ),
 			'k0b' => $T( 'technik', 'Binaurale Beats: vor dem Schlafen und zum Einschlafen', 'Binaurale Beats sind zwei leicht verschiedene Töne links und rechts, die dein Gehirn zu einem Rhythmus verbindet. Du brauchst Stereo-Kopfhörer. Höre vor dem Schlafen 15 bis 20 Minuten oder schlafe damit ein, nachts auf Wiederholung ganz leise. Unter Heute → Binaurale Beats findest du zwei Klänge in voller Länge (einen binauralen Beat und die Klartraum-Frequenz). Teste beide und bleib bei dem, der dir besser tut. Auch diese Übung läuft ab sofort nebenher.', 7 ),
@@ -215,7 +215,7 @@ function mxkt_plan() {
 			'l6_1' => $L( '6.1 Dein Klartraum-Protokoll', 'Warum ein fester Ablauf wirkt, die Bausteine deines Protokolls, Wenn-dann-Pläne und wie du bei einem Durchhänger dranbleibst.' ),
 			'l6_2' => $L( '6.2 Das 30-Tage-Programm als Vorlage', 'Vier Wochen mit deinem Protokoll: Ablauf, eine Sache ändern, verdichten, fester Ablauf, und wie du die Vorlage an dein Leben anpasst.' ),
 			'l6_3' => $L( '6.3 Dein eigenes Trainingsprogramm', 'Warum es kein Programm für alle gibt, deine Ausgangslage, Techniken sinnvoll kombinieren und dein Programm auf einer Seite.' ),
-			'l6_4' => $L( '6.4 Zahlen und Rückschau', 'Die Wochenzahl, das Traumzeichen und das Gefühl der Woche, Träume im Gespräch und wie du deine Kurve liest.' ),
+			'l6_4' => $L( '6.4 Zahlen und Rückschau', 'Die Wochenzahl, Schlaf-Tracker, Traumzeichen, Traumanalyse und Gefühl der Woche, Träume im Gespräch und wie du deine Kurve liest.' ),
 			'l6_5' => $L( '6.5 Dein Lebensstil als Klarträumer', 'Genug und regelmäßig schlafen, Koffein, Alkohol und Bildschirme, Meditation und Achtsamkeit, Bewegung und Neugier statt Druck.' ),
 			'p2' => $T( 'technik', 'Woche 1: Dein Ablauf', 'Wende dein Protokoll in 2 bis 3 Nächten dieser Woche an, an den anderen Abenden nur Erinnerung und Absicht. Ändere noch nichts. Am Ende der Woche: Wochenrückblick mit Luna (unter Erkenntnisse).', 7 ),
 			'p3' => $T( 'technik', 'Woche 2: Eine Sache ändern', 'Wähle genau eine Stellschraube (Weckerzeit, Technik, Satz oder Dauer des Wachfensters) und ändere nur diese. Alles andere bleibt gleich, damit du siehst, was wirkt. 2 bis 3 Nächte.', 7 ),
@@ -231,12 +231,12 @@ function mxkt_plan() {
 		'kapitel7' => array( 'titel' => 'Kapitel 7: Der erste Klartraum und Halten', 'ziel' => 'Zuerst deinen ersten Klartraum erreichen, dann länger klar bleiben und Klarträume bewusst nachbereiten.', 'items' => array(
 			'l7_1' => $L( '7.1 Warum Klarträume enden', 'Die zwei Enden eines Klartraums, Klarheit als mehr als ein Schalter, was im Gehirn geschieht, dein erstes Ziel und dein Nachtplan bis zum ersten Klartraum.' ),
 			'l7_2' => $L( '7.2 Die ersten Sekunden', 'Ruhig bleiben, den luziden Moment nutzen, beobachten statt eingreifen und dein Ablauf für die ersten Sekunden.' ),
-			'l7_3' => $L( '7.3 Stabilisieren: Hände, Boden, Drehen', 'Hände reiben und ansehen, Boden und Gegenstände fühlen, die Drehtechnik und deine Reihenfolge.' ),
+			'l7_3' => $L( '7.3 Stabilisieren: Hände, Boden, Drehen', 'Hände reiben und ansehen, Boden und Gegenstände fühlen, Atem und Fußsohlen, die Drehtechnik, die fremde Hand und deine Liste vor dem Einschlafen.' ),
 			'l7_4' => $L( '7.4 Sprache im Traum', '„Das ist ein Traum!“ und „Klarheit jetzt!“, was Schlaflabore über Sprechen und Rechnen im Traum zeigen, Gespräche mit Traumfiguren und die Absicht laut sagen.' ),
 			'l7_5' => $L( '7.5 Wenn der Traum verblasst oder kippt', 'Die Zeichen des Verblassens, Bewegung statt Starren, wenn die Klarheit verloren geht, und der Weg zurück in den Traum.' ),
-			'l7_6' => $L( '7.6 Aufwachen mit Absicht und falsche Erwachen', 'Wann und wie du einen Klartraum selbst beendest, das falsche Erwachen danach und Ketten von Erwachen.' ),
-			'l7_7' => $L( '7.7 Mehrere Klarträume in einer Nacht', 'Die zweite Nachthälfte, aus dem Wachen zurück in den Traum, Klarträume aneinanderreihen und deine Klartraumnacht.' ),
-			'l7_8' => $L( '7.8 Nachbereitung und Traumenergie', 'Den Klartraum sofort aufschreiben, den Auslöser finden, dankbar zurückkommen und Traumenergie aus der Natur.' ),
+			'l7_6' => $L( '7.6 Aufwachen mit Absicht und falsche Erwachen', 'Wann und wie du einen Klartraum selbst beendest, das falsche Erwachen und die Tarnung des Ego, das allmorgendliche falsche Erwachen, Ketten von Erwachen und die drei Traumschichten.' ),
+			'l7_7' => $L( '7.7 Mehrere Klarträume in einer Nacht', 'Die zweite Nachthälfte, schnell zurück in den REM-Schlaf, Alan Worsley, Klarträume aneinanderreihen und der Plan für viele Klarträume in einer Nacht.' ),
+			'l7_8' => $L( '7.8 Nachbereitung und Traumenergie', 'Den Klartraum sofort aufschreiben, den Auslöser finden, die Botschaft in einem Satz, dankbar zurückkommen und deine Aufladung mit Traumenergie aus der Natur.' ),
 			'l7_9' => $L( '7.9 Tipps und Tricks für den nächsten Klartraum', 'Die fünf Tipps aus unserem Workshop, die Vorbereitung am Abend, dein Ablauf im Klartraum, die Technik-Schleife und dein Meilenstein.' ),
 			'h0a' => $T( 'probe', 'Probelauf im Wachzustand', 'Schließe die Augen und spiele durch, wie du im Traum klar wirst: Du erkennst das Traumzeichen, sagst „Ich träume“, reibst die Hände, spürst den Boden, drehst dich langsam und sagst „Klarheit jetzt“. 5 Minuten, mit allen Sinnen. Was du im Kopf geübt hast, fällt dir im Traum leichter ein.', 3 ),
 			'h5' => $T( 'probe', 'Den Traum anfassen', 'Du übst im Wachzustand, einen Gegenstand in der Vorstellung zu berühren und seine Oberfläche zu spüren. Im Klartraum stabilisiert genau das.', 3 ),
@@ -255,14 +255,14 @@ function mxkt_plan() {
 			'h_a' => $A( 'halten', 'Auswertung: So hältst du deine Klarträume' ),
 		) ),
 		'kapitel8' => array( 'titel' => 'Kapitel 8: Anwenden', 'ziel' => 'Klarträume bewusst nutzen: erkunden, Traumfiguren begegnen, fragen, Albträume verwandeln, heilen, üben, kreativ sein, genießen und in die Außerkörpererfahrung wechseln.', 'items' => array(
-			'l8_1' => $L( '8.1 Kontrolle, Fliegen und Erkunden', 'Wie viel Kontrolle du im Traum hast, Fliegen, Orte wechseln und Erkunden statt Kontrollieren.' ),
-			'l8_2' => $L( '8.2 Traumfiguren und Schatten', 'Wer die Traumfiguren sind, wie du sie ansprichst, dem Schatten begegnen und sicher bleiben.' ),
-			'l8_3' => $L( '8.3 Fragen an das Unterbewusstsein', 'Der Traum als Gesprächspartner, eine einzige klare Frage, Wege zur Antwort und Antworten verstehen.' ),
-			'l8_4' => $L( '8.4 Albträume verwandeln', 'Was Studien zu Klarträumen und Albträumen zeigen, im Albtraum klar werden, fünf Wege der Verwandlung und die Nachbereitung.' ),
-			'l8_5' => $L( '8.5 Heilung und Wachstum', 'Der Klartraum als Ort der Heilung, seelische und körperliche Heilung und Wachstum im Alltag.' ),
-			'l8_6' => $L( '8.6 Üben, Sport und Auftreten', 'Warum Üben im Traum im Wachen wirkt, was Studien zeigen, Lampenfieber und dein Übungsplan.' ),
-			'l8_7' => $L( '8.7 Kreativität und Problemlösung', 'Warum der Traum kreativ ist, die Methode Edison, kreative Orte im Klartraum und Ideen sichern.' ),
-			'l8_8' => $L( '8.8 Wunsch, Abenteuer und Genuss', 'Freude als Weg, Abenteuer und Grenzen überschreiten, Dream Snapping und deine Wunschliste.' ),
+			'l8_1' => $L( '8.1 Kontrolle, Fliegen und Erkunden', 'Wie viel Kontrolle du im Traum hast, Fliegen, Orte wechseln, die Gestalt wandeln, Psychokinese, Essen im Schlaraffenland und die Wiedervereinigung mit dem Inneren Selbst.' ),
+			'l8_2' => $L( '8.2 Traumfiguren und Schatten', 'Wer die Traumfiguren sind, autonome Traumpersönlichkeiten, Golems und selbst erschaffene Figuren, This Man, dem Schatten begegnen, misstrauische Figuren und Traumwächter.' ),
+			'l8_3' => $L( '8.3 Fragen an das Unterbewusstsein', 'Der Traum als Gesprächspartner, eine einzige klare Frage ohne Zweifel, Traumfiguren, Türen, Bücher und der Traumspiegel, Tiere und Traumlehrer und Antworten verstehen.' ),
+			'l8_4' => $L( '8.4 Albträume verwandeln', 'Was Studien zu Klarträumen und Albträumen zeigen, der Albtraum als Traumzeichen, im Albtraum klar werden, fünf Wege der Verwandlung, Schlaflähmung und Albdruck und die Nachbereitung.' ),
+			'l8_5' => $L( '8.5 Heilung und Wachstum', 'Der Klartraum als Ort der Heilung, Selbstheilung nach Tholey, Ängste und Süchte im Klartraum, Heilbilder, die Blaupause und Wachstum im Alltag.' ),
+			'l8_6' => $L( '8.6 Üben, Sport und Auftreten', 'Warum Üben im Traum im Wachen wirkt, was Studien zeigen, Lampenfieber und Proben auf der Traumbühne und dein Übungsplan.' ),
+			'l8_7' => $L( '8.7 Kreativität und Problemlösung', 'Warum der Traum kreativ ist, Mary Shelley und Frankenstein, die Methode Edison, kreative Orte im Klartraum und Ideen sichern.' ),
+			'l8_8' => $L( '8.8 Wunsch, Abenteuer und Genuss', 'Freude als Weg, Abenteuer und Sinnlichkeit, Dream Snapping mit seinen vier Schritten und Jonathans Reise zum Voynich-Manuskript und deine Wunschliste.' ),
 			'l8_9' => $L( '8.9 Klartraum, AKE und Astralreise', 'Drei verwandte Erfahrungen, ihre Unterschiede, vom Klartraum in den Astralkörper und die Übung Der Gang in den Traumkörper.' ),
 			'a6' => $T( 'probe', 'Flug im Wachbild', 'Du stellst dir vor dem Einschlafen vor, wie du abhebst und über eine Landschaft gleitest. Wer es im Kopf kennt, tut sich im Traum leichter.', 3 ),
 			'a9' => $T( 'probe', 'Orte aus Wachbildern bauen', 'Du baust dir im Kopf einen Raum, schmückst ihn aus und betrittst ihn. Dieser Raum wird später zu deinem Zuhause im Traum.', 3 ),
@@ -277,21 +277,21 @@ function mxkt_plan() {
 			'a_p' => $P( 'probe', 'Meilenstein Kapitel 8: Anwenden', 'Du hast mindestens 2 Übungen dieses Kapitels abgeschlossen und in den letzten 30 Tagen mindestens einen Klartraum festgehalten.' ),
 		) ),
 		'kapitel9' => array( 'titel' => 'Kapitel 9: Besondere Wege', 'ziel' => 'Die tieferen Wege des Träumens kennenlernen: Stufen und Tore, Traumyoga, Parallelwelten, Traumebenen, Späher, Außerkörpererfahrung, Dissoziation, Traumenergie, PSI-Träume und Reisen durch Raum und Zeit.', 'items' => array(
-			'l9_1' => $L( '9.1 Die fünf Stufen des Träumens', 'Die Stufen als Weg, der High-Level-Klartraum, die drei Schichten der 3D-Matrix und die Übung Das Traumtagebuch der Klarheit.' ),
+			'l9_1' => $L( '9.1 Die fünf Stufen des Träumens', 'Die Stufen als Weg, der High-Level-Klartraum und die Oneironauten, Traumenergie, die drei Schichten der 3D-Matrix mit dem Irrgarten der Träume und die Übung Das Traumtagebuch der Klarheit.' ),
 			'l9_2' => $L( '9.2 Toltekisches Träumen und der Montagepunkt', 'Die Überlieferung nach Castaneda, Montagepunkt und Fokusverlagerung, die Tore des Träumens und die Übungen Die Hände als Tor und Traum-Aufmerksamkeit halten.' ),
 			'l9_3' => $L( '9.3 Traumyoga', 'Die Wurzeln des Traumyoga, die vier Grundübungen für den Tag, die Übung für die Nacht und der Wachtraum-Tag.' ),
-			'l9_4' => $L( '9.4 Traumwelten sind Parallelwelten', 'Wohin du jede Nacht reist, der Apfelbaum der Selbste, die Zwiebel der Traumwelten und Parallelwelten bewusst erkunden.' ),
+			'l9_4' => $L( '9.4 Traumwelten sind Parallelwelten', 'Jede Nacht in die Superposition, das Super-Ich, Parallelwelten in der Physik, der Apfelbaum der Selbste, angeschlossen an ein alternatives Selbst, Realitäten durchspielen, der Drifter und das Andocken.' ),
 			'l9_5' => $L( '9.5 Der innere Dialog als Tor', 'Was der innere Dialog ist, die Welt anhalten, die Portal-Atmung und aus der Stille in den Traum.' ),
-			'l9_6' => $L( '9.6 Heil-, PSI- und DNA-Ebene', 'Die Ebenen der Träume, die Heilebene, die PSI-Ebene und die DNA-Ebene.' ),
+			'l9_6' => $L( '9.6 Heil-, PSI- und DNA-Ebene', 'Die Pyramide der Traumebenen, die Heilebene mit deinen Selbstheilungskräften, die PSI-Ebene mit schlummernden Fähigkeiten, die DNA-Ebene und transpersonale Projektionen.' ),
 			'l9_7' => $L( '9.7 Ferne Welten und benachbarte Realitäten', 'Die fernen Welten, Himmel und Höllen, Planeten, Energiewelten und höhere Existenzen und die Zugänge.' ),
-			'l9_8' => $L( '9.8 Traumpersönlichkeiten und Späher', 'Fünf Arten von Traumcharakteren, Mentoren und Traumwanderer, Späher und die Übungen Frage an die Traumfigur und Der Spiegel im Traumbild.' ),
-			'l9_9' => $L( '9.9 Klartraum und außerkörperliche Erfahrung', 'Zwei Wege aus dem Alltag, elf Unterschiede, Zugänge zur AKE und das AKE-Tagebuch.' ),
-			'l9_15' => $L( '9.10 Die Zirbeldrüse', 'Die kleine Drüse in der Mitte des Gehirns, Sitz der Seele und drittes Auge, DMT und die Zeichen einer aktiven Zirbeldrüse.' ),
-			'l9_10' => $L( '9.11 Dissoziation und Warnung', 'Was Dissoziation bewirkt, ihre drei Arten, die Warnung und das Labyrinth von Penumbra und sicher bleiben in benachbarten Realitäten.' ),
+			'l9_8' => $L( '9.8 Traumpersönlichkeiten und Späher', 'Fünf Arten von Traumcharakteren, Mentoren und der Test des Einfrierens, Traumwanderer, Alltagsselbst und Traumselbst, Traumlehrer und die interdimensionale Schule, Späher und der Leprechaun.' ),
+			'l9_9' => $L( '9.9 Klartraum und außerkörperliche Erfahrung', 'Zwei Wege aus dem Alltag, Robert Monroe und Charles Tart, elf Unterschiede, die elektrische Realität, Schwingungen und Lösen und das AKE-Tagebuch.' ),
+			'l9_15' => $L( '9.10 Die Zirbeldrüse', 'Die kleine Drüse in der Mitte des Gehirns, Verkalkung und Fluorid, Sitz der Seele und drittes Auge, DMT, das Bindeglied zum Träumen, was sie dämpft und stärkt und der Farbtest.' ),
+			'l9_10' => $L( '9.11 Dissoziation und Warnung', 'Was Dissoziation bewirkt, Pierre Janet, ihre drei Arten, Träume als Tageszeitung, die Tarnung des Verstandes, die Warnung, das Labyrinth von Penumbra und sicher bleiben in fremden Welten.' ),
 			'l9_11' => $L( '9.12 Energetische Nutzung', 'Aus Traumenergie wird psychische Kraft, die sechs Bereiche, Energie halten und dein Energieritual.' ),
 			'l9_12' => $L( '9.13 Das Doppelfenster-Protokoll', 'Zwei Chancen in einer Nacht, der Ablauf, die 7er-Kombinationstechnik und die Übungen Doppelfenster-Nacht und Zwischen den Träumen.' ),
-			'l9_13' => $L( '9.14 Präkognitive, telepathische und gemeinsame Träume', 'Träume, die die Zukunft zeigen, Telepathie im Traum, gemeinsame Träume und dein Traum-Experiment.' ),
-			'l9_14' => $L( '9.15 Reisen durch Raum und Zeit', 'Das vierte Tor, Fernwahrnehmung, Zeitreisen und Teleportation und die Übung Der Wunschort.' ),
+			'l9_13' => $L( '9.14 Präkognitive, telepathische und gemeinsame Träume', 'Träume, die die Zukunft zeigen, Dunne und Aberfan, sieben Arten von Déjà-vu, das Maimonides-Traumlabor, die Verbindung zwischen Nahestehenden und dein Traum-Experiment.' ),
+			'l9_14' => $L( '9.15 Reisen durch Raum und Zeit', 'Fernwahrnehmung, Traumspionage und Remote Dreaming, der Aufzug als Zeitmaschine, Zeitreisen, Zeitschleifen und Zeitraffer, Wochen in einer Nacht, Teleportation und die Übung Der Wunschort.' ),
 			'b14' => $T( 'erinnerung', 'Das Traumtagebuch der Klarheit', 'Du führst eine eigene Seite nur für Momente, in denen du im Traum etwas bemerkt hast. Auch kleine Zeichen zählen und werden mit der Zeit deutlicher.', 7 ),
 			'b3' => $T( 'trigger', 'Die Hände als Tor', 'Tagsüber: Bei jeder Handbewegung die Hände 3 Sekunden ruhig ansehen und denken: „Im Traum werde ich diese Hände finden.“ Abends als Satz vor dem Einschlafen. Im Traum: Hände ansehen und dabei wach werden. Worauf achten: ruhig schauen, nicht starren.', 7 ),
 			'b4' => $T( 'halten', 'Traum-Aufmerksamkeit halten', 'Tagsüber 1 Minute einen Gegenstand ruhig ansehen, 3 Sekunden wegschauen, wieder hinsehen, dann den Gegenstand wechseln. Im Klartraum genauso: Objekt ansehen, wegblicken, wieder hin, wechseln. So bleibt der Traum stabil, statt zu zerfallen.', 7 ),
@@ -311,7 +311,7 @@ function mxkt_plan() {
 			'l10_2' => $L( '10.2 Der weiche Blick', 'Was der weiche Blick ist, Traumsimulation im Alltag, der weiche Blick im Traum und die Übung Der weiche Blick.' ),
 			'l10_3' => $L( '10.3 Der magische Blick', 'Das magische Auge, durch die Dinge hindurchsehen, den magischen Blick im Alltag üben und Szenenwechsel.' ),
 			'l10_4' => $L( '10.4 Panorama, Kugel und Tunnel', 'Der Panoramablick, der Kugelblick, die Sternennacht und der Tunnel.' ),
-			'l10_5' => $L( '10.5 Der außerkörperliche Blick und der Ich-Punkt', 'Von wo aus du siehst, das Selbst lässt sich verschieben, der Ich-Punkt und die Übung Der wandernde Ich-Punkt.' ),
+			'l10_5' => $L( '10.5 Der außerkörperliche Blick und der Ich-Punkt', 'Ich-Sicht und Beobachter-Sicht, die Experimente von Ehrsson und Blanke, Tholeys Ich-Punkt, der außerkörperliche Blick und die Übung Der wandernde Ich-Punkt.' ),
 			'l10_6' => $L( '10.6 Mikro-, Röntgen- und Kamerablick, doppelter Blick', 'Der Mikroblick, der Röntgenblick, der Kamerablick und der doppelte Blick.' ),
 			'l10_7' => $L( '10.7 Der erleuchtete Blick', 'Das klare Licht, wach im Tiefschlaf, Licht im Traum und den erleuchteten Blick üben.' ),
 			'l10_8' => $L( '10.8 Eintritt in die Traumszenerie', 'Vom Bild zur Szene, der Traumkörper und seine Dynamik, in jeden Traum eintreten und die Übung Eintritt in die Szene.' ),
@@ -329,9 +329,9 @@ function mxkt_plan() {
 		) ),
 		'kapitel11' => array( 'titel' => 'Kapitel 11: Dein Leben als Klarträumer', 'ziel' => 'Das Klarträumen auf Dauer ins Leben einbinden: über Jahre dranbleiben, mit Schlaf- und Traumproblemen umgehen, das Leben als Traum betrachten, gemeinsam träumen und den eigenen weiteren Weg planen.', 'items' => array(
 			'l11_1' => $L( '11.1 Langzeitpraxis', 'Klarträumen über Jahre, Durststrecken und Traumflauten, wiederkehrende Orte und deine Traumlandschaft und die Übung Die Traumkarte.' ),
-			'l11_2' => $L( '11.2 Schlaf- und Traumprobleme', 'Wenn der Schlaf nicht kommt, das richtige Maß beim Üben, Albträume, Schlaflähmung und Traumflut und dein Plan für schwierige Nächte.' ),
-			'l11_3' => $L( '11.3 Das Leben als Traum', 'Eine alte Frage von Zhuangzi bis Descartes, die Wachwelt als Traum, ein Leben als Traum aus Jonathans Erfahrung und die Übung Den Tag als Traum lesen.' ),
-			'l11_4' => $L( '11.4 Gemeinsam träumen', 'Was gemeinsames Träumen ist, Techniken für zwei, die Traumstadt und das Morgenprotokoll und die Übung Gemeinsam träumen.' ),
+			'l11_2' => $L( '11.2 Schlaf- und Traumprobleme', 'Wenn der Schlaf nicht kommt, das richtige Maß beim Üben, Albträume, Schlaflähmung und das Gefühl eines Einbrechers, Inkubus, Sukkubus und der schwarze Mann, Doppelgänger und dein Plan für schwierige Nächte.' ),
+			'l11_3' => $L( '11.3 Das Leben als Traum', 'Von Zhuangzi bis Descartes, die Matrix-Hypnose und eingespeiste Erinnerungen, Kokon und Matrixhülle, Sterben im Traum mit dem Traumtest, luzid im Alltag mit Backdoors und Easter Eggs und die Übung Den Tag als Traum lesen.' ),
+			'l11_4' => $L( '11.4 Gemeinsam träumen', 'Was gemeinsames Träumen ist, Einhaken, Treffpunkt und Zeichen, den anderen klar werden lassen, Traumstadt und Bahnhof, die Trainingsebene, das Morgenprotokoll und die Übung Gemeinsam träumen.' ),
 			'l11_5' => $L( '11.5 Dein Abschluss und dein weiterer Weg', 'Der Weg, den du gegangen bist, klar im Alltag, dein weiterer Weg und dein persönlicher Plan.' ),
 			'y1' => $T( 'erinnerung', 'Die Traumkarte', 'Am ersten Tag im Traumtagebuch alle Orte sammeln, die mehr als einmal vorkommen, und sie einfach auf ein Blatt zeichnen. Jeden Tag die Orte der letzten Nacht ergänzen und vor dem Einschlafen kurz auf die Karte schauen: „Wenn ich einen dieser Orte sehe, weiß ich, dass ich träume.“', 7 ),
 			'y2' => $T( 'achtsam', 'Den Tag als Traum lesen', 'Jeden Abend ein Erlebnis des Tages aufschreiben, als wäre es ein Traum („Ich träumte, ich …“), und es wie einen Traum deuten: Welche Bilder, Menschen und Gefühle kommen vor, und was sagen sie als Traumsymbole über dich?', 7 ),
@@ -716,28 +716,34 @@ function mxkt_reiter( $v ) {
 	return '<div class="mxkt-gr"><div><small>Mentor Portal</small><h2>🌙 Klartraum mit ' . esc_html( mxkt_name() ) . '</h2></div>' . $chip . '</div>';
 }
 // Reiter „Lehrplan“ (seit 1.862.0, schlicht seit 1.862.1): nur Überschriften und darunter die Titel als Aufzählung, wie im Transformations-Lehrplan
-// Neuer Gesamt-Lehrplan: Kapitel 5 bis 11 als Überschriften (seit 1.923.0). Die alten Klassen 5 bis 9 laufen im Kurs weiter, bis jedes Kapitel gebaut ist.
+// Gesamt-Lehrplan: alle elf Kapitel als Überschriften, darunter jede Lektion mit ihrem ersten Beschreibungssatz (seit 1.946.0 auf dem Stand aller Kapitel).
 function mxkt_ausblick() { return array(); } // alle Kapitel geschrieben (Kapitel 11 seit 1.943.0)
 function mxkt_neue_kap() { return array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4', 'kapitel5', 'kapitel6', 'kapitel7', 'kapitel8', 'kapitel9', 'kapitel10', 'kapitel11' ); } // Kapitel im neuen Stil
 function mxkt_alt_klassen() { return array(); } // Klasse 6 seit 1.933.1 gelöscht (Inhalt in Kapitel 6), Klasse 7 seit 1.934.1 (Inhalt in Kapitel 7), Klasse 8 seit 1.937.1 (Inhalt in Kapitel 8), Klasse 9 seit 1.941.1 (Inhalt in Kapitel 9)
+// Admins sehen den ganzen Lehrtext schon auf der Startkarte einer Lektion und können im Lehrplan jede Lektion direkt öffnen (seit 1.946.0)
+function mxkt_admin_lehrtext( $k ) {
+	if ( ! function_exists( 'mxkt_kap_ist' ) || ! mxkt_kap_ist( $k ) || ! mxkt_kap_admin_lesen() ) { return ''; }
+	return mxkt_kap_css() . mxkt_kap_nachlesen( $k, mxkt_kap_stand( $k ) );
+}
 function mxkt_lehrplan_tab_html() {
 	$ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍', 'kapitel4' => '🎯', 'kapitel5' => '🌀', 'kapitel6' => '🗂️', 'kapitel7' => '🌙', 'kapitel8' => '✨', 'kapitel9' => '🔮', 'kapitel10' => '👁️', 'kapitel11' => '🌅', 'diagnose' => '🧭', 'grundlagen' => '📚', 'erinnerung' => '📓', 'checks' => '🔍', 'trigger' => '🎯', 'techniken' => '🌀', 'halten' => '🌟', 'anwenden' => '🚀', 'besondere' => '✨' );
-	$o = ''; $items = mxkt_items();
+	$o = ''; $items = mxkt_items(); $adm = current_user_can( 'manage_options' );
 	$tn = array( 'lektion' => '📖 Lektion', 'training' => '🏋️ Übung', 'auswertung' => '📊 Auswertung', 'pruefung' => '🏆 Meilenstein' );
 	foreach ( mxkt_plan() as $mid => $m ) {
 		if ( in_array( $mid, mxkt_alt_klassen(), true ) ) { continue; }
 		$o .= '<details class="mxlt-d"><summary><h3>' . ( $ic[ $mid ] ?? '📖' ) . ' ' . esc_html( (string) $m['titel'] ) . '</h3></summary><ul>';
-		foreach ( $items as $it ) {
+		foreach ( $items as $iid => $it ) {
 			if ( $it['modul'] !== $mid ) { continue; }
-			$t = (string) $it['text']; $k = preg_split( '/(?<=[.!?])\s+/u', $t, 2 ); $k = (string) ( $k[0] ?? '' ); if ( mb_strlen( $k ) > 170 ) { $k = mb_substr( $k, 0, 167 ) . '…'; }
-			$o .= '<li><b>' . ( $it['eigen'] ? '💡 ' : '' ) . esc_html( (string) $it['titel'] ) . '</b> <em>' . esc_html( $tn[ $it['typ'] ] ?? '🏋️ Übung' ) . ( 'training' === $it['typ'] && (int) $it['tage'] > 0 ? ' · ' . (int) $it['tage'] . ' Tage' : '' ) . '</em>' . ( '' !== $k ? '<span>' . esc_html( $k ) . '</span>' : '' ) . '</li>';
+			$t = (string) $it['text']; $k = preg_split( '/(?<=[.!?])\s+/u', $t, 2 ); $k = (string) ( $k[0] ?? '' ); if ( mb_strlen( $k ) > 240 ) { $k = mb_substr( $k, 0, 237 ) . '…'; }
+			$ti = esc_html( (string) $it['titel'] ); if ( $adm ) { $ti = '<a href="' . esc_url( mxkt_url( 'training' === $it['typ'] ? array( 'v' => 'gespraech', 'k' => 'zusatz', 'u' => $iid ) : array( 'v' => 'gespraech', 'k' => $iid ) ) ) . '">' . $ti . '</a>'; }
+			$o .= '<li><b>' . ( $it['eigen'] ? '💡 ' : '' ) . $ti . '</b> <em>' . esc_html( $tn[ $it['typ'] ] ?? '🏋️ Übung' ) . ( 'training' === $it['typ'] && (int) $it['tage'] > 0 ? ' · ' . (int) $it['tage'] . ' Tage' : '' ) . '</em>' . ( '' !== $k ? '<span>' . esc_html( $k ) . '</span>' : '' ) . '</li>';
 		}
 		$o .= '</ul></details>';
 	}
 	foreach ( mxkt_ausblick() as $c ) { $o .= '<details class="mxlt-d"><summary><h3>🗓️ ' . esc_html( $c[0] ) . ' <em style="font-style:normal;font-size:.8rem;color:#4a3a8a">· wird gebaut</em></h3></summary><ul>'; foreach ( $c[1] as $l ) { $o .= '<li><b>' . esc_html( $l ) . '</b> <em>📖 Lektion</em></li>'; } $o .= '</ul></details>'; }
 	$q = 'html body .mxkt.mxkt.mxkt .mxlt ';
 	return '<style>' . $q . '{background:#ece6f9;border:1px solid #b7a9e3;border-top:4px solid #d9b95f;color:#1b1530;border-radius:16px;padding:18px 22px;margin:0 0 14px;box-sizing:border-box}' . $q . 'h3{margin:18px 0 6px;font-size:1.15rem;line-height:1.3;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}' . $q . 'h3:first-child{margin-top:0}' . $q . 'summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;margin:0}' . $q . 'summary::-webkit-details-marker{display:none}' . $q . 'summary::after{content:"▾";margin-left:auto;color:#4a3a8a;transition:transform .15s}' . $q . 'details[open]>summary::after{transform:rotate(180deg)}' . $q . 'summary h3{margin:10px 0 6px}' . $q . 'details{border-bottom:1px solid #d6cdf0}'
-		. $q . 'ul{margin:0;padding:0 0 0 22px;list-style:disc}' . $q . 'li{margin:0 0 8px;font-size:1rem;line-height:1.4;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important;display:list-item}' . $q . 'li em{font-style:normal;font-size:.8rem;color:#4a3a8a!important;-webkit-text-fill-color:#4a3a8a!important;margin-left:6px}' . $q . 'li span{display:block;font-size:.88rem;color:#4b4263!important;-webkit-text-fill-color:#4b4263!important}</style><div class="mxlt">' . $o . '</div>';
+		. $q . 'ul{margin:0;padding:0 0 0 22px;list-style:disc}' . $q . 'li{margin:0 0 8px;font-size:1rem;line-height:1.4;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important;display:list-item}' . $q . 'li a{color:#3b2a8a!important;-webkit-text-fill-color:#3b2a8a!important;text-decoration:underline}' . $q . 'li em{font-style:normal;font-size:.8rem;color:#4a3a8a!important;-webkit-text-fill-color:#4a3a8a!important;margin-left:6px}' . $q . 'li span{display:block;font-size:.88rem;color:#4b4263!important;-webkit-text-fill-color:#4b4263!important}</style><div class="mxlt">' . $o . '</div>';
 }
 
 // Navigation (seit 1.629.0): fünf Felder. Am Desktop direkt unter dem Titel, am Handy fest unten am Bildschirm.
@@ -1111,7 +1117,7 @@ function mxkt_html_roh() {
 		}
 		if ( 'lehrplan' === $k ) { return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( $k ), mxkt_lehrplan_tab_html() ) . '</div>'; }
 		if ( isset( $items[ $k ] ) && ! mxkt_frei( $k ) ) { return $h . $zur . '<div class="mxk-card"><h3>Noch gesperrt</h3>' . ( mxkt_alt_gesperrt( $items[ $k ] ) ? '<p>Dieser Teil des Kurses wird gerade neu geschrieben und wird bald verfügbar sein.</p>' : '<p>Diese Lektion öffnet sich, sobald du die davor abgeschlossen hast. Aktuell ist dran: <b>' . esc_html( ( mxkt_aktuell()['titel'] ?? '' ) ) . '</b>.</p>' ) . '</div></div>'; }
-		if ( isset( $items[ $k ] ) && in_array( $items[ $k ]['typ'], array( 'lektion', 'auswertung', 'pruefung', 'training' ), true ) && ! mxkt_chat( $k ) && ! isset( $_GET['los'] ) ) { return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( $k ), mxkt_stufe_html( $items[ $k ] ) . mxkt_start_karte( $items[ $k ], $k ) ) . '</div>'; }
+		if ( isset( $items[ $k ] ) && in_array( $items[ $k ]['typ'], array( 'lektion', 'auswertung', 'pruefung', 'training' ), true ) && ! mxkt_chat( $k ) && ! isset( $_GET['los'] ) ) { return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( $k ), mxkt_stufe_html( $items[ $k ] ) . mxkt_start_karte( $items[ $k ], $k ) . mxkt_admin_lehrtext( $k ) ) . '</div>'; }
 		return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( 'ue' === sanitize_key( wp_unslash( $_GET['von'] ?? '' ) ) ? 'zusatz' : $k ), ( isset( $items[ $k ] ) ? mxkt_stufe_html( $items[ $k ] ) . mxkt_kacheln( $k ) : '' ) . mxkt_gespraech_html( $k ) ) . '</div>';
 	}
 	if ( 'deutung' === $v ) { return $h . $zur . mxkt_deutung_html() . '</div>'; }
