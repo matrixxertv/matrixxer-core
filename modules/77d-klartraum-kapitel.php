@@ -9,7 +9,7 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 if ( ! function_exists( 'mxkt_ok' ) ) { return; }
 
-function mxkt_kap_ids() { return array( 'l1_1', 'l1_2', 'l1_3', 'l1_4', 'l1_8', 'l1_5', 'l1_6', 'l1_7', 'l1_9', 'l1_10', 'l1_11', 'l2_1', 'l2_2', 'l2_3', 'l2_4', 'l2_5', 'l2_6', 'l2_7', 'l3_6', 'l3_1', 'l3_2', 'l3_3', 'l3_4', 'l3_5', 'l3_7', 'l3_8', 'l3_9', 'l3_10', 'l3_11', 'l3_12', 'l4_1', 'l4_2', 'l4_3', 'l4_4', 'l4_5', 'l4_6', 'l4_7', 'l4_8', 'l4_9', 'l4_10', 'l5_1', 'l5_2', 'l5_3', 'l5_4', 'l5_5', 'l5_6', 'l5_7', 'l5_8', 'l6_1', 'l6_2', 'l6_3', 'l6_4', 'l6_5', 'l7_1', 'l7_2', 'l7_3', 'l7_4', 'l7_5', 'l7_6', 'l7_7', 'l7_8', 'l7_9', 'l8_1', 'l8_2', 'l8_3', 'l8_4', 'l8_5', 'l8_6', 'l8_7', 'l8_8', 'l8_9', 'l9_1', 'l9_2', 'l9_3', 'l9_4', 'l9_5', 'l9_6', 'l9_7', 'l9_8', 'l9_9', 'l9_15', 'l9_10', 'l9_11', 'l9_12', 'l9_13', 'l9_14', 'l10_1', 'l10_2', 'l10_3', 'l10_4', 'l10_5', 'l10_6', 'l10_7', 'l10_8', 'l10_9', 'l10_10', 'l11_1', 'l11_2', 'l11_3', 'l11_4', 'l11_5' ); }
+function mxkt_kap_ids() { return array( 'l1_1', 'l1_2', 'l1_3', 'l1_4', 'l1_8', 'l1_5', 'l1_6', 'l1_7', 'l1_9', 'l1_10', 'l1_11', 'l2_1', 'l2_2', 'l2_3', 'l2_8', 'l2_4', 'l2_5', 'l2_6', 'l2_7', 'l3_6', 'l3_1', 'l3_2', 'l3_3', 'l3_4', 'l3_5', 'l3_7', 'l3_8', 'l3_9', 'l3_10', 'l3_11', 'l3_12', 'l4_1', 'l4_2', 'l4_3', 'l4_4', 'l4_5', 'l4_6', 'l4_7', 'l4_8', 'l4_9', 'l4_10', 'l5_1', 'l5_2', 'l5_3', 'l5_4', 'l5_5', 'l5_6', 'l5_7', 'l5_8', 'l6_1', 'l6_2', 'l6_3', 'l6_4', 'l6_5', 'l7_1', 'l7_2', 'l7_3', 'l7_4', 'l7_5', 'l7_6', 'l7_7', 'l7_8', 'l7_9', 'l8_1', 'l8_2', 'l8_3', 'l8_4', 'l8_5', 'l8_6', 'l8_7', 'l8_8', 'l8_9', 'l9_1', 'l9_2', 'l9_3', 'l9_4', 'l9_5', 'l9_6', 'l9_7', 'l9_8', 'l9_9', 'l9_15', 'l9_10', 'l9_11', 'l9_12', 'l9_13', 'l9_14', 'l10_1', 'l10_2', 'l10_3', 'l10_4', 'l10_5', 'l10_6', 'l10_7', 'l10_8', 'l10_9', 'l10_10', 'l11_1', 'l11_2', 'l11_3', 'l11_4', 'l11_5' ); }
 function mxkt_kap_ist( $id ) { return in_array( (string) $id, mxkt_kap_ids(), true ); }
 function mxkt_kap_dir( $id = '' ) { $n = preg_match( '/^l(\d+)_/', (string) $id, $m ) ? (int) $m[1] : 1; return ( defined( 'MXC_DIR' ) ? rtrim( MXC_DIR, '/' ) : dirname( __DIR__ ) ) . '/data/klartraum-kap' . $n . '/'; }
 
@@ -53,7 +53,11 @@ function mxkt_kap_minuten( $id ) {
 
 // Stand pro Lektion: t = Teil, a = nächster Abschnitt, fr = Fragenrunde läuft
 function mxkt_kap_alle() { $s = get_user_meta( get_current_user_id(), 'mxkl_kap', true ); return is_array( $s ) ? $s : array(); }
-function mxkt_kap_stand( $id ) { $s = mxkt_kap_alle(); $x = isset( $s[ $id ] ) && is_array( $s[ $id ] ) ? $s[ $id ] : array(); return array( 't' => (int) ( $x['t'] ?? 0 ), 'a' => (int) ( $x['a'] ?? 0 ), 'fr' => ! empty( $x['fr'] ) ? 1 : 0 ); }
+function mxkt_kap_stand( $id ) { $s = mxkt_kap_alle(); $x = isset( $s[ $id ] ) && is_array( $s[ $id ] ) ? $s[ $id ] : array();
+	// Seit 1.945.0 sind Teil 7 bis 12 von „Erinnerung steigern“ die eigene Lektion l2_8: begonnener Stand zieht mit
+	$alt = isset( $s['l2_3'] ) && is_array( $s['l2_3'] ) ? $s['l2_3'] : array(); $at = (int) ( $alt['t'] ?? 0 );
+	if ( 'l2_3' === $id && $at >= 12 ) { $x = array( 't' => 6, 'a' => 0, 'fr' => 0 ); } elseif ( 'l2_3' === $id && $at >= 6 ) { $x = array( 't' => 5, 'a' => 0, 'fr' => 1 ); }
+	if ( 'l2_8' === $id && ! $x && $at >= 6 && $at < 12 ) { $x = array( 't' => $at - 6, 'a' => (int) ( $alt['a'] ?? 0 ), 'fr' => (int) ( $alt['fr'] ?? 0 ) ); } return array( 't' => (int) ( $x['t'] ?? 0 ), 'a' => (int) ( $x['a'] ?? 0 ), 'fr' => ! empty( $x['fr'] ) ? 1 : 0 ); }
 function mxkt_kap_stand_save( $id, $st ) { $s = mxkt_kap_alle(); $s[ $id ] = $st; update_user_meta( get_current_user_id(), 'mxkl_kap', $s ); }
 function mxkt_kap_qa( $id ) { $s = get_user_meta( get_current_user_id(), 'mxkl_kapqa', true ); return is_array( $s ) && isset( $s[ $id ] ) && is_array( $s[ $id ] ) ? $s[ $id ] : array(); }
 function mxkt_kap_qa_add( $id, $teil, $q, $a ) { $s = get_user_meta( get_current_user_id(), 'mxkl_kapqa', true ); $s = is_array( $s ) ? $s : array(); $l = isset( $s[ $id ] ) && is_array( $s[ $id ] ) ? $s[ $id ] : array(); $l[] = array( 't' => (int) $teil, 'q' => $q, 'a' => $a, 'ts' => time() ); $s[ $id ] = array_slice( $l, -80 ); update_user_meta( get_current_user_id(), 'mxkl_kapqa', $s ); }
