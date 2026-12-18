@@ -895,12 +895,12 @@ function mxp_intro_gesicht_css() {
 		. '@media(max-width:700px){.mxin-alma,.mxin-luna,.mxin-cognitus{padding-right:18px!important;padding-top:104px!important}.mxin-face{width:80px;height:80px;top:12px;right:50%;margin-right:-40px}.mxin-tg{margin:12px auto 0}.mxin.mxin-zu ol.mxin-hatgo{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px!important;margin:10px 0 0!important}.mxin.mxin-zu li.mxin-go{padding:0!important}.mxin.mxin-zu li.mxin-go a{padding:10px 6px!important;text-align:center}}}</style>';
 }
 function mxp_intro_knopf( $key, $zu ) {
-	return '<button type="button" class="mxin-tg" data-k="' . esc_attr( $key ) . '" onclick="var c=this.closest(\'.mxin\'),z=c.classList.toggle(\'mxin-zu\');this.textContent=z?\'Mehr anzeigen ▾\':\'Einklappen ▴\';try{document.cookie=\'mxin_auf_\'+this.getAttribute(\'data-k\')+\'=\'+(z?\'\':\'1\')+\';path=/;max-age=\'+(z?0:31536000)+\';SameSite=Lax\'}catch(e){}">' . ( $zu ? 'Mehr anzeigen ▾' : 'Einklappen ▴' ) . '</button>';
+	return '<button type="button" class="mxin-tg" data-k="' . esc_attr( $key ) . '" onclick="var c=this.closest(\'.mxin\'),z=c.classList.toggle(\'mxin-zu\');this.textContent=z?\'Mehr anzeigen ▾\':\'Einklappen ▴\';try{document.cookie=\'mxin_zu_\'+this.getAttribute(\'data-k\')+\'=\'+(z?\'1\':\'\')+\';path=/;max-age=\'+(z?31536000:0)+\';SameSite=Lax\'}catch(e){}">' . ( $zu ? 'Mehr anzeigen ▾' : 'Einklappen ▴' ) . '</button>';
 }
 function mxp_intro_html( $key ) {
 	$d = mxp_intro_daten(); if ( ! isset( $d[ $key ] ) ) { return ''; } $x = $d[ $key ];
 	// Seit 1.918.0: bei Alma und Luna am Handy einklappbar; nach dem ersten Einklappen bleibt es eingeklappt (Cookie), nur Bild und die Kacheln bleiben sichtbar
-	$tg = in_array( $key, array( 'alma', 'luna' ), true ); $zu = $tg && empty( $_COOKIE[ 'mxin_auf_' . $key ] ); // seit 1.925.0: standardmäßig zugeklappt (Bild, Titel, ein kurzer Satz), Knopf oben
+	$tg = in_array( $key, array( 'alma', 'luna' ), true ); $zu = $tg && ! empty( $_COOKIE[ 'mxin_zu_' . $key ] ); // seit 1.925.0: Knopf oben; standardmäßig aufgeklappt, wer einmal zugeklappt hat, behält es zugeklappt (Bild, Titel, ein kurzer Satz)
 	$pal = array( '#d9b95f', '#7fb98a', '#7aa7e0', '#a493e6' ); $st = ''; foreach ( $x[3] as $i => $s ) { $fc = ' style="--c:' . $pal[ $i % 4 ] . '"';
 		if ( ! empty( $s[2] ) && function_exists( 'mxtf_url' ) ) { $pq = array(); parse_str( $s[2], $pq ); $st .= '<li class="mxin-go"' . $fc . '><a data-p="' . esc_attr( $s[2] ) . '" href="' . esc_url( function_exists( 'mxb_dd_url' ) && 0 === strpos( $s[2], 'raum=' ) && 0 !== strpos( $s[2], 'raum=heute' ) ? mxb_dd_url( $pq ) : mxtf_url( $pq ) ) . '"><b>' . esc_html( $s[0] ) . ' ›</b><span>' . esc_html( $s[1] ) . '</span></a></li>'; }
 		else { $st .= '<li' . $fc . '><b>' . esc_html( $s[0] ) . '</b><span>' . esc_html( $s[1] ) . '</span></li>'; }
