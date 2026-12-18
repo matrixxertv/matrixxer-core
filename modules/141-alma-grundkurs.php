@@ -922,9 +922,9 @@ function mxagk_vt_prompt( $ueb ) {
 		. ( $ueb ? "Dieser Abschnitt ist eine Übung oder ein Alltags-Werkzeug. Erkläre es gesprochen: Sage, wofür es da ist (wenn der Text es nennt), und führe die Schritte der Reihe nach in Worten durch, ohne Nummern. Keine Schritte ändern oder weglassen.\n" : '' )
 		. "Keine Hinweise auf Beweise, Belege oder Hypothesen, keine ärztlichen Hinweise, und nie von „der Matrixxer-Lehre“ oder „unserer Lehre“ sprechen. Keine Befehle in doppelten eckigen Klammern.";
 }
-function mxagk_vt_system( $zusatz ) {
+function mxagk_vt_system( $zusatz, $persoenlich = true ) {
 	if ( ! function_exists( 'mxtf_system_teile' ) ) { return $zusatz; }
-	$t = mxtf_system_teile( '', false ); return array( array( $t[0], $t[1], $t[2] . "\n\n---\n" . $zusatz ) );
+	$t = mxtf_system_teile( '', false ); if ( ! $persoenlich ) { $t[1] = ''; } return array( array( $t[0], $t[1], $t[2] . "\n\n---\n" . $zusatz ) );
 }
 // Seit 1.933.0: Der Lehrtext wird ohne KI vorgetragen (Kosten 0). Er erscheint unverändert in Almas Sprechblase, am Anfang eines Teils mit einem festen Einstiegssatz.
 function mxagk_vt_vortrag( $k, $ti, $ai ) {
@@ -946,7 +946,8 @@ function mxagk_vt_antwort( $k, $ti, $q ) {
 		. 'Antworte jetzt frei, persönlich und ruhig, in höchstens 5 Sätzen. Widersprich dem Lehrtext nicht und ändere seine Aussagen nicht. Sprich aus der Erfahrung heraus, ruhig und zuversichtlich. Erwähne keine Beweise, Belege, Hypothesen oder Zweifel an der Lehre, gib keine ärztlichen Hinweise und sprich nie von „der Matrixxer-Lehre“ oder „unserer Lehre“. Erfinde keine Studien, Zahlen oder Namen. Keine Befehle in doppelten eckigen Klammern. Sage nie, die Lektion sei beendet.';
 	$msgs = array(); foreach ( array_slice( array_filter( mxagk_vt_qa( $k ), function ( $x ) use ( $ti ) { return (int) $x['t'] === (int) $ti; } ), -4 ) as $x ) { $msgs[] = array( 'role' => 'user', 'content' => $x['q'] ); $msgs[] = array( 'role' => 'assistant', 'content' => $x['a'] ); }
 	$msgs[] = array( 'role' => 'user', 'content' => $q );
-	$r = mxw_claude( mxagk_vt_system( $extra ), $msgs, 1600, 'wandel' );
+	$pers = ! function_exists( 'mxw_frage_persoenlich' ) || mxw_frage_persoenlich( $q, $msgs ); // allgemeine Frage zum Lehrstoff: ohne das große Datenpaket der Person (seit 1.936.0)
+	$r = mxw_claude( mxagk_vt_system( $extra, $pers ), $msgs, 1600, 'wandel' );
 	if ( ! is_array( $r ) || empty( $r[0] ) ) { return array( false, is_array( $r ) ? (string) ( $r[1] ?? 'Das hat leider nicht geklappt.' ) : 'Das hat leider nicht geklappt.' ); }
 	return array( true, trim( preg_replace( '/\[\[[^\]]*\]\]/u', '', (string) $r[1] ) ) );
 }

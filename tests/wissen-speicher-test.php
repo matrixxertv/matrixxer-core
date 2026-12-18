@@ -59,5 +59,14 @@ mxw_claude( array( mxw_system_bloecke( false ), '' ), array( array( 'role' => 'u
 $s2 = $GLOBALS['MXT_BODY']['system'] ?? array();
 pruefe( ( $s2[0]['text'] ?? '' ) === ( $s[0]['text'] ?? 'x' ), 'Der erste Block ist mit und ohne Kurswissen gleich, damit er geteilt wird' );
 
+// Persönliche Frage in der Fragenrunde (seit 1.936.0): "mein", "mir", "ich habe", "bei mir" zählen, ein allgemeines "Wie mache ich ...?" nicht
+foreach ( array( 'Wie mache ich einen Reality Check?', 'Was meinst du mit Superposition?', 'Wie lange sollte man das üben?', 'Wie kann ich mich im Klartraum stabilisieren?', 'Wie kann ich mir das merken?', 'Ist das gefährlich?' ) as $q ) {
+	pruefe( ! mxw_frage_persoenlich( $q ), 'Allgemeine Frage fälschlich persönlich: ' . $q );
+}
+foreach ( array( 'Ich habe das nie geschafft, woran liegt das?', 'Bei mir klappt das nicht', 'Was mache ich falsch?', 'Meine Träume sind so verschwommen', 'Mir fällt es schwer loszulassen', 'Wie weit bin ich in meinem Kurs?', 'Das erinnert mich an meine Kindheit' ) as $q ) {
+	pruefe( mxw_frage_persoenlich( $q ), 'Persönliche Frage nicht erkannt: ' . $q );
+}
+pruefe( mxw_frage_persoenlich( 'Und warum?', array( array( 'role' => 'user', 'content' => 'Ich habe das nie geschafft' ), array( 'role' => 'assistant', 'content' => '...' ) ) ), 'Folgefrage behält den persönlichen Bezug' );
+
 if ( $fehler ) { echo "FEHLER (" . count( $fehler ) . " von $zahl):\n- " . implode( "\n- ", $fehler ) . "\n"; exit( 1 ); }
 echo "ALLES OK ($zahl Prüfungen)\n";

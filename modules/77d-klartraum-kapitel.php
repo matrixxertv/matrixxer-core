@@ -84,6 +84,8 @@ function mxkt_kap_antwort( $id, $ti, $q ) {
 	$d = mxkt_kap_lesen( $id ); $teil = $d['teile'][ $ti ] ?? null; if ( ! $teil ) { return array( false, 'Teil nicht gefunden.' ); }
 	$ctx = ''; foreach ( $teil['abschnitte'] as $a ) { $ctx .= $a['h'] . ":\n" . $a['text'] . "\n\n"; }
 	$lt3 = mxkt_system_teile( $id );
+	$msgs0 = array(); foreach ( array_slice( array_filter( mxkt_kap_qa( $id ), function ( $x ) use ( $ti ) { return (int) $x['t'] === (int) $ti; } ), -4 ) as $x ) { $msgs0[] = array( 'role' => 'user', 'content' => $x['q'] ); }
+	if ( function_exists( 'mxw_frage_persoenlich' ) && ! mxw_frage_persoenlich( $q, $msgs0 ) ) { $lt3[1] = ''; } // allgemeine Frage zum Lehrstoff: ohne das große Datenpaket der Person (seit 1.936.0)
 	$extra = "\n\nFRAGENRUNDE: Sie hat gerade im Teil „" . $teil['titel'] . "“ der Lektion „" . $d['titel'] . "“ den folgenden Lehrtext gehört und stellt eine Frage dazu. Hier ist der Text:\n\n" . $ctx
 		. "Antworte jetzt frei, persönlich und ruhig, in höchstens 5 Sätzen. Widersprich dem Lehrtext nicht und ändere seine Aussagen nicht. Sprich aus der Erfahrung heraus, ruhig und zuversichtlich. Erwähne keine Beweise, Belege, Hypothesen oder Zweifel an der Lehre und sprich nie von „der Matrixxer-Lehre“ oder „unserer Lehre“. Schreibe nie „Teilnehmer beschreiben“, „viele berichten“, „Menschen berichten“ oder Ähnliches, der Kurs spricht aus Sicht von Nicki & Jonathan („aus unserer Erfahrung“). Erfinde keine Studien, Zahlen oder Namen. Keine Befehle in doppelten eckigen Klammern. Ende ohne Gegenfrage.";
 	$lt3[2] = ( '' !== trim( $lt3[1] ) ? "\n\n" : '' ) . $lt3[2] . $extra;

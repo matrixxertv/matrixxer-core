@@ -18,7 +18,10 @@ if ( ! function_exists( 'admin_url' ) ) { function admin_url( $p = '' ) { return
 function mxtr_t( $n ) { return 'seq'; } function mxtr_tag_label( $s ) { return ''; }
 $GLOBALS['KI'] = null;
 @unlink( "/tmp/kup/Gehirnkicker_LuziderTraum_SSL.mp3" );
-function mxw_claude( $s, $m, $max = 1400, $tag = '' ) { return $GLOBALS['KI']; }
+function mxw_claude( $s, $m, $max = 1400, $tag = '' ) { $GLOBALS['SYS'] = $s; return $GLOBALS['KI']; }
+// die echte Erkennung persönlicher Fragen aus dem Wissens-Modul (ohne das ganze Modul zu laden)
+if ( ! function_exists( 'mxw_frage_persoenlich' ) && preg_match( '/^function mxw_frage_persoenlich\(.*?^}/ms', (string) file_get_contents( __DIR__ . '/../modules/68-wissen.php' ), $mm ) ) { eval( $mm[0] ); }
+if ( ! function_exists( 'mxan_al_prompt' ) ) { function mxan_al_prompt( $w = 'Alma' ) { return 'DATENPAKET-DER-PERSON'; } }
 function wp_upload_dir() { return array( 'basedir' => '/tmp/kup', 'baseurl' => 'https://matrixxer.com/wp-content/uploads' ); } function set_url_scheme( $u ) { return $u; } function media_handle_upload() { return 0; } function esc_url_raw( $s ) { return (string) $s; } function mxnl_zeichen() { return array( array( 'n' => 'Treppe', 'b' => '' ), array( 'n' => 'Wasser', 'b' => '' ) ); }
 function delete_option( $k ) { unset( $GLOBALS['O'][ $k ] ); return true; }
 function apply_filters( $n, $v = null ) { $a = func_get_args(); array_shift( $a ); foreach ( $GLOBALS['HOOK'][ $n ] ?? array() as $cb ) { $a[0] = call_user_func_array( $cb, $a ); } return $a[0]; }
@@ -83,6 +86,10 @@ $GLOBALS['KI'] = array( true, 'KI darf hier nicht gefragt werden.' );
 list( $t, $ok ) = mxkt_kap_vortrag( $id, 0, 0 ); pruefe( ! $ok && false !== strpos( $t, $ab ) && false === strpos( $t, 'KI darf' ), 'Vortrag: Lehrtext unverändert, ohne KI' );
 pruefe( 0 === strpos( $t, mxkt_kap_einstieg( 0 ) ), 'Vortrag: fester Einstiegssatz am Teilanfang' );
 if ( '' !== $ab2 ) { list( $t2 ) = mxkt_kap_vortrag( $id, 0, 1 ); pruefe( $t2 === $ab2, 'Vortrag: weitere Abschnitte exakt der Lehrtext' ); }
+// Seit 1.936.0: das große Datenpaket der Person geht in der Fragenrunde nur bei persönlichen Fragen mit
+$GLOBALS['KI'] = array( true, 'Antwort.' ); $GLOBALS['SYS'] = null;
+mxkt_kap_antwort( $id, 0, 'Wie mache ich einen Reality Check?' ); pruefe( false === strpos( json_encode( $GLOBALS['SYS'] ), 'DATENPAKET-DER-PERSON' ), 'Allgemeine Frage: ohne Datenpaket der Person' );
+$GLOBALS['SYS'] = null; mxkt_kap_antwort( $id, 0, 'Bei mir klappt das nie, ich wache immer auf' ); pruefe( false !== strpos( json_encode( $GLOBALS['SYS'] ), 'DATENPAKET-DER-PERSON' ), 'Persönliche Frage: mit Datenpaket der Person' );
 $GLOBALS['KI'] = array( true, 'Das ist eine Antwort.' ); $r = mxkt_kap_antwort( $id, 0, 'Frage?' ); pruefe( $r[0] && 'Das ist eine Antwort.' === $r[1], 'Freie Antwort in der Fragenrunde' );
 
 echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );

@@ -1005,6 +1005,15 @@ function mxw_aehnliche_beispiele( $q, $max = 3 ) {
 	}
 	return trim( $o );
 }
+// Persönliche Frage? (seit 1.936.0) In der Fragenrunde der Kurse geht das große Datenpaket der Person (Logbuch, Tagebuch, Träume, Aspekte) nur mit,
+// wenn die Frage oder eine der letzten Fragen im selben Teil persönlich klingt. Allgemeine Fragen zum Lehrstoff brauchen es nicht.
+// Persönlich = Besitz oder Ich-Aussage ("mein", "mir", "mich", "ich habe", "ich bin", "was mache ich falsch"), nicht jedes "ich" ("Wie mache ich einen Reality Check?").
+function mxw_frage_persoenlich( $q, $msgs = array() ) {
+	$re = '/\b(mein(e|en|em|er|es)?|(?<!ich )mir|(?<!ich )mich|uns|unser(e|en|em|er|es)?)\b|\bich (habe|hab|bin|war|hatte|schaffe|schaff|merke|f(ü|ue)hle|sp(ü|ue)re|tr(ä|ae)ume|erlebe|glaube|denke|werde|wurde|kenne|kann nicht|kann einfach nicht|will nicht|verstehe nicht|versteh nicht|komme nicht|bekomme|sehe|h(ö|oe)re|merk)\b|\b(bin|habe|hab|war|hatte) ich\b|\bmache ich (falsch|etwas falsch|was falsch)\b|\bbei mir\b/iu';
+	$t = (string) $q;
+	foreach ( array_slice( (array) $msgs, -4 ) as $m ) { if ( 'user' === ( $m['role'] ?? '' ) && is_string( $m['content'] ?? null ) ) { $t .= ' ' . $m['content']; } }
+	return (bool) preg_match( $re, $t );
+}
 // Kurswissen (Luna, Alma, Cognitus) nur mitschicken, wenn die Frage oder das bisherige Gespräch dazu passt (seit 1.935.2).
 // Bewusst großzügig: Kurse, Begleiter, Übungen, Techniken, Praxis und die Kursthemen zählen. Allgemeine Fragen (etwa zu Klarträumen allgemein oder FLUX) brauchen den Block nicht.
 // Der Inhalt geht dabei nicht verloren, er wird nur nicht bei jeder Frage mitbezahlt.
