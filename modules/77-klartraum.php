@@ -208,8 +208,12 @@ function mxkt_plan() {
 			'k_a' => $A( 'technik', 'Auswertung: Deine wirksamste Technik' ),
 			'k_p' => $P( 'technik', 'Meilenstein Kapitel 5: Techniken', 'Du hast mindestens 3 Techniken getestet (nicht übersprungen).' ),
 		) ),
-		'protokoll' => array( 'titel' => 'Klasse 6: Dein persönliches Protokoll', 'ziel' => 'Alles, was bei dir wirkt, zu einem festen Ablauf verbinden und vier Wochen lang anwenden.', 'items' => array(
-			'p1' => $L( 'Dein Klartraum-Protokoll', 'Luna stellt aus allen Ergebnissen deinen persönlichen Ablauf zusammen: deine beste Erinnerungsmethode, deine 2 Checks, deine Auslöser und deinen Satz, deine Technik mit Nachtplan pro Woche und, sobald du sie in Klasse 7 gelernt hast, deine Stabilisierung. Dazu: wie du dranbleibst und was du bei einem Durchhänger tust.' ),
+		'kapitel6' => array( 'titel' => 'Kapitel 6: Dein Protokoll', 'ziel' => 'Alles, was bei dir wirkt, zu einem festen Ablauf verbinden und einen Monat lang anwenden.', 'items' => array(
+			'l6_1' => $L( '6.1 Dein Klartraum-Protokoll', 'Warum ein fester Ablauf wirkt, die Bausteine deines Protokolls, Wenn-dann-Pläne und wie du bei einem Durchhänger dranbleibst.' ),
+			'l6_2' => $L( '6.2 Das 30-Tage-Programm als Vorlage', 'Vier Wochen mit deinem Protokoll: Ablauf, eine Sache ändern, verdichten, fester Ablauf, und wie du die Vorlage an dein Leben anpasst.' ),
+			'l6_3' => $L( '6.3 Dein eigenes Trainingsprogramm', 'Warum es kein Programm für alle gibt, deine Ausgangslage, Techniken sinnvoll kombinieren und dein Programm auf einer Seite.' ),
+			'l6_4' => $L( '6.4 Zahlen und Rückschau', 'Die Wochenzahl, das Traumzeichen und das Gefühl der Woche, Träume im Gespräch und wie du deine Kurve liest.' ),
+			'l6_5' => $L( '6.5 Dein Lebensstil als Klarträumer', 'Genug und regelmäßig schlafen, Koffein, Alkohol und Bildschirme, Meditation und Achtsamkeit, Bewegung und Neugier statt Druck.' ),
 			'p2' => $T( 'technik', 'Woche 1: Dein Ablauf', 'Wende dein Protokoll in 2 bis 3 Nächten dieser Woche an, an den anderen Abenden nur Erinnerung und Absicht. Ändere noch nichts. Am Ende der Woche: Wochenrückblick mit Luna (unter Erkenntnisse).', 7 ),
 			'p3' => $T( 'technik', 'Woche 2: Eine Sache ändern', 'Wähle genau eine Stellschraube (Weckerzeit, Technik, Satz oder Dauer des Wachfensters) und ändere nur diese. Alles andere bleibt gleich, damit du siehst, was wirkt. 2 bis 3 Nächte.', 7 ),
 			'p4' => $T( 'technik', 'Woche 3: Verdichten', 'Behalte, was Nächte mit hypnagogen Bildern, „fast klar“ oder Klarheit gebracht hat, und lass weg, was nichts bewirkt. 2 bis 3 Nächte, vor freien Morgen.', 7 ),
@@ -219,7 +223,10 @@ function mxkt_plan() {
 			'p8' => $T( 'erinnerung', 'Das Gefühl der Woche', 'Du notierst, welches Gefühl in deinen Träumen am häufigsten war. Oft verrät es dir, was dich im Wachleben beschäftigt.', 7 ),
 			'p9' => $T( 'erinnerung', 'Träume im Gespräch', 'Du erzählst einem Menschen oder Luna einmal in der Woche einen Traum von vorn bis hinten. Erzählen macht ihn greifbar und bringt vergessene Teile zurück.', 7 ),
 			'p_a' => $A( 'technik', 'Auswertung: Dein Protokoll nach vier Wochen' ),
-			'p_p' => $P( 'technik', 'Meilenstein Klasse 6: Dein Protokoll', 'Du hast dein Protokoll an mindestens 6 Nächten angewendet.' ),
+			'p_p' => $P( 'technik', 'Meilenstein Kapitel 6: Dein Protokoll', 'Du hast dein Protokoll an mindestens 6 Nächten angewendet.' ),
+		) ),
+		'protokoll' => array( 'titel' => 'Klasse 6: Dein persönliches Protokoll', 'ziel' => 'Alles, was bei dir wirkt, zu einem festen Ablauf verbinden und vier Wochen lang anwenden.', 'items' => array( // Seit 1.933.0 stehen die Übungen in Kapitel 6, die Lektion steckt in 6.1
+			'p1' => $L( 'Dein Klartraum-Protokoll', 'Luna stellt aus allen Ergebnissen deinen persönlichen Ablauf zusammen: deine beste Erinnerungsmethode, deine 2 Checks, deine Auslöser und deinen Satz, deine Technik mit Nachtplan pro Woche und, sobald du sie in Klasse 7 gelernt hast, deine Stabilisierung. Dazu: wie du dranbleibst und was du bei einem Durchhänger tust.' ),
 		) ),
 		'halten' => array( 'titel' => 'Klasse 7: Dein erster Klartraum und Halten', 'ziel' => 'Zuerst deinen ersten Klartraum erreichen, dann länger klar bleiben und Klarträume bewusst nutzen.', 'items' => array(
 			'h0' => $L( 'Warum Klarträume enden', 'Die zwei häufigsten Enden: zu viel Aufregung (du wachst auf) oder zu wenig Klarheit (du rutschst zurück in den normalen Traum). Luna erklärt die Stabilisierungsmethoden und hilft dir, ein erstes Ziel zu wählen, zum Beispiel Hände ansehen, kurz fliegen oder einer Traumfigur eine ruhige Frage stellen.' ),
@@ -298,7 +305,7 @@ function mxkt_wahlfrei( $it, $p = null ) {
 	if ( ! $k || 'training' !== $it['typ'] || ! empty( $it['eigen'] ) || ( mxkt_kern_arten()[ $it['modul'] ] ?? '' ) !== $it['art'] ) { return false; }
 	return ! in_array( $it['id'], $k, true ) && ! isset( $p['start'][ $it['id'] ] ) && ! in_array( $it['id'], array( 'c0a', 'c0b', 'k0e', 'k0s', 'k0b' ), true );
 }
-function mxkt_aktuell() { $p = mxkt_prog(); foreach ( mxkt_items() as $id => $it ) { if ( ! in_array( $it['modul'], array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4', 'kapitel5' ), true ) && empty( $it['eigen'] ) ) { continue; } if ( 'training' === $it['typ'] && empty( $it['eigen'] ) ) { continue; } if ( ! isset( $p['done'][ $id ] ) && ! mxkt_wahlfrei( $it, $p ) ) { return $it; } } return null; }
+function mxkt_aktuell() { $p = mxkt_prog(); foreach ( mxkt_items() as $id => $it ) { if ( ! in_array( $it['modul'], mxkt_neue_kap(), true ) && empty( $it['eigen'] ) ) { continue; } if ( 'training' === $it['typ'] && empty( $it['eigen'] ) ) { continue; } if ( ! isset( $p['done'][ $id ] ) && ! mxkt_wahlfrei( $it, $p ) ) { return $it; } } return null; }
 // Parallele Übungen: Zusätzlich zur aktuellen Übung kannst du weitere Übungen aus DERSELBEN Klasse gleichzeitig üben
 function mxkt_aktive() {
 	$p = mxkt_prog(); $items = mxkt_items(); $o = array(); $a = mxkt_aktuell();
@@ -638,13 +645,6 @@ function mxkt_reiter( $v ) {
 // Reiter „Lehrplan“ (seit 1.862.0, schlicht seit 1.862.1): nur Überschriften und darunter die Titel als Aufzählung, wie im Transformations-Lehrplan
 // Neuer Gesamt-Lehrplan: Kapitel 5 bis 11 als Überschriften (seit 1.923.0). Die alten Klassen 5 bis 9 laufen im Kurs weiter, bis jedes Kapitel gebaut ist.
 function mxkt_ausblick() { return array(
-		array( 'Kapitel 6: Dein Protokoll', array(
-			'6.1 Dein Klartraum-Protokoll',
-			'6.2 Das 30-Tage-Programm als Vorlage',
-			'6.3 Dein eigenes Trainingsprogramm',
-			'6.4 Zahlen und Rückschau',
-			'6.5 Dein Lebensstil als Klarträumer',
-		) ),
 		array( 'Kapitel 7: Der erste Klartraum und Halten', array(
 			'7.1 Warum Klarträume enden',
 			'7.2 Die ersten Sekunden',
@@ -704,9 +704,11 @@ function mxkt_ausblick() { return array(
 		) ),
 	);
 }
+function mxkt_neue_kap() { return array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4', 'kapitel5', 'kapitel6' ); } // Kapitel im neuen Stil
+function mxkt_ersetzt() { return array( 'protokoll' ); } // alte Klassen, deren Inhalt ganz in einem neuen Kapitel steckt (Klasse 6 seit 1.933.0 in Kapitel 6)
 function mxkt_alt_klassen() { return array( 'protokoll', 'halten', 'anwenden', 'besondere' ); }
 function mxkt_lehrplan_tab_html() {
-	$ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍', 'kapitel4' => '🎯', 'kapitel5' => '🌀', 'diagnose' => '🧭', 'grundlagen' => '📚', 'erinnerung' => '📓', 'checks' => '🔍', 'trigger' => '🎯', 'techniken' => '🌀', 'protokoll' => '🗂️', 'halten' => '🌟', 'anwenden' => '🚀', 'besondere' => '✨' );
+	$ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍', 'kapitel4' => '🎯', 'kapitel5' => '🌀', 'kapitel6' => '🗂️', 'diagnose' => '🧭', 'grundlagen' => '📚', 'erinnerung' => '📓', 'checks' => '🔍', 'trigger' => '🎯', 'techniken' => '🌀', 'protokoll' => '🗂️', 'halten' => '🌟', 'anwenden' => '🚀', 'besondere' => '✨' );
 	$o = ''; $items = mxkt_items();
 	$tn = array( 'lektion' => '📖 Lektion', 'training' => '🏋️ Übung', 'auswertung' => '📊 Auswertung', 'pruefung' => '🏆 Meilenstein' );
 	foreach ( mxkt_plan() as $mid => $m ) {
@@ -1280,7 +1282,7 @@ function mxkt_start_karte( $it, $k ) {
 		. '<a class="mxk-btn" href="' . esc_url( mxkt_url( array_merge( array( 'v' => 'gespraech', 'k' => $k, 'los' => 1 ), isset( $_GET['u'] ) ? array( 'von' => 'ue' ) : array() ) ) ) . '">' . ( $tr ? '▶ Übung beginnen' : '▶ Stunde beginnen' ) . '</a>' . $par . '</div>';
 }
 // Übungen, die zu einer Lektion gehören (zeigt die Abschlusskarte der Stunde)
-function mxkt_lektion_uebungen( $k ) { $m = array( 'l1_1' => array( 'e1', 'e10', 'c0a' ), 'l1_3' => array( 'w1', 'w2', 'w3', 'w4', 'w5' ), 'l5_2' => array( 'k2', 'k9', 'k13', 'k5a' ), 'l5_3' => array( 'k1', 'k5b' ), 'l5_4' => array( 'k4', 'k5c', 'k5d' ), 'l5_5' => array( 'k3', 'k7', 'k8', 'k11', 'k12', 'k14', 'k15', 'k5e', 'k5f', 'k5g', 'k5h' ), 'l5_6' => array( 'k5i', 'k5j', 'k5k', 'k5l' ), 'l5_7' => array( 'k5', 'k6', 'k10', 'k5m', 'k5n' ), 'l4_3' => array( 't4', 't5', 't6' ), 'l4_4' => array( 't1', 't2', 't3', 't7', 't8', 't9', 't10', 't11', 't12', 't13' ), 'l4_5' => array( 'k4a' ), 'l4_6' => array( 'k4b' ), 'l4_7' => array( 'k4c', 'k4d', 'k4e' ), 'l4_8' => array( 'k4f', 'k4g', 'k4h', 'k4i' ), 'l4_9' => array( 'ab1', 'ab2', 'ab3', 'ab4', 'k4j', 'k4k' ), 'l4_10' => array( 'k4l' ), 'l1_7' => array( 'e18' ), 'l1_11' => array( 'e19' ), 'l2_6' => array( 'e16' ), 'l2_7' => array( 'e17' ), 'l3_8' => array( 'c21' ), 'l3_9' => array( 'c22', 'c23' ), 'l3_10' => array( 'c24' ), 'l3_12' => array( 'c25', 'c26' ), 'l2_2' => array( 'e4', 'e7', 'e2', 'e11', 'e12', 'e13' ), 'l2_3' => array( 'e3', 'e5', 'e6', 'e9', 'e14' ), 'l2_4' => array( 'e8', 'e15' ) ); return $m[ $k ] ?? array(); }
+function mxkt_lektion_uebungen( $k ) { $m = array( 'l1_1' => array( 'e1', 'e10', 'c0a' ), 'l1_3' => array( 'w1', 'w2', 'w3', 'w4', 'w5' ), 'l5_2' => array( 'k2', 'k9', 'k13', 'k5a' ), 'l6_2' => array( 'p2' ), 'l6_4' => array( 'p6', 'p7', 'p8', 'p9' ), 'l5_3' => array( 'k1', 'k5b' ), 'l5_4' => array( 'k4', 'k5c', 'k5d' ), 'l5_5' => array( 'k3', 'k7', 'k8', 'k11', 'k12', 'k14', 'k15', 'k5e', 'k5f', 'k5g', 'k5h' ), 'l5_6' => array( 'k5i', 'k5j', 'k5k', 'k5l' ), 'l5_7' => array( 'k5', 'k6', 'k10', 'k5m', 'k5n' ), 'l4_3' => array( 't4', 't5', 't6' ), 'l4_4' => array( 't1', 't2', 't3', 't7', 't8', 't9', 't10', 't11', 't12', 't13' ), 'l4_5' => array( 'k4a' ), 'l4_6' => array( 'k4b' ), 'l4_7' => array( 'k4c', 'k4d', 'k4e' ), 'l4_8' => array( 'k4f', 'k4g', 'k4h', 'k4i' ), 'l4_9' => array( 'ab1', 'ab2', 'ab3', 'ab4', 'k4j', 'k4k' ), 'l4_10' => array( 'k4l' ), 'l1_7' => array( 'e18' ), 'l1_11' => array( 'e19' ), 'l2_6' => array( 'e16' ), 'l2_7' => array( 'e17' ), 'l3_8' => array( 'c21' ), 'l3_9' => array( 'c22', 'c23' ), 'l3_10' => array( 'c24' ), 'l3_12' => array( 'c25', 'c26' ), 'l2_2' => array( 'e4', 'e7', 'e2', 'e11', 'e12', 'e13' ), 'l2_3' => array( 'e3', 'e5', 'e6', 'e9', 'e14' ), 'l2_4' => array( 'e8', 'e15' ) ); return $m[ $k ] ?? array(); }
 function mxkt_kurz( $t, $max = 150 ) {
 	$t = trim( preg_replace( '/\s+/u', ' ', (string) $t ) ); if ( mb_strlen( $t ) <= $max ) { return $t; }
 	$z = mb_substr( $t, 0, $max ); $p = mb_strrpos( $z, '. ' ); if ( false !== $p && $p > 50 ) { return mb_substr( $z, 0, $p + 1 ); }
@@ -1432,6 +1434,7 @@ function mxkt_l_gespraeche( $k ) {
 	$offen = isset( $items[ $k ] ) ? $items[ $k ]['modul'] : ( $akt ? $akt['modul'] : '' );
 	$ge = 0;
 	foreach ( mxkt_plan() as $mid => $m ) {
+		if ( in_array( $mid, mxkt_ersetzt(), true ) ) { continue; } // durch ein neues Kapitel ersetzt
 		$z = ''; $n = 0; $g = 0;
 		foreach ( $items as $id => $it ) {
 			if ( $it['modul'] !== $mid ) { continue; }
@@ -1444,7 +1447,7 @@ function mxkt_l_gespraeche( $k ) {
 			$z .= $row( $id, $ico, $it['titel'], '', $fr, '', $dn ); if ( $dn ) { $g++; }
 		}
 		if ( ! $n ) { continue; }
-		$ge += $g; $bald = ! in_array( $mid, array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4', 'kapitel5' ), true );
+		$ge += $g; $bald = ! in_array( $mid, mxkt_neue_kap(), true );
 		$kl = preg_match( '/Klasse\s*(\d+):?\s*(.*)/u', (string) $m['titel'], $mm ) ? array( 'Klasse ' . $mm[1], $mm[2] ) : array( (string) $m['titel'], '' );
 		$b .= '<details class="mxlg-kl' . ( $g >= $n ? ' fertig' : ( $g ? ' lauf' : '' ) ) . ( $akt && $akt['modul'] === $mid ? ' akt' : '' ) . '"' . ( $mid === $offen ? ' open' : '' ) . '><summary>' . mxkt_mond_svg( $n ? $g / $n : 0, 26, $g >= $n ) . '<span class="mxpf-t"><b>' . esc_html( $kl[0] ) . '</b><small>' . esc_html( $kl[1] ) . '</small></span><em>' . ( $bald ? 'bald' : (int) $g . '/' . (int) $n ) . '</em></summary>' . ( $bald ? '<p class="mxlg-bald">Wird bald verfügbar sein</p>' : '' ) . $z . '</details>';
 	}
@@ -1469,6 +1472,7 @@ function mxkt_l_mobil() {
 	$bts = ''; $b = '<div class="mxlm-top">' . $row( 'lehrplan', '📋', 'Lehrplan', '' ) . $row( 'zusatz', '🏋️', 'Übungen', '' ) . '</div>';
 	$offen = isset( $items[ $k ] ) ? $items[ $k ]['modul'] : ( $akt ? $akt['modul'] : '' ); $ge = 0;
 	foreach ( mxkt_plan() as $mid => $m ) {
+		if ( in_array( $mid, mxkt_ersetzt(), true ) ) { continue; } // durch ein neues Kapitel ersetzt
 		$z = ''; $n = 0; $g = 0;
 		foreach ( $items as $id => $it ) {
 			if ( $it['modul'] !== $mid ) { continue; }
@@ -1479,7 +1483,7 @@ function mxkt_l_mobil() {
 			$z .= $row( $id, $ico, $it['titel'], '', $fr, '', $dn ); if ( $dn ) { $g++; }
 		}
 		if ( ! $n ) { continue; }
-		$ge += $g; $bald = ! in_array( $mid, array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4', 'kapitel5' ), true );
+		$ge += $g; $bald = ! in_array( $mid, mxkt_neue_kap(), true );
 		$kl = preg_match( '/Klasse\s*(\d+):?\s*(.*)/u', (string) $m['titel'], $mm ) ? array( 'Klasse ' . $mm[1], $mm[2] ) : array( (string) $m['titel'], '' );
 		$b .= '<details class="mxlm-k' . ( $g >= $n ? ' fertig' : '' ) . '"' . ( $mid === $offen ? ' open' : '' ) . '><summary><span class="mxlm-t"><b>' . esc_html( $kl[0] ) . '</b><small>' . esc_html( $kl[1] ) . '</small></span><em>' . ( $bald ? 'bald' : (int) $g . '/' . (int) $n ) . '</em></summary>' . ( $bald ? '<p class="mxlm-bald">Wird bald verfügbar sein</p>' : '' ) . $z . '</details>';
 	}
@@ -1770,14 +1774,14 @@ function mxkt_dann( $daten, $fn ) { if ( function_exists( 'mxtf_senden_dann' ) )
 function mxkt_kanal() { $k = sanitize_key( $_POST['k'] ?? 'woche' ); return 'woche' === $k || mxkt_mw_nr( $k ) || ( isset( mxkt_items()[ $k ] ) && mxkt_frei( $k ) ) ? $k : 'woche'; }
 // Lektionen nacheinander: eine Lektion ist frei, wenn sie schon erledigt ist oder gerade dran ist. Die Admin-Person darf ueberall hin springen.
 // Seit 1.916.0: Klasse 3 bis 9 (alt) sind bis zu den neuen Kapiteln gesperrt, auch für Admins; nur die vier Dauerübungen aus Lektion 1.1 bleiben frei
-function mxkt_alt_gesperrt( $it ) { return $it && ! in_array( $it['modul'], array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4', 'kapitel5' ), true ) && 'training' !== $it['typ']; }
+function mxkt_alt_gesperrt( $it ) { return $it && ! in_array( $it['modul'], mxkt_neue_kap(), true ) && 'training' !== $it['typ']; }
 function mxkt_frei( $id ) {
 	$x0 = mxkt_items()[ $id ] ?? null; if ( mxkt_alt_gesperrt( $x0 ) ) { return false; }
 	if ( in_array( $id, array( 'c0a', 'k0e', 'k0s', 'k0b' ), true ) ) { return true; }
 	if ( current_user_can( 'manage_options' ) ) { return true; }
 	$p = mxkt_prog(); $a = mxkt_aktuell();
 	$x = mxkt_items()[ $id ] ?? null;
-	return isset( $p['done'][ $id ] ) || ( $a && $a['id'] === $id ) || in_array( $id, (array) ( $p['aktiv'] ?? array() ), true ) || ( $x && mxkt_wahlfrei( $x, $p ) ) || ( $x && 'kapitel3' === $x['modul'] && 'training' === $x['typ'] && 'check' === $x['art'] && isset( $p['done']['l3_3'] ) ) || ( $x && 'kapitel1' === $x['modul'] && 'training' === $x['typ'] && 0 === strpos( $id, 'w' ) && isset( $p['done']['l1_3'] ) ) || ( $x && 'kapitel5' === $x['modul'] && 'training' === $x['typ'] && 'technik' === $x['art'] && isset( $p['done']['l5_1'] ) );
+	return isset( $p['done'][ $id ] ) || ( $a && $a['id'] === $id ) || in_array( $id, (array) ( $p['aktiv'] ?? array() ), true ) || ( $x && mxkt_wahlfrei( $x, $p ) ) || ( $x && 'kapitel3' === $x['modul'] && 'training' === $x['typ'] && 'check' === $x['art'] && isset( $p['done']['l3_3'] ) ) || ( $x && 'kapitel1' === $x['modul'] && 'training' === $x['typ'] && 0 === strpos( $id, 'w' ) && isset( $p['done']['l1_3'] ) ) || ( $x && 'kapitel5' === $x['modul'] && 'training' === $x['typ'] && 'technik' === $x['art'] && isset( $p['done']['l5_1'] ) ) || ( $x && 'kapitel6' === $x['modul'] && 'training' === $x['typ'] && isset( $p['done']['l6_1'] ) );
 }
 add_action( 'wp_ajax_mxkt_chat', function () {
 	check_ajax_referer( 'mxkt_chat' ); if ( ! mxkt_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
@@ -2459,15 +2463,15 @@ function mxkt_zusatz_html() {
 }
 function mxkt_uebungen_nach_kapitel_html() {
 	$p = mxkt_prog(); $items = mxkt_items(); $akt = mxkt_aktuell(); $at = mxkt_arten_text(); $o = '';
-	$plan = mxkt_plan(); $ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍', 'kapitel4' => '🎯', 'kapitel5' => '🌀' );
+	$plan = mxkt_plan(); $ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍', 'kapitel4' => '🎯', 'kapitel5' => '🌀', 'kapitel6' => '🗂️' );
 	$k1 = array( 'e2p', 'e1', 'e10', 'c0a', 'w1', 'w2', 'w3', 'w4', 'w5', 'k0e', 'k0s', 'k0b', 'e18', 'e19' ); $lekmap = array(); // Übung => Lektion, laut Lektionstexten
-	foreach ( array( 'l1_1', 'l1_3', 'l1_7', 'l1_11', 'l2_2', 'l2_3', 'l2_4', 'l2_6', 'l2_7', 'l3_8', 'l3_9', 'l3_10', 'l3_12', 'l4_3', 'l4_4', 'l4_5', 'l4_6', 'l4_7', 'l4_8', 'l4_9', 'l4_10', 'l5_2', 'l5_3', 'l5_4', 'l5_5', 'l5_6', 'l5_7' ) as $lk ) { foreach ( mxkt_lektion_uebungen( $lk ) as $uid ) { $lekmap[ $uid ] = $lk; } }
-	foreach ( array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4', 'kapitel5' ) as $mid ) {
+	foreach ( array( 'l1_1', 'l1_3', 'l1_7', 'l1_11', 'l2_2', 'l2_3', 'l2_4', 'l2_6', 'l2_7', 'l3_8', 'l3_9', 'l3_10', 'l3_12', 'l4_3', 'l4_4', 'l4_5', 'l4_6', 'l4_7', 'l4_8', 'l4_9', 'l4_10', 'l5_2', 'l5_3', 'l5_4', 'l5_5', 'l5_6', 'l5_7', 'l6_2', 'l6_4' ) as $lk ) { foreach ( mxkt_lektion_uebungen( $lk ) as $uid ) { $lekmap[ $uid ] = $lk; } }
+	foreach ( mxkt_neue_kap() as $mid ) {
 		if ( ! isset( $plan[ $mid ] ) ) { continue; }
 		$z = ''; $n = 0; $g = 0;
 		foreach ( $items as $id => $it ) {
 			if ( 'training' !== $it['typ'] || ! empty( $it['eigen'] ) ) { continue; }
-			$ziel = in_array( $id, $k1, true ) ? 'kapitel1' : ( in_array( $it['modul'], array( 'kapitel2', 'kapitel3', 'kapitel4', 'kapitel5' ), true ) ? $it['modul'] : '' );
+			$ziel = in_array( $id, $k1, true ) ? 'kapitel1' : ( in_array( $it['modul'], array_slice( mxkt_neue_kap(), 1 ), true ) ? $it['modul'] : '' );
 			if ( $ziel !== $mid ) { continue; }
 			$n++; $dn = $p['done'][ $id ] ?? null; if ( $dn ) { $g++; }
 			$t = mxkt_tage_soll( $it ); $kl = ( 'technik' === $it['art'] ? $t . ' Nächte' : $t . ' Tage' ) . ' · ' . ( $at[ $it['art'] ] ?? '' );
