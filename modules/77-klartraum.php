@@ -311,6 +311,17 @@ function mxkt_plan() {
 			'v4' => $T( 'achtsam', 'Ein Tag als Krieger', 'Jeden Morgen ein Werkzeug des Kriegers wählen (nichts persönlich nehmen, eine Gewohnheit brechen, sich nicht rechtfertigen …), abends kurz zurückschauen und vor dem Einschlafen sagen: „Heute Nacht bleibe ich Herr der Lage.“', 7 ),
 			'v_a' => $A( 'technik', 'Auswertung: Blick, Traumkörper und Bewusstsein' ),
 		) ),
+		'kapitel11' => array( 'titel' => 'Kapitel 11: Dein Leben als Klarträumer', 'ziel' => 'Das Klarträumen auf Dauer ins Leben einbinden: über Jahre dranbleiben, mit Schlaf- und Traumproblemen umgehen, das Leben als Traum betrachten, gemeinsam träumen und den eigenen weiteren Weg planen.', 'items' => array(
+			'l11_1' => $L( '11.1 Langzeitpraxis', 'Klarträumen über Jahre, Durststrecken und Traumflauten, wiederkehrende Orte und deine Traumlandschaft und die Übung Die Traumkarte.' ),
+			'l11_2' => $L( '11.2 Schlaf- und Traumprobleme', 'Wenn der Schlaf nicht kommt, das richtige Maß beim Üben, Albträume, Schlaflähmung und Traumflut und dein Plan für schwierige Nächte.' ),
+			'l11_3' => $L( '11.3 Das Leben als Traum', 'Eine alte Frage von Zhuangzi bis Descartes, die Wachwelt als Traum, ein Leben als Traum aus Jonathans Erfahrung und die Übung Den Tag als Traum lesen.' ),
+			'l11_4' => $L( '11.4 Gemeinsam träumen', 'Was gemeinsames Träumen ist, Techniken für zwei, die Traumstadt und das Morgenprotokoll und die Übung Gemeinsam träumen.' ),
+			'l11_5' => $L( '11.5 Dein Abschluss und dein weiterer Weg', 'Der Weg, den du gegangen bist, klar im Alltag, dein weiterer Weg und dein persönlicher Plan.' ),
+			'y1' => $T( 'erinnerung', 'Die Traumkarte', 'Am ersten Tag im Traumtagebuch alle Orte sammeln, die mehr als einmal vorkommen, und sie einfach auf ein Blatt zeichnen. Jeden Tag die Orte der letzten Nacht ergänzen und vor dem Einschlafen kurz auf die Karte schauen: „Wenn ich einen dieser Orte sehe, weiß ich, dass ich träume.“', 7 ),
+			'y2' => $T( 'achtsam', 'Den Tag als Traum lesen', 'Jeden Abend ein Erlebnis des Tages aufschreiben, als wäre es ein Traum („Ich träumte, ich …“), und es wie einen Traum deuten: Welche Bilder, Menschen und Gefühle kommen vor, und was sagen sie als Traumsymbole über dich?', 7 ),
+			'y3' => $T( 'technik', 'Gemeinsam träumen', 'Mit einer Person oder kleinen Gruppe einen Treffpunkt und ein Zeichen vereinbaren. Jeden Abend die Absicht, sich zu treffen, als letzten Gedanken setzen. Jeden Morgen zuerst den eigenen Traum aufschreiben und erst danach vergleichen.', 7 ),
+			'y_a' => $A( 'technik', 'Auswertung: Dein Leben als Klarträumer' ),
+		) ),
 	);
 }
 function mxkt_arten_text() { return array( 'erinnerung' => 'Erinnerung', 'check' => 'Reality Check', 'trigger' => 'Auslöser', 'technik' => 'Technik', 'halten' => 'Halten', 'achtsam' => 'Achtsamkeit', 'probe' => 'Probelauf' ); }
@@ -666,20 +677,11 @@ function mxkt_reiter( $v ) {
 }
 // Reiter „Lehrplan“ (seit 1.862.0, schlicht seit 1.862.1): nur Überschriften und darunter die Titel als Aufzählung, wie im Transformations-Lehrplan
 // Neuer Gesamt-Lehrplan: Kapitel 5 bis 11 als Überschriften (seit 1.923.0). Die alten Klassen 5 bis 9 laufen im Kurs weiter, bis jedes Kapitel gebaut ist.
-function mxkt_ausblick() { return array(
-		array( 'Kapitel 11: Dein Leben als Klarträumer', array(
-			'11.1 Langzeitpraxis',
-			'11.2 Schlaf- und Traumprobleme',
-			'11.3 Das Leben als Traum',
-			'11.4 Gemeinsam träumen',
-			'11.5 Dein Abschluss und dein weiterer Weg',
-		) ),
-	);
-}
-function mxkt_neue_kap() { return array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4', 'kapitel5', 'kapitel6', 'kapitel7', 'kapitel8', 'kapitel9', 'kapitel10' ); } // Kapitel im neuen Stil
+function mxkt_ausblick() { return array(); } // alle Kapitel geschrieben (Kapitel 11 seit 1.943.0)
+function mxkt_neue_kap() { return array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4', 'kapitel5', 'kapitel6', 'kapitel7', 'kapitel8', 'kapitel9', 'kapitel10', 'kapitel11' ); } // Kapitel im neuen Stil
 function mxkt_alt_klassen() { return array(); } // Klasse 6 seit 1.933.1 gelöscht (Inhalt in Kapitel 6), Klasse 7 seit 1.934.1 (Inhalt in Kapitel 7), Klasse 8 seit 1.937.1 (Inhalt in Kapitel 8), Klasse 9 seit 1.941.1 (Inhalt in Kapitel 9)
 function mxkt_lehrplan_tab_html() {
-	$ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍', 'kapitel4' => '🎯', 'kapitel5' => '🌀', 'kapitel6' => '🗂️', 'kapitel7' => '🌙', 'kapitel8' => '✨', 'kapitel9' => '🔮', 'kapitel10' => '👁️', 'diagnose' => '🧭', 'grundlagen' => '📚', 'erinnerung' => '📓', 'checks' => '🔍', 'trigger' => '🎯', 'techniken' => '🌀', 'halten' => '🌟', 'anwenden' => '🚀', 'besondere' => '✨' );
+	$ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍', 'kapitel4' => '🎯', 'kapitel5' => '🌀', 'kapitel6' => '🗂️', 'kapitel7' => '🌙', 'kapitel8' => '✨', 'kapitel9' => '🔮', 'kapitel10' => '👁️', 'kapitel11' => '🌅', 'diagnose' => '🧭', 'grundlagen' => '📚', 'erinnerung' => '📓', 'checks' => '🔍', 'trigger' => '🎯', 'techniken' => '🌀', 'halten' => '🌟', 'anwenden' => '🚀', 'besondere' => '✨' );
 	$o = ''; $items = mxkt_items();
 	$tn = array( 'lektion' => '📖 Lektion', 'training' => '🏋️ Übung', 'auswertung' => '📊 Auswertung', 'pruefung' => '🏆 Meilenstein' );
 	foreach ( mxkt_plan() as $mid => $m ) {
@@ -1253,7 +1255,7 @@ function mxkt_start_karte( $it, $k ) {
 		. '<a class="mxk-btn" href="' . esc_url( mxkt_url( array_merge( array( 'v' => 'gespraech', 'k' => $k, 'los' => 1 ), isset( $_GET['u'] ) ? array( 'von' => 'ue' ) : array() ) ) ) . '">' . ( $tr ? '▶ Übung beginnen' : '▶ Stunde beginnen' ) . '</a>' . $par . '</div>';
 }
 // Übungen, die zu einer Lektion gehören (zeigt die Abschlusskarte der Stunde)
-function mxkt_lektion_uebungen( $k ) { $m = array( 'l1_1' => array( 'e1', 'e10', 'c0a' ), 'l1_3' => array( 'w1', 'w2', 'w3', 'w4', 'w5' ), 'l5_2' => array( 'k2', 'k9', 'k13', 'k5a' ), 'l6_2' => array( 'p2' ), 'l7_2' => array( 'h0a', 'h4', 'h7' ), 'l7_3' => array( 'h1', 'h2', 'h5', 'h6' ), 'l7_4' => array( 'h3', 'h8' ), 'l7_8' => array( 'n1', 'n2', 'n3', 'n4' ), 'l8_1' => array( 'a6', 'a9' ), 'l8_2' => array( 'a7' ), 'l8_3' => array( 'a8' ), 'l8_9' => array( 'a10' ), 'l9_1' => array( 'b14' ), 'l9_2' => array( 'b3', 'b4' ), 'l9_3' => array( 'b7' ), 'l9_8' => array( 'b10', 'b11' ), 'l9_12' => array( 'b9', 'b12' ), 'l9_14' => array( 'b13' ), 'l10_2' => array( 'v1' ), 'l10_5' => array( 'v2' ), 'l10_8' => array( 'v3' ), 'l10_9' => array( 'v4' ), 'l6_4' => array( 'p6', 'p7', 'p8', 'p9' ), 'l5_3' => array( 'k1', 'k5b' ), 'l5_4' => array( 'k4', 'k5c', 'k5d' ), 'l5_5' => array( 'k3', 'k7', 'k8', 'k11', 'k12', 'k14', 'k15', 'k5e', 'k5f', 'k5g', 'k5h' ), 'l5_6' => array( 'k5i', 'k5j', 'k5k', 'k5l' ), 'l5_7' => array( 'k5', 'k6', 'k10', 'k5m', 'k5n' ), 'l4_3' => array( 't4', 't5', 't6' ), 'l4_4' => array( 't1', 't2', 't3', 't7', 't8', 't9', 't10', 't11', 't12', 't13' ), 'l4_5' => array( 'k4a' ), 'l4_6' => array( 'k4b' ), 'l4_7' => array( 'k4c', 'k4d', 'k4e' ), 'l4_8' => array( 'k4f', 'k4g', 'k4h', 'k4i' ), 'l4_9' => array( 'ab1', 'ab2', 'ab3', 'ab4', 'k4j', 'k4k' ), 'l4_10' => array( 'k4l' ), 'l1_7' => array( 'e18' ), 'l1_11' => array( 'e19' ), 'l2_6' => array( 'e16' ), 'l2_7' => array( 'e17' ), 'l3_8' => array( 'c21' ), 'l3_9' => array( 'c22', 'c23' ), 'l3_10' => array( 'c24' ), 'l3_12' => array( 'c25', 'c26' ), 'l2_2' => array( 'e4', 'e7', 'e2', 'e11', 'e12', 'e13' ), 'l2_3' => array( 'e3', 'e5', 'e6', 'e9', 'e14' ), 'l2_4' => array( 'e8', 'e15' ) ); return $m[ $k ] ?? array(); }
+function mxkt_lektion_uebungen( $k ) { $m = array( 'l1_1' => array( 'e1', 'e10', 'c0a' ), 'l1_3' => array( 'w1', 'w2', 'w3', 'w4', 'w5' ), 'l5_2' => array( 'k2', 'k9', 'k13', 'k5a' ), 'l6_2' => array( 'p2' ), 'l7_2' => array( 'h0a', 'h4', 'h7' ), 'l7_3' => array( 'h1', 'h2', 'h5', 'h6' ), 'l7_4' => array( 'h3', 'h8' ), 'l7_8' => array( 'n1', 'n2', 'n3', 'n4' ), 'l8_1' => array( 'a6', 'a9' ), 'l8_2' => array( 'a7' ), 'l8_3' => array( 'a8' ), 'l8_9' => array( 'a10' ), 'l9_1' => array( 'b14' ), 'l9_2' => array( 'b3', 'b4' ), 'l9_3' => array( 'b7' ), 'l9_8' => array( 'b10', 'b11' ), 'l9_12' => array( 'b9', 'b12' ), 'l9_14' => array( 'b13' ), 'l10_2' => array( 'v1' ), 'l10_5' => array( 'v2' ), 'l10_8' => array( 'v3' ), 'l10_9' => array( 'v4' ), 'l11_1' => array( 'y1' ), 'l11_3' => array( 'y2' ), 'l11_4' => array( 'y3' ), 'l6_4' => array( 'p6', 'p7', 'p8', 'p9' ), 'l5_3' => array( 'k1', 'k5b' ), 'l5_4' => array( 'k4', 'k5c', 'k5d' ), 'l5_5' => array( 'k3', 'k7', 'k8', 'k11', 'k12', 'k14', 'k15', 'k5e', 'k5f', 'k5g', 'k5h' ), 'l5_6' => array( 'k5i', 'k5j', 'k5k', 'k5l' ), 'l5_7' => array( 'k5', 'k6', 'k10', 'k5m', 'k5n' ), 'l4_3' => array( 't4', 't5', 't6' ), 'l4_4' => array( 't1', 't2', 't3', 't7', 't8', 't9', 't10', 't11', 't12', 't13' ), 'l4_5' => array( 'k4a' ), 'l4_6' => array( 'k4b' ), 'l4_7' => array( 'k4c', 'k4d', 'k4e' ), 'l4_8' => array( 'k4f', 'k4g', 'k4h', 'k4i' ), 'l4_9' => array( 'ab1', 'ab2', 'ab3', 'ab4', 'k4j', 'k4k' ), 'l4_10' => array( 'k4l' ), 'l1_7' => array( 'e18' ), 'l1_11' => array( 'e19' ), 'l2_6' => array( 'e16' ), 'l2_7' => array( 'e17' ), 'l3_8' => array( 'c21' ), 'l3_9' => array( 'c22', 'c23' ), 'l3_10' => array( 'c24' ), 'l3_12' => array( 'c25', 'c26' ), 'l2_2' => array( 'e4', 'e7', 'e2', 'e11', 'e12', 'e13' ), 'l2_3' => array( 'e3', 'e5', 'e6', 'e9', 'e14' ), 'l2_4' => array( 'e8', 'e15' ) ); return $m[ $k ] ?? array(); }
 function mxkt_kurz( $t, $max = 150 ) {
 	$t = trim( preg_replace( '/\s+/u', ' ', (string) $t ) ); if ( mb_strlen( $t ) <= $max ) { return $t; }
 	$z = mb_substr( $t, 0, $max ); $p = mb_strrpos( $z, '. ' ); if ( false !== $p && $p > 50 ) { return mb_substr( $z, 0, $p + 1 ); }
@@ -2432,9 +2434,9 @@ function mxkt_zusatz_html() {
 }
 function mxkt_uebungen_nach_kapitel_html() {
 	$p = mxkt_prog(); $items = mxkt_items(); $akt = mxkt_aktuell(); $at = mxkt_arten_text(); $o = '';
-	$plan = mxkt_plan(); $ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍', 'kapitel4' => '🎯', 'kapitel5' => '🌀', 'kapitel6' => '🗂️', 'kapitel7' => '🌙', 'kapitel8' => '✨', 'kapitel9' => '🔮', 'kapitel10' => '👁️' );
+	$plan = mxkt_plan(); $ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍', 'kapitel4' => '🎯', 'kapitel5' => '🌀', 'kapitel6' => '🗂️', 'kapitel7' => '🌙', 'kapitel8' => '✨', 'kapitel9' => '🔮', 'kapitel10' => '👁️', 'kapitel11' => '🌅' );
 	$k1 = array( 'e2p', 'e1', 'e10', 'c0a', 'w1', 'w2', 'w3', 'w4', 'w5', 'k0e', 'k0s', 'k0b', 'e18', 'e19' ); $lekmap = array(); // Übung => Lektion, laut Lektionstexten
-	foreach ( array( 'l1_1', 'l1_3', 'l1_7', 'l1_11', 'l2_2', 'l2_3', 'l2_4', 'l2_6', 'l2_7', 'l3_8', 'l3_9', 'l3_10', 'l3_12', 'l4_3', 'l4_4', 'l4_5', 'l4_6', 'l4_7', 'l4_8', 'l4_9', 'l4_10', 'l5_2', 'l5_3', 'l5_4', 'l5_5', 'l5_6', 'l5_7', 'l6_2', 'l6_4', 'l7_2', 'l7_3', 'l7_4', 'l7_8', 'l8_1', 'l8_2', 'l8_3', 'l8_9', 'l9_1', 'l9_2', 'l9_3', 'l9_8', 'l9_12', 'l9_14', 'l10_2', 'l10_5', 'l10_8', 'l10_9' ) as $lk ) { foreach ( mxkt_lektion_uebungen( $lk ) as $uid ) { $lekmap[ $uid ] = $lk; } }
+	foreach ( array( 'l1_1', 'l1_3', 'l1_7', 'l1_11', 'l2_2', 'l2_3', 'l2_4', 'l2_6', 'l2_7', 'l3_8', 'l3_9', 'l3_10', 'l3_12', 'l4_3', 'l4_4', 'l4_5', 'l4_6', 'l4_7', 'l4_8', 'l4_9', 'l4_10', 'l5_2', 'l5_3', 'l5_4', 'l5_5', 'l5_6', 'l5_7', 'l6_2', 'l6_4', 'l7_2', 'l7_3', 'l7_4', 'l7_8', 'l8_1', 'l8_2', 'l8_3', 'l8_9', 'l9_1', 'l9_2', 'l9_3', 'l9_8', 'l9_12', 'l9_14', 'l10_2', 'l10_5', 'l10_8', 'l10_9', 'l11_1', 'l11_3', 'l11_4' ) as $lk ) { foreach ( mxkt_lektion_uebungen( $lk ) as $uid ) { $lekmap[ $uid ] = $lk; } }
 	foreach ( mxkt_neue_kap() as $mid ) {
 		if ( ! isset( $plan[ $mid ] ) ) { continue; }
 		$z = ''; $n = 0; $g = 0;
