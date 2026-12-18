@@ -723,6 +723,7 @@ function mxkt_lehrplan_tab_html() {
 // Navigation (seit 1.629.0): fünf Felder. Am Desktop direkt unter dem Titel, am Handy fest unten am Bildschirm.
 function mxkt_dock( $v ) {
 	$ak = in_array( $v, array( 'heute', 'uebungen', 'nacht' ), true ) ? 'heute' : ( in_array( $v, array( 'pfad', 'plan', 'gespraech', 'lehrplan' ), true ) ? 'gespraech' : ( in_array( $v, array( 'labor', 'weg', 'notizen', 'lehrer' ), true ) ? 'notizen' : ( '' === $v ? 'start' : $v ) ) );
+	if ( 'start' === $ak ) { return ''; } // Übersicht: die Kacheln ersetzen die Leiste (seit 1.928.0)
 	// seit 1.694.0: fünfter Reiter „Träume deuten“ (Traumdeutung mit Luna)
 	$t = array(
 		array( 'start', '🌙', 'Start', 'Start', array() ),
@@ -1132,7 +1133,7 @@ function mxkt_start_uebersicht( $it, $items, $p, $plan, $fertig, $ges ) {
 		. '<image href="' . esc_url( $bild ) . '" x="38" y="38" width="164" height="164" preserveAspectRatio="xMidYMid slice" clip-path="url(#mxorc)"/><circle cx="120" cy="120" r="82" fill="none" stroke="rgba(235,211,143,.55)" stroke-width="1.2"/></svg><div class="mxor-tx"><b>' . esc_html( $kn ) . '</b><small>' . (int) $fertig . ' von ' . (int) $ges . '</small></div></div>';
 	foreach ( $sat as $x ) { $h .= '<a class="mxor-s mxor-' . $x[0] . '" href="' . esc_url( $x[4] ) . '"><b><i aria-hidden="true">' . $x[1] . '</i>' . esc_html( $x[2] ) . '</b><small>' . esc_html( $x[3] ) . '</small></a>'; }
 	$h .= '</div>' . mxkt_rueck_hinweis();
-	if ( $it ) { $h .= mxkt_weiter_knopf( $it ) . '<p class="mxor-nx">Nächste Stunde: ' . esc_html( $it['titel'] ) . '</p>'; }
+	if ( $it ) { $h .= mxkt_weiter_knopf( $it ); }
 	$s = mxkt_serie();
 	if ( $s['hat'] ) { $h .= '<p class="mxor-se">🔥 ' . (int) $s['serie'] . ( 1 === (int) $s['serie'] ? ' Tag' : ' Tage' ) . ' in Folge · Rekord ' . (int) $s['best'] . ( $s['heute'] ? ' · heute erledigt ✓' : ' · heute noch offen' ) . '</p>'; }
 	return $h . '</div>';
@@ -1173,7 +1174,7 @@ function mxkt_welt_css() {
 		. $q . '.mxor-welt a.mxor-ux{grid-column:1/-1;min-height:50px}'
 		. $q . '.mxor-welt .mxor-s b{font-size:.92rem;white-space:nowrap}'
 		. $q . '.mxor-welt .mxor-s small{font-size:.74rem;line-height:1.25}'
-		. $q . '.mxor-rfw{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px auto 0;max-width:520px}'
+		. $q . '.mxor-rfw{display:flex;gap:8px;justify-content:center;margin:10px auto 0;max-width:520px}' . $q . '.mxor-rfw>a.mxor-rf{flex:1 1 0;min-width:0;justify-content:center;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' . $q . '.mxor-welt a.mxst-go .mxst-gs{display:block;margin-top:2px;font-size:.78rem;font-weight:600;opacity:.8;white-space:normal}'
 		. $q . 'a.mxor-rf{display:flex;align-items:center;gap:6px;margin:0;max-width:none;padding:6px 12px;border-radius:999px;background:rgba(10,8,30,.55);border:1px solid rgba(217,185,95,.6);font-size:.8rem;font-weight:700;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important;text-decoration:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}'
 		. '</style>';
 }
@@ -1318,7 +1319,7 @@ function mxkt_weiter_ziel( $it ) {
 function mxkt_weiter_knopf( $it ) {
 	$z = mxkt_weiter_ziel( $it );
 	$gl = esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $z['id'] ) ) );
-	return '<a class="mxk-btn mxst-go" href="' . $gl . '">▶ Weitermachen mit ' . esc_html( mxkt_name() ) . '</a>';
+	return '<a class="mxk-btn mxst-go" href="' . $gl . '">▶ Weitermachen mit ' . esc_html( mxkt_name() ) . ( ! empty( $z['titel'] ) ? '<small class="mxst-gs">' . esc_html( $z['titel'] ) . '</small>' : '' ) . '</a>';
 }
 
 function mxkt_schritt_html( $it, $kompakt = false ) {
