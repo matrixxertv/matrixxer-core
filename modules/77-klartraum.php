@@ -1019,6 +1019,7 @@ function mxkt_l_css() {
 	. '@media(max-width:899px){' . $q . '.mxlg{display:flex;flex-direction:column}' . $q . '.mxlg-r{order:1}' . $q . '.mxlg-l{order:2;position:static;max-height:none;overflow:visible}' . $q . '.mxlu-md{display:block}' . $q . '.mxlu-nav{display:none}' . $q . '.mxlu-pn{display:block;margin:0 0 10px}' . $q . '.mxlu-pb{display:none}' . $q . '.mxlu-pn.on .mxlu-pb{display:block}' . $q . 'button.mxlu-ph{cursor:pointer;pointer-events:auto}' . $q . '.mxlu-pf{display:block}}'
 	. '@media(max-width:560px){' . $q . '.mxlu-n{gap:6px}' . $q . '.mxlu-n>div{padding:7px 8px}' . $q . '.mxlu-n b{font-size:.85rem}' . $q . 'button.mxlu-ph{padding:11px 12px}' . $q . '.mxlu-pb{padding:0 12px 12px}}'
 	. '@media(max-width:899px){' . $q . '.mxlu-pn.mxlu-dz.on .mxlu-pb{display:none}' . $q . '.mxlu-pn.mxlu-dz.on .mxlu-pf{transform:rotate(45deg)}}'
+	. '@media(max-width:899px){html body .mxkt.mxkt.mxkt.mxkt:has(.mxtf-chat){padding:8px 6px!important;border-radius:16px!important}html body .mxkt.mxkt.mxkt.mxkt:has(.mxtf-chat) .mxk-card{padding:12px 10px!important}' . $q . '.mxtf-chat{padding:0!important}' . $q . '.mxtf-row.u .mxtf-m{max-width:94%!important}' . $q . '.mxtf-in{padding:8px!important}}'
 	. '</style>';
 }
 function mxkt_html() {
