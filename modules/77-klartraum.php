@@ -1120,10 +1120,11 @@ function mxkt_start_uebersicht( $it, $items, $p, $plan, $fertig, $ges ) {
 	$pr = $ges ? max( 0, min( 100, round( 100 * $fertig / $ges ) ) ) : 0; $um = 2 * M_PI * 96; $da = round( $um * $pr / 100, 1 );
 	list( $hf, $hg ) = mxkt_heute_stand(); $ht = $hg ? $hf . ' von ' . $hg . ' Übungen heute' : 'Dein Tageslauf';
 	$sat = array(
-		array( 'ol', '☀️', 'Heute', $ht, mxkt_url( array( 'v' => 'heute' ) ) ),
-		array( 'or', '🧑‍🏫', 'Lehrplan', 'Lektionen und Gespräche', mxkt_url( array( 'v' => 'gespraech' ) ) ),
+		array( 'ol', '☀️', 'Training', $ht, mxkt_url( array( 'v' => 'heute' ) ) ),
+		array( 'or', '🧑‍🏫', 'Kurs', 'Lektionen und Gespräche', mxkt_url( array( 'v' => 'gespraech' ) ) ),
 		array( 'ul', '📌', 'Erkenntnisse', count( $n ) . ' festgehalten', mxkt_url( array( 'v' => 'notizen' ) ) ),
-		array( 'ur', '🏋️', 'Übungen', mxkt_zusatz_zeile(), mxkt_url( array( 'v' => 'gespraech', 'k' => 'zusatz' ) ) ),
+		array( 'ur', '🏋️', 'Übungen', 'Alle Kapitel und Lektionen', mxkt_url( array( 'v' => 'gespraech', 'k' => 'zusatz', 'kap' => 1 ) ) ),
+		array( 'ux', '🔮', 'Träume & Deutung', 'Deine Träume deuten lassen', mxkt_url( array( 'v' => 'deutung' ) ) ),
 	);
 	$ph = mxkt_phase( $it, $plan ); $bild = mxkt_bild( $ph );
 	$h = mxkt_start_css() . mxkt_welt_css() . '<div class="mxor-welt" style="--bg:url(' . esc_url( mxkt_bild( 'bg' ) ) . ')"><p class="mxor-hi">' . esc_html( mxkt_hallo() ) . '</p><div class="mxor"><div class="mxor-mond"><svg viewBox="0 0 240 240" aria-hidden="true"><defs><clipPath id="mxorc"><circle cx="120" cy="120" r="82"/></clipPath></defs>'
@@ -1164,6 +1165,16 @@ function mxkt_welt_css() {
 		. $q . '.mxor-welt a.mxst-go{background:linear-gradient(180deg,#ecd27e,#c9a63f)!important;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important;border:0!important;box-shadow:0 0 22px rgba(236,210,126,.35)!important}'
 		. $q . '.mxor-welt .mxor-nx,' . $q . '.mxor-welt .mxor-se{display:table;margin:8px auto 0;padding:5px 14px;border-radius:999px;background:rgba(10,8,30,.5);border:1px solid rgba(217,185,95,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#f3ead2!important;-webkit-text-fill-color:#f3ead2!important}'
 		. '@media(max-width:420px){' . $q . '.mxor-welt{padding:12px 10px 14px}' . $q . '.mxor-welt .mxor{height:300px}' . $q . '.mxor-welt .mxor-mond{width:170px;height:170px;margin:-85px 0 0 -85px}' . $q . '.mxor-welt a.mxor-s{min-height:62px;justify-content:center;padding:8px 9px}' . $q . '.mxor-welt .mxor-s b{font-size:.86rem;white-space:nowrap}' . $q . '.mxor-welt .mxor-s b i{margin-right:4px}' . $q . '.mxor-welt .mxor-nx,' . $q . '.mxor-welt .mxor-se{border-radius:16px;text-align:center}' . $q . '.mxor-welt .mxor-tx{bottom:8px}' . $q . '.mxor-welt .mxor-tx b{font-size:.85rem}' . $q . '.mxor-welt .mxor-tx small{font-size:.72rem}}'
+		. $q . '.mxor-welt .mxor{height:auto;max-width:520px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}'
+		. $q . '.mxor-welt .mxor-mond{position:static;grid-column:1/-1;width:auto;height:auto;margin:0 auto 2px;display:flex;flex-direction:column;align-items:center}'
+		. $q . '.mxor-welt .mxor-mond svg{width:150px;height:150px;flex:none}'
+		. $q . '.mxor-welt .mxor-tx{position:static;inset:auto;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2px 8px;margin-top:4px}'
+		. $q . '.mxor-welt a.mxor-s{position:static;width:auto;max-width:none;min-height:56px;justify-content:center;padding:8px 12px}'
+		. $q . '.mxor-welt a.mxor-ux{grid-column:1/-1;min-height:50px}'
+		. $q . '.mxor-welt .mxor-s b{font-size:.92rem;white-space:nowrap}'
+		. $q . '.mxor-welt .mxor-s small{font-size:.74rem;line-height:1.25}'
+		. $q . '.mxor-rfw{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px auto 0;max-width:520px}'
+		. $q . 'a.mxor-rf{display:flex;align-items:center;gap:6px;margin:0;max-width:none;padding:6px 12px;border-radius:999px;background:rgba(10,8,30,.55);border:1px solid rgba(217,185,95,.6);font-size:.8rem;font-weight:700;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important;text-decoration:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}'
 		. '</style>';
 }
 
@@ -1599,9 +1610,9 @@ function mxkt_rueck_faellig() {
 }
 function mxkt_rueck_hinweis() {
 	$f = mxkt_rueck_faellig(); if ( ! $f ) { return ''; }
-	$h = '<style>.mxor-rf{display:block;margin:12px auto 0;max-width:520px;padding:12px 16px;border-radius:16px;border:1px solid #d9b95f;background:#14102f;color:#f3ead0!important;-webkit-text-fill-color:#f3ead0!important;text-decoration:none;text-align:left}.mxor-rf b{display:block;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}.mxor-rf small{display:block;margin-top:2px;opacity:.9}</style>';
-	foreach ( $f as $x ) { $h .= '<a class="mxor-rf" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $x[0] ) ) ) . '"><b>🗓 ' . esc_html( $x[1] ) . '</b><small>' . esc_html( $x[2] ) . '</small></a>'; }
-	return $h;
+	$h = '<div class="mxor-rfw">';
+	foreach ( $f as $x ) { $t = trim( str_replace( array( 'Dein ', ' ist da' ), '', $x[1] ) ); $h .= '<a class="mxor-rf" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $x[0] ) ) ) . '">🗓 ' . esc_html( $t ) . ' ›</a>'; }
+	return $h . '</div>';
 }
 function mxkt_rueck_titel( $typ, $nr ) { return 'meilenstein' === $typ ? 'Meilenstein-Gespräch nach Woche ' . (int) $nr : 'Wochenrückblick' . ( $nr ? ', Woche ' . (int) $nr : '' ); }
 // Gespräch ins Archiv legen (Erkenntnisse → Meine Rückblicke); die Zusammenfassung schreibt die KI danach
@@ -2474,7 +2485,7 @@ function mxkt_kern_zusatz_seite( $k ) {
 		. $q . '.mxue-r a{font-weight:700;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important;text-decoration:none}' . $q . '.mxue-r small{display:block;font-size:.85rem;color:#4b4263!important;-webkit-text-fill-color:#4b4263!important}'
 		. $q . '.mxue-r .mxlu-g{font-weight:700;opacity:.6}</style>';
 	$kap = mxkt_uebungen_nach_kapitel_html();
-	$h = $css . '<div class="mxue"><h3 class="mxue-h">Übungen</h3><p class="mxue-s">Zusatzübungen mit ' . esc_html( mxkt_name() ) . ' und alle Übungen der Kapitel</p><div class="mxue-g"><details class="mxue-t"><summary><span aria-hidden="true">📚</span>Übungen nach Lektionen und Kapiteln</summary><div class="mxue-b">' . $kap . '</div></details>'
+	$h = $css . '<div class="mxue"><h3 class="mxue-h">Übungen</h3><p class="mxue-s">Zusatzübungen mit ' . esc_html( mxkt_name() ) . ' und alle Übungen der Kapitel</p><div class="mxue-g"><details class="mxue-t"' . ( isset( $_GET['kap'] ) ? ' open' : '' ) . '><summary><span aria-hidden="true">📚</span>Übungen nach Lektionen und Kapiteln</summary><div class="mxue-b">' . $kap . '</div></details>'
 		. '<details class="mxue-t"' . ( isset( $_GET['z'] ) ? ' open' : '' ) . '><summary><span aria-hidden="true">💡</span>Zusatzübungen mit ' . esc_html( mxkt_name() ) . ( $n ? '<em>' . (int) $n . '</em>' : '' ) . '</summary><div class="mxue-b">' . mxkt_zusatz_html() . '</div></details></div></div>';
 	return mxkt_l_wrap( '#d9b95f', '', $h );
 }
