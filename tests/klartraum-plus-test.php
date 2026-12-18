@@ -33,7 +33,7 @@ $tg = function ( $n ) { return gmdate( 'Y-m-d', $GLOBALS['NOW'] - $n * 86400 ); 
 $plan = mxkt_plan();
 $ids = function ( $k ) use ( $plan ) { return array_keys( $plan[ $k ]['items'] ); };
 $e = $ids( 'kapitel2' ); pruefe( array_search( 'e2p', $e ) === array_search( 'l2_7', $e ) + 1 && ! isset( $plan['erinnerung'] ), 'Probenacht steht in Kapitel 2 nach den Lektionen, die alte Klasse 2 ist gelöscht' );
-$k = $ids( 'techniken' ); pruefe( array_search( 'k0e', $k ) === array_search( 'k0', $k ) + 1, 'Einschlaf-Labor steht direkt nach k0' );
+$k = $ids( 'kapitel5' ); pruefe( in_array( 'k0e', $k, true ), 'Einschlaf-Labor steht in Kapitel 5' );
 pruefe( array_search( 'k0s', $k ) === array_search( 'k0e', $k ) + 1 && array_search( 'k0b', $k ) === array_search( 'k0s', $k ) + 1, 'Nachtspur und Binaurale Beats stehen als Techniken nach dem Einschlaf-Labor' );
 $c = $ids( 'kapitel3' ); pruefe( array_search( 'c0b', $c ) === array_search( 'c0a', $c ) + 1, 'Traumprobe steht direkt nach der Achtsamkeit' );
 $h = $ids( 'halten' ); pruefe( $h === array( 'h0', 'h0a', 'h_n', 'h_p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'h7', 'h8', 'n1', 'n2', 'n3', 'n4', 'h_a' ), 'Klasse 7: Technik-Schleife und Meilenstein vor dem Halten: ' . implode( ',', $h ) );

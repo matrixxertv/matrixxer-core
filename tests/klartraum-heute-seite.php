@@ -31,7 +31,7 @@ if ( 'b' === $sz ) { $ids = array_merge( $ids, array( 'c0', 'c0a', 'c1', 'c2', '
 foreach ( $ids as $i ) { $done[ $i ] = array( 'ts' => 1, 'score' => 3, 'res' => 'Geschafft.' ); }
 $prog = array( 'done' => $done, 'start' => array(), 'plus' => array(), 'extra' => array( array( 'id' => 'x1', 'nach' => 'c3', 'art' => 'check', 'titel' => 'Blick auf die Hände beim Gehen', 'text' => 'Beim Gehen kurz auf die Hände schauen.', 'tage' => 3, 'grund' => 'Du magst Körper-Checks.' ) ), 'kern' => array() );
 if ( 'a' === $sz ) { $prog['aktiv'] = array( 'c1' ); }
-if ( 'b' === $sz ) { $prog['aktiv'] = array( 'k2' ); $prog['kern'] = array( 'techniken' => array( 'k1', 'k2', 'k3' ) ); }
+if ( 'b' === $sz ) { $prog['aktiv'] = array( 'k2' ); $prog['kern'] = array( 'kapitel5' => array( 'k1', 'k2', 'k3' ) ); }
 $GLOBALS['M']['mxkl_prog'] = $prog;
 $log = array(); foreach ( array( 1, 2, 3, 4, 5 ) as $n ) { $log[ $tag( $n ) ] = array( 'c0a' => array( 'g' => 'ja', 'praes' => 4 ) ); }
 $GLOBALS['M']['mxkl_log'] = $log;

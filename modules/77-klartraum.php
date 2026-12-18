@@ -159,8 +159,15 @@ function mxkt_plan() {
 			't_a' => $A( 'trigger', 'Auswertung: Deine besten Auslöser und dein Satz' ),
 			't_p' => $P( 'trigger', 'Meilenstein Kapitel 4: Auslöser', 'Du hast mindestens 3 Auslöser-Übungen gemacht und einen eigenen Satz festgehalten.' ),
 		) ),
-		'techniken' => array( 'titel' => 'Klasse 5: Klartraum-Techniken', 'ziel' => 'Jede Technik einige Nächte testen und deine wirksamste finden.', 'items' => array(
-			'k0' => $L( 'Techniken im Überblick', 'Luna erklärt, was hinter den Techniken steckt: DILD (aus dem Traum heraus klar werden) und WILD (aus dem Wachsein direkt in den Traum), warum die zweite Nachthälfte und Wach-zurück-ins-Bett so viel bringen, und wie du die Nächte planst (nicht jede Nacht unterbrechen, am besten vor freien Morgen). Er schaut auf dein Blockaden-Profil und sagt, womit ihr anfangt.' ),
+		'kapitel5' => array( 'titel' => 'Kapitel 5: Einschlaf-Techniken', 'ziel' => 'Jede Technik einige Nächte testen und deine wirksamste finden.', 'items' => array(
+			'l5_1' => $L( '5.1 Techniken im Überblick', 'Zwei Wege zum Klartraum (DILD und WILD), Klarheit gewinnen und bewahren, warum die zweite Nachthälfte zählt, wie du die Nächte planst und deine Techniken auswählst.' ),
+			'l5_2' => $L( '5.2 Der Nachtplan: Frühwecker und Wach-zurück-ins-Bett', 'Sieben Stunden als Basis, Wach-zurück-ins-Bett, der Frühwecker mit Absichtshalbstunde, Aufwachen nach drei Stunden, Mittagsschlaf und sanftes Wecken.' ),
+			'l5_3' => $L( '5.3 MILD', 'Die Absicht kurz vor dem Einschlafen: Ablauf in drei Schritten, Wiedereinstieg in den Traum, schnell einschlafen und einen Traum mit Szene bestellen.' ),
+			'l5_4' => $L( '5.4 Hypnagoge Bilder beobachten', 'Lichtblitze, Muster, Gegenstände und Szenen beim Einschlafen, passiv hineinsinken und die Fernsehabend-Übung.' ),
+			'l5_5' => $L( '5.5 Sinne, Orte, Zählen', 'Sinneszyklen, Sinnesrausch, geistiges Auge, Traumorte, Orte-Sprung, Zählen und Selbstgespräch.' ),
+			'l5_6' => $L( '5.6 Körpertechniken', 'Zwei-Körper-, Ein-Körper- und Kein-Körper-Technik, Ich-Wolke, Herausdrehen, Szene vorstellen und die Schlaflähmung ohne Angst nutzen.' ),
+			'l5_7' => $L( '5.7 Hilfsmittel und Partner', 'Klänge, Nachtspur, Brille mit Lichtsignalen, Partner weckt sanft, Finger-Technik, Wach-Haltung, Schlafseite und Nasenzyklus.' ),
+			'l5_8' => $L( '5.8 Fehlersuche', 'Zu viel Druck, Schlafmangel, zu wenig Erinnerung, Protokoll prüfen und dein nächster Nachtplan.' ),
 			'k0e' => $T( 'technik', 'Einschlaf-Labor: schnell wieder einschlafen', 'Nach dem Wach-zurück-ins-Bett musst du schnell wieder einschlafen, sonst bringt die beste Technik nichts (in einer großen Studie hatten die, die in unter 10 Minuten schliefen, deutlich öfter Klarträume). Im Einschlaf-Labor unter Heute übst du drei Wege: kognitives Mischen, Körperreise und ruhiges Atmen. Teste jeden an mindestens zwei Abenden und trage ein, wie lange du gebraucht hast. Das Labor zeigt dir, welcher Weg bei dir am schnellsten wirkt. Du kannst damit schon jetzt starten, es läuft nebenher. Viele schlafen mit dem leisen Klarheits-Klang (Binaural Beat, Kopfhörer) schneller ein, probiere ihn unter Heute → Binaurale Beats als vierten Weg aus.', 6 ),
 			'k0s' => $T( 'technik', 'Klarheits-Nachtspur: ein Klang als Anker', 'Du verbindest einen eigenen, kurzen Signalton (ein sanftes Glockenspiel, kein Beat) tagsüber mit dem Gefühl „Ich bin klar und wach“ und spielst ihn nachts im zweiten Fenster leise ab. So erinnert er dein Gehirn im Schlaf an dieses Gefühl. In einer kleinen Studie gab es mit diesem Prinzip fast dreimal so viele Klarträume (die Ergebnisse sind noch vorläufig). So geht es: 1. Tagsüber 5 Minuten hören und das Gefühl halten. 2. Nachts beim Wach-zurück-ins-Bett leise starten, er erklingt etwa einmal pro Minute und schaltet sich nach 20 Minuten selbst ab. 3. Abends eintragen, dass du ihn diese Nacht nutzt. Du findest sie unter Heute → Klarheits-Nachtspur. Sie läuft ab sofort neben allen anderen Übungen, egal in welcher Klasse du bist.', 7 ),
 			'k0b' => $T( 'technik', 'Binaurale Beats: vor dem Schlafen und zum Einschlafen', 'Binaurale Beats sind zwei leicht verschiedene Töne links und rechts, die dein Gehirn zu einem Rhythmus verbindet. Du brauchst Stereo-Kopfhörer. Höre vor dem Schlafen 15 bis 20 Minuten oder schlafe damit ein, nachts auf Wiederholung ganz leise. Unter Heute → Binaurale Beats findest du zwei Klänge in voller Länge (einen binauralen Beat und die Klartraum-Frequenz). Teste beide und bleib bei dem, der dir besser tut. Auch diese Übung läuft ab sofort nebenher.', 7 ),
@@ -179,9 +186,22 @@ function mxkt_plan() {
 			'k13' => $T( 'technik', 'Nach drei Stunden aufwachen', 'Du stellst den Wecker auf drei Stunden nach dem Einschlafen, bleibst kurz wach und legst dich mit klarer Absicht wieder hin. So triffst du das erste Traumfenster mit wachem Bewusstsein.', 4 ),
 			'k14' => $T( 'technik', 'Atem zählen bis zum Übergang', 'Du zählst beim Ausatmen von eins bis zehn und beginnst wieder von vorn. Sobald das Zählen sich auflöst und Bilder kommen, bist du an der Schwelle.', 4 ),
 			'k15' => $T( 'technik', 'Die Stimme mitlaufen lassen', 'Du sprichst innerlich einen kurzen Satz wie ein Mantra, bis der Körper schwer wird. Wenn der Satz leiser wird, übernimmt der Traum.', 4 ),
+			'k5a' => $T( 'technik', 'Wecker zwei Stunden früher', 'Du stellst den Wecker zwei bis drei Stunden früher als sonst. Wenn er klingelt, bleibst du eine halbe Stunde wach und legst Ort, Thema und Handlung fest. Danach schläfst du mindestens zwei Stunden wieder ein.', 4 ),
+			'k5b' => $T( 'technik', 'Traum bestellen mit Szene', 'Beim Wiedereinschlafen nimmst du dir mit MILD vor, im Traum klar zu werden, und siehst dich dann in einer kleinen Szene, die du erleben willst: ein Ort, eine Handlung. Die Szene gibt der Absicht ein Ziel.', 4 ),
+			'k5c' => $T( 'technik', 'Hypnagoge Bilder beobachten', 'Nach Wach-zurück-ins-Bett liegst du ruhig und schaust auf Lichtblitze, Muster, Gegenstände und Szenen hinter den Lidern wie ein Beobachter. Du hältst nichts fest. Wenn eine Szene stabil wird, lässt du dich sanft hineinziehen. Notiere am Morgen, wie weit du gekommen bist.', 4 ),
+			'k5d' => $T( 'technik', 'Fernsehabend', 'Eine Stunde vor dem Zubettgehen lässt du eine surreale Sendung leise laufen, schließt die Augen und folgst der Tonspur. Aus den Bildern im Kopf werden Szenen. Ab dem zweiten Tag führst du sie bewusst weiter, später ohne Fernseher.', 4 ),
+			'k5e' => $T( 'technik', 'Sinnesrausch', 'Tagsüber erlebst du einen Sinn so intensiv wie möglich, zum Beispiel den Geschmack von Eis. Beim Einschlafen erwartest du diese Intensität im Traum.', 4 ),
+			'k5f' => $T( 'technik', 'Geistiges Auge', 'Mit geschlossenen Augen siehst du dein Zimmer vor dem inneren Auge und hältst das Bild, bis es klar ist. Dann lässt du dich weiter in den Schlaf gleiten.', 4 ),
+			'k5g' => $T( 'technik', 'Orte-Sprung', 'Beim Einschlafen stellst du dir für wenige Sekunden einen Ort vor, auch einen, an dem du nie warst, und springst zum nächsten. So bleibt der Geist beweglich.', 4 ),
+			'k5h' => $T( 'technik', 'Selbstgespräch beim Einschlafen', 'Du sprichst innerlich weiter, bis der Mund nicht mehr will, und dann im Kopf. Der Satz: Ich bemerke, dass ich träume. Wenn die Worte leiser werden, übernimmt der Traum.', 4 ),
+			'k5i' => $T( 'technik', 'Zwei-Körper-Technik', 'Nach einem Aufwachen liegst du ruhig auf dem Rücken oder der rechten Seite und führst die Aufmerksamkeit durch den Körper. Sobald Schwere und Vibration da sind, lässt du einen leichten Traumkörper herausrollen oder aufstehen. Bleib dabei ruhig.', 4 ),
+			'k5j' => $T( 'technik', 'Ein-Körper-Technik', 'Du bleibst im Körper, spürst ihn in der Lähmung als Traumkörper und bewegst ihn in das Bild hinein, das vor dir steht.', 4 ),
+			'k5k' => $T( 'technik', 'Kein-Körper-Technik', 'Du denkst, dass du den Körper nicht mehr spüren wirst, und schwebst als Punkt des Bewusstseins durch den Traum. Mit der Bildbeobachtung kannst du in eine Traumfigur eintreten.', 4 ),
+			'k5l' => $T( 'technik', 'Ich-Wolke', 'Du liest, bis die Augen zufallen, löschst das Licht und lässt die Körpergrenzen verschwimmen, bis du eine Wolke bist und dich frei bewegen kannst.', 4 ),
+			'k5m' => $T( 'technik', 'Partner-Wecken', 'Ein Partner weckt dich nach verabredeter Zeit leise mit einer leichten Berührung. Du erinnerst dich sofort an den Traum und führst ihn weiter.', 4 ),
+			'k5n' => $T( 'technik', 'Schlafseiten-Experiment', 'Du protokollierst einige Wochen, auf welcher Seite du eingeschlafen bist und welches Nasenloch offener war, und siehst nach, wann Klarträume kamen. So findest du dein eigenes Muster.', 4 ),
 			'k_a' => $A( 'technik', 'Auswertung: Deine wirksamste Technik' ),
-			'k_f' => $L( 'Warum klappt es noch nicht? Fehlersuche', 'Luna geht mit dir eine Checkliste durch (Erinnerung, Schlaf, Absicht und Erwartung, Technik zu anstrengend, zu wenige Nächte, zu früh aufgegeben, Stress) und schaut dabei auf deine echten Daten. Daraus entsteht dein nächster Nachtplan.' ),
-			'k_p' => $P( 'technik', 'Meilenstein Klasse 5: Techniken', 'Du hast mindestens 3 Techniken getestet (nicht übersprungen).' ),
+			'k_p' => $P( 'technik', 'Meilenstein Kapitel 5: Techniken', 'Du hast mindestens 3 Techniken getestet (nicht übersprungen).' ),
 		) ),
 		'protokoll' => array( 'titel' => 'Klasse 6: Dein persönliches Protokoll', 'ziel' => 'Alles, was bei dir wirkt, zu einem festen Ablauf verbinden und vier Wochen lang anwenden.', 'items' => array(
 			'p1' => $L( 'Dein Klartraum-Protokoll', 'Luna stellt aus allen Ergebnissen deinen persönlichen Ablauf zusammen: deine beste Erinnerungsmethode, deine 2 Checks, deine Auslöser und deinen Satz, deine Technik mit Nachtplan pro Woche und, sobald du sie in Klasse 7 gelernt hast, deine Stabilisierung. Dazu: wie du dranbleibst und was du bei einem Durchhänger tust.' ),
@@ -267,13 +287,13 @@ function mxkt_items() {
 	return $o;
 }
 // Auswahl (seit 1.879.0, vorher Kernpfad): In Klasse 3 und 5 sagt die Person Luna, welche Übungen sie testen will. Die übrigen Übungen der Reihe sind freiwillig (sie bleiben alle erhalten und können jederzeit gemacht werden)
-function mxkt_kern_arten() { return array( 'kapitel3' => 'check', 'techniken' => 'technik' ); }
+function mxkt_kern_arten() { return array( 'kapitel3' => 'check', 'kapitel5' => 'technik' ); }
 function mxkt_wahlfrei( $it, $p = null ) {
-	$p = $p ?? mxkt_prog(); $k = $p['kern'][ $it['modul'] ] ?? array();
+	$p = $p ?? mxkt_prog(); $k = $p['kern'][ $it['modul'] ] ?? ( 'kapitel5' === $it['modul'] ? ( $p['kern']['techniken'] ?? array() ) : array() );
 	if ( ! $k || 'training' !== $it['typ'] || ! empty( $it['eigen'] ) || ( mxkt_kern_arten()[ $it['modul'] ] ?? '' ) !== $it['art'] ) { return false; }
 	return ! in_array( $it['id'], $k, true ) && ! isset( $p['start'][ $it['id'] ] ) && ! in_array( $it['id'], array( 'c0a', 'c0b', 'k0e', 'k0s', 'k0b' ), true );
 }
-function mxkt_aktuell() { $p = mxkt_prog(); foreach ( mxkt_items() as $id => $it ) { if ( ! in_array( $it['modul'], array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4' ), true ) && empty( $it['eigen'] ) ) { continue; } if ( 'training' === $it['typ'] && empty( $it['eigen'] ) ) { continue; } if ( ! isset( $p['done'][ $id ] ) && ! mxkt_wahlfrei( $it, $p ) ) { return $it; } } return null; }
+function mxkt_aktuell() { $p = mxkt_prog(); foreach ( mxkt_items() as $id => $it ) { if ( ! in_array( $it['modul'], array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4', 'kapitel5' ), true ) && empty( $it['eigen'] ) ) { continue; } if ( 'training' === $it['typ'] && empty( $it['eigen'] ) ) { continue; } if ( ! isset( $p['done'][ $id ] ) && ! mxkt_wahlfrei( $it, $p ) ) { return $it; } } return null; }
 // Parallele Übungen: Zusätzlich zur aktuellen Übung kannst du weitere Übungen aus DERSELBEN Klasse gleichzeitig üben
 function mxkt_aktive() {
 	$p = mxkt_prog(); $items = mxkt_items(); $o = array(); $a = mxkt_aktuell();
@@ -613,16 +633,6 @@ function mxkt_reiter( $v ) {
 // Reiter „Lehrplan“ (seit 1.862.0, schlicht seit 1.862.1): nur Überschriften und darunter die Titel als Aufzählung, wie im Transformations-Lehrplan
 // Neuer Gesamt-Lehrplan: Kapitel 5 bis 11 als Überschriften (seit 1.923.0). Die alten Klassen 5 bis 9 laufen im Kurs weiter, bis jedes Kapitel gebaut ist.
 function mxkt_ausblick() { return array(
-		array( 'Kapitel 5: Einschlaf-Techniken', array(
-			'5.1 Techniken im Überblick',
-			'5.2 Der Nachtplan: Frühwecker und Wach-zurück-ins-Bett',
-			'5.3 MILD',
-			'5.4 Hypnagoge Bilder beobachten',
-			'5.5 Sinne, Orte, Zählen',
-			'5.6 Körpertechniken',
-			'5.7 Hilfsmittel und Partner',
-			'5.8 Fehlersuche',
-		) ),
 		array( 'Kapitel 6: Dein Protokoll', array(
 			'6.1 Dein Klartraum-Protokoll',
 			'6.2 Das 30-Tage-Programm als Vorlage',
@@ -689,9 +699,9 @@ function mxkt_ausblick() { return array(
 		) ),
 	);
 }
-function mxkt_alt_klassen() { return array( 'techniken', 'protokoll', 'halten', 'anwenden', 'besondere' ); }
+function mxkt_alt_klassen() { return array( 'protokoll', 'halten', 'anwenden', 'besondere' ); }
 function mxkt_lehrplan_tab_html() {
-	$ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍', 'kapitel4' => '🎯', 'diagnose' => '🧭', 'grundlagen' => '📚', 'erinnerung' => '📓', 'checks' => '🔍', 'trigger' => '🎯', 'techniken' => '🌀', 'protokoll' => '🗂️', 'halten' => '🌟', 'anwenden' => '🚀', 'besondere' => '✨' );
+	$ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍', 'kapitel4' => '🎯', 'kapitel5' => '🌀', 'diagnose' => '🧭', 'grundlagen' => '📚', 'erinnerung' => '📓', 'checks' => '🔍', 'trigger' => '🎯', 'techniken' => '🌀', 'protokoll' => '🗂️', 'halten' => '🌟', 'anwenden' => '🚀', 'besondere' => '✨' );
 	$o = ''; $items = mxkt_items();
 	$tn = array( 'lektion' => '📖 Lektion', 'training' => '🏋️ Übung', 'auswertung' => '📊 Auswertung', 'pruefung' => '🏆 Meilenstein' );
 	foreach ( mxkt_plan() as $mid => $m ) {
@@ -1251,7 +1261,7 @@ function mxkt_start_karte( $it, $k ) {
 		. '<a class="mxk-btn" href="' . esc_url( mxkt_url( array_merge( array( 'v' => 'gespraech', 'k' => $k, 'los' => 1 ), isset( $_GET['u'] ) ? array( 'von' => 'ue' ) : array() ) ) ) . '">' . ( $tr ? '▶ Übung beginnen' : '▶ Stunde beginnen' ) . '</a>' . $par . '</div>';
 }
 // Übungen, die zu einer Lektion gehören (zeigt die Abschlusskarte der Stunde)
-function mxkt_lektion_uebungen( $k ) { $m = array( 'l1_1' => array( 'e1', 'e10', 'c0a' ), 'l4_3' => array( 't4', 't5', 't6' ), 'l4_4' => array( 't1', 't2', 't3', 't7', 't8', 't9', 't10', 't11', 't12', 't13' ), 'l4_5' => array( 'k4a' ), 'l4_6' => array( 'k4b' ), 'l4_7' => array( 'k4c', 'k4d', 'k4e' ), 'l4_8' => array( 'k4f', 'k4g', 'k4h', 'k4i' ), 'l4_9' => array( 'ab1', 'ab2', 'ab3', 'ab4', 'k4j', 'k4k' ), 'l4_10' => array( 'k4l' ), 'l1_7' => array( 'e18' ), 'l1_11' => array( 'e19' ), 'l2_6' => array( 'e16' ), 'l2_7' => array( 'e17' ), 'l3_8' => array( 'c21' ), 'l3_9' => array( 'c22', 'c23' ), 'l3_10' => array( 'c24' ), 'l3_12' => array( 'c25', 'c26' ), 'l2_2' => array( 'e4', 'e7', 'e2', 'e11', 'e12', 'e13' ), 'l2_3' => array( 'e3', 'e5', 'e6', 'e9', 'e14' ), 'l2_4' => array( 'e8', 'e15' ) ); return $m[ $k ] ?? array(); }
+function mxkt_lektion_uebungen( $k ) { $m = array( 'l1_1' => array( 'e1', 'e10', 'c0a' ), 'l5_2' => array( 'k2', 'k9', 'k13', 'k5a' ), 'l5_3' => array( 'k1', 'k5b' ), 'l5_4' => array( 'k4', 'k5c', 'k5d' ), 'l5_5' => array( 'k3', 'k7', 'k8', 'k11', 'k12', 'k14', 'k15', 'k5e', 'k5f', 'k5g', 'k5h' ), 'l5_6' => array( 'k5i', 'k5j', 'k5k', 'k5l' ), 'l5_7' => array( 'k5', 'k6', 'k10', 'k5m', 'k5n' ), 'l4_3' => array( 't4', 't5', 't6' ), 'l4_4' => array( 't1', 't2', 't3', 't7', 't8', 't9', 't10', 't11', 't12', 't13' ), 'l4_5' => array( 'k4a' ), 'l4_6' => array( 'k4b' ), 'l4_7' => array( 'k4c', 'k4d', 'k4e' ), 'l4_8' => array( 'k4f', 'k4g', 'k4h', 'k4i' ), 'l4_9' => array( 'ab1', 'ab2', 'ab3', 'ab4', 'k4j', 'k4k' ), 'l4_10' => array( 'k4l' ), 'l1_7' => array( 'e18' ), 'l1_11' => array( 'e19' ), 'l2_6' => array( 'e16' ), 'l2_7' => array( 'e17' ), 'l3_8' => array( 'c21' ), 'l3_9' => array( 'c22', 'c23' ), 'l3_10' => array( 'c24' ), 'l3_12' => array( 'c25', 'c26' ), 'l2_2' => array( 'e4', 'e7', 'e2', 'e11', 'e12', 'e13' ), 'l2_3' => array( 'e3', 'e5', 'e6', 'e9', 'e14' ), 'l2_4' => array( 'e8', 'e15' ) ); return $m[ $k ] ?? array(); }
 function mxkt_kurz( $t, $max = 150 ) {
 	$t = trim( preg_replace( '/\s+/u', ' ', (string) $t ) ); if ( mb_strlen( $t ) <= $max ) { return $t; }
 	$z = mb_substr( $t, 0, $max ); $p = mb_strrpos( $z, '. ' ); if ( false !== $p && $p > 50 ) { return mb_substr( $z, 0, $p + 1 ); }
@@ -1414,7 +1424,7 @@ function mxkt_l_gespraeche( $k ) {
 			$z .= $row( $id, $ico, $it['titel'], '', $fr, '', $dn ); if ( $dn ) { $g++; }
 		}
 		if ( ! $n ) { continue; }
-		$ge += $g; $bald = ! in_array( $mid, array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4' ), true );
+		$ge += $g; $bald = ! in_array( $mid, array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4', 'kapitel5' ), true );
 		$kl = preg_match( '/Klasse\s*(\d+):?\s*(.*)/u', (string) $m['titel'], $mm ) ? array( 'Klasse ' . $mm[1], $mm[2] ) : array( (string) $m['titel'], '' );
 		$b .= '<details class="mxlg-kl' . ( $g >= $n ? ' fertig' : ( $g ? ' lauf' : '' ) ) . ( $akt && $akt['modul'] === $mid ? ' akt' : '' ) . '"' . ( $mid === $offen ? ' open' : '' ) . '><summary>' . mxkt_mond_svg( $n ? $g / $n : 0, 26, $g >= $n ) . '<span class="mxpf-t"><b>' . esc_html( $kl[0] ) . '</b><small>' . esc_html( $kl[1] ) . '</small></span><em>' . ( $bald ? 'bald' : (int) $g . '/' . (int) $n ) . '</em></summary>' . ( $bald ? '<p class="mxlg-bald">Wird bald verfügbar sein</p>' : '' ) . $z . '</details>';
 	}
@@ -1449,7 +1459,7 @@ function mxkt_l_mobil() {
 			$z .= $row( $id, $ico, $it['titel'], '', $fr, '', $dn ); if ( $dn ) { $g++; }
 		}
 		if ( ! $n ) { continue; }
-		$ge += $g; $bald = ! in_array( $mid, array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4' ), true );
+		$ge += $g; $bald = ! in_array( $mid, array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4', 'kapitel5' ), true );
 		$kl = preg_match( '/Klasse\s*(\d+):?\s*(.*)/u', (string) $m['titel'], $mm ) ? array( 'Klasse ' . $mm[1], $mm[2] ) : array( (string) $m['titel'], '' );
 		$b .= '<details class="mxlm-k' . ( $g >= $n ? ' fertig' : '' ) . '"' . ( $mid === $offen ? ' open' : '' ) . '><summary><span class="mxlm-t"><b>' . esc_html( $kl[0] ) . '</b><small>' . esc_html( $kl[1] ) . '</small></span><em>' . ( $bald ? 'bald' : (int) $g . '/' . (int) $n ) . '</em></summary>' . ( $bald ? '<p class="mxlm-bald">Wird bald verfügbar sein</p>' : '' ) . $z . '</details>';
 	}
@@ -1548,8 +1558,8 @@ function mxkt_system_roh( $k ) {
 		. ( '' !== $erg ? "\nErgebnisse ihrer bisherigen Trainings:\n" . $erg : '' )
 		. ( '' !== $g ? "\nDein Gedächtnis über deine Schülerin (von dir fortgeschrieben, nutze es aktiv):\n" . $g . "\n" : '' )
 		. ( '' !== $o ? "\nIhre letzten Einträge im Traumprotokoll (neueste zuerst):\n" . $o : "\nIm Traumprotokoll steht aus den letzten 30 Tagen noch nichts.\n" ) . mxkt_deutung_wissen()
-		. ( $it && in_array( $it['id'], array( 'c0', 'k0' ), true ) ? "\n\nAUSWAHL: " . ( 'c0' === $it['id'] ? 'Es gibt 20 Reality Checks. Erkläre sie ihr in dieser Stunde lebendig und in kleinen Gruppen und frage sie dann, welche sie testen möchte oder ob sie alle testen will. Sie entscheidet, nicht du; du darfst sagen, was zu ihr passen könnte (Körpergespür, Alltag, Handy, Sehen). Testtage: Will sie alle 20, sind es je 2 Testtage. Wählt sie weniger, sind es je 3 Testtage. Wünscht sie eine andere Dauer, richte dich danach (1 bis 14 Tage pro Check). Die Checks: ' . implode( ' | ', array_map( function ( $x ) { return $x['titel'] . ' (' . ( $x['text'] ?? '' ) . ')'; }, array_filter( mxkt_items(), function ( $x ) { return 'kapitel3' === $x['modul'] && 'training' === $x['typ'] && 'check' === $x['art'] && empty( $x['eigen'] ) && ! in_array( $x['id'], array( 'c0b' ), true ); } ) ) ) . '.' : 'Es gibt viele Techniken. Erkläre sie ihr, schlage anhand ihres Blockaden-Profils, ihrer Erinnerung und ihrer Stärken passende vor und frage, welche sie testen möchte. Sie entscheidet. Frage nach der Dauer pro Technik, wenn sie dazu einen Wunsch hat.' ) . ' Die nicht gewählten bleiben freiwillig und jederzeit machbar. Wenn sie sich entschieden hat, schreibe am Ende genau eine Zeile: [[KERN: Titel | Titel | Titel | TAGE=3]] mit den genauen Titeln aus dem Lehrplan, oder [[KERN: ALLE | TAGE=2]], wenn sie alle testen will. Lass TAGE bei Techniken weg, wenn es bei der Standarddauer bleibt. Sie sieht die Zeile nicht als Code.' : '' )
-		. ( $it && in_array( $it['id'], array( 'k_f', 'h_n' ), true ) ? "\n\nNACHTPLAN: Gehe ihre Daten durch (Check-ins, Traumprotokoll, Logbuch) und finde die eine Stelle, die jetzt am meisten bringt. Gib ihr danach per [[UEBUNG: …]] einen konkreten Nachtplan für zwei Wochen (Art technik, 7 Tage), wenn sie einverstanden ist. Ändere nur eine Sache auf einmal." : '' )
+		. ( $it && in_array( $it['id'], array( 'c0', 'l5_1' ), true ) ? "\n\nAUSWAHL: " . ( 'c0' === $it['id'] ? 'Es gibt 20 Reality Checks. Erkläre sie ihr in dieser Stunde lebendig und in kleinen Gruppen und frage sie dann, welche sie testen möchte oder ob sie alle testen will. Sie entscheidet, nicht du; du darfst sagen, was zu ihr passen könnte (Körpergespür, Alltag, Handy, Sehen). Testtage: Will sie alle 20, sind es je 2 Testtage. Wählt sie weniger, sind es je 3 Testtage. Wünscht sie eine andere Dauer, richte dich danach (1 bis 14 Tage pro Check). Die Checks: ' . implode( ' | ', array_map( function ( $x ) { return $x['titel'] . ' (' . ( $x['text'] ?? '' ) . ')'; }, array_filter( mxkt_items(), function ( $x ) { return 'kapitel3' === $x['modul'] && 'training' === $x['typ'] && 'check' === $x['art'] && empty( $x['eigen'] ) && ! in_array( $x['id'], array( 'c0b' ), true ); } ) ) ) . '.' : 'Es gibt viele Techniken. Erkläre sie ihr, schlage anhand ihres Blockaden-Profils, ihrer Erinnerung und ihrer Stärken passende vor und frage, welche sie testen möchte. Sie entscheidet. Frage nach der Dauer pro Technik, wenn sie dazu einen Wunsch hat.' ) . ' Die nicht gewählten bleiben freiwillig und jederzeit machbar. Wenn sie sich entschieden hat, schreibe am Ende genau eine Zeile: [[KERN: Titel | Titel | Titel | TAGE=3]] mit den genauen Titeln aus dem Lehrplan, oder [[KERN: ALLE | TAGE=2]], wenn sie alle testen will. Lass TAGE bei Techniken weg, wenn es bei der Standarddauer bleibt. Sie sieht die Zeile nicht als Code.' : '' )
+		. ( $it && in_array( $it['id'], array( 'l5_8', 'h_n' ), true ) ? "\n\nNACHTPLAN: Gehe ihre Daten durch (Check-ins, Traumprotokoll, Logbuch) und finde die eine Stelle, die jetzt am meisten bringt. Gib ihr danach per [[UEBUNG: …]] einen konkreten Nachtplan für zwei Wochen (Art technik, 7 Tage), wenn sie einverstanden ist. Ändere nur eine Sache auf einmal." : '' )
 		. ( $it && 'l4_2' === $it['id'] ? "\n\nERWARTUNG: Hilf ihr, das Gefühl von Gewissheit zu finden und in ihren Satz zu bringen. Frage nach etwas, bei dem sie sich ganz sicher ist, und verbinde das Gefühl mit dem Satz." : '' )
 		. ( $it && in_array( $it['typ'], array( 'lektion', 'auswertung' ), true ) && ! ( function_exists( 'mxkt_kap_ist' ) && mxkt_kap_ist( $it['id'] ) ) ? "\n\nSTUNDENENDE: Du leitest diese Stunde und beendest sie selbst. Eine Stunde hat einen klaren Anfang (die Begrüßung) und ein klares Ende. Sobald das Ziel der Stunde erreicht ist und sie die Kernpunkte verstanden hat (meist nach etwa 8 bis 14 Nachrichten von ihr), sprichst du eine kurze Schlussrunde: höchstens 3 Sätze, was sie mitnimmt und was sie bis zur nächsten Stunde tut. Setze danach als allerletzte Zeile genau: [[ENDE]]. Setze [[ENDE]] nie zu früh, nie mitten in einer Erklärung und nie, solange sie noch eine offene Frage hat. Fragt sie nach der Schlussrunde noch etwas, beantworte es und setze kein zweites [[ENDE]]." : '' )
 		. ( '' !== ( $lbt = mxkt_logbuch_text() ) ? "\nIHR LOGBUCH (hat sie selbst in der App eingetragen, du kannst es jederzeit nutzen):\n" . $lbt . "WICHTIG: Sie führt bereits ein Traumprotokoll (siehe oben) und im Logbuch Zyklus, Stimmung, Energie und Schlaf. Gib ihr deshalb KEINE Übung, bei der sie nur dasselbe aufschreiben oder beobachten soll (Traumtagebuch, Zyklus beobachten, Schlaf-, Stimmungs- oder Energieprotokoll). Frag auch nicht nach Daten, die dort schon stehen. Nutze sie stattdessen aktiv: verbinde ihre Träume mit Zyklusphase, Schlaf und Stimmung, und sag ihr, was dir auffällt.\n" : '' )
@@ -1740,14 +1750,14 @@ function mxkt_dann( $daten, $fn ) { if ( function_exists( 'mxtf_senden_dann' ) )
 function mxkt_kanal() { $k = sanitize_key( $_POST['k'] ?? 'woche' ); return 'woche' === $k || mxkt_mw_nr( $k ) || ( isset( mxkt_items()[ $k ] ) && mxkt_frei( $k ) ) ? $k : 'woche'; }
 // Lektionen nacheinander: eine Lektion ist frei, wenn sie schon erledigt ist oder gerade dran ist. Die Admin-Person darf ueberall hin springen.
 // Seit 1.916.0: Klasse 3 bis 9 (alt) sind bis zu den neuen Kapiteln gesperrt, auch für Admins; nur die vier Dauerübungen aus Lektion 1.1 bleiben frei
-function mxkt_alt_gesperrt( $it ) { return $it && ! in_array( $it['modul'], array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4' ), true ) && 'training' !== $it['typ']; }
+function mxkt_alt_gesperrt( $it ) { return $it && ! in_array( $it['modul'], array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4', 'kapitel5' ), true ) && 'training' !== $it['typ']; }
 function mxkt_frei( $id ) {
 	$x0 = mxkt_items()[ $id ] ?? null; if ( mxkt_alt_gesperrt( $x0 ) ) { return false; }
 	if ( in_array( $id, array( 'c0a', 'k0e', 'k0s', 'k0b' ), true ) ) { return true; }
 	if ( current_user_can( 'manage_options' ) ) { return true; }
 	$p = mxkt_prog(); $a = mxkt_aktuell();
 	$x = mxkt_items()[ $id ] ?? null;
-	return isset( $p['done'][ $id ] ) || ( $a && $a['id'] === $id ) || in_array( $id, (array) ( $p['aktiv'] ?? array() ), true ) || ( $x && mxkt_wahlfrei( $x, $p ) ) || ( $x && 'kapitel3' === $x['modul'] && 'training' === $x['typ'] && 'check' === $x['art'] && isset( $p['done']['l3_3'] ) );
+	return isset( $p['done'][ $id ] ) || ( $a && $a['id'] === $id ) || in_array( $id, (array) ( $p['aktiv'] ?? array() ), true ) || ( $x && mxkt_wahlfrei( $x, $p ) ) || ( $x && 'kapitel3' === $x['modul'] && 'training' === $x['typ'] && 'check' === $x['art'] && isset( $p['done']['l3_3'] ) ) || ( $x && 'kapitel5' === $x['modul'] && 'training' === $x['typ'] && 'technik' === $x['art'] && isset( $p['done']['l5_1'] ) );
 }
 add_action( 'wp_ajax_mxkt_chat', function () {
 	check_ajax_referer( 'mxkt_chat' ); if ( ! mxkt_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
@@ -2429,15 +2439,15 @@ function mxkt_zusatz_html() {
 }
 function mxkt_uebungen_nach_kapitel_html() {
 	$p = mxkt_prog(); $items = mxkt_items(); $akt = mxkt_aktuell(); $at = mxkt_arten_text(); $o = '';
-	$plan = mxkt_plan(); $ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍', 'kapitel4' => '🎯' );
+	$plan = mxkt_plan(); $ic = array( 'kapitel1' => '📚', 'kapitel2' => '📓', 'kapitel3' => '🔍', 'kapitel4' => '🎯', 'kapitel5' => '🌀' );
 	$k1 = array( 'e2p', 'e1', 'e10', 'c0a', 'k0e', 'k0s', 'k0b', 'e18', 'e19' ); $lekmap = array(); // Übung => Lektion, laut Lektionstexten
-	foreach ( array( 'l1_1', 'l1_7', 'l1_11', 'l2_2', 'l2_3', 'l2_4', 'l2_6', 'l2_7', 'l3_8', 'l3_9', 'l3_10', 'l3_12', 'l4_3', 'l4_4', 'l4_5', 'l4_6', 'l4_7', 'l4_8', 'l4_9', 'l4_10' ) as $lk ) { foreach ( mxkt_lektion_uebungen( $lk ) as $uid ) { $lekmap[ $uid ] = $lk; } }
-	foreach ( array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4' ) as $mid ) {
+	foreach ( array( 'l1_1', 'l1_7', 'l1_11', 'l2_2', 'l2_3', 'l2_4', 'l2_6', 'l2_7', 'l3_8', 'l3_9', 'l3_10', 'l3_12', 'l4_3', 'l4_4', 'l4_5', 'l4_6', 'l4_7', 'l4_8', 'l4_9', 'l4_10', 'l5_2', 'l5_3', 'l5_4', 'l5_5', 'l5_6', 'l5_7' ) as $lk ) { foreach ( mxkt_lektion_uebungen( $lk ) as $uid ) { $lekmap[ $uid ] = $lk; } }
+	foreach ( array( 'kapitel1', 'kapitel2', 'kapitel3', 'kapitel4', 'kapitel5' ) as $mid ) {
 		if ( ! isset( $plan[ $mid ] ) ) { continue; }
 		$z = ''; $n = 0; $g = 0;
 		foreach ( $items as $id => $it ) {
 			if ( 'training' !== $it['typ'] || ! empty( $it['eigen'] ) ) { continue; }
-			$ziel = in_array( $id, $k1, true ) ? 'kapitel1' : ( in_array( $it['modul'], array( 'kapitel2', 'kapitel3', 'kapitel4' ), true ) ? $it['modul'] : '' );
+			$ziel = in_array( $id, $k1, true ) ? 'kapitel1' : ( in_array( $it['modul'], array( 'kapitel2', 'kapitel3', 'kapitel4', 'kapitel5' ), true ) ? $it['modul'] : '' );
 			if ( $ziel !== $mid ) { continue; }
 			$n++; $dn = $p['done'][ $id ] ?? null; if ( $dn ) { $g++; }
 			$t = mxkt_tage_soll( $it ); $kl = ( 'technik' === $it['art'] ? $t . ' Nächte' : $t . ' Tage' ) . ' · ' . ( $at[ $it['art'] ] ?? '' );
