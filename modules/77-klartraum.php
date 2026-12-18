@@ -1174,7 +1174,7 @@ function mxkt_welt_css() {
 		. $q . '.mxor-welt a.mxor-ux{grid-column:1/-1;min-height:50px}'
 		. $q . '.mxor-welt .mxor-s b{font-size:.92rem;white-space:nowrap}'
 		. $q . '.mxor-welt .mxor-s small{font-size:.74rem;line-height:1.25}'
-		. $q . '.mxor-rfw{display:flex;gap:8px;justify-content:center;margin:10px auto 0;max-width:520px}' . $q . '.mxor-rfw>a.mxor-rf{flex:1 1 0;min-width:0;justify-content:center;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' . $q . '.mxor-welt a.mxst-go .mxst-gs{display:block;margin-top:2px;font-size:.78rem;font-weight:600;opacity:.8;white-space:normal}'
+		. $q . '.mxor-rfw{display:flex;gap:8px;justify-content:center;margin:10px auto 0;max-width:520px}' . $q . '.mxor-rfw>a.mxor-rf{flex:1 1 0;min-width:0;padding:6px 6px;font-size:.76rem;justify-content:center;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' . $q . '.mxor-welt a.mxst-go .mxst-gs{display:block;margin-top:2px;font-size:.78rem;font-weight:600;opacity:.8;white-space:normal}'
 		. $q . 'a.mxor-rf{display:flex;align-items:center;gap:6px;margin:0;max-width:none;padding:6px 12px;border-radius:999px;background:rgba(10,8,30,.55);border:1px solid rgba(217,185,95,.6);font-size:.8rem;font-weight:700;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important;text-decoration:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}'
 		. '</style>';
 }
@@ -1612,7 +1612,7 @@ function mxkt_rueck_faellig() {
 function mxkt_rueck_hinweis() {
 	$f = mxkt_rueck_faellig(); if ( ! $f ) { return ''; }
 	$h = '<div class="mxor-rfw">';
-	foreach ( $f as $x ) { $t = trim( str_replace( array( 'Dein ', ' ist da' ), '', $x[1] ) ); $h .= '<a class="mxor-rf" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $x[0] ) ) ) . '">🗓 ' . esc_html( $t ) . ' ›</a>'; }
+	foreach ( $f as $x ) { $t = trim( str_replace( array( 'Dein ', ' ist da', 'nach Woche', 'Gespräch' ), array( '', '', 'Woche', '' ), $x[1] ) ); $h .= '<a class="mxor-rf" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $x[0] ) ) ) . '">' . esc_html( trim( $t ) ) . ' ›</a>'; }
 	return $h . '</div>';
 }
 function mxkt_rueck_titel( $typ, $nr ) { return 'meilenstein' === $typ ? 'Meilenstein-Gespräch nach Woche ' . (int) $nr : 'Wochenrückblick' . ( $nr ? ', Woche ' . (int) $nr : '' ); }
