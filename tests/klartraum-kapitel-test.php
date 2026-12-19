@@ -148,7 +148,13 @@ pruefe( false !== strpos( mxkt_kern_zusatz_seite( 'zusatz' ), 'details.mxue-t[op
 $_GET = array( 'k' => 'zusatz', 'u' => 'w1' ); $mn = mxkt_l_gespraeche( 'zusatz' );
 pruefe( false !== strpos( $mn, 'mxlu-ue' ) && false !== strpos( $mn, mxkt_ue_name( 'w1' ) ), 'Menü: offene Übung steht unter ihrer Lektion' );
 $mm = mxkt_l_mobil(); pruefe( false !== strpos( $mm, 'mxlm-ue' ), 'Menü Handy: offene Übung steht unter ihrer Lektion' );
-$sk = mxkt_start_karte( mxkt_items()['w1'], 'w1' ); pruefe( false !== strpos( $sk, 'Übung starten' ) && false !== strpos( $sk, 'Kapitel 1 · Lektion 1.3' ), 'Übungsstart: Kopf und ein Knopf' );
+$sk = mxkt_start_karte( mxkt_items()['w1'], 'w1' ); pruefe( false !== strpos( $sk, 'Übung starten' ) && false === strpos( $sk, 'Kapitel 1 · Lektion 1.3' ), 'Übungsstart: ein Knopf, Kopf nicht doppelt' );
+pruefe( false !== strpos( mxkt_stufe_html( mxkt_items()['w1'] ), 'Kapitel 1 · Lektion 1.3' ), 'Übungsstart: Kopf oben' );
+pruefe( false === strpos( $mn, "'zusatz'" ) && false === strpos( $mn, '>Übungen</a>' ), 'Menü: Eintrag Übungen ausgeblendet' );
+pruefe( substr_count( $mn, 'mxlu-ue' ) === count( mxkt_ue_der_lektion( 'l1_3' ) ) && false !== strpos( $mn, 'mxlu-ue mxlu-an' ), 'Menü: alle Übungen der Lektion, die offene markiert' );
+$_GET = array( 'k' => 'l1_1' ); pruefe( substr_count( mxkt_l_gespraeche( 'l1_1' ), 'mxlu-ue' ) === count( mxkt_ue_der_lektion( 'l1_1' ) ), 'Menü: offene Lektion zeigt ihre Übungen' );
+$ek = mxkt_ende_karte( mxkt_items()['l1_1'], 'l1_1' ); pruefe( false !== strpos( $ek, 'Übungen (' ) && false !== strpos( $ek, '>Training</button>' ) && false !== strpos( $ek, '▶ Übung starten' ), 'Lektionsende: Knöpfe Übungen und Training' );
+pruefe( false !== strpos( mxkt_system_roh( 'w1' ), 'ÜBUNG: In diesem Gespräch geht es nur um diese eine Übung' ), 'Übungsgespräch: kein persönlicher Rückblick' );
 $_GET = array(); $lp = mxkt_lehrplan_tab_html(); pruefe( false !== strpos( $lp, 'mxlt-uel' ) && false !== strpos( $lp, 'Übung 1:' ), 'Lehrplan: Übungen nummeriert unter der Lektion' );
 // Seit 1.949.3: Zweitknöpfe auf hellen Karten gut lesbar
 pruefe( false !== strpos( mxkt_baukasten_css(), ':is(.mxkt-sk,.mxkt-ende,.mxue,.mxlt,.mxkt-zusd,.mxkt-nll) .mxk-btn.mxk-btn2{background:#fff8e6!important;color:#3a2a08!important' ), 'Lesbarkeit: Zweitknopf auf heller Karte dunkel' );
