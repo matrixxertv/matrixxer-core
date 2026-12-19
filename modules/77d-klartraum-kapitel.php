@@ -169,14 +169,14 @@ function mxkt_kap_nachlesen_inhalt( $id ) {
 	foreach ( mxkt_kap_qa( $id ) as $x ) { $q .= '<div class="mxkap-qa"><small>' . esc_html( $d['teile'][ (int) $x['t'] ]['titel'] ?? '' ) . '</small><p><b>Du:</b> ' . esc_html( $x['q'] ) . '</p><p><b>' . esc_html( mxkt_name() ) . ':</b> ' . esc_html( $x['a'] ) . '</p></div>'; }
 	$z = mxkt_kap_zus_frei( $id ) ? mxkt_kap_zus_inhalt( $id ) : '';
 	if ( '' === $o && '' === $q && '' === $z ) { return ''; }
-	$lt = '' === $o ? '' : ( '' !== $z ? '<details class="mxkap-ltd"><summary>📖 Ganzer Lehrtext</summary><div class="mxkap-lt">' . $o . '</div></details>' : '<div class="mxkap-lt">' . $o . '</div>' );
+	$lt = '' === $o ? '' : '<details class="mxkap-ltd"><summary>📖 Ganzer Lehrtext</summary><div class="mxkap-lt">' . $o . '</div></details>'; // seit 1.950.3 immer zugeklappt
 	return '<div class="mxkap-nl">' . ( '' !== $z ? '<div class="mxkap-zus mxkap-zin"><h4>📝 Das Wichtigste</h4>' . $z . '</div>' : '' ) . $lt . ( '' !== $q ? '<h4 class="mxkap-nlq">💬 Deine Fragen und Antworten</h4>' . $q : '' ) . '</div>';
 }
 function mxkt_kap_nachlesen( $id, $st, $offen = false ) {
 	$adm = mxkt_kap_admin_lesen();
 	if ( ! $adm && ! mxkt_kap_gesehen( $id ) ) { return ''; } // Lehrtext nachlesen erst, wenn die Lektion einmal durchgegangen wurde
 	$o = mxkt_kap_lehrtext( $id, $st );
-	return '' === $o ? '' : '<details class="mxk-card mxkap-d"' . ( $offen ? ' open' : '' ) . '><summary>' . ( $offen ? '📖 Lehrtext dieser Lektion' : '📖 Lehrtext nachlesen' ) . ( $adm ? ' <small class="mxkap-adm">Admin · ganzer Text</small>' : '' ) . '</summary><div class="mxkap-lt">' . $o . '</div></details>';
+	return '' === $o ? '' : '<details class="mxk-card mxkap-d"><summary>' . ( $offen ? '📖 Lehrtext dieser Lektion' : '📖 Lehrtext nachlesen' ) . ( $adm ? ' <small class="mxkap-adm">Admin · ganzer Text</small>' : '' ) . '</summary><div class="mxkap-lt">' . $o . '</div></details>';
 }
 function mxkt_kap_fragen_panel( $id ) {
 	$qa = mxkt_kap_qa( $id ); if ( ! $qa ) { return ''; } $d = mxkt_kap_lesen( $id ); $o = '';

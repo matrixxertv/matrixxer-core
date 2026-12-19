@@ -161,4 +161,6 @@ pruefe( false !== strpos( mxkt_baukasten_css(), ':is(.mxkt-sk,.mxkt-ende,.mxue,.
 // Seit 1.950.2: kurze Übungsnamen im Menü
 pruefe( 'Übung 7: Binaurale Beats' === mxkt_ue_menuname( 'k0b' ) && 'Übung 4: Achtsamkeit' === mxkt_ue_menuname( 'c0a' ), 'Menü: kurze Übungsnamen' );
 $lang = 0; foreach ( mxkt_items() as $id => $x ) { if ( 'training' === $x['typ'] && empty( $x['eigen'] ) && mb_strlen( mxkt_ue_kurzname( $id ) ) > 22 ) { $lang++; } } pruefe( 0 === $lang, 'Menü: alle Kurznamen höchstens 22 Zeichen' );
+// Seit 1.950.3: Lehrtext immer zugeklappt
+pruefe( false === strpos( mxkt_kap_nachlesen( 'l1_1', mxkt_kap_stand( 'l1_1' ), true ), '<details class="mxk-card mxkap-d" open' ), 'Lehrtext: immer zugeklappt' );
 echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
