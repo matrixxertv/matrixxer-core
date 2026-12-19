@@ -2518,7 +2518,12 @@ function mxkt_zusatz_html() {
 		$dn = $p['done'][ $id ] ?? null; $ist = $akt && $akt['id'] === $id; $t = mxkt_tage_soll( $it );
 		$kl = ( 'technik' === $it['art'] ? $t . ' Nächte' : $t . ' Tage' ) . ' · ' . ( $at[ $it['art'] ] ?? '' );
 		$w = ! empty( $it['grund'] ) ? 'Warum: ' . $it['grund'] : 'Von ' . $nm . ' aus deinem Gespräch ergänzt.'; if ( ! empty( $it['lek'] ) && isset( $items[ $it['lek'] ] ) ) { $w = 'Aus der Lektion „' . $items[ $it['lek'] ]['titel'] . '“ · ' . $w; } // seit 1.954.0
-		$z .= mxkt_l_zeile( $dn ? '✅' : ( $ist ? '👉' : '○' ), '<a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => 'zusatz', 'u' => $id ) ) ) . '">' . esc_html( $it['titel'] ) . '</a>', esc_html( $kl . ' · ' . ( $dn ? $dn['res'] : $w ) ), $par );
+		// seit 1.954.3: dunkle Schrift direkt am Element (lesbar auf der hellen Fläche) und ein klarer Knopf „Öffnen“
+		$dk = 'color:#1b1530!important;-webkit-text-fill-color:#1b1530!important;'; $gr = 'color:#4b4263!important;-webkit-text-fill-color:#4b4263!important;'; $url = esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => 'zusatz', 'u' => $id ) ) );
+		$z .= '<div class="mxue-zr" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;margin:0 0 8px;border:1px solid #c4b8ec;border-radius:14px;background:#fbf9ff;' . $dk . '">'
+			. '<span aria-hidden="true" style="' . $dk . 'font-size:1.1rem">' . ( $dn ? '✅' : '💡' ) . '</span>'
+			. '<div style="flex:1 1 240px;min-width:0"><b style="display:block;font-size:1rem;' . $dk . '">' . esc_html( $it['titel'] ) . '</b><small style="display:block;font-size:.85rem;line-height:1.4;' . $gr . '">' . esc_html( $kl . ' · ' . ( $dn ? $dn['res'] : $w ) ) . '</small></div>'
+			. '<a href="' . $url . '" style="display:inline-block;padding:8px 16px;border-radius:12px;background:#d9b95f!important;border:1px solid #b8932f!important;font-weight:700;text-decoration:none!important;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important">Öffnen ›</a>' . $par . '</div>';
 	}
 	return $z ?: '<p class="mxlu-k">Noch keine. Wenn ' . esc_html( $nm ) . ' dir im Gespräch eine zusätzliche Übung vorschlägt, steht sie hier mit dem Grund dazu.</p>';
 }
