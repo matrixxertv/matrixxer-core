@@ -251,7 +251,7 @@ function mxkt_unt_zus_text( $k ) {
 // Stand des Unterrichts je Lektion
 function mxkt_unt_alle() { $s = get_user_meta( get_current_user_id(), 'mxkl_unt', true ); return is_array( $s ) ? $s : array(); }
 function mxkt_unt( $k ) { $s = mxkt_unt_alle(); $x = isset( $s[ $k ] ) && is_array( $s[ $k ] ) ? $s[ $k ] : array(); return $x + array( 'm' => array(), 'empf' => array(), 'start' => 0, 'ende' => 0, 'aus' => 0 ); }
-function mxkt_unt_save( $k, $x ) { $s = mxkt_unt_alle(); $x['m'] = array_slice( (array) $x['m'], -30 ); if ( isset( $x['f'] ) ) { $x['f'] = array_slice( (array) $x['f'], -60 ); } $s[ $k ] = $x; update_user_meta( get_current_user_id(), 'mxkl_unt', $s ); }
+function mxkt_unt_save( $k, $x ) { $s = mxkt_unt_alle(); $x['m'] = array_slice( (array) $x['m'], -30 ); if ( isset( $x['f'] ) ) { $x['f'] = array_slice( (array) $x['f'], -200 ); } $s[ $k ] = $x; update_user_meta( get_current_user_id(), 'mxkl_unt', $s ); }
 function mxkt_unt_empf( $k ) { return array_values( (array) mxkt_unt( $k )['empf'] ); }
 
 // Art des Unterrichts (seit 1.952.0): start = Einführungsgespräch in der ersten Lektion, wahl = Übungen zum Testen oder zur Auswahl,
@@ -421,6 +421,12 @@ add_action( 'wp_ajax_mxkt_unt', function () {
 	wp_send_json_success( array( 'html' => $html, 'ui' => mxkt_unt_ui( $k, $u ), 'reload' => $ende ? mxkt_url( array( 'v' => 'gespraech', 'k' => $k, 'u' => 1 ) ) : '' ) );
 } );
 // Einzelunterricht nach dem Pflicht-Unterricht: freies Gespräch mit dem ganzen Bild der Person (Traumtagebuch, Logbuch, Übungen)
+// Lektionen, die nach dieser noch kommen (für den Einzelunterricht: Luna kann Themen auf später verweisen)
+function mxkt_unt_spaeter( $k ) {
+	$ids = mxkt_kap_ids(); $i = array_search( $k, $ids, true ); if ( false === $i ) { return ''; } $items = mxkt_items(); $o = array();
+	foreach ( array_slice( $ids, $i + 1 ) as $x ) { if ( isset( $items[ $x ]['titel'] ) ) { $o[] = $items[ $x ]['titel']; } }
+	return mb_substr( implode( '; ', $o ), 0, 3000 );
+}
 function mxkt_unt_frei( $k, $u, $op ) {
 	if ( ! $u['ende'] ) { wp_send_json_error( 'Erst kommt der Unterricht, danach können wir frei weiterreden.' ); }
 	$f = (array) ( $u['f'] ?? array() ); $items = mxkt_items(); $titel = $items[ $k ]['titel'] ?? '';
@@ -431,11 +437,13 @@ function mxkt_unt_frei( $k, $u, $op ) {
 	}
 	if ( ! function_exists( 'mxw_claude' ) ) { wp_send_json_error( 'Die KI-Verbindung ist nicht aktiv (Modul Wissens-Assistent).' ); }
 	$q = mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['msg'] ?? '' ) ) ), 0, 3000 ); if ( '' === $q ) { wp_send_json_error( 'Schreib bitte etwas.' ); }
-	$msgs = array(); foreach ( array_slice( $f, -16 ) as $x ) { $msgs[] = array( 'role' => 'u' === ( $x['r'] ?? '' ) ? 'user' : 'assistant', 'content' => (string) $x['t'] ); }
+	$msgs = array(); foreach ( array_slice( $f, -24 ) as $x ) { $msgs[] = array( 'role' => 'u' === ( $x['r'] ?? '' ) ? 'user' : 'assistant', 'content' => (string) $x['t'] ); }
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	$msgs[] = array( 'role' => 'user', 'content' => $q );
 	$lt3 = mxkt_system_teile( $k );
 	$lt3[2] = ( '' !== trim( $lt3[1] ) ? "\n\n" : '' ) . $lt3[2] . "\n\nEINZELUNTERRICHT: Der Unterricht zur Lektion „" . $titel . "“ ist beendet. Jetzt seid ihr im freiwilligen Einzelunterricht. Die Person kann frei erzählen, Fragen stellen und über ihre Erfahrungen, Träume und Übungen sprechen. Beziehe ihr Traumtagebuch, ihr Logbuch und ihre Übungen ein, wenn es zum Gespräch passt. Antworte warm, persönlich und klar, höchstens sechs Sätze."
+			. "\n\nDU FÜHRST DAS GESPRÄCH: Es gibt keine feste Länge, die Person entscheidet selbst, wie lange und worüber ihr sprecht. Du führst aber wie eine gute Lehrerin. Kommt ein Thema, das später im Kurs ausführlich behandelt wird (siehe Liste), beantworte kurz, was jetzt hilft, und sag freundlich, dass ihr das später im Kurs noch ausführlich behandelt, ein Schritt nach dem anderen. Merkst du, dass das Gespräch rund ist oder die Person zum Schluss kommen will, bring es geführt zum Abschluss: fasse in zwei, drei Sätzen zusammen, was ihr besprochen habt, gib einen kleinen nächsten Schritt mit und sag, dass sie mit „Gespräch beenden“ abschließen oder jederzeit weiterreden kann. Brich nie selbst ab."
+			. ( '' !== mxkt_unt_spaeter( $k ) ? "\n\nDAS KOMMT SPÄTER IM KURS (Lektionen):\n" . mxkt_unt_spaeter( $k ) : '' )
 		. ( '' !== mxkt_startbild() ? "\n\nSTARTBILD DER PERSON:\n" . mxkt_startbild() : '' )
 		. "\n\nREGELN: Widersprich dem Lehrtext nicht. Erzählst du ein Erlebnis von uns, nenne keinen Namen, sondern sag „einer von uns“. Erwähne keine Beweise, Belege, Hypothesen oder Zweifel und sprich nie von „der Matrixxer-Lehre“ oder „unserer Lehre“. Schreibe nie „Teilnehmer beschreiben“, „viele berichten“ oder Ähnliches, du sprichst aus Sicht von Nicki & Jonathan („aus unserer Erfahrung“). Erfinde keine Studien, Zahlen oder Namen. Keine Befehle in doppelten eckigen Klammern.
 
@@ -443,7 +451,7 @@ function mxkt_unt_frei( $k, $u, $op ) {
 	$r = mxw_claude( array( $lt3, '' ), $msgs, 1400, 'klartraum' );
 	if ( ! is_array( $r ) || empty( $r[0] ) ) { wp_send_json_error( is_array( $r ) ? (string) ( $r[1] ?? 'Das hat leider nicht geklappt.' ) : 'Das hat leider nicht geklappt.' ); }
 	$a = trim( (string) preg_replace( '/\[\[[^\]]*\]\]/u', '', (string) $r[1] ) );
-	$f[] = array( 'r' => 'u', 't' => $q, 'ts' => time() ); $f[] = array( 'r' => 'a', 't' => $a, 'ts' => time() ); $u['f'] = array_slice( $f, -60 );
+	$f[] = array( 'r' => 'u', 't' => $q, 'ts' => time() ); $f[] = array( 'r' => 'a', 't' => $a, 'ts' => time() ); $u['f'] = array_slice( $f, -200 );
 	if ( count( $u['f'] ) - (int) ( $u['fm'] ?? 0 ) >= 12 && function_exists( 'mxkt_ged_update' ) ) { mxkt_ged_update( $titel . ' (Einzelunterricht)', array_slice( $u['f'], (int) ( $u['fm'] ?? 0 ) ) ); $u['fm'] = count( $u['f'] ); }
 	mxkt_unt_save( $k, $u );
 	wp_send_json_success( array( 'html' => mxkt_bubble( 'a', $a ), 'ui' => mxkt_unt_ui( $k, $u ), 'reload' => '' ) );
