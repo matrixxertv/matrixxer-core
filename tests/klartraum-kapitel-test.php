@@ -124,4 +124,8 @@ $k13 = mxkt_kap_kern( 'l1_3' ); pruefe( false !== strpos( $zu, esc_html( $k13[0]
 $lu = mxkt_lehrtexte_tab_html( 'lt' ); pruefe( false === strpos( $lu, 'data-k="l11_5"' ) && false !== strpos( $lu, 'data-k="l1_3"' ), 'Nutzer: Lehrtext nur für vorgetragene Lektionen' );
 pruefe( false !== strpos( $kh, 'Das Wichtigste' ), 'Nachlesen: Zusammenfassung bei abgeschlossener Lektion' );
 unset( $GLOBALS['MXT_ADMIN'] );
+// Seit 1.947.3: keine doppelte Teil-Überschrift, Zuklappen-Knopf
+$GLOBALS['MXT_ADMIN'] = true; $lt13 = mxkt_kap_lehrtext( 'l1_3', mxkt_kap_stand( 'l1_3' ) ); unset( $GLOBALS['MXT_ADMIN'] );
+pruefe( 1 === substr_count( $lt13, 'Beobachte es selbst' ), 'Lehrtext: Teil „Beobachte es selbst“ steht nur einmal' );
+pruefe( false !== strpos( mxkt_lehrtexte_tab_html( 'zus' ), 'mxkt-zuk' ) && false !== strpos( mxkt_lehrtexte_tab_html( 'lt' ), 'window.mxktZuk' ), 'Zuklappen-Knopf in Lehrtexten und Zusammenfassungen' );
 echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );

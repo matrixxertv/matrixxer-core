@@ -1247,8 +1247,9 @@ function mxkt_kacheln( $aktuell ) {
 		$nl .= '<details class="mxtf-b"><summary>' . ( isset( $p['done'][ $key ] ) ? '✔ ' : '' ) . esc_html( $items[ $key ]['titel'] ) . '</summary><div style="padding:0 14px 14px">';
 		if ( '' !== $kap ) { $nl .= ( $kcss ? '' : mxkt_kap_css() ) . $kap; $kcss = true; }
 		else { $nl .= '<div class="mxtf-chat" style="max-height:none">'; foreach ( $c as $m ) { $nl .= mxkt_bubble( $m['r'], $m['t'] ); } $nl .= '</div>'; }
-		$nl .= '</div></details>';
+		$nl .= ( function_exists( 'mxkt_zuklappen_knopf' ) ? '<style>.mxkt-zuk{display:block;width:100%;margin:12px 0 2px;padding:10px;border:1px solid #c4b8ec;border-radius:12px;background:#ece6f9;color:#3b2a8a!important;-webkit-text-fill-color:#3b2a8a!important;font-weight:700;cursor:pointer}</style>' . mxkt_zuklappen_knopf() : '' ) . '</div></details>';
 	}
+	if ( '' !== $nl && function_exists( 'mxkt_zuklappen_js' ) ) { $nl .= mxkt_zuklappen_js(); }
 	if ( '' === $nl ) { $nl = '<p class="mxk-small" style="margin:10px 0 0">Noch keine frühere Stunde. Danach kannst du hier jedes Gespräch einzeln nachlesen.</p>'; }
 	$al = '';
 	foreach ( $plan as $mid => $m ) {

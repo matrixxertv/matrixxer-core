@@ -158,7 +158,7 @@ function mxkt_kap_lehrtext( $id, $st ) {
 		$bis = $fertig || $ti < $st['t'] ? count( $t['abschnitte'] ) : ( $ti === $st['t'] ? ( $st['fr'] ? count( $t['abschnitte'] ) : $st['a'] ) : 0 );
 		if ( $bis <= 0 ) { continue; }
 		$o .= '<h4>' . esc_html( $t['titel'] ) . '</h4>';
-		for ( $i = 0; $i < $bis; $i++ ) { $o .= '<h5>' . esc_html( $t['abschnitte'][ $i ]['h'] ) . '</h5>' . mxkt_kap_para( $t['abschnitte'][ $i ]['text'] ); }
+		for ( $i = 0; $i < $bis; $i++ ) { $ah = (string) $t['abschnitte'][ $i ]['h']; $o .= ( $ah !== $t['titel'] ? '<h5>' . esc_html( $ah ) . '</h5>' : '' ) . mxkt_kap_para( $t['abschnitte'][ $i ]['text'] ); }
 		if ( ( $fertig || $ti < $st['t'] || ( $ti === $st['t'] && $st['fr'] ) ) && '' !== (string) ( $t['frage'] ?? '' ) ) { $o .= '<p class="mxkap-afr"><b>Fragenrunde:</b> ' . esc_html( $t['frage'] ) . '</p>'; }
 	}
 	return $o;
@@ -278,7 +278,7 @@ function mxkt_lehrtexte_tab_html( $art ) {
 				$body = $ok ? '<div class="mxkt-nlb" data-k="' . esc_attr( $id ) . '"><p class="mxkap-zu">Wird geladen …</p></div>' : '<p class="mxkap-zu">🔒 Der Lehrtext steht hier, sobald Luna dir die Lektion vorgetragen hat.</p>';
 			}
 			if ( $ok ) { $f++; }
-			$z .= '<details class="mxkt-nll' . ( $ok ? '' : ' zu' ) . '"><summary>' . ( $ok ? '' : '🔒 ' ) . esc_html( $it['titel'] ) . '</summary><div class="mxkt-nli">' . $body . '</div></details>';
+			$z .= '<details class="mxkt-nll' . ( $ok ? '' : ' zu' ) . '"><summary>' . ( $ok ? '' : '🔒 ' ) . esc_html( $it['titel'] ) . '</summary><div class="mxkt-nli">' . $body . ( $ok ? mxkt_zuklappen_knopf() : '' ) . '</div></details>';
 		}
 		if ( ! $n ) { continue; } $alle += $n; $frei += $f;
 		$o .= '<details class="mxlt-d"><summary><h3>' . esc_html( (string) $m['titel'] ) . ' <em style="font-style:normal;font-size:.8rem;color:#4a3a8a">· ' . $f . ' von ' . $n . '</em></h3></summary>' . $z . '</details>';
@@ -289,6 +289,11 @@ function mxkt_lehrtexte_tab_html( $art ) {
 	$q = 'html body .mxkt.mxkt.mxkt .mxlt ';
 	$css = '<style>' . $q . '{background:#ece6f9;border:1px solid #b7a9e3;border-top:4px solid #d9b95f;color:#1b1530;border-radius:16px;padding:18px 22px;margin:0 0 14px;box-sizing:border-box}' . $q . 'h3{margin:10px 0 6px;font-size:1.15rem;line-height:1.3;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}' . $q . 'h3 em{color:#4a3a8a!important;-webkit-text-fill-color:#4a3a8a!important}' . $q . 'summary{cursor:pointer}' . $q . '.mxlt-d>summary{list-style:none;display:flex;align-items:center;gap:8px;margin:0}' . $q . '.mxlt-d>summary::-webkit-details-marker{display:none}' . $q . '.mxlt-d>summary::after{content:"▾";margin-left:auto;color:#4a3a8a;transition:transform .15s}' . $q . '.mxlt-d[open]>summary::after{transform:rotate(180deg)}' . $q . '.mxlt-d{margin:0 0 8px}' . $q . '.mxlt-d>summary{padding:10px 14px;border-radius:12px;background:#ddd3f7;border:1px solid #c4b8ec}' . $q . '.mxlt-d>summary h3{margin:0;font-size:1.05rem}' . $q . '.mxlt-d[open]>summary{margin:0 0 8px}' . $q . '.mxkt-nlh,' . $q . '.mxkt-nlh b{color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}' . $q . '.mxkt-nlh{margin:0 0 12px}' . $q . '.mxkt-nlh b{display:block;font-size:1.15rem;margin:0 0 4px}' . $q . '.mxkt-nlh span{display:block;font-size:.92rem;color:#4b4263!important;-webkit-text-fill-color:#4b4263!important}'
 		. $q . '.mxkt-nll{margin:0 0 8px;padding:10px 14px;border:1px solid #d6cdf0;border-radius:14px;background:#fbf9ff}' . $q . '.mxkt-nll>summary{font-weight:700;font-size:1rem;line-height:1.35;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}' . $q . '.mxkt-nll.zu>summary{opacity:.6}'
-		. $q . '.mxkt-nli{padding:8px 0 2px}' . $q . '.mxkt-nli *{color:#241a4a!important;-webkit-text-fill-color:#241a4a!important}' . $q . '.mxkap-zu{margin:4px 0;font-size:.9rem;opacity:.8}' . $q . '.mxkap-lt h4{margin:14px 0 4px;font-size:1.05rem}' . $q . '.mxkap-lt h5{margin:10px 0 2px;font-size:.95rem}' . $q . '.mxkap-lt p{margin:0 0 .7em;line-height:1.5}' . $q . '.mxkap-zt{margin:0 0 12px}' . $q . '.mxkap-zt b{display:block;margin:0 0 2px}' . $q . '.mxkap-zt p{margin:0 0 3px;line-height:1.45}' . $q . '.mxkap-zt small{display:block;font-size:.82rem;line-height:1.4;opacity:.75}</style>';
-	return mxkt_kap_css() . $css . '<div class="mxlt">' . $kopf . $o . '</div>' . $js;
+		. $q . '.mxkt-nli{padding:8px 0 2px}' . $q . '.mxkt-nli *{color:#241a4a!important;-webkit-text-fill-color:#241a4a!important}' . $q . '.mxkt-zuk{display:block;width:100%;margin:12px 0 2px;padding:10px;border:1px solid #c4b8ec;border-radius:12px;background:#ece6f9;color:#3b2a8a!important;-webkit-text-fill-color:#3b2a8a!important;font-weight:700;font-size:.95rem;cursor:pointer}' . $q . '.mxkap-zu{margin:4px 0;font-size:.9rem;opacity:.8}' . $q . '.mxkap-lt h4{margin:14px 0 4px;font-size:1.05rem}' . $q . '.mxkap-lt h5{margin:10px 0 2px;font-size:.95rem}' . $q . '.mxkap-lt p{margin:0 0 .7em;line-height:1.5}' . $q . '.mxkap-zt{margin:0 0 12px}' . $q . '.mxkap-zt b{display:block;margin:0 0 2px}' . $q . '.mxkap-zt p{margin:0 0 3px;line-height:1.45}' . $q . '.mxkap-zt small{display:block;font-size:.82rem;line-height:1.4;opacity:.75}</style>';
+	return mxkt_kap_css() . $css . '<div class="mxlt">' . $kopf . $o . '</div>' . $js . mxkt_zuklappen_js();
+}
+// Knopf am Ende eines aufgeklappten Textes: klappt zu und springt zurück zur Überschrift (vor allem fürs Handy)
+function mxkt_zuklappen_knopf() { return '<button type="button" class="mxkt-zuk">▲ Zuklappen</button>'; }
+function mxkt_zuklappen_js() {
+	return '<script>(function(){if(window.mxktZuk)return;window.mxktZuk=1;document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest(".mxkt-zuk"):null;if(!b)return;e.preventDefault();var d=b.closest("details");if(!d)return;d.open=false;var s=d.querySelector("summary")||d;var y=s.getBoundingClientRect().top+window.pageYOffset-90;window.scrollTo({top:y<0?0:y,behavior:"smooth"})})})();</script>';
 }
