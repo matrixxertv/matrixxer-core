@@ -112,4 +112,16 @@ pruefe( false !== strpos( $kh, esc_html( $d13['teile'][0]['abschnitte'][0]['h'] 
 pruefe( false !== strpos( $kh, esc_html( end( $d13['teile'] )['titel'] ) ), 'Nachlesen: letzter Teil von l1_3 steht drin' );
 pruefe( false !== strpos( $kh, 'Testfrage zum Schlaf' ) && false !== strpos( $kh, 'Testantwort von Luna' ), 'Nachlesen: eigene Fragen und Antworten stehen drin' );
 unset( $GLOBALS['MXT_ADMIN'] );
+// Seit 1.947.0: Zusammenfassungen (je Teil die Kernaussage) und die Seiten Lehrtexte und Zusammenfassungen
+$ohne = array(); foreach ( mxkt_items() as $zid => $zit ) { if ( 'lektion' !== $zit['typ'] || ! mxkt_kap_ist( $zid ) ) { continue; } foreach ( mxkt_kap_kern( $zid ) as $zx ) { if ( '' === $zx['kern'] ) { $ohne[] = $zid . ' ' . $zx['titel']; } } }
+pruefe( ! $ohne, 'Jeder Teil hat eine Kernaussage für die Zusammenfassung' . ( $ohne ? ': ' . implode( ', ', array_slice( $ohne, 0, 8 ) ) : '' ) );
+$za = mxkt_lehrtexte_tab_html( 'zus' ); $kern115 = mxkt_kap_kern( 'l11_5' );
+pruefe( false !== strpos( $za, esc_html( $kern115[0]['kern'] ) ), 'Admin: Zusammenfassungen zeigen auch l11_5' );
+$la = mxkt_lehrtexte_tab_html( 'lt' ); pruefe( false !== strpos( $la, 'data-k="l11_5"' ) && false !== strpos( $la, 'mxkt_nl' ), 'Admin: Lehrtexte laden l11_5 beim Aufklappen' );
+$GLOBALS['MXT_ADMIN'] = false;
+$zu = mxkt_lehrtexte_tab_html( 'zus' ); pruefe( false === strpos( $zu, esc_html( $kern115[0]['kern'] ) ) && false !== strpos( $zu, '🔒 Die Zusammenfassung' ), 'Nutzer: Zusammenfassung von l11_5 erst nach Abschluss' );
+$k13 = mxkt_kap_kern( 'l1_3' ); pruefe( false !== strpos( $zu, esc_html( $k13[0]['kern'] ) ), 'Nutzer: Zusammenfassung der abgeschlossenen Lektion l1_3 steht da' );
+$lu = mxkt_lehrtexte_tab_html( 'lt' ); pruefe( false === strpos( $lu, 'data-k="l11_5"' ) && false !== strpos( $lu, 'data-k="l1_3"' ), 'Nutzer: Lehrtext nur für vorgetragene Lektionen' );
+pruefe( false !== strpos( $kh, 'Das Wichtigste' ), 'Nachlesen: Zusammenfassung bei abgeschlossener Lektion' );
+unset( $GLOBALS['MXT_ADMIN'] );
 echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
