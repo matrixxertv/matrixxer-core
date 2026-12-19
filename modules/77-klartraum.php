@@ -912,6 +912,8 @@ function mxkt_baukasten_css() {
 	/* Knöpfe: Gold gefüllt = Hauptknopf, dünn umrandet = alles andere */
 	. $q . ':is(.mxk-btn,a.mxk-btn,button.mxk-btn){background:var(--g)!important;background-image:none!important;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important;border:1px solid #b8932f!important;border-radius:14px!important;font-weight:800!important;box-shadow:none!important;text-decoration:none!important}'
 	. $q . '.mxk-btn.mxk-btn2{background:transparent!important;color:var(--gl)!important;-webkit-text-fill-color:var(--gl)!important;border:1px solid var(--ln)!important}'
+	/* Seit 1.949.3: Zweitknöpfe auf hellen Karten (Übungsstart, Übungsliste, Lehrtexte, Stundenende) dunkel statt hellgold */
+	. $q . ':is(.mxkt-sk,.mxkt-ende,.mxue,.mxlt,.mxkt-zusd,.mxkt-nll) .mxk-btn.mxk-btn2{background:#fff8e6!important;color:#3a2a08!important;-webkit-text-fill-color:#3a2a08!important;border:1px solid #8a7440!important}'
 	. $q . ':is(.mxk-card,.mxkt-hk,.mxst-jd,details.mxkt-m) .mxk-btn.mxk-btn2{color:var(--cg)!important;-webkit-text-fill-color:var(--cg)!important;border-color:#7a67c8!important}'
 	. $q . '.mxst-go{display:block;margin:14px 0 0;padding:13px 16px;text-align:center;box-sizing:border-box}'
 	. $q . '.mxst-jd .mxst-go,' . $q . '.mxst-jd .mxst-go *{color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}'

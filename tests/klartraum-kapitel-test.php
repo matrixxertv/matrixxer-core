@@ -142,4 +142,6 @@ $GLOBALS['MXT_ADMIN'] = true; $ue = mxkt_uebungen_nach_kapitel_html();
 pruefe( substr_count( $ue, 'class="mxue-lk"' ) >= 40 && false === strpos( $ue, 'Weitere Übungen des Kapitels' ), 'Übungen: jede Übung steht unter ihrer Lektion' );
 foreach ( array( 'Morgens', 'Tagsüber', 'Abends', 'Nachts' ) as $b ) { pruefe( false !== strpos( $ue, '</span> ' . $b . '</div>' ), 'Übungen: Bereich ' . $b ); }
 pruefe( false !== strpos( mxkt_kern_zusatz_seite( 'zusatz' ), 'details.mxue-t[open]{grid-column:1/-1}' ), 'Übungen: aufgeklappt über die ganze Breite' );
+// Seit 1.949.3: Zweitknöpfe auf hellen Karten gut lesbar
+pruefe( false !== strpos( mxkt_baukasten_css(), ':is(.mxkt-sk,.mxkt-ende,.mxue,.mxlt,.mxkt-zusd,.mxkt-nll) .mxk-btn.mxk-btn2{background:#fff8e6!important;color:#3a2a08!important' ), 'Lesbarkeit: Zweitknopf auf heller Karte dunkel' );
 echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
