@@ -158,4 +158,7 @@ pruefe( false !== strpos( mxkt_system_roh( 'w1' ), 'ÜBUNG: In diesem Gespräch 
 $_GET = array(); $lp = mxkt_lehrplan_tab_html(); pruefe( false !== strpos( $lp, 'mxlt-uel' ) && false !== strpos( $lp, 'Übung 1:' ), 'Lehrplan: Übungen nummeriert unter der Lektion' );
 // Seit 1.949.3: Zweitknöpfe auf hellen Karten gut lesbar
 pruefe( false !== strpos( mxkt_baukasten_css(), ':is(.mxkt-sk,.mxkt-ende,.mxue,.mxlt,.mxkt-zusd,.mxkt-nll) .mxk-btn.mxk-btn2{background:#fff8e6!important;color:#3a2a08!important' ), 'Lesbarkeit: Zweitknopf auf heller Karte dunkel' );
+// Seit 1.950.2: kurze Übungsnamen im Menü
+pruefe( 'Übung 7: Binaurale Beats' === mxkt_ue_menuname( 'k0b' ) && 'Übung 4: Achtsamkeit' === mxkt_ue_menuname( 'c0a' ), 'Menü: kurze Übungsnamen' );
+$lang = 0; foreach ( mxkt_items() as $id => $x ) { if ( 'training' === $x['typ'] && empty( $x['eigen'] ) && mb_strlen( mxkt_ue_kurzname( $id ) ) > 22 ) { $lang++; } } pruefe( 0 === $lang, 'Menü: alle Kurznamen höchstens 22 Zeichen' );
 echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
