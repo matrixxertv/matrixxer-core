@@ -137,4 +137,9 @@ pruefe( false !== strpos( mxkt_vs_text(), '[l1_3]' ) && false !== strpos( mxkt_v
 pruefe( substr_count( $vl, 'class="mxvs-d"' ) === substr_count( $vl, 'data-k="' ) - 0 || substr_count( $vl, 'class="mxvs-d"' ) >= 102, 'Notizen: Feld unter jedem Lehrtext' );
 $GLOBALS['MXT_ADMIN'] = false; $vu = mxkt_lehrtexte_tab_html( 'lt' ); pruefe( false === strpos( $vu, 'class="mxvs-d"' ) && false === strpos( $vu, 'mxvs-top' ), 'Notizen: Nutzer sehen kein Notizfeld' ); unset( $GLOBALS['MXT_ADMIN'] );
 update_option( 'mxkt_vorschlaege', array() );
+// Seit 1.949.2: Übungen je Kapitel nach Lektion und Tagesbereich
+$GLOBALS['MXT_ADMIN'] = true; $ue = mxkt_uebungen_nach_kapitel_html();
+pruefe( substr_count( $ue, 'class="mxue-lk"' ) >= 40 && false === strpos( $ue, 'Weitere Übungen des Kapitels' ), 'Übungen: jede Übung steht unter ihrer Lektion' );
+foreach ( array( 'Morgens', 'Tagsüber', 'Abends', 'Nachts' ) as $b ) { pruefe( false !== strpos( $ue, '</span> ' . $b . '</div>' ), 'Übungen: Bereich ' . $b ); }
+pruefe( false !== strpos( mxkt_kern_zusatz_seite( 'zusatz' ), 'details.mxue-t[open]{grid-column:1/-1}' ), 'Übungen: aufgeklappt über die ganze Breite' );
 echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
