@@ -128,4 +128,5 @@ unset( $GLOBALS['MXT_ADMIN'] );
 $GLOBALS['MXT_ADMIN'] = true; $lt13 = mxkt_kap_lehrtext( 'l1_3', mxkt_kap_stand( 'l1_3' ) ); unset( $GLOBALS['MXT_ADMIN'] );
 pruefe( 1 === substr_count( $lt13, 'Beobachte es selbst' ), 'Lehrtext: Teil „Beobachte es selbst“ steht nur einmal' );
 pruefe( false !== strpos( mxkt_lehrtexte_tab_html( 'zus' ), 'mxkt-zuk' ) && false !== strpos( mxkt_lehrtexte_tab_html( 'lt' ), 'window.mxktZuk' ), 'Zuklappen-Knopf in Lehrtexten und Zusammenfassungen' );
+pruefe( false !== strpos( mxkt_lehrtexte_tab_html( 'lt' ), 'Zusammenfassung der Lektion' ), 'Lehrtexte: Knopf für die Zusammenfassung über Zuklappen' );
 echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
