@@ -111,6 +111,32 @@ function mxcs_ruhepol() {
 	}
 	return $r;
 }
+// Seit 1.949.0: Klartraum mit Luna und Grundkurs mit Alma. Rückgabe je Zeile array( 7 Tage, 30 Tage, insgesamt, datiert ); jede Nutzung ein Eintrag
+function mxcs_kurse() {
+	$ts7 = time() - 7 * DAY_IN_SECONDS; $ts30 = time() - 30 * DAY_IN_SECONDS;
+	$r = array(); foreach ( array( 'kt_beg', 'kt_done', 'kt_frage', 'kt_ue', 'kt_ue_done', 'kt_lt', 'kt_zus', 'gk_beg', 'gk_done', 'gk_frage' ) as $k ) { $r[ $k ] = array( array(), array(), array(), true ); }
+	$put = function ( $k, $uid, $t ) use ( &$r, $ts7, $ts30 ) { $r[ $k ][2][] = $uid; if ( $t <= 0 ) { return; } /* ältere Einträge ohne Datum zählen nur bei „gesamt“ */ if ( $t >= $ts7 ) { $r[ $k ][0][] = $uid; } if ( $t >= $ts30 ) { $r[ $k ][1][] = $uid; } };
+	$meta = function ( $key ) { return mxcs_rows( $GLOBALS['wpdb']->prepare( "SELECT user_id, meta_value FROM {$GLOBALS['wpdb']->usermeta} WHERE meta_key=%s", $key ) ); };
+	$items = function_exists( 'mxkt_items' ) ? mxkt_items() : array();
+	$lek = function ( $id ) use ( $items ) { return isset( $items[ $id ] ) && 'lektion' === $items[ $id ]['typ']; };
+	$ueb = function ( $id ) use ( $items ) { return isset( $items[ $id ] ) && 'training' === $items[ $id ]['typ']; };
+	// Klartraum: Lektion begonnen (erster Eintrag im Gespräch), abgeschlossen, Übung begonnen und abgeschlossen
+	foreach ( $meta( 'mxkl_chat' ) as $x ) { $v = maybe_unserialize( $x->meta_value ); if ( ! is_array( $v ) ) { continue; } foreach ( $v as $id => $c ) { if ( ! $lek( (string) $id ) || ! is_array( $c ) || ! $c ) { continue; } $f = reset( $c ); $put( 'kt_beg', (int) $x->user_id, (int) ( $f['ts'] ?? 0 ) ); } }
+	foreach ( $meta( 'mxkl_prog' ) as $x ) {
+		$v = maybe_unserialize( $x->meta_value ); if ( ! is_array( $v ) ) { continue; } $uid = (int) $x->user_id;
+		foreach ( (array) ( $v['done'] ?? array() ) as $id => $d ) { $t = (int) ( is_array( $d ) ? ( $d['ts'] ?? 0 ) : 0 ); if ( $lek( (string) $id ) ) { $put( 'kt_done', $uid, $t ); } elseif ( $ueb( (string) $id ) ) { $put( 'kt_ue_done', $uid, $t ); } }
+		foreach ( (array) ( $v['start'] ?? array() ) as $id => $d ) { if ( $ueb( (string) $id ) ) { $put( 'kt_ue', $uid, is_numeric( $d ) ? (int) $d : (int) ( strtotime( (string) $d . ' 12:00:00' ) ?: 0 ) ); } }
+	}
+	foreach ( $meta( 'mxkl_kapqa' ) as $x ) { $v = maybe_unserialize( $x->meta_value ); if ( ! is_array( $v ) ) { continue; } foreach ( $v as $l ) { foreach ( (array) $l as $q ) { if ( is_array( $q ) ) { $put( 'kt_frage', (int) $x->user_id, (int) ( $q['ts'] ?? 0 ) ); } } } }
+	foreach ( $meta( 'mxkl_les' ) as $x ) { $v = maybe_unserialize( $x->meta_value ); if ( ! is_array( $v ) ) { continue; } foreach ( $v as $e ) { if ( is_array( $e ) && in_array( $e['w'] ?? '', array( 'lt', 'zus' ), true ) ) { $put( 'kt_' . $e['w'], (int) $x->user_id, (int) ( $e['ts'] ?? 0 ) ); } } }
+	// Grundkurs mit Alma: Kapitel begonnen (seit 1.949.0 mit Datum), abgeschlossen, Frage gestellt
+	foreach ( $meta( 'mxagk_vt' ) as $x ) {
+		$v = maybe_unserialize( $x->meta_value ); if ( ! is_array( $v ) ) { continue; } $uid = (int) $x->user_id;
+		foreach ( $v as $st ) { if ( ! is_array( $st ) ) { continue; } $put( 'gk_beg', $uid, (int) ( $st['beg'] ?? 0 ) ); if ( ! empty( $st['done'] ) ) { $put( 'gk_done', $uid, (int) $st['done'] > 1 ? (int) $st['done'] : 0 ); } }
+	}
+	foreach ( $meta( 'mxagk_vtqa' ) as $x ) { $v = maybe_unserialize( $x->meta_value ); if ( ! is_array( $v ) ) { continue; } foreach ( $v as $l ) { foreach ( (array) $l as $q ) { if ( is_array( $q ) ) { $put( 'gk_frage', (int) $x->user_id, (int) ( $q['ts'] ?? 0 ) ); } } } }
+	return $r;
+}
 function mxcs_ts_tag( $k, $x ) { return strtotime( (string) $k . ' 12:00:00' ) ?: 0; }
 function mxcs_ts_feld( $k, $x ) { return is_array( $x ) ? (int) ( $x['ts'] ?? 0 ) : 0; }
 
@@ -327,6 +353,19 @@ function mxcs_daten() {
 	}
 	$add( 'Mentor Portal', 'Meine Analyse: KI-Analyse erstellt', array( $k7, $k30, $ka, true ), false );
 
+	// Seit 1.949.0: die beiden Kurse im Mentor Portal, je mit eigenem Bereich
+	$ku = mxcs_kurse();
+	$add( 'Klartraum mit Luna', 'Lektion begonnen', $ku['kt_beg'], false );
+	$add( 'Klartraum mit Luna', 'Lektion abgeschlossen', $ku['kt_done'], false );
+	$add( 'Klartraum mit Luna', 'Frage in der Fragenrunde gestellt', $ku['kt_frage'], false );
+	$add( 'Klartraum mit Luna', 'Übung begonnen', $ku['kt_ue'], false );
+	$add( 'Klartraum mit Luna', 'Übung abgeschlossen', $ku['kt_ue_done'], false );
+	$add( 'Klartraum mit Luna', 'Lehrtext gelesen (seit 19.12.2026)', $ku['kt_lt'], false );
+	$add( 'Klartraum mit Luna', 'Zusammenfassung gelesen (seit 19.12.2026)', $ku['kt_zus'], false );
+	$add( 'Grundkurs mit Alma', 'Kapitel begonnen', $ku['gk_beg'], false );
+	$add( 'Grundkurs mit Alma', 'Kapitel abgeschlossen', $ku['gk_done'], false );
+	$add( 'Grundkurs mit Alma', 'Frage an Alma im Kapitel gestellt', $ku['gk_frage'], false );
+
 	// 9. Zähler (ohne Meditation und Atmen, die stehen bei Relax)
 	if ( function_exists( 'mxz_t' ) && function_exists( 'mxz_liste' ) ) {
 		foreach ( mxz_liste() as $c ) {
@@ -348,7 +387,7 @@ function mxcs_farben() {
 	return array(
 		'52-Wochen-Programm' => array( '#2f6fd1', '#e8f0fc' ), 'Beobachter' => array( '#5b4b9a', '#ece9f6' ), 'Logbuch' => array( '#b8891c', '#fbf3df' ),
 		'Nachtlabor' => array( '#26307a', '#e6e8f7' ), 'Medialität' => array( '#0f8a6a', '#e0f5ee' ), 'Schnelleintrag' => array( '#b8860b', '#fdf6df' ), 'Relax' => array( '#1f8fb5', '#e3f4fa' ), 'Austausch und FLUX' => array( '#1a7f37', '#e4f4e8' ),
-		'KI-Analyse und Nutzung' => array( '#d9710f', '#fdeedd' ), 'Zähler' => array( '#55677a', '#eaeef2' ), 'Academy' => array( '#6a4c93', '#efe9f6' ), 'Weitere Bereiche' => array( '#55677a', '#eaeef2' ), 'Selbsterkenntnis' => array( '#b0603a', '#f8ebe4' ), 'Kostenlose Angebote' => array( '#a14f8c', '#f8e9f3' ), 'Blog' => array( '#b4234a', '#fde8ee' ), 'Mentor Portal' => array( '#0f766e', '#e3f4f2' ),
+		'KI-Analyse und Nutzung' => array( '#d9710f', '#fdeedd' ), 'Klartraum mit Luna' => array( '#3b2a8a', '#ece6f9' ), 'Grundkurs mit Alma' => array( '#8a5a1f', '#f8eedf' ), 'Zähler' => array( '#55677a', '#eaeef2' ), 'Academy' => array( '#6a4c93', '#efe9f6' ), 'Weitere Bereiche' => array( '#55677a', '#eaeef2' ), 'Selbsterkenntnis' => array( '#b0603a', '#f8ebe4' ), 'Kostenlose Angebote' => array( '#a14f8c', '#f8e9f3' ), 'Blog' => array( '#b4234a', '#fde8ee' ), 'Mentor Portal' => array( '#0f766e', '#e3f4f2' ),
 	);
 }
 // Gemeinsame Darstellung für den Admin-Bereich und die Admin-App
@@ -415,7 +454,7 @@ function mxcs_html( $d, $neu_url ) {
 		foreach ( $top as $i => $t ) { $h .= '<tr style="border-top:1px solid #f6eee6"><td style="padding:9px 14px;font-size:14px;color:#14112b"><b>' . ( $i + 1 ) . '.</b> ' . esc_html( $t[0] ) . ' <small style="color:#6b6585">· ' . esc_html( $t[1] ) . '</small></td><td style="text-align:center;padding:7px 4px;font-size:15px;font-weight:700;color:#14112b">' . (int) $t[2] . '</td><td style="text-align:center;padding:7px 4px;font-size:14px;color:#14112b">' . (int) $t[3] . '</td><td style="text-align:center;padding:7px 4px;font-size:14px;color:#14112b">' . (int) $t[4] . '</td></tr>'; }
 		$h .= '</tbody></table></details>';
 	}
-	$f = mxcs_farben(); $h .= mxcs_tabelle_html( $d['bereiche'], $f, array( 'Mentor Portal' ) ); // Mentor Portal steht im eigenen Reiter
+	$f = mxcs_farben(); $h .= mxcs_tabelle_html( $d['bereiche'], $f, array( 'Mentor Portal', 'Klartraum mit Luna', 'Grundkurs mit Alma' ) ); // Mentor Portal steht im eigenen Reiter
 	return $h;
 }
 
@@ -462,7 +501,7 @@ function mxcs_mentor_html( $d, $neu_url ) {
 	foreach ( $k as $x ) { $h .= '<div style="flex:1 1 150px;background:#fff;border:1px solid #dcdcde;border-radius:12px;padding:12px 14px"><b style="display:block;font-size:26px;color:#0f766e">' . esc_html( number_format_i18n( $x[0] ) ) . '</b><span style="font-size:13px;color:#50575e">' . esc_html( $x[1] ) . '</span></div>'; }
 	$h .= '</div>';
 	$f = mxcs_farben();
-	if ( ! empty( $d['bereiche']['Mentor Portal'] ) ) { $h .= mxcs_bereich_html( 'Mentor Portal', $d['bereiche']['Mentor Portal'], $f ); }
+	foreach ( array( 'Mentor Portal', 'Klartraum mit Luna', 'Grundkurs mit Alma' ) as $bn ) { if ( ! empty( $d['bereiche'][ $bn ] ) ) { $h .= mxcs_bereich_html( $bn, $d['bereiche'][ $bn ], $f ); } }
 	return $h;
 }
 function mxcs_daten_cache( $neu = false ) {

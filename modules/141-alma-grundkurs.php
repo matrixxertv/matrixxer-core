@@ -933,7 +933,8 @@ function mxagk_vt_vortrag( $k, $ti, $ai ) {
 	return array( ( 0 === (int) $ai ? $v[ min( max( 0, (int) $ti ), count( $v ) - 1 ) ] . "\n\n" : '' ) . $ab['text'], false );
 }
 function mxagk_vt_stand( $k ) { $s = get_user_meta( get_current_user_id(), 'mxagk_vt', true ); $x = is_array( $s ) && isset( $s[ $k ] ) && is_array( $s[ $k ] ) ? $s[ $k ] : array(); return array( 't' => (int) ( $x['t'] ?? 0 ), 'a' => (int) ( $x['a'] ?? 0 ), 'fr' => (int) ( $x['fr'] ?? 0 ), 'done' => (int) ( $x['done'] ?? 0 ) ); }
-function mxagk_vt_save( $k, $st ) { $s = get_user_meta( get_current_user_id(), 'mxagk_vt', true ); $s = is_array( $s ) ? $s : array(); $s[ $k ] = $st; update_user_meta( get_current_user_id(), 'mxagk_vt', $s ); }
+function mxagk_vt_save( $k, $st ) { $s = get_user_meta( get_current_user_id(), 'mxagk_vt', true ); $s = is_array( $s ) ? $s : array(); $st['beg'] = (int) ( $s[ $k ]['beg'] ?? 0 ) ?: time(); $s[ $k ] = $st; // beg: Beginn des Kapitels, für die Statistik (seit 1.949.0)
+	 update_user_meta( get_current_user_id(), 'mxagk_vt', $s ); }
 function mxagk_vt_gesehen( $k ) { $s = get_user_meta( get_current_user_id(), 'mxagk_vtok', true ); return is_array( $s ) && ! empty( $s[ $k ] ); }
 function mxagk_vt_gesehen_set( $k ) { $s = get_user_meta( get_current_user_id(), 'mxagk_vtok', true ); $s = is_array( $s ) ? $s : array(); $s[ $k ] = time(); update_user_meta( get_current_user_id(), 'mxagk_vtok', $s ); }
 function mxagk_vt_qa( $k ) { $s = get_user_meta( get_current_user_id(), 'mxagk_vtqa', true ); return is_array( $s ) && isset( $s[ $k ] ) && is_array( $s[ $k ] ) ? $s[ $k ] : array(); }
