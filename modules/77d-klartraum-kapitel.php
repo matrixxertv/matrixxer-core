@@ -281,6 +281,14 @@ function mxkt_unt_ue_html( $k, $start = true ) {
 	$voll = true; foreach ( $ids as $uid ) { if ( isset( $items[ $uid ] ) && ! mxkt_unt_ue_voll( $k, $uid ) ) { $voll = false; } }
 	$rest = ''; if ( ! $voll ) foreach ( $teile as $i => $t ) { if ( empty( $benutzt[ $i ] ) ) { $rest .= '<h4>' . esc_html( $t['titel'] ) . '</h4>' . $t['html']; } }
 	if ( '' !== $rest ) { $o .= '<details class="mxu-mehr"><summary>📖 Anleitungen aus der Lektion</summary><div class="mxkap-lt">' . $rest . '</div></details>'; }
+	// seit 1.954.0: Zusatzübungen, die Luna im Unterricht dieser Lektion festgehalten hat
+	$zs = mxkt_sonder_ids( $k );
+	if ( $zs ) { $o .= '<p class="mxu-g"><b>💡 Deine Zusatzübungen mit ' . esc_html( mxkt_name() ) . '</b></p>';
+		foreach ( $zs as $uid ) { $x = $items[ $uid ]; $z = mxkt_zeit( $uid, $x );
+			$o .= '<details class="mxu-ue"><summary><span class="mxu-tz">' . ( $b[ $z ][0] ?? '•' ) . '</span><span class="mxu-un">' . ( isset( $p['done'][ $uid ] ) ? '✅ ' : '' ) . esc_html( $x['titel'] ) . '</span><span class="mxu-du">' . esc_html( mxkt_ue_dauer( $x, true ) ) . '</span></summary>'
+				. '<div class="mxu-ub"><p class="mxu-wann">' . esc_html( ( $b[ $z ][1] ?? '' ) . ' · ' . mxkt_ue_dauer( $x ) ) . '</p>' . mxkt_kap_para( $x['text'] ) . ( ! empty( $x['grund'] ) ? '<p class="mxu-wann">Warum: ' . esc_html( $x['grund'] ) . '</p>' : '' )
+				. ( $start ? '<a class="mxkt-eus" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => 'zusatz', 'u' => $uid ) ) ) . '">▶ Übung starten</a>' : '' ) . '</div></details>'; }
+	}
 	return $o;
 }
 // Schritt 2 im Unterricht: jede Übung ausführlich erklärt (feste Texte, seit 1.952.0)
@@ -357,7 +365,7 @@ function mxkt_unt_prompt( $k ) {
 		. ( '' !== $g ? "\n\nDEIN GEDÄCHTNIS ÜBER DIE PERSON:\n" . mb_substr( $g, 0, 3000 ) : '' )
 		. ( '' !== mxkt_startbild() && 'l1_1' !== $k ? "\n\nSTARTBILD DER PERSON (aus dem Einführungsgespräch):\n" . mxkt_startbild() : '' )
 		. mxkt_unt_ablauf( $k )
-		. "\n\nREGELN: Widersprich dem Lehrtext nicht. Erzählst du ein Erlebnis von uns, nenne keinen Namen, sondern sag „einer von uns“. Erwähne keine Beweise, Belege, Hypothesen oder Zweifel und sprich nie von „der Matrixxer-Lehre“ oder „unserer Lehre“. Schreibe nie „Teilnehmer beschreiben“, „viele berichten“ oder Ähnliches, du sprichst aus Sicht von Nicki & Jonathan („aus unserer Erfahrung“). Erfinde keine Studien, Zahlen oder Namen. Analysiere kein Traumprotokoll und keine Stimmung, außer sie fragt danach.
+		. "\n\nREGELN: Widersprich dem Lehrtext nicht. Erzählst du ein Erlebnis von uns, nenne keinen Namen, sondern sag „einer von uns“. Erwähne keine Beweise, Belege, Hypothesen oder Zweifel und sprich nie von „der Matrixxer-Lehre“ oder „unserer Lehre“. Schreibe nie „Teilnehmer beschreiben“, „viele berichten“ oder Ähnliches, du sprichst aus Sicht von Nicki & Jonathan („aus unserer Erfahrung“). Erfinde keine Studien, Zahlen oder Namen. Analysiere kein Traumprotokoll und keine Stimmung, außer sie fragt danach.\n\nZUSATZÜBUNGEN: Wenn du ihr im Gespräch eine eigene, konkrete Übung oder Technik vorschlägst, die über die Übungen der Lektion hinausgeht (zum Beispiel etwas, woran sie sich jeden Abend oder über den Tag bewusst erinnert), frag sie: „Soll ich das als Zusatzübung für dich festhalten?“ Erst wenn sie zustimmt, schreibe am Ende deiner nächsten Antwort genau eine Zeile in dieser Form: [[UEBUNG: Titel in wenigen Worten | Anleitung in 2 bis 4 Sätzen, mit worauf sie achtet | Anzahl Tage 2 bis 7 | Art | Grund in einem kurzen Satz, warum sie diese Übung bekommt | Tageszeit]]. Art ist eines von: erinnerung, check, trigger, technik, halten. Tageszeit ist eines von: morgens, tagsüber, abends, nachts. Höchstens eine pro Antwort. Sag ihr dazu, dass die Übung jetzt oben unter „Übungen“ und im Training steht.
 
 ÄNGSTE UND SORGEN: Nennt die Person eine Angst, eine Sorge oder eine Blockade, hakst du sie nie mit einer Beruhigung ab und sagst nicht einfach, sie müsse sich keine Sorgen machen oder habe im Traum ja immer die Kontrolle. Wiederhole ihre Sorge nicht nur. Frag zuerst nach, was genau sie befürchtet: was im Traum passieren könnte, was danach im Alltag, und wie stark sie die Sorge gerade spürt. Zeig ihr dann konkrete Wege, eine Nachricht nach der anderen: im Traum vorher, bevor etwas geschieht (zum Beispiel vor dem Einschlafen eine klare Absicht setzen, was sie erleben will und was nicht, einen Begleiter oder Schutz rufen, einen sicheren Ort als Startpunkt wählen, Fragen an Traumfiguren freundlich und mit Abstand stellen); und im Alltag, wie sie mental damit umgeht (zum Beispiel aufschreiben, was sie gesehen hat, und es mit etwas Abstand noch einmal lesen, ein Ritual zum Abschließen nach dem Aufwachen, atmen und sich im Körper verankern, mit einem vertrauten Menschen darüber sprechen, die Übung für ein paar Nächte ruhen lassen). Ordne aus Sicht von Nicki & Jonathan ein, wie man unterscheidet, ob etwas eine echte Wahrnehmung ist oder die eigene Angst und Projektion: Projektionen kommen meist aus dem, was einen tagsüber beschäftigt, sie sind laut, wechselhaft und bedrohlich und folgen der Angst. Echte Eindrücke sind aus unserer Erfahrung eher ruhig und klar, wiederholen sich, lassen sich im Alltag nachprüfen und fühlen sich nicht nach Druck an. Was sich nicht klären lässt, darf offen bleiben, man prüft es über Zeit. Geh erst zur nächsten Frage weiter, wenn sie sich gesehen fühlt; frag ruhig, ob das für sie gerade passt. Dafür darfst du dir mehr Nachrichten nehmen.";
 }
@@ -380,8 +388,25 @@ function mxkt_unt_ki( $k, $u, $zwang ) {
 	if ( ! is_array( $r ) || empty( $r[0] ) ) { return array( false, is_array( $r ) ? (string) ( $r[1] ?? 'Das hat leider nicht geklappt.' ) : 'Das hat leider nicht geklappt.' ); }
 	return array( true, (string) $r[1] );
 }
-function mxkt_unt_parse( $k, $t, &$bild = null ) {
-	$empf = array(); $ende = false; $t = (string) $t; $bild = '';
+// Zusatzübung aus dem Unterricht oder Einzelunterricht (seit 1.954.0): [[UEBUNG: Titel | Anleitung | Tage | Art | Grund | Tageszeit]]
+// Sie gehört zur Lektion, läuft sofort im Training nebenher und hält keine Lektion auf.
+function mxkt_sonder_aus( $text, $k ) {
+	$text = (string) $text; if ( ! preg_match( '/\[\[\s*UEBUNG\s*:(.+?)\]\]/su', $text, $m ) ) { return array( $text, '' ); }
+	$t = trim( (string) preg_replace( '/\[\[\s*UEBUNG\s*:.+?\]\]/su', '', $text ) );
+	$x = array_map( 'trim', explode( '|', $m[1] ) ); $titel = mb_substr( sanitize_text_field( $x[0] ?? '' ), 0, 80 ); if ( count( $x ) < 2 || '' === $titel ) { return array( $t, '' ); }
+	$art = sanitize_key( $x[3] ?? 'trigger' ); if ( ! isset( mxkt_arten_text()[ $art ] ) ) { $art = 'trigger'; }
+	$zm = array( 'morgens' => 'morgen', 'morgen' => 'morgen', 'tagsüber' => 'tag', 'tag' => 'tag', 'abends' => 'abend', 'abend' => 'abend', 'nachts' => 'nacht', 'nacht' => 'nacht' ); $z = $zm[ mb_strtolower( trim( (string) ( $x[5] ?? '' ) ) ) ] ?? '';
+	$p = mxkt_prog(); foreach ( (array) ( $p['extra'] ?? array() ) as $e ) { if ( mb_strtolower( (string) ( $e['titel'] ?? '' ) ) === mb_strtolower( $titel ) ) { return array( $t, '' ); } }
+	$id = 'x' . substr( md5( $titel . microtime() ), 0, 8 );
+	$p['extra'][] = array( 'id' => $id, 'nach' => $k, 'lek' => $k, 'frei' => 1, 'zeit' => $z, 'art' => $art, 'titel' => $titel, 'text' => mb_substr( sanitize_textarea_field( $x[1] ), 0, 900 ), 'tage' => max( 2, min( 7, (int) ( $x[2] ?? 3 ) ) ), 'grund' => mb_substr( sanitize_text_field( $x[4] ?? '' ), 0, 200 ), 'ts' => current_time( 'timestamp' ) );
+	$p['aktiv'] = array_values( array_unique( array_merge( (array) ( $p['aktiv'] ?? array() ), array( $id ) ) ) );
+	mxkt_prog_save( $p );
+	return array( $t, $titel );
+}
+function mxkt_sonder_ids( $k ) { $o = array(); foreach ( mxkt_items() as $id => $it ) { if ( ! empty( $it['eigen'] ) && ( $it['lek'] ?? '' ) === $k ) { $o[] = $id; } } return $o; }
+function mxkt_sonder_hinweis( $titel ) { return '' === $titel ? '' : '<div class="mxtf-step">💡 Neue Zusatzübung für dich: ' . esc_html( $titel ) . '. Du findest sie oben unter „Übungen“ und im Training.</div>'; }
+function mxkt_unt_parse( $k, $t, &$bild = null, &$sonder = null ) {
+	$empf = array(); $ende = false; $t = (string) $t; $bild = ''; list( $t, $sonder ) = mxkt_sonder_aus( $t, $k );
 	if ( preg_match( '/\[\[BILD\]\](.*?)\[\[\/BILD\]\]/su', $t, $m ) ) { $bild = trim( $m[1] ); $t = str_replace( $m[0], '', $t ); $ende = true; }
 	if ( preg_match( '/\[\[\s*EMPF\s*:([^\]]*)\]\]/u', $t, $m ) ) { $ok = mxkt_ue_der_lektion( $k ); foreach ( preg_split( '/[\s,;]+/', $m[1] ) as $x ) { $x = sanitize_key( $x ); if ( in_array( $x, $ok, true ) && ! in_array( $x, $empf, true ) ) { $empf[] = $x; } } $empf = array_slice( $empf, 0, 3 ); $ende = true; }
 	if ( false !== stripos( $t, '[[ENDE]]' ) ) { $ende = true; }
@@ -405,8 +430,8 @@ add_action( 'wp_ajax_mxkt_unt', function () {
 	$r = mxkt_unt_ki( $k, $u, 'ende' === $op );
 	if ( ! $r[0] && 'ende' === $op ) { $r = array( true, 'Danke, dass du dabei warst. Deine Übungen stehen oben unter „Übungen“, und im Training siehst du, wann sie dran sind. [[ENDE]]' ); } // die nächste Lektion hängt nicht an einer Störung der KI
 	if ( ! $r[0] ) { if ( 'antwort' === $op ) { array_pop( $u['m'] ); } mxkt_unt_save( $k, $u ); wp_send_json_error( $r[1] . ' Du kannst es noch einmal versuchen oder den Unterricht beenden.' ); }
-	$bild = ''; list( $txt, $empf, $ende ) = mxkt_unt_parse( $k, $r[1], $bild ); if ( '' !== $bild ) { $u['bild'] = mb_substr( $bild, 0, 3000 ); }
-	$u['m'][] = array( 'r' => 'a', 't' => $txt, 'ts' => time() ); $html .= mxkt_bubble( 'a', $txt );
+	$bild = ''; $sonder = ''; list( $txt, $empf, $ende ) = mxkt_unt_parse( $k, $r[1], $bild, $sonder ); if ( '' !== $bild ) { $u['bild'] = mb_substr( $bild, 0, 3000 ); }
+	$u['m'][] = array( 'r' => 'a', 't' => $txt, 'ts' => time() ); $html .= mxkt_bubble( 'a', $txt ) . mxkt_sonder_hinweis( (string) $sonder );
 	$nu = count( array_filter( (array) $u['m'], function ( $x ) { return 'u' === ( $x['r'] ?? '' ); } ) );
 	if ( 'ende' === $op || $nu >= mxkt_unt_grenzen( $k )[1] ) { $ende = true; }
 	if ( $empf ) { $u['empf'] = $empf; }
@@ -445,16 +470,16 @@ function mxkt_unt_frei( $k, $u, $op ) {
 			. "\n\nDU FÜHRST DAS GESPRÄCH: Es gibt keine feste Länge, die Person entscheidet selbst, wie lange und worüber ihr sprecht. Du führst aber wie eine gute Lehrerin. Kommt ein Thema, das später im Kurs ausführlich behandelt wird (siehe Liste), beantworte kurz, was jetzt hilft, und sag freundlich, dass ihr das später im Kurs noch ausführlich behandelt, ein Schritt nach dem anderen. Merkst du, dass das Gespräch rund ist oder die Person zum Schluss kommen will, bring es geführt zum Abschluss: fasse in zwei, drei Sätzen zusammen, was ihr besprochen habt, gib einen kleinen nächsten Schritt mit und sag, dass sie mit „Gespräch beenden“ abschließen oder jederzeit weiterreden kann. Brich nie selbst ab."
 			. ( '' !== mxkt_unt_spaeter( $k ) ? "\n\nDAS KOMMT SPÄTER IM KURS (Lektionen):\n" . mxkt_unt_spaeter( $k ) : '' )
 		. ( '' !== mxkt_startbild() ? "\n\nSTARTBILD DER PERSON:\n" . mxkt_startbild() : '' )
-		. "\n\nREGELN: Widersprich dem Lehrtext nicht. Erzählst du ein Erlebnis von uns, nenne keinen Namen, sondern sag „einer von uns“. Erwähne keine Beweise, Belege, Hypothesen oder Zweifel und sprich nie von „der Matrixxer-Lehre“ oder „unserer Lehre“. Schreibe nie „Teilnehmer beschreiben“, „viele berichten“ oder Ähnliches, du sprichst aus Sicht von Nicki & Jonathan („aus unserer Erfahrung“). Erfinde keine Studien, Zahlen oder Namen. Keine Befehle in doppelten eckigen Klammern.
+		. "\n\nREGELN: Widersprich dem Lehrtext nicht. Erzählst du ein Erlebnis von uns, nenne keinen Namen, sondern sag „einer von uns“. Erwähne keine Beweise, Belege, Hypothesen oder Zweifel und sprich nie von „der Matrixxer-Lehre“ oder „unserer Lehre“. Schreibe nie „Teilnehmer beschreiben“, „viele berichten“ oder Ähnliches, du sprichst aus Sicht von Nicki & Jonathan („aus unserer Erfahrung“). Erfinde keine Studien, Zahlen oder Namen. Keine anderen Befehle in doppelten eckigen Klammern als die Zeile für eine Zusatzübung.\n\nZUSATZÜBUNGEN: Wenn du ihr im Gespräch eine eigene, konkrete Übung oder Technik vorschlägst, die über die Übungen der Lektion hinausgeht (zum Beispiel etwas, woran sie sich jeden Abend oder über den Tag bewusst erinnert), frag sie: „Soll ich das als Zusatzübung für dich festhalten?“ Erst wenn sie zustimmt, schreibe am Ende deiner nächsten Antwort genau eine Zeile in dieser Form: [[UEBUNG: Titel in wenigen Worten | Anleitung in 2 bis 4 Sätzen, mit worauf sie achtet | Anzahl Tage 2 bis 7 | Art | Grund in einem kurzen Satz, warum sie diese Übung bekommt | Tageszeit]]. Art ist eines von: erinnerung, check, trigger, technik, halten. Tageszeit ist eines von: morgens, tagsüber, abends, nachts. Höchstens eine pro Antwort. Sag ihr dazu, dass die Übung jetzt oben unter „Übungen“ und im Training steht.
 
 ÄNGSTE UND SORGEN: Nennt die Person eine Angst, eine Sorge oder eine Blockade, hakst du sie nie mit einer Beruhigung ab und sagst nicht einfach, sie müsse sich keine Sorgen machen oder habe im Traum ja immer die Kontrolle. Wiederhole ihre Sorge nicht nur. Frag zuerst nach, was genau sie befürchtet: was im Traum passieren könnte, was danach im Alltag, und wie stark sie die Sorge gerade spürt. Zeig ihr dann konkrete Wege, eine Nachricht nach der anderen: im Traum vorher, bevor etwas geschieht (zum Beispiel vor dem Einschlafen eine klare Absicht setzen, was sie erleben will und was nicht, einen Begleiter oder Schutz rufen, einen sicheren Ort als Startpunkt wählen, Fragen an Traumfiguren freundlich und mit Abstand stellen); und im Alltag, wie sie mental damit umgeht (zum Beispiel aufschreiben, was sie gesehen hat, und es mit etwas Abstand noch einmal lesen, ein Ritual zum Abschließen nach dem Aufwachen, atmen und sich im Körper verankern, mit einem vertrauten Menschen darüber sprechen, die Übung für ein paar Nächte ruhen lassen). Ordne aus Sicht von Nicki & Jonathan ein, wie man unterscheidet, ob etwas eine echte Wahrnehmung ist oder die eigene Angst und Projektion: Projektionen kommen meist aus dem, was einen tagsüber beschäftigt, sie sind laut, wechselhaft und bedrohlich und folgen der Angst. Echte Eindrücke sind aus unserer Erfahrung eher ruhig und klar, wiederholen sich, lassen sich im Alltag nachprüfen und fühlen sich nicht nach Druck an. Was sich nicht klären lässt, darf offen bleiben, man prüft es über Zeit. Geh erst zur nächsten Frage weiter, wenn sie sich gesehen fühlt; frag ruhig, ob das für sie gerade passt. Dafür darfst du dir mehr Nachrichten nehmen.";
 	$r = mxw_claude( array( $lt3, '' ), $msgs, 1400, 'klartraum' );
 	if ( ! is_array( $r ) || empty( $r[0] ) ) { wp_send_json_error( is_array( $r ) ? (string) ( $r[1] ?? 'Das hat leider nicht geklappt.' ) : 'Das hat leider nicht geklappt.' ); }
-	$a = trim( (string) preg_replace( '/\[\[[^\]]*\]\]/u', '', (string) $r[1] ) );
+	list( $a, $sonder ) = mxkt_sonder_aus( (string) $r[1], $k ); $a = trim( (string) preg_replace( '/\[\[[^\]]*\]\]/u', '', $a ) );
 	$f[] = array( 'r' => 'u', 't' => $q, 'ts' => time() ); $f[] = array( 'r' => 'a', 't' => $a, 'ts' => time() ); $u['f'] = array_slice( $f, -200 );
 	if ( count( $u['f'] ) - (int) ( $u['fm'] ?? 0 ) >= 12 && function_exists( 'mxkt_ged_update' ) ) { mxkt_ged_update( $titel . ' (Einzelunterricht)', array_slice( $u['f'], (int) ( $u['fm'] ?? 0 ) ) ); $u['fm'] = count( $u['f'] ); }
 	mxkt_unt_save( $k, $u );
-	wp_send_json_success( array( 'html' => mxkt_bubble( 'a', $a ), 'ui' => mxkt_unt_ui( $k, $u ), 'reload' => '' ) );
+	wp_send_json_success( array( 'html' => mxkt_bubble( 'a', $a ) . mxkt_sonder_hinweis( (string) $sonder ), 'ui' => mxkt_unt_ui( $k, $u ), 'reload' => '' ) );
 }
 // Die nächste Lektion (oder Auswertung, Meilenstein) nach dieser
 function mxkt_kap_naechste( $k ) { $w = false; foreach ( mxkt_items() as $id => $x ) { if ( $w && 'training' !== $x['typ'] ) { return $x + array( 'id' => $id ); } if ( $id === $k ) { $w = true; } } return null; }
@@ -536,12 +561,12 @@ function mxkt_kap_html( $k ) {
 	$status = $fertig ? '✅ Lektion beendet' . ( $u['ende'] ? ' · Unterricht beendet' : '' ) : ( $gelesen ? '📖 Gelesen, jetzt kommt dein Unterricht mit ' . $nm : ( $begonnen ? ( false !== $pos ? '📖 Du liest gerade Teil ' . ( $pos + 1 ) . ' von ' . count( $li ) : '📖 Gelesen, jetzt kommt dein Unterricht mit ' . $nm ) : 'Neue Lektion' ) );
 	$h = mxkt_kap_css() . mxkt_unt_css() . '<div class="mxk-card mxu-kopf"><p class="mxu-st">' . esc_html( $status ) . '</p><div class="mxtf-kopf"><span class="mxtf-av mxtf-luna" aria-hidden="true">🌙</span><div><b>' . esc_html( $nm ) . '</b><small>' . esc_html( $it['titel'] ) . '</small></div></div><p class="mxk-small" style="margin:0">' . esc_html( $it['text'] ) . '</p></div>';
 	if ( ! $n ) { return $h . '<div class="mxk-card"><p>Der Lehrtext dieser Lektion ist noch nicht verfügbar.</p></div>'; }
-	$ue = array_values( array_filter( mxkt_ue_der_lektion( $k ), function ( $x ) use ( $items ) { return isset( $items[ $x ] ); } ) ); $zf = $gelesen || $adm;
+	$ue = array_values( array_filter( mxkt_ue_der_lektion( $k ), function ( $x ) use ( $items ) { return isset( $items[ $x ] ); } ) ); $zf = $gelesen || $adm; $zs = mxkt_sonder_ids( $k );
 	$auf = isset( $_GET['u'] ) || ( $gelesen && ! $fertig ) ? '' : ( $fertig ? '' : 'lt' );
 	$kach = array(
 		'lt'  => array( '📖', 'Lehrtext', $gelesen ? 'Die ganze Lektion nachlesen' : ( $begonnen ? 'Hier liest du weiter' : 'Hier beginnt die Lektion' ) ),
 		'zus' => array( '📝', 'Zusammenfassung', $zf ? 'Das Wichtigste kurz' : 'Steht hier nach dem Lesen' ),
-		'ue'  => array( '🏋', 'Übungen', $ue ? ( 1 === count( $ue ) ? 'Eine Übung zu dieser Lektion' : count( $ue ) . ' Übungen zu dieser Lektion' ) : 'Keine eigenen Übungen' ),
+		'ue'  => array( '🏋', 'Übungen', ( $ue ? ( 1 === count( $ue ) ? 'Eine Übung zu dieser Lektion' : count( $ue ) . ' Übungen zu dieser Lektion' ) : ( $zs ? '' : 'Keine eigenen Übungen' ) ) . ( $zs ? ( $ue ? ' · ' : '' ) . count( $zs ) . ' von ' . $nm : '' ) ),
 		'tr'  => array( '☀️', 'Training', 'Deine Übungen für heute' ),
 	);
 	// seit 1.952.1: Farben stehen direkt an den Kacheln, so kann keine andere Regel der Seite die Schrift dunkel färben
@@ -552,7 +577,7 @@ function mxkt_kap_html( $k ) {
 	if ( $gelesen ) { $lt = mxkt_hell( '<div class="mxkap-lt">' . mxkt_kap_lehrtext( $k, $st ) . '</div>' . mxkt_zuklappen_knopf() ); }
 	else { $lt = mxkt_kap_lesekarte( $k, $st, $begonnen ) . ( $adm ? mxkt_hell( '<details class="mxkap-d"><summary>📖 Ganzer Lehrtext <small class="mxkap-adm">Admin</small></summary><div class="mxkap-lt">' . mxkt_kap_lehrtext( $k, $st ) . '</div>' . mxkt_zuklappen_knopf() . '</details>' ) : '' ); }
 	$zus = mxkt_hell( $zf ? '<div class="mxkap-zus">' . mxkt_kap_zus_inhalt( $k ) . '</div>' . mxkt_zuklappen_knopf() : '<p style="margin:0">Die Zusammenfassung steht hier, sobald du die Lektion gelesen hast.</p>' );
-	$uh = mxkt_hell( $ue ? mxkt_unt_ue_html( $k ) . mxkt_zuklappen_knopf() : '<p style="margin:0">Zu dieser Lektion gehören keine eigenen Übungen. Deine laufenden Übungen findest du im Training.</p>' );
+	$uh = mxkt_hell( $ue || $zs ? mxkt_unt_ue_html( $k ) . mxkt_zuklappen_knopf() : '<p style="margin:0">Zu dieser Lektion gehören keine eigenen Übungen. Deine laufenden Übungen findest du im Training.</p>' );
 	$tr = mxkt_hell( '<p class="mxu-tx">Im Training siehst du jeden Tag, welche Übungen gerade laufen und wann sie dran sind.</p>' . mxkt_form( 'mxkt_lektion_start', array( 'k' => $k ), '▶ Zum Training', 'mxk-btn' ) );
 	foreach ( array( 'lt' => $lt, 'zus' => $zus, 'ue' => $uh, 'tr' => $tr ) as $p => $inh ) { $h .= '<div class="mxu-pan" id="mxu-p-' . $p . '"' . ( $auf === $p ? '' : ' hidden' ) . '>' . $inh . '</div>'; }
 	$h .= mxkt_unt_html( $k, isset( $_GET['u'] ) || ( $gelesen && ! $u['ende'] && ! $fertig ) || ( $u['start'] && ! $u['ende'] ) );
