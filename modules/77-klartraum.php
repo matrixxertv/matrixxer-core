@@ -262,7 +262,7 @@ function mxkt_plan() {
 			'l8_5' => $L( '8.5 Heilung und Wachstum', 'Der Klartraum als Ort der Heilung, Selbstheilung nach Tholey, Ängste und Süchte im Klartraum, Heilbilder, die Blaupause und Wachstum im Alltag.' ),
 			'l8_6' => $L( '8.6 Üben, Sport und Auftreten', 'Warum Üben im Traum im Wachen wirkt, was Studien zeigen, Lampenfieber und Proben auf der Traumbühne und dein Übungsplan.' ),
 			'l8_7' => $L( '8.7 Kreativität und Problemlösung', 'Warum der Traum kreativ ist, Mary Shelley und Frankenstein, die Methode Edison, kreative Orte im Klartraum und Ideen sichern.' ),
-			'l8_8' => $L( '8.8 Wunsch, Abenteuer und Genuss', 'Freude als Weg, Abenteuer und Sinnlichkeit, Dream Snapping mit seinen vier Schritten und Jonathans Reise zum Voynich-Manuskript und deine Wunschliste.' ),
+			'l8_8' => $L( '8.8 Wunsch, Abenteuer und Genuss', 'Freude als Weg, Abenteuer und Sinnlichkeit, Dream Snapping mit seinen vier Schritten und die Reise zum Voynich-Manuskript und deine Wunschliste.' ),
 			'l8_9' => $L( '8.9 Klartraum, AKE und Astralreise', 'Drei verwandte Erfahrungen, ihre Unterschiede, vom Klartraum in den Astralkörper und die Übung Der Gang in den Traumkörper.' ),
 			'a6' => $T( 'probe', 'Flug im Wachbild', 'Du stellst dir vor dem Einschlafen vor, wie du abhebst und über eine Landschaft gleitest. Wer es im Kopf kennt, tut sich im Traum leichter.', 3 ),
 			'a9' => $T( 'probe', 'Orte aus Wachbildern bauen', 'Du baust dir im Kopf einen Raum, schmückst ihn aus und betrittst ihn. Dieser Raum wird später zu deinem Zuhause im Traum.', 3 ),
