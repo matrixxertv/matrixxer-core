@@ -1240,6 +1240,13 @@ function mxkt_stufe_html( $it ) {
 		// Seit 1.950.0: statt „Schritt im Modul“ und „Lehrplan“ die Übungen des Kapitels (Kapitel der Lektion)
 		$ue = 0; $ug = 0; $km = mxkt_ue_kap( $it['id'] ); foreach ( $items as $xid => $x ) { if ( 'training' === $x['typ'] && empty( $x['eigen'] ) && mxkt_ue_kap( $xid ) === $km ) { $ue++; if ( isset( $p['done'][ $xid ] ) ) { $ug++; } } }
 		$k[] = array( 'Übungen im Kapitel', $ug . ' von ' . $ue . ' geschafft', 100 * $ug / max( 1, $ue ) );
+	} elseif ( function_exists( 'mxkt_neue_kap' ) && in_array( $it['modul'], mxkt_neue_kap(), true ) ) {
+		// Seit 1.952.0: Kapitel x von 11 und Lektion y von z (im Kapitel)
+		$kl = array_values( mxkt_neue_kap() ); $kn = array_search( $it['modul'], $kl, true ) + 1; $kf = 0;
+		foreach ( $kl as $mid ) { $alle = true; $hat = false; foreach ( $items as $id => $x ) { if ( $x['modul'] === $mid && 'lektion' === $x['typ'] ) { $hat = true; if ( ! isset( $p['done'][ $id ] ) ) { $alle = false; } } } if ( $hat && $alle ) { $kf++; } }
+		$ln = 0; $li = 0; $lf = 0; foreach ( $items as $id => $x ) { if ( $x['modul'] !== $it['modul'] || 'lektion' !== $x['typ'] ) { continue; } $ln++; if ( $id === $it['id'] ) { $li = $ln; } if ( isset( $p['done'][ $id ] ) ) { $lf++; } }
+		$k[] = array( 'Kapitel', $kn . ' von ' . count( $kl ), 100 * $kf / max( 1, count( $kl ) ) );
+		$k[] = $li ? array( 'Lektion', $li . ' von ' . $ln, 100 * $lf / max( 1, $ln ) ) : array( 'Lektionen gelesen', $lf . ' von ' . $ln, 100 * $lf / max( 1, $ln ) );
 	} else {
 	$k[] = array( 'Schritt im Modul', $im . ' von ' . $nm, 100 * $fm / max( 1, $nm ) );
 	$k[] = array( 'Lehrplan', $nr . ' von ' . $ges, 100 * $fg / max( 1, $ges ) ); }

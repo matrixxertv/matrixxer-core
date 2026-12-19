@@ -120,6 +120,22 @@ $r = ruf_u( array( 'k' => 'l1_1', 'op' => 'start' ) ); pruefe( ! $r['success'] &
 $r = ruf_u( array( 'k' => 'l1_1', 'op' => 'ende' ) ); pruefe( $r['success'] && mxkt_kap_fertig( 'l1_1' ), 'Beenden klappt auch bei KI-Störung, die Lektion ist abgeschlossen' );
 unset( $GLOBALS['MXT_ADMIN'] ); $GLOBALS['M']['mxkl_unt'] = array(); $pg = mxkt_prog(); unset( $pg['done']['l1_1'] ); mxkt_prog_save( $pg ); $GLOBALS['KI'] = null;
 pruefe( false !== strpos( mxkt_kap_html( 'l1_2' ), 'Admin-Vorschau' ), 'Admin sieht den Unterricht schon vor dem Lesen' );
+// Seit 1.952.0: Einführungsgespräch in 1.1, keine Auswahl ankündigen, wo alles „Immer“ ist, Zähler Kapitel und Lektion
+pruefe( 'start' === mxkt_unt_modus( 'l1_1' ) && 'wahl' === mxkt_unt_modus( 'l1_3' ) && 'immer' === mxkt_unt_modus( 'l1_7' ) && 'ohne' === mxkt_unt_modus( 'l1_2' ), 'Art des Unterrichts je Lektion' );
+$u0 = array( 'm' => array(), 'empf' => array(), 'start' => 0, 'ende' => 0, 'aus' => 0 );
+pruefe( false !== strpos( mxkt_unt_ui( 'l1_1', $u0 ), 'Startbild' ) && false === strpos( mxkt_unt_ui( 'l1_1', $u0 ), 'am besten zu dir passen' ), '1.1: Einführungsgespräch statt Auswahl' );
+pruefe( false === strpos( mxkt_unt_ui( 'l1_7', $u0 ), 'am besten zu dir passen' ) && false !== strpos( mxkt_unt_ui( 'l1_7', $u0 ), 'gehören fest dazu' ), 'Nur Immer-Übungen: keine Auswahl angekündigt' );
+pruefe( false !== strpos( mxkt_unt_ui( 'l1_3', $u0 ), 'am besten zu dir passen' ), 'Übungen zum Testen: Empfehlung angekündigt' );
+$GLOBALS['M']['mxkl_ged'] = ''; pruefe( false === strpos( mxkt_unt_prompt( 'l1_7' ), '[[EMPF' ) && false !== strpos( mxkt_unt_prompt( 'l1_3' ), '[[EMPF' ) && false !== strpos( mxkt_unt_prompt( 'l1_1' ), '[[BILD]]' ), 'Prompt passt zur Art' );
+$GLOBALS['MXT_ADMIN'] = false; $GLOBALS['M']['mxkl_unt'] = array(); mxkt_kap_gesehen_set( 'l1_1' );
+$GLOBALS['KI'] = array( true, 'Schön, dass du da bist. Erinnerst du deine Träume?' ); $r = ruf_u( array( 'k' => 'l1_1', 'op' => 'start' ) );
+$GLOBALS['KI'] = array( true, "Danke dir. Fang mit dem stillen Aufwachen an.\n[[BILD]]\n- Ziel: erster Klartraum, Wichtigkeit 9, Zuversicht 6\n- Bremst: wenig Zeit\n[[/BILD]]\n[[ENDE]]" );
+$r = ruf_u( array( 'k' => 'l1_1', 'op' => 'antwort', 'msg' => 'Kaum.' ) );
+pruefe( $r['success'] && false !== strpos( mxkt_startbild(), 'Wichtigkeit 9' ) && false === strpos( $r['data']['html'], '[[' ) && false !== strpos( $r['data']['html'], 'Mein Startbild' ) && mxkt_kap_fertig( 'l1_1' ), 'Einführungsgespräch: Startbild gespeichert und gezeigt' );
+pruefe( false !== strpos( mxkt_kap_html( 'l1_1' ), 'Mein Startbild' ) && false !== strpos( mxkt_unt_prompt( 'l1_3' ), 'Wichtigkeit 9' ), 'Startbild in 1.1 sichtbar und in späteren Stunden bei Luna' );
+$uh = mxkt_kap_html( 'l1_1' ); pruefe( false !== strpos( $uh, 'Hier erkläre ich dir jede Übung genau' ) && substr_count( $uh, 'class="mxu-uh"' ) === 7, 'Unterricht: jede Übung ausführlich erklärt' );
+$sh = mxkt_stufe_html( mxkt_items()['l1_3'] + array( 'id' => 'l1_3' ) ); pruefe( false !== strpos( $sh, 'Kapitel' ) && false !== strpos( $sh, '1 von 11' ) && false === strpos( $sh, 'Schritt im Modul' ) && false === strpos( $sh, 'Lehrplan' ), 'Zähler: Kapitel und Lektion statt Schritt im Modul und Lehrplan' );
+unset( $GLOBALS['MXT_ADMIN'] ); $GLOBALS['M']['mxkl_unt'] = array(); $pg = mxkt_prog(); unset( $pg['done']['l1_1'] ); mxkt_prog_save( $pg ); $GLOBALS['KI'] = null;
 
 // Vortrag ohne KI: fester Lehrtext, am Teilanfang mit festem Einstiegssatz, keine KI-Kosten
 $GLOBALS['M']['mxkl_kap'] = array(); $GLOBALS['M']['mxkl_prog']['done'] = array();

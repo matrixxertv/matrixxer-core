@@ -246,6 +246,16 @@ function mxkt_unt( $k ) { $s = mxkt_unt_alle(); $x = isset( $s[ $k ] ) && is_arr
 function mxkt_unt_save( $k, $x ) { $s = mxkt_unt_alle(); $x['m'] = array_slice( (array) $x['m'], -30 ); $s[ $k ] = $x; update_user_meta( get_current_user_id(), 'mxkl_unt', $s ); }
 function mxkt_unt_empf( $k ) { return array_values( (array) mxkt_unt( $k )['empf'] ); }
 
+// Art des Unterrichts (seit 1.952.0): start = Einführungsgespräch in der ersten Lektion, wahl = Übungen zum Testen oder zur Auswahl,
+// immer = alle Übungen gehören fest dazu (keine Auswahl ankündigen), ohne = keine eigenen Übungen
+function mxkt_unt_modus( $k ) {
+	if ( 'l1_1' === $k ) { return 'start'; }
+	$items = mxkt_items(); $ids = array_filter( mxkt_ue_der_lektion( $k ), function ( $u ) use ( $items ) { return isset( $items[ $u ] ); } ); if ( ! $ids ) { return 'ohne'; }
+	foreach ( $ids as $u ) { if ( 'immer' !== mxkt_unt_art( $k, $u ) ) { return 'wahl'; } } return 'immer';
+}
+function mxkt_unt_grenzen( $k ) { return 'start' === mxkt_unt_modus( $k ) ? array( 7, 10 ) : array( 3, 6 ); } // ab wann Luna abschließt, wann spätestens Schluss ist
+function mxkt_startbild() { $u = mxkt_unt( 'l1_1' ); return trim( (string) ( $u['bild'] ?? '' ) ); }
+function mxkt_startbild_html() { $b = mxkt_startbild(); return '' === $b ? '' : '<div class="mxu-bild"><b>🌱 Mein Startbild</b>' . mxkt_kap_para( $b ) . '</div>'; }
 // Kachel „Übungen“: jede Übung der Lektion mit Tageszeit, Einordnung, festem Text und Start
 function mxkt_unt_ue_html( $k, $start = true ) {
 	$items = mxkt_items(); $ids = mxkt_ue_der_lektion( $k ); $empf = mxkt_unt_empf( $k ); $ar = mxkt_unt_arten(); $b = mxkt_ue_bereiche(); $p = mxkt_prog();
@@ -263,7 +273,15 @@ function mxkt_unt_ue_html( $k, $start = true ) {
 	if ( '' !== $rest ) { $o .= '<details class="mxu-mehr"><summary>📖 Anleitungen aus der Lektion</summary><div class="mxkap-lt">' . $rest . '</div></details>'; }
 	return $o;
 }
-// Schritt 2 im Unterricht: die Übungen kurz, nach Tageszeit
+// Schritt 2 im Unterricht: jede Übung ausführlich erklärt (feste Texte, seit 1.952.0)
+function mxkt_unt_ue_lang( $k ) {
+	$items = mxkt_items(); $ids = array_values( array_filter( mxkt_ue_der_lektion( $k ), function ( $u ) use ( $items ) { return isset( $items[ $u ] ); } ) ); $b = mxkt_ue_bereiche(); $ar = mxkt_unt_arten(); $empf = mxkt_unt_empf( $k );
+	$o = mxkt_unt_blase_html( mxkt_unt_ue_kurz( $k ), '2 · Deine Übungen' );
+	foreach ( $ids as $uid ) { $x = $items[ $uid ]; $z = mxkt_zeit( $uid, $x ); $art = mxkt_unt_art( $k, $uid );
+		$o .= mxkt_unt_blase_html( '<p class="mxu-uh"><b>' . ( in_array( $uid, $empf, true ) ? '⭐ ' : '' ) . esc_html( mxkt_ue_name( $uid ) ) . '</b><small>' . ( $b[ $z ][0] ?? '' ) . ' ' . esc_html( ( $b[ $z ][1] ?? '' ) . ' · ' . mxkt_ue_dauer( $x ) . ( '' !== $art ? ' · ' . $ar[ $art ] : '' ) ) . '</small></p>' . mxkt_kap_para( mxkt_unt_uetext( $k, $uid ) ) ); }
+	return $o;
+}
+// Kurzliste der Übungen, nach Tageszeit
 function mxkt_unt_ue_kurz( $k ) {
 	$items = mxkt_items(); $ids = array_values( array_filter( mxkt_ue_der_lektion( $k ), function ( $u ) use ( $items ) { return isset( $items[ $u ] ); } ) ); $b = mxkt_ue_bereiche(); $ar = mxkt_unt_arten(); $empf = mxkt_unt_empf( $k );
 	if ( ! $ids ) { return '<p>Zu dieser Lektion gehören keine eigenen Übungen. Deine laufenden Übungen findest du im Training.</p>'; }
@@ -277,7 +295,7 @@ function mxkt_unt_ue_kurz( $k ) {
 	}
 	$hat = array(); foreach ( $ids as $uid ) { $a = mxkt_unt_art( $k, $uid ); if ( '' !== $a ) { $hat[ $a ] = true; } }
 	$t = array(); if ( isset( $hat['immer'] ) ) { $t[] = '„Immer“ gehört fest dazu'; } if ( isset( $hat['testen'] ) ) { $t[] = '„Zum Testen“ probierst du einmal aus'; } if ( isset( $hat['auswahl'] ) ) { $t[] = 'aus der „Auswahl“ suchen wir gemeinsam wenige aus'; }
-	return $o . ( $t ? '<p>' . esc_html( implode( ', ', $t ) ) . '.</p>' : '' ) . '<p>Die Anleitungen stehen oben unter „Übungen“.</p>';
+	return $o . ( $t ? '<p>' . esc_html( implode( ', ', $t ) ) . '.</p>' : '' ) . '<p>Hier erkläre ich dir jede Übung genau. Du findest sie später auch oben unter „Übungen“.</p>';
 }
 function mxkt_unt_blase_html( $html, $h = '' ) {
 	return ( '' !== $h ? '<div class="mxtf-step">' . esc_html( $h ) . '</div>' : '' ) . '<div class="mxtf-row a"><span class="mxtf-av mxtf-luna" aria-hidden="true">🌙</span><div class="mxtf-m a mxkap-m">' . $html . '</div></div>';
@@ -285,7 +303,12 @@ function mxkt_unt_blase_html( $html, $h = '' ) {
 function mxkt_unt_ui( $k, $u ) {
 	if ( $u['ende'] ) { return '<p class="mxk-small mxu-hint">Dein Unterricht zu dieser Lektion ist beendet. ' . esc_html( mxkt_name() ) . ' hat sich das Wichtige gemerkt.</p>'; }
 	if ( ! $u['start'] || ! $u['m'] ) {
-		return mxkt_bubble( 'a', 'Jetzt stelle ich dir zwei, drei Fragen. Danach sage ich dir, welche Übungen gerade am besten zu dir passen.' . ( mxkt_kap_fertig( $k ) ? '' : ' Erst dann geht es mit der nächsten Lektion weiter.' ) ) . '<div class="mxkap-bt"><button type="button" class="mxk-btn" data-uop="start">Unterricht beginnen</button></div>';
+		$md = mxkt_unt_modus( $k );
+		$ein = array( 'start' => 'Jetzt lernen wir uns kennen. Ich frage dich, wo du gerade stehst, was du erreichen willst und warum, was dich bremst oder dir Angst macht, wie du schläfst und wie du am liebsten lernst. Daraus entsteht dein Startbild, mit dem ich dich durch den Kurs begleite.',
+			'wahl' => 'Jetzt stelle ich dir zwei, drei Fragen. Danach sage ich dir, welche Übungen gerade am besten zu dir passen.',
+			'immer' => 'Alle Übungen dieser Lektion gehören fest dazu. Ich stelle dir zwei, drei Fragen, damit du sie gut in deinen Tag einbaust und typische Fehler vermeidest.',
+			'ohne' => 'Ich stelle dir zwei, drei Fragen zur Lektion, damit sich das Wichtigste bei dir setzt.' );
+		return mxkt_bubble( 'a', $ein[ $md ] . ( mxkt_kap_fertig( $k ) ? '' : ' Erst dann geht es mit der nächsten Lektion weiter.' ) ) . '<div class="mxkap-bt"><button type="button" class="mxk-btn" data-uop="start">Unterricht beginnen</button></div>';
 	}
 	return '<div class="mxkap-ui"><textarea id="mxu-q" maxlength="2000" placeholder="Deine Antwort …"></textarea><div class="mxkap-bt"><button type="button" class="mxk-btn" data-uop="antwort">Senden</button><button type="button" class="mxk-btn mxk-btn2" data-uop="ende">Unterricht beenden</button></div></div>';
 }
@@ -297,8 +320,9 @@ function mxkt_unt_html( $k, $offen ) {
 	$titel = $u['ende'] ? '💬 Unterricht nachlesen' : '💬 Mein Unterricht mit ' . $nm;
 	$sub = $u['ende'] ? 'Beendet am ' . wp_date( 'j.n.Y', (int) $u['ende'] ) : ( $u['start'] ? 'Läuft gerade' : 'Das Wichtigste, deine Übungen und ein kurzes Gespräch, danach geht es weiter' );
 	$h = '<details class="mxk-card mxu-unt" id="mxu-unt"' . ( $offen ? ' open' : '' ) . '><summary><b>' . esc_html( $titel ) . '</b><small>' . esc_html( $sub . ( $adm && ! $fertig ? ' · Admin-Vorschau' : '' ) ) . '</small></summary><div class="mxu-ub">';
-	$h .= '<div class="mxtf-chat mxu-chat" id="mxu-chat">' . mxkt_kap_blase_a( mxkt_unt_zus_text( $k ), '1 · Das Wichtigste der Lektion' ) . mxkt_unt_blase_html( mxkt_unt_ue_kurz( $k ), '2 · Deine Übungen' ) . '<div class="mxtf-step">3 · Unser Gespräch</div>';
+	$h .= '<div class="mxtf-chat mxu-chat" id="mxu-chat">' . mxkt_kap_blase_a( mxkt_unt_zus_text( $k ), '1 · Das Wichtigste der Lektion' ) . mxkt_unt_ue_lang( $k ) . '<div class="mxtf-step">3 · ' . ( 'start' === mxkt_unt_modus( $k ) ? 'Unser Kennenlernen' : 'Unser Gespräch' ) . '</div>';
 	foreach ( (array) $u['m'] as $x ) { $h .= mxkt_bubble( 'u' === ( $x['r'] ?? '' ) ? 'u' : 'a', (string) ( $x['t'] ?? '' ) ); }
+	if ( 'l1_1' === $k && '' !== mxkt_startbild() ) { $h .= mxkt_unt_blase_html( mxkt_startbild_html() ); }
 	if ( $u['empf'] ) { $nn = array(); foreach ( $u['empf'] as $e ) { if ( isset( $items[ $e ] ) ) { $nn[] = mxkt_ue_name( $e ); } } if ( $nn ) { $h .= '<div class="mxtf-step">⭐ Empfohlen: ' . esc_html( implode( ', ', $nn ) ) . '</div>'; } }
 	$h .= '</div><div id="mxu-ui" class="mxu-ui">' . mxkt_unt_ui( $k, $u ) . '</div>';
 	$qa = mxkt_kap_qa( $k );
@@ -316,21 +340,32 @@ function mxkt_unt_prompt( $k ) {
 		. ( '' !== $ue ? "\n\nÜBUNGEN DIESER LEKTION (id | Name | Tageszeit | Dauer | Einordnung | Inhalt):\n" . $ue : "\n\nDiese Lektion hat keine eigenen Übungen." )
 		. ( '' !== $fr ? "\n\nFRAGEN AUS DER LEKTION (nur als Anregung):\n" . $fr : '' )
 		. ( '' !== $g ? "\n\nDEIN GEDÄCHTNIS ÜBER DIE PERSON:\n" . mb_substr( $g, 0, 3000 ) : '' )
-		. "\n\nSO LÄUFT DER UNTERRICHT: Stelle insgesamt höchstens drei kurze Fragen, immer nur eine pro Nachricht, um zu verstehen, wo sie steht: was sie schon probiert hat, was ihr leicht- oder schwerfällt, wie ihr Schlaf und ihr Alltag aussehen und ob sie Ängste oder Zweifel hat. Geh kurz und warm auf jede Antwort ein, höchstens vier Sätze pro Nachricht. Danach gibst du deine Empfehlung: Aus den Übungen „Zum Testen“ und „Auswahl“ (oder, wenn keine eingeordnet sind, aus allen) nennst du eine bis drei, die jetzt am besten passen, jede mit einem Satz, warum. „Immer“-Übungen gehören ohnehin dazu, nenn sie nur kurz. Nenne zum Schluss einen Fehler, den sie vermeiden sollte. Schreibe am Ende in eine eigene Zeile genau so: [[EMPF: id, id]] mit den ids der empfohlenen Übungen aus der Liste, und danach [[ENDE]]. Hat die Lektion keine Übungen, gib einen kleinen nächsten Schritt mit und schreib nur [[ENDE]]."
+		. ( '' !== mxkt_startbild() && 'l1_1' !== $k ? "\n\nSTARTBILD DER PERSON (aus dem Einführungsgespräch):\n" . mxkt_startbild() : '' )
+		. mxkt_unt_ablauf( $k )
 		. "\n\nREGELN: Widersprich dem Lehrtext nicht. Erzählst du ein Erlebnis von uns, nenne keinen Namen, sondern sag „einer von uns“. Erwähne keine Beweise, Belege, Hypothesen oder Zweifel und sprich nie von „der Matrixxer-Lehre“ oder „unserer Lehre“. Schreibe nie „Teilnehmer beschreiben“, „viele berichten“ oder Ähnliches, du sprichst aus Sicht von Nicki & Jonathan („aus unserer Erfahrung“). Erfinde keine Studien, Zahlen oder Namen. Analysiere kein Traumprotokoll und keine Stimmung, außer sie fragt danach.";
+}
+function mxkt_unt_ablauf( $k ) {
+	$md = mxkt_unt_modus( $k );
+	if ( 'start' === $md ) { return "\n\nSO LÄUFT DAS EINFÜHRUNGSGESPRÄCH: Das ist das erste persönliche Gespräch im Kurs, wie die erste Stunde bei einer Lehrerin. Lerne die Person kennen, eine kurze Frage pro Nachricht, warm und neugierig, und geh auf jede Antwort kurz ein (höchstens vier Sätze). Kläre der Reihe nach: 1. Wo sie steht (erinnert sie Träume, hatte sie schon Klarträume, was hat sie schon probiert). 2. Was sie erreichen will und warum, dazu: Wie wichtig ist es dir von 1 bis 10, und wie zuversichtlich bist du von 1 bis 10? 3. Was sie bremst oder ihr Angst macht (zum Beispiel Albträume, Schlaflähmung, Zweifel, wenig Zeit). 4. Ihr Schlaf und Alltag (wann sie schläft und aufsteht, wann sie Zeit zum Üben hat, ob jemand neben ihr schläft). 5. Wie sie am liebsten lernt (lieber lesen, hören oder gleich ausprobieren). Danach gibst du zum Start einen kleinen ersten Schritt mit den Übungen dieser Lektion, passend zu ihrem Alltag. Zum Schluss schreibst du ihr Startbild in kurzen Stichpunkten zwischen [[BILD]] und [[/BILD]]: Ziel und Grund, Wichtigkeit und Zuversicht, Startpunkt, was bremst, Schlaf und Alltag, wie sie lernt, erster Schritt. Danach [[ENDE]]. Alle Übungen dieser Lektion gehören fest dazu, kündige keine Auswahl an."; }
+	if ( 'immer' === $md ) { return "\n\nSO LÄUFT DER UNTERRICHT: Alle Übungen dieser Lektion gehören fest dazu, es gibt nichts auszuwählen. Stelle insgesamt höchstens drei kurze Fragen, immer nur eine pro Nachricht: ob etwas aus der Lektion unklar ist und wie die Übungen in ihren Tag passen (Aufwachzeit, Abend, Zeit am Tag). Geh kurz und warm auf jede Antwort ein, höchstens vier Sätze pro Nachricht. Danach gibst du einen kurzen Plan, wann sie welche Übung in ihren Tag einbaut, und nennst einen Fehler, den sie vermeiden sollte. Schreibe am Ende [[ENDE]]."; }
+	if ( 'ohne' === $md ) { return "\n\nSO LÄUFT DER UNTERRICHT: Diese Lektion hat keine eigenen Übungen. Stelle insgesamt höchstens drei kurze Fragen, immer nur eine pro Nachricht, ob das Wichtigste der Lektion bei ihr angekommen ist und was sie davon für sich mitnimmt. Geh kurz und warm auf jede Antwort ein, höchstens vier Sätze pro Nachricht. Gib zum Schluss einen kleinen nächsten Schritt mit und schreibe [[ENDE]]."; }
+	return "\n\nSO LÄUFT DER UNTERRICHT: Stelle insgesamt höchstens drei kurze Fragen, immer nur eine pro Nachricht, um zu verstehen, wo sie steht: was sie schon probiert hat, was ihr leicht- oder schwerfällt, wie ihr Schlaf und ihr Alltag aussehen und ob sie Ängste oder Zweifel hat. Geh kurz und warm auf jede Antwort ein, höchstens vier Sätze pro Nachricht. Danach gibst du deine Empfehlung: Aus den Übungen „Zum Testen“ und „Auswahl“ (oder, wenn keine eingeordnet sind, aus allen) nennst du eine bis drei, die jetzt am besten passen, jede mit einem Satz, warum. „Immer“-Übungen gehören ohnehin dazu, nenn sie nur kurz. Nenne zum Schluss einen Fehler, den sie vermeiden sollte. Schreibe am Ende in eine eigene Zeile genau so: [[EMPF: id, id]] mit den ids der empfohlenen Übungen aus der Liste, und danach [[ENDE]].";
 }
 function mxkt_unt_ki( $k, $u, $zwang ) {
 	if ( ! function_exists( 'mxw_claude' ) ) { return array( false, 'Die KI-Verbindung ist nicht aktiv (Modul Wissens-Assistent).' ); }
 	$msgs = array( array( 'role' => 'user', 'content' => '(Der Unterricht beginnt.)' ) ); $nu = 0;
 	foreach ( (array) $u['m'] as $x ) { $r = 'u' === ( $x['r'] ?? '' ) ? 'user' : 'assistant'; if ( 'user' === $r ) { $nu++; } $msgs[] = array( 'role' => $r, 'content' => (string) $x['t'] ); }
 	if ( 'assistant' === end( $msgs )['role'] ) { $msgs[] = array( 'role' => 'user', 'content' => '(Bitte schließe den Unterricht jetzt ab.)' ); }
-	$sys = mxkt_unt_prompt( $k ) . ( $zwang || $nu >= 3 ? "\n\nJETZT: Stelle keine weitere Frage. Gib jetzt deine Empfehlung und schließe mit [[EMPF: …]] und [[ENDE]] ab." : "\n\nBisher hat sie " . $nu . ' deiner Fragen beantwortet.' );
-	$r = mxw_claude( $sys, $msgs, 900, 'klartraum' );
+	$gz = mxkt_unt_grenzen( $k ); $md = mxkt_unt_modus( $k );
+	$sch = array( 'start' => 'Gib jetzt den ersten Schritt, schreib das Startbild zwischen [[BILD]] und [[/BILD]] und schließe mit [[ENDE]] ab.', 'wahl' => 'Gib jetzt deine Empfehlung und schließe mit [[EMPF: …]] und [[ENDE]] ab.', 'immer' => 'Gib jetzt den kurzen Plan und den Fehler und schließe mit [[ENDE]] ab.', 'ohne' => 'Gib jetzt den kleinen nächsten Schritt und schließe mit [[ENDE]] ab.' );
+	$sys = mxkt_unt_prompt( $k ) . ( $zwang || $nu >= $gz[0] ? "\n\nJETZT: Stelle keine weitere Frage. " . $sch[ $md ] : "\n\nBisher hat sie " . $nu . ' deiner Fragen beantwortet.' );
+	$r = mxw_claude( $sys, $msgs, 'start' === $md ? 1400 : 900, 'klartraum' );
 	if ( ! is_array( $r ) || empty( $r[0] ) ) { return array( false, is_array( $r ) ? (string) ( $r[1] ?? 'Das hat leider nicht geklappt.' ) : 'Das hat leider nicht geklappt.' ); }
 	return array( true, (string) $r[1] );
 }
-function mxkt_unt_parse( $k, $t ) {
-	$empf = array(); $ende = false; $t = (string) $t;
+function mxkt_unt_parse( $k, $t, &$bild = null ) {
+	$empf = array(); $ende = false; $t = (string) $t; $bild = '';
+	if ( preg_match( '/\[\[BILD\]\](.*?)\[\[\/BILD\]\]/su', $t, $m ) ) { $bild = trim( $m[1] ); $t = str_replace( $m[0], '', $t ); $ende = true; }
 	if ( preg_match( '/\[\[\s*EMPF\s*:([^\]]*)\]\]/u', $t, $m ) ) { $ok = mxkt_ue_der_lektion( $k ); foreach ( preg_split( '/[\s,;]+/', $m[1] ) as $x ) { $x = sanitize_key( $x ); if ( in_array( $x, $ok, true ) && ! in_array( $x, $empf, true ) ) { $empf[] = $x; } } $empf = array_slice( $empf, 0, 3 ); $ende = true; }
 	if ( false !== stripos( $t, '[[ENDE]]' ) ) { $ende = true; }
 	return array( trim( (string) preg_replace( '/\[\[[^\]]*\]\]/u', '', $t ) ), $empf, $ende );
@@ -352,10 +387,10 @@ add_action( 'wp_ajax_mxkt_unt', function () {
 	$r = mxkt_unt_ki( $k, $u, 'ende' === $op );
 	if ( ! $r[0] && 'ende' === $op ) { $r = array( true, 'Danke, dass du dabei warst. Deine Übungen stehen oben unter „Übungen“, und im Training siehst du, wann sie dran sind. [[ENDE]]' ); } // die nächste Lektion hängt nicht an einer Störung der KI
 	if ( ! $r[0] ) { if ( 'antwort' === $op ) { array_pop( $u['m'] ); } mxkt_unt_save( $k, $u ); wp_send_json_error( $r[1] . ' Du kannst es noch einmal versuchen oder den Unterricht beenden.' ); }
-	list( $txt, $empf, $ende ) = mxkt_unt_parse( $k, $r[1] );
+	$bild = ''; list( $txt, $empf, $ende ) = mxkt_unt_parse( $k, $r[1], $bild ); if ( '' !== $bild ) { $u['bild'] = mb_substr( $bild, 0, 3000 ); }
 	$u['m'][] = array( 'r' => 'a', 't' => $txt, 'ts' => time() ); $html .= mxkt_bubble( 'a', $txt );
 	$nu = count( array_filter( (array) $u['m'], function ( $x ) { return 'u' === ( $x['r'] ?? '' ); } ) );
-	if ( 'ende' === $op || $nu >= 6 ) { $ende = true; }
+	if ( 'ende' === $op || $nu >= mxkt_unt_grenzen( $k )[1] ) { $ende = true; }
 	if ( $empf ) { $u['empf'] = $empf; }
 	if ( $ende ) { $u['ende'] = time(); }
 	mxkt_unt_save( $k, $u );
@@ -364,6 +399,7 @@ add_action( 'wp_ajax_mxkt_unt', function () {
 		$c = mxkt_chat( $k ); if ( ! mxkt_ende_chat( $c ) ) { $c[] = array( 'r' => 's', 't' => '✔ Die Stunde ist beendet.', 'ts' => time() ); mxkt_chat_save( $k, $c ); }
 		if ( function_exists( 'mxkt_ged_update' ) ) { mxkt_ged_update( $items[ $k ]['titel'] . ' (Unterricht)', $u['m'] ); }
 	}
+	if ( '' !== $bild ) { $html .= mxkt_unt_blase_html( mxkt_startbild_html() ); }
 	wp_send_json_success( array( 'html' => $html, 'ui' => mxkt_unt_ui( $k, $u ), 'reload' => $ende ? mxkt_url( array( 'v' => 'gespraech', 'k' => $k, 'u' => 1 ) ) : '' ) );
 } );
 // Die nächste Lektion (oder Auswertung, Meilenstein) nach dieser
@@ -383,7 +419,7 @@ function mxkt_unt_css() {
 		. '.mxu-ue{border-top:1px solid rgba(128,128,128,.3);padding:6px 0}.mxu-ue>summary{cursor:pointer;display:flex;align-items:center;gap:8px;list-style:none}.mxu-ue>summary::-webkit-details-marker{display:none}.mxu-un{flex:1 1 auto;font-weight:600}.mxu-du{font-size:.8rem;opacity:.75;white-space:nowrap}'
 		. '.mxu-ar{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap;color:#fff!important;-webkit-text-fill-color:#fff!important}.mxu-ar-immer{background:#2f8a5f}.mxu-ar-testen{background:#3f6fb0}.mxu-ar-auswahl{background:#8a6a1f}'
 		. '.mxu-ub p{margin:0 0 .6em}.mxu-wann{font-size:.85rem;opacity:.8}.mxu-mehr{margin:6px 0}.mxu-mehr>summary{cursor:pointer;font-weight:700;padding:4px 0}.mxu-ub .mxkt-eus{display:inline-block;margin:4px 0 2px;font-weight:700}'
-		. '.mxu-weiter{display:block;text-align:center;margin:4px 0 12px}.mxu-hint{margin:8px 0 0}.mxu-tx{margin:0 0 10px}</style>';
+		. '.mxu-weiter{display:block;text-align:center;margin:4px 0 12px}.mxu-uh{margin:0 0 6px}.mxu-uh b{display:block}.mxu-uh small{display:block;opacity:.8;font-size:.82rem}.mxu-bild{padding:10px 12px;border-radius:12px;border:1px dashed #b8932f}.mxu-bild b{display:block;margin:0 0 6px}.mxu-hint{margin:8px 0 0}.mxu-tx{margin:0 0 10px}</style>';
 }
 // Die Vorlese-Karte (Lehrtext Teil für Teil, ohne Fragenrunden)
 function mxkt_kap_lesekarte( $k, $st, $begonnen ) {
