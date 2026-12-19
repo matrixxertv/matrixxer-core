@@ -129,4 +129,12 @@ $GLOBALS['MXT_ADMIN'] = true; $lt13 = mxkt_kap_lehrtext( 'l1_3', mxkt_kap_stand(
 pruefe( 1 === substr_count( $lt13, 'Beobachte es selbst' ), 'Lehrtext: Teil „Beobachte es selbst“ steht nur einmal' );
 pruefe( false !== strpos( mxkt_lehrtexte_tab_html( 'zus' ), 'mxkt-zuk' ) && false !== strpos( mxkt_lehrtexte_tab_html( 'lt' ), 'window.mxktZuk' ), 'Zuklappen-Knopf in Lehrtexten und Zusammenfassungen' );
 pruefe( false !== strpos( mxkt_lehrtexte_tab_html( 'lt' ), 'Zusammenfassung der Lektion' ), 'Lehrtexte: Knopf für die Zusammenfassung über Zuklappen' );
+// Seit 1.948.0: Notizen „Verbesserung vorschlagen“ (nur Admin)
+update_option( 'mxkt_vorschlaege', array( array( 'id' => 'a1', 'k' => 'l1_3', 't' => 1, 'text' => 'Testnotiz Schlafphasen', 'ts' => time(), 'done' => 0 ), array( 'id' => 'a2', 'k' => 'l2_2', 't' => -1, 'text' => 'Erledigte Notiz', 'ts' => time(), 'done' => time() ) ) );
+$vl = mxkt_lehrtexte_tab_html( 'lt' );
+pruefe( false !== strpos( $vl, 'Deine offenen Notizen (1)' ) && false !== strpos( $vl, 'Testnotiz Schlafphasen' ) && false === strpos( $vl, 'Erledigte Notiz' ), 'Notizen: Sammelliste zeigt nur offene' );
+pruefe( false !== strpos( mxkt_vs_text(), '[l1_3]' ) && false !== strpos( mxkt_vs_text(), 'Teil 2' ), 'Notizen: Kopiertext nennt Lektion und Teil' );
+pruefe( substr_count( $vl, 'class="mxvs-d"' ) === substr_count( $vl, 'data-k="' ) - 0 || substr_count( $vl, 'class="mxvs-d"' ) >= 102, 'Notizen: Feld unter jedem Lehrtext' );
+$GLOBALS['MXT_ADMIN'] = false; $vu = mxkt_lehrtexte_tab_html( 'lt' ); pruefe( false === strpos( $vu, 'mxvs-' ), 'Notizen: Nutzer sehen kein Notizfeld' ); unset( $GLOBALS['MXT_ADMIN'] );
+update_option( 'mxkt_vorschlaege', array() );
 echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );

@@ -278,7 +278,7 @@ function mxkt_lehrtexte_tab_html( $art ) {
 				$body = $ok ? '<div class="mxkt-nlb" data-k="' . esc_attr( $id ) . '"><p class="mxkap-zu">Wird geladen …</p></div>' : '<p class="mxkap-zu">🔒 Der Lehrtext steht hier, sobald Luna dir die Lektion vorgetragen hat.</p>';
 			}
 			if ( $ok ) { $f++; }
-			$z .= '<details class="mxkt-nll' . ( $ok ? '' : ' zu' ) . '"><summary>' . ( $ok ? '' : '🔒 ' ) . esc_html( $it['titel'] ) . '</summary><div class="mxkt-nli">' . $body . ( $ok && 'lt' === $art && mxkt_kap_zus_frei( $id ) ? '<details class="mxkt-zusd"><summary>📝 Zusammenfassung der Lektion</summary><div class="mxkt-zusi">' . mxkt_kap_zus_inhalt( $id ) . '</div></details>' : '' ) . ( $ok ? mxkt_zuklappen_knopf() : '' ) . '</div></details>';
+			$z .= '<details class="mxkt-nll' . ( $ok ? '' : ' zu' ) . '"><summary>' . ( $ok ? '' : '🔒 ' ) . esc_html( $it['titel'] ) . '</summary><div class="mxkt-nli">' . $body . ( $ok && 'lt' === $art && $adm ? mxkt_vs_feld( $id ) : '' ) . ( $ok && 'lt' === $art && mxkt_kap_zus_frei( $id ) ? '<details class="mxkt-zusd"><summary>📝 Zusammenfassung der Lektion</summary><div class="mxkt-zusi">' . mxkt_kap_zus_inhalt( $id ) . '</div></details>' : '' ) . ( $ok ? mxkt_zuklappen_knopf() : '' ) . '</div></details>';
 		}
 		if ( ! $n ) { continue; } $alle += $n; $frei += $f;
 		$o .= '<details class="mxlt-d"><summary><h3>' . esc_html( (string) $m['titel'] ) . ' <em style="font-style:normal;font-size:.8rem;color:#4a3a8a">· ' . $f . ' von ' . $n . '</em></h3></summary>' . $z . '</details>';
@@ -290,10 +290,79 @@ function mxkt_lehrtexte_tab_html( $art ) {
 	$css = '<style>' . $q . '{background:#ece6f9;border:1px solid #b7a9e3;border-top:4px solid #d9b95f;color:#1b1530;border-radius:16px;padding:18px 22px;margin:0 0 14px;box-sizing:border-box}' . $q . 'h3{margin:10px 0 6px;font-size:1.15rem;line-height:1.3;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}' . $q . 'h3 em{color:#4a3a8a!important;-webkit-text-fill-color:#4a3a8a!important}' . $q . 'summary{cursor:pointer}' . $q . '.mxlt-d>summary{list-style:none;display:flex;align-items:center;gap:8px;margin:0}' . $q . '.mxlt-d>summary::-webkit-details-marker{display:none}' . $q . '.mxlt-d>summary::after{content:"▾";margin-left:auto;color:#4a3a8a;transition:transform .15s}' . $q . '.mxlt-d[open]>summary::after{transform:rotate(180deg)}' . $q . '.mxlt-d{margin:0 0 8px}' . $q . '.mxlt-d>summary{padding:10px 14px;border-radius:12px;background:#ddd3f7;border:1px solid #c4b8ec}' . $q . '.mxlt-d>summary h3{margin:0;font-size:1.05rem}' . $q . '.mxlt-d[open]>summary{margin:0 0 8px}' . $q . '.mxkt-nlh,' . $q . '.mxkt-nlh b{color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}' . $q . '.mxkt-nlh{margin:0 0 12px}' . $q . '.mxkt-nlh b{display:block;font-size:1.15rem;margin:0 0 4px}' . $q . '.mxkt-nlh span{display:block;font-size:.92rem;color:#4b4263!important;-webkit-text-fill-color:#4b4263!important}'
 		. $q . '.mxkt-nll{margin:0 0 8px;padding:10px 14px;border:1px solid #d6cdf0;border-radius:14px;background:#fbf9ff}' . $q . '.mxkt-nll>summary{font-weight:700;font-size:1rem;line-height:1.35;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}' . $q . '.mxkt-nll.zu>summary{opacity:.6}'
 		. $q . '.mxkt-nli{padding:8px 0 2px}' . $q . '.mxkt-nli *{color:#241a4a!important;-webkit-text-fill-color:#241a4a!important}' . $q . '.mxkt-zusd{margin:12px 0 0;border:1px solid #c4b8ec;border-radius:12px;background:#f6f2ff}' . $q . '.mxkt-zusd>summary{padding:10px;text-align:center;font-weight:700;font-size:.95rem;color:#3b2a8a!important;-webkit-text-fill-color:#3b2a8a!important}' . $q . '.mxkt-zusi{padding:4px 14px 6px}' . $q . '.mxkt-zuk{display:block;width:100%;margin:12px 0 2px;padding:10px;border:1px solid #c4b8ec;border-radius:12px;background:#ece6f9;color:#3b2a8a!important;-webkit-text-fill-color:#3b2a8a!important;font-weight:700;font-size:.95rem;cursor:pointer}' . $q . '.mxkap-zu{margin:4px 0;font-size:.9rem;opacity:.8}' . $q . '.mxkap-lt h4{margin:14px 0 4px;font-size:1.05rem}' . $q . '.mxkap-lt h5{margin:10px 0 2px;font-size:.95rem}' . $q . '.mxkap-lt p{margin:0 0 .7em;line-height:1.5}' . $q . '.mxkap-zt{margin:0 0 12px}' . $q . '.mxkap-zt b{display:block;margin:0 0 2px}' . $q . '.mxkap-zt p{margin:0 0 3px;line-height:1.45}' . $q . '.mxkap-zt small{display:block;font-size:.82rem;line-height:1.4;opacity:.75}</style>';
-	return mxkt_kap_css() . $css . '<div class="mxlt">' . $kopf . $o . '</div>' . $js . mxkt_zuklappen_js();
+	$vs = 'lt' === $art && $adm;
+	return mxkt_kap_css() . $css . ( $vs ? mxkt_vs_css() : '' ) . '<div class="mxlt">' . $kopf . ( $vs ? mxkt_vs_sammel() : '' ) . $o . '</div>' . $js . mxkt_zuklappen_js() . ( $vs ? mxkt_vs_js() : '' );
 }
 // Knopf am Ende eines aufgeklappten Textes: klappt zu und springt zurück zur Überschrift (vor allem fürs Handy)
 function mxkt_zuklappen_knopf() { return '<button type="button" class="mxkt-zuk">▲ Zuklappen</button>'; }
 function mxkt_zuklappen_js() {
 	return '<script>(function(){if(window.mxktZuk)return;window.mxktZuk=1;document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest(".mxkt-zuk"):null;if(!b)return;e.preventDefault();var d=b.closest("details");if(!d)return;d.open=false;var s=d.querySelector("summary")||d;var y=s.getBoundingClientRect().top+window.pageYOffset-90;window.scrollTo({top:y<0?0:y,behavior:"smooth"})})})();</script>';
+}
+
+// Notizen „Verbesserung vorschlagen“ (seit 1.948.0, nur für Admins): je Lektion, mit Teil, gesammelt oben auf der Seite Lehrtexte
+function mxkt_vs_alle() { $v = get_option( 'mxkt_vorschlaege', array() ); return is_array( $v ) ? $v : array(); }
+function mxkt_vs_offen( $k = '' ) { $o = array(); foreach ( mxkt_vs_alle() as $x ) { if ( empty( $x['done'] ) && ( '' === $k || $k === $x['k'] ) ) { $o[] = $x; } } return $o; }
+function mxkt_vs_ort( $x ) {
+	$items = mxkt_items(); $ti = (string) ( $items[ $x['k'] ]['titel'] ?? $x['k'] ); $t = (int) $x['t'];
+	if ( $t < 0 ) { return $ti . ' · ganze Lektion'; }
+	$tt = (string) ( mxkt_kap_lesen( $x['k'] )['teile'][ $t ]['titel'] ?? '' );
+	return $ti . ' · ' . ( '' !== $tt ? $tt : 'Teil ' . ( $t + 1 ) );
+}
+function mxkt_vs_zeile( $x, $ort = true ) {
+	return '<div class="mxvs-z" data-id="' . esc_attr( $x['id'] ) . '"><div>' . ( $ort ? '<small>' . esc_html( mxkt_vs_ort( $x ) ) . '</small>' : ( (int) $x['t'] >= 0 ? '<small>' . esc_html( (string) ( mxkt_kap_lesen( $x['k'] )['teile'][ (int) $x['t'] ]['titel'] ?? '' ) ) . '</small>' : '<small>Ganze Lektion</small>' ) ) . '<p>' . nl2br( esc_html( $x['text'] ) ) . '</p></div><button type="button" class="mxvs-ok" title="Als erledigt abhaken">✓</button></div>';
+}
+function mxkt_vs_text() {
+	$items = mxkt_items(); $of = mxkt_vs_offen(); if ( ! $of ) { return ''; }
+	$ord = array_flip( array_keys( $items ) ); usort( $of, function ( $a, $b ) use ( $ord ) { $x = ( $ord[ $a['k'] ] ?? 0 ) <=> ( $ord[ $b['k'] ] ?? 0 ); return $x ?: ( (int) $a['t'] <=> (int) $b['t'] ); } );
+	$o = 'Notizen zum Klartraum-Kurs (' . count( $of ) . ', Stand ' . wp_date( 'j.n.Y' ) . ")\n";
+	foreach ( $of as $i => $x ) { $o .= "\n" . ( $i + 1 ) . '. [' . $x['k'] . '] ' . mxkt_vs_ort( $x ) . "\n" . $x['text'] . "\n"; }
+	return $o;
+}
+function mxkt_vs_sammel() {
+	$of = mxkt_vs_offen();
+	if ( ! $of ) { return '<div class="mxvs-top" id="mxvs-top"><b>✏️ Deine Notizen</b><p class="mxvs-leer">Noch keine offenen Notizen. Unter jedem Lehrtext kannst du aufschreiben, was geändert werden soll.</p></div>'; }
+	$items = mxkt_items(); $ord = array_flip( array_keys( $items ) ); usort( $of, function ( $a, $b ) use ( $ord ) { $x = ( $ord[ $a['k'] ] ?? 0 ) <=> ( $ord[ $b['k'] ] ?? 0 ); return $x ?: ( (int) $a['t'] <=> (int) $b['t'] ); } );
+	$z = ''; foreach ( $of as $x ) { $z .= mxkt_vs_zeile( $x ); }
+	return '<div class="mxvs-top" id="mxvs-top"><b>✏️ Deine offenen Notizen (' . count( $of ) . ')</b><p class="mxvs-leer">Kopiere die Liste und füge sie im Chat ein. Danach wird alles im Kurs geändert, und du hakst die Notizen hier ab.</p><div class="mxvs-bt"><button type="button" class="mxvs-kop">📋 Alle kopieren</button><button type="button" class="mxvs-alle">✓ Alle abhaken</button></div><textarea class="mxvs-txt" readonly aria-hidden="true" tabindex="-1">' . esc_textarea( mxkt_vs_text() ) . '</textarea><details class="mxvs-liste"><summary>Alle Notizen ansehen</summary>' . $z . '</details></div>';
+}
+function mxkt_vs_feld( $k ) {
+	$opt = '<option value="-1">Ganze Lektion</option>';
+	foreach ( mxkt_kap_lesen( $k )['teile'] as $i => $t ) { $opt .= '<option value="' . (int) $i . '">' . esc_html( $t['titel'] ) . '</option>'; }
+	$z = ''; foreach ( mxkt_vs_offen( $k ) as $x ) { $z .= mxkt_vs_zeile( $x, false ); }
+	$n = count( mxkt_vs_offen( $k ) );
+	return '<details class="mxvs-d" data-k="' . esc_attr( $k ) . '"><summary>✏️ Verbesserung vorschlagen' . ( $n ? ' <span class="mxvs-n">' . $n . '</span>' : '' ) . '</summary><div class="mxvs-f"><label>Welcher Teil?<select class="mxvs-t">' . $opt . '</select></label><textarea class="mxvs-in" rows="3" placeholder="Was soll geändert werden?"></textarea><button type="button" class="mxvs-sp">Notiz speichern</button><p class="mxvs-msg" aria-live="polite"></p><div class="mxvs-l">' . $z . '</div></div></details>';
+}
+add_action( 'wp_ajax_mxkt_vs', function () {
+	check_ajax_referer( 'mxkt_chat' ); if ( ! mxkt_kap_admin_lesen() ) { wp_send_json_error( 'Kein Zugriff.' ); }
+	$was = sanitize_key( $_POST['was'] ?? '' ); $v = mxkt_vs_alle(); $k = '';
+	if ( 'neu' === $was ) {
+		$k = sanitize_key( $_POST['k'] ?? '' ); $t = (int) ( $_POST['t'] ?? -1 ); $tx = mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) ) ), 0, 4000 );
+		if ( ! mxkt_kap_ist( $k ) ) { wp_send_json_error( 'Lektion nicht gefunden.' ); } if ( '' === $tx ) { wp_send_json_error( 'Schreib bitte, was geändert werden soll.' ); }
+		$nt = count( mxkt_kap_lesen( $k )['teile'] ); if ( $t < -1 || $t >= $nt ) { $t = -1; }
+		$v[] = array( 'id' => substr( md5( $k . $tx . microtime() ), 0, 10 ), 'k' => $k, 't' => $t, 'text' => $tx, 'ts' => time(), 'done' => 0 );
+	} elseif ( 'ok' === $was ) {
+		$id = sanitize_key( $_POST['id'] ?? '' ); foreach ( $v as $i => $x ) { if ( $x['id'] === $id ) { $v[ $i ]['done'] = time(); $k = $x['k']; } }
+	} elseif ( 'alle' === $was ) {
+		foreach ( $v as $i => $x ) { if ( empty( $x['done'] ) ) { $v[ $i ]['done'] = time(); } }
+	} else { wp_send_json_error( 'Unbekannte Aktion.' ); }
+	update_option( 'mxkt_vorschlaege', array_values( $v ), false );
+	$l = array(); foreach ( mxkt_items() as $id => $it ) { if ( mxkt_kap_ist( $id ) ) { $z = ''; foreach ( mxkt_vs_offen( $id ) as $x ) { $z .= mxkt_vs_zeile( $x, false ); } $l[ $id ] = array( 'h' => $z, 'n' => count( mxkt_vs_offen( $id ) ) ); } }
+	wp_send_json_success( array( 'top' => mxkt_vs_sammel(), 'l' => $l ) );
+} );
+function mxkt_vs_js() {
+	return '<script>(function(){if(window.mxktVs)return;window.mxktVs=1;var U=' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',N=' . wp_json_encode( wp_create_nonce( 'mxkt_chat' ) ) . ';'
+		. 'function post(d,cb){var f=new FormData();f.append("action","mxkt_vs");f.append("_ajax_nonce",N);for(var x in d)f.append(x,d[x]);fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(cb).catch(function(){cb(null)})}'
+		. 'function neu(r){if(!r||!r.success)return false;var t=document.getElementById("mxvs-top");if(t)t.outerHTML=r.data.top;document.querySelectorAll(".mxvs-d").forEach(function(d){var k=d.getAttribute("data-k"),x=r.data.l[k];if(!x)return;var l=d.querySelector(".mxvs-l");if(l)l.innerHTML=x.h;var s=d.querySelector("summary");if(s)s.innerHTML="✏️ Verbesserung vorschlagen"+(x.n?" <span class=\"mxvs-n\">"+x.n+"</span>":"")});return true}'
+		. 'document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest(".mxvs-sp,.mxvs-ok,.mxvs-kop,.mxvs-alle"):null;if(!b)return;e.preventDefault();'
+		. 'if(b.classList.contains("mxvs-sp")){var d=b.closest(".mxvs-d"),i=d.querySelector(".mxvs-in"),m=d.querySelector(".mxvs-msg");if(!i.value.trim()){m.textContent="Schreib bitte, was geändert werden soll.";return}b.disabled=true;m.textContent="Wird gespeichert …";post({was:"neu",k:d.getAttribute("data-k"),t:d.querySelector(".mxvs-t").value,text:i.value},function(r){b.disabled=false;if(neu(r)){i.value="";m.textContent="✓ Gespeichert. Die Notiz steht jetzt auch oben in der Liste."}else{m.textContent=r&&r.data?r.data:"Das hat nicht geklappt. Bitte noch einmal versuchen."}});return}'
+		. 'if(b.classList.contains("mxvs-ok")){var z=b.closest(".mxvs-z");b.disabled=true;post({was:"ok",id:z.getAttribute("data-id")},function(r){if(!neu(r))b.disabled=false});return}'
+		. 'if(b.classList.contains("mxvs-alle")){if(!confirm("Alle offenen Notizen als erledigt abhaken?"))return;post({was:"alle"},neu);return}'
+		. 'if(b.classList.contains("mxvs-kop")){var t=document.querySelector("#mxvs-top .mxvs-txt"),v=t?t.value:"";function ok(){b.textContent="✓ Kopiert";setTimeout(function(){b.textContent="📋 Alle kopieren"},2500)}if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(v).then(ok,function(){alt()})}else{alt()}function alt(){t.removeAttribute("aria-hidden");t.style.position="fixed";t.style.left="0";t.style.top="0";t.style.opacity="0";t.focus();t.select();t.setSelectionRange(0,v.length);try{document.execCommand("copy");ok()}catch(x){b.textContent="Bitte Text markieren und kopieren"}t.style.position="";t.style.opacity=""}}'
+		. '})})();</script>';
+}
+function mxkt_vs_css() {
+	$q = 'html body .mxkt.mxkt.mxkt .mxlt ';
+	return '<style>' . $q . '.mxvs-top{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#fff8e6;border:1px solid #e3c77a}' . $q . '.mxvs-top>b{display:block;font-size:1.02rem}' . $q . '.mxvs-leer{margin:4px 0 8px;font-size:.9rem}' . $q . '.mxvs-bt{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}' . $q . '.mxvs-bt button,' . $q . '.mxvs-sp{flex:1 1 160px;padding:10px;border-radius:12px;border:1px solid #c4b8ec;background:#3b2a8a;color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:700;cursor:pointer}' . $q . '.mxvs-bt .mxvs-alle{background:#ece6f9;color:#3b2a8a!important;-webkit-text-fill-color:#3b2a8a!important}'
+		. $q . '.mxvs-txt{position:absolute;left:-9999px;width:1px;height:1px}' . $q . '.mxvs-liste>summary{cursor:pointer;font-weight:700;font-size:.9rem;padding:4px 0}' . $q . '.mxvs-z{display:flex;gap:10px;align-items:flex-start;margin:6px 0;padding:8px 10px;border-radius:10px;background:#fff;border:1px solid #e6e0fa}' . $q . '.mxvs-z>div{flex:1}' . $q . '.mxvs-z small{display:block;font-size:.78rem;opacity:.75}' . $q . '.mxvs-z p{margin:2px 0 0;font-size:.92rem}' . $q . '.mxvs-ok{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid #9fd3b4;background:#e8f7ee;color:#1f7a4a!important;-webkit-text-fill-color:#1f7a4a!important;font-weight:800;cursor:pointer}'
+		. $q . '.mxvs-d{margin:12px 0 0;border:1px solid #e3c77a;border-radius:12px;background:#fffaf0}' . $q . '.mxvs-d>summary{padding:10px;text-align:center;font-weight:700;font-size:.95rem;cursor:pointer;color:#6a4f10!important;-webkit-text-fill-color:#6a4f10!important}' . $q . '.mxvs-n{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:#d9b95f;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important;font-size:.8rem}' . $q . '.mxvs-f{padding:4px 12px 10px}' . $q . '.mxvs-f label{display:block;font-size:.88rem;font-weight:700;margin:0 0 6px}' . $q . '.mxvs-f select,' . $q . '.mxvs-f textarea{display:block;width:100%;box-sizing:border-box;margin:4px 0 8px;padding:8px;border-radius:10px;border:1px solid #c4b8ec;background:#fff;font-size:1rem;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}' . $q . '.mxvs-sp{width:100%}' . $q . '.mxvs-msg{margin:6px 0;font-size:.88rem}</style>';
 }
