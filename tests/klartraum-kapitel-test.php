@@ -149,10 +149,10 @@ $r = ruf_u( array( 'k' => 'l1_1', 'op' => 'frei', 'msg' => 'Hallo' ) ); pruefe( 
 pruefe( false !== strpos( mxkt_unt_ablauf( 'l1_1' ), 'noch einmal mit ihr durch' ) && false !== strpos( mxkt_unt_ablauf( 'l1_1' ), 'ob sie noch Fragen zu den Übungen hat' ), 'Einführungsgespräch: Übungen am Ende noch einmal durchgehen, dann Startbild' );
 // Seit 1.953.0: freiwilliger Einzelunterricht nach dem Unterricht (ab der zweiten Lektion), mit dem Datenpaket der Person; Weiter hängt nicht daran
 mxkt_kap_gesehen_set( 'l1_3' ); $u3 = mxkt_unt( 'l1_3' ); $u3['start'] = time(); $u3['ende'] = time(); mxkt_unt_save( 'l1_3', $u3 ); $pg = mxkt_prog(); $pg['done']['l1_3'] = array( 'ts' => time(), 'score' => null, 'res' => '' ); mxkt_prog_save( $pg );
-$uh = mxkt_kap_html( 'l1_3' ); pruefe( false !== strpos( $uh, '4 · Einzelunterricht (freiwillig)' ) && false !== strpos( $uh, 'data-uop="frei"' ) && false !== strpos( $uh, 'Weiter: ' ), 'Nach dem Unterricht: Einzelunterricht angeboten, Weiter ohne ihn' );
+$uh = mxkt_kap_html( 'l1_3' ); pruefe( false === strpos( $uh, '4 · Einzelunterricht (freiwillig)' ) && false === strpos( $uh, 'data-uop="frei"' ) && false !== strpos( $uh, 'mxpl-box' ) && false !== strpos( $uh, 'Weiter: ' ), 'Nach dem Unterricht: Übungsplan statt Einzelunterricht, Weiter da' );
 $GLOBALS['KI'] = array( true, 'Wie schön, erzähl mir mehr davon. [[X]]' ); $GLOBALS['SYS'] = null;
 $r = ruf_u( array( 'k' => 'l1_3', 'op' => 'frei', 'msg' => 'Ich hatte heute Nacht einen seltsamen Traum.' ) );
-pruefe( $r['success'] && false !== strpos( $r['data']['html'], 'erzähl mir mehr' ) && false === strpos( $r['data']['html'], '[[' ) && 2 === count( mxkt_unt( 'l1_3' )['f'] ) && false !== strpos( json_encode( $GLOBALS['SYS'] ), 'DATENPAKET-DER-PERSON' ) && false !== strpos( $r['data']['ui'], 'Gespräch beenden' ), 'Einzelunterricht: Antwort mit Traumtagebuch und Co.' );
+pruefe( $r['success'] && false !== strpos( $r['data']['html'], 'erzähl mir mehr' ) && false === strpos( $r['data']['html'], '[[' ) && 2 === count( mxkt_unt( 'l1_3' )['f'] ) && false !== strpos( json_encode( $GLOBALS['SYS'] ), 'DATENPAKET-DER-PERSON' ), 'Früherer Einzelunterricht: Antwort mit Traumtagebuch und Co. (Server bleibt)' );
 $sj = json_encode( $GLOBALS['SYS'], JSON_UNESCAPED_UNICODE ); pruefe( false !== strpos( $sj, 'DU FÜHRST DAS GESPRÄCH' ) && false !== strpos( $sj, 'keine feste Länge' ) && false !== strpos( $sj, 'DAS KOMMT SPÄTER IM KURS' ) && false !== strpos( $sj, mxkt_items()['l1_4']['titel'] ) && false !== strpos( $sj, 'ÄNGSTE UND SORGEN' ), 'Einzelunterricht: ohne feste Länge, Luna führt und verweist auf später' );
 $r = ruf_u( array( 'k' => 'l1_3', 'op' => 'frei_ende' ) ); pruefe( $r['success'] && 2 === (int) mxkt_unt( 'l1_3' )['fm'], 'Einzelunterricht beenden: Gedächtnis nachgezogen' );
 // Seit 1.954.0: Luna hält eine persönliche Technik als Zusatzübung fest (nur nach Zustimmung, über die Zeile [[UEBUNG: …]])
@@ -253,4 +253,30 @@ pruefe( false !== strpos( $sk, '<details class="mxkt-uab" open><summary>So geht 
 pruefe( false === strpos( $sh, 'Übungen im Kapitel' ) && false !== strpos( $sh, 'Geübt' ) && false !== strpos( mxkt_ue_kopf( 'e2p' ), '· Immer' ) && false !== strpos( mxkt_ue_kopf( 'w2' ), '· Zum Testen' ), 'Übungsseite: Kopf mit Einordnung, nur Geübt' );
 // Seit 1.950.3: Lehrtext immer zugeklappt
 pruefe( false === strpos( mxkt_kap_nachlesen( 'l1_1', mxkt_kap_stand( 'l1_1' ), true ), '<details class="mxk-card mxkap-d" open' ), 'Lehrtext: immer zugeklappt' );
+// Seit 1.955.0: Mein Übungsplan mit Abhaken und Tagesgespräch mit Luna, alles auf der Lektionsseite
+function ruf_p( $post ) { $_POST = $post + array( '_ajax_nonce' => 'n' ); $GLOBALS['JSON'] = null; try { call_user_func( $GLOBALS['HOOK']['wp_ajax_mxkt_uplan'][0] ); } catch ( Exception $e ) { } return $GLOBALS['JSON']; }
+function ruf_t( $post ) { $_POST = $post + array( '_ajax_nonce' => 'n' ); $GLOBALS['JSON'] = null; try { call_user_func( $GLOBALS['HOOK']['wp_ajax_mxkt_tagg'][0] ); } catch ( Exception $e ) { } return $GLOBALS['JSON']; }
+$pg = mxkt_prog(); $pg['aktiv'] = array(); $pg['pause'] = array(); mxkt_prog_save( $pg );
+$imm = array_values( array_filter( mxkt_ue_der_lektion( 'l1_1' ), function ( $x ) { return 'immer' === mxkt_unt_art( 'l1_1', $x ) && ! isset( mxkt_prog()['done'][ $x ] ); } ) );
+mxkt_uplan_lektion_auf( 'l1_1' ); $pl = mxkt_uplan_ids();
+pruefe( $imm && ! array_diff( $imm, $pl ), 'Übungsplan: nach dem Unterricht stehen die Immer-Übungen im Plan' );
+$id = $imm[0]; $soll = max( 1, (int) mxkt_tage_soll( mxkt_items()[ $id ] ) ); $ph = mxkt_uplan_html();
+pruefe( false !== strpos( $ph, 'Mein Übungsplan' ) && false !== strpos( $ph, 'data-plan="ja"' ) && false !== strpos( $ph, 'von ' . $soll ) && false === strpos( $ph, 'href=' ), 'Übungsplan: Zeile mit Abhaken und Tag x von y, kein Sprung auf eine andere Seite' );
+$r = ruf_p( array( 'id' => $id, 'w' => 'ja' ) ); pruefe( $r['success'] && 'ja' === mxkt_uplan_heute( $id ) && 1 === mxkt_uplan_tage( $id ) && false !== strpos( $r['data']['plan'], 'Mein Übungsplan' ), 'Übungsplan: Abhaken zählt den Tag' );
+$r = ruf_p( array( 'id' => $id, 'w' => 'weg' ) ); pruefe( $r['success'] && '' === mxkt_uplan_heute( $id ) && 0 === mxkt_uplan_tage( $id ), 'Übungsplan: Zurücknehmen löscht den Haken' );
+$r = ruf_p( array( 'id' => $id, 'w' => 'nein' ) ); pruefe( $r['success'] && 'nein' === mxkt_uplan_heute( $id ) && 0 === mxkt_uplan_tage( $id ), 'Übungsplan: „Nicht heute“ zählt nicht' );
+$l = mxkt_log(); for ( $i = 1; $i < $soll; $i++ ) { $l[ date( 'Y-m-d', strtotime( '-' . $i . ' days' ) ) ][ $id ] = array( 'g' => 'ja' ); } mxkt_log_save( $l );
+$r = ruf_p( array( 'id' => $id, 'w' => 'ja' ) ); pruefe( $r['success'] && isset( mxkt_prog()['done'][ $id ] ) && ! in_array( $id, mxkt_uplan_ids(), true ), 'Übungsplan: sind alle Tage geschafft, ist die Übung fertig und fällt heraus' );
+$r = ruf_p( array( 'id' => 'gibtsnicht', 'w' => 'ja' ) ); pruefe( ! $r['success'], 'Übungsplan: unbekannte Übung abgelehnt' );
+$frei = ''; foreach ( mxkt_ue_der_lektion( 'l1_3' ) as $x ) { if ( ! in_array( $x, mxkt_uplan_ids(), true ) && ! isset( mxkt_prog()['done'][ $x ] ) ) { $frei = $x; break; } }
+$r = ruf_p( array( 'id' => $frei, 'w' => 'auf', 'neu' => '1' ) ); pruefe( '' !== $frei && $r['success'] && in_array( $frei, mxkt_uplan_ids(), true ), 'Übungsplan: Übung aus der Lektion dazunehmen' );
+$kh = mxkt_kap_html( 'l1_3' ); pruefe( false !== strpos( $kh, 'mxpl-box' ) && false !== strpos( $kh, 'Tagesgespräch mit' ) && false === strpos( $kh, 'Übung starten</a>' ), 'Lektionsseite: Plan und Tagesgespräch auf derselben Seite, kein Sprung zur Übungsseite' );
+$tp = mxkt_tagg_prompt(); pruefe( false !== strpos( $tp, 'TAGESGESPRÄCH' ) && false !== strpos( $tp, mxkt_ue_name( $frei ) ) && false !== strpos( $tp, 'ÄNGSTE UND SORGEN' ) && false !== strpos( $tp, '[[PAUSE: id]]' ), 'Tagesgespräch: kennt den Plan, Regeln zu Ängsten, Plan ändern nach Rückfrage' );
+list( $t1, $i1 ) = mxkt_tagg_planaktion( 'Gut, ich pausiere sie. [[PAUSE: ' . $frei . ']]' ); pruefe( ! in_array( $frei, mxkt_uplan_ids(), true ) && false === strpos( $t1, '[[' ) && false !== strpos( $i1, 'Pausiert' ), 'Tagesgespräch: [[PAUSE]] nimmt die Übung aus dem Plan' );
+list( $t2, $i2 ) = mxkt_tagg_planaktion( 'Dann wieder rein. [[START: ' . $frei . ']]' ); pruefe( in_array( $frei, mxkt_uplan_ids(), true ) && false !== strpos( $i2, 'Neu in deinem Plan' ), 'Tagesgespräch: [[START]] nimmt sie wieder auf' );
+list( $t3, $i3 ) = mxkt_tagg_planaktion( '[[START: l11_1_gibtsnicht]]' ); pruefe( '' === $i3, 'Tagesgespräch: [[START]] nur für bekannte Übungen' );
+$GLOBALS['KI'] = array( true, 'Schön, dass du es versucht hast. Was war schwer? [[X]]' ); $GLOBALS['SYS'] = null;
+$r = ruf_t( array( 'op' => 'senden', 'msg' => 'Die Achtsamkeit klappte nur halb.' ) );
+pruefe( $r['success'] && false !== strpos( $r['data']['html'], 'Was war schwer' ) && false === strpos( $r['data']['html'], '[[' ) && 2 === count( mxkt_tagg()['m'] ) && false !== strpos( json_encode( $GLOBALS['SYS'], JSON_UNESCAPED_UNICODE ), 'TAGESGESPRÄCH' ) && false !== strpos( $r['data']['ui'], 'Gespräch beenden' ), 'Tagesgespräch: Antwort, gespeichert, Plan im Prompt' );
+$r = ruf_t( array( 'op' => 'ende' ) ); pruefe( $r['success'] && 2 === (int) mxkt_tagg()['fm'], 'Tagesgespräch beenden: Gedächtnis nachgezogen' );
 echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );

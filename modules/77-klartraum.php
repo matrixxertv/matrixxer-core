@@ -1131,7 +1131,7 @@ function mxkt_html_roh() {
 		return $h . $zur . mxkt_lg_wrap( mxkt_l_gespraeche( 'ue' === sanitize_key( wp_unslash( $_GET['von'] ?? '' ) ) ? 'zusatz' : $k ), ( isset( $items[ $k ] ) ? mxkt_stufe_html( $items[ $k ] ) : '' ) /* seit 1.950.1 ohne die Kacheln Festgehalten, Nachlesen, Alle Schritte (mxkt_kacheln bleibt erhalten) */ . mxkt_gespraech_html( $k ) ) . '</div>';
 	}
 	if ( 'deutung' === $v ) { return $h . $zur . mxkt_deutung_html() . '</div>'; }
-	if ( 'heute' === $v ) { return $h . $zur . mxkt_heute_html() . '</div>'; }
+	if ( 'heute' === $v ) { return $h . $zur . ( function_exists( 'mxkt_uebplan_seite' ) ? mxkt_uebplan_seite() : '' ) . mxkt_heute_html() . '</div>'; } // seit 1.955.0: oben Mein Übungsplan und das Tagesgespräch
 	if ( 'plan' === $v ) { return $h . $zur . mxkt_plan_html() . '</div>'; }
 	if ( in_array( $v, array( 'notizen', 'lehrer', 'labor', 'weg' ), true ) ) { return $h . $zur . mxkt_notizen_html() . '</div>'; } // seit 1.614.0: Fortschritt ist ein Bereich in Erkenntnisse
 	if ( 'weg' === $v ) { $v = 'labor'; }
@@ -1236,7 +1236,7 @@ function mxkt_stufe_html( $it ) {
 	$nm = 0; $im = 0; $fm = 0;
 	foreach ( $items as $id => $x ) { if ( $x['modul'] !== $it['modul'] ) { continue; } $nm++; if ( $id === $it['id'] ) { $im = $nm; } if ( isset( $p['done'][ $id ] ) ) { $fm++; } }
 	$fg = count( array_intersect_key( $p['done'], $items ) ); $k = array();
-	if ( 'training' === $it['typ'] ) { $lg = mxkt_item_log( $it['id'] ); $n = count( $lg ); $soll = max( 1, mxkt_tage_soll( $it ) ); $k[] = array( 'Geübt', min( $n, $soll ) . ' von ' . $soll . ( 'technik' === $it['art'] ? ' Nächten' : ' Tagen' ), 100 * min( $n, $soll ) / $soll );
+	if ( 'training' === $it['typ'] ) { $lg = mxkt_item_log( $it['id'] ); $n = function_exists( 'mxkt_uplan_tage' ) ? mxkt_uplan_tage( $it['id'] ) : count( $lg ); $soll = max( 1, mxkt_tage_soll( $it ) ); $k[] = array( 'Geübt', min( $n, $soll ) . ' von ' . $soll . ( 'technik' === $it['art'] ? ' Nächten' : ' Tagen' ), 100 * min( $n, $soll ) / $soll );
 		// Seit 1.954.2: bei einer Übung nur noch „Geübt x von y“
 	} elseif ( function_exists( 'mxkt_neue_kap' ) && in_array( $it['modul'], mxkt_neue_kap(), true ) ) {
 		// Seit 1.952.0: Kapitel x von 11 und Lektion y von z (im Kapitel)
