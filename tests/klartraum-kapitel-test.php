@@ -89,7 +89,15 @@ update_user_meta( get_current_user_id(), 'mxkl_kap', array( 'l1_2' => array( 't'
 // Übungsanleitungen stehen unter „Übungen“, nicht im Vorlesen (nichts gelöscht)
 pruefe( array( 0, 1, 2 ) === mxkt_kap_lese_idx( 'l1_1' ), 'l1_1: vorgelesen werden die Teile 1 bis 3' );
 foreach ( mxkt_kap_ids() as $lx ) { pruefe( count( mxkt_kap_lese_idx( $lx ) ) >= 1, "$lx hat Teile zum Lesen" ); }
-$uh = mxkt_unt_ue_html( 'l1_1' ); pruefe( false !== strpos( $uh, 'Mehr dazu aus der Lektion' ) && false !== strpos( $uh, 'Anleitungen aus der Lektion' ) && false !== strpos( $uh, 'Die Probenacht' ) && false !== strpos( $uh, 'Häufige Fehler' ), 'Übungen: Anleitungen aus der Lektion bleiben erhalten' );
+// seit 1.953.1: Übungstexte in voller Länge aus den Lehrtexten, nichts gekürzt
+$uh = mxkt_unt_ue_html( 'l1_1' ); pruefe( false !== strpos( $uh, 'So geht die Probenacht' ) && false !== strpos( $uh, 'Häufige Fehler' ) && false !== strpos( $uh, 'Wie die vier Übungen zusammenwirken' ) && false === strpos( $uh, 'Mehr dazu aus der Lektion' ), 'Übungen: volle Anleitungen, nichts doppelt' );
+foreach ( array( 'l1_1', 'l1_3' ) as $lx ) { $roh = ''; foreach ( mxkt_unt_fest( $lx )['ue'] as $x ) { $roh .= "\n" . $x['text']; }
+	foreach ( mxkt_kap_lesen( $lx )['teile'] as $t ) { if ( ! mxkt_kap_uebteil( $t['titel'] ) ) { continue; } foreach ( $t['abschnitte'] as $a ) { foreach ( preg_split( '/\n{2,}/', $a['text'] ) as $pa ) { $pa = trim( str_replace( array( 'Im Reiter Heute findest du', 'Du findest sie im Reiter Heute.' ), array( 'Im Training findest du', 'Du findest sie im Training.' ), $pa ) ); if ( '' === $pa || 0 === strpos( $pa, 'Lerne, wie du' ) ) { continue; } pruefe( false !== strpos( $roh, $pa ), "$lx: Absatz vollständig im Übungstext: " . mb_substr( $pa, 0, 40 ) ); } } } }
+pruefe( false === strpos( mxkt_unt_prompt( 'l1_1' ), '###' ), 'Prompt ohne Zwischenüberschriften' );
+// Helle Lesekarten: jede Schrift mit Farbe direkt am Element
+$hl = mxkt_hell( '<p>A</p><h5>B</h5><span class="mxu-ar mxu-ar-immer">I</span><button type="button" class="mxkt-zuk">Z</button><a class="mxkt-eus" href="#">S</a>' );
+pruefe( 0 === strpos( $hl, '<div class="mxu-hell" style="background:#f3ead6!important' ) && false !== strpos( $hl, '<p style="color:#2a2140!important' ) && false !== strpos( $hl, '<h5 style="color:#3b2a6a!important' ) && false !== strpos( $hl, '<span class="mxu-ar mxu-ar-immer" style="color:#ffffff!important' ) && false !== strpos( $hl, 'class="mxkt-zuk" style="display:inline-block;background:#d9b95f!important' ), 'Helle Lesekarte: Farben direkt am Element' );
+
 pruefe( false === strpos( mxkt_kap_lehrtext( 'l1_1', array( 't' => 9, 'a' => 0, 'fr' => 0 ) ), 'Teil 4: Übung Stilles Aufwachen' ), 'Lehrtext ohne Übungsteile' );
 // Feste Texte und Einordnung (Kapitel 1)
 $f11 = mxkt_unt_fest( 'l1_1' ); pruefe( '' !== $f11['zus'] && 7 === count( $f11['ue'] ) && 'immer' === $f11['ue']['e1']['art'], 'Kapitel 1: feste Zusammenfassung und Übungen mit Einordnung' );
