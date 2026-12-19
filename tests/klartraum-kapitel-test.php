@@ -223,7 +223,8 @@ foreach ( array( 'Morgens', 'Tagsüber', 'Abends', 'Nachts' ) as $b ) { pruefe( 
 pruefe( false !== strpos( $ue, 'Übung 2: Stilles Aufwachen' ) && false !== strpos( $ue, 'T = Tage' ), 'Übungen: nummeriert mit Legende' );
 pruefe( mxkt_ue_kap( 'e19' ) === mxkt_items()[ mxkt_ue_lek( 'e19' ) ]['modul'], 'Übungen: Kapitel ist das der Lektion' );
 pruefe( 0 === strpos( mxkt_ue_kopf( 'w1' ), 'Kapitel 1 · Lektion 1.3 · Übung 1 · ' ), 'Übungen: Kopf Kapitel, Lektion, Übung' );
-pruefe( false !== strpos( mxkt_kern_zusatz_seite( 'zusatz' ), 'details.mxue-t[open]{grid-column:1/-1}' ), 'Übungen: aufgeklappt über die ganze Breite' );
+$zsx = mxkt_kern_zusatz_seite( 'zusatz' ); pruefe( 2 === substr_count( $zsx, '<button type="button" class="mxue-kb' ) && false !== strpos( $zsx, 'id="mxue-p-kap">' ) && false !== strpos( $zsx, 'id="mxue-p-z" hidden' ) && false !== strpos( $zsx, '.mxue-g{align-items:stretch}' ), 'Übungen: zwei gleich große Kacheln, Kapitel offen, Inhalt in voller Breite darunter' );
+$_GET['z'] = 1; $zsx = mxkt_kern_zusatz_seite( 'zusatz' ); unset( $_GET['z'] ); pruefe( false !== strpos( $zsx, 'id="mxue-p-z">' ) && false !== strpos( $zsx, 'id="mxue-p-kap" hidden' ), 'Übungen: Zusatzübungen per Link offen' );
 $_GET = array( 'k' => 'zusatz', 'u' => 'w1' ); $mn = mxkt_l_gespraeche( 'zusatz' );
 pruefe( false !== strpos( $mn, 'mxlu-ue' ) && false !== strpos( $mn, mxkt_ue_name( 'w1' ) ), 'Menü: offene Übung steht unter ihrer Lektion' );
 $mm = mxkt_l_mobil(); pruefe( false !== strpos( $mm, 'mxlm-ue' ), 'Menü Handy: offene Übung steht unter ihrer Lektion' );
