@@ -56,33 +56,70 @@ foreach ( $erw as $id => $nt ) {
 }
 pruefe( false !== strpos( mxkt_kap_minuten( 'l1_1' ), 'Minuten' ), 'Minutenangabe' );
 
-// Ablauf von l2_1 (2 Teile), ohne vorab erledigte Lektionen
-$GLOBALS['M']['mxkl_prog']['done'] = array(); $GLOBALS['M']['mxkl_kap'] = array(); $GLOBALS['M']['mxkl_chat'] = array();
+// Ablauf von l2_1 (2 Teile), seit 1.951.0 ohne Fragenrunden: erst lesen, dann der Unterricht mit Luna
+$GLOBALS['M']['mxkl_prog']['done'] = array(); $GLOBALS['M']['mxkl_kap'] = array(); $GLOBALS['M']['mxkl_chat'] = array(); $GLOBALS['M']['mxkl_unt'] = array();
 $id = 'l2_1'; $GLOBALS['KI'] = null; $d = mxkt_kap_lesen( $id );
 $h = mxkt_kap_html( $id ); pruefe( false !== strpos( $h, 'Los geht' ), 'Start zeigt „Los geht’s“' );
-$r = ruf( array( 'k' => $id, 'op' => 'frage', 'msg' => 'x' ) ); pruefe( ! $r['success'], 'Frage vor Fragenrunde wird abgelehnt' );
+pruefe( false !== strpos( $h, 'data-p="lt"' ) && false !== strpos( $h, 'data-p="zus"' ) && false !== strpos( $h, 'data-p="ue"' ) && false !== strpos( $h, 'data-p="tr"' ), 'Lektion: vier Kacheln Lehrtext, Zusammenfassung, Übungen, Training' );
+pruefe( false !== strpos( $h, 'id="mxu-p-lt">' ) && false !== strpos( $h, 'id="mxu-p-zus" hidden' ), 'Neue Lektion: nur der Lehrtext ist offen' );
+$GLOBALS['MXT_ADMIN'] = false; $h = mxkt_kap_html( $id ); pruefe( false !== strpos( $h, 'Beginnt, sobald du die Lektion gelesen hast' ) && false === strpos( $h, 'Weiter: ' ), 'Nutzer: Unterricht erst nach dem Lesen, noch kein Weiter' ); unset( $GLOBALS['MXT_ADMIN'] );
+$r = ruf( array( 'k' => $id, 'op' => 'frage', 'msg' => 'x' ) ); pruefe( ! $r['success'], 'Keine Fragenrunden mehr' );
 $na = count( $d['teile'][0]['abschnitte'] );
 for ( $i = 0; $i < $na; $i++ ) { $r = ruf( array( 'k' => $id, 'op' => 'weiter' ) ); pruefe( $r['success'], "Weiter $i ok" ); }
-pruefe( 1 === mxkt_kap_stand( $id )['fr'], 'Nach letztem Abschnitt läuft die Fragenrunde' );
-pruefe( false !== strpos( $r['data']['html'], 'Fragenrunde:' ), 'Fragenrunde-Blase erscheint' );
+pruefe( 1 === mxkt_kap_stand( $id )['t'] && 0 === mxkt_kap_stand( $id )['fr'], 'Nach dem letzten Abschnitt geht es ohne Fragenrunde zum nächsten Teil' );
+pruefe( false === strpos( $r['data']['html'], 'Fragenrunde:' ), 'Keine Fragenrunde-Blase' );
 pruefe( false !== strpos( $r['data']['html'], $d['teile'][0]['abschnitte'][ $na - 1 ]['h'] ), 'Fallback liefert festen Text (Überschrift)' );
 $GLOBALS['MXT_ADMIN'] = false; $nach = mxkt_kap_nachlesen( $id, mxkt_kap_stand( $id ) ); pruefe( '' === $nach, 'Lehrtext nachlesen ist vor dem ersten Durchgang versteckt' ); unset( $GLOBALS['MXT_ADMIN'] );
-$nach = mxkt_kap_nachlesen( $id, mxkt_kap_stand( $id ) ); $dl = end( $d['teile'] ); pruefe( false !== strpos( $nach, 'Admin' ) && false !== strpos( $nach, esc_html( $dl['abschnitte'][ count( $dl['abschnitte'] ) - 1 ]['h'] ) ) && false !== strpos( $nach, 'Fragenrunde:' ), 'Admin liest den ganzen Lehrtext sofort' );
+$nach = mxkt_kap_nachlesen( $id, mxkt_kap_stand( $id ) ); $dl = end( $d['teile'] ); pruefe( false !== strpos( $nach, 'Admin' ) && false !== strpos( $nach, esc_html( $dl['abschnitte'][ count( $dl['abschnitte'] ) - 1 ]['h'] ) ) && false === strpos( $nach, 'Fragenrunde:' ), 'Admin liest den ganzen Lehrtext sofort, ohne Fragenrunden' );
 foreach ( array( 'l11_5', 'l9_4', 'l2_8' ) as $ax ) { $GLOBALS['M']['mxkl_kap'] = $GLOBALS['M']['mxkl_kap'] ?? array(); $an = mxkt_kap_nachlesen( $ax, mxkt_kap_stand( $ax ) ); pruefe( '' !== $an && false !== strpos( $an, esc_html( mxkt_kap_lesen( $ax )['teile'][0]['titel'] ) ), "Admin: $ax ohne Durchgang lesbar" ); pruefe( '' !== mxkt_admin_lehrtext( $ax ), "Admin: Lehrtext auf der Startkarte von $ax" ); }
 $GLOBALS['MXT_ADMIN'] = false; pruefe( '' === mxkt_admin_lehrtext( 'l11_5' ), 'Nutzer: kein Lehrtext auf der Startkarte' ); unset( $GLOBALS['MXT_ADMIN'] );
 $lp = mxkt_lehrplan_tab_html(); pruefe( false !== strpos( $lp, 'k=l11_5' ), 'Admin: Lehrplan verlinkt die Lektionen' );
 $GLOBALS['MXT_ADMIN'] = false; pruefe( false === strpos( mxkt_lehrplan_tab_html(), 'k=l11_5' ), 'Nutzer: Lehrplan ohne Links' ); unset( $GLOBALS['MXT_ADMIN'] );
-$r = ruf( array( 'k' => $id, 'op' => 'weiter' ) ); pruefe( ! $r['success'], 'Weiter in Fragenrunde abgelehnt' );
-$r = ruf( array( 'k' => $id, 'op' => 'frage', 'msg' => 'Was ist das?' ) ); pruefe( ! $r['success'], 'Frage ohne KI ergibt Fehler statt Absturz' );
-$r = ruf( array( 'k' => $id, 'op' => 'keine' ) ); pruefe( $r['success'] && 2 > mxkt_kap_stand( $id )['t'] && 1 === mxkt_kap_stand( $id )['t'], 'Keine Fragen: weiter zu Teil 2' );
 pruefe( ! mxkt_kap_fertig( $id ), 'Noch nicht abgeschlossen' );
-$d1 = count( $d['teile'][1]['abschnitte'] ); for ( $i = 0; $i < $d1; $i++ ) { ruf( array( 'k' => $id, 'op' => 'weiter' ) ); }
-$r = ruf( array( 'k' => $id, 'op' => 'keine' ) );
-pruefe( $r['success'] && ! empty( $r['data']['ende'] ) && mxkt_kap_fertig( $id ), 'Lektion nach letzter Fragenrunde abgeschlossen' );
+$d1 = count( $d['teile'][1]['abschnitte'] ); for ( $i = 0; $i < $d1; $i++ ) { $r = ruf( array( 'k' => $id, 'op' => 'weiter' ) ); }
+pruefe( ! mxkt_kap_fertig( $id ) && 2 === mxkt_kap_stand( $id )['t'] && false !== strpos( $r['data']['ui'], 'weiter zum Unterricht' ), 'Alles gelesen: Knopf weiter zum Unterricht' );
+$r = ruf( array( 'k' => $id, 'op' => 'weiter' ) );
+pruefe( $r['success'] && ! empty( $r['data']['ende'] ) && mxkt_kap_gesehen( $id ) && ! mxkt_kap_fertig( $id ) && false !== strpos( (string) $r['data']['go'], 'u=1' ), 'Gelesen: es geht zum Unterricht, abgeschlossen ist die Lektion erst danach' );
 $nach = mxkt_kap_nachlesen( $id, mxkt_kap_stand( $id ) ); pruefe( false !== strpos( $nach, esc_html( $d['teile'][0]['titel'] ) ) && false !== strpos( $nach, esc_html( $d['teile'][1]['titel'] ) ), 'Lehrtext nachlesen erscheint nach dem ersten Durchgang mit allen Teilen' );
-pruefe( mxkt_ende_chat( mxkt_chat( $id ) ), 'Ende-Marker im Chat' );
+pruefe( ! mxkt_ende_chat( mxkt_chat( $id ) ), 'Vor dem Unterricht noch kein Ende-Marker' );
 $nach = mxkt_kap_nachlesen( $id, mxkt_kap_stand( $id ) ); pruefe( false !== strpos( $nach, esc_html( $d['teile'][1]['titel'] ) ), 'Nachlesen zeigt nach Abschluss alles' );
-$r = ruf( array( 'k' => $id, 'op' => 'weiter' ) ); pruefe( ! $r['success'], 'Nach Abschluss kein Weiter' );
+$r = ruf( array( 'k' => $id, 'op' => 'weiter' ) ); pruefe( $r['success'] && false !== strpos( (string) $r['data']['go'], 'u=1' ), 'Nach dem Lesen führt Weiter zum Unterricht' );
+// Alter Stand mitten in einer Fragenrunde zählt als gelesen
+update_user_meta( get_current_user_id(), 'mxkl_kap', array( 'l1_2' => array( 't' => 0, 'a' => 3, 'fr' => 1 ) ) ); $sn = mxkt_kap_norm( 'l1_2', mxkt_kap_stand( 'l1_2' ) ); pruefe( 1 === $sn['t'] && 0 === $sn['a'] && 0 === $sn['fr'], 'Alte Fragenrunde: weiter beim nächsten Teil' );
+// Übungsanleitungen stehen unter „Übungen“, nicht im Vorlesen (nichts gelöscht)
+pruefe( array( 0, 1, 2 ) === mxkt_kap_lese_idx( 'l1_1' ), 'l1_1: vorgelesen werden die Teile 1 bis 3' );
+foreach ( mxkt_kap_ids() as $lx ) { pruefe( count( mxkt_kap_lese_idx( $lx ) ) >= 1, "$lx hat Teile zum Lesen" ); }
+$uh = mxkt_unt_ue_html( 'l1_1' ); pruefe( false !== strpos( $uh, 'Mehr dazu aus der Lektion' ) && false !== strpos( $uh, 'Anleitungen aus der Lektion' ) && false !== strpos( $uh, 'Die Probenacht' ) && false !== strpos( $uh, 'Häufige Fehler' ), 'Übungen: Anleitungen aus der Lektion bleiben erhalten' );
+pruefe( false === strpos( mxkt_kap_lehrtext( 'l1_1', array( 't' => 9, 'a' => 0, 'fr' => 0 ) ), 'Teil 4: Übung Stilles Aufwachen' ), 'Lehrtext ohne Übungsteile' );
+// Feste Texte und Einordnung (Kapitel 1)
+$f11 = mxkt_unt_fest( 'l1_1' ); pruefe( '' !== $f11['zus'] && 7 === count( $f11['ue'] ) && 'immer' === $f11['ue']['e1']['art'], 'Kapitel 1: feste Zusammenfassung und Übungen mit Einordnung' );
+foreach ( mxkt_kap_ids() as $lx ) { if ( 0 !== strpos( $lx, 'l1_' ) ) { continue; } $fx = mxkt_unt_fest( $lx ); pruefe( '' !== $fx['zus'], "$lx hat eine feste Zusammenfassung" ); foreach ( mxkt_ue_der_lektion( $lx ) as $ux ) { pruefe( isset( $fx['ue'][ $ux ] ), "$lx: Übung $ux ist eingeordnet" ); } foreach ( array_keys( $fx['ue'] ) as $ux ) { pruefe( in_array( $ux, mxkt_ue_der_lektion( $lx ), true ), "$lx: $ux gehört zur Lektion" ); }
+	$roh = file_get_contents( dirname( __DIR__ ) . '/data/klartraum-unterricht/' . $lx . '.txt' ); pruefe( ! preg_match( '/ärztlich|Arzt|nicht belegt|Hypothese|Teilnehmer beschreiben|viele berichten|Matrixxer-Lehre|unsere Lehre|Jonathan/iu', $roh ), "$lx: feste Texte im Kursstil" ); }
+pruefe( 'abend' === mxkt_zeit( 'w1', mxkt_items()['w1'] ), 'Abendatem steht abends' );
+pruefe( false !== strpos( mxkt_kap_zus_inhalt( 'l1_1' ), 'mxkap-zfest' ), 'Zusammenfassung: fester Text' );
+// Der Unterricht nach der Lektion
+if ( ! function_exists( 'mxp_hat_zugang' ) ) { function mxp_hat_zugang( $b ) { return true; } } // Kurs gekauft, aber kein Admin
+function ruf_u( $post ) { $_POST = $post + array( '_ajax_nonce' => 'n' ); $GLOBALS['JSON'] = null; try { call_user_func( $GLOBALS['HOOK']['wp_ajax_mxkt_unt'][0] ); } catch ( Exception $e ) { } return $GLOBALS['JSON']; }
+$GLOBALS['MXT_ADMIN'] = false; $GLOBALS['M']['mxkl_unt'] = array();
+$r = ruf_u( array( 'k' => 'l1_1', 'op' => 'start' ) ); pruefe( ! $r['success'], 'Unterricht erst nach dem Lesen' );
+mxkt_kap_gesehen_set( 'l1_1' ); $h = mxkt_kap_html( 'l1_1' );
+pruefe( false !== strpos( $h, 'jetzt kommt dein Unterricht' ) && false !== strpos( $h, '1 · Das Wichtigste der Lektion' ) && false !== strpos( $h, '2 · Deine Übungen' ) && false !== strpos( $h, 'Unterricht beginnen' ) && false === strpos( $h, 'Nein, danke' ) && false !== strpos( $h, 'In dieser Lektion hast du gesehen' ), 'Gelesen: Unterricht als Pflicht mit festem Teil' );
+pruefe( false !== strpos( $h, 'mxu-ar-immer' ) && false === strpos( $h, 'Weiter: ' ) && false !== strpos( $h, 'id="mxu-p-lt" hidden' ) && false !== strpos( $h, 'id="mxu-unt" open' ), 'Vor dem Unterricht: Einordnung, Unterricht offen, noch kein Weiter' );
+$GLOBALS['KI'] = array( true, 'Wie wachst du morgens meistens auf?' ); $GLOBALS['SYS'] = null;
+$r = ruf_u( array( 'k' => 'l1_1', 'op' => 'start' ) ); pruefe( $r['success'] && false !== strpos( $r['data']['html'], 'Wie wachst du' ) && false !== strpos( $r['data']['ui'], 'Unterricht beenden' ), 'Unterricht beginnt mit Lunas Frage' );
+pruefe( false === strpos( (string) $GLOBALS['SYS'], 'DATENPAKET-DER-PERSON' ) && false !== strpos( (string) $GLOBALS['SYS'], 'e2p |' ), 'Unterricht: kleines Paket mit den Übungen' );
+$GLOBALS['KI'] = array( true, "Dann passt die dritte Einschlafhilfe gut.\n[[EMPF: k0b, zzz]]\n[[ENDE]]" );
+$r = ruf_u( array( 'k' => 'l1_1', 'op' => 'antwort', 'msg' => 'Mit dem Wecker, ziemlich müde.' ) );
+$uu = mxkt_unt( 'l1_1' ); pruefe( $r['success'] && array( 'k0b' ) === $uu['empf'] && $uu['ende'] > 0 && false === strpos( $r['data']['html'], '[[' ) && false !== strpos( (string) $r['data']['reload'], 'u=1' ), 'Empfehlung gespeichert, Unterricht beendet' );
+pruefe( mxkt_kap_fertig( 'l1_1' ) && mxkt_ende_chat( mxkt_chat( 'l1_1' ) ) && false !== strpos( mxkt_kap_html( 'l1_1' ), 'Weiter: ' ), 'Nach dem Unterricht ist die Lektion abgeschlossen, Weiter erscheint' );
+$h = mxkt_kap_html( 'l1_1' ); pruefe( false !== strpos( $h, 'Unterricht nachlesen' ) && false !== strpos( $h, '⭐ Empfohlen' ) && false !== strpos( $h, '⭐ ' . esc_html( mxkt_ue_name( 'k0b' ) ) ), 'Nach dem Ende: Unterricht nachlesen und Stern an der Übung' );
+$r = ruf_u( array( 'k' => 'l1_1', 'op' => 'antwort', 'msg' => 'x' ) ); pruefe( ! $r['success'], 'Beendeter Unterricht nimmt keine Antwort mehr' );
+$GLOBALS['M']['mxkl_unt'] = array(); $pg = mxkt_prog(); unset( $pg['done']['l1_1'] ); mxkt_prog_save( $pg ); $GLOBALS['KI'] = array( false, 'Die KI ist gerade nicht erreichbar.' );
+$r = ruf_u( array( 'k' => 'l1_1', 'op' => 'start' ) ); pruefe( ! $r['success'] && mxkt_unt( 'l1_1' )['start'] > 0, 'KI-Störung beim Start: Fehler, Versuch bleibt möglich' );
+$r = ruf_u( array( 'k' => 'l1_1', 'op' => 'start' ) ); pruefe( ! $r['success'] && false === strpos( (string) $r['data'], 'läuft schon' ), 'Start lässt sich wiederholen' );
+$r = ruf_u( array( 'k' => 'l1_1', 'op' => 'ende' ) ); pruefe( $r['success'] && mxkt_kap_fertig( 'l1_1' ), 'Beenden klappt auch bei KI-Störung, die Lektion ist abgeschlossen' );
+unset( $GLOBALS['MXT_ADMIN'] ); $GLOBALS['M']['mxkl_unt'] = array(); $pg = mxkt_prog(); unset( $pg['done']['l1_1'] ); mxkt_prog_save( $pg ); $GLOBALS['KI'] = null;
+pruefe( false !== strpos( mxkt_kap_html( 'l1_2' ), 'Admin-Vorschau' ), 'Admin sieht den Unterricht schon vor dem Lesen' );
 
 // Vortrag ohne KI: fester Lehrtext, am Teilanfang mit festem Einstiegssatz, keine KI-Kosten
 $GLOBALS['M']['mxkl_kap'] = array(); $GLOBALS['M']['mxkl_prog']['done'] = array();

@@ -17,7 +17,7 @@ function mxkt_ich( $t ) {
 	foreach ( $v as $a => $b ) { $t = str_replace( array( $n . ' ' . $a, 'Luna ' . $a ), 'Ich ' . $b, (string) $t ); }
 	return $t;
 }
-function mxkt_meta_keys() { return array( 'mxkl_prog', 'mxkl_log', 'mxkl_chat', 'mxkl_faden', 'mxkl_archiv', 'mxkl_ged', 'mxkl_mem', 'mxkl_notizen', 'mxkl_pause', 'mxkl_name' ); }
+function mxkt_meta_keys() { return array( 'mxkl_prog', 'mxkl_log', 'mxkl_chat', 'mxkl_faden', 'mxkl_archiv', 'mxkl_ged', 'mxkl_mem', 'mxkl_notizen', 'mxkl_pause', 'mxkl_name', 'mxkl_unt' ); }
 
 // ---------------------------------------------------------------------------
 // Lehrplan. Item: id => array( typ, art, titel, text, tage )
@@ -1342,7 +1342,9 @@ function mxkt_ende_karte( $it, $k ) {
 // Übungen einer Lektion starten (laufen parallel, stehen unter Heute) und dorthin springen
 add_action( 'admin_post_mxkt_lektion_start', function () {
 	mxkt_post_ok(); $k = sanitize_key( $_POST['k'] ?? '' ); $p = mxkt_prog(); $it = mxkt_items(); $l = (array) ( $p['aktiv'] ?? array() );
-	foreach ( mxkt_ue_der_lektion( $k ) as $id ) { if ( isset( $it[ $id ] ) && ! isset( $p['done'][ $id ] ) && ! in_array( $id, $l, true ) ) { $l[] = $id; } }
+	// seit 1.951.0: hat die Lektion eine Einordnung, kommen „Immer“ und Lunas Empfehlungen ins Training, sonst alle
+	$ids = mxkt_ue_der_lektion( $k ); if ( function_exists( 'mxkt_unt_art' ) ) { $em = mxkt_unt_empf( $k ); $wahl = array_values( array_filter( $ids, function ( $x ) use ( $k, $em ) { return 'immer' === mxkt_unt_art( $k, $x ) || in_array( $x, $em, true ); } ) ); $hat = array_filter( $ids, function ( $x ) use ( $k ) { return '' !== mxkt_unt_art( $k, $x ); } ); if ( $hat ) { $ids = $wahl; } }
+	foreach ( $ids as $id ) { if ( isset( $it[ $id ] ) && ! isset( $p['done'][ $id ] ) && ! in_array( $id, $l, true ) ) { $l[] = $id; } }
 	$p['aktiv'] = array_values( $l ); mxkt_prog_save( $p ); mxkt_zurueck( array( 'v' => 'heute', 't' => 'tag', 'm' => 'parallel' ) );
 } );
 function mxkt_ende_chat( $c ) { $l = $c ? end( $c ) : null; return $l && 's' === ( $l['r'] ?? '' ) && 0 === strpos( (string) $l['t'], '✔ Die Stunde ist beendet' ); }
@@ -2380,7 +2382,7 @@ function mxkt_serie_karte() {
 function mxkt_sec( $ic, $t, $inner ) { return '<section class="mk2-sec"><div class="mk2-sh"><span class="mk2-sn">' . $ic . '</span><h4>' . esc_html( $t ) . '</h4></div>' . $inner . '</section>'; }
 // Wann gehört eine Übung hin? tag, abend, nacht oder morgen
 function mxkt_zeit( $id, $it ) {
-	$ab = array( 'ab1', 'ab2', 'ab3', 'ab4', 'e15', 'k11', 'k12', 'k14', 'k15', 'a6', 'a7', 'a8', 'a9', 'a10', 'e10', 'e8', 'e6', 'k0e', 'k0b', 'k0s', 'k1', 'k7', 'k8', 'e2p', 'p2', 'p3', 'p4', 'p5', 't4', 't5', 't6' );
+	$ab = array( 'ab1', 'ab2', 'ab3', 'ab4', 'e15', 'k11', 'k12', 'k14', 'k15', 'a6', 'a7', 'a8', 'a9', 'a10', 'e10', 'e8', 'e6', 'k0e', 'k0b', 'k0s', 'w1', 'w2', 'w3', 'k1', 'k7', 'k8', 'e2p', 'p2', 'p3', 'p4', 'p5', 't4', 't5', 't6' );
 	$na = array( 'k13', 'b12', 'e5', 'k2', 'k3', 'k4', 'k5', 'k10', 'b9', 'h1', 'h2', 'h3', 'h4', 'b4', 'b10' );
 	$mo = array( 'e11', 'e12', 'e13', 'n1', 'n2', 'n3', 'n4', 'b14', 'e1', 'e2', 'e3', 'e4', 'e7', 'e9', 'k6' );
 	if ( in_array( $id, $ab, true ) ) { return 'abend'; }

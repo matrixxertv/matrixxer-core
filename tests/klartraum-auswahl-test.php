@@ -57,7 +57,7 @@ pruefe( false !== strpos( mxkt_notizen_html(), 'Wochenrückblick mit' ), 'Wochen
 $ek = mxkt_ende_karte( mxkt_items()['l1_1'], 'l1_1' );
 pruefe( false !== strpos( $ek, 'Stilles Aufwachen' ) && false !== strpos( $ek, 'Abendrückblick rückwärts' ) && false !== strpos( $ek, 'Tägliche Achtsamkeit' ), 'Abschlusskarte 1.1 nennt alle 3 Übungen' );
 pruefe( false !== strpos( $ek, 'Wann: gleich nach dem Aufwachen' ) && false !== strpos( $ek, 'Wann: abends' ) && false !== strpos( $ek, 'Dauer: 3 Tage' ) && false !== strpos( $ek, 'Dauer: 7 Tage' ), 'Abschlusskarte erklärt Wann und Dauer' );
-pruefe( false === strpos( $ek, 'Nächste Stunde ansehen' ) && false === strpos( $ek, 'Zur Übersicht' ) && false !== strpos( $ek, 'Zu meinen Übungen' ), 'Knöpfe Nächste Stunde und Zur Übersicht sind weg, Link zu den Übungen da' );
+pruefe( false === strpos( $ek, 'Nächste Stunde ansehen' ) && false === strpos( $ek, 'Zur Übersicht' ) && false !== strpos( $ek, '>Training</button>' ), 'Knöpfe Nächste Stunde und Zur Übersicht sind weg, Link zu den Übungen da' );
 pruefe( false !== strpos( $ek, '-webkit-text-fill-color:#241a4a!important' ), 'Abschlusskarte hat feste, lesbare Farben' );
 file_put_contents( $ziel . '/ende-karte.html', '<body style="background:#0b0820;padding:20px;max-width:700px">' . $ek );
 // Rückblicke: Wochenrückblick nach 7 Tagen, Meilenstein-Gespräch nach Woche 4/8/12, Archiv unter Erkenntnisse, Klassen-Meilenstein ohne Durchfallen
