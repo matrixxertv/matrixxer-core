@@ -241,6 +241,11 @@ pruefe( false !== strpos( mxkt_baukasten_css(), ':is(.mxkt-sk,.mxkt-ende,.mxue,.
 // Seit 1.950.2: kurze Übungsnamen im Menü
 pruefe( 'Übung 7: Binaurale Beats' === mxkt_ue_menuname( 'k0b' ) && 'Übung 4: Achtsamkeit' === mxkt_ue_menuname( 'c0a' ), 'Menü: kurze Übungsnamen' );
 $lang = 0; foreach ( mxkt_items() as $id => $x ) { if ( 'training' === $x['typ'] && empty( $x['eigen'] ) && mb_strlen( mxkt_ue_kurzname( $id ) ) > 22 ) { $lang++; } } pruefe( 0 === $lang, 'Menü: alle Kurznamen höchstens 22 Zeichen' );
+// Seit 1.954.2: Übungsseite mit vollem Übungstext, Einordnung im Kopf, nur „Geübt“ als Zähler
+$pg = mxkt_prog(); unset( $pg['done']['e2p'] ); mxkt_prog_save( $pg );
+$sk = mxkt_start_karte( mxkt_items()['e2p'], 'e2p' ); $sh = mxkt_stufe_html( mxkt_items()['e2p'] );
+pruefe( false !== strpos( $sk, '<details class="mxkt-uab" open><summary>So geht die Probenacht</summary>' ) && false !== strpos( $sk, 'Wie die vier Übungen zusammenwirken' ) && false === strpos( $sk, 'erklärt dir zuerst' ) && false === strpos( $sk, 'Sofort-Pfad' ) && false !== strpos( $sk, 'Übung starten' ), 'Übungsseite: voller Übungstext, Abschnitte zum Aufklappen' );
+pruefe( false === strpos( $sh, 'Übungen im Kapitel' ) && false !== strpos( $sh, 'Geübt' ) && false !== strpos( mxkt_ue_kopf( 'e2p' ), '· Immer' ) && false !== strpos( mxkt_ue_kopf( 'w2' ), '· Zum Testen' ), 'Übungsseite: Kopf mit Einordnung, nur Geübt' );
 // Seit 1.950.3: Lehrtext immer zugeklappt
 pruefe( false === strpos( mxkt_kap_nachlesen( 'l1_1', mxkt_kap_stand( 'l1_1' ), true ), '<details class="mxk-card mxkap-d" open' ), 'Lehrtext: immer zugeklappt' );
 echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );

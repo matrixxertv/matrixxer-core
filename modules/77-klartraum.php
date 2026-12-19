@@ -1237,9 +1237,7 @@ function mxkt_stufe_html( $it ) {
 	foreach ( $items as $id => $x ) { if ( $x['modul'] !== $it['modul'] ) { continue; } $nm++; if ( $id === $it['id'] ) { $im = $nm; } if ( isset( $p['done'][ $id ] ) ) { $fm++; } }
 	$fg = count( array_intersect_key( $p['done'], $items ) ); $k = array();
 	if ( 'training' === $it['typ'] ) { $lg = mxkt_item_log( $it['id'] ); $n = count( $lg ); $soll = max( 1, mxkt_tage_soll( $it ) ); $k[] = array( 'Geübt', min( $n, $soll ) . ' von ' . $soll . ( 'technik' === $it['art'] ? ' Nächten' : ' Tagen' ), 100 * min( $n, $soll ) / $soll );
-		// Seit 1.950.0: statt „Schritt im Modul“ und „Lehrplan“ die Übungen des Kapitels (Kapitel der Lektion)
-		$ue = 0; $ug = 0; $km = mxkt_ue_kap( $it['id'] ); foreach ( $items as $xid => $x ) { if ( 'training' === $x['typ'] && empty( $x['eigen'] ) && mxkt_ue_kap( $xid ) === $km ) { $ue++; if ( isset( $p['done'][ $xid ] ) ) { $ug++; } } }
-		$k[] = array( 'Übungen im Kapitel', $ug . ' von ' . $ue . ' geschafft', 100 * $ug / max( 1, $ue ) );
+		// Seit 1.954.2: bei einer Übung nur noch „Geübt x von y“
 	} elseif ( function_exists( 'mxkt_neue_kap' ) && in_array( $it['modul'], mxkt_neue_kap(), true ) ) {
 		// Seit 1.952.0: Kapitel x von 11 und Lektion y von z (im Kapitel)
 		$kl = array_values( mxkt_neue_kap() ); $kn = array_search( $it['modul'], $kl, true ) + 1; $kf = 0;
@@ -1320,8 +1318,22 @@ function mxkt_start_karte( $it, $k ) {
 	if ( $dn ) { return $st . '<div class="mxkt-sk"><small>✅ Schon geschafft</small><h3>' . esc_html( $it['titel'] ) . '</h3><p>' . ( ! empty( $dn['res'] ) && mb_strlen( (string) $dn['res'] ) > 4 ? esc_html( $dn['res'] ) . ' ' : '' ) . 'Zu diesem Schritt ist kein Gespräch gespeichert. Du kannst ihn jederzeit mit ' . esc_html( mxkt_name() ) . ' wiederholen oder vertiefen.</p><a class="mxk-btn" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $k, 'los' => 1 ) ) ) . '">▶ Mit ' . esc_html( mxkt_name() ) . ' darüber sprechen</a></div>'; }
 	$par = '';
 	if ( $tr && ! isset( mxkt_prog()['done'][ $k ] ) && mxkt_parallel_ok( $k ) && ! in_array( $k, (array) ( mxkt_prog()['aktiv'] ?? array() ), true ) && ( mxkt_aktuell()['id'] ?? '' ) !== $k ) { $par = mxkt_form( 'mxkt_parallel', array( 'id' => $k, 'was' => 'start' ), 'oder parallel zu deiner aktuellen Übung führen', 'mxkt-plink' ); }
+	if ( $tr && function_exists( 'mxkt_unt_uetext' ) ) { // seit 1.954.2: voller Übungstext aus dem Unterricht, Abschnitte zum Aufklappen
+		$ul = mxkt_ue_lek( $it['id'] ); $tx = '' !== $ul && empty( $it['eigen'] ) ? mxkt_unt_uetext( $ul, $it['id'] ) : (string) $it['text'];
+		$tb = mxkt_ue_text_html( $tx ) . ( ! empty( $it['grund'] ) ? '<p>Warum: ' . esc_html( $it['grund'] ) . '</p>' : '' );
+		return $st . '<div class="mxkt-sk">' . $tb . '<p>' . esc_html( $min ) . 'Mit „Übung starten“ begleitet dich ' . esc_html( mxkt_name() ) . ' dabei.</p>' . $emp
+			. '<a class="mxk-btn" href="' . esc_url( mxkt_url( array_merge( array( 'v' => 'gespraech', 'k' => $k, 'los' => 1 ), isset( $_GET['u'] ) ? array( 'von' => 'ue' ) : array() ) ) ) . '">▶ Übung starten</a>' . $par . '</div>';
+	}
 	return $st . '<div class="mxkt-sk">' . ( $tr ? '' : '<small>🔔 Worum es in dieser Stunde geht</small><h3>' . esc_html( $it['titel'] ) . '</h3>' ) . '<p>' . esc_html( $it['text'] ) . '</p><p>' . $min . esc_html( mxkt_name() ) . ( $tr ? ' erklärt dir zuerst kurz die Übung und begleitet dich dann beim Üben. Mit „Pause“ kannst du jederzeit unterbrechen.' . ( '' !== ( $ul = mxkt_ue_lek( $it['id'] ) ) && isset( mxkt_items()[ $ul ] ) ? '</p><p>Warum die Übung wirkt, steht in der Lektion <a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $ul ) ) ) . '">' . esc_html( mxkt_items()[ $ul ]['titel'] ) . '</a>.' : '' ) : ( function_exists( 'mxkt_kap_ist' ) && mxkt_kap_ist( $it['id'] ) ? ' trägt dir den Stoff Teil für Teil vor. Nach jedem Teil kannst du Fragen stellen. Du kannst jederzeit aufhören und später genau hier weitermachen.' : ' begrüßt dich, erklärt Schritt für Schritt, fragt nach und beendet die Stunde selbst, sobald das Ziel erreicht ist. Mit „Pause“ kannst du jederzeit unterbrechen und später genau hier weitermachen.' ) ) . '</p>' . $emp
 		. '<a class="mxk-btn" href="' . esc_url( mxkt_url( array_merge( array( 'v' => 'gespraech', 'k' => $k, 'los' => 1 ), isset( $_GET['u'] ) ? array( 'von' => 'ue' ) : array() ) ) ) . '">' . ( $tr ? '▶ Übung starten' : '▶ Stunde beginnen' ) . '</a>' . $par . '</div>';
+}
+// Übungstext mit ### Abschnitten: kurzer Text bleibt offen, langer Text als Abschnitte zum Aufklappen („So geht …“ ist offen)
+function mxkt_ue_text_html( $t ) {
+	$t = trim( (string) $t ); if ( false === strpos( $t, '### ' ) ) { return function_exists( 'mxkt_kap_para' ) ? mxkt_kap_para( $t ) : '<p>' . esc_html( $t ) . '</p>'; }
+	$teile = preg_split( '/^###\s+/mu', $t ); $o = function_exists( 'mxkt_kap_para' ) ? mxkt_kap_para( (string) array_shift( $teile ) ) : '';
+	foreach ( $teile as $i => $x ) { $z = explode( "\n", trim( $x ), 2 ); $h = trim( $z[0] ); $b = trim( $z[1] ?? '' );
+		$o .= '<details class="mxkt-uab"' . ( 0 === mb_strpos( $h, 'So ' ) || 0 === $i && 1 === count( $teile ) ? ' open' : '' ) . '><summary>' . esc_html( $h ) . '</summary>' . ( function_exists( 'mxkt_kap_para' ) ? mxkt_kap_para( $b ) : esc_html( $b ) ) . '</details>'; }
+	return $o . '<style>.mxkt .mxkt-sk details.mxkt-uab{margin:0 0 8px;border:1px solid #c4b8ec;border-radius:12px;background:#f6f2ff;padding:0 12px}.mxkt .mxkt-sk details.mxkt-uab>summary{cursor:pointer;font-weight:700;padding:10px 0}.mxkt .mxkt-sk details.mxkt-uab[open]>summary{margin:0 0 4px}</style>';
 }
 // Übungen, die zu einer Lektion gehören (zeigt die Abschlusskarte der Stunde)
 function mxkt_lektion_uebungen( $k ) { $m = array( 'l1_1' => array( 'e1', 'e10', 'c0a' ), 'l1_3' => array( 'w1', 'w2', 'w3', 'w4', 'w5' ), 'l5_2' => array( 'k2', 'k9', 'k13', 'k5a' ), 'l6_2' => array( 'p2' ), 'l7_2' => array( 'h0a', 'h4', 'h7' ), 'l7_3' => array( 'h1', 'h2', 'h5', 'h6' ), 'l7_4' => array( 'h3', 'h8' ), 'l7_8' => array( 'n1', 'n2', 'n3', 'n4' ), 'l8_1' => array( 'a6', 'a9' ), 'l8_2' => array( 'a7' ), 'l8_3' => array( 'a8' ), 'l8_4' => array( 'a11' ), 'l8_6' => array( 'a12' ), 'l8_7' => array( 'a13' ), 'l8_8' => array( 'a14' ), 'l9_5' => array( 'b15' ), 'l10_3' => array( 'v6' ), 'l10_4' => array( 'v5' ), 'l10_7' => array( 'v7' ), 'l11_2' => array( 'y5' ), 'l8_9' => array( 'a10' ), 'l9_1' => array( 'b14' ), 'l9_2' => array( 'b3', 'b4' ), 'l9_3' => array( 'b7' ), 'l9_8' => array( 'b10', 'b11', 'b16' ), 'l9_12' => array( 'b9', 'b12' ), 'l9_14' => array( 'b13' ), 'l10_2' => array( 'v1' ), 'l10_5' => array( 'v2' ), 'l10_8' => array( 'v3' ), 'l10_9' => array( 'v4' ), 'l11_1' => array( 'y1', 'y4', 'y6' ), 'l11_3' => array( 'y2' ), 'l11_4' => array( 'y3' ), 'l6_4' => array( 'p6', 'p7', 'p8', 'p9' ), 'l5_3' => array( 'k1', 'k5b' ), 'l5_4' => array( 'k4', 'k5c', 'k5d' ), 'l5_5' => array( 'k3', 'k7', 'k8', 'k11', 'k12', 'k14', 'k15', 'k5e', 'k5f', 'k5g', 'k5h' ), 'l5_6' => array( 'k5i', 'k5j', 'k5k', 'k5l' ), 'l5_7' => array( 'k5', 'k6', 'k10', 'k5m', 'k5n' ), 'l4_3' => array( 't4', 't5', 't6' ), 'l4_4' => array( 't1', 't2', 't3', 't7', 't8', 't9', 't10', 't11', 't12', 't13' ), 'l4_5' => array( 'k4a' ), 'l4_6' => array( 'k4b' ), 'l4_7' => array( 'k4c', 'k4d', 'k4e' ), 'l4_8' => array( 'k4f', 'k4g', 'k4h', 'k4i' ), 'l4_9' => array( 'ab1', 'ab2', 'ab3', 'ab4', 'k4j', 'k4k' ), 'l4_10' => array( 'k4l' ), 'l1_7' => array( 'e18' ), 'l1_11' => array( 'e19' ), 'l2_6' => array( 'e16' ), 'l2_7' => array( 'e17' ), 'l3_8' => array( 'c21' ), 'l3_9' => array( 'c22', 'c23' ), 'l3_10' => array( 'c24' ), 'l3_12' => array( 'c25', 'c26' ), 'l2_2' => array( 'e4', 'e7', 'e2', 'e11', 'e12', 'e13' ), 'l2_3' => array( 'e14' ), 'l2_8' => array( 'e3', 'e5', 'e6', 'e9' ), 'l2_4' => array( 'e8', 'e15' ) ); return $m[ $k ] ?? array(); }
@@ -2545,7 +2557,8 @@ function mxkt_ue_kopf( $id ) {
 	if ( '' !== $l && isset( $items[ $l ] ) ) { $o[] = preg_match( '/^(\d+\.\d+)/u', $items[ $l ]['titel'], $m ) ? 'Lektion ' . $m[1] : 'Lektion ' . $items[ $l ]['titel']; }
 	if ( mxkt_ue_nr( $id ) ) { $o[] = 'Übung ' . mxkt_ue_nr( $id ); }
 	$o[] = mxkt_ue_tz( $id, $it )[1]; $o[] = mxkt_ue_dauer( $it );
-	return implode( ' · ', $o );
+	if ( '' !== $l && function_exists( 'mxkt_unt_art' ) && '' !== ( $ea = mxkt_unt_art( $l, $id ) ) ) { $o[] = mxkt_unt_arten()[ $ea ] ?? ''; } // seit 1.954.2: Immer, Zum Testen oder Auswahl
+	return implode( ' · ', array_filter( $o, 'strlen' ) );
 }
 function mxkt_ue_bereiche() { return array( 'morgen' => array( '🌅', 'Morgens' ), 'tag' => array( '☀️', 'Tagsüber' ), 'abend' => array( '🌙', 'Abends' ), 'nacht' => array( '👁', 'Nachts' ) ); }
 function mxkt_uebungen_nach_kapitel_html() {
