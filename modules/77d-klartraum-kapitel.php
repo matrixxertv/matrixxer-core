@@ -172,11 +172,11 @@ function mxkt_kap_nachlesen_inhalt( $id ) {
 	$lt = '' === $o ? '' : ( '' !== $z ? '<details class="mxkap-ltd"><summary>📖 Ganzer Lehrtext</summary><div class="mxkap-lt">' . $o . '</div></details>' : '<div class="mxkap-lt">' . $o . '</div>' );
 	return '<div class="mxkap-nl">' . ( '' !== $z ? '<div class="mxkap-zus mxkap-zin"><h4>📝 Das Wichtigste</h4>' . $z . '</div>' : '' ) . $lt . ( '' !== $q ? '<h4 class="mxkap-nlq">💬 Deine Fragen und Antworten</h4>' . $q : '' ) . '</div>';
 }
-function mxkt_kap_nachlesen( $id, $st ) {
+function mxkt_kap_nachlesen( $id, $st, $offen = false ) {
 	$adm = mxkt_kap_admin_lesen();
 	if ( ! $adm && ! mxkt_kap_gesehen( $id ) ) { return ''; } // Lehrtext nachlesen erst, wenn die Lektion einmal durchgegangen wurde
 	$o = mxkt_kap_lehrtext( $id, $st );
-	return '' === $o ? '' : '<details class="mxk-card mxkap-d"><summary>📖 Lehrtext nachlesen' . ( $adm ? ' <small class="mxkap-adm">Admin · ganzer Text</small>' : '' ) . '</summary><div class="mxkap-lt">' . $o . '</div></details>';
+	return '' === $o ? '' : '<details class="mxk-card mxkap-d"' . ( $offen ? ' open' : '' ) . '><summary>' . ( $offen ? '📖 Lehrtext dieser Lektion' : '📖 Lehrtext nachlesen' ) . ( $adm ? ' <small class="mxkap-adm">Admin · ganzer Text</small>' : '' ) . '</summary><div class="mxkap-lt">' . $o . '</div></details>';
 }
 function mxkt_kap_fragen_panel( $id ) {
 	$qa = mxkt_kap_qa( $id ); if ( ! $qa ) { return ''; } $d = mxkt_kap_lesen( $id ); $o = '';
@@ -192,7 +192,7 @@ function mxkt_kap_html( $k ) {
 	$begonnen = ! empty( $c ) || $st['t'] > 0 || $st['a'] > 0 || $st['fr'];
 	$h = mxkt_kap_css() . '<div class="mxk-card"><div class="mxtf-kopf"><span class="mxtf-av mxtf-luna" aria-hidden="true">🌙</span><div><b>' . esc_html( $nm ) . '</b><small>' . esc_html( $it['titel'] ) . '</small></div></div><p class="mxk-small" style="margin:0">' . esc_html( $it['text'] ) . '</p></div>';
 	if ( ! $n ) { return $h . '<div class="mxk-card"><p>Der Lehrtext dieser Lektion ist noch nicht verfügbar.</p></div>'; }
-	if ( mxkt_kap_fertig( $k ) && mxkt_ende_chat( $c ) && ! isset( $_GET['offen'] ) ) { return $h . mxkt_kap_zus_panel( $k, true ) . mxkt_kap_nachlesen( $k, $st ) . mxkt_kap_fragen_panel( $k ) . mxkt_ende_karte( $it, $k ); }
+	if ( mxkt_kap_fertig( $k ) && mxkt_ende_chat( $c ) && ! isset( $_GET['offen'] ) ) { return $h . mxkt_kap_nachlesen( $k, $st, true ) . mxkt_kap_zus_panel( $k ) . mxkt_kap_fragen_panel( $k ) . mxkt_ende_karte( $it, $k ); } // seit 1.950.0: eine abgeschlossene Lektion zeigt zuerst ihren Lehrtext, die Übungen stehen darunter
 	$h .= mxkt_kap_zus_panel( $k ) . mxkt_kap_nachlesen( $k, $st ) . mxkt_kap_fragen_panel( $k );
 	$h .= '<div class="mxk-card"><p class="mxkap-pr" id="mxkap-pr">' . esc_html( mxkt_kap_kopfzeile( $k, $st ) ) . '</p><div class="mxtf-chat" id="mxkt-chat">';
 	if ( ! $begonnen ) { $h .= mxkt_bubble( 'a', mxkt_hallo() . ' Wir beginnen die Lektion „' . $it['titel'] . '“. Ich trage dir den Stoff Teil für Teil vor. Nach jedem Teil hast du Zeit für Fragen. Wollen wir?' ); }

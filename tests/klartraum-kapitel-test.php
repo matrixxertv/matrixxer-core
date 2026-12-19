@@ -137,11 +137,19 @@ pruefe( false !== strpos( mxkt_vs_text(), '[l1_3]' ) && false !== strpos( mxkt_v
 pruefe( substr_count( $vl, 'class="mxvs-d"' ) === substr_count( $vl, 'data-k="' ) - 0 || substr_count( $vl, 'class="mxvs-d"' ) >= 102, 'Notizen: Feld unter jedem Lehrtext' );
 $GLOBALS['MXT_ADMIN'] = false; $vu = mxkt_lehrtexte_tab_html( 'lt' ); pruefe( false === strpos( $vu, 'class="mxvs-d"' ) && false === strpos( $vu, 'mxvs-top' ), 'Notizen: Nutzer sehen kein Notizfeld' ); unset( $GLOBALS['MXT_ADMIN'] );
 update_option( 'mxkt_vorschlaege', array() );
-// Seit 1.949.2: Übungen je Kapitel nach Lektion und Tagesbereich
-$GLOBALS['MXT_ADMIN'] = true; $ue = mxkt_uebungen_nach_kapitel_html();
+// Seit 1.950.0: Übungen kompakt, nummeriert unter ihrer Lektion, Menü markiert die offene Übung
+$GLOBALS['MXT_ADMIN'] = true; $_GET = array(); $ue = mxkt_uebungen_nach_kapitel_html();
 pruefe( substr_count( $ue, 'class="mxue-lk"' ) >= 40 && false === strpos( $ue, 'Weitere Übungen des Kapitels' ), 'Übungen: jede Übung steht unter ihrer Lektion' );
-foreach ( array( 'Morgens', 'Tagsüber', 'Abends', 'Nachts' ) as $b ) { pruefe( false !== strpos( $ue, '</span> ' . $b . '</div>' ), 'Übungen: Bereich ' . $b ); }
+foreach ( array( 'Morgens', 'Tagsüber', 'Abends', 'Nachts' ) as $b ) { pruefe( false !== strpos( $ue, 'title="' . $b . '"' ), 'Übungen: Tageszeit ' . $b ); }
+pruefe( false !== strpos( $ue, 'Übung 2: Stilles Aufwachen' ) && false !== strpos( $ue, 'T = Tage' ), 'Übungen: nummeriert mit Legende' );
+pruefe( mxkt_ue_kap( 'e19' ) === mxkt_items()[ mxkt_ue_lek( 'e19' ) ]['modul'], 'Übungen: Kapitel ist das der Lektion' );
+pruefe( 0 === strpos( mxkt_ue_kopf( 'w1' ), 'Kapitel 1 · Lektion 1.3 · Übung 1 · ' ), 'Übungen: Kopf Kapitel, Lektion, Übung' );
 pruefe( false !== strpos( mxkt_kern_zusatz_seite( 'zusatz' ), 'details.mxue-t[open]{grid-column:1/-1}' ), 'Übungen: aufgeklappt über die ganze Breite' );
+$_GET = array( 'k' => 'zusatz', 'u' => 'w1' ); $mn = mxkt_l_gespraeche( 'zusatz' );
+pruefe( false !== strpos( $mn, 'mxlu-ue' ) && false !== strpos( $mn, mxkt_ue_name( 'w1' ) ), 'Menü: offene Übung steht unter ihrer Lektion' );
+$mm = mxkt_l_mobil(); pruefe( false !== strpos( $mm, 'mxlm-ue' ), 'Menü Handy: offene Übung steht unter ihrer Lektion' );
+$sk = mxkt_start_karte( mxkt_items()['w1'], 'w1' ); pruefe( false !== strpos( $sk, 'Übung starten' ) && false !== strpos( $sk, 'Kapitel 1 · Lektion 1.3' ), 'Übungsstart: Kopf und ein Knopf' );
+$_GET = array(); $lp = mxkt_lehrplan_tab_html(); pruefe( false !== strpos( $lp, 'mxlt-uel' ) && false !== strpos( $lp, 'Übung 1:' ), 'Lehrplan: Übungen nummeriert unter der Lektion' );
 // Seit 1.949.3: Zweitknöpfe auf hellen Karten gut lesbar
 pruefe( false !== strpos( mxkt_baukasten_css(), ':is(.mxkt-sk,.mxkt-ende,.mxue,.mxlt,.mxkt-zusd,.mxkt-nll) .mxk-btn.mxk-btn2{background:#fff8e6!important;color:#3a2a08!important' ), 'Lesbarkeit: Zweitknopf auf heller Karte dunkel' );
 echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
