@@ -125,17 +125,29 @@ function mxkt_kap_gesehen( $id ) { $s = get_user_meta( get_current_user_id(), 'm
 function mxkt_kap_gesehen_set( $id ) { $s = get_user_meta( get_current_user_id(), 'mxkl_kapok', true ); $s = is_array( $s ) ? $s : array(); $s[ $id ] = time(); update_user_meta( get_current_user_id(), 'mxkl_kapok', $s ); }
 // Admins lesen den ganzen Lehrtext jeder Lektion sofort (seit 1.946.0), alle anderen erst nach dem ersten Durchgang
 function mxkt_kap_admin_lesen() { return current_user_can( 'manage_options' ); }
-function mxkt_kap_nachlesen( $id, $st ) {
-	$adm = mxkt_kap_admin_lesen();
-	if ( ! $adm && ! mxkt_kap_gesehen( $id ) ) { return ''; } // Lehrtext nachlesen erst, wenn die Lektion einmal durchgegangen wurde
-	$d = mxkt_kap_lesen( $id ); $fertig = $adm || mxkt_kap_fertig( $id ); $o = '';
+// Der Lehrtext, so weit er vorgetragen wurde (Admins: ganz, mit den Fragen der Fragenrunden)
+function mxkt_kap_lehrtext( $id, $st ) {
+	$adm = mxkt_kap_admin_lesen(); $d = mxkt_kap_lesen( $id ); $fertig = $adm || mxkt_kap_fertig( $id ); $o = '';
 	foreach ( $d['teile'] as $ti => $t ) {
 		$bis = $fertig || $ti < $st['t'] ? count( $t['abschnitte'] ) : ( $ti === $st['t'] ? ( $st['fr'] ? count( $t['abschnitte'] ) : $st['a'] ) : 0 );
 		if ( $bis <= 0 ) { continue; }
 		$o .= '<h4>' . esc_html( $t['titel'] ) . '</h4>';
 		for ( $i = 0; $i < $bis; $i++ ) { $o .= '<h5>' . esc_html( $t['abschnitte'][ $i ]['h'] ) . '</h5>' . mxkt_kap_para( $t['abschnitte'][ $i ]['text'] ); }
-		if ( $adm && '' !== (string) ( $t['frage'] ?? '' ) ) { $o .= '<p class="mxkap-afr"><b>Fragenrunde:</b> ' . esc_html( $t['frage'] ) . '</p>'; }
+		if ( ( $fertig || $ti < $st['t'] || ( $ti === $st['t'] && $st['fr'] ) ) && '' !== (string) ( $t['frage'] ?? '' ) ) { $o .= '<p class="mxkap-afr"><b>Fragenrunde:</b> ' . esc_html( $t['frage'] ) . '</p>'; }
 	}
+	return $o;
+}
+// Für den Reiter „Nachlesen“: Lehrtext und eigene Fragen einer Kapitel-Lektion (dort steht im Gespräch selbst nur Beginn und Ende)
+function mxkt_kap_nachlesen_inhalt( $id ) {
+	$o = mxkt_kap_lehrtext( $id, mxkt_kap_stand( $id ) ); $d = mxkt_kap_lesen( $id ); $q = '';
+	foreach ( mxkt_kap_qa( $id ) as $x ) { $q .= '<div class="mxkap-qa"><small>' . esc_html( $d['teile'][ (int) $x['t'] ]['titel'] ?? '' ) . '</small><p><b>Du:</b> ' . esc_html( $x['q'] ) . '</p><p><b>' . esc_html( mxkt_name() ) . ':</b> ' . esc_html( $x['a'] ) . '</p></div>'; }
+	if ( '' === $o && '' === $q ) { return ''; }
+	return '<div class="mxkap-nl">' . ( '' !== $o ? '<div class="mxkap-lt">' . $o . '</div>' : '' ) . ( '' !== $q ? '<h4 class="mxkap-nlq">💬 Deine Fragen und Antworten</h4>' . $q : '' ) . '</div>';
+}
+function mxkt_kap_nachlesen( $id, $st ) {
+	$adm = mxkt_kap_admin_lesen();
+	if ( ! $adm && ! mxkt_kap_gesehen( $id ) ) { return ''; } // Lehrtext nachlesen erst, wenn die Lektion einmal durchgegangen wurde
+	$o = mxkt_kap_lehrtext( $id, $st );
 	return '' === $o ? '' : '<details class="mxk-card mxkap-d"><summary>📖 Lehrtext nachlesen' . ( $adm ? ' <small class="mxkap-adm">Admin · ganzer Text</small>' : '' ) . '</summary><div class="mxkap-lt">' . $o . '</div></details>';
 }
 function mxkt_kap_fragen_panel( $id ) {
@@ -144,7 +156,7 @@ function mxkt_kap_fragen_panel( $id ) {
 	return '<details class="mxk-card mxkap-d"><summary>💬 Meine Fragen und Antworten</summary>' . $o . '</details>';
 }
 function mxkt_kap_css() {
-	return '<style>.mxkap-m p{margin:0 0 .7em}.mxkap-m p:last-child{margin:0}.mxkap-ui{margin-top:12px}.mxkap-ui textarea{width:100%;box-sizing:border-box;min-height:70px;margin:0 0 8px}.mxkap-bt{display:flex;gap:8px;flex-wrap:wrap}.mxkap-bt .mxk-btn{flex:1 1 200px;text-align:center}.mxkap-pr{margin:0 0 6px;font-size:.85rem;opacity:.8}.mxkap-d summary{cursor:pointer;font-weight:700}.mxkap-lt h4{margin:14px 0 4px}.mxkap-lt h5{margin:10px 0 2px;font-size:.95rem}.mxkap-lt p,.mxkap-qa p{margin:0 0 .6em}.mxkap-qa{padding:8px 0;border-top:1px solid rgba(128,128,128,.3)}.mxkap-qa small{opacity:.7}.mxkap-adm{font-weight:400;font-size:.8rem;opacity:.75;margin-left:6px}.mxkap-afr{font-style:italic;opacity:.85}</style>';
+	return '<style>.mxkap-m p{margin:0 0 .7em}.mxkap-m p:last-child{margin:0}.mxkap-ui{margin-top:12px}.mxkap-ui textarea{width:100%;box-sizing:border-box;min-height:70px;margin:0 0 8px}.mxkap-bt{display:flex;gap:8px;flex-wrap:wrap}.mxkap-bt .mxk-btn{flex:1 1 200px;text-align:center}.mxkap-pr{margin:0 0 6px;font-size:.85rem;opacity:.8}.mxkap-d summary{cursor:pointer;font-weight:700}.mxkap-lt h4{margin:14px 0 4px}.mxkap-lt h5{margin:10px 0 2px;font-size:.95rem}.mxkap-lt p,.mxkap-qa p{margin:0 0 .6em}.mxkap-qa{padding:8px 0;border-top:1px solid rgba(128,128,128,.3)}.mxkap-qa small{opacity:.7}.mxkap-adm{font-weight:400;font-size:.8rem;opacity:.75;margin-left:6px}.mxkap-afr{font-style:italic;opacity:.85}.mxkap-nl,.mxkap-nl *{color:#241a4a!important;-webkit-text-fill-color:#241a4a!important}.mxkap-nl{font-size:.95rem;line-height:1.5}.mxkap-nl h4{font-size:1.05rem}.mxkap-nlq{margin:16px 0 6px}</style>';
 }
 function mxkt_kap_html( $k ) {
 	$items = mxkt_items(); $it = $items[ $k ] ?? null; if ( ! $it ) { return ''; }

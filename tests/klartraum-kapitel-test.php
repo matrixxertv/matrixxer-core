@@ -101,4 +101,15 @@ $GLOBALS['KI'] = array( true, 'Das ist eine Antwort.' ); $r = mxkt_kap_antwort( 
 update_user_meta( get_current_user_id(), 'mxkl_kap', array( 'l2_3' => array( 't' => 8, 'a' => 2, 'fr' => 0 ) ) ); $s3 = mxkt_kap_stand( 'l2_3' ); $s8 = mxkt_kap_stand( 'l2_8' );
 pruefe( 5 === $s3['t'] && 1 === $s3['fr'] && 2 === $s8['t'] && 2 === $s8['a'], 'Begonnener Stand in Teil 9 zieht nach l2_8 Teil 3 um' );
 update_user_meta( get_current_user_id(), 'mxkl_kap', array() ); 
+// Seit 1.946.1: Reiter „Nachlesen“ zeigt bei Kapitel-Lektionen den Lehrtext statt nur Beginn und Ende
+$GLOBALS['MXT_ADMIN'] = false;
+$d13 = mxkt_kap_lesen( 'l1_3' ); $pg = mxkt_prog(); $pg['done']['l1_3'] = array( 'ts' => time(), 'score' => null, 'res' => '' ); mxkt_prog_save( $pg );
+mxkt_chat_save( 'l1_3', array( array( 'r' => 's', 't' => 'Lektion begonnen', 'ts' => time() ), array( 'r' => 's', 't' => '✔ Die Stunde ist beendet.', 'ts' => time() ) ) );
+mxkt_kap_qa_add( 'l1_3', 0, 'Testfrage zum Schlaf', 'Testantwort von Luna' );
+if ( ! function_exists( 'mxtf_leiste' ) ) { function mxtf_leiste( $k, $pan ) { return implode( '', $pan ); } }
+$kh = mxkt_kacheln( '' );
+pruefe( false !== strpos( $kh, esc_html( $d13['teile'][0]['abschnitte'][0]['h'] ) ), 'Nachlesen: erster Abschnitt von l1_3 steht drin' );
+pruefe( false !== strpos( $kh, esc_html( end( $d13['teile'] )['titel'] ) ), 'Nachlesen: letzter Teil von l1_3 steht drin' );
+pruefe( false !== strpos( $kh, 'Testfrage zum Schlaf' ) && false !== strpos( $kh, 'Testantwort von Luna' ), 'Nachlesen: eigene Fragen und Antworten stehen drin' );
+unset( $GLOBALS['MXT_ADMIN'] );
 echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );

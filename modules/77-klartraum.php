@@ -1239,12 +1239,14 @@ function mxkt_kacheln( $aktuell ) {
 	$fest = '';
 	foreach ( array_slice( $n, 0, 12 ) as $x ) { $fest .= '<div class="mxtf-bz"><small>' . esc_html( ( $ty[ $x['typ'] ][0] ?? '' ) . ' ' . ( $ty[ $x['typ'] ][1] ?? '' ) . ' · ' . wp_date( 'j.n.', strtotime( $x['ts'] . ' 12:00' ) ) ) . '</small><p>' . esc_html( $x['t'] ) . '</p></div>'; }
 	if ( '' === $fest ) { $fest = '<p class="mxk-small" style="margin:10px 0 0">Noch nichts festgehalten. Sobald im Gespräch etwas Wichtiges entsteht, steht es hier.</p>'; }
-	$nl = ''; $nn = 0;
+	$nl = ''; $nn = 0; $kcss = false;
 	foreach ( array_reverse( mxkt_chats(), true ) as $key => $c ) {
 		if ( $key === $aktuell || ! isset( $items[ $key ] ) || ! is_array( $c ) || count( $c ) < 2 ) { continue; } $nn++; if ( $nn > 12 ) { continue; }
-		$nl .= '<details class="mxtf-b"><summary>' . ( isset( $p['done'][ $key ] ) ? '✔ ' : '' ) . esc_html( $items[ $key ]['titel'] ) . '</summary><div style="padding:0 14px 14px"><div class="mxtf-chat" style="max-height:none">';
-		foreach ( $c as $m ) { $nl .= mxkt_bubble( $m['r'], $m['t'] ); }
-		$nl .= '</div></div></details>';
+		$kap = function_exists( 'mxkt_kap_ist' ) && mxkt_kap_ist( $key ) ? mxkt_kap_nachlesen_inhalt( $key ) : '';
+		$nl .= '<details class="mxtf-b"><summary>' . ( isset( $p['done'][ $key ] ) ? '✔ ' : '' ) . esc_html( $items[ $key ]['titel'] ) . '</summary><div style="padding:0 14px 14px">';
+		if ( '' !== $kap ) { $nl .= ( $kcss ? '' : mxkt_kap_css() ) . $kap; $kcss = true; }
+		else { $nl .= '<div class="mxtf-chat" style="max-height:none">'; foreach ( $c as $m ) { $nl .= mxkt_bubble( $m['r'], $m['t'] ); } $nl .= '</div>'; }
+		$nl .= '</div></details>';
 	}
 	if ( '' === $nl ) { $nl = '<p class="mxk-small" style="margin:10px 0 0">Noch keine frühere Stunde. Danach kannst du hier jedes Gespräch einzeln nachlesen.</p>'; }
 	$al = '';
