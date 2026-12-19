@@ -372,7 +372,11 @@ function mxkt_unt_css() {
 	return '<style>.mxu-kopf .mxu-st{margin:0 0 6px;font-size:.85rem;font-weight:700;letter-spacing:.02em}'
 		. '.mxu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 10px}'
 		. 'button.mxu-t{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;width:100%;min-height:74px;margin:0!important;padding:12px 14px!important;text-align:left;cursor:pointer;font:inherit;line-height:1.25}'
-		. 'button.mxu-t b{font-size:1rem}button.mxu-t small{font-size:.8rem;font-weight:300;opacity:.85}button.mxu-t.on{box-shadow:0 0 0 2px #d9b95f!important}'
+		. 'button.mxu-t b{font-size:1rem}button.mxu-t small{font-size:.8rem;font-weight:300;opacity:.9}'
+		// seit 1.951.1: dunkles Glas mit leuchtend weißer Schrift, egal welche Kartenfarbe die Seite setzt
+		. '.mxu-grid button.mxk-card.mxu-t,.mxkt .mxu-grid button.mxk-card.mxu-t{background:linear-gradient(180deg,#1f1745,#0e0a25)!important;border:1px solid #b8932f!important;border-top:4px solid #d9b95f!important;border-radius:16px!important;color:#fff!important;-webkit-text-fill-color:#fff!important}'
+		. '.mxu-grid button.mxu-t b,.mxu-grid button.mxu-t small,.mxkt .mxu-grid button.mxu-t b,.mxkt .mxu-grid button.mxu-t small{color:#fff!important;-webkit-text-fill-color:#fff!important}'
+		. '.mxu-grid button.mxk-card.mxu-t.on,.mxkt .mxu-grid button.mxk-card.mxu-t.on{background:linear-gradient(180deg,#2e2462,#17103a)!important;box-shadow:0 0 0 2px #d9b95f,0 0 14px rgba(217,185,95,.45)!important}'
 		. '.mxu-pan[hidden]{display:none!important}.mxu-pan{margin:0 0 10px}'
 		. 'details.mxu-unt>summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:2px}details.mxu-unt>summary::-webkit-details-marker{display:none}details.mxu-unt>summary small,.mxu-zu small{font-size:.8rem;font-weight:300;opacity:.85}.mxu-zu{display:flex;flex-direction:column;gap:2px;opacity:.75}'
 		. '.mxu-ub{margin-top:10px}.mxu-g{margin:8px 0 2px}.mxu-l{margin:0 0 6px;padding-left:18px}.mxu-l li{margin:0 0 3px}.mxu-l small{opacity:.75}'
