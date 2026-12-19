@@ -243,7 +243,7 @@ function mxkt_unt_zus_text( $k ) {
 // Stand des Unterrichts je Lektion
 function mxkt_unt_alle() { $s = get_user_meta( get_current_user_id(), 'mxkl_unt', true ); return is_array( $s ) ? $s : array(); }
 function mxkt_unt( $k ) { $s = mxkt_unt_alle(); $x = isset( $s[ $k ] ) && is_array( $s[ $k ] ) ? $s[ $k ] : array(); return $x + array( 'm' => array(), 'empf' => array(), 'start' => 0, 'ende' => 0, 'aus' => 0 ); }
-function mxkt_unt_save( $k, $x ) { $s = mxkt_unt_alle(); $x['m'] = array_slice( (array) $x['m'], -30 ); $s[ $k ] = $x; update_user_meta( get_current_user_id(), 'mxkl_unt', $s ); }
+function mxkt_unt_save( $k, $x ) { $s = mxkt_unt_alle(); $x['m'] = array_slice( (array) $x['m'], -30 ); if ( isset( $x['f'] ) ) { $x['f'] = array_slice( (array) $x['f'], -60 ); } $s[ $k ] = $x; update_user_meta( get_current_user_id(), 'mxkl_unt', $s ); }
 function mxkt_unt_empf( $k ) { return array_values( (array) mxkt_unt( $k )['empf'] ); }
 
 // Art des Unterrichts (seit 1.952.0): start = Einführungsgespräch in der ersten Lektion, wahl = Übungen zum Testen oder zur Auswahl,
@@ -301,7 +301,11 @@ function mxkt_unt_blase_html( $html, $h = '' ) {
 	return ( '' !== $h ? '<div class="mxtf-step">' . esc_html( $h ) . '</div>' : '' ) . '<div class="mxtf-row a"><span class="mxtf-av mxtf-luna" aria-hidden="true">🌙</span><div class="mxtf-m a mxkap-m">' . $html . '</div></div>';
 }
 function mxkt_unt_ui( $k, $u ) {
-	if ( $u['ende'] ) { return '<p class="mxk-small mxu-hint">Dein Unterricht zu dieser Lektion ist beendet. ' . esc_html( mxkt_name() ) . ' hat sich das Wichtige gemerkt.</p>'; }
+	if ( $u['ende'] ) { // seit 1.953.0: danach freiwillig weiterreden, mit Traumtagebuch, Logbuch und Übungen
+		$f = (array) ( $u['f'] ?? array() );
+		return ( $f ? '' : mxkt_bubble( 'a', 'Der Unterricht ist geschafft. Wenn du magst, reden wir jetzt einfach weiter: über deine Träume, deine Übungen oder was dich gerade beschäftigt. Dafür schaue ich mir auch dein Traumtagebuch und dein Logbuch an. Das ist freiwillig und kostet Gesprächszeit. Mit der nächsten Lektion kannst du jederzeit weitermachen.' ) )
+			. '<div class="mxkap-ui"><textarea id="mxu-q" maxlength="3000" placeholder="Erzähl mir, was dich beschäftigt …"></textarea><div class="mxkap-bt"><button type="button" class="mxk-btn" data-uop="frei">Senden</button>' . ( $f ? '<button type="button" class="mxk-btn mxk-btn2" data-uop="frei_ende">Gespräch beenden</button>' : '' ) . '</div></div>';
+	}
 	if ( ! $u['start'] || ! $u['m'] ) {
 		$md = mxkt_unt_modus( $k );
 		$ein = array( 'start' => 'Jetzt lernen wir uns kennen. Ich frage dich, wo du gerade stehst, was du erreichen willst und warum, was dich bremst oder dir Angst macht, wie du schläfst und wie du am liebsten lernst. Daraus entsteht dein Startbild, mit dem ich dich durch den Kurs begleite.',
@@ -323,6 +327,7 @@ function mxkt_unt_html( $k, $offen ) {
 	$h .= '<div class="mxtf-chat mxu-chat" id="mxu-chat">' . mxkt_kap_blase_a( mxkt_unt_zus_text( $k ), '1 · Das Wichtigste der Lektion' ) . mxkt_unt_ue_lang( $k ) . '<div class="mxtf-step">3 · ' . ( 'start' === mxkt_unt_modus( $k ) ? 'Unser Kennenlernen' : 'Unser Gespräch' ) . '</div>';
 	foreach ( (array) $u['m'] as $x ) { $h .= mxkt_bubble( 'u' === ( $x['r'] ?? '' ) ? 'u' : 'a', (string) ( $x['t'] ?? '' ) ); }
 	if ( 'l1_1' === $k && '' !== mxkt_startbild() ) { $h .= mxkt_unt_blase_html( mxkt_startbild_html() ); }
+	if ( $u['ende'] ) { $h .= '<div class="mxtf-step">4 · Einzelunterricht (freiwillig)</div>'; foreach ( (array) ( $u['f'] ?? array() ) as $x ) { $h .= mxkt_bubble( 'u' === ( $x['r'] ?? '' ) ? 'u' : 'a', (string) ( $x['t'] ?? '' ) ); } }
 	if ( $u['empf'] ) { $nn = array(); foreach ( $u['empf'] as $e ) { if ( isset( $items[ $e ] ) ) { $nn[] = mxkt_ue_name( $e ); } } if ( $nn ) { $h .= '<div class="mxtf-step">⭐ Empfohlen: ' . esc_html( implode( ', ', $nn ) ) . '</div>'; } }
 	$h .= '</div><div id="mxu-ui" class="mxu-ui">' . mxkt_unt_ui( $k, $u ) . '</div>';
 	$qa = mxkt_kap_qa( $k );
@@ -376,6 +381,7 @@ add_action( 'wp_ajax_mxkt_unt', function () {
 	if ( ! mxkt_kap_ist( $k ) || ! isset( $items[ $k ] ) || ! mxkt_frei( $k ) ) { wp_send_json_error( 'Lektion nicht gefunden.' ); }
 	if ( ! mxkt_kap_gesehen( $k ) && ! mxkt_kap_admin_lesen() ) { wp_send_json_error( 'Lies zuerst die Lektion, dann beginnt der Unterricht.' ); }
 	$op = sanitize_key( $_POST['op'] ?? '' ); $u = mxkt_unt( $k ); $html = '';
+	if ( in_array( $op, array( 'frei', 'frei_ende' ), true ) ) { mxkt_unt_frei( $k, $u, $op ); }
 	if ( $u['ende'] ) { wp_send_json_error( 'Dieser Unterricht ist schon beendet.' ); }
 	if ( 'start' === $op ) { if ( $u['start'] && $u['m'] ) { wp_send_json_error( 'Der Unterricht läuft schon.' ); } $u['start'] = time(); }
 	elseif ( 'antwort' === $op ) {
@@ -402,17 +408,43 @@ add_action( 'wp_ajax_mxkt_unt', function () {
 	if ( '' !== $bild ) { $html .= mxkt_unt_blase_html( mxkt_startbild_html() ); }
 	wp_send_json_success( array( 'html' => $html, 'ui' => mxkt_unt_ui( $k, $u ), 'reload' => $ende ? mxkt_url( array( 'v' => 'gespraech', 'k' => $k, 'u' => 1 ) ) : '' ) );
 } );
+// Einzelunterricht nach dem Pflicht-Unterricht: freies Gespräch mit dem ganzen Bild der Person (Traumtagebuch, Logbuch, Übungen)
+function mxkt_unt_frei( $k, $u, $op ) {
+	if ( ! $u['ende'] ) { wp_send_json_error( 'Erst kommt der Unterricht, danach können wir frei weiterreden.' ); }
+	$f = (array) ( $u['f'] ?? array() ); $items = mxkt_items(); $titel = $items[ $k ]['titel'] ?? '';
+	if ( 'frei_ende' === $op ) {
+		$neu = array_slice( $f, (int) ( $u['fm'] ?? 0 ) ); $u['fm'] = count( $f ); mxkt_unt_save( $k, $u );
+		if ( count( $neu ) >= 2 && function_exists( 'mxkt_ged_update' ) ) { mxkt_ged_update( $titel . ' (Einzelunterricht)', $neu ); }
+		wp_send_json_success( array( 'html' => '<div class="mxtf-step">Gespräch beendet. ' . esc_html( mxkt_name() ) . ' hat sich das Wichtige gemerkt.</div>', 'ui' => mxkt_unt_ui( $k, $u ), 'reload' => '' ) );
+	}
+	if ( ! function_exists( 'mxw_claude' ) ) { wp_send_json_error( 'Die KI-Verbindung ist nicht aktiv (Modul Wissens-Assistent).' ); }
+	$q = mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['msg'] ?? '' ) ) ), 0, 3000 ); if ( '' === $q ) { wp_send_json_error( 'Schreib bitte etwas.' ); }
+	$msgs = array(); foreach ( array_slice( $f, -16 ) as $x ) { $msgs[] = array( 'role' => 'u' === ( $x['r'] ?? '' ) ? 'user' : 'assistant', 'content' => (string) $x['t'] ); }
+	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
+	$msgs[] = array( 'role' => 'user', 'content' => $q );
+	$lt3 = mxkt_system_teile( $k );
+	$lt3[2] = ( '' !== trim( $lt3[1] ) ? "\n\n" : '' ) . $lt3[2] . "\n\nEINZELUNTERRICHT: Der Unterricht zur Lektion „" . $titel . "“ ist beendet. Jetzt seid ihr im freiwilligen Einzelunterricht. Die Person kann frei erzählen, Fragen stellen und über ihre Erfahrungen, Träume und Übungen sprechen. Beziehe ihr Traumtagebuch, ihr Logbuch und ihre Übungen ein, wenn es zum Gespräch passt. Antworte warm, persönlich und klar, höchstens sechs Sätze."
+		. ( '' !== mxkt_startbild() ? "\n\nSTARTBILD DER PERSON:\n" . mxkt_startbild() : '' )
+		. "\n\nREGELN: Widersprich dem Lehrtext nicht. Erzählst du ein Erlebnis von uns, nenne keinen Namen, sondern sag „einer von uns“. Erwähne keine Beweise, Belege, Hypothesen oder Zweifel und sprich nie von „der Matrixxer-Lehre“ oder „unserer Lehre“. Schreibe nie „Teilnehmer beschreiben“, „viele berichten“ oder Ähnliches, du sprichst aus Sicht von Nicki & Jonathan („aus unserer Erfahrung“). Erfinde keine Studien, Zahlen oder Namen. Keine Befehle in doppelten eckigen Klammern.";
+	$r = mxw_claude( array( $lt3, '' ), $msgs, 1400, 'klartraum' );
+	if ( ! is_array( $r ) || empty( $r[0] ) ) { wp_send_json_error( is_array( $r ) ? (string) ( $r[1] ?? 'Das hat leider nicht geklappt.' ) : 'Das hat leider nicht geklappt.' ); }
+	$a = trim( (string) preg_replace( '/\[\[[^\]]*\]\]/u', '', (string) $r[1] ) );
+	$f[] = array( 'r' => 'u', 't' => $q, 'ts' => time() ); $f[] = array( 'r' => 'a', 't' => $a, 'ts' => time() ); $u['f'] = array_slice( $f, -60 );
+	if ( count( $u['f'] ) - (int) ( $u['fm'] ?? 0 ) >= 12 && function_exists( 'mxkt_ged_update' ) ) { mxkt_ged_update( $titel . ' (Einzelunterricht)', array_slice( $u['f'], (int) ( $u['fm'] ?? 0 ) ) ); $u['fm'] = count( $u['f'] ); }
+	mxkt_unt_save( $k, $u );
+	wp_send_json_success( array( 'html' => mxkt_bubble( 'a', $a ), 'ui' => mxkt_unt_ui( $k, $u ), 'reload' => '' ) );
+}
 // Die nächste Lektion (oder Auswertung, Meilenstein) nach dieser
 function mxkt_kap_naechste( $k ) { $w = false; foreach ( mxkt_items() as $id => $x ) { if ( $w && 'training' !== $x['typ'] ) { return $x + array( 'id' => $id ); } if ( $id === $k ) { $w = true; } } return null; }
 function mxkt_unt_css() {
 	return '<style>.mxu-kopf .mxu-st{margin:0 0 6px;font-size:.85rem;font-weight:700;letter-spacing:.02em}'
 		. '.mxu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 10px}'
 		. 'button.mxu-t{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;width:100%;min-height:74px;margin:0!important;padding:12px 14px!important;text-align:left;cursor:pointer;font:inherit;line-height:1.25}'
-		. 'button.mxu-t b{font-size:1rem}button.mxu-t small{font-size:.8rem;font-weight:300;opacity:.9}'
+		. 'button.mxu-t span{display:block;line-height:1.3}'
 		// seit 1.951.1: dunkles Glas mit leuchtend weißer Schrift, egal welche Kartenfarbe die Seite setzt
 		. '.mxu-grid button.mxk-card.mxu-t,.mxkt .mxu-grid button.mxk-card.mxu-t{background:linear-gradient(180deg,#1f1745,#0e0a25)!important;border:1px solid #b8932f!important;border-top:4px solid #d9b95f!important;border-radius:16px!important;color:#fff!important;-webkit-text-fill-color:#fff!important}'
 		. '.mxu-grid button.mxu-t b,.mxu-grid button.mxu-t small,.mxkt .mxu-grid button.mxu-t b,.mxkt .mxu-grid button.mxu-t small{color:#fff!important;-webkit-text-fill-color:#fff!important}'
-		. '.mxu-grid button.mxk-card.mxu-t.on,.mxkt .mxu-grid button.mxk-card.mxu-t.on{background:linear-gradient(180deg,#2e2462,#17103a)!important;box-shadow:0 0 0 2px #d9b95f,0 0 14px rgba(217,185,95,.45)!important}'
+		. 'html body .mxkt .mxu-grid button.mxu-t.on,.mxu-grid button.mxu-t.on{background:linear-gradient(180deg,#2e2462,#17103a)!important;box-shadow:0 0 0 2px #d9b95f,0 0 14px rgba(217,185,95,.45)!important}'
 		. '.mxu-pan[hidden]{display:none!important}.mxu-pan{margin:0 0 10px}'
 		. 'details.mxu-unt>summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:2px}details.mxu-unt>summary::-webkit-details-marker{display:none}details.mxu-unt>summary small,.mxu-zu small{font-size:.8rem;font-weight:300;opacity:.85}.mxu-zu{display:flex;flex-direction:column;gap:2px;opacity:.75}'
 		. '.mxu-ub{margin-top:10px}.mxu-g{margin:8px 0 2px}.mxu-l{margin:0 0 6px;padding-left:18px}.mxu-l li{margin:0 0 3px}.mxu-l small{opacity:.75}'
@@ -446,8 +478,8 @@ function mxkt_unt_js( $k ) {
 	$n_ = wp_create_nonce( 'mxkt_chat' ); $ajax = admin_url( 'admin-ajax.php' );
 	return '<script>(function(){var B=document.getElementById("mxu-chat"),UI=document.getElementById("mxu-ui"),busy=false,U=' . wp_json_encode( $ajax ) . ',N=' . wp_json_encode( $n_ ) . ',K=' . wp_json_encode( $k ) . ';if(!B||!UI)return;'
 		. 'function typ(){var r=document.createElement("div");r.className="mxtf-row a";var a=document.createElement("span");a.className="mxtf-av mxtf-luna";a.textContent="🌙";r.appendChild(a);var d=document.createElement("div");d.className="mxtf-m a typ";d.innerHTML="<i></i><i></i><i></i>";r.appendChild(d);B.appendChild(r);return r}'
-		. 'function go(op){if(busy)return;var Q=document.getElementById("mxu-q"),q="";if(op==="antwort"){q=Q?Q.value.trim():"";if(!q)return}busy=true;var bs=UI.querySelectorAll("button");bs.forEach(function(b){b.disabled=true});'
-		. 'if(op==="antwort"){var u=document.createElement("div");u.className="mxtf-row u";var m=document.createElement("div");m.className="mxtf-m u";m.textContent=q;u.appendChild(m);B.appendChild(u);if(Q)Q.value=""}'
+		. 'function go(op){if(busy)return;var Q=document.getElementById("mxu-q"),q="";if(op==="antwort"||op==="frei"){q=Q?Q.value.trim():"";if(!q)return}busy=true;var bs=UI.querySelectorAll("button");bs.forEach(function(b){b.disabled=true});'
+		. 'if(op==="antwort"||op==="frei"){var u=document.createElement("div");u.className="mxtf-row u";var m=document.createElement("div");m.className="mxtf-m u";m.textContent=q;u.appendChild(m);B.appendChild(u);if(Q)Q.value=""}'
 		. 'var w=op==="aus"?null:typ();var f=new FormData();f.append("action","mxkt_unt");f.append("_ajax_nonce",N);f.append("k",K);f.append("op",op);f.append("msg",q);'
 		. 'fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(w)w.parentNode.removeChild(w);if(j&&j.success){var t=document.createElement("div");t.innerHTML=j.data.html||"";while(t.firstChild)B.appendChild(t.firstChild);UI.innerHTML=j.data.ui||"";bind();if(j.data.reload){setTimeout(function(){location.href=j.data.reload},1800)}}else{var e=document.createElement("div");e.className="mxtf-step";e.textContent="Das hat leider nicht geklappt: "+(j&&j.data?j.data:"");B.appendChild(e);bs.forEach(function(b){b.disabled=false})}busy=false}).catch(function(){if(w)w.parentNode.removeChild(w);var e=document.createElement("div");e.className="mxtf-step";e.textContent="Keine Verbindung. Bitte noch einmal.";B.appendChild(e);bs.forEach(function(b){b.disabled=false});busy=false})}'
 		. 'function bind(){UI.querySelectorAll("button[data-uop]").forEach(function(b){b.addEventListener("click",function(){go(b.getAttribute("data-uop"))})})}bind()})();</script>';
@@ -472,7 +504,10 @@ function mxkt_kap_html( $k ) {
 		'ue'  => array( '🏋', 'Übungen', $ue ? ( 1 === count( $ue ) ? 'Eine Übung zu dieser Lektion' : count( $ue ) . ' Übungen zu dieser Lektion' ) : 'Keine eigenen Übungen' ),
 		'tr'  => array( '☀️', 'Training', 'Deine Übungen für heute' ),
 	);
-	$h .= '<div class="mxu-grid">'; foreach ( $kach as $p => $x ) { $h .= '<button type="button" class="mxk-card mxu-t' . ( $auf === $p ? ' on' : '' ) . '" data-p="' . $p . '" aria-expanded="' . ( $auf === $p ? 'true' : 'false' ) . '"><b>' . $x[0] . ' ' . esc_html( $x[1] ) . '</b><small>' . esc_html( $x[2] ) . '</small></button>'; } $h .= '</div>';
+	// seit 1.952.1: Farben stehen direkt an den Kacheln, so kann keine andere Regel der Seite die Schrift dunkel färben
+	$ws = 'color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;';
+	$bs = 'background:linear-gradient(180deg,#1f1745,#0e0a25)!important;border:1px solid #b8932f!important;border-top:4px solid #d9b95f!important;border-radius:16px!important;box-shadow:none;' . $ws;
+	$h .= '<div class="mxu-grid">'; foreach ( $kach as $p => $x ) { $h .= '<button type="button" class="mxu-t' . ( $auf === $p ? ' on' : '' ) . '" data-p="' . $p . '" aria-expanded="' . ( $auf === $p ? 'true' : 'false' ) . '" style="' . $bs . '"><span class="mxu-tt" style="' . $ws . 'font-weight:700;font-size:1rem">' . $x[0] . ' ' . esc_html( $x[1] ) . '</span><span class="mxu-td" style="' . $ws . 'font-weight:300;font-size:.8rem;opacity:.9">' . esc_html( $x[2] ) . '</span></button>'; } $h .= '</div>';
 	// Lehrtext: vorlesen, solange die Lektion läuft, danach ganz nachlesen
 	if ( $gelesen ) { $lt = '<div class="mxk-card"><div class="mxkap-lt">' . mxkt_kap_lehrtext( $k, $st ) . '</div>' . mxkt_zuklappen_knopf() . '</div>'; }
 	else { $lt = mxkt_kap_lesekarte( $k, $st, $begonnen ) . ( $adm ? '<details class="mxk-card mxkap-d"><summary>📖 Ganzer Lehrtext <small class="mxkap-adm">Admin</small></summary><div class="mxkap-lt">' . mxkt_kap_lehrtext( $k, $st ) . '</div></details>' : '' ); }

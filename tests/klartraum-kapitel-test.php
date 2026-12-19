@@ -134,6 +134,13 @@ $r = ruf_u( array( 'k' => 'l1_1', 'op' => 'antwort', 'msg' => 'Kaum.' ) );
 pruefe( $r['success'] && false !== strpos( mxkt_startbild(), 'Wichtigkeit 9' ) && false === strpos( $r['data']['html'], '[[' ) && false !== strpos( $r['data']['html'], 'Mein Startbild' ) && mxkt_kap_fertig( 'l1_1' ), 'Einführungsgespräch: Startbild gespeichert und gezeigt' );
 pruefe( false !== strpos( mxkt_kap_html( 'l1_1' ), 'Mein Startbild' ) && false !== strpos( mxkt_unt_prompt( 'l1_3' ), 'Wichtigkeit 9' ), 'Startbild in 1.1 sichtbar und in späteren Stunden bei Luna' );
 $uh = mxkt_kap_html( 'l1_1' ); pruefe( false !== strpos( $uh, 'Hier erkläre ich dir jede Übung genau' ) && substr_count( $uh, 'class="mxu-uh"' ) === 7, 'Unterricht: jede Übung ausführlich erklärt' );
+// Seit 1.953.0: freiwilliger Einzelunterricht nach dem Unterricht, mit dem Datenpaket der Person; Weiter hängt nicht daran
+$uh = mxkt_kap_html( 'l1_1' ); pruefe( false !== strpos( $uh, '4 · Einzelunterricht (freiwillig)' ) && false !== strpos( $uh, 'data-uop="frei"' ) && false !== strpos( $uh, 'Weiter: ' ), 'Nach dem Unterricht: Einzelunterricht angeboten, Weiter ohne ihn' );
+$GLOBALS['KI'] = array( true, 'Wie schön, erzähl mir mehr davon. [[X]]' ); $GLOBALS['SYS'] = null;
+$r = ruf_u( array( 'k' => 'l1_1', 'op' => 'frei', 'msg' => 'Ich hatte heute Nacht einen seltsamen Traum.' ) );
+pruefe( $r['success'] && false !== strpos( $r['data']['html'], 'erzähl mir mehr' ) && false === strpos( $r['data']['html'], '[[' ) && 2 === count( mxkt_unt( 'l1_1' )['f'] ) && false !== strpos( json_encode( $GLOBALS['SYS'] ), 'DATENPAKET-DER-PERSON' ) && false !== strpos( $r['data']['ui'], 'Gespräch beenden' ), 'Einzelunterricht: Antwort mit Traumtagebuch und Co.' );
+$r = ruf_u( array( 'k' => 'l1_1', 'op' => 'frei_ende' ) ); pruefe( $r['success'] && 2 === (int) mxkt_unt( 'l1_1' )['fm'], 'Einzelunterricht beenden: Gedächtnis nachgezogen' );
+$hk = mxkt_kap_html( 'l1_1' ); pruefe( false === strpos( $hk, 'class="mxk-card mxu-t' ) && false !== strpos( $hk, 'class="mxu-tt" style="color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;' ), 'Kacheln: weiße Schrift direkt am Element' );
 $sh = mxkt_stufe_html( mxkt_items()['l1_3'] + array( 'id' => 'l1_3' ) ); pruefe( false !== strpos( $sh, 'Kapitel' ) && false !== strpos( $sh, '1 von 11' ) && false === strpos( $sh, 'Schritt im Modul' ) && false === strpos( $sh, 'Lehrplan' ), 'Zähler: Kapitel und Lektion statt Schritt im Modul und Lehrplan' );
 unset( $GLOBALS['MXT_ADMIN'] ); $GLOBALS['M']['mxkl_unt'] = array(); $pg = mxkt_prog(); unset( $pg['done']['l1_1'] ); mxkt_prog_save( $pg ); $GLOBALS['KI'] = null;
 
