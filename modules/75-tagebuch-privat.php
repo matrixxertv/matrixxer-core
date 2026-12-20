@@ -1876,7 +1876,7 @@ add_action( 'admin_post_mxtb_einst', function () {
 	}
 	$gew = array_map( 'sanitize_key', (array) ( $_POST['an'] ?? array() ) );
 	foreach ( array_keys( $bs ) as $bid ) { if ( in_array( $bid, $gew, true ) ) { $an[] = $bid; } }
-	$alt_pr = mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $s ); $s['an'] = $an; if ( isset( $_POST['lbsicht_set'] ) ) { $s['nz'] = array_values( array_diff( array( 'frage', 'satz' ), array_map( 'sanitize_key', (array) ( $_POST['lbsicht'] ?? array() ) ) ) ); } $l = isset( $s['l'] ) && is_array( $s['l'] ) ? $s['l'] : array();
+	$alt_pr = mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $s ); $s['an'] = $an; if ( isset( $_POST['lbsicht_set'] ) ) { $s['nz'] = array_values( array_diff( array( 'wohl', 'lust', 'frage', 'tb', 'lb', 'satz' ), array_map( 'sanitize_key', (array) ( $_POST['lbsicht'] ?? array() ) ) ) ); } $l = isset( $s['l'] ) && is_array( $s['l'] ) ? $s['l'] : array();
 	foreach ( $bs as $bid => $b ) {
 		foreach ( $b[3] as $k => $fl ) {
 			if ( isset( $fl[2] ) && isset( $_POST[ 'l_' . $k ] ) ) {
@@ -1995,7 +1995,7 @@ function mxtb_einstellungen() {
 	}
 	$nz = (array) ( $s['nz'] ?? array() ); // seit 1.960.0: Frage des Tages und tragender Satz im Logbuch ausblendbar
 	$i .= '<input type="hidden" name="lbsicht_set" value="1">';
-	foreach ( array( 'frage' => array( '❓', 'Frage des Tages', 'Eine kurze Frage pro Tag.' ), 'satz' => array( '🌟', 'Mein tragender Satz', 'Ein Satz, der dich durch den Tag trägt.' ) ) as $lk => $lv ) {
+	foreach ( array( 'wohl' => array( '💜', 'Wie geht es mir?', 'Stimmung, Energie, Körper und Schlaf.' ), 'lust' => array( '💞', 'Lust auf Sex', 'Die Frage nach der Lust in „Wie geht es mir?“.' ), 'frage' => array( '❓', 'Frage des Tages', 'Eine kurze Frage pro Tag.' ), 'tb' => array( '📓', 'Tagebuch', 'Frei schreiben, was heute da ist.' ), 'lb' => array( '🌟', 'Lichtblick', 'Was heute gut war, und das Lichtblick-Glas.' ), 'satz' => array( '🌟', 'Mein tragender Satz', 'Ein Satz, der dich durch den Tag trägt.' ) ) as $lk => $lv ) {
 		$i .= '<label><input type="checkbox" name="lbsicht[]" value="' . $lk . '"' . ( in_array( $lk, $nz, true ) ? '' : ' checked' ) . '><span><b>' . $lv[0] . ' ' . esc_html( $lv[1] ) . '</b><br><small>' . esc_html( $lv[2] ) . '</small></span></label>';
 	}
 	$kach = array( array( 'k' => 'bausteine', 'i' => '🧩', 't' => 'Bereiche im Logbuch', 's' => 'Zyklus, Ernährung, Sport und mehr an- oder ausschalten', 'h' => $i
