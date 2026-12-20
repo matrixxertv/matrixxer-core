@@ -102,7 +102,7 @@ function mxjz_cfg( $uid, $st ) {
 		'zul' => function_exists( 'mxmr_intention_zuletzt' ) ? mxmr_intention_zuletzt( $uid ) : array(), 'intok' => function_exists( 'mxnn_save_intention' ) || function_exists( 'mxmr_save_intention' ) ? 1 : 0,
 		'essen' => function_exists( 'mxtb_ein' ) && function_exists( 'mxtb_url' ) && ( mxtb_ein( 'ernaehrung' ) || mxtb_ein( 'mittel' ) ) ? mxtb_url( array( 'p' => 'essen' ) ) : '', 'ern' => function_exists( 'mxtb_ein' ) && mxtb_ein( 'ernaehrung' ) ? 1 : 0, 'mit' => function_exists( 'mxtb_ein' ) && mxtb_ein( 'mittel' ) ? 1 : 0,
 		'essenu' => function_exists( 'mxln_url' ) ? array( 'm0' => mxln_url( array( 'p' => 'essen', 'mz' => 0 ) ), 'm1' => mxln_url( array( 'p' => 'essen', 'mz' => 1 ) ), 'm2' => mxln_url( array( 'p' => 'essen', 'mz' => 2 ) ), 'm3' => mxln_url( array( 'p' => 'essen', 'mz' => 'sn' ) ), 's' => mxln_url( array( 'p' => 'essen', 'mz' => 's' ) ) ) : array(),
-		'zy' => function_exists( 'mxdd_zyklus_daten' ) && function_exists( 'mxtb_ein' ) && mxtb_ein( 'zyklus' ) ? mxdd_zyklus_daten() : null, 'tbs' => mxjz_tb_an( $uid ) ? 1 : 0, 'stz' => function_exists( 'mxtb_sz' ) ? mxtb_sz() : 'beide', 'zl' => function_exists( 'mxci_zeilen' ) ? mxci_zeilen( $uid ) : null, 'schritte' => mxjz_schritte() );
+		'zy' => function_exists( 'mxdd_zyklus_daten' ) && function_exists( 'mxtb_ein' ) && mxtb_ein( 'zyklus' ) ? mxdd_zyklus_daten() : null, 'tbs' => mxjz_tb_an( $uid ) ? 1 : 0, 'stz' => function_exists( 'mxtb_sz' ) ? mxtb_sz() : 'beide', 'gfoff' => function_exists( 'mxtb_nz' ) && mxtb_nz( 'gf' ) ? 1 : 0, 'zl' => function_exists( 'mxci_zeilen' ) ? mxci_zeilen( $uid ) : null, 'schritte' => mxjz_schritte() );
 }
 // „Was ist gerade?“ steht im Check-in nur, wenn in „Mein Tag“ mindestens einer dieser Punkte angeschaltet ist: Aspektwechsel, Trigger, Reality Switch
 // Mein tragender Satz im Check-in: nur wenn „Mein tragender Satz des Tages“ in Mein Tag angeschaltet ist
@@ -227,7 +227,7 @@ function mxjz_js() {
  var checkBau=function(bd,slot,mitGf){var c=(S.c||{})[slot]||{st:0,en:0,gf:[]};bd.appendChild(el("p","mxjz-lb","Stimmung"));bd.appendChild(smileys(c.st,function(v){jz({o:"check",slot:slot,st:v})}));
   bd.appendChild(el("p","mxjz-lb","Energie"));bd.appendChild(f5(c.en,function(v){jz({o:"check",slot:slot,en:v})}));bd.appendChild(f5l("leer","voll"));
   if(W.getAttribute("data-inl")&&window.mxci&&window.mxci.btRows)window.mxci.btRows(bd,slot);
-  if(true)return;/* seit 1.957.0 keine Gefühle-Auswahl mehr */bd.appendChild(el("p","mxjz-lb","Gefühle"));
+  if(C.gfoff||!mitGf)return;bd.appendChild(el("p","mxjz-lb","Gefühle"));
   if(window.mxTipp){window.mxTipp(bd,{art:"gf",max:20,sel:c.gf||[],chg:function(v,cb){jz({o:"check",slot:slot,gfda:1,gf:v},function(er){cb(er)})}});return}
   if(W.getAttribute("data-inl")&&window.mxci&&window.mxci.mehr){var alle1=(C.gft||[]).concat(C.gfr||[]);(c.gf||[]).forEach(function(q){if(alle1.indexOf(q)<0)alle1.push(q)});
    window.mxci.mehr(bd,{opts:alle1,grp:C.gfg,sel:c.gf||[],ph:"Gefühle wählen",chg:function(v,cb){jz({o:"check",slot:slot,gfda:1,gf:v},function(er){cb(er)})}});return}

@@ -287,6 +287,7 @@ function mxtb_felder( $s = null ) {
 	return $o;
 }
 // Wann Stimmung und Energie abgefragt werden (seit 1.962.0 wählbar): beide = Tagsüber und Abends, mittag = nur Tagsüber, abend = nur Abends
+function mxtb_nz( $k ) { $s = function_exists( 'mxtb_set' ) ? mxtb_set() : array(); return in_array( $k, (array) ( $s['nz'] ?? array() ), true ); } // true = im Logbuch ausgeblendet (Frage, Satz, Tagebuch, Gefühle …)
 function mxtb_sz() { $s = function_exists( 'mxtb_set' ) ? mxtb_set() : array(); $v = (string) ( $s['sz'] ?? 'beide' ); return in_array( $v, array( 'mittag', 'abend' ), true ) ? $v : 'beide'; }
 function mxtb_ein( $bid, $s = null ) { $s = $s ?: mxtb_set(); if ( 'mittel' === $bid ) { return in_array( 'mittel', $s['an'], true ) || in_array( 'ernaehrung', $s['an'], true ); } /* Supplemente gehören zu „Ernährung und Supplemente“: sie sind da, sobald Ernährung an ist (kein eigener Schalter mehr) */ return in_array( $bid, $s['an'], true ); }
 
@@ -1879,7 +1880,7 @@ add_action( 'admin_post_mxtb_einst', function () {
 	$gew = array_map( 'sanitize_key', (array) ( $_POST['an'] ?? array() ) );
 	foreach ( array_keys( $bs ) as $bid ) { if ( in_array( $bid, $gew, true ) ) { $an[] = $bid; } }
 	$alt_pr = mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $s ); $s['an'] = $an; if ( isset( $_POST['sz'] ) ) { $sv = sanitize_key( wp_unslash( $_POST['sz'] ) ); $s['sz'] = in_array( $sv, array( 'mittag', 'abend' ), true ) ? $sv : 'beide'; }
-		if ( isset( $_POST['lbsicht_set'] ) ) { $s['nz'] = array_values( array_diff( array( 'wohl', 'lust', 'frage', 'tb', 'lb', 'satz' ), array_map( 'sanitize_key', (array) ( $_POST['lbsicht'] ?? array() ) ) ) ); } $l = isset( $s['l'] ) && is_array( $s['l'] ) ? $s['l'] : array();
+		if ( isset( $_POST['lbsicht_set'] ) ) { $s['nz'] = array_values( array_diff( array( 'wohl', 'gf', 'kb', 'lust', 'frage', 'tb', 'lb', 'satz' ), array_map( 'sanitize_key', (array) ( $_POST['lbsicht'] ?? array() ) ) ) ); } $l = isset( $s['l'] ) && is_array( $s['l'] ) ? $s['l'] : array();
 	foreach ( $bs as $bid => $b ) {
 		foreach ( $b[3] as $k => $fl ) {
 			if ( isset( $fl[2] ) && isset( $_POST[ 'l_' . $k ] ) ) {
@@ -2001,7 +2002,7 @@ function mxtb_einstellungen() {
 		. '<option value="beide"' . selected( $sz, 'beide', false ) . '>Tagsüber und Abends</option><option value="mittag"' . selected( $sz, 'mittag', false ) . '>Nur Tagsüber</option><option value="abend"' . selected( $sz, 'abend', false ) . '>Nur Abends</option></select>'
 		. '<small>Wie oft am Tag du nach Stimmung und Energie gefragt wirst. Schon Eingetragenes bleibt erhalten.</small></div><div class="mxtb-chk">';
 	$i .= '<input type="hidden" name="lbsicht_set" value="1">';
-	foreach ( array( 'wohl' => array( '💜', 'Wie geht es mir?', 'Stimmung, Energie, Körper und Schlaf.' ), 'lust' => array( '💞', 'Lust auf Sex', 'Die Frage nach der Lust in „Wie geht es mir?“.' ), 'frage' => array( '❓', 'Frage des Tages', 'Eine kurze Frage pro Tag.' ), 'tb' => array( '📓', 'Tagebuch', 'Frei schreiben, was heute da ist.' ), 'lb' => array( '🌟', 'Lichtblick', 'Was heute gut war, und das Lichtblick-Glas.' ), 'satz' => array( '🌟', 'Mein tragender Satz', 'Ein Satz, der dich durch den Tag trägt.' ) ) as $lk => $lv ) {
+	foreach ( array( 'wohl' => array( '💜', 'Wie geht es mir?', 'Stimmung, Energie, Körper und Schlaf.' ), 'gf' => array( '💗', 'Gefühle', 'Gefühle eintippen oder aus Kategorien und Listen wählen.' ), 'kb' => array( '🫀', 'Was meldet dein Körper?', 'Beschwerden und Körpersignale.' ), 'lust' => array( '💞', 'Lust auf Sex', 'Die Frage nach der Lust in „Wie geht es mir?“.' ), 'frage' => array( '❓', 'Frage des Tages', 'Eine kurze Frage pro Tag.' ), 'tb' => array( '📓', 'Tagebuch', 'Frei schreiben, was heute da ist.' ), 'lb' => array( '🌟', 'Lichtblick', 'Was heute gut war, und das Lichtblick-Glas.' ), 'satz' => array( '🌟', 'Mein tragender Satz', 'Ein Satz, der dich durch den Tag trägt.' ) ) as $lk => $lv ) {
 		$i .= '<label><input type="checkbox" name="lbsicht[]" value="' . $lk . '"' . ( in_array( $lk, $nz, true ) ? '' : ' checked' ) . '><span><b>' . $lv[0] . ' ' . esc_html( $lv[1] ) . '</b><br><small>' . esc_html( $lv[2] ) . '</small></span></label>';
 	}
 	$kach = array( array( 'k' => 'bausteine', 'i' => '🧩', 't' => 'Bereiche im Logbuch', 's' => 'Zyklus, Ernährung, Sport und mehr an- oder ausschalten', 'h' => $i

@@ -314,7 +314,7 @@ function mxmr_cfg( $uid, $st ) {
 	$vt = array(); if ( function_exists( 'mxtr_vtypen' ) ) { foreach ( mxtr_vtypen() as $k => $l ) { $vt[] = array( (string) $k, $l ); } }
 	list( $top, $rest ) = mxmr_aspekte( $uid );
 	return array( 'n' => wp_create_nonce( 'mxmr' ), 'u' => admin_url( 'admin-ajax.php' ), 'tag' => mxmr_tag(), 'stand' => $st, 'arten' => $arten, 'dauer' => $dauer, 'erholt' => mxmr_erholt(), 'stim' => $stim,
-		'energie' => mxmr_energie(), 'gf' => $gf, 'asp' => array( 'top' => $top, 'rest' => $rest ), 'a12' => mxmr_a12(), 'vt' => $vt, 'saetze' => mxmr_saetze(), 'zuletzt' => mxmr_intention_zuletzt( $uid ), 'iwz' => mxmr_iw_ziel(), 'zl' => function_exists( 'mxci_zeilen' ) ? mxci_zeilen( $uid ) : null );
+		'energie' => mxmr_energie(), 'gf' => $gf, 'gfoff' => function_exists( 'mxtb_nz' ) && mxtb_nz( 'gf' ) ? 1 : 0, 'asp' => array( 'top' => $top, 'rest' => $rest ), 'a12' => mxmr_a12(), 'vt' => $vt, 'saetze' => mxmr_saetze(), 'zuletzt' => mxmr_intention_zuletzt( $uid ), 'iwz' => mxmr_iw_ziel(), 'zl' => function_exists( 'mxci_zeilen' ) ? mxci_zeilen( $uid ) : null );
 }
 function mxmr_banner_html( $uid ) {
 	if ( function_exists( 'mxci_aktiv' ) && mxci_aktiv() ) { return mxmr_css() . '<div id="mxmr" data-inl="1" data-c="' . esc_attr( wp_json_encode( mxmr_cfg( $uid, mxmr_stand( $uid ) ) ) ) . '"></div>' . mxmr_js(); } // Check-in: kein Streifen, die Schritte stehen als Zeilen (modules/111-checkin.php)
@@ -467,8 +467,8 @@ function mxmr_js() {
   bd.appendChild(el("p","mxmr-lb","Stimmung"));bd.appendChild(reihe(C.stim,st,function(v){st=v;send()}));
   bd.appendChild(el("p","mxmr-lb","Energie"));bd.appendChild(reihe(C.energie,en,function(v){en=v;send()}));
   if(W.getAttribute("data-inl")&&window.mxci&&window.mxci.btRows)window.mxci.btRows(bd,"morgen");
-  if(false){bd.appendChild(el("p","mxmr-lb","Gefühle (freiwillig)"));window.mxTipp(bd,{art:"gf",max:20,sel:gf,chg:function(v,cb){gf=v.slice();clearTimeout(tm);tm=0;jetzt(function(er){cb(er?1:0)})}})}
-  else if(false){bd.appendChild(el("p","mxmr-lb","Gefühle (freiwillig)"));
+  if(!C.gfoff&&window.mxTipp){bd.appendChild(el("p","mxmr-lb","Gefühle (freiwillig)"));window.mxTipp(bd,{art:"gf",max:20,sel:gf,chg:function(v,cb){gf=v.slice();clearTimeout(tm);tm=0;jetzt(function(er){cb(er?1:0)})}})}
+  else if(!C.gfoff&&(C.gf||[]).length){bd.appendChild(el("p","mxmr-lb","Gefühle (freiwillig)"));
    C.gf.forEach(function(g){var b=btn("mxmr-gk","");b.appendChild(el("i","",g[1]));b.appendChild(el("span","",g[0]));
     b.onclick=function(){var an=b.classList.contains("on");alle(gr,"button",function(x){x.classList.remove("on")});li.innerHTML="";if(an)return;b.classList.add("on");
      g[2].forEach(function(x,n){var c=btn("mxmr-chip",x);c.setAttribute("data-v",x);if(n>7&&gf.indexOf(x)<0)c.hidden=true;
