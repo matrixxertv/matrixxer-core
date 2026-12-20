@@ -412,7 +412,6 @@ var fil={q:"",j:"",m:""},offen=0;
  function gewaehlt(){var r=ov.querySelector(".mxme-kb .mxme-r.on");return r?r.getAttribute("data-r"):""}
  function klick(e){
   var t=e.target,x;
-  if(t.closest(".mxme-kp")){C.zu=C.zu?0:1;sende({op:"zu",v:C.zu},function(){});zeichne();return}
   if(t.closest("[data-zu]")){zu();return}
   if(t.closest("[data-zur]")){zeigeKarte(sicht&&sicht.k?sicht.k:"fund");return}
   if((x=t.closest(".mxme-ul"))){zeigeUebung(x.getAttribute("data-b"),+x.getAttribute("data-u"));return}
@@ -434,6 +433,7 @@ var fil={q:"",j:"",m:""},offen=0;
 }
  function tippen(e){var t=e.target;if(t.id==="mxme-fq"){if(e.type!=="input"||fil.q===t.value)return;fil.q=t.value;liste()}else if(t.id==="mxme-fj"){fil.j=t.value;liste()}else if(t.id==="mxme-fm"){fil.m=t.value;liste()}}
 W.addEventListener("click",function(e){
+  if(e.target.closest(".mxme-kp")){C.zu=C.zu?0:1;sende({op:"zu",v:C.zu},function(){});zeichne();return}
   var x=e.target.closest(".mxme-bk");if(x){zeigeKarte(x.getAttribute("data-k"));return}
   x=e.target.closest(".mxme-ht");if(x){var b=B(x.getAttribute("data-b"));sicht={k:b.c};zeigeUebung(b.k,+x.getAttribute("data-u"));return}
   x=e.target.closest(".mxme-ut");if(x){var u=x.getAttribute("data-ue");if(u==="quote")zeigeQuote();else if(u==="weg")zeigeWeg();else zeigeVerlauf(u==="journal")}
