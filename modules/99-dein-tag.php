@@ -398,7 +398,7 @@ function mxdd_kompakt_css() {
 	. $w . '.mxdd .mxdd-r2 .mxln-bisher{margin:0!important;border-radius:16px!important}' . $w . '.mxdd .mxdd-r2 .mxln-bisher>summary{min-height:0!important;padding:6px 10px!important;gap:8px!important}'
 	. $w . '.mxdd .mxdd-r2 .mxln-bisher>summary>i{font-size:20px!important}' . $w . '.mxdd .mxdd-r2 .mxln-bisher>summary b{font-size:14px!important}' . $w . '.mxdd .mxdd-r2 .mxln-bisher>summary small{font-size:12px!important;line-height:1.25!important}' . $w . '.mxdd .mxdd-r2 .mxln-bisher>summary>em{font-size:20px!important}'
 	. $w . '.mxdd-tabs{margin:0 0 8px!important;padding:3px!important}' . $w . '.mxdd-tabs button{min-height:0!important;padding:7px 8px!important;font-size:14px!important;line-height:1.2!important}'
-	. $w . '.mxdd .mxsn-g{gap:8px}' . $w . '.mxdd .mxsn-t{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"i b" "i s";align-items:center;justify-items:start;column-gap:10px;row-gap:0;min-height:0!important;padding:10px 12px!important;text-align:left!important;border-radius:16px!important}'
+	. $w . '.mxdd .mxsn-t[hidden]{display:none!important}' . $w . '.mxdd .mxsn-g{gap:8px}' . $w . '.mxdd .mxsn-t{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"i b" "i s";align-items:center;justify-items:start;column-gap:10px;row-gap:0;min-height:0!important;padding:10px 12px!important;text-align:left!important;border-radius:16px!important}'
 	. $w . '.mxdd .mxsn-t i{grid-area:i;height:auto!important;font-size:28px!important}' . $w . '.mxdd .mxsn-t b{grid-area:b;font-size:15px!important;line-height:1.2!important;overflow-wrap:anywhere;text-align:left}' . $w . '.mxdd .mxsn-t small{grid-area:s;min-height:0!important;font-size:13px!important;text-align:left}' . $w . '.mxdd .mxsn-t small:empty{display:none}'
 	. $w . '.mxdd .mxsn-t:has(small:empty) i{grid-row:1/3}'
 	. $w . '.mxdd .mxdd-ft{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;margin:14px 0 0!important}' . $w . '.mxdd .mxdd-ft:not(:has(.mxdd-zkb)){grid-template-columns:minmax(0,1fr)}'
@@ -597,6 +597,7 @@ function mxdd_css() {
 .mxdd .mxdd-k.jz{box-shadow:0 0 0 3px #e0b040}.mxdd .mxdd-k.dim{opacity:.6}.mxdd .mxdd-k.wait{pointer-events:none;opacity:.7}
 .mxsn{margin:12px 0 0}.mxsn [hidden]{display:none!important}.mxsn .mxsn-aus{display:none!important}.mxsn.leer{display:none}
 .mxsn-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mxdd .mxsn-t[hidden]{display:none!important}
 .mxdd .mxsn-t{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:120px;margin:0;padding:12px 8px;border:2px solid var(--sc);border-radius:18px;background:var(--sp);color:#14112b;font:inherit;text-align:center;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0;-webkit-tap-highlight-color:transparent}
 .mxsn-t i{display:flex;align-items:center;justify-content:center;height:44px;font-style:normal;font-size:34px;line-height:1}.mxsn-t b{font-size:16px;font-weight:800;line-height:1.2;color:var(--sc)}.mxsn-t small{min-height:17px;font-size:13px;font-weight:700;line-height:1.3;color:#4a4670}
 .mxdd .mxsn-t.breit{grid-column:1/-1}

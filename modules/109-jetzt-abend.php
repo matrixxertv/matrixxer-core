@@ -227,7 +227,7 @@ function mxjz_js() {
  var checkBau=function(bd,slot,mitGf){var c=(S.c||{})[slot]||{st:0,en:0,gf:[]};bd.appendChild(el("p","mxjz-lb","Stimmung"));bd.appendChild(smileys(c.st,function(v){jz({o:"check",slot:slot,st:v})}));
   bd.appendChild(el("p","mxjz-lb","Energie"));bd.appendChild(f5(c.en,function(v){jz({o:"check",slot:slot,en:v})}));bd.appendChild(f5l("leer","voll"));
   if(W.getAttribute("data-inl")&&window.mxci&&window.mxci.btRows)window.mxci.btRows(bd,slot);
-  if(!mitGf)return;bd.appendChild(el("p","mxjz-lb","Gefühle"));
+  if(true)return;/* seit 1.957.0 keine Gefühle-Auswahl mehr */bd.appendChild(el("p","mxjz-lb","Gefühle"));
   if(window.mxTipp){window.mxTipp(bd,{art:"gf",max:20,sel:c.gf||[],chg:function(v,cb){jz({o:"check",slot:slot,gfda:1,gf:v},function(er){cb(er)})}});return}
   if(W.getAttribute("data-inl")&&window.mxci&&window.mxci.mehr){var alle1=(C.gft||[]).concat(C.gfr||[]);(c.gf||[]).forEach(function(q){if(alle1.indexOf(q)<0)alle1.push(q)});
    window.mxci.mehr(bd,{opts:alle1,grp:C.gfg,sel:c.gf||[],ph:"Gefühle wählen",chg:function(v,cb){jz({o:"check",slot:slot,gfda:1,gf:v},function(er){cb(er)})}});return}
