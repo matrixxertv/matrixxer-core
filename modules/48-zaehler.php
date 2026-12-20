@@ -574,6 +574,7 @@ function mxz_gefuehrt_liste() {
 		'klartraum' => array( 'titel' => 'Einschlafmeditation für Klarträume', 'bild' => 'img/relax/klartraum.jpg', 'min' => 14, 'datei' => 'data/meditation/klartraum-1.mp3', 'teile' => array( 'data/meditation/klartraum-1.mp3', 'data/meditation/klartraum-2.mp3', 'data/meditation/klartraum-3.mp3' ), 'text' => 'Du entspannst deinen Körper, sinkst in den Zustand zwischen Wachen und Schlafen und nimmst dort Suggestionen auf, die dich im Traum erkennen lassen, dass du träumst. Den Suggestions-Teil (Teil 2) kannst du mehrmals hintereinander hören. Gedacht zum Einschlafen.' ),
 	);
 	// Drei kurze gesprochene Meditationen aus Ruhepol sind für alle frei (jeweils kurz und lang)
+	if ( ! function_exists( 'mxsb_meditationen' ) && defined( 'MXC_DIR' ) && file_exists( MXC_DIR . 'data/stress-meditation.php' ) ) { require_once MXC_DIR . 'data/stress-meditation.php'; }
 	if ( function_exists( 'mxsb_meditationen' ) ) {
 		foreach ( mxsb_meditationen() as $k => $x ) {
 			if ( ! empty( $x['frei'] ) ) { $l[ 'rp_' . $k ] = array( 'titel' => $x['titel'], 'min' => (int) $x['k'], 'min_l' => (int) $x['l'], 'datei' => mxsb_gm_datei( $k, 'k' ), 'lang' => mxsb_gm_datei( $k, 'l' ), 'text' => $x['text'], 'bild' => 'img/ruhepol/u_gm_' . $k . '.jpg', 'neu' => '2026-11-18' ); }
