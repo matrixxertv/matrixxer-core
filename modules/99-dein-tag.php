@@ -227,7 +227,7 @@ function mxdd_station( $x, $g ) {
 	if ( in_array( $sid, array( 'lb_ernaehrung', 'lb_zyklus', 'lb_sport' ), true ) ) { return 'ko'; }
 	if ( 'g_satz' === $sid ) { return 'an'; }
 	if ( 0 === strpos( $sid, 'dy_' ) || 'Daily' === $g ) { return 'ue'; }
-	$m = array( 'Logbuch' => 'an', 'Beobachter' => 'an', 'Nachtlabor' => 'na', 'Relax' => 'ue', 'Zähler' => 'ue', '52 Wochen' => 'ue', 'Mentor Portal' => 'be', 'Austausch & Beiträge' => 'be', 'FLUX' => 'be', 'Ernährung' => 'ko', 'Zyklus' => 'ko', 'Tagebuch' => 'sc' );
+	$m = array( 'Logbuch' => 'an', 'Beobachter' => 'an', 'Nachtlabor' => 'na', 'Relax' => 'ue', 'Zähler' => 'ue', '52 Wochen' => 'sc', 'Mentor Portal' => 'be', 'Austausch & Beiträge' => 'be', 'FLUX' => 'be', 'Ernährung' => 'ko', 'Zyklus' => 'ko', 'Tagebuch' => 'sc' );
 	return $m[ $g ] ?? 'ue';
 }
 // $ci = fertiges HTML des Check-ins, $snk = Kacheln je Station
@@ -246,7 +246,7 @@ function mxdd_stationen_js() {
 (function(){var W=document.getElementById("mxsn");if(!W||W.getAttribute("data-i"))return;W.setAttribute("data-i","1");
  var P=W.querySelector(".mxsn-p"),G=W.querySelector(".mxsn-g"),T=[].slice.call(G.querySelectorAll(".mxsn-t")),cur="",warte=0,
   MAP={st:"an",stimmung:"an",aspekt:"an",jetzt:"an",satz:"an",traum:"na",schlaf:"na",intention_t:"na",intention:"na",ern:"ko",su:"ko",zy:"ko",tb:"sc",lb:"sc",frage:"sc"},
-  von=function(k){k=String(k);return MAP[k]||(k.indexOf("ml")===0?"ko":"ue")},
+  von=function(k){k=String(k);return MAP[k]||(k.indexOf("ml")===0?"ko":(k.indexOf("wo")===0?"sc":"ue"))},
   breit=function(){return !!(window.matchMedia&&window.matchMedia("(min-width:760px)").matches)},
   liste=function(){var h=document.getElementById("mxci-e");return h&&h.mxciL?h.mxciL:null};
  function stand(){var o={},L=liste();T.forEach(function(t){o[t.getAttribute("data-s")]={n:0,v:0,da:0}});
