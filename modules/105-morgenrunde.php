@@ -56,6 +56,8 @@ function mxmr_saetze() {
 	);
 }
 // Aspekte: die eigenen häufigsten zuerst (höchstens 7), der Rest hinter „Alle“
+// Alle 12 Hauptaspekte in fester Reihenfolge (Name, Gefühle, Verhalten) für die Start-Aspekt-Karte
+function mxmr_a12() { $o = array(); if ( function_exists( 'mxha_liste' ) ) { foreach ( (array) mxha_liste() as $a ) { $o[] = array( (string) $a['name'], (string) ( $a['em'] ?? '' ), (string) ( $a['ha'] ?? '' ) ); } } return $o; }
 function mxmr_aspekte( $uid ) {
 	$std = function_exists( 'mxbo_aspekte' ) ? array_values( (array) mxbo_aspekte() ) : array(); $z = array(); $ab = time() - 120 * DAY_IN_SECONDS;
 	if ( function_exists( 'mxbo_alle' ) ) {
@@ -312,7 +314,7 @@ function mxmr_cfg( $uid, $st ) {
 	$vt = array(); if ( function_exists( 'mxtr_vtypen' ) ) { foreach ( mxtr_vtypen() as $k => $l ) { $vt[] = array( (string) $k, $l ); } }
 	list( $top, $rest ) = mxmr_aspekte( $uid );
 	return array( 'n' => wp_create_nonce( 'mxmr' ), 'u' => admin_url( 'admin-ajax.php' ), 'tag' => mxmr_tag(), 'stand' => $st, 'arten' => $arten, 'dauer' => $dauer, 'erholt' => mxmr_erholt(), 'stim' => $stim,
-		'energie' => mxmr_energie(), 'gf' => $gf, 'asp' => array( 'top' => $top, 'rest' => $rest ), 'vt' => $vt, 'saetze' => mxmr_saetze(), 'zuletzt' => mxmr_intention_zuletzt( $uid ), 'iwz' => mxmr_iw_ziel(), 'zl' => function_exists( 'mxci_zeilen' ) ? mxci_zeilen( $uid ) : null );
+		'energie' => mxmr_energie(), 'gf' => $gf, 'asp' => array( 'top' => $top, 'rest' => $rest ), 'a12' => mxmr_a12(), 'vt' => $vt, 'saetze' => mxmr_saetze(), 'zuletzt' => mxmr_intention_zuletzt( $uid ), 'iwz' => mxmr_iw_ziel(), 'zl' => function_exists( 'mxci_zeilen' ) ? mxci_zeilen( $uid ) : null );
 }
 function mxmr_banner_html( $uid ) {
 	if ( function_exists( 'mxci_aktiv' ) && mxci_aktiv() ) { return mxmr_css() . '<div id="mxmr" data-inl="1" data-c="' . esc_attr( wp_json_encode( mxmr_cfg( $uid, mxmr_stand( $uid ) ) ) ) . '"></div>' . mxmr_js(); } // Check-in: kein Streifen, die Schritte stehen als Zeilen (modules/111-checkin.php)
@@ -371,6 +373,7 @@ html.mxmr-lock,html.mxmr-lock body{overflow:hidden!important}
 .mxmr-ak span{display:block;max-width:100%;font-size:12.5px;font-weight:700;line-height:1.2;text-align:center;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
 .mxmr-ak.on i{border-color:#7c4dff;background:#7c4dff;color:#fff;box-shadow:0 0 0 3px rgba(124,77,255,.3)}.mxmr-akm i{border-style:dashed;color:var(--mu)}.mxmr-akm.auf i{border-style:solid;border-color:#7c4dff}
 .mxmr-wahl{margin:0 0 14px;padding:10px 12px;border-radius:12px;background:#e8f7ec;border:1px solid #7fcf98;color:#17692f;font-size:14.5px;font-weight:700}
+.mxmr-g3a{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px;margin:12px 0}.mxmr-sh .mxmr-bbk{display:flex;align-items:center;gap:10px;width:100%;margin:4px 0 0;padding:8px 12px;border:2px solid var(--li);border-radius:14px;background:var(--ka);color:var(--fg);font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer;text-transform:none;letter-spacing:0}.mxmr-bbk.on{border-color:#7c4dff;box-shadow:0 0 0 3px rgba(124,77,255,.3)}.mxmr-sh .mxmr-inf{display:block;width:100%;margin:14px 0 0;padding:10px 12px;border:0;background:none;color:var(--ak);font:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-align:left;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0}.mxmr-infl{margin:6px 0 0}.mxmr-infr{padding:10px 0;border-top:1px solid var(--li)}.mxmr-infr p{margin:3px 0 0;font-size:13.5px;line-height:1.35}
 .mxmr-alle{margin:16px 0 0;padding:12px;border-radius:16px;background:var(--ka);border:1px solid var(--li)}.mxmr-alle .mxmr-ch{margin:0}
 .mxmr-ez{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:12px 0 0}
 .mxmr-sh .mxmr-in{display:block;width:100%;max-width:none;min-height:46px;margin:0;padding:0 12px;border:2px solid var(--li);border-radius:12px;background:#fff;color:#14112b;font:inherit;font-size:16px;box-shadow:none}
@@ -425,7 +428,7 @@ function mxmr_js() {
   (l||[]).forEach(function(a){var b=btn("mxmr-fc"+(+a[0]===+sel?" on":""),a[1]);b.setAttribute("aria-label",a[2]);if(+a[0]===+sel)t.textContent=a[2];
    b.onclick=function(){alle(r,"button",function(x){x.classList.toggle("on",x===b)});t.textContent=a[2];cb(+a[0])};r.appendChild(b)});
   w.appendChild(r);w.appendChild(t);return w};
- var IK=[["selbstmitleid","🥺"],["depress","🌧️"],["liebevoll","💗"],["fleißig","📚"],["faul","😴"],["tollpatschig","🙃"],["spielerisch","🎈"],["intellektuell","🧠"],["eitel","🪞"],["kritisch","🔍"],["wüt","🔥"],["ängst","😨"],["optim","☀️"],["pessim","🌧️"],["tollp","🙃"],["verlieb","💗"],["streb","📚"],["clown","🤡"],["schücht","🙈"],["lügn","🤥"],["helf","🤝"],["kontroll","🎛️"],["müd","😴"],["kind","🧸"],["chef","👔"],["partner","💞"],["beobacht","👁️"]];
+ var IK=[["selbstmitleid","🥺"],["depress","🌧️"],["liebevoll","💗"],["fleißig","📚"],["faul","😴"],["tollpatschig","🙃"],["spielerisch","🎈"],["intellektuell","🧠"],["eitel","🪞"],["eitl","🪞"],["kritisch","🔍"],["wüt","🔥"],["ängst","😨"],["optim","☀️"],["pessim","🌧️"],["tollp","🙃"],["verlieb","💗"],["streb","📚"],["clown","🤡"],["schücht","🙈"],["lügn","🤥"],["helf","🤝"],["kontroll","🎛️"],["müd","😴"],["kind","🧸"],["chef","👔"],["partner","💞"],["beobacht","👁️"]];
  var ikon=function(x){var l=x.toLowerCase();for(var i=0;i<IK.length;i++){if(l.indexOf(IK[i][0])>-1)return IK[i][1]}return x.charAt(0).toUpperCase()};
  var KZ={"Wütende":"Wütend","Ängstliche":"Ängstlich","Kontrollierende":"Kontrolle","Schüchterne":"Schüchtern","Verliebte":"Verliebt"};
  var kurz=function(x){var k=x.replace(/^(Der|Die|Das)\s+/,"").replace(/\s*\(.*\)$/,"");return KZ[k]||k};
@@ -476,17 +479,20 @@ function mxmr_js() {
    bd.appendChild(aus);bd.appendChild(gr);bd.appendChild(li);gewaehlt()}
   return {flush:function(cb){if(tm){jetzt(cb)}else cb("")}}};
 
- BAU.aspekt=function(bd){var s=S.aspekt||{},w=s.w||"",A=C.asp||{},top=A.top||[],g=el("div","mxmr-g4"),al=el("div","mxmr-alle"),wl=el("p","mxmr-wahl","");
+ BAU.aspekt=function(bd){var s=S.aspekt||{},w=s.w||"",A12=C.a12||[],g=el("div","mxmr-g3a"),wl=el("p","mxmr-wahl","");
   var ob="",zeigw=function(){wl.textContent="Heute am Steuer: "+w+(ob&&ob!==w?" → "+ob:"");wl.hidden=!w;alle(bd,"[data-a]",function(b){b.classList.toggle("on",b.getAttribute("data-a")===w)})};
   var setz=function(x,cb){w=x;ob="";zeigw();sav({s:"aspekt",w:x},function(er,d){if(!er&&d&&d.ob&&d.ob!==x){ob=d.ob;zeigw()}if(cb)cb(er)})};
+  var kn=function(x){return String(x).split(" /")[0].replace(/[\s-]*Aspekt$/,"")};
   bd.appendChild(el("h2","mxmr-q","Wer ist gerade am Steuer?"));bd.appendChild(el("p","mxmr-sub","Dein Start-Aspekt für heute. Ein Tipp genügt."));bd.appendChild(wl);
-  top.forEach(function(x){var b=btn("mxmr-ak","");b.setAttribute("data-a",x);b.appendChild(el("i","",ikon(x)));b.appendChild(el("span","",kurz(x)));b.onclick=function(){setz(x)};g.appendChild(b)});
-  var ab=btn("mxmr-ak mxmr-akm","");ab.appendChild(el("i","","⋯"));ab.appendChild(el("span","","Alle"));al.hidden=true;
-  ab.onclick=function(){al.hidden=!al.hidden;ab.classList.toggle("auf",!al.hidden);if(!al.hidden)setTimeout(function(){try{al.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}},40)};g.appendChild(ab);bd.appendChild(g);
-  var sl=el("select","mxmr-sel"),s0=document.createElement("option");s0.value="";s0.textContent="Weitere Aspekte …";sl.appendChild(s0);(A.rest||C.rest||[]).forEach(function(x){var o=document.createElement("option");o.value=x;o.textContent=x;sl.appendChild(o)});sl.onchange=function(){if(sl.value)setz(sl.value)};al.appendChild(sl);
-  var ez=el("div","mxmr-ez"),inp=el("input","mxmr-in"),ok=btn("mxmr-ok","Übernehmen");inp.type="text";inp.maxLength=60;inp.placeholder="Eigener Aspekt";
+  A12.forEach(function(a){var b=btn("mxmr-ak","");b.setAttribute("data-a",a[0]);b.appendChild(el("i","",ikon(a[0])));b.appendChild(el("span","",kn(a[0])));b.onclick=function(){setz(a[0])};g.appendChild(b)});
+  bd.appendChild(g);
+  var bb=btn("mxmr-bbk","");bb.setAttribute("data-a","Beobachter (Hauptaspekt)");bb.appendChild(el("i","","👁️"));bb.appendChild(el("span","","Beobachter: kein Aspekt, du schaust von oben zu"));bb.onclick=function(){setz("Beobachter (Hauptaspekt)")};bd.appendChild(bb);
+  var ez=el("div","mxmr-ez"),inp=el("input","mxmr-in"),ok=btn("mxmr-ok","Übernehmen");inp.type="text";inp.maxLength=60;inp.placeholder="Oder eigener Name";
   ok.onclick=function(){var x=inp.value.trim();if(!x){inp.focus();return}ok.disabled=true;setz(x,function(er){ok.disabled=false;if(!er)inp.value=""})};
-  ez.appendChild(inp);ez.appendChild(ok);al.appendChild(ez);bd.appendChild(al);zeigw();return null};
+  ez.appendChild(inp);ez.appendChild(ok);bd.appendChild(ez);
+  var ib=btn("mxmr-inf","ℹ️ Welcher Aspekt verhält sich wie?"),il=el("div","mxmr-infl");il.hidden=true;
+  A12.forEach(function(a){var r=el("div","mxmr-infr");r.appendChild(el("b","",ikon(a[0])+" "+a[0]));if(a[1])r.appendChild(el("p","","Gefühle: "+a[1]));if(a[2])r.appendChild(el("p","","Verhalten: "+a[2]));il.appendChild(r)});
+  ib.onclick=function(){il.hidden=!il.hidden;ib.classList.toggle("auf",!il.hidden)};bd.appendChild(ib);bd.appendChild(il);zeigw();return null};
 
  BAU.intention=function(bd){var s=S.intention||{},art=s.art||"",alt=s.text||"",edit=!alt,inp=null,sel=null,gv=el("div","mxmr-gv"),hz=el("div","");
   var WL=["nicht gewirkt","ein wenig gewirkt","gewirkt"],offen=false;
@@ -553,7 +559,7 @@ function mxmr_js() {
   // Intention wiederholen steht direkt in der Zeile (die Kachel darunter entfällt)
   var bau0=ri.bau;ri.bau=function(bd){var r=bau0(bd);{iwKn=el("button","");iwKn.type="button";iwKn.style.cssText="display:block;width:100%;min-height:46px;margin:12px 0 0;padding:0 14px;border-radius:999px;border:2px solid #7c4dff;background:#fff;color:#4b2fd0;font:800 15px/1.2 inherit;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0";iwTxt();iwKn.onclick=function(){var kn=iwKn;kn.disabled=true;post({s:"iw"},function(f){kn.disabled=false;if(f)return;iwTxt();iwStand();try{if(inl)inl()}catch(ix){}try{document.dispatchEvent(new CustomEvent("mx:zahl",{detail:{k:"int",n:+S.iw||0}}))}catch(zx){}})};bd.appendChild(iwKn)}return r};
   var ZL=C.zl||{traum:1,aspekt:1,intention:1},rs=[];if(ZL.traum)rs.push(mk("traum"));rs.push(mk("schlaf"));if(ZL.aspekt)rs.push(mk("aspekt"));if(ZL.intention)rs.push(ri);L=window.mxci.liste(host,rs);inl=function(){if(window.mxci.eNeu)window.mxci.eNeu()};inl();
-  if(/[?&]mr=1(&|$)/.test(location.search))L.next()}}
+  if(/[?&]mr=1(&|$)/.test(location.search))L.next();else if(location.hash==="#aspekt"){setTimeout(function(){try{L.auf("aspekt")}catch(ex){}},300)}}}
  document.addEventListener("mx:zahl",function(e){var d=e.detail||{},n=+d.n;if(d.k!=="int"||isNaN(n)||(+S.iw||0)===n)return;S.iw=n;iwStand();iwTxt();try{if(inl)inl()}catch(ix){}});
  var RD=document.getElementById("mxdd");if(RD)RD.addEventListener("mxdd:ext",function(e){if(e.detail&&e.detail.ext==="iw")iw()});
  if(B)B.addEventListener("click",function(){auf()});
