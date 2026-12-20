@@ -590,7 +590,7 @@ function mxse_bereiche( $uid, $auf = '', $s = '' ) {
 		'basecamp' => array( 'BaseCamp', 'Passe deine Bereiche an', array(
 			array( 'k' => 'heute', 'i' => '☀️', 't' => 'Mein Tag', 's' => 'Deine Liste für jeden Tag', 'h' => $ht ),
 			array( 'k' => 'zaehler', 'i' => '🔢', 't' => 'Zähler', 's' => 'Welche Zähler du siehst', 'h' => $zh ),
-			array( 'k' => 'logbuch', 'i' => '📓', 't' => 'Logbuch', 's' => 'Bausteine, Praxis, Zyklus', 'h' => (string) mxse_logbuch() ),
+			array( 'k' => 'logbuch', 'i' => '📓', 't' => 'Logbuch', 's' => 'Bereiche ein- und ausschalten', 'h' => (string) mxse_logbuch() ),
 			array( 'k' => 'nachtlabor', 'i' => '🌙', 't' => 'Nachtlabor', 's' => 'Träume einfügen & herunterladen', 'h' => $nl ),
 			array( 'k' => 'teilen', 'i' => '🔒', 't' => 'Was andere sehen', 's' => 'Teilen und Privatsphäre', 'h' => mxse_teilen( $uid ) ),
 		) ),

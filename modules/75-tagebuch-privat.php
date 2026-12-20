@@ -1985,7 +1985,7 @@ function mxtb_einstellungen() {
 	$bs = mxtb_bausteine();
 	$act = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtb_einst">'
 		. wp_nonce_field( 'mxtb', '_wpnonce', true, false );
-	$i = '<p class="mxk-small">Schon Eingetragenes bleibt auch bei „aus“ erhalten.</p><div class="mxtb-chk">';
+	$i = '<p class="mxk-small">Was du ausschaltest, verschwindet im Logbuch (Kacheln, Überblick). Schon Eingetragenes bleibt erhalten. „Mein Tag“ hat seine eigene Auswahl.</p><div class="mxtb-chk">';
 	foreach ( $bs as $bid => $b ) {
 		if ( 'trigger' === $bid || 'gefuehle' === $bid || 'mittel' === $bid ) {
 			continue;
@@ -1993,7 +1993,7 @@ function mxtb_einstellungen() {
 		$i .= '<label><input type="checkbox" name="an[]" value="' . esc_attr( $bid ) . '"' . ( in_array( $bid, $s['an'], true ) ? ' checked' : '' )
 			. '><span><b>' . $b[0] . ' ' . esc_html( $b[1] ) . '</b><br><small>' . esc_html( $b[2] ) . '</small></span></label>';
 	}
-	$kach = array( array( 'k' => 'bausteine', 'i' => '🧩', 't' => 'Bausteine', 's' => 'Was in deinem Eintrag erscheint', 'h' => $i
+	$kach = array( array( 'k' => 'bausteine', 'i' => '🧩', 't' => 'Bereiche im Logbuch', 's' => 'Zyklus, Ernährung, Sport und mehr an- oder ausschalten', 'h' => $i
 		. '</div>' ) ); // Logbuch-Einstellungen als Kacheln
 	if ( in_array( 'praxis', $s['an'], true ) ) { // eigene Einträge der Daily-Karte (seit 1.839.0 auch in Konto & Einstellungen hier, nicht mehr bei den Zählern)
 		$i = '<p class="mxk-small"><b>Eigene Einträge</b> (Ziel leer = abhaken, Zahl = hochzählen)</p><input type="hidden" name="pr_set" value="1">';
