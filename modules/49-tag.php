@@ -32,7 +32,7 @@ function mxtg_daten( $uid ) { $d = get_user_meta( $uid, 'mxtg_d', true ); return
 function mxtg_speichern( $uid, $d ) {
 	krsort( $d ); $d = array_slice( $d, 0, 400, true ); update_user_meta( $uid, 'mxtg_d', $d );
 }
-function mxtg_slots() { return array( 'mittag' => array( 'Tagsüber', '☀️' ), 'abend' => array( 'Abends', '🌙' ) ); }
+function mxtg_slots() { $a = array( 'mittag' => array( 'Tagsüber', '☀️' ), 'abend' => array( 'Abends', '🌙' ) ); $z = function_exists( 'mxtb_sz' ) ? mxtb_sz() : 'beide'; return 'beide' === $z ? $a : array( $z => $a[ $z ] ); }
 
 function mxtg_stimmungen() { return array( 1 => array( '😞', 'Schwer' ), 2 => array( '🙁', 'Mau' ), 3 => array( '😐', 'Okay' ), 4 => array( '🙂', 'Gut' ), 5 => array( '😄', 'Super' ) ); }
 function mxtg_tag_aktiv( $e ) { return ! empty( $e['k'] ) || ! empty( $e['c'] ); }

@@ -35,8 +35,8 @@ function mxln_aktiv() {
 function mxln_url( $a = array() ) { return mxco_url( array( 'ansicht' => 'privat' ) + $a ); }
 function mxln_tag() { return wp_date( 'Y-m-d' ); }
 function mxln_plus( $d, $n ) { return gmdate( 'Y-m-d', strtotime( $d . ' 12:00:00 UTC' ) + (int) $n * DAY_IN_SECONDS ); }
-function mxln_slots() { return array( 'mittag' => array( 'Tagsüber', '☀️' ), 'abend' => array( 'Abends', '🌙' ) ); }
-function mxln_slot_jetzt( $h = null ) { $h = null === $h ? ( function_exists( 'mxnl_stunde' ) ? (int) mxnl_stunde() : (int) current_time( 'G' ) ) : (int) $h; return $h >= 4 && $h < 17 ? 'mittag' : 'abend'; } // seit 1.575.0 nur noch Tagsüber und Abends; alte Morgens-Werte bleiben erhalten und zählen weiter
+function mxln_slots() { $a = array( 'mittag' => array( 'Tagsüber', '☀️' ), 'abend' => array( 'Abends', '🌙' ) ); $z = function_exists( 'mxtb_sz' ) ? mxtb_sz() : 'beide'; return 'beide' === $z ? $a : array( $z => $a[ $z ] ); }
+function mxln_slot_jetzt( $h = null ) { $z0 = function_exists( 'mxtb_sz' ) ? mxtb_sz() : 'beide'; if ( 'beide' !== $z0 ) { return $z0; } $h = null === $h ? ( function_exists( 'mxnl_stunde' ) ? (int) mxnl_stunde() : (int) current_time( 'G' ) ) : (int) $h; return $h >= 4 && $h < 17 ? 'mittag' : 'abend'; } // seit 1.575.0 nur noch Tagsüber und Abends; alte Morgens-Werte bleiben erhalten und zählen weiter
 function mxln_stimmungen() { return array( 1 => array( '😞', 'Schwer' ), 2 => array( '🙁', 'Mau' ), 3 => array( '😐', 'Okay' ), 4 => array( '🙂', 'Gut' ), 5 => array( '😄', 'Super' ) ); }
 function mxln_len( $s, $n ) { return function_exists( 'mb_substr' ) ? mb_substr( (string) $s, 0, $n ) : substr( (string) $s, 0, $n ); }
 function mxln_kurz( $s, $n = 120 ) { $s = trim( (string) preg_replace( '/\s+/u', ' ', (string) $s ) ); return mxln_len( $s, $n ) . ( mb_strlen( $s ) > $n ? ' …' : '' ); }
