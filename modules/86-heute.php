@@ -158,6 +158,7 @@ function mxht_items_roh( $uid ) {
 	if ( $ich && function_exists( 'mxtb_url' ) && function_exists( 'mxtb_ok' ) && mxtb_ok() && function_exists( 'mxtb_set' ) ) {
 		$st2 = mxtb_set(); $lb2 = function_exists( 'mxtb_eintraege' ) ? mxtb_eintraege() : array();
 		$o[] = array( 'g' => 'Logbuch', 'gz' => 'Logbuch', 'sid' => 'lb_tagebuch', 'sl' => 'Tagebuch geschrieben', 't' => 'Tagebuch geschrieben', 'ok' => ! empty( $lb2[ $heute ]['tx'] ), 'u' => mxtb_url(), 'k' => '', 'aus' => 1 );
+		$o[] = array( 'g' => 'Logbuch', 'gz' => 'Logbuch', 'sid' => 'lb_lichtblick', 'sl' => 'Lichtblick ins Glas', 't' => 'Lichtblick ins Glas', 'ok' => function_exists( 'mxln_lb_n' ) && mxln_lb_n( (int) $uid, $heute ) > 0, 'u' => mxtb_url(), 'k' => '' );
 		if ( mxtb_ein( 'sport', $st2 ) ) { $o[] = array( 'g' => 'Logbuch', 'gz' => 'Logbuch', 'sid' => 'lb_sport', 'sl' => 'Sport eingetragen', 't' => 'Sport eingetragen', 'ok' => ! empty( $lb2[ $heute ]['f']['sp_m'] ), 'u' => function_exists( 'mxln_url' ) ? mxln_url( array( 'p' => 'sport' ) ) : mxtb_url(), 'k' => '' ); }
 		if ( mxtb_ein( 'ernaehrung', $st2 ) ) { $o[] = array( 'g' => 'Logbuch', 'gz' => 'Logbuch', 'sid' => 'lb_ernaehrung', 'sl' => 'Ernährung eingetragen', 't' => 'Ernährung eingetragen', 'ok' => ! empty( $lb2[ $heute ]['f']['ern_m'] ), 'u' => mxtb_url( array( 'p' => 'essen' ) ), 'k' => '', 'aus' => 1 ); }
 		if ( mxtb_ein( 'zyklus', $st2 ) ) {
@@ -432,6 +433,7 @@ function mxht_einst_html( $uid ) {
 		. '<div class="mxht-nb"><button type="button" class="mxk-btn mxk-btn2" onclick="this.closest(\'form\').querySelectorAll(\'input[type=checkbox]\').forEach(function(c){c.checked=true})">Alle an</button><button type="button" class="mxk-btn mxk-btn2" onclick="this.closest(\'form\').querySelectorAll(\'input[type=checkbox]\').forEach(function(c){c.checked=false})">Alle aus</button></div>';
 	foreach ( array_merge( $ord, array_diff( array_keys( $gr ), $ord ) ) as $g ) {
 		if ( empty( $gr[ $g ] ) ) { continue; }
+		if ( 'Zähler' === $g ) { foreach ( $gr[ $g ] as $sid => $x ) { $h .= '<input type="hidden" name="ohne[]" value="' . esc_attr( $sid ) . '">'; } continue; } // die Zähler stehen immer unten in der Zähler-Leiste, keine Auswahl mehr nötig; ihre bisherige Wahl bleibt erhalten
 		$gu = mxht_gz_url( $g ); $h .= '<h4>' . ( '' !== $gu ? '<a href="' . esc_url( $gu ) . '" style="color:inherit;text-decoration:none">' : '' ) . esc_html( ( $ic[ $g ] ?? '•' ) . ' ' . $g ) . ( '' !== $gu ? ' &rsaquo;</a>' : '' ) . '</h4>';
 		foreach ( $gr[ $g ] as $sid => $x ) {
 			$an = isset( $w[ $sid ] ) ? (bool) $w[ $sid ] : empty( $x['aus'] );

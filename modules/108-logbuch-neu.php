@@ -133,9 +133,18 @@ function mxln_monate_aus( $werte, $heute, $n = 6 ) {
 }
 function mxln_schnitt( $werte, $k, $von, $bis ) { $a = array(); foreach ( $werte as $d => $w ) { if ( $d >= $von && $d <= $bis && ! empty( $w[ $k ] ) ) { $a[] = (float) $w[ $k ]; } } return $a ? round( array_sum( $a ) / count( $a ), 1 ) : null; }
 // Lichtblicke: Notizen aus dem Zähler Dankbarkeit und die Zeilen aus dem Logbuch (Lichtblicke und Dankbarkeit), neueste zuerst
+// Lichtblicke liegen seit 1.956.0 getrennt vom Zähler Dankbarkeit (eigener Eintragstyp „lichtblick“ in derselben Tabelle)
+function mxln_lb_an( $uid ) { return ! function_exists( 'mxci_abgewaehlt' ) || ! mxci_abgewaehlt( $uid, array( 'lb_lichtblick' ) ); }
+function mxln_lb_n( $uid, $tag ) { global $wpdb; return function_exists( 'mxz_t' ) ? (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler='lichtblick' AND tag=%s", $uid, $tag ) ) : 0; }
+function mxln_lb_neu( $uid, $tag, $text, $zeit = '' ) { global $wpdb; if ( ! function_exists( 'mxz_t' ) ) { return false; } $text = trim( (string) $text ); if ( '' === $text ) { return false; } if ( mxln_lb_n( $uid, $tag ) >= 50 ) { return false; } return false !== $wpdb->insert( mxz_t(), array( 'user_id' => (int) $uid, 'zaehler' => 'lichtblick', 'tag' => $tag, 'zeit' => '' !== $zeit ? $zeit : ( $tag === current_time( 'Y-m-d' ) ? current_time( 'mysql' ) : $tag . ' 12:00:00' ), 'art' => 'a', 'wert' => 1, 'notiz' => $text ) ); }
+add_action( 'init', function () { // einmalig: bisherige Lichtblicke (Notizen am Zähler Dankbarkeit) als eigene Einträge übernehmen; der Zähler Dankbarkeit bleibt unverändert
+	if ( get_option( 'mxln_lb_mig' ) || ! function_exists( 'mxz_t' ) ) { return; } global $wpdb; $t = mxz_t(); if ( ! $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $t ) ) ) { return; }
+	if ( false === $wpdb->query( "INSERT INTO $t (user_id,zaehler,tag,zeit,art,wert,notiz) SELECT user_id,'lichtblick',tag,zeit,art,wert,notiz FROM $t WHERE zaehler='dankbarkeit' AND notiz IS NOT NULL AND notiz<>''" ) ) { return; }
+	update_option( 'mxln_lb_mig', time(), false );
+}, 30 );
 function mxln_lichtblicke( $uid, $e, $limit = 400 ) {
 	global $wpdb; $l = array();
-	if ( function_exists( 'mxz_t' ) ) { foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT tag, zeit, notiz FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler='dankbarkeit' AND notiz<>'' ORDER BY id DESC LIMIT %d", $uid, $limit ) ) as $n ) { $l[] = array( 'd' => (string) $n->tag, 'z' => substr( (string) $n->zeit, 11, 5 ), 't' => (string) $n->notiz ); } }
+	if ( function_exists( 'mxz_t' ) ) { foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT tag, zeit, notiz FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler='lichtblick' AND notiz<>'' ORDER BY id DESC LIMIT %d", $uid, $limit ) ) as $n ) { $l[] = array( 'd' => (string) $n->tag, 'z' => substr( (string) $n->zeit, 11, 5 ), 't' => (string) $n->notiz ); } }
 	foreach ( (array) $e as $d => $x ) { foreach ( preg_split( '/\r?\n/', (string) ( $x['f']['da_text'] ?? '' ) ) as $z ) { $z = trim( (string) preg_replace( '/^[–\-•]\s*/u', '', trim( $z ) ) ); if ( '' !== $z ) { $l[] = array( 'd' => (string) $d, 'z' => '', 't' => $z ); } } }
 	usort( $l, function ( $a, $b ) { return strcmp( $b['d'] . ' ' . ( $b['z'] ?: '23:59' ), $a['d'] . ' ' . ( $a['z'] ?: '23:59' ) ); } );
 	return $l;
@@ -738,7 +747,7 @@ function mxln_heute( $uid, $tag = '' ) {
 	$lba = null; if ( $lalt ) { $l = $lalt[ abs( crc32( $tag . $uid ) ) % count( $lalt ) ]; $lba = array( 'd' => function_exists( 'mxln_dlabel' ) ? mxln_dlabel( $l['d'] ) : $l['d'], 't' => $l['t'] ); } // ein früherer Lichtblick aus dem Glas, je Tag ein anderer
 	$werte = mxln_werte( $e, $g, mxln_plus( $tag, -60 ) ); $xs = mxln_x_stand( mxln_x( $uid )['akt'], $werte, $tag );
 	return array( 'tag' => $tag, 'heute' => mxln_tag(), 'dl' => mxln_dlang( $tag ), 'slot' => mxln_slot_jetzt(), 'c' => mxln_checks( $x, $gt ), 'tb' => mxln_tb_tag( $tag, $x ), 'frage' => $ant ?: array( 'id' => '', 'q' => $q, 'a' => '' ),
-		'lb' => $lb, 'lba' => $lba, 'lbok' => function_exists( 'mxz_c' ) && (bool) mxz_c( 'dankbarkeit' ), 'zs' => mxln_zeitstrahl( $uid, $tag, $x, $gt ), 'zyk' => mxln_zyklus( $tag ), 'bt' => mxln_bt_kacheln( $x, $tag ), 'sp' => mxln_sport_liste( $x ), 'bw' => (object) mxln_bt_werte( $x ), 'dy' => mxln_daily( $x, $tag ), 'zy' => mxln_bt_zyklus( $tag ), 'serie' => mxln_serie( mxln_tage_aktiv( $e, $g ), $tag ), 'x' => $xs, 'satz' => mxln_satz( $uid ) );
+		'lb' => $lb, 'lba' => $lba, 'lbok' => mxln_lb_an( $uid ), 'zs' => mxln_zeitstrahl( $uid, $tag, $x, $gt ), 'zyk' => mxln_zyklus( $tag ), 'bt' => mxln_bt_kacheln( $x, $tag ), 'sp' => mxln_sport_liste( $x ), 'bw' => (object) mxln_bt_werte( $x ), 'dy' => mxln_daily( $x, $tag ), 'zy' => mxln_bt_zyklus( $tag ), 'serie' => mxln_serie( mxln_tage_aktiv( $e, $g ), $tag ), 'x' => $xs, 'satz' => mxln_satz( $uid ) );
 }
 // Im Überblick, Karte „Mein Körper“: Körpergefühl je Woche (8 Wochen) und was sich meldet (letzte 30 Tage gegen die 30 davor)
 function mxln_ueb_koerper( $e, $tag ) {
@@ -952,11 +961,11 @@ add_action( 'wp_ajax_mxln', function () {
 		if ( ! function_exists( 'mxci_hn' ) ) { wp_send_json_error( 'Das hat nicht geklappt.' ); }
 		$l = array_values( array_diff( mxci_hn( $uid ), array( 'zy' ) ) ); if ( ! empty( $_POST['v'] ) ) { $l[] = 'zy'; }
 		update_user_meta( $uid, 'mxci_hn', array( 'd' => current_time( 'Y-m-d' ), 'k' => array_slice( $l, 0, 40 ) ) );
-	} elseif ( 'lb' === $o ) { // Lichtblick für einen früheren Tag (heute läuft über den Zähler Dankbarkeit)
+	} elseif ( 'lb' === $o ) { // Lichtblick ins Glas (eigener Eintragstyp, zählt nicht beim Zähler Dankbarkeit)
 		$t = mxln_len( trim( sanitize_text_field( wp_unslash( $_POST['tx'] ?? '' ) ) ), 200 ); global $wpdb;
 		if ( '' === $t || ! function_exists( 'mxz_t' ) ) { wp_send_json_error( 'Bitte schreib zuerst etwas.' ); }
-		if ( (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler='dankbarkeit' AND tag=%s", $uid, $tag ) ) >= 50 ) { wp_send_json_error( 'Für diesen Tag sind es genug Einträge.' ); }
-		$wpdb->insert( mxz_t(), array( 'user_id' => $uid, 'zaehler' => 'dankbarkeit', 'tag' => $tag, 'zeit' => $tag . ' 12:00:00', 'art' => 'a', 'wert' => 1, 'notiz' => $t ) );
+		if ( mxln_lb_n( $uid, $tag ) >= 50 ) { wp_send_json_error( 'Für diesen Tag sind es genug Einträge.' ); }
+		mxln_lb_neu( $uid, $tag, $t );
 	} elseif ( 'frage' === $o ) {
 		$f = mxln_save_frage( $uid, $tag, mxln_text( 'tx', 5000 ) ); if ( '' !== $f ) { wp_send_json_error( $f ); }
 	} elseif ( 'xneu' === $o ) {
@@ -1338,8 +1347,7 @@ function mxln_js() {
    ok.onclick=function(){var t=ta.value.trim();if(!t){ta.focus();return}ok.disabled=true;sav({o:"frage",tx:t},function(f){ok.disabled=false;if(f)return;frEdit=false;ENT.fr=null;zeichne()})};k.appendChild(ta);k.appendChild(ok)}
   var fa=btn("mxln-gh","📚 Frühere Antworten lesen ›");fa.style.cssText="width:100%;margin-top:10px";fa.onclick=function(){listeBlatt("Frühere Fragen","Deine Antworten zum Nachlesen","fql",function(x){var r=el("div","mxln-fz"),m=el("span","");r.style.display="block";r.appendChild(el("small","",x.dl+(x.z?" · "+x.z+" Uhr":"")));r.appendChild(el("b","",x.q));m.appendChild(document.createTextNode(x.tx));r.appendChild(m);return r})};k.appendChild(fa);wo.appendChild(k)};
  var lichtblick=function(wo){if(!H.lbok)return;var lb=H.lb||[],k=kk("🌟 Lichtblick ins Glas",lb.length?lb.length+(H.tag===H.heute?" heute":" an diesem Tag"):""),alt=H.tag!==H.heute,ez=el("div","mxln-ez"),inp=el("input","mxln-in"),ok=btn("mxln-pr","Ins Glas");inp.type="text";inp.maxLength=200;inp.placeholder=alt?"Was war an diesem Tag gut?":"Was war heute gut?";inp.value=ENT.lb;inp.addEventListener("input",function(){ENT.lb=inp.value});
-  ok.onclick=function(){var t=inp.value.trim();if(!t){inp.focus();return}ok.disabled=true;if(alt){sav({o:"lb",tx:t},function(er){ok.disabled=false;if(er)return;ENT.lb="";GLL=null;WEG=null;post({o:"h"},function(){zeichne()})});return}var f=new FormData();f.append("action","mxz_plus");f.append("mxz_fe","1");f.append("z","dankbarkeit");f.append("art","a");f.append("ajax","1");f.append("notiz",t);f.append("_wpnonce",C.zn);
-   fetch(C.zp,{method:"POST",body:f,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){ok.disabled=false;if(j&&j.success){if(j.data&&j.data.dbg){toast("Kurz warten und noch einmal tippen.",1);return}if(j.data&&j.data.heute!==undefined){try{document.dispatchEvent(new CustomEvent("mx:zahl",{detail:{k:"dankbarkeit",n:j.data.heute}}))}catch(zx){}}H.lb=[t].concat(H.lb||[]);GLL=null;H.zs=(H.zs||[]).concat([{k:"99",z:"jetzt",ic:"🌟",t:"Lichtblick",s:t,u:"",id:""}]);WEG=null;ENT.lb="";toast("✓ Im Glas");zeichne()}else toast("Das hat leider nicht geklappt. Bitte noch einmal tippen.",1)}).catch(function(){ok.disabled=false;toast("Keine Verbindung. Bitte versuch es gleich noch einmal.",1)})};
+  ok.onclick=function(){var t=inp.value.trim();if(!t){inp.focus();return}ok.disabled=true;sav({o:"lb",tx:t},function(er){ok.disabled=false;if(er)return;ENT.lb="";GLL=null;WEG=null;if(alt){post({o:"h"},function(){zeichne()});return}H.lb=[t].concat(H.lb||[]);H.zs=(H.zs||[]).concat([{k:"99",z:"jetzt",ic:"🌟",t:"Lichtblick",s:t,u:"",id:""}]);toast("✓ Im Glas");zeichne()})};
   inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();ok.onclick()}});ez.appendChild(inp);ez.appendChild(ok);k.appendChild(dayBar());k.appendChild(el("p","mxln-info",alt?"Etwas Gutes von diesem Tag, groß oder klein. Es landet in deinem Lichtblick-Glas.":"Etwas Gutes von heute, groß oder klein. Es landet in deinem Lichtblick-Glas unten bei „Im Überblick“."));k.appendChild(ez);
   if(lb.length){var l=el("div","mxln-lbl");lb.forEach(function(t){l.appendChild(el("p","",t))});k.appendChild(l)}
   var fl=btn("mxln-gh","📚 Frühere Lichtblicke lesen ›");fl.style.cssText="width:100%;margin-top:10px";fl.onclick=function(){listeBlatt("Frühere Lichtblicke","Alles Gute, das du gesammelt hast","ltl",function(x){var r=el("div","mxln-fz");r.style.display="block";r.appendChild(el("small","",x.dl+(x.z?" · "+x.z+" Uhr":"")));r.appendChild(el("span","",x.t));return r})};k.appendChild(fl);wo.appendChild(k)};

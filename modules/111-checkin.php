@@ -355,7 +355,7 @@ function mxci_zeilen( $uid ) {
 	return $c[ $uid ] = array(
 		'traum' => ! mxci_abgewaehlt( $uid, array(), array( 'Traum eingetragen' ) ), 'schlaf' => true, 'aspekt' => ! mxci_abgewaehlt( $uid, array( 'as_start' ) ),
 		'intention' => ! mxci_abgewaehlt( $uid, array( 'nl_a5' ) ), 'stimmung' => true, 'ern' => ( $ein( 'ernaehrung' ) || $ein( 'mittel' ) ) && ! mxci_abgewaehlt( $uid, array( 'lb_ernaehrung' ) ),
-		'lb' => function_exists( 'mxz_c' ) && mxz_c( 'dankbarkeit' ) && ! mxci_abgewaehlt( $uid, array(), array( 'Dankbar gewesen' ) ),
+		'lb' => function_exists( 'mxln_lb_an' ) && mxln_lb_an( $uid ),
 		'jetzt' => function_exists( 'mxjz_jt' ) && mxjz_jt( $uid ), 'zy' => function_exists( 'mxdd_zyklus_daten' ) && $ein( 'zyklus' ) && ! mxci_abgewaehlt( $uid, array( 'lb_zyklus' ) ),
 		'satz' => function_exists( 'mxjz_sz' ) && null !== mxjz_sz( $uid ), 'tb' => function_exists( 'mxjz_tb_an' ) && mxjz_tb_an( $uid ), 'frage' => true, 'wo' => ! empty( $wo['w'] ) && ! mxci_abgewaehlt( $uid, array( 'wb_woche' ), array( 'Wochen-Journal geschrieben' ) ),
 	);
@@ -363,8 +363,8 @@ function mxci_zeilen( $uid ) {
 // Welche Zeile deckt einen Punkt aus „Mein Tag“ ab? '' = keine
 function mxci_kachel_zeile( $x ) {
 	$sid = (string) ( $x['sid'] ?? '' ); $sl = (string) ( $x['sl'] ?? '' );
-	if ( 0 === strpos( $sid, 'tr_' ) ) { $m = array( 'Traum eingetragen' => 'traum', 'Logbuch geführt' => 'stimmung', 'Wie geht es dir gerade?' => 'stimmung', 'Dankbar gewesen' => 'lb', 'Wochen-Journal geschrieben' => 'wo' ); return $m[ $sl ] ?? ''; }
-	$m = array( 'as_start' => 'aspekt', 'nl_a5' => 'intention', 'lb_ernaehrung' => 'ern', 'lb_zyklus' => 'zy', 'lb_tagebuch' => 'tb', 'as_wechsel' => 'jetzt', 'as_trigger' => 'jetzt', 'rl_wechsel' => 'jetzt', 'wb_woche' => 'wo', 'g_satz' => 'satz', 'nl_iw' => 'intention' ); // „Intention wiederholen“ zählt man im Zähler und im Nachtjournal // der tragende Satz steht oben im Check-in, die Kachel entfällt dann
+	if ( 0 === strpos( $sid, 'tr_' ) ) { $m = array( 'Traum eingetragen' => 'traum', 'Logbuch geführt' => 'stimmung', 'Wie geht es dir gerade?' => 'stimmung', 'Wochen-Journal geschrieben' => 'wo' ); return $m[ $sl ] ?? ''; }
+	$m = array( 'as_start' => 'aspekt', 'nl_a5' => 'intention', 'lb_ernaehrung' => 'ern', 'lb_zyklus' => 'zy', 'lb_tagebuch' => 'tb', 'lb_lichtblick' => 'lb', 'as_wechsel' => 'jetzt', 'as_trigger' => 'jetzt', 'rl_wechsel' => 'jetzt', 'wb_woche' => 'wo', 'g_satz' => 'satz', 'nl_iw' => 'intention' ); // „Intention wiederholen“ zählt man im Zähler und im Nachtjournal // der tragende Satz steht oben im Check-in, die Kachel entfällt dann
 	return $m[ $sid ] ?? '';
 }
 // „Heute nicht“ im Check-in gilt überall: der passende Punkt der Tagesliste zählt als erledigt (grüner Haken, auch am Planeten im Orbit)
@@ -376,6 +376,7 @@ add_filter( 'mxht_items', function ( $o, $uid ) {
 // Steht dieser Punkt schon im Check-in (oder doppelt in der Liste)? Dann entfällt die Kachel darunter.
 function mxci_deckt( $x, $uid ) {
 	if ( ! mxci_aktiv() ) { return false; }
+	$sl0 = (string) ( $x['sl'] ?? '' ); if ( 0 === strpos( (string) ( $x['sid'] ?? '' ), 'tr_' ) && 'Dankbar gewesen' === $sl0 ) { return true; } // der Zähler Dankbarkeit steht unten in der Zähler-Leiste
 	$k = mxci_kachel_zeile( $x ); if ( '' !== $k ) { return ! empty( mxci_zeilen( $uid )[ $k ] ); }
 	$sid = (string) ( $x['sid'] ?? '' );
 	if ( 0 === strpos( $sid, 'dy_' ) ) { // Tägliche Praxis, die es schon als eigenen Punkt gibt

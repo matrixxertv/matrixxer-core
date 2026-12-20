@@ -201,12 +201,12 @@ function mxke_anwenden( $n, $trocken, $heute ) {
 		return $r;
 	}
 	if ( 'lichtblick' === $typ ) {
-		if ( ! function_exists( 'mxz_t' ) ) { $r['fehl'] = 'Der Zähler Dankbarkeit ist gerade nicht erreichbar.'; return $r; }
+		if ( ! function_exists( 'mxz_t' ) ) { $r['fehl'] = 'Das Lichtblick-Glas ist gerade nicht erreichbar.'; return $r; }
 		global $wpdb; $t = mxke_len( $n['text'], 200 );
-		$da = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler='dankbarkeit' AND tag=%s AND notiz=%s", $uid, $n['tag'], $t ) );
+		$da = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler='lichtblick' AND tag=%s AND notiz=%s", $uid, $n['tag'], $t ) );
 		if ( $da ) { $r['skip']++; return $r; }
-		if ( (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler='dankbarkeit' AND tag=%s", $uid, $n['tag'] ) ) >= 50 ) { $r['fehl'] = 'Für diesen Tag sind es schon genug Lichtblicke.'; return $r; }
-		$r['neu']++; if ( ! $trocken ) { $wpdb->insert( mxz_t(), array( 'user_id' => $uid, 'zaehler' => 'dankbarkeit', 'tag' => $n['tag'], 'zeit' => $n['tag'] . ' ' . ( $n['tag'] === $heute ? current_time( 'H:i:s' ) : '12:00:00' ), 'art' => 'a', 'wert' => 1, 'notiz' => $t ) ); }
+		if ( (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler='lichtblick' AND tag=%s", $uid, $n['tag'] ) ) >= 50 ) { $r['fehl'] = 'Für diesen Tag sind es schon genug Lichtblicke.'; return $r; }
+		$r['neu']++; if ( ! $trocken ) { $wpdb->insert( mxz_t(), array( 'user_id' => $uid, 'zaehler' => 'lichtblick', 'tag' => $n['tag'], 'zeit' => $n['tag'] . ' ' . ( $n['tag'] === $heute ? current_time( 'H:i:s' ) : '12:00:00' ), 'art' => 'a', 'wert' => 1, 'notiz' => $t ) ); }
 		return $r;
 	}
 	if ( 'tagebuch' === $typ ) {

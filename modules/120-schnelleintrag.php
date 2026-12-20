@@ -9,7 +9,7 @@
  * Wohin die Einträge gehen (die Daten bleiben, wo sie sind):
  *   Aspekt, Traumzeichen, Reality Switch → user_meta mxbo_e (modules/88-beobachter.php), Trigger → Logbuch „trig“ (mit Kennung qe),
  *   Glaubenssatz → mxbo_gs, Widerstand → mxbn_ws (ohne „Wogegen“ und Ausweich-Form, bis er ergänzt ist),
- *   Traum, Hypnagog, Astral → Traumjournal (mxnn_save_traum), Lichtblick → Zähler „dankbarkeit“ mit Notiz,
+ *   Traum, Hypnagog, Astral → Traumjournal (mxnn_save_traum), Lichtblick → eigener Eintragstyp „lichtblick“,
  *   Körper, Gefühl → Tagebuch im Logbuch (beginnt mit „🫀 Körper: “ bzw. „💗 Gefühl: “).
  * Neu sind nur:
  *   user_meta mxqe_l  Sammelstelle: id, ts, a (Art), tx (Kurztext), ref (Kennung im Bereich), d (Tag), st (0 = noch ergänzen, 1 = fertig)
@@ -142,7 +142,7 @@ function mxqe_speichern( $uid, $id, $a, $tx, $p ) {
 	}
 	if ( 'lb' === $a ) {
 		if ( ! function_exists( 'mxz_t' ) ) { return array( mxqe_fehlt(), '', false, '' ); } global $wpdb;
-		$ok = $wpdb->insert( mxz_t(), array( 'user_id' => $uid, 'zaehler' => 'dankbarkeit', 'tag' => current_time( 'Y-m-d' ), 'zeit' => current_time( 'mysql' ), 'art' => 'a', 'wert' => 1, 'notiz' => mxqe_len( trim( (string) preg_replace( '/\s+/u', ' ', $tx ) ), 400 ) ) );
+		$ok = $wpdb->insert( mxz_t(), array( 'user_id' => $uid, 'zaehler' => 'lichtblick', 'tag' => current_time( 'Y-m-d' ), 'zeit' => current_time( 'mysql' ), 'art' => 'a', 'wert' => 1, 'notiz' => mxqe_len( trim( (string) preg_replace( '/\s+/u', ' ', $tx ) ), 400 ) ) );
 		if ( false === $ok ) { return array( 'Das Speichern hat nicht geklappt. Bitte noch einmal.', '', false, '' ); }
 		return array( '', (string) (int) $wpdb->insert_id, true, '' );
 	}
@@ -261,7 +261,7 @@ function mxqe_loeschen( $uid, $x ) {
 	elseif ( 'notiz' === $a && '' !== (string) ( $x['d'] ?? '' ) && function_exists( 'mxln_tb_aendern' ) ) { mxln_tb_aendern( (string) $x['d'], $ref, '', true ); }
 	elseif ( ( 'koe' === $a || 'gef' === $a ) && function_exists( 'mxln_tb_aendern' ) ) { mxln_tb_aendern( (string) ( $x['d'] ?? '' ), $ref, '', true ); }
 	elseif ( ( 'traum' === $a || 'hyp' === $a ) && function_exists( 'mxtr_t' ) ) { $r = $wpdb->get_row( $wpdb->prepare( 'SELECT id, tag FROM ' . mxtr_t( 'seq' ) . ' WHERE id=%d AND user_id=%d', (int) $ref, $uid ) ); if ( $r ) { $wpdb->delete( mxtr_t( 'seq' ), array( 'id' => (int) $r->id ) ); if ( function_exists( 'mxtr_seq_sync' ) ) { mxtr_seq_sync( $uid, $r->tag ); } if ( function_exists( 'mxnn_fig_set' ) ) { mxnn_fig_set( $uid, (int) $r->id, '' ); } } }
-	elseif ( 'lb' === $a && function_exists( 'mxz_t' ) ) { $wpdb->query( $wpdb->prepare( 'DELETE FROM ' . mxz_t() . " WHERE id=%d AND user_id=%d AND zaehler='dankbarkeit'", (int) $ref, $uid ) ); }
+	elseif ( 'lb' === $a && function_exists( 'mxz_t' ) ) { $wpdb->query( $wpdb->prepare( 'DELETE FROM ' . mxz_t() . " WHERE id=%d AND user_id=%d AND zaehler IN ('lichtblick','dankbarkeit')", (int) $ref, $uid ) ); }
 }
 // Die beiden eigenen Karten: Einträge einer Gruppe, neueste zuerst
 function mxqe_karte( $uid, $g ) {

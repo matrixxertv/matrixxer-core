@@ -522,7 +522,7 @@ function mxfv_q_nacht_mehr( $uid, $add ) {
 function mxfv_q_zaehler_tag( $uid, $add ) {
 	global $wpdb;
 	if ( function_exists( 'mxz_t' ) && isset( $wpdb ) && is_object( $wpdb ) ) {
-		$namen = array(); if ( function_exists( 'mxz_liste' ) ) { foreach ( (array) mxz_liste() as $c ) { $namen[ $c['slug'] ?? '' ] = (string) ( $c['titel'] ?? '' ); } }
+		$namen = array(); if ( function_exists( 'mxz_liste' ) ) { foreach ( (array) mxz_liste() as $c ) { $namen[ $c['slug'] ?? '' ] = (string) ( $c['titel'] ?? '' ); } } $namen['lichtblick'] = 'Lichtblick';
 		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT zaehler, tag, notiz FROM ' . mxz_t() . " WHERE user_id=%d AND notiz IS NOT NULL AND notiz<>'' ORDER BY tag DESC LIMIT 1500", $uid ) );
 		foreach ( (array) $rows as $r ) { $add( 'lo', 'Zähler-Notiz' . ( ! empty( $namen[ $r->zaehler ] ) ? ' (' . $namen[ $r->zaehler ] . ')' : '' ), 0, (string) $r->tag, (string) $r->notiz, mxfv_tag_url( (string) $r->tag ) ?: mxfv_url( 'lo' ) ); }
 	}

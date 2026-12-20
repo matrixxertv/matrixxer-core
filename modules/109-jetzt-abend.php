@@ -62,6 +62,7 @@ add_action( 'wp_ajax_mxjz', function () {
 	if ( ! $uid || ! mxjz_ok() ) { wp_send_json_error( 'Das ist gerade nicht verfügbar.' ); }
 	$o = sanitize_key( wp_unslash( $_POST['o'] ?? '' ) ); $tag = mxln_tag(); $f = '';
 	if ( 'stand' === $o ) { $f = ''; }
+	elseif ( 'lbneu' === $o ) { $t = mxln_len( trim( (string) preg_replace( '/\s+/u', ' ', sanitize_text_field( wp_unslash( $_POST['tx'] ?? '' ) ) ) ), 200 ); if ( '' === $t ) { $f = 'Bitte schreib zuerst etwas.'; } elseif ( ! mxln_lb_neu( $uid, $tag, $t ) ) { $f = 'Für heute sind es genug Einträge.'; } }
 	elseif ( 'gesehen' === $o ) { $m = mxjz_gesehen( $uid ); $m[ $tag ] = 1; krsort( $m ); update_user_meta( $uid, 'mxjz_d', array_slice( $m, 0, 60, true ) ); }
 	elseif ( 'check' === $o ) { $f = mxln_save_check( $uid, $tag ); }
 	elseif ( 'frage' === $o ) { $f = mxln_save_frage( $uid, $tag, mxln_text( 'tx', 5000 ) ); }
@@ -97,7 +98,7 @@ function mxjz_cfg( $uid, $st ) {
 	$sl = array(); foreach ( mxln_slots() as $k => $x ) { $sl[ $k ] = $x[1] . ' ' . $x[0]; }
 	return array( 'jt' => mxjz_jt( $uid ) ? 1 : 0, 'sz' => mxjz_sz( $uid ), 'su' => function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'heute', 's' => 'satz' ) ) : '', 'n' => wp_create_nonce( 'mxjz' ), 'u' => admin_url( 'admin-ajax.php' ), 'zp' => admin_url( 'admin-post.php' ), 'zn' => wp_create_nonce( 'mxz_plus' ), 'bn' => $bn ? wp_create_nonce( 'mxbn' ) : '', 'stand' => $st, 'sm' => $sm, 'sl' => $sl, 'gft' => $gft, 'gfr' => $gfr, 'gfg' => function_exists( 'mxln_gf_gruppen' ) ? mxln_gf_gruppen( array_merge( (array) $gft, (array) $gfr ) ) : array(),
 		'top' => $top, 'rest' => $rest, 'lu' => $bn && function_exists( 'mxbn_luecken' ) ? mxbn_luecken() : array(), 'arten' => function_exists( 'mxbn_rs_arten' ) ? mxbn_rs_arten() : array(), 'sprj' => function_exists( 'mxbo_sprung_arten_je' ) ? mxbo_sprung_arten_je() : array(), 'spr' => function_exists( 'mxbo_sprung_arten' ) ? array_values( (array) mxbo_sprung_arten() ) : array(),
-		'trig' => function_exists( 'mxbo_t_speichern' ) ? 1 : 0, 'lbok' => function_exists( 'mxz_c' ) && mxz_c( 'dankbarkeit' ) ? 1 : 0, 'vt' => $vt, 'sae' => function_exists( 'mxnn_saetze' ) ? mxnn_saetze() : ( function_exists( 'mxmr_saetze' ) ? mxmr_saetze() : array() ),
+		'trig' => function_exists( 'mxbo_t_speichern' ) ? 1 : 0, 'lbok' => function_exists( 'mxln_lb_an' ) && mxln_lb_an( $uid ) ? 1 : 0, 'vt' => $vt, 'sae' => function_exists( 'mxnn_saetze' ) ? mxnn_saetze() : ( function_exists( 'mxmr_saetze' ) ? mxmr_saetze() : array() ),
 		'zul' => function_exists( 'mxmr_intention_zuletzt' ) ? mxmr_intention_zuletzt( $uid ) : array(), 'intok' => function_exists( 'mxnn_save_intention' ) || function_exists( 'mxmr_save_intention' ) ? 1 : 0,
 		'essen' => function_exists( 'mxtb_ein' ) && function_exists( 'mxtb_url' ) && ( mxtb_ein( 'ernaehrung' ) || mxtb_ein( 'mittel' ) ) ? mxtb_url( array( 'p' => 'essen' ) ) : '', 'ern' => function_exists( 'mxtb_ein' ) && mxtb_ein( 'ernaehrung' ) ? 1 : 0, 'mit' => function_exists( 'mxtb_ein' ) && mxtb_ein( 'mittel' ) ? 1 : 0,
 		'essenu' => function_exists( 'mxln_url' ) ? array( 'm0' => mxln_url( array( 'p' => 'essen', 'mz' => 0 ) ), 'm1' => mxln_url( array( 'p' => 'essen', 'mz' => 1 ) ), 'm2' => mxln_url( array( 'p' => 'essen', 'mz' => 2 ) ), 'm3' => mxln_url( array( 'p' => 'essen', 'mz' => 'sn' ) ), 's' => mxln_url( array( 'p' => 'essen', 'mz' => 's' ) ) ) : array(),
@@ -211,8 +212,7 @@ function mxjz_js() {
  // eigener Speicherweg: bringt den neuen Stand mit und hakt die Kacheln in „Dein Tag“ ab
  var jz=function(p,cb){senden("mxjz",C.n,p,function(er,d){if(!er&&d){if(d.stand)S=d.stand;if(d.hasOwnProperty("sz"))C.sz=d.sz;banner();if(d.ok&&R){try{R.dispatchEvent(new CustomEvent("mxdd:ok",{detail:d.ok}))}catch(x){}}}if(er)toast(er,1);if(cb)cb(er,d)})};
  var bn=function(p,cb){senden("mxbn",C.bn,p,function(er,d){if(er){toast(er,1);cb(er,d);return}jz({o:"stand"},function(){cb("",d)})})};
- var glas=function(t,cb){var f=new FormData();f.append("action","mxz_plus");f.append("mxz_fe","1");f.append("z","dankbarkeit");f.append("art","a");f.append("ajax","1");f.append("notiz",t);f.append("_wpnonce",C.zn);
-  fetch(C.zp,{method:"POST",body:f,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){if(j&&j.success&&!(j.data&&j.data.dbg)){jz({o:"stand"},function(){cb("")})}else{toast(j&&j.success?"Kurz warten und noch einmal tippen.":"Das hat leider nicht geklappt. Bitte noch einmal tippen.",1);cb("x")}}).catch(function(){toast("Keine Verbindung. Bitte versuch es gleich noch einmal.",1);cb("x")})};
+ var glas=function(t,cb){jz({o:"lbneu",tx:t},function(er){cb(er?"x":"")})};
 
  // Fenster mit wechselndem Inhalt
  var fenster=function(){if(F)F.zu();var m=el("div","mxjz-sh"),c=el("div","mxjz-sc"),k=el("div","mxjz-sk"),zb=btn("mxjz-x","‹"),kt=el("div",""),x=btn("mxjz-x","✕"),dots=el("div","mxjz-dots"),bd=el("div","mxjz-sb"),fu=el("div","mxjz-sf");
@@ -288,7 +288,7 @@ function mxjz_js() {
   else if(k==="frage"){var fr=S.frage||{q:"",a:""};B.bd.appendChild(el("p","mxjz-frage",fr.q));var ta=el("textarea","mxjz-ta");ta.maxLength=5000;ta.placeholder="Ein Satz genügt.";ta.value=fr.a||"";B.bd.appendChild(ta);
    wb.textContent=fr.a?"Weiter":"Speichern und weiter";wb.onclick=function(){var t=ta.value.trim();if(!t||t===(fr.a||"")){weiter();return}wb.disabled=true;jz({o:"frage",tx:t},function(f){wb.disabled=false;if(!f)weiter()})};ta.addEventListener("input",function(){wb.textContent=ta.value.trim()&&ta.value.trim()!==(fr.a||"")?"Speichern und weiter":"Weiter"});
    if(!fr.a){var ub=btn("mxjz-gh","Überspringen");ub.onclick=weiter;B.fu.className="mxjz-sf";B.fu.appendChild(ub)}}
-  else if(k==="lb"){B.bd.appendChild(el("p","mxjz-frage","Was war heute gut?"));if(C.lbok)lichtBau(B.bd,null);else B.bd.appendChild(el("p","mxjz-info","Der Zähler Dankbarkeit ist ausgeschaltet."))}
+  else if(k==="lb"){B.bd.appendChild(el("p","mxjz-frage","Was war heute gut?"));if(C.lbok)lichtBau(B.bd,null);else B.bd.appendChild(el("p","mxjz-info","Lichtblick ist ausgeschaltet."))}
   else if(k==="intention"){var ib=el("div","");B.bd.appendChild(ib);if(C.intok)intentionBau(ib,weiter);else ib.appendChild(el("p","mxjz-info","Die Intention lässt sich gerade nicht eintragen."));wb.textContent="Fertig"}
   B.fu.appendChild(wb)};
  var erster=function(){for(var i=0;i<ST.length;i++){if(!(S.ok||{})[ST[i]])return i}return ST.length};

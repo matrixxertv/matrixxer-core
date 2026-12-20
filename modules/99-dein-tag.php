@@ -223,7 +223,7 @@ function mxdd_stationen() {
 // Zu welcher Station gehört eine Kachel? $g = Bereich der Kachel (Logbuch, Daily, Nachtlabor …)
 function mxdd_station( $x, $g ) {
 	$sid = (string) ( $x['sid'] ?? '' ); $g = trim( (string) $g );
-	if ( 'lb_tagebuch' === $sid ) { return 'sc'; }
+	if ( in_array( $sid, array( 'lb_tagebuch', 'lb_lichtblick' ), true ) ) { return 'sc'; }
 	if ( in_array( $sid, array( 'lb_ernaehrung', 'lb_zyklus', 'lb_sport' ), true ) ) { return 'ko'; }
 	if ( 'g_satz' === $sid ) { return 'an'; }
 	if ( 0 === strpos( $sid, 'dy_' ) || 'Daily' === $g ) { return 'ue'; }

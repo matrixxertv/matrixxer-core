@@ -257,7 +257,7 @@ function mxcs_daten() {
 
 	// Logbuch
 	$licht = array( $lg['licht'] );
-	if ( function_exists( 'mxz_t' ) ) { $licht[] = mxcs_tab( mxz_t(), 'zeit', $wpdb->prepare( ' AND zaehler=%s', 'dankbarkeit' ) ); }
+	if ( function_exists( 'mxz_t' ) ) { $licht[] = mxcs_tab( mxz_t(), 'zeit', $wpdb->prepare( ' AND zaehler=%s', 'lichtblick' ) ); }
 	$add( 'Logbuch', 'Logbuch genutzt', $lg['logbuch'] );
 	$add( 'Logbuch', 'Mein Tag genutzt', mxcs_meta( 'mxht_man', 'mxcs_ts_tag', function ( $k, $x ) { return ! empty( $x ); } ) );
 	$add( 'Logbuch', 'Tagebuch geschrieben', $lg['tb'] );
