@@ -82,6 +82,7 @@ add_action( 'wp_ajax_mxme', function () {
 	$op = sanitize_key( wp_unslash( $_POST['op'] ?? '' ) ); $d = mxme_daten(); $l = mxme_liste( $uid ); $h = mxme_tag( $uid );
 	$b = sanitize_key( wp_unslash( $_POST['b'] ?? '' ) ); $u = (int) ( $_POST['u'] ?? -1 );
 	$r = sanitize_key( wp_unslash( $_POST['r'] ?? '' ) ); if ( ! in_array( $r, array( 'j', 't', 'n' ), true ) ) { $r = ''; }
+	if ( 'zu' === $op ) { update_user_meta( $uid, 'mxme_zu', empty( $_POST['v'] ) ? 0 : 1 ); mxme_antwort( $uid ); } // Erklärkachel am Handy: zugeklappt merken (seit 1.965.0)
 	if ( 'save' === $op ) {
 		$ue = mxme_uebung( $b, $u ); if ( ! $ue ) { wp_send_json_error( 'Diese Übung gibt es nicht.' ); }
 		$e = array( 'id' => 1, 'ts' => time(), 'd' => $h, 'b' => $b, 'u' => $u, 'r' => $r, 't' => mxme_text( 't', 1500 ) );
@@ -151,14 +152,15 @@ function mxme_szenen() {
 	$o['geist'] = $k( '#3a2a08', '#b8860b' ) . '<ellipse cx="200" cy="196" rx="120" ry="16" fill="#3a2a08" opacity=".55"/><path d="M200 186V112" stroke="#fff6d8" stroke-width="5"/><path d="M110 112l90-34 90 34-90 26z" fill="#fff6d8"/><path d="M200 78v60l90-26z" fill="#f0dca0"/><g fill="none" stroke="#fff6d8" stroke-width="5" stroke-linecap="round"><path d="M92 86q-26 30 0 60"/><path d="M308 86q26 30 0 60"/></g>' . $st( array( array( 200, 40, 1.2 ), array( 76, 44, .7, '.7' ), array( 330, 50, .8, '.8' ) ) ) . '</svg>';
 	return $o;
 }
-function mxme_klicks() { return array( 'mxme-bk', 'mxme-ut', 'mxme-ht', 'mxme-ul', 'mxme-btn', 'mxme-b2', 'mxme-x', 'mxme-zur', 'mxme-opt', 'mxme-r', 'mxme-ve' ); }
+function mxme_klicks() { return array( 'mxme-bk', 'mxme-ut', 'mxme-ht', 'mxme-ul', 'mxme-btn', 'mxme-b2', 'mxme-x', 'mxme-zur', 'mxme-opt', 'mxme-r', 'mxme-ve', 'mxme-kp' ); }
 function mxme_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
 	$bild = ''; foreach ( mxme_szenen() as $k => $svg ) { $bild .= '.mxme .bg-' . $k . ' .mxme-pi{background-image:url("data:image/svg+xml,' . rawurlencode( $svg ) . '")}'; }
 	$css = '.mxme{--gr:#1f8a63;--grd:#0f5a3f;--am:#b8860b;--bl:#3d6f9e;max-width:1180px;margin:0 auto;color:#14112b;font-size:15px;line-height:1.45}.mxme *{box-sizing:border-box}'
 	. '.mxme button,.mxme-sh button{text-transform:none;letter-spacing:0;box-shadow:none;line-height:1.3;font-weight:inherit}.mxme-ek h2,.mxme-ra>h3,.mxme-kh b{color:#fff!important}'
 	. '.mxme-top{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0 0 12px}'
-	. '.mxme-ek{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:20px;background:linear-gradient(135deg,#5b3fe0,#2a1670);color:#fff}'
+	. '.mxme-ek{position:relative;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:20px;background:linear-gradient(135deg,#5b3fe0,#2a1670);color:#fff}'
+	. '.mxme-ek .mxme-kp{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:38px;height:38px;margin:0;padding:0;border:0;border-radius:50%;background:linear-gradient(180deg,#eed48a,#c9a24a);color:#1a1405;font-size:15px;line-height:1;cursor:pointer}.mxme-ek.zu>p:not(.ut),.mxme-ek.zu>ul{display:none}@media(min-width:1000px){.mxme-ek .mxme-kp{display:none}}'
 	. '.mxme-ek h2{margin:0;font-size:22px;line-height:1.15;color:#fff;white-space:nowrap;text-align:left}.mxme-ek .ut{margin:-6px 0 0;font-size:13.5px;color:#d9ccff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}.mxme-ek p{margin:0;font-size:14px;color:#efeaff}'
 	. '.mxme-ek ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}.mxme-ek li{display:flex;gap:8px;font-size:13.5px;color:#efeaff}.mxme-ek li i{font-style:normal}'
 	. '.mxme button.mxme-ht{display:flex;align-items:center;gap:10px;width:100%;margin:auto 0 0;padding:10px 12px;border:0;border-radius:14px;background:#fff;color:#2a1670;text-align:left;cursor:pointer;font:inherit}.mxme-ht i{font-style:normal;font-size:22px}.mxme-ht span{flex:1;min-width:0}.mxme-ht small{display:block;font-size:11.5px;font-weight:700;color:#6a5fb0}.mxme-ht b{display:block;font-size:14.5px;color:#2a1670;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mxme-ht em{font-style:normal;font-size:20px;font-weight:800;color:#2a1670}.mxme-erf{margin:4px 0 0;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff}.mxme-erf summary{display:flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box;min-height:44px;padding:10px 12px;cursor:pointer;list-style:none;border-radius:14px}.mxme-erf summary::-webkit-details-marker{display:none}.mxme-erf summary:focus-visible{outline:2px solid #fff;outline-offset:2px}.mxme-erf summary b{font-size:14.5px;color:#fff}.mxme-erf summary small{font-size:12px;color:#d9ccff;white-space:nowrap}.mxme-erf summary small:after{content:" ▾"}.mxme-erf[open] summary small:after{content:" ▴"}.mxme-erf .in{display:grid;gap:10px;padding:0 12px 12px}.mxme-erf .er{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.35;color:#fff}.mxme-erf .er i{flex:none;font-style:normal;font-size:17px;line-height:1.25}.mxme-erf .er span{min-width:0;overflow-wrap:anywhere}.mxme-erf .er b{display:block;font-size:12px;font-weight:700;color:#d9ccff}.mxme-erf .le{font-size:13.5px;color:#efeaff}@media(min-width:700px){.mxme-erf summary{pointer-events:none;cursor:default}.mxme-erf summary small:after,.mxme-erf[open] summary small:after{content:""}}'
@@ -174,10 +176,10 @@ function mxme_css() {
 	. '.mxme-fuss{margin:10px 0 0;text-align:center;font-size:12.5px;color:#6a6585}'
 	// Karte (Handy von unten, Desktop in der Mitte)
 	. '.mxme-ov[hidden]{display:none!important}.mxme-ov{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:flex-end;justify-content:center}.mxme-bg{position:absolute;inset:0;background:rgba(10,7,30,.6)}'
-	. '.mxme-sh{position:relative;display:flex;flex-direction:column;width:100%;max-width:760px;max-height:calc(100vh - 30px);max-height:calc(100dvh - 30px);border-radius:22px 22px 0 0;overflow:hidden;background:#fff;color:#14112b;font-size:15px;line-height:1.45;animation:mxmes .22s ease-out}.mxme-sh *{box-sizing:border-box}@keyframes mxmes{from{transform:translateY(28px);opacity:.4}to{transform:none;opacity:1}}'
+	. '.mxme-sh{position:relative;display:flex;flex-direction:column;width:100%;max-width:760px;max-height:calc(100vh - 30px);max-height:calc(100% - 14px);border-radius:22px 22px 0 0;overflow:hidden;background:#fff;color:#14112b;font-size:15px;line-height:1.45;animation:mxmes .22s ease-out}.mxme-sh *{box-sizing:border-box}@keyframes mxmes{from{transform:translateY(28px);opacity:.4}to{transform:none;opacity:1}}'
 	. '.mxme-kh{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--tc,#1f8a63);color:#fff}.mxme-kh b{flex:1;min-width:0;font-size:16.5px;line-height:1.2;color:#fff}'
 	. '.mxme-sh button.mxme-x,.mxme-sh button.mxme-zur{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:22px;line-height:1;cursor:pointer}'
-	. '.mxme-kb{flex:1;overflow:auto;padding:14px 14px calc(env(safe-area-inset-bottom,0px) + 110px);-webkit-overflow-scrolling:touch}'
+	. '.mxme-kb{flex:1;overflow:auto;padding:14px 14px calc(env(safe-area-inset-bottom,0px) + 28px);-webkit-overflow-scrolling:touch}'
 	. '.mxme-lb{margin:0 0 14px;border:2px solid color-mix(in srgb,var(--tc) 45%,#fff);border-radius:16px;overflow:hidden}.mxme-lb>h4{display:flex;align-items:center;gap:8px;margin:0;padding:9px 12px;background:color-mix(in srgb,var(--tc) 14%,#fff);font-size:15.5px;color:#14112b}.mxme-lb>h4 span{margin-left:auto;font-size:12.5px;font-weight:800;color:var(--tcd)}'
 	. '.mxme-lb details{margin:0;padding:0 12px;border-bottom:1px solid color-mix(in srgb,var(--tc) 22%,#fff)}.mxme-lb summary{padding:9px 0;font-size:13.5px;font-weight:800;color:var(--tcd);cursor:pointer}.mxme-lb details p{margin:0 0 10px;font-size:14px}'
 	. '.mxme-stu{margin:0;padding:8px 12px 2px;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#6a6585}'
@@ -209,7 +211,7 @@ function mxme_html() {
 	$uid = get_current_user_id(); if ( ! $uid ) { return ''; } $d = mxme_daten();
 	$be = array(); foreach ( $d['bereiche'] as $k => $x ) { $ue = array(); foreach ( $x['ue'] as $u ) { $ue[] = array( $u[0], $u[1], (int) $u[2], isset( $u[3] ) ? $u[3] : null ); } $be[] = array( 'k' => $k, 'n' => $x['n'], 'c' => $x['k'], 'i' => $x['i'], 'w' => $x['w'], 'ue' => $ue ); }
 	$ka = array(); foreach ( $d['karten'] as $k => $x ) { $ka[] = array( 'k' => $k, 'n' => $x[0], 'u' => $x[1], 'f' => $x[2] ); }
-	$cfg = array( 'n' => wp_create_nonce( 'mxme' ), 'u' => admin_url( 'admin-ajax.php' ), 'be' => $be, 'ka' => $ka, 'st' => mxme_stand( $uid ), 'li' => mxme_verlauf( $uid ), 'of' => mxme_offen( $uid ), 'talk' => function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'lesen' ) ) : '' );
+	$cfg = array( 'n' => wp_create_nonce( 'mxme' ), 'u' => admin_url( 'admin-ajax.php' ), 'be' => $be, 'ka' => $ka, 'st' => mxme_stand( $uid ), 'li' => mxme_verlauf( $uid ), 'of' => mxme_offen( $uid ), 'zu' => (int) get_user_meta( $uid, 'mxme_zu', true ), 'talk' => function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'lesen' ) ) : '' );
 	return mxme_css() . '<div class="mxme" id="mxme" data-c="' . esc_attr( wp_json_encode( $cfg ) ) . '"><div id="mxme-seite"></div>'
 		. ( function_exists( 'mxem_karte' ) ? mxem_karte( 'medial' ) : '' )
 		. '<p class="mxme-fuss">🔒 Deine Einträge siehst nur du.</p></div>' . mxme_js();
@@ -269,8 +271,8 @@ var C=JSON.parse(W.getAttribute("data-c")),S=C.st,L=C.li,OF=C.of,seite=document.
  function quoteKurz(){var x=0,n=0;for(var k in S.w){x+=S.w[k][0];n+=S.w[k][1]}return n?x+" von "+n+" Treffern":"Noch keine Runde"}
  function wegKurz(){var g=0,a=0;C.be.forEach(function(b){g+=gemacht(b);a+=b.ue.length});return g+" von "+a+" Übungen"}
  function zeichne(){
-  var hu=heuteUe();
-  seite.innerHTML="\x3Cdiv class=\"mxme-top\">\x3Cdiv class=\"mxme-ek\">\x3Ch2>✨ Medialität\x3C/h2>\x3Cp class=\"ut\">Deine feinen Sinne trainieren\x3C/p>"
+  var hu=heuteUe(),kl=!(window.matchMedia&&window.matchMedia("(min-width:1000px)").matches),zk=kl&&!!C.zu;
+  seite.innerHTML="\x3Cdiv class=\"mxme-top\">\x3Cdiv class=\"mxme-ek"+(zk?" zu":"")+"\">"+(kl?"\x3Cbutton type=\"button\" class=\"mxme-kp\" aria-expanded=\""+(zk?"false":"true")+"\" aria-label=\""+(zk?"Aufklappen":"Zuklappen")+"\">"+(zk?"▼":"▲")+"\x3C/button>":"")+"\x3Ch2>✨ Medialität\x3C/h2>\x3Cp class=\"ut\">Deine feinen Sinne trainieren\x3C/p>"
   +"\x3Cp>Hellsehen, Hellfühlen, Telepathie und mehr lassen sich üben wie ein Muskel: kurz, regelmäßig und mit ehrlichem Mitschreiben.\x3C/p>"
   +"\x3Cul>\x3Cli>\x3Ci>1\x3C/i>\x3Cspan>Starte mit dem Fundament: Drittes Auge und Empfangszustand.\x3C/span>\x3C/li>\x3Cli>\x3Ci>2\x3C/i>\x3Cspan>Wähle danach frei. Jede Karte hat zwei Lernbereiche mit Übungen von leicht nach schwer.\x3C/span>\x3C/li>\x3Cli>\x3Ci>3\x3C/i>\x3Cspan>Halte nach jeder Übung fest, was war. Bei Treffer-Übungen zeigt dir die App den Zufallswert daneben.\x3C/span>\x3C/li>\x3C/ul>"
   +erfolge()
@@ -410,6 +412,7 @@ var fil={q:"",j:"",m:""},offen=0;
  function gewaehlt(){var r=ov.querySelector(".mxme-kb .mxme-r.on");return r?r.getAttribute("data-r"):""}
  function klick(e){
   var t=e.target,x;
+  if(t.closest(".mxme-kp")){C.zu=C.zu?0:1;sende({op:"zu",v:C.zu},function(){});zeichne();return}
   if(t.closest("[data-zu]")){zu();return}
   if(t.closest("[data-zur]")){zeigeKarte(sicht&&sicht.k?sicht.k:"fund");return}
   if((x=t.closest(".mxme-ul"))){zeigeUebung(x.getAttribute("data-b"),+x.getAttribute("data-u"));return}
