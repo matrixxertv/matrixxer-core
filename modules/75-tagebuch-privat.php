@@ -1876,7 +1876,7 @@ add_action( 'admin_post_mxtb_einst', function () {
 	}
 	$gew = array_map( 'sanitize_key', (array) ( $_POST['an'] ?? array() ) );
 	foreach ( array_keys( $bs ) as $bid ) { if ( in_array( $bid, $gew, true ) ) { $an[] = $bid; } }
-	$alt_pr = mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $s ); $s['an'] = $an; $l = isset( $s['l'] ) && is_array( $s['l'] ) ? $s['l'] : array();
+	$alt_pr = mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $s ); $s['an'] = $an; if ( isset( $_POST['lbsicht_set'] ) ) { $s['nz'] = array_values( array_diff( array( 'frage', 'satz' ), array_map( 'sanitize_key', (array) ( $_POST['lbsicht'] ?? array() ) ) ) ); } $l = isset( $s['l'] ) && is_array( $s['l'] ) ? $s['l'] : array();
 	foreach ( $bs as $bid => $b ) {
 		foreach ( $b[3] as $k => $fl ) {
 			if ( isset( $fl[2] ) && isset( $_POST[ 'l_' . $k ] ) ) {
@@ -1992,6 +1992,11 @@ function mxtb_einstellungen() {
 		}
 		$i .= '<label><input type="checkbox" name="an[]" value="' . esc_attr( $bid ) . '"' . ( in_array( $bid, $s['an'], true ) ? ' checked' : '' )
 			. '><span><b>' . $b[0] . ' ' . esc_html( $b[1] ) . '</b><br><small>' . esc_html( $b[2] ) . '</small></span></label>';
+	}
+	$nz = (array) ( $s['nz'] ?? array() ); // seit 1.960.0: Frage des Tages und tragender Satz im Logbuch ausblendbar
+	$i .= '<input type="hidden" name="lbsicht_set" value="1">';
+	foreach ( array( 'frage' => array( '❓', 'Frage des Tages', 'Eine kurze Frage pro Tag.' ), 'satz' => array( '🌟', 'Mein tragender Satz', 'Ein Satz, der dich durch den Tag trägt.' ) ) as $lk => $lv ) {
+		$i .= '<label><input type="checkbox" name="lbsicht[]" value="' . $lk . '"' . ( in_array( $lk, $nz, true ) ? '' : ' checked' ) . '><span><b>' . $lv[0] . ' ' . esc_html( $lv[1] ) . '</b><br><small>' . esc_html( $lv[2] ) . '</small></span></label>';
 	}
 	$kach = array( array( 'k' => 'bausteine', 'i' => '🧩', 't' => 'Bereiche im Logbuch', 's' => 'Zyklus, Ernährung, Sport und mehr an- oder ausschalten', 'h' => $i
 		. '</div>' ) ); // Logbuch-Einstellungen als Kacheln
