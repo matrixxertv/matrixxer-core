@@ -354,9 +354,9 @@ function mxci_zeilen( $uid ) {
 	$wo = (array) mxci_wo_cfg( $uid );
 	return $c[ $uid ] = array(
 		'traum' => ! mxci_abgewaehlt( $uid, array(), array( 'Traum eingetragen' ) ), 'schlaf' => true, 'aspekt' => ! mxci_abgewaehlt( $uid, array( 'as_start' ) ),
-		'intention' => ! mxci_abgewaehlt( $uid, array( 'nl_a5' ) ), 'stimmung' => true, 'ern' => $ein( 'ernaehrung' ) || $ein( 'mittel' ),
+		'intention' => ! mxci_abgewaehlt( $uid, array( 'nl_a5' ) ), 'stimmung' => true, 'ern' => ( $ein( 'ernaehrung' ) || $ein( 'mittel' ) ) && ! mxci_abgewaehlt( $uid, array( 'lb_ernaehrung' ) ),
 		'lb' => function_exists( 'mxz_c' ) && mxz_c( 'dankbarkeit' ) && ! mxci_abgewaehlt( $uid, array(), array( 'Dankbar gewesen' ) ),
-		'jetzt' => function_exists( 'mxjz_jt' ) && mxjz_jt( $uid ), 'zy' => function_exists( 'mxdd_zyklus_daten' ) && $ein( 'zyklus' ),
+		'jetzt' => function_exists( 'mxjz_jt' ) && mxjz_jt( $uid ), 'zy' => function_exists( 'mxdd_zyklus_daten' ) && $ein( 'zyklus' ) && ! mxci_abgewaehlt( $uid, array( 'lb_zyklus' ) ),
 		'satz' => function_exists( 'mxjz_sz' ) && null !== mxjz_sz( $uid ), 'tb' => function_exists( 'mxjz_tb_an' ) && mxjz_tb_an( $uid ), 'frage' => true, 'wo' => ! empty( $wo['w'] ) && ! mxci_abgewaehlt( $uid, array( 'wb_woche' ), array( 'Wochen-Journal geschrieben' ) ),
 	);
 }
