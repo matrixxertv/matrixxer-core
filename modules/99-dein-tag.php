@@ -612,7 +612,7 @@ function mxdd_css() {
 .mxsn .mxdd-k{aspect-ratio:1/1.3}.mxsn .mxdd-k b{height:72px;padding:5px 8px;font-size:12.5px;line-height:1.2;overflow-wrap:anywhere}.mxsn .mxdd-k em{top:79px}.mxsn .mxdd-k .mxdd-hn{top:78px}.mxsn .mxdd-k small{padding-right:38px;font-size:12px}.mxsn-pb .mxci-pn:empty+*{margin-top:0}
 @media(min-width:760px){.mxsn{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:14px;align-items:start}.mxsn.auf .mxsn-g{display:grid}.mxdd .mxsn-x{display:none}.mxsn-pk small{margin-right:8px}.mxsn .mxsn-kg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .mxdd-ft{display:flex;flex-wrap:wrap;gap:6px 18px;margin:18px 0 0;font-size:13.5px}.mxdd-ft a{color:#4b2fd0!important;font-weight:700;text-decoration:none!important}
-html.mxdd-lock,html.mxdd-lock body{overflow:hidden!important}
+html.mxdd-lock,html.mxdd-lock body{overflow:hidden!important}html.mxdd-lock{overscroll-behavior:none}
 .mxdd-sh{position:fixed;inset:0;z-index:2147483000;display:flex;justify-content:center;align-items:stretch;background:rgba(15,11,43,.6)}
 .mxdd-sc{position:relative;display:flex;flex-direction:column;width:100%;max-width:820px;height:100%;background:#f5f3fb}
 .mxdd-sb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;background:#f5f3fb;border-bottom:1px solid #e0d9f7}
@@ -762,7 +762,7 @@ var U=R.getAttribute("data-u"),N=R.getAttribute("data-n"),S=R.getAttribute("data
  sh.innerHTML='<div class="mxdd-sc"><div class="mxdd-sb"><button type="button" data-s="zu">‹ Zurück</button><b></b><button type="button" class="p" data-s="ok">✓ Fertig</button></div><div class="mxdd-sf"><p class="mxdd-sl">Lädt …</p></div></div>';
  sh.querySelector(".mxdd-sb b").textContent=t.getAttribute("data-ti");if(ans)sh.querySelector("[data-s=ok]").hidden=true;
  var f=document.createElement("iframe");f.className="mxdd-fr";f.title=t.getAttribute("data-ti");f.setAttribute("src",u.replace(/([?&])dl=1/,"$1dl=1")+(u.indexOf("?")>-1?"&":"?")+"dlf=1");
- SH=sh;document.body.appendChild(sh);document.documentElement.classList.add("mxdd-lock");sh.querySelector(".mxdd-sf").appendChild(f);
+ sh.addEventListener("touchmove",function(e){if(e.target!==f&&e.cancelable)e.preventDefault()},{passive:false}); SH=sh;document.body.appendChild(sh);document.documentElement.classList.add("mxdd-lock");sh.querySelector(".mxdd-sf").appendChild(f);
  function schliesse(){clearTimeout(timer);if(sh.parentNode)sh.parentNode.removeChild(sh);SH=null;document.documentElement.classList.remove("mxdd-lock")}
  function aus(){if(done)return;done=1;clearTimeout(timer);try{navigator.sendBeacon(U,fd({action:"mxdl_akt",n:N,w:ans?"ansehen":"weg",i:id}))}catch(x){}location.href=u}
  function zu(){schliesse();post({action:"mxdl_status",n:N,i:id},function(d){if(d&&d.ok)fertig(t,1)})}
