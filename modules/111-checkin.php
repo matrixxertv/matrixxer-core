@@ -117,7 +117,7 @@ function mxci_ov_assets() {
 }
 function mxci_css_ov() {
 	$css = <<<'CSS'
-html.mxci-lock,html.mxci-lock body{overflow:hidden!important}
+html.mxci-lock,html.mxci-lock body{overflow:hidden!important}html.mxci-lock{overscroll-behavior:none}
 .mxci-ov{position:fixed;inset:0;z-index:2147483001;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,11,43,.62)}.mxci-ov *{box-sizing:border-box}
 .mxci-ovs{display:flex;flex-direction:column;width:100%;max-width:900px;height:94%;background:#f5f3fb;border-radius:22px 22px 0 0;overflow:hidden;animation:mxcis .22s ease-out}
 @media(min-width:700px){.mxci-ov{align-items:center}.mxci-ovs{height:min(92vh,900px);border-radius:22px;box-shadow:0 18px 60px rgba(0,0,0,.45)}}
@@ -148,7 +148,7 @@ function mxci_js_ov() {
   x.type="button";x.setAttribute("aria-label","Schließen");ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label",t||"");
   if(t==="Mein Tag"){var tb=el("div","mxci-ovt");tb.appendChild(el("small","",t));tb.appendChild(el("b","","Check In"));k.appendChild(tb)}else k.appendChild(el("b","",t||""));k.appendChild(x);fr.className="mxci-ovf";fr.title=t||"";fr.src=slim(u);sh.appendChild(k);sh.appendChild(fr);ov.appendChild(sh);
   if(!ST.length){document.documentElement.classList.add("mxci-lock");document.addEventListener("keydown",key)}
-  document.body.appendChild(ov);ST.push(o);x.onclick=function(){zu(o)};ov.addEventListener("click",function(e){if(e.target===ov)zu(o)})};
+  document.body.appendChild(ov);ST.push(o);x.onclick=function(){zu(o)};ov.addEventListener("touchmove",function(e){if(e.target!==fr&&e.cancelable)e.preventDefault()},{passive:false});ov.addEventListener("click",function(e){if(e.target===ov)zu(o)})};
  window.mxciKarte=auf;
  if(oben)window.addEventListener("message",function(e){if(e.origin!==location.origin||!e.data||!e.data.mxci)return;var d=e.data;
   if(d.mxci==="karte"&&d.u)auf(d.u,d.t);else if(d.mxci==="dirty"&&ST.length)ST[ST.length-1].dirty=1;else if(d.mxci==="zu"&&ST.length)zu(ST[ST.length-1])});

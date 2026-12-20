@@ -174,9 +174,10 @@ add_action( 'wp_head', function () {
 	echo <<<'HTML'
 <style>#wpadminbar{display:none!important}html{margin-top:0!important}
 #masthead,.site-header,header.site-header,.ast-mobile-header-wrap,#ast-mobile-header,.ast-above-header-wrap,.ast-below-header-wrap,.main-header-bar-wrap,.site-footer,#colophon,.ast-footer-overlay,.entry-header,h1.entry-title,.ast-page-title,.page-title,.ast-breadcrumbs-wrapper,#ast-scroll-top,.mxco-tabs,.mxa-mini,.mxdt-back{display:none!important}
-html,body{height:auto!important;min-height:0!important}
+html,body{height:auto!important;min-height:0!important}html{overscroll-behavior-y:contain}
 body .site-content,body .site-content .ast-container,body #primary,body #content,body .entry-content{display:block!important;padding:0!important;margin:0!important;max-width:100%!important;width:100%!important;float:none!important}
 body .site-content .ast-container{padding:0 6px!important}</style>
+<script>(function(){var y0=0,sc=function(){return document.scrollingElement||document.documentElement};addEventListener("touchstart",function(e){y0=e.touches[0].clientY},{passive:true});addEventListener("touchmove",function(e){if(e.touches.length>1)return;var dy=e.touches[0].clientY-y0;if(dy<=0||sc().scrollTop>0)return;var t=e.target;while(t&&t.nodeType===1&&t!==document.body&&t!==document.documentElement){if(t.scrollTop>0){var o=getComputedStyle(t).overflowY;if(o==="auto"||o==="scroll")return}t=t.parentNode}if(e.cancelable)e.preventDefault()},{passive:false})})();</script>
 <script>document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;var h=a.getAttribute("href");if(!h||h.charAt(0)==="#"||/^(mailto|tel|javascript):/i.test(h)||a.target==="_blank")return;try{var u=new URL(a.href,location.href);if(u.origin!==location.origin||u.searchParams.has("dlf"))return;u.searchParams.set("dlf","1");a.href=u.toString()}catch(x){}},true);</script>
 HTML;
 }, 99 );
