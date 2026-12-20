@@ -576,7 +576,7 @@ function mxz_gefuehrt_liste() {
 	// Drei kurze gesprochene Meditationen aus Ruhepol sind für alle frei (jeweils kurz und lang)
 	if ( function_exists( 'mxsb_meditationen' ) ) {
 		foreach ( mxsb_meditationen() as $k => $x ) {
-			if ( ! empty( $x['frei'] ) || ( function_exists( 'mxst_voll' ) && mxst_voll() ) ) { $l[ 'rp_' . $k ] = array( 'titel' => $x['titel'], 'min' => (int) $x['k'], 'min_l' => (int) $x['l'], 'datei' => mxsb_gm_datei( $k, 'k' ), 'lang' => mxsb_gm_datei( $k, 'l' ), 'text' => $x['text'], 'bild' => 'img/ruhepol/u_gm_' . $k . '.jpg', 'neu' => ! empty( $x['frei'] ) ? '2026-11-18' : '' ); }
+			if ( ! empty( $x['frei'] ) ) { $l[ 'rp_' . $k ] = array( 'titel' => $x['titel'], 'min' => (int) $x['k'], 'min_l' => (int) $x['l'], 'datei' => mxsb_gm_datei( $k, 'k' ), 'lang' => mxsb_gm_datei( $k, 'l' ), 'text' => $x['text'], 'bild' => 'img/ruhepol/u_gm_' . $k . '.jpg', 'neu' => '2026-11-18' ); }
 		}
 	}
 	foreach ( $l as $k => $x ) { if ( ! defined( 'MXC_DIR' ) || ! file_exists( MXC_DIR . $x['datei'] ) ) { unset( $l[ $k ] ); } }
