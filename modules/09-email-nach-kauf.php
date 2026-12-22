@@ -27,7 +27,7 @@ add_action( 'woocommerce_email_header', function ( $email_heading, $email ) {
 	}
 
 	echo '<p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#333333;font-family:Arial,sans-serif;">
-		🌸 Liebe Seele, den Zugang zu Deinen Inhalten wie Onlinekurse, Aktivierungscodes für Transmissionen, Essenzen und LifeTimer und alle wichtigen Informationen findest Du in <a href="' . esc_url( $account_url ) . '" style="color:#a94438;font-weight:bold;text-decoration:underline;">Deinem Konto</a>. 🌸
+		🌸 Liebe Seele, den Zugang zu Deinen Inhalten wie Onlinekurse, Aktivierungscodes für Transmissionen, Essenzen und das FLUX Infinity Portal und alle wichtigen Informationen findest Du in <a href="' . esc_url( $account_url ) . '" style="color:#a94438;font-weight:bold;text-decoration:underline;">Deinem Konto</a>. 🌸
 	</p>';
 
 }, 15, 2 );

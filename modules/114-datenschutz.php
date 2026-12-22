@@ -39,6 +39,7 @@ function mxds_sammeln( $uid ) {
 	if ( function_exists( 'mxe_t' ) ) { $z = $wpdb->get_results( $wpdb->prepare( 'SELECT email, vorname, status, newsletter, start, erstellt FROM `' . mxe_t() . '` WHERE email=%s', $u->user_email ), ARRAY_A ); if ( $z ) { $d['tabellen']['Einführung per Mail'] = $z; } }
 	$wpdb->suppress_errors( false );
 	if ( function_exists( 'mxfi_pakete' ) ) { foreach ( mxfi_pakete( $uid, -1 ) as $p ) { $x = mxfi_daten( $p->ID ); $d['tabellen']['Infinity Portal: Fragen an FLUX'][] = array( 'datum' => $p->post_date, 'fragen' => $x['q'] ) + ( '' !== $x['mail'] ? array( 'antworten' => $x['a'], 'worte' => $x['t'] ) : array() ); } }
+	if ( function_exists( 'mxip_stand' ) ) { $x = mxip_stand( $uid ); if ( $x['d'] || $x['alt'] ) { $d['tabellen']['Infinity Portal: 30 Tage mit FLUX'] = array( array( 'aktuelle_runde' => $x['d'], 'fruehere_runden' => $x['alt'] ) ); } }
 	return $d;
 }
 function mxds_loeschen( $uid ) {
