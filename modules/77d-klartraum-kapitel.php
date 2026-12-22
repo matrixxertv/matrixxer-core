@@ -945,6 +945,7 @@ function mxkt_uc_blase( $r, $t ) {
 function mxkt_uc_html( $uid ) {
 	if ( ! ( mxkt_frei( $uid ) || mxkt_ue_kanal_ok( $uid ) ) ) { return '<p class="mxu-wann" style="margin:10px 0 0">Das Gespräch mit ' . esc_html( mxkt_name() ) . ' zu dieser Übung öffnet sich, sobald du die Lektion gelesen hast.</p>'; }
 	$c = mxkt_chat( $uid ); $nm = mxkt_name(); $it = mxkt_items()[ $uid ];
+	while ( $c && 'u' !== ( $c[0]['r'] ?? '' ) ) { array_shift( $c ); } // seit 1.971.1: frühere automatische Einstiege (persönlicher Rückblick) erscheinen hier nicht, gelöscht wird nichts
 	$name = ! empty( $it['eigen'] ) ? $it['titel'] : mxkt_ue_name( $uid );
 	$bl = $c ? '' : mxkt_uc_blase( 'a', mxkt_hallo() . ' Schön, dass du „' . $name . '“ üben möchtest. Hast du eine Frage zur Übung, oder soll ich dir sagen, worauf es beim ersten Mal ankommt?' );
 	foreach ( $c as $x ) { $bl .= mxkt_uc_blase( (string) ( $x['r'] ?? 'a' ), (string) ( $x['t'] ?? '' ) ); }

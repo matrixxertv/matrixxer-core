@@ -293,4 +293,10 @@ $_GET = array( 'v' => 'gespraech', 'k' => 'e2p', 'los' => 1 ); $ro = mxkt_html_r
 $_GET = array(); mxkt_chat_save( 'e2p', array( array( 'r' => 'u', 't' => 'Wie lange wach bleiben?', 'ts' => time() ), array( 'r' => 'a', 't' => 'Etwa fünfzehn Minuten.', 'ts' => time() ) ) );
 $uc = mxkt_uc_html( 'e2p' ); pruefe( false !== strpos( $uc, 'Etwa fünfzehn Minuten.' ) && false !== strpos( $uc, 'Gespräch mit' ) && false === strpos( $uc, '▶ Übung starten' ), 'Übungskarte: gespeichertes Gespräch bleibt lesbar' );
 $_POST = array( 'k' => 'e2p' ); pruefe( 'e2p' === mxkt_kanal() && mxkt_ue_kanal_ok( 'e2p' ), 'Übungsgespräch läuft auf der Übung, nicht im Wochenrückblick' );
+// Seit 1.971.1: Übungsgespräche nur zur Übung, ohne persönliche Analyse
+$GLOBALS['M']['mxkl_ged'] = 'GEHEIM-GEDAECHTNIS'; $se = mxkt_system( 'e2p' ); $sl = mxkt_system( 'l1_3' );
+pruefe( false === strpos( $se, 'GEHEIM-GEDAECHTNIS' ) && false === strpos( $se, 'Traumprotokoll (neueste zuerst)' ) && false === strpos( $se, 'IHR LOGBUCH' ) && false !== strpos( $se, 'Kein Rückblick, keine Analyse' ), 'Übungsgespräch: kein Gedächtnis, kein Traumprotokoll, kein Logbuch' );
+pruefe( false !== strpos( $sl, 'GEHEIM-GEDAECHTNIS' ), 'Lektionen behalten Lunas Gedächtnis' );
+mxkt_chat_save( 'k0b', array( array( 'r' => 'a', 't' => 'ALTER-RUECKBLICK seit 44 Tagen', 'ts' => time() ) ) ); $ucb = mxkt_uc_html( 'k0b' );
+pruefe( false === strpos( $ucb, 'ALTER-RUECKBLICK' ) && false !== strpos( $ucb, '▶ Übung starten' ) && 1 === count( mxkt_chat( 'k0b' ) ), 'Übungskarte: alter automatischer Rückblick erscheint nicht, bleibt gespeichert' );
 echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
