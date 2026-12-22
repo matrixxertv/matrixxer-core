@@ -112,7 +112,7 @@ function ruf_u( $post ) { $_POST = $post + array( '_ajax_nonce' => 'n' ); $GLOBA
 $GLOBALS['MXT_ADMIN'] = false; $GLOBALS['M']['mxkl_unt'] = array();
 $r = ruf_u( array( 'k' => 'l1_1', 'op' => 'start' ) ); pruefe( ! $r['success'], 'Unterricht erst nach dem Lesen' );
 mxkt_kap_gesehen_set( 'l1_1' ); $h = mxkt_kap_html( 'l1_1' );
-pruefe( false !== strpos( $h, 'Gelesen · Unterricht mit Luna freiwillig' ) && false !== strpos( $h, '1 · Das Wichtigste der Lektion' ) && false !== strpos( $h, '2 · Deine Übungen' ) && false !== strpos( $h, 'Unterricht beginnen' ) && false === strpos( $h, 'Nein, danke' ) && false !== strpos( $h, 'In dieser Lektion hast du gesehen' ), 'Gelesen: Unterricht freiwillig, mit festem Teil' );
+pruefe( false !== strpos( $h, 'Gelesen · Unterricht mit Luna freiwillig' ) && false === strpos( $h, '1 · Das Wichtigste der Lektion' ) && false !== strpos( $h, 'id="mxfr-q"' ) && false !== strpos( $h, 'Unterricht beginnen' ) && false === strpos( $h, 'Nein, danke' ) && false !== strpos( $h, 'In dieser Lektion hast du gesehen' ), 'Gelesen: Unterricht freiwillig, direkt das Gespräch, dazu Luna fragen' );
 pruefe( false !== strpos( $h, 'mxu-ar-immer' ) && false === strpos( $h, 'Weiter: ' ) && false !== strpos( $h, 'id="mxu-p-lt" hidden' ) && false !== strpos( $h, 'id="mxu-unt" open' ), 'Vor dem Unterricht: Einordnung, Unterricht offen, noch kein Weiter' );
 $GLOBALS['KI'] = array( true, 'Wie wachst du morgens meistens auf?' ); $GLOBALS['SYS'] = null;
 $r = ruf_u( array( 'k' => 'l1_1', 'op' => 'start' ) ); pruefe( $r['success'] && false !== strpos( $r['data']['html'], 'Wie wachst du' ) && false !== strpos( $r['data']['ui'], 'Unterricht beenden' ), 'Unterricht beginnt mit Lunas Frage' );
@@ -142,7 +142,7 @@ $GLOBALS['KI'] = array( true, "Danke dir. Fang mit dem stillen Aufwachen an.\n[[
 $r = ruf_u( array( 'k' => 'l1_1', 'op' => 'antwort', 'msg' => 'Kaum.' ) );
 pruefe( $r['success'] && false !== strpos( mxkt_startbild(), 'Wichtigkeit 9' ) && false === strpos( $r['data']['html'], '[[' ) && false !== strpos( $r['data']['html'], 'Mein Startbild' ) && mxkt_kap_fertig( 'l1_1' ), 'Einführungsgespräch: Startbild gespeichert und gezeigt' );
 pruefe( false !== strpos( mxkt_kap_html( 'l1_1' ), 'Mein Startbild' ) && false !== strpos( mxkt_unt_prompt( 'l1_3' ), 'Wichtigkeit 9' ), 'Startbild in 1.1 sichtbar und in späteren Stunden bei Luna' );
-$uh = mxkt_kap_html( 'l1_1' ); pruefe( false !== strpos( $uh, 'Hier erkläre ich dir jede Übung genau' ) && substr_count( $uh, 'class="mxu-uh"' ) === 7, 'Unterricht: jede Übung ausführlich erklärt' );
+$uh = mxkt_kap_html( 'l1_1' ); pruefe( 0 === substr_count( $uh, 'class="mxu-uh"' ) && 7 === substr_count( $uh, 'class="mxuc" data-k=' ), 'Übungstexte stehen nur noch in den Übungskarten' );
 // Seit 1.954.3: in der ersten Lektion gibt es keinen Einzelunterricht, das Einführungsgespräch geht am Ende die Übungen durch
 $uh = mxkt_kap_html( 'l1_1' ); pruefe( false === strpos( $uh, '4 · Einzelunterricht (freiwillig)' ) && false === strpos( $uh, 'data-uop="frei"' ) && false !== strpos( $uh, 'Weiter: ' ), 'Lektion 1.1: kein Einzelunterricht, Weiter da' );
 $r = ruf_u( array( 'k' => 'l1_1', 'op' => 'frei', 'msg' => 'Hallo' ) ); pruefe( ! $r['success'], 'Lektion 1.1: Einzelunterricht abgelehnt' );
@@ -328,4 +328,7 @@ $GLOBALS['M']['mxkl_prog'] = array(); $nun = array(); foreach ( mxkt_kap_ids() a
 $pp = mxkt_prog(); $pp['aktiv'] = array( 'e2p', 'k0e', 'k0s', 'k0b', 'e1', 'e10', 'c0a', 'w1' ); mxkt_prog_save( $pp );
 pruefe( 0 === mxkt_uplan_viele() && '' === mxkt_uplan_voll_html(), 'Vier laufende und vier Dauerübungen: kein Hinweis' );
 $pp['aktiv'][] = 'w5'; mxkt_prog_save( $pp ); pruefe( 5 === mxkt_uplan_viele() && false !== strpos( mxkt_uplan_html(), 'Gerade laufen 5 Übungen' ) && false !== strpos( mxkt_uplan_html(), 'data-plan="pause"' ), 'Ab 5 laufenden Übungen: Hinweis und Pausieren' );
+// Seit 1.979.0: Luna fragen, ein Menüpunkt „Nachlesen“
+pruefe( mxkt_ende_chat( array( array( 'r' => 's', 't' => '✔ Die Stunde ist beendet.' ) ) ) && mxkt_ende_chat( array( array( 'r' => 's', 't' => '✔ Das Gespräch ist beendet.' ) ) ), 'Alte und neue Endmarke werden erkannt' );
+$lg = mxkt_l_gespraeche( 'l1_1' ) . mxkt_l_mobil(); pruefe( 2 === substr_count( $lg, 'Nachlesen' ) && false === strpos( $lg, 'Zusammenfassungen' ), 'Kursmenü: ein Punkt Nachlesen' );
 echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );

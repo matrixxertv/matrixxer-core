@@ -58,7 +58,7 @@ Die Länge der Zyklen schwankt zwischen 80 und 110 Minuten und ist bei jedem Men
 
 ## Teil 3: Übung Körperpositionen durchgehen
 
-Die erste Übung dieser Stunde gehört zur Morgenspur und läuft drei Tage.
+Die erste Übung dieser Lektion gehört zur Morgenspur und läuft drei Tage.
 
 ### Die Idee
 
@@ -150,4 +150,4 @@ Der Hippocampus, eine Hirnstruktur für Gedächtnis und räumliche Orientierung,
 
 **Kernaussage:** Eine schnelle, grobe Skizze holt Orte, Wege und Personen zurück, wenn Worte fehlen.
 
-**Fragenrunde:** Hast du Fragen zur Übung Skizze statt Text? Ist dir klar, wie du die Techniken dieser Stunde über die Woche verteilst?
+**Fragenrunde:** Hast du Fragen zur Übung Skizze statt Text? Ist dir klar, wie du die Techniken dieser Lektion über die Woche verteilst?

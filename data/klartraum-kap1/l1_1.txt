@@ -8,7 +8,7 @@ Verstehe, wie dein Kurs aufgebaut ist: Theorie und Praxis laufen nebeneinander, 
 
 Dein Kurs besteht aus zwei Teilen, die parallel verlaufen. Die Theorie erklärt, wie Schlaf und Träume funktionieren, welche Arten von Träumen es gibt, was Klarträume sind und wie man sie erlernt. Die Praxis ist das tägliche Üben. Ohne Theorie bleibt unklar, wozu eine Übung dient. Ohne Praxis bleibt das Wissen folgenlos. Beide gehören zusammen.
 
-Die Theorie ist in Kapitel gegliedert, jedes Kapitel in Lektionen, jede Lektion in kleine Teile. Ein Teil dauert in der Regel vier bis fünfzehn Minuten. Alle Lektionen sind von Anfang an offen. Die Lektion, die als Nächstes passt, ist im Menü golden markiert, so hast du immer einen klaren Weg. Nach dem Lesen bietet dir Luna einen Unterricht an: das Wichtigste der Lektion, deine Übungen und ein kurzes Gespräch. Wenn du eine Frage hast, stelle sie dort, sie wird dir frei und persönlich beantwortet. Der Unterricht ist freiwillig, mit der nächsten Lektion kannst du jederzeit weitermachen.
+Die Theorie ist in Kapitel gegliedert, jedes Kapitel in Lektionen, jede Lektion in kleine Teile. Ein Teil dauert in der Regel vier bis fünfzehn Minuten. Alle Lektionen sind von Anfang an offen. Die Lektion, die als Nächstes passt, ist im Menü golden markiert, so hast du immer einen klaren Weg. Wenn du beim Lesen eine Frage hast, tippe unten auf „Luna fragen“, sie antwortet dir frei und persönlich. Nach dem Lesen bietet dir Luna einen Unterricht an, ein kurzes Gespräch zur Lektion. Der Unterricht ist freiwillig, mit der nächsten Lektion kannst du jederzeit weitermachen.
 
 ### Nachlesen und Tempo
 
