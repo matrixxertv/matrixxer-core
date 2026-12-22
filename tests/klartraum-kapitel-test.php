@@ -112,7 +112,7 @@ function ruf_u( $post ) { $_POST = $post + array( '_ajax_nonce' => 'n' ); $GLOBA
 $GLOBALS['MXT_ADMIN'] = false; $GLOBALS['M']['mxkl_unt'] = array();
 $r = ruf_u( array( 'k' => 'l1_1', 'op' => 'start' ) ); pruefe( ! $r['success'], 'Unterricht erst nach dem Lesen' );
 mxkt_kap_gesehen_set( 'l1_1' ); $h = mxkt_kap_html( 'l1_1' );
-pruefe( false !== strpos( $h, 'jetzt kommt dein Unterricht' ) && false !== strpos( $h, '1 · Das Wichtigste der Lektion' ) && false !== strpos( $h, '2 · Deine Übungen' ) && false !== strpos( $h, 'Unterricht beginnen' ) && false === strpos( $h, 'Nein, danke' ) && false !== strpos( $h, 'In dieser Lektion hast du gesehen' ), 'Gelesen: Unterricht als Pflicht mit festem Teil' );
+pruefe( false !== strpos( $h, 'Gelesen · Unterricht mit Luna freiwillig' ) && false !== strpos( $h, '1 · Das Wichtigste der Lektion' ) && false !== strpos( $h, '2 · Deine Übungen' ) && false !== strpos( $h, 'Unterricht beginnen' ) && false === strpos( $h, 'Nein, danke' ) && false !== strpos( $h, 'In dieser Lektion hast du gesehen' ), 'Gelesen: Unterricht freiwillig, mit festem Teil' );
 pruefe( false !== strpos( $h, 'mxu-ar-immer' ) && false === strpos( $h, 'Weiter: ' ) && false !== strpos( $h, 'id="mxu-p-lt" hidden' ) && false !== strpos( $h, 'id="mxu-unt" open' ), 'Vor dem Unterricht: Einordnung, Unterricht offen, noch kein Weiter' );
 $GLOBALS['KI'] = array( true, 'Wie wachst du morgens meistens auf?' ); $GLOBALS['SYS'] = null;
 $r = ruf_u( array( 'k' => 'l1_1', 'op' => 'start' ) ); pruefe( $r['success'] && false !== strpos( $r['data']['html'], 'Wie wachst du' ) && false !== strpos( $r['data']['ui'], 'Unterricht beenden' ), 'Unterricht beginnt mit Lunas Frage' );

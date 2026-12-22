@@ -12,9 +12,9 @@ Die Theorie ist in Kapitel gegliedert, jedes Kapitel in Lektionen, jede Lektion 
 
 ### Nachlesen und Tempo
 
-Jeden Teil kannst du später nachlesen. Nach einer abgeschlossenen Lektion findest du den Knopf „Lehrtext nachlesen“, darunter den Text in der Fassung, in der du ihn gehört hast, und daneben deine Fragen und Antworten.
+Jeden Teil kannst du später nachlesen. Wenn du eine Lektion gelesen hast, findest du oben auf ihrer Seite die Kachel „Lehrtext“ mit dem ganzen Text und daneben die Kachel „Zusammenfassung“ mit dem Wichtigsten in Kürze. Auch dein Unterricht mit Luna bleibt dort zum Nachlesen stehen.
 
-Das Tempo bestimmst du selbst. Empfohlen sind etwa zweieinhalb bis dreieinhalb Stunden pro Woche, deine Fragen eingerechnet. Der Kurs ist auf zwölf Wochen angelegt. Wer mehr Zeit hat, kommt schneller voran, wer weniger Zeit hat, nimmt sich entsprechend mehr Wochen.
+Das Tempo bestimmst du selbst. Empfohlen sind etwa zweieinhalb bis dreieinhalb Stunden pro Woche, der Unterricht mit Luna eingerechnet. Der Kurs ist auf zwölf Wochen angelegt. Wer mehr Zeit hat, kommt schneller voran, wer weniger Zeit hat, nimmt sich entsprechend mehr Wochen.
 
 ### Wie der Kurs mit deinem Gehirn arbeitet
 
@@ -72,7 +72,7 @@ In diesem Kurs findest du Inhalte, die gut erforscht sind, etwa den Aufbau des S
 
 ### Was Forschung und Erfahrung zum Zeitrahmen sagen
 
-Die Gewohnheitsforschung zeigt, dass es im Durchschnitt etwa zwei Monate dauert, bis eine neue tägliche Handlung automatisch abläuft. Phillippa Lally und Kollegen (2010) ermittelten rund 66 Tage, mit einer großen Spanne zwischen wenigen Wochen und mehreren Monaten. Deshalb sind die zwölf Wochen des Kurses so angelegt: Die ersten vier bauen die Gewohnheit auf, die nächsten vier festigen sie, die letzten vier tragen sie in den Alltag. Die Meilensteine nach der vierten, achten und zwölften Woche sind Orientierungspunkte, an denen du Ziele anpassen darfst. Wer einen Tag aussetzt, macht am nächsten Tag einfach weiter. Eine verpasste Übung bricht nichts ab, entscheidend ist der Mittelwert über mehrere Wochen.
+Die Gewohnheitsforschung zeigt, dass es im Durchschnitt etwa zwei Monate dauert, bis eine neue tägliche Handlung automatisch abläuft. Phillippa Lally und Kollegen (2010) ermittelten rund 66 Tage, mit einer großen Spanne zwischen wenigen Wochen und mehreren Monaten. Deshalb sind die zwölf Wochen des Kurses so angelegt: Die ersten vier bauen die Gewohnheit auf, die nächsten vier festigen sie, die letzten vier tragen sie in den Alltag. Die Rückblicke nach der vierten, achten und zwölften Woche sind Orientierungspunkte, an denen du Ziele anpassen darfst. Wer einen Tag aussetzt, macht am nächsten Tag einfach weiter. Eine verpasste Übung bricht nichts ab, entscheidend ist der Mittelwert über mehrere Wochen.
 
 **Kernaussage:** Der Weg ist ein Rhythmus aus Übung und Rückblick. Du musst nichts glauben, du beobachtest und prüfst selbst.
 
@@ -152,7 +152,7 @@ Seit Kabat-Zinn das Programm zur Stressminderung durch Achtsamkeit entwickelte, 
 
 ## Teil 7: Vier Übungen, die von Anfang an mitlaufen
 
-Neben den drei Übungen dieser Lektion gibt es vier, die du ab dem ersten Tag nutzt und die von da an neben allem anderen laufen, in jedem Kapitel. Du findest sie im Reiter Heute.
+Neben den drei Übungen dieser Lektion gibt es vier, die du ab dem ersten Tag nutzt und die von da an neben allem anderen laufen, in jedem Kapitel. Du findest sie im Training.
 
 ### Die Probenacht
 
@@ -168,7 +168,7 @@ Du wählst einen kurzen, sanften Signalton und verbindest ihn tagsüber mit dem 
 
 ### Binaurale Beats
 
-Binaurale Beats sind zwei leicht unterschiedliche Töne, einer links, einer rechts, die das Gehirn zu einem Rhythmus verbindet. Du benötigst Stereo-Kopfhörer. Du hörst sie vor dem Schlafen fünfzehn bis zwanzig Minuten oder schläfst damit ein, in der Nacht kannst du sie ganz leise auf Wiederholung laufen lassen. Im Reiter Heute findest du zwei Klänge in voller Länge: einen binauralen Beat und die Klartraum-Frequenz. Teste beide und bleibe bei dem, der dir besser bekommt.
+Binaurale Beats sind zwei leicht unterschiedliche Töne, einer links, einer rechts, die das Gehirn zu einem Rhythmus verbindet. Du benötigst Stereo-Kopfhörer. Du hörst sie vor dem Schlafen fünfzehn bis zwanzig Minuten oder schläfst damit ein, in der Nacht kannst du sie ganz leise auf Wiederholung laufen lassen. Im Training findest du zwei Klänge in voller Länge: einen binauralen Beat und die Klartraum-Frequenz. Teste beide und bleibe bei dem, der dir besser bekommt.
 
 ### So nutzt du sie
 

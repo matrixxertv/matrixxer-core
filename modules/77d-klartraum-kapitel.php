@@ -48,7 +48,7 @@ function mxkt_kap_woerter( $id ) { $n = 0; foreach ( mxkt_kap_lesen( $id )['teil
 function mxkt_kap_minuten( $id ) {
 	$w = 0; foreach ( mxkt_kap_lesen( $id )['teile'] as $t ) { foreach ( $t['abschnitte'] as $a ) { $w += count( preg_split( '/\s+/u', trim( $a['text'] ) ) ); } }
 	$lo = max( 5, (int) ( 5 * ceil( $w / 130 / 5 ) ) ); $hi = (int) ( 5 * ceil( $lo * 1.6 / 5 ) );
-	return 'Etwa ' . $lo . ' bis ' . $hi . ' Minuten, mit deinen Fragen.';
+	return 'Etwa ' . $lo . ' bis ' . $hi . ' Minuten.';
 }
 
 // Stand pro Lektion: t = Teil, a = nächster Abschnitt, fr = Fragenrunde läuft
@@ -318,8 +318,14 @@ function mxkt_unt_ue_kurz( $k ) {
 function mxkt_unt_blase_html( $html, $h = '' ) {
 	return ( '' !== $h ? '<div class="mxtf-step">' . esc_html( $h ) . '</div>' : '' ) . '<div class="mxtf-row a"><span class="mxtf-av mxtf-luna" aria-hidden="true">🌙</span><div class="mxtf-m a mxkap-m">' . $html . '</div></div>';
 }
+// Schlusssatz nach dem Unterricht: nur von Übungen im Plan sprechen, wenn wirklich welche dieser Lektion dort stehen (seit 1.977.1)
+function mxkt_unt_schluss( $k ) {
+	$im = array_intersect( mxkt_ue_der_lektion( $k ), mxkt_uplan_ids() );
+	return ( $im ? ( 1 === count( $im ) ? 'Eine Übung dieser Lektion steht jetzt in deinem Übungsplan. Wie sie läuft, besprechen wir' : count( $im ) . ' Übungen dieser Lektion stehen jetzt in deinem Übungsplan. Wie sie laufen, besprechen wir' ) : 'Damit ist der Unterricht zu dieser Lektion fertig. Was dich weiter beschäftigt, besprechen wir' )
+		. ' im Tagesgespräch, oben unter der Kachel „Training“.';
+}
 function mxkt_unt_ui( $k, $u ) {
-	if ( $u['ende'] ) { return mxkt_bubble( 'a', 'Deine Übungen stehen jetzt in deinem Übungsplan. Wie sie laufen, besprechen wir jeden Tag im Tagesgespräch, oben unter der Kachel „Training“.' ); } // seit 1.955.0: das Tagesgespräch ersetzt den freien Einzelunterricht
+	if ( $u['ende'] ) { return mxkt_bubble( 'a', mxkt_unt_schluss( $k ) ); } // seit 1.955.0: das Tagesgespräch ersetzt den freien Einzelunterricht
 	if ( false ) { // seit 1.953.0: danach freiwillig weiterreden, mit Traumtagebuch, Logbuch und Übungen
 		$f = (array) ( $u['f'] ?? array() );
 		return ( $f ? '' : mxkt_bubble( 'a', 'Der Unterricht ist geschafft. Wenn du magst, reden wir jetzt einfach weiter: über deine Träume, deine Übungen oder was dich gerade beschäftigt. Dafür schaue ich mir auch dein Traumtagebuch und dein Logbuch an. Das ist freiwillig und kostet Gesprächszeit. Mit der nächsten Lektion kannst du jederzeit weitermachen.' ) )
@@ -490,6 +496,8 @@ function mxkt_unt_frei( $k, $u, $op ) {
 function mxkt_kap_naechste( $k ) { $w = false; foreach ( mxkt_items() as $id => $x ) { if ( $w && 'training' !== $x['typ'] ) { return $x + array( 'id' => $id ); } if ( $id === $k ) { $w = true; } } return null; }
 function mxkt_unt_css() {
 	return '<style>.mxu-kopf .mxu-st{margin:0 0 6px;font-size:.85rem;font-weight:700;letter-spacing:.02em}'
+		// seit 1.977.1: Zwischenüberschriften im Unterricht dunkel, die Karte ist hell (die Lese-Karte ist dunkel und bleibt golden)
+		. 'html body .mxkt #mxu-chat .mxtf-step{color:#5a3f0c!important;-webkit-text-fill-color:#5a3f0c!important;opacity:1!important}'
 		. '.mxu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 10px}'
 		. 'button.mxu-t{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;width:100%;min-height:74px;margin:0!important;padding:12px 14px!important;text-align:left;cursor:pointer;font:inherit;line-height:1.25}'
 		. 'button.mxu-t span{display:block;line-height:1.3}'
@@ -563,8 +571,9 @@ function mxkt_kap_html( $k ) {
 	$fertig = mxkt_kap_fertig( $k ); $gelesen = $fertig || mxkt_kap_gesehen( $k ); $adm = mxkt_kap_admin_lesen(); $u = mxkt_unt( $k );
 	$begonnen = ! empty( $c ) || $st['t'] > 0 || $st['a'] > 0;
 	$li = mxkt_kap_lese_idx( $k ); $pos = array_search( $st['t'], $li, true );
-	$status = $fertig ? '✅ Lektion gelesen' . ( $u['ende'] ? ' · Unterricht beendet' : ' · Unterricht mit ' . $nm . ' freiwillig' ) : ( $gelesen ? '📖 Gelesen, jetzt kommt dein Unterricht mit ' . $nm : ( $begonnen ? ( false !== $pos ? '📖 Du liest gerade Teil ' . ( $pos + 1 ) . ' von ' . count( $li ) : '📖 Gelesen, jetzt kommt dein Unterricht mit ' . $nm ) : 'Neue Lektion' ) );
-	$h = mxkt_kap_css() . mxkt_unt_css() . '<div class="mxk-card mxu-kopf"><p class="mxu-st">' . esc_html( $status ) . '</p><div class="mxtf-kopf"><span class="mxtf-av mxtf-luna" aria-hidden="true">🌙</span><div><b>' . esc_html( $nm ) . '</b><small>' . esc_html( $it['titel'] ) . '</small></div></div><p class="mxk-small" style="margin:0">' . esc_html( $it['text'] ) . '</p></div>';
+	$status = $fertig ? '✅ Lektion gelesen' . ( $u['ende'] ? ' · Unterricht beendet' : ' · Unterricht mit ' . $nm . ' freiwillig' ) : ( $gelesen ? '📖 Gelesen · Unterricht mit ' . $nm . ' freiwillig' : ( $begonnen ? ( false !== $pos ? '📖 Du liest gerade Teil ' . ( $pos + 1 ) . ' von ' . count( $li ) : '📖 Gelesen · Unterricht mit ' . $nm . ' freiwillig' ) : 'Neue Lektion' ) );
+	$kf = 'color:#3b2a6a!important;-webkit-text-fill-color:#3b2a6a!important;opacity:1!important'; // seit 1.977.1: Farbe direkt am Text, die Kopfkarte ist hell
+	$h = mxkt_kap_css() . mxkt_unt_css() . '<div class="mxk-card mxu-kopf"><p class="mxu-st" style="' . $kf . '">' . esc_html( $status ) . '</p><div class="mxtf-kopf"><span class="mxtf-av mxtf-luna" aria-hidden="true">🌙</span><div><b>' . esc_html( $nm ) . '</b><small>' . esc_html( $it['titel'] ) . '</small></div></div><p class="mxk-small" style="margin:0;' . $kf . '">' . esc_html( $it['text'] ) . '</p></div>';
 	if ( ! $n ) { return $h . '<div class="mxk-card"><p>Der Lehrtext dieser Lektion ist noch nicht verfügbar.</p></div>'; }
 	$ue = array_values( array_filter( mxkt_ue_der_lektion( $k ), function ( $x ) use ( $items ) { return isset( $items[ $x ] ); } ) ); $zf = $gelesen || $adm; $zs = mxkt_sonder_ids( $k );
 	$auf = isset( $_GET['u'] ) || ( $gelesen && ! $fertig ) ? '' : ( $fertig ? '' : 'lt' );
@@ -809,7 +818,7 @@ function mxkt_uplan_html() {
 	foreach ( $ids as $id ) { $grp[ mxkt_zeit( $id, $items[ $id ] ) ][] = $id; $g = mxkt_uplan_heute( $id ); if ( 'ja' === $g || 'teil' === $g ) { $fertig++; } }
 	$dk = 'color:#1b1530!important;-webkit-text-fill-color:#1b1530!important;';
 	$o = '<p style="margin:0 0 2px;font-size:1.15rem;font-weight:800;' . $dk . '">📋 Mein Übungsplan</p><p style="margin:0 0 8px;font-size:.88rem;color:#4b4263!important;-webkit-text-fill-color:#4b4263!important">Heute, ' . esc_html( wp_date( 'l, j. F' ) ) . ( $ids ? ' · ' . $fertig . ' von ' . count( $ids ) . ' erledigt' : '' ) . '</p>';
-	if ( ! $ids ) { return $o . '<p style="margin:0;' . $dk . '">Gerade läuft keine Übung. Nach dem Unterricht einer Lektion kommen ihre Übungen von selbst hierher.</p>'; }
+	if ( ! $ids ) { return $o . '<p style="margin:0;' . $dk . '">Gerade läuft keine Übung. Sobald du eine Lektion gelesen hast, kommen ihre festen Übungen von selbst hierher.</p>'; }
 	foreach ( array( 'morgen', 'tag', 'abend', 'nacht' ) as $z ) {
 		if ( empty( $grp[ $z ] ) ) { continue; }
 		$o .= '<p style="margin:10px 0 0;font-weight:800;' . $dk . '">' . ( $b[ $z ][0] ?? '' ) . ' ' . esc_html( $b[ $z ][1] ?? '' ) . '</p>';

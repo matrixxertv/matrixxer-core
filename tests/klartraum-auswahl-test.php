@@ -67,7 +67,7 @@ update_user_meta( 1, 'mxkl_prog', array( 'done' => array( 'l1_1' => array( 'ts' 
 pruefe( 0 === mxkt_kurswochen() && array() === mxkt_rueck_faellig(), 'Nach 6 Tagen noch kein Rückblick' );
 update_user_meta( 1, 'mxkl_prog', array( 'done' => array( 'l1_1' => array( 'ts' => $heute0 - 7 * 86400, 'score' => null, 'res' => 'x' ) ) ) );
 $f = mxkt_rueck_faellig(); pruefe( 1 === mxkt_kurswochen() && 1 === count( $f ) && 'woche' === $f[0][0], 'Nach 7 Tagen ist der Wochenrückblick fällig' );
-pruefe( false !== strpos( mxkt_rueck_hinweis(), 'Dein Wochenrückblick ist da' ), 'Hinweis auf der Startseite' );
+pruefe( false !== strpos( mxkt_rueck_hinweis(), '>Wochenrückblick ›</a>' ), 'Hinweis auf der Startseite' );
 $id = mxkt_rueck_speichern( 'woche', 1, array( array( 'r' => 'a', 't' => 'Was lief gut?' ), array( 'r' => 'u', 't' => 'Die Achtsamkeit.' ) ) );
 pruefe( '' !== $id && array() === mxkt_rueck_faellig(), 'Nach dem Rückblick nichts mehr fällig' );
 mxkt_rueck_zusammen( $id ); pruefe( '' !== mxkt_rueck_liste()[0]['s'], 'Zusammenfassung wird gespeichert (auch ohne KI)' );
