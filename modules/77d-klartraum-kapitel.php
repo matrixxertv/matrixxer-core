@@ -331,7 +331,7 @@ function mxkt_unt_ui( $k, $u ) {
 			'wahl' => 'Jetzt stelle ich dir zwei, drei Fragen. Danach sage ich dir, welche Übungen gerade am besten zu dir passen.',
 			'immer' => 'Alle Übungen dieser Lektion gehören fest dazu. Ich stelle dir zwei, drei Fragen, damit du sie gut in deinen Tag einbaust und typische Fehler vermeidest.',
 			'ohne' => 'Ich stelle dir zwei, drei Fragen zur Lektion, damit sich das Wichtigste bei dir setzt.' );
-		return mxkt_bubble( 'a', $ein[ $md ] . ( mxkt_kap_fertig( $k ) ? '' : ' Erst dann geht es mit der nächsten Lektion weiter.' ) ) . '<div class="mxkap-bt"><button type="button" class="mxk-btn" data-uop="start">Unterricht beginnen</button></div>';
+		return mxkt_bubble( 'a', $ein[ $md ] . ' Der Unterricht ist freiwillig, mit der nächsten Lektion kannst du jederzeit weitermachen.' ) . '<div class="mxkap-bt"><button type="button" class="mxk-btn" data-uop="start">Unterricht beginnen</button></div>';
 	}
 	return '<div class="mxkap-ui"><textarea id="mxu-q" maxlength="2000" placeholder="Deine Antwort …"></textarea><div class="mxkap-bt"><button type="button" class="mxk-btn" data-uop="antwort">Senden</button><button type="button" class="mxk-btn mxk-btn2" data-uop="ende">Unterricht beenden</button></div></div>';
 }
@@ -341,7 +341,7 @@ function mxkt_unt_html( $k, $offen ) {
 	if ( ! $fertig && ! $adm ) { return '<div class="mxk-card mxu-unt mxu-zu"><b>💬 Mein Unterricht mit ' . esc_html( $nm ) . '</b><small>Beginnt, sobald du die Lektion gelesen hast.</small></div>'; }
 	$u = mxkt_unt( $k ); $items = mxkt_items();
 	$titel = $u['ende'] ? '💬 Unterricht nachlesen' : '💬 Mein Unterricht mit ' . $nm;
-	$sub = $u['ende'] ? 'Beendet am ' . wp_date( 'j.n.Y', (int) $u['ende'] ) : ( $u['start'] ? 'Läuft gerade' : 'Das Wichtigste, deine Übungen und ein kurzes Gespräch, danach geht es weiter' );
+	$sub = $u['ende'] ? 'Beendet am ' . wp_date( 'j.n.Y', (int) $u['ende'] ) : ( $u['start'] ? 'Läuft gerade' : 'Freiwillig: das Wichtigste, deine Übungen und ein kurzes Gespräch' );
 	$h = '<details class="mxk-card mxu-unt" id="mxu-unt"' . ( $offen ? ' open' : '' ) . '><summary><b>' . esc_html( $titel ) . '</b><small>' . esc_html( $sub . ( $adm && ! $fertig ? ' · Admin-Vorschau' : '' ) ) . '</small></summary><div class="mxu-ub">';
 	$h .= '<div class="mxtf-chat mxu-chat" id="mxu-chat">' . mxkt_kap_blase_a( mxkt_unt_zus_text( $k ), '1 · Das Wichtigste der Lektion' ) . mxkt_unt_ue_lang( $k ) . '<div class="mxtf-step">3 · ' . ( 'start' === mxkt_unt_modus( $k ) ? 'Unser Kennenlernen' : 'Unser Gespräch' ) . '</div>';
 	foreach ( (array) $u['m'] as $x ) { $h .= mxkt_bubble( 'u' === ( $x['r'] ?? '' ) ? 'u' : 'a', (string) ( $x['t'] ?? '' ) ); }
@@ -563,7 +563,7 @@ function mxkt_kap_html( $k ) {
 	$fertig = mxkt_kap_fertig( $k ); $gelesen = $fertig || mxkt_kap_gesehen( $k ); $adm = mxkt_kap_admin_lesen(); $u = mxkt_unt( $k );
 	$begonnen = ! empty( $c ) || $st['t'] > 0 || $st['a'] > 0;
 	$li = mxkt_kap_lese_idx( $k ); $pos = array_search( $st['t'], $li, true );
-	$status = $fertig ? '✅ Lektion beendet' . ( $u['ende'] ? ' · Unterricht beendet' : '' ) : ( $gelesen ? '📖 Gelesen, jetzt kommt dein Unterricht mit ' . $nm : ( $begonnen ? ( false !== $pos ? '📖 Du liest gerade Teil ' . ( $pos + 1 ) . ' von ' . count( $li ) : '📖 Gelesen, jetzt kommt dein Unterricht mit ' . $nm ) : 'Neue Lektion' ) );
+	$status = $fertig ? '✅ Lektion gelesen' . ( $u['ende'] ? ' · Unterricht beendet' : ' · Unterricht mit ' . $nm . ' freiwillig' ) : ( $gelesen ? '📖 Gelesen, jetzt kommt dein Unterricht mit ' . $nm : ( $begonnen ? ( false !== $pos ? '📖 Du liest gerade Teil ' . ( $pos + 1 ) . ' von ' . count( $li ) : '📖 Gelesen, jetzt kommt dein Unterricht mit ' . $nm ) : 'Neue Lektion' ) );
 	$h = mxkt_kap_css() . mxkt_unt_css() . '<div class="mxk-card mxu-kopf"><p class="mxu-st">' . esc_html( $status ) . '</p><div class="mxtf-kopf"><span class="mxtf-av mxtf-luna" aria-hidden="true">🌙</span><div><b>' . esc_html( $nm ) . '</b><small>' . esc_html( $it['titel'] ) . '</small></div></div><p class="mxk-small" style="margin:0">' . esc_html( $it['text'] ) . '</p></div>';
 	if ( ! $n ) { return $h . '<div class="mxk-card"><p>Der Lehrtext dieser Lektion ist noch nicht verfügbar.</p></div>'; }
 	$ue = array_values( array_filter( mxkt_ue_der_lektion( $k ), function ( $x ) use ( $items ) { return isset( $items[ $x ] ); } ) ); $zf = $gelesen || $adm; $zs = mxkt_sonder_ids( $k );
@@ -586,7 +586,7 @@ function mxkt_kap_html( $k ) {
 	$uh = mxkt_hell( $ue || $zs ? mxkt_unt_ue_html( $k ) . mxkt_zuklappen_knopf() : '<p style="margin:0">Zu dieser Lektion gehören keine eigenen Übungen. Deine laufenden Übungen findest du im Training.</p>' );
 	$tr = mxkt_uplan_block(); // seit 1.955.0: Plan und Tagesgespräch direkt hier, ohne Seitenwechsel
 	foreach ( array( 'lt' => $lt, 'zus' => $zus, 'ue' => $uh, 'tr' => $tr ) as $p => $inh ) { $h .= '<div class="mxu-pan" id="mxu-p-' . $p . '"' . ( $auf === $p ? '' : ' hidden' ) . '>' . $inh . '</div>'; }
-	$h .= mxkt_unt_html( $k, isset( $_GET['u'] ) || ( $gelesen && ! $u['ende'] && ! $fertig ) || ( $u['start'] && ! $u['ende'] ) );
+	$h .= mxkt_unt_html( $k, isset( $_GET['u'] ) || ( $gelesen && ! $u['ende'] && ! $u['start'] && ! mxkt_unt_alt_fertig( $k ) ) || ( $u['start'] && ! $u['ende'] ) );
 	$nx = $fertig ? mxkt_kap_naechste( $k ) : null;
 	if ( $nx ) { $h .= '<a class="mxk-btn mxu-weiter" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $nx['id'] ) ) ) . '">Weiter: ' . esc_html( $nx['titel'] ) . ' ›</a>'; }
 	return $h . mxkt_kacheln_js() . mxkt_unt_js( $k ) . mxkt_zuklappen_js() . mxkt_uc_js();
@@ -597,13 +597,16 @@ add_action( 'wp_ajax_mxkt_kap', function () {
 	$k = sanitize_key( $_POST['k'] ?? '' ); $items = mxkt_items();
 	if ( ! mxkt_kap_ist( $k ) || ! isset( $items[ $k ] ) || ! mxkt_frei( $k ) ) { wp_send_json_error( 'Lektion nicht gefunden.' ); }
 	$op = sanitize_key( $_POST['op'] ?? '' ); $d = mxkt_kap_lesen( $k ); $n = count( $d['teile'] ); if ( ! $n ) { wp_send_json_error( 'Der Lehrtext ist noch nicht verfügbar.' ); }
-	if ( mxkt_kap_fertig( $k ) ) { wp_send_json_error( 'Diese Lektion ist schon abgeschlossen. Du findest sie oben unter „Lehrtext“.' ); }
 	if ( 'weiter' !== $op ) { wp_send_json_error( 'Unbekannte Aktion.' ); }
-	if ( mxkt_kap_gesehen( $k ) ) { wp_send_json_success( array( 'html' => '', 'ui' => '', 'pr' => '', 'ende' => true, 'go' => mxkt_url( array( 'v' => 'gespraech', 'k' => $k, 'u' => 1 ) ) ) ); }
+	if ( mxkt_kap_gesehen( $k ) ) { // seit 1.973.0 ist eine gelesene Lektion auch geschafft
+ wp_send_json_success( array( 'html' => '', 'ui' => '', 'pr' => '', 'ende' => true, 'go' => mxkt_url( array( 'v' => 'gespraech', 'k' => $k, 'u' => 1 ) ) ) ); }
 	$st = mxkt_kap_norm( $k, mxkt_kap_stand( $k ) ); $c = mxkt_chat( $k ); $html = '';
 	if ( ! $c ) { $c[] = array( 'r' => 's', 't' => 'Lektion begonnen', 'ts' => time() ); mxkt_chat_save( $k, $c ); }
 	if ( $st['t'] >= $n ) { // alles gelesen: weiter zum Unterricht, abgeschlossen ist die Lektion erst nach dem Unterricht
 		mxkt_kap_stand_save( $k, $st ); mxkt_kap_gesehen_set( $k );
+		// seit 1.973.0: gelesen heißt geschafft, der Unterricht mit Luna ist freiwillig; die festen Übungen kommen gleich in den Übungsplan
+		$pg = mxkt_prog(); if ( ! isset( $pg['done'][ $k ] ) ) { $pg['done'][ $k ] = array( 'ts' => time(), 'score' => null, 'res' => 'Gelesen am ' . wp_date( 'j.n.Y' ) . '.' ); mxkt_prog_save( $pg ); }
+		if ( function_exists( 'mxkt_uplan_lektion_auf' ) ) { mxkt_uplan_lektion_auf( $k ); }
 		wp_send_json_success( array( 'html' => '', 'ui' => '', 'pr' => '', 'ende' => true, 'go' => mxkt_url( array( 'v' => 'gespraech', 'k' => $k, 'u' => 1 ) ) ) );
 	}
 	$teil = $d['teile'][ $st['t'] ]; $ab = $teil['abschnitte'][ $st['a'] ] ?? null; if ( ! $ab ) { wp_send_json_error( 'Abschnitt nicht gefunden.' ); }
@@ -998,3 +1001,6 @@ function mxkt_ue_schritte( $uid ) {
 	return $o;
 }
 function mxkt_ue_volltext( $uid ) { $s = mxkt_ue_schritte( $uid ); array_pop( $s ); array_shift( $s ); return (string) preg_replace( '/^###\s+/mu', '', implode( "\n\n", $s ) ); }
+
+// Seit 1.973.0: Lektionen, die schon vor dem Umbau abgeschlossen waren (Unterricht vorbei), öffnen den Unterricht nicht mehr von selbst
+function mxkt_unt_alt_fertig( $k ) { $d = mxkt_prog()['done'][ $k ] ?? null; return is_array( $d ) && 0 !== strpos( (string) ( $d['res'] ?? '' ), 'Gelesen' ); }

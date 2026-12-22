@@ -47,7 +47,7 @@ function mxkt_plan() {
 			'w3' => $T( 'achtsam', 'Theta-Schwelle beobachten', 'Im Bett ruhig liegen und Bilder, Klänge und Vibrationen wie ein Zuschauer betrachten. Ein kleines Stück Aufmerksamkeit bleibt wach: Was sehe ich gerade? So bleibst du an der Schwelle, die für WILD, hypnagoge Zustände und Astralreisen der Zugang ist.', 7 ),
 			'w4' => $T( 'achtsam', 'Gamma-Meditation (zehn Minuten)', 'Zehn Minuten sitzen und die Aufmerksamkeit auf den Atem oder auf ein warmes Gefühl für dich und andere Menschen richten. Wenn Gedanken kommen, kehrst du zurück. Diese Konzentration und Offenheit gehört zu den Zuständen, in denen Gamma-Aktivität gefunden wurde, und stärkt deine Klarheit im Traum.', 7 ),
 			'w5' => $T( 'achtsam', 'Tiefschlaf schützen', 'Eine Woche feste Schlafzeiten, kühles und dunkles Zimmer, kein Alkohol am Abend und keine schwere Mahlzeit spät. So bekommst du in der ersten Nachthälfte den Tiefschlaf (Delta) und in der zweiten lange Traumphasen. Trage täglich ein, wie du geschlafen hast.', 7 ),
-			'g_p' => $P( 'achtsam', 'Meilenstein Kapitel 1: Grundlagen', 'Sechs kurze Fragen zu den Grundlagen: Klartraum, Schlafphasen, Schlafzyklus, Schlafparalyse und der Einstieg. Bestanden ab 5 richtigen Antworten.' ),
+			'g_p' => $P( 'achtsam', 'Meilenstein Kapitel 1: Grundlagen', 'Ein ruhiger Blick auf deinen Stand nach den Grundlagen: welche Lektionen du gelesen hast und welche Übungen schon laufen.' ),
 		) ),
 		'kapitel2' => array( 'titel' => 'Kapitel 2: Traumerinnerung', 'ziel' => 'Verstehen, warum Träume verschwinden, ein Traumtagebuch führen und mit klassischen Techniken und Hilfsmitteln deine Erinnerung Schritt für Schritt steigern.', 'items' => array(
 			'l2_1' => $L( '2.1 Warum wir Träume vergessen', 'Wie Erinnerung funktioniert und was sie bremst: Alkohol, Marihuana, kreisende Gedanken, Müdigkeit, Schlaftabletten, Ängste und Depressionen.' ),
@@ -379,7 +379,7 @@ function mxkt_wahlfrei( $it, $p = null ) {
 	if ( ! $k || 'training' !== $it['typ'] || ! empty( $it['eigen'] ) || ( mxkt_kern_arten()[ $it['modul'] ] ?? '' ) !== $it['art'] ) { return false; }
 	return ! in_array( $it['id'], $k, true ) && ! isset( $p['start'][ $it['id'] ] ) && ! in_array( $it['id'], array( 'c0a', 'c0b', 'k0e', 'k0s', 'k0b' ), true );
 }
-function mxkt_aktuell() { $p = mxkt_prog(); foreach ( mxkt_items() as $id => $it ) { if ( ! in_array( $it['modul'], mxkt_neue_kap(), true ) && empty( $it['eigen'] ) ) { continue; } if ( 'training' === $it['typ'] && ( empty( $it['eigen'] ) || ! empty( $it['frei'] ) ) ) { continue; } if ( ! isset( $p['done'][ $id ] ) && ! mxkt_wahlfrei( $it, $p ) ) { return $it; } } return null; } // seit 1.954.0: Zusatzübungen aus dem Unterricht (frei) laufen nebenher und halten nichts auf
+function mxkt_aktuell() { $p = mxkt_prog(); foreach ( mxkt_items() as $id => $it ) { if ( ! in_array( $it['modul'], mxkt_neue_kap(), true ) && empty( $it['eigen'] ) ) { continue; } if ( 'training' === $it['typ'] && ( empty( $it['eigen'] ) || ! empty( $it['frei'] ) ) ) { continue; } if ( ! isset( $p['done'][ $id ] ) && ! mxkt_wahlfrei( $it, $p ) && ! ( function_exists( 'mxkt_kap_ist' ) && mxkt_kap_ist( $id ) && mxkt_kap_gesehen( $id ) ) ) { return $it; } } return null; } // seit 1.954.0: Zusatzübungen aus dem Unterricht (frei) laufen nebenher und halten nichts auf
 // Parallele Übungen: Zusätzlich zur aktuellen Übung kannst du weitere Übungen aus DERSELBEN Klasse gleichzeitig üben
 function mxkt_aktive() {
 	$p = mxkt_prog(); $items = mxkt_items(); $o = array(); $a = mxkt_aktuell();
@@ -561,7 +561,7 @@ function mxkt_wissensfragen() {
 
 function mxkt_pruef_prompt( $it ) {
 	$p = mxkt_prog(); $o = "Das ist ihr Meilenstein. Er ist KEINE Prüfung: Niemand besteht oder fällt durch, es ist ein ehrlicher Blick auf ihren Weg, und sie kommt in jedem Fall weiter. Sag ihr das, wenn sie unsicher ist. Würdige, was schon da ist, benenne ehrlich, was noch fehlt, und finde mit ihr die Gründe. Schlage einen anderen Weg vor, wenn etwas nicht klappt (andere Methode, mehr Tage, kleinere Schritte). Sei ehrlich und aufbauend.\n";
-	$fr = mxkt_wissensfragen()[ $it['id'] ] ?? null;
+	$fr = null; // seit 1.973.0 kein Quiz mehr (die Fragen bleiben in mxkt_wissensfragen erhalten)
 	if ( ! $fr ) { list( , $z ) = mxkt_krit( $it['id'] ); foreach ( $z as $x ) { $o .= ( $x[0] ? '- erfüllt: ' : '- noch offen: ' ) . $x[1] . "\n"; } }
 	elseif ( ! empty( $p['pruef_hinweis'][ $it['id'] ] ) ) { $o .= 'Ihr letzter Versuch: ' . $p['pruef_hinweis'][ $it['id'] ] . "\n"; }
 	if ( 'h_p' === $it['id'] ) { $o .= "Hat sie noch keinen Klartraum, lass sie nicht aufgeben: mache mit ihr kurz die Fehlersuche (Erinnerung, Schlaf, Absicht, Technik, Nächte pro Woche) und gib ihr per [[UEBUNG: …]] einen neuen Nachtplan für zwei Wochen (Art technik, 7 Tage). Die Übung steht dann vor dem Meilenstein.\n"; }
@@ -571,7 +571,13 @@ function mxkt_pruef_prompt( $it ) {
 function mxkt_krit( $id ) {
 	$p = mxkt_prog(); $items = mxkt_items(); $z = array();
 	$echt = function ( $art ) use ( $p, $items ) { $o = array(); foreach ( $items as $i => $x ) { if ( 'training' === $x['typ'] && $x['art'] === $art && isset( $p['done'][ $i ] ) && 0 !== strpos( (string) $p['done'][ $i ]['res'], 'Übersprungen' ) ) { $o[] = $i; } } return $o; };
-	if ( 'e_p' === $id ) {
+	if ( 'g_p' === $id ) { // seit 1.973.0 ohne Quiz
+		$lk = array(); $ue = 0; foreach ( $items as $i => $x ) { if ( 'kapitel1' === $x['modul'] && 'lektion' === $x['typ'] ) { $lk[] = $i; } }
+		$gl = 0; foreach ( $lk as $i ) { if ( isset( $p['done'][ $i ] ) || ( function_exists( 'mxkt_kap_gesehen' ) && mxkt_kap_gesehen( $i ) ) ) { $gl++; } }
+		foreach ( $items as $i => $x ) { if ( 'training' === $x['typ'] && empty( $x['eigen'] ) && in_array( mxkt_ue_lek( $i ), $lk, true ) && ( isset( $p['done'][ $i ] ) || in_array( $i, (array) ( $p['aktiv'] ?? array() ), true ) ) ) { $ue++; } }
+		$z[] = array( $gl >= count( $lk ), 'Lektionen der Grundlagen gelesen: ' . $gl . ' von ' . count( $lk ) );
+		$z[] = array( $ue >= 1, 'Übungen aus den Grundlagen, die laufen oder geschafft sind: ' . $ue );
+	} elseif ( 'e_p' === $id ) {
 		$tr = mxkt_traeume( 7 ); $n = 0; foreach ( $tr as $x ) { if ( 'nichts' !== $x['art'] ) { $n++; } }
 		$z[] = array( $n >= 4, 'Erinnerung an etwas im Traumprotokoll in den letzten 7 Tagen: ' . $n . ' von mindestens 4 Morgen' );
 	} elseif ( 'c_p' === $id ) {
@@ -607,7 +613,7 @@ function mxkt_krit( $id ) {
 	return array( $ok, $z );
 }
 function mxkt_pruefung_html( $it ) {
-	$p = mxkt_prog(); $id = $it['id']; $dn = $p['done'][ $id ] ?? null; $fr = mxkt_wissensfragen()[ $id ] ?? null;
+	$p = mxkt_prog(); $id = $it['id']; $dn = $p['done'][ $id ] ?? null; $fr = null;
 	$h = '<div class="mxk-card mxkt-akt"><p style="margin:0 0 6px"><span class="mxkt-tag">📝 Meilenstein</span></p><h3 style="margin:0 0 6px">' . esc_html( $it['titel'] ) . '</h3><p>' . esc_html( $it['text'] ) . '</p><p class="mxk-small">Das ist keine Prüfung. Es ist ein ehrlicher Blick auf deinen Weg, und du kommst in jedem Fall weiter.</p>';
 	if ( $dn ) { return $h . '<p style="font-weight:700;color:#1f7a3d;margin:0">✅ ' . esc_html( $dn['res'] ) . '</p></div>'; }
 	$vers = (int) ( $p['pruef'][ $id ] ?? 0 );
@@ -631,7 +637,7 @@ add_action( 'admin_post_mxkt_pruefung', function () {
 	mxkt_post_ok(); $id = sanitize_key( $_POST['id'] ?? '' ); $items = mxkt_items();
 	if ( ! isset( $items[ $id ] ) || 'pruefung' !== $items[ $id ]['typ'] ) { mxkt_zurueck(); }
 	$p = mxkt_prog(); if ( isset( $p['done'][ $id ] ) ) { mxkt_zurueck(); }
-	$fr = mxkt_wissensfragen()[ $id ] ?? null; $p['pruef'][ $id ] = (int) ( $p['pruef'][ $id ] ?? 0 ) + 1;
+	$fr = null; $p['pruef'][ $id ] = (int) ( $p['pruef'][ $id ] ?? 0 ) + 1;
 	if ( $fr ) {
 		$r = 0; $falsch = array(); foreach ( $fr as $qi => $q ) { if ( isset( $_POST[ 'a' . $qi ] ) && (int) $_POST[ 'a' . $qi ] === (int) $q[2] ) { $r++; } else { $falsch[] = $q[0] . ' ' . $q[3]; } }
 		$ok = $r >= count( $fr ) - 1; $res = $r . ' von ' . count( $fr ) . ' richtig';
@@ -1490,9 +1496,11 @@ function mxkt_l_gespraeche( $k ) {
 	$items = mxkt_items(); $p = mxkt_prog(); $akt = mxkt_aktuell(); $nm = mxkt_name();
 	// Seit 1.950.0: Was rechts offen ist, ist links markiert. Eine offene Übung steht eingerückt unter ihrer Lektion, „Übungen“ oben ist mit markiert.
 	$ou = mxkt_offene_ue(); $ol = '' !== $ou ? mxkt_ue_lek( $ou ) : ( isset( $items[ $k ] ) && 'lektion' === $items[ $k ]['typ'] ? $k : '' ); if ( '' !== $ou && 'zusatz' === sanitize_key( wp_unslash( $_GET['k'] ?? '' ) ) ) { $k = 'zusatz'; }
-	$row = function ( $id, $ico, $titel, $sub, $frei = true, $tip = '', $ok = false ) use ( $k ) {
+	$row = function ( $id, $ico, $titel, $sub, $frei = true, $tip = '', $ok = false ) use ( $k, $akt ) {
+		$emp = $akt && $akt['id'] === $id && $id !== $k; // seit 1.973.0: die empfohlene nächste Lektion ist golden markiert
+		if ( $emp ) { $sub = '' !== $sub ? $sub : 'Empfohlen als Nächstes'; }
 		$t = $frei ? '<a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $id ) ) ) . '">' . esc_html( $titel ) . '</a>' : '<span class="mxlu-g">' . esc_html( $titel ) . '</span>';
-		return '<div class="mxlu-r' . ( $id === $k ? ' mxlu-an' : '' ) . ( $ok ? ' mxlu-ok' : '' ) . '"' . ( '' !== $tip ? ' title="' . esc_attr( $tip ) . '"' : '' ) . '><span class="mxlu-d" aria-hidden="true">' . $ico . '</span><div class="mxlu-t">' . $t . ( '' !== $sub ? '<small>' . esc_html( $sub ) . '</small>' : '' ) . '</div></div>';
+		return '<div class="mxlu-r' . ( $id === $k ? ' mxlu-an' : '' ) . ( $ok ? ' mxlu-ok' : '' ) . ( $emp ? ' mxlu-emp' : '' ) . '"' . ( $emp ? ' style="background:rgba(217,185,95,.16);box-shadow:inset 3px 0 0 #d9b95f;border-radius:8px"' : '' ) . ( '' !== $tip ? ' title="' . esc_attr( $tip ) . '"' : '' ) . '><span class="mxlu-d" aria-hidden="true">' . $ico . '</span><div class="mxlu-t">' . $t . ( '' !== $sub ? '<small>' . esc_html( $sub ) . '</small>' : '' ) . '</div></div>';
 	};
 	$b = '<div class="mxlg-top">' . $row( 'lehrplan', '📋', 'Lehrplan', '' ) . $row( 'zusatz', '🏋️', 'Übungen', '' ) . $row( 'lehrtexte', '📖', 'Lehrtexte', '' ) . $row( 'zusammenfassungen', '📝', 'Zusammenfassungen', '' ) . '</div>';
 	$offen = '' !== $ou ? mxkt_ue_kap( $ou ) : ( isset( $items[ $k ] ) ? $items[ $k ]['modul'] : ( $akt ? $akt['modul'] : '' ) );
@@ -1527,9 +1535,10 @@ function mxkt_l_mobil() {
 	$k = isset( $_GET['k'] ) ? sanitize_key( wp_unslash( $_GET['k'] ) ) : ''; if ( 'ue' === sanitize_key( wp_unslash( $_GET['von'] ?? '' ) ) ) { $k = 'zusatz'; }
 	$ou = mxkt_offene_ue(); $ol = '' !== $ou ? mxkt_ue_lek( $ou ) : ( isset( $items[ $k ] ) && 'lektion' === $items[ $k ]['typ'] ? $k : '' ); if ( '' !== $ou && 'zusatz' === sanitize_key( wp_unslash( $_GET['k'] ?? '' ) ) ) { $k = 'zusatz'; } // seit 1.950.0 wie am Desktop
 	$lb = isset( $items[ $k ] ) ? $items[ $k ]['titel'] : ( 'woche' === $k ? 'Wochenrückblick' : ( mxkt_mw_nr( $k ) ? 'Meilenstein ' . mxkt_mw_nr( $k ) : ( 'lehrplan' === $k ? 'Lehrplan' : ( 'lehrtexte' === $k ? 'Lehrtexte' : ( 'zusammenfassungen' === $k ? 'Zusammenfassungen' : ( 'zusatz' === $k ? ( '' !== $ou ? mxkt_ue_name( $ou ) : 'Übungen' ) : ( 'frei' === $k ? 'Frei sprechen' : ( $akt ? $akt['titel'] : 'Lektionen' ) ) ) ) ) ) ) );
-	$row = function ( $id, $ico, $titel, $sub, $frei = true, $tip = '', $ok = false ) use ( $k ) {
+	$row = function ( $id, $ico, $titel, $sub, $frei = true, $tip = '', $ok = false ) use ( $k, $akt ) {
+		$emp = $akt && $akt['id'] === $id && $id !== $k; if ( $emp ) { $sub = '' !== $sub ? $sub : 'Empfohlen als Nächstes'; }
 		$in = '<span class="mxlm-i" aria-hidden="true">' . $ico . '</span><span class="mxlm-t"><b>' . esc_html( $titel ) . '</b>' . ( '' !== $sub ? '<small>' . esc_html( $sub ) . '</small>' : '' ) . '</span>';
-		return $frei ? '<a class="mxlm-r' . ( $id === $k ? ' an' : '' ) . ( $ok ? ' ok' : '' ) . '" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $id ) ) ) . '">' . $in . '</a>' : '<span class="mxlm-r zu">' . $in . '</span>';
+		return $frei ? '<a class="mxlm-r' . ( $id === $k ? ' an' : '' ) . ( $ok ? ' ok' : '' ) . ( $emp ? ' emp' : '' ) . '"' . ( $emp ? ' style="background:rgba(217,185,95,.16);box-shadow:inset 3px 0 0 #d9b95f"' : '' ) . ' href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $id ) ) ) . '">' . $in . '</a>' : '<span class="mxlm-r zu">' . $in . '</span>';
 	};
 	$bt = function ( $id, $ico, $titel, $sub ) use ( $k ) {
 		return '<a class="mxlm-bt' . ( $id === $k ? ' an' : '' ) . '" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $id ) ) ) . '"><span aria-hidden="true">' . $ico . '</span><b>' . esc_html( $titel ) . '</b></a>';
@@ -1847,6 +1856,7 @@ function mxkt_frei( $id ) {
 	$x0 = mxkt_items()[ $id ] ?? null; if ( mxkt_alt_gesperrt( $x0 ) ) { return false; }
 	if ( in_array( $id, array( 'c0a', 'k0e', 'k0s', 'k0b' ), true ) ) { return true; }
 	if ( current_user_can( 'manage_options' ) ) { return true; }
+	if ( $x0 && 'training' !== $x0['typ'] && in_array( $x0['modul'], mxkt_neue_kap(), true ) ) { return true; } // seit 1.973.0: alle Lektionen jederzeit offen, die empfohlene ist golden markiert
 	$p = mxkt_prog(); $a = mxkt_aktuell();
 	$x = mxkt_items()[ $id ] ?? null;
 	return isset( $p['done'][ $id ] ) || ( $a && $a['id'] === $id ) || in_array( $id, (array) ( $p['aktiv'] ?? array() ), true ) || ( $x && mxkt_wahlfrei( $x, $p ) ) || ( $x && 'kapitel3' === $x['modul'] && 'training' === $x['typ'] && 'check' === $x['art'] && isset( $p['done']['l3_3'] ) ) || ( $x && 'kapitel1' === $x['modul'] && 'training' === $x['typ'] && 0 === strpos( $id, 'w' ) && isset( $p['done']['l1_3'] ) ) || ( $x && 'kapitel5' === $x['modul'] && 'training' === $x['typ'] && 'technik' === $x['art'] && isset( $p['done']['l5_1'] ) ) || ( $x && 'kapitel6' === $x['modul'] && 'training' === $x['typ'] && isset( $p['done']['l6_1'] ) ) || ( $x && 'kapitel7' === $x['modul'] && 'training' === $x['typ'] && isset( $p['done'][ in_array( $x['art'], array( 'probe', 'achtsam' ), true ) ? 'l7_1' : 'h_p' ] ) ) || ( $x && 'kapitel8' === $x['modul'] && 'training' === $x['typ'] && isset( $p['done']['l8_1'] ) ) || ( $x && 'kapitel9' === $x['modul'] && 'training' === $x['typ'] && isset( $p['done']['l9_1'] ) ) || ( $x && 'kapitel10' === $x['modul'] && 'training' === $x['typ'] && isset( $p['done']['l10_1'] ) ) || ( $x && 'kapitel11' === $x['modul'] && 'training' === $x['typ'] && isset( $p['done']['l11_1'] ) );

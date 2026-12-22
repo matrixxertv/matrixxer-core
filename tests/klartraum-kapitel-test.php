@@ -79,7 +79,7 @@ pruefe( ! mxkt_kap_fertig( $id ), 'Noch nicht abgeschlossen' );
 $d1 = count( $d['teile'][1]['abschnitte'] ); for ( $i = 0; $i < $d1; $i++ ) { $r = ruf( array( 'k' => $id, 'op' => 'weiter' ) ); }
 pruefe( ! mxkt_kap_fertig( $id ) && 2 === mxkt_kap_stand( $id )['t'] && false !== strpos( $r['data']['ui'], 'weiter zum Unterricht' ), 'Alles gelesen: Knopf weiter zum Unterricht' );
 $r = ruf( array( 'k' => $id, 'op' => 'weiter' ) );
-pruefe( $r['success'] && ! empty( $r['data']['ende'] ) && mxkt_kap_gesehen( $id ) && ! mxkt_kap_fertig( $id ) && false !== strpos( (string) $r['data']['go'], 'u=1' ), 'Gelesen: es geht zum Unterricht, abgeschlossen ist die Lektion erst danach' );
+pruefe( $r['success'] && ! empty( $r['data']['ende'] ) && mxkt_kap_gesehen( $id ) && mxkt_kap_fertig( $id ) && false !== strpos( (string) $r['data']['go'], 'u=1' ), 'Gelesen: Lektion geschafft, der freiwillige Unterricht wird angeboten (seit 1.973.0)' );
 $nach = mxkt_kap_nachlesen( $id, mxkt_kap_stand( $id ) ); pruefe( false !== strpos( $nach, esc_html( $d['teile'][0]['titel'] ) ) && false !== strpos( $nach, esc_html( $d['teile'][1]['titel'] ) ), 'Lehrtext nachlesen erscheint nach dem ersten Durchgang mit allen Teilen' );
 pruefe( ! mxkt_ende_chat( mxkt_chat( $id ) ), 'Vor dem Unterricht noch kein Ende-Marker' );
 $nach = mxkt_kap_nachlesen( $id, mxkt_kap_stand( $id ) ); pruefe( false !== strpos( $nach, esc_html( $d['teile'][1]['titel'] ) ), 'Nachlesen zeigt nach Abschluss alles' );
@@ -312,4 +312,11 @@ $se = mxkt_system( 'e2p' ); pruefe( false !== strpos( $se, 'DER ÜBUNGSTEXT' ) &
 mxkt_chat_save( 'e1', array() ); $u2 = mxkt_uc_html( 'e1' );
 pruefe( false !== strpos( $u2, 'max-height:min(60vh,420px);overflow-y:auto' ) && 1 === substr_count( $u2, 'data-uc="weiter"' ) && substr_count( $u2, 'class="mxuc-sc" hidden' ) >= 3 && false !== strpos( $u2, '<b style="display:block' ), 'Übung starten: Chatfenster mit fester Höhe, Abschnitte als Nachrichten mit Überschrift' );
 pruefe( false === strpos( mxkt_ue_volltext( 'e1' ), '###' ) && false !== strpos( mxkt_ue_volltext( 'e1' ), 'Häufige Fehler' ), 'Übungstext für Luna ohne Formatzeichen, vollständig' );
+// Seit 1.973.0: alle Lektionen offen, empfohlene golden, Unterricht freiwillig, kein Quiz
+$GLOBALS['MXT_ADMIN'] = false; $_GET = array();
+pruefe( mxkt_frei( 'l11_1' ) && mxkt_frei( 'l5_3' ) && mxkt_frei( 'y_a' ), 'Alle Lektionen und Auswertungen sind jederzeit offen' );
+$ak = mxkt_aktuell(); pruefe( $ak && ! mxkt_kap_gesehen( $ak['id'] ) && ! isset( mxkt_prog()['done'][ $ak['id'] ] ), 'Empfohlen ist die erste noch nicht gelesene Lektion' );
+$mn = mxkt_l_gespraeche( 'l1_1' ); pruefe( false !== strpos( $mn, 'mxlu-emp' ) && false !== strpos( $mn, 'Empfohlen als Nächstes' ) && false !== strpos( mxkt_l_mobil(), ' emp"' ), 'Menü: empfohlene Lektion golden markiert (Desktop und Handy)' );
+$GLOBALS['MXT_ADMIN'] = true; $pq = mxkt_pruefung_html( mxkt_items()['g_p'] ); $GLOBALS['MXT_ADMIN'] = false;
+pruefe( false === strpos( $pq, 'Was ist ein Klartraum?' ) && false !== strpos( $pq, 'Lektionen der Grundlagen gelesen' ), 'Meilenstein Kapitel 1: kein Quiz mehr, nur der Stand' );
 echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
