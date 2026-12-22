@@ -13,7 +13,10 @@ add_shortcode( 'mx_infinity_portal', 'mxia_html' );
 // Karten: Reitertitel => [Bild, Anzeigename]. „30 Tage“ und „Unity Pulse“ stehen oben unter „Heute für dich“.
 function mxia_karten() { return array( 'Meditationen' => array( 'meditationen', 'Meditationen' ), 'Lichtcodes' => array( 'lichtcodes', 'Lichtcodes' ), 'Rituale' => array( 'rituale', 'Rituale' ), 'Aktivierungstexte' => array( 'texte', 'Aktivierungstexte' ), 'Transmissions' => array( 'transmissionen', 'Transmissionen' ), 'Fragen an FLUX' => array( 'fragen', 'Fragen an FLUX' ) ); }
 function mxia_auf( $titel, $html ) { return '' === mxip_klar( $html ) ? '' : '<details class="mxia-hin"><summary>' . esc_html( $titel ) . '</summary><div class="mxia-text">' . mxt_content( $html ) . '</div></details>'; }
-function mxia_ohne_linien( $h ) { return trim( (string) preg_replace( array( '/^(?:\s*<hr\b[^>]*>)+/i', '/(?:<hr\b[^>]*>\s*)+$/i' ), '', trim( $h ) ) ); }
+function mxia_ohne_linien( $h ) { // Trennlinien am Rand und Überschriften, unter denen nichts mehr steht (z. B. „Deine Rituale:“, die stehen jetzt als Karten da)
+	$h = trim( (string) preg_replace( '/^(?:\s*<hr\b[^>]*>)+/i', '', trim( $h ) ) );
+	return trim( (string) preg_replace( '/(?:(?:<hr\b[^>]*>|<h([1-4])\b[^>]*>(?:(?!<\/h\1>).)*<\/h\1>)\s*)+$/isu', '', $h ) );
+}
 function mxia_karte( $titel, $html, $klein = '' ) { return '<article class="mxia-k"><h3>' . esc_html( $titel ) . '</h3>' . ( '' !== $klein ? '<p class="kl">' . esc_html( $klein ) . '</p>' : '' ) . '<div class="mxia-text">' . $html . '</div></article>'; }
 
 // Einen Reiter anzeigen. Es geht nie Text verloren: Was nicht erkannt wird, steht unverändert da.
@@ -103,7 +106,9 @@ function mxia_heute( $uid, $z ) {
 function mxia_js() {
 	return '<script>(function(){var r=document.getElementById("mxia");if(!r||r.dataset.ok)return;r.dataset.ok=1;var s=r.querySelector(".mxia-start"),i=r.querySelector(".mxia-innen"),n=r.querySelector(".mxia-name"),P=[].slice.call(r.querySelectorAll(".mxia-p")),oben=0;'
 		. 'function stumm(){r.querySelectorAll("audio").forEach(function(a){a.pause()})}'
-		. 'function zeig(p,el){if(s.hidden===false)oben=window.pageYOffset;stumm();P.forEach(function(x){x.hidden=x!==p});s.hidden=!!p;i.hidden=!p;if(p){n.textContent=p.dataset.name;r.querySelectorAll(".mxia-r").forEach(function(b){var an=b.dataset.auf===p.id;b.classList.toggle("an",an);an?b.setAttribute("aria-current","true"):b.removeAttribute("aria-current")});setTimeout(function(){(el&&el!==p&&el.id!=="mxip"&&el.id!=="mxfi"?el:r).scrollIntoView()},30)}else setTimeout(function(){window.scrollTo(0,oben)},30)}'
+		. 'function gleich(){r.querySelectorAll(".mxia-p:not([hidden]) .mxia-gitter").forEach(function(g){if(g.querySelector("details[open]"))return;var k=[].slice.call(g.children),m=0;k.forEach(function(x){x.style.minHeight=""});if(getComputedStyle(g).gridTemplateColumns.split(" ").length<2)return;k.forEach(function(x){m=Math.max(m,x.offsetHeight)});k.forEach(function(x){x.style.minHeight=m+"px"})})}'
+		. 'var warte;window.addEventListener("resize",function(){clearTimeout(warte);warte=setTimeout(gleich,150)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(gleich);'
+		. 'function zeig(p,el){if(s.hidden===false)oben=window.pageYOffset;stumm();P.forEach(function(x){x.hidden=x!==p});s.hidden=!!p;i.hidden=!p;gleich();if(p){n.textContent=p.dataset.name;r.querySelectorAll(".mxia-r").forEach(function(b){var an=b.dataset.auf===p.id;b.classList.toggle("an",an);an?b.setAttribute("aria-current","true"):b.removeAttribute("aria-current")});setTimeout(function(){(el&&el!==p&&el.id!=="mxip"&&el.id!=="mxfi"?el:r).scrollIntoView()},30)}else setTimeout(function(){window.scrollTo(0,oben)},30)}'
 		. 'function lage(){var h="";try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}var el=h?document.getElementById(h):null,p=el&&r.contains(el)?el.closest(".mxia-p"):null;zeig(p,el)}'
 		. 'r.addEventListener("click",function(e){var b=e.target.closest("[data-auf]");if(b){var p=document.getElementById(b.dataset.auf);if(!p)return;if(location.hash!=="#"+p.id)history.pushState(null,"","#"+p.id);zeig(p,p);if(b.dataset.zieh){var d=p.querySelector(".mxip-heute");if(d)d.open=true}n.focus({preventScroll:true});return}if(e.target.closest(".mxia-zur")){history.pushState(null,"",location.pathname);zeig(null)}});'
 		. 'window.addEventListener("popstate",lage);window.addEventListener("hashchange",lage);if(location.hash.length>1)lage()})();</script>';
@@ -111,7 +116,7 @@ function mxia_js() {
 function mxia_css() {
 	$c = <<<'CSS'
 .mxia-seite .entry-header,.mxia-seite .ast-post-social-sharing,.mxia-seite .ast-single-post-navigation,.mxia-seite .post-navigation{display:none!important}
-body.mxia-seite #page{background:#070609}
+html body.mxia-seite #page,html body.mxia-seite #content{background-color:#070609!important}
 body.mxia-seite .mxk,body.mxia-seite .mxk-body{max-width:1240px;width:100%;margin-left:auto;margin-right:auto}
 .mxia,.mxia *{box-sizing:border-box}
 .mxia [hidden]{display:none!important}
@@ -151,8 +156,11 @@ html body .mxia .mxia-r.an{background:linear-gradient(135deg,#f0d88f,#c9a44a);co
 html body .mxia .mxia-name{margin:0;color:#fff;font-size:clamp(1.25rem,3vw,1.8rem);line-height:1.2;outline:0}
 .mxia-reihe{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px}
 html body .mxia .mxia-r{padding:8px 11px;font-size:.84rem;min-height:40px}
-.mxia-gitter>.mxia-k:last-child:nth-child(odd){grid-column:1/-1}
-@media(min-width:1000px){.mxia-gitter:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}.mxia-gitter>.mxia-k:nth-child(3):last-child{grid-column:auto}}
+html body .mxia .mxia-gitter>.mxia-k{display:flex;flex-direction:column}
+html body .mxia .mxia-gitter>.mxia-k>.mxia-text{flex:1;display:flex;flex-direction:column}
+html body .mxia .mxia-gitter>.mxia-k>.mxia-text>.mxip-formel{margin-top:auto}
+@media(min-width:761px){.mxia-gitter>.mxia-k:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 9px)}}
+@media(min-width:1000px){.mxia-gitter:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}.mxia-gitter>.mxia-k:nth-child(3):last-child{grid-column:auto;width:100%}}
 html body .mxia .mxfq .mxfq-kopf h3{display:none}
 html body .mxia .mxia-k{background:var(--s);color:var(--t);border-radius:20px;padding:22px;border:1px solid var(--g)}
 html body .mxia .mxia-k>h3{margin:0 0 6px;color:var(--t);font-size:1.28rem;line-height:1.3;font-weight:700}
