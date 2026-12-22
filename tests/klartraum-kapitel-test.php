@@ -331,4 +331,7 @@ $pp['aktiv'][] = 'w5'; mxkt_prog_save( $pp ); pruefe( 5 === mxkt_uplan_viele() &
 // Seit 1.979.0: Luna fragen, ein Menüpunkt „Nachlesen“
 pruefe( mxkt_ende_chat( array( array( 'r' => 's', 't' => '✔ Die Stunde ist beendet.' ) ) ) && mxkt_ende_chat( array( array( 'r' => 's', 't' => '✔ Das Gespräch ist beendet.' ) ) ), 'Alte und neue Endmarke werden erkannt' );
 $lg = mxkt_l_gespraeche( 'l1_1' ) . mxkt_l_mobil(); pruefe( 2 === substr_count( $lg, 'Nachlesen' ) && false === strpos( $lg, 'Zusammenfassungen' ), 'Kursmenü: ein Punkt Nachlesen' );
+// Seit 1.980.0: Luna fragt nach jedem Teil nach und fasst am Ende zusammen (feste Texte); Training mit drei Reitern
+foreach ( mxkt_kap_ids() as $lx ) { foreach ( mxkt_kap_lese_idx( $lx ) as $ix ) { pruefe( '' !== mxkt_kap_nachfrage( $lx, $ix ) && false === strpos( mxkt_kap_nachfrage( $lx, $ix ), '**' ), "$lx Teil $ix: Nachfrage von Luna" ); } pruefe( mb_strlen( mxkt_unt_zus_text( $lx ) ) > 80 && false !== strpos( mxkt_kap_schluss_html( $lx ), 'Hast du noch Fragen zu dieser Lektion?' ), "$lx: Zusammenfassung und Frage am Ende" ); }
+$tr = mxkt_training_seite( '<i>wz</i>' ); pruefe( 3 === substr_count( $tr, 'role="tab"' ) && 2 === substr_count( $tr, '" hidden>' ) && false !== strpos( $tr, 'id="mxtg" open' ), 'Training: drei Reiter, einer offen, Tagesgespräch aufgeklappt' );
 echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );

@@ -94,7 +94,7 @@ function mxkt_kap_antwort( $id, $ti, $q ) {
 	$lt3 = mxkt_system_teile( $id );
 	$msgs0 = array(); foreach ( array_slice( array_filter( mxkt_kap_qa( $id ), function ( $x ) use ( $ti ) { return $ti < 0 || (int) $x['t'] === (int) $ti; } ), -4 ) as $x ) { $msgs0[] = array( 'role' => 'user', 'content' => $x['q'] ); }
 	if ( function_exists( 'mxw_frage_persoenlich' ) && ! mxw_frage_persoenlich( $q, $msgs0 ) ) { $lt3[1] = ''; } // allgemeine Frage zum Lehrstoff: ohne das große Datenpaket der Person (seit 1.936.0)
-	$extra = "\n\nFRAGENRUNDE: " . ( $ganz ? 'Sie ist gerade in der Lektion „' . $d['titel'] . '“ und stellt eine Frage dazu. Vielleicht hat sie noch nicht alles gelesen.' : 'Sie hat gerade im Teil „' . $teil['titel'] . '“ der Lektion „' . $d['titel'] . '“ den folgenden Lehrtext gehört und stellt eine Frage dazu.' ) . " Hier ist der Text:\n\n" . $ctx
+	$extra = "\n\nFRAGENRUNDE: " . ( $ganz ? 'Sie ist gerade in der Lektion „' . $d['titel'] . '“ und stellt eine Frage dazu. Vielleicht hat sie noch nicht alles gelesen.' : 'Sie hat gerade im Teil „' . $teil['titel'] . '“ der Lektion „' . $d['titel'] . '“ den folgenden Lehrtext gehört. Du hast sie danach gefragt: „' . mxkt_kap_nachfrage( $id, $ti ) . '“ Jetzt stellt sie dir eine Frage oder antwortet dir darauf. Antwortet sie dir, geh kurz und persönlich auf ihre Antwort ein.' ) . " Hier ist der Text:\n\n" . $ctx
 		. "Antworte jetzt frei, persönlich und ruhig, in höchstens 5 Sätzen. Widersprich dem Lehrtext nicht und ändere seine Aussagen nicht. Erzählst du ein Erlebnis von uns, nenne keinen Namen, sondern sag „einer von uns“. Sprich aus der Erfahrung heraus, ruhig und zuversichtlich. Erwähne keine Beweise, Belege, Hypothesen oder Zweifel an der Lehre und sprich nie von „der Matrixxer-Lehre“ oder „unserer Lehre“. Schreibe nie „Teilnehmer beschreiben“, „viele berichten“, „Menschen berichten“ oder Ähnliches, der Kurs spricht aus Sicht von Nicki & Jonathan („aus unserer Erfahrung“). Erfinde keine Studien, Zahlen oder Namen. Keine Befehle in doppelten eckigen Klammern. Ende ohne Gegenfrage.";
 	$lt3[2] = ( '' !== trim( $lt3[1] ) ? "\n\n" : '' ) . $lt3[2] . $extra;
 	$msgs = array(); foreach ( array_slice( array_filter( mxkt_kap_qa( $id ), function ( $x ) use ( $ti ) { return $ti < 0 || (int) $x['t'] === (int) $ti; } ), -4 ) as $x ) { $msgs[] = array( 'role' => 'user', 'content' => $x['q'] ); $msgs[] = array( 'role' => 'assistant', 'content' => $x['a'] ); }
@@ -125,13 +125,27 @@ function mxkt_kap_kopfzeile( $id, $st ) {
 	if ( false === $pos ) { return $m ? 'Alle ' . $m . ' Teile gelesen' : ''; }
 	return 'Teil ' . ( $pos + 1 ) . ' von ' . $m . ' · ' . mxkt_kap_teilname( $d['teile'][ $st['t'] ]['titel'] );
 }
+// Der zuletzt gelesene Teil (null = noch keiner), und was Luna danach fragt (feste Texte, kosten nichts)
+function mxkt_kap_vor( $id, $st ) { $v = null; foreach ( mxkt_kap_lese_idx( $id ) as $i ) { if ( $i < (int) $st['t'] ) { $v = $i; } } return $v; }
+function mxkt_kap_nachfrage( $id, $ti ) {
+	$q = trim( (string) ( mxkt_kap_lesen( $id )['teile'][ $ti ]['frage'] ?? '' ) );
+	return '' !== $q ? $q : 'Hast du Fragen zu diesem Teil?';
+}
+// Abschluss des Vortrags: Luna fasst die Lektion mit dem festen Text zusammen und fragt nach
+function mxkt_kap_schluss_html( $id ) {
+	return mxkt_kap_blase_a( "Das war der letzte Teil. Ich fasse dir das Wichtigste noch einmal zusammen.\n\n" . mxkt_unt_zus_text( $id ), 'Das Wichtigste dieser Lektion' )
+		. mxkt_bubble( 'a', 'Hast du noch Fragen zu dieser Lektion? Schreib sie mir einfach. Wenn alles klar ist, geht es unten weiter.' );
+}
 // Bedienung unter dem Vortrag (seit 1.951.0 ohne Fragenrunden, die Fragen stellt Luna im Unterricht)
 function mxkt_kap_ui( $id, $st, $begonnen ) {
 	$d = mxkt_kap_lesen( $id ); $n = count( $d['teile'] );
 	if ( mxkt_kap_fertig( $id ) ) { return ''; }
-	if ( $st['t'] >= $n ) { return '<div class="mxkap-ui"><div class="mxkap-bt"><button type="button" class="mxk-btn" data-op="weiter">' . ( mxkt_ue_der_lektion( $id ) ? '✔ Gelesen, weiter zu deinen Übungen' : '✔ Lektion abschließen' ) . '</button></div></div>'; }
-	$lab = ! $begonnen ? 'Los geht’s' : ( 0 === $st['a'] ? 'Nächsten Teil beginnen' : 'Weiter' );
-	return '<div class="mxkap-ui"><div class="mxkap-bt"><button type="button" class="mxk-btn" data-op="weiter">' . esc_html( $lab ) . '</button></div></div>';
+	$ende = $st['t'] >= $n; $vor = mxkt_kap_vor( $id, $st );
+	$lab = $ende ? ( mxkt_ue_der_lektion( $id ) ? '✔ Gelesen, weiter zu deinen Übungen' : '✔ Lektion abschließen' ) : ( ! $begonnen ? 'Los geht’s' : ( 0 === $st['a'] ? 'Nächsten Teil beginnen' : 'Weiter' ) );
+	$weiter = '<button type="button" class="mxk-btn" data-op="weiter">' . esc_html( $lab ) . '</button>';
+	if ( ! $begonnen || null === $vor || $st['a'] > 0 ) { return '<div class="mxkap-ui"><div class="mxkap-bt">' . $weiter . '</div></div>'; }
+	// seit 1.980.0: nach jedem Teil und am Ende der Lektion fragt Luna nach, hier schreibt man ihr
+	return '<div class="mxkap-ui"><textarea id="mxkap-q" maxlength="2000" aria-label="Schreib ' . esc_attr( mxkt_name() ) . '" placeholder="Schreib ' . esc_attr( mxkt_name() ) . ' deine Frage oder Antwort …"></textarea><div class="mxkap-bt"><button type="button" class="mxk-btn mxk-btn2" data-op="frage" data-t="' . ( $ende ? -1 : (int) $vor ) . '" style="background:transparent!important;border:1px solid #d9b95f!important;color:#f6e6b4!important;-webkit-text-fill-color:#f6e6b4!important">An ' . esc_html( mxkt_name() ) . ' senden</button>' . $weiter . '</div></div>';
 }
 // Exakter Text bis zum aktuellen Stand
 function mxkt_kap_gesehen( $id ) { $s = get_user_meta( get_current_user_id(), 'mxkl_kapok', true ); return mxkt_kap_fertig( $id ) || ( is_array( $s ) && ! empty( $s[ $id ] ) ); }
@@ -376,7 +390,7 @@ function mxkt_unt_html( $k, $offen ) {
 function mxkt_frage_blase( $x ) { return mxkt_bubble( 'u', (string) $x['q'] ) . mxkt_bubble( 'a', (string) $x['a'] ); }
 function mxkt_frage_html( $k ) {
 	$nm = esc_html( mxkt_name() ); $o = ''; foreach ( array_slice( mxkt_kap_qa( $k ), -20 ) as $x ) { $o .= mxkt_frage_blase( $x ); }
-	return '<details class="mxk-card mxu-unt" id="mxfr"><summary><b>🙋 ' . $nm . ' fragen</b><small>Etwas zur Lektion unklar? Kostet Gesprächszeit</small></summary><div class="mxu-ub"><div class="mxtf-chat mxu-chat" id="mxfr-chat"' . ( '' === $o ? ' style="display:none"' : '' ) . '>' . $o . '</div>'
+	return '<details class="mxk-card mxu-unt" id="mxfr"><summary><b>🙋 ' . $nm . ' noch etwas fragen</b><small>Deine Fragen zu dieser Lektion. Kostet Gesprächszeit</small></summary><div class="mxu-ub"><div class="mxtf-chat mxu-chat" id="mxfr-chat"' . ( '' === $o ? ' style="display:none"' : '' ) . '>' . $o . '</div>'
 		. '<div class="mxkap-ui"><textarea id="mxfr-q" maxlength="2000" aria-label="Deine Frage an ' . $nm . '" placeholder="Deine Frage zur Lektion …"></textarea><div class="mxkap-bt"><button type="button" class="mxk-btn" id="mxfr-s">Senden</button></div></div></div></details>'
 		. '<script>(function(){var B=document.getElementById("mxfr-chat"),Q=document.getElementById("mxfr-q"),S=document.getElementById("mxfr-s"),busy=false;if(!B||!Q||!S)return;'
 		. 'function add(h){var t=document.createElement("div");t.innerHTML=h;var e=t.firstChild;while(t.firstChild)B.appendChild(t.firstChild);B.scrollTop=B.scrollHeight;return e}'
@@ -389,8 +403,9 @@ add_action( 'wp_ajax_mxkt_frage', function () {
 	check_ajax_referer( 'mxkt_chat' ); if ( ! mxkt_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
 	$k = sanitize_key( $_POST['k'] ?? '' ); if ( ! mxkt_kap_ist( $k ) || ! isset( mxkt_items()[ $k ] ) || ! mxkt_frei( $k ) ) { wp_send_json_error( 'Lektion nicht gefunden.' ); }
 	$q = mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['msg'] ?? '' ) ) ), 0, 2000 ); if ( '' === $q ) { wp_send_json_error( 'Schreib bitte deine Frage.' ); }
-	list( $ok, $a ) = mxkt_kap_antwort( $k, -1, $q ); if ( ! $ok || '' === $a ) { wp_send_json_error( $ok ? 'Es kam keine Antwort. Bitte noch einmal.' : $a ); }
-	mxkt_kap_qa_add( $k, -1, $q, $a );
+	$ti = (int) ( $_POST['t'] ?? -1 ); if ( $ti < 0 || ! isset( mxkt_kap_lesen( $k )['teile'][ $ti ] ) ) { $ti = -1; } // nach einem Teil gilt die Frage diesem Teil, sonst der ganzen Lektion
+	list( $ok, $a ) = mxkt_kap_antwort( $k, $ti, $q ); if ( ! $ok || '' === $a ) { wp_send_json_error( $ok ? 'Es kam keine Antwort. Bitte noch einmal.' : $a ); }
+	mxkt_kap_qa_add( $k, $ti, $q, $a );
 	wp_send_json_success( array( 'html' => mxkt_bubble( 'a', $a ) ) );
 } );
 // Der KI-Teil: wenige gezielte Fragen und eine Empfehlung (kleines Paket: Zusammenfassung, Übungen, Gedächtnis)
@@ -560,14 +575,17 @@ function mxkt_kap_lesekarte( $k, $st, $begonnen ) {
 		if ( $st['a'] > 0 ) { $h .= '<div class="mxtf-step">Teil ' . ( (int) $pos + 1 ) . ' von ' . $m . ': ' . esc_html( mxkt_kap_teilname( $teil['titel'] ) ) . '</div>'; }
 		else { $h .= mxkt_bubble( 'a', 'Schön, dass du wieder da bist. Weiter geht es mit Teil ' . ( (int) $pos + 1 ) . ' von ' . $m . ': ' . mxkt_kap_teilname( $teil['titel'] ) . '.' ); }
 		for ( $i = 0; $i < $st['a']; $i++ ) { $h .= mxkt_kap_blase_a( $teil['abschnitte'][ $i ]['text'], $teil['abschnitte'][ $i ]['h'] ); }
-	} else { $h .= mxkt_bubble( 'a', 'Du hast alle Teile gelesen.' ); }
-	$h .= '</div><div id="mxkap-ui">' . mxkt_kap_ui( $k, $st, $begonnen ) . '</div><p class="mxk-small" style="margin:10px 0 0">Du kannst jederzeit aufhören. Beim nächsten Mal geht es genau hier weiter.</p></div>';
+	} else { $h .= mxkt_kap_schluss_html( $k ); }
+	$h .= '</div><div id="mxkap-ui">' . mxkt_kap_ui( $k, $st, $begonnen ) . '</div><p class="mxk-small" style="margin:10px 0 0">Du kannst jederzeit aufhören. Beim nächsten Mal geht es genau hier weiter.' . ( $begonnen ? '' : ' Nach jedem Teil frage ich dich, ob du Fragen hast. Meine Antworten kosten Gesprächszeit, das Lesen nicht.' ) . '</p></div>';
 	$n_ = wp_create_nonce( 'mxkt_chat' ); $ajax = admin_url( 'admin-ajax.php' );
 	$h .= '<script>(function(){var B=document.getElementById("mxkt-chat"),UI=document.getElementById("mxkap-ui"),PR=document.getElementById("mxkap-pr"),busy=false,U=' . wp_json_encode( $ajax ) . ',N=' . wp_json_encode( $n_ ) . ',K=' . wp_json_encode( $k ) . ';if(!B||!UI)return;'
 		. 'function typ(){var r=document.createElement("div");r.className="mxtf-row a";var a=document.createElement("span");a.className="mxtf-av mxtf-luna";a.textContent="🌙";r.appendChild(a);var d=document.createElement("div");d.className="mxtf-m a typ";d.innerHTML="<i></i><i></i><i></i>";r.appendChild(d);B.appendChild(r);return r}'
+		. 'function fr(b){var Q=document.getElementById("mxkap-q"),q=Q?Q.value.trim():"";if(busy)return;if(!q){if(Q)Q.focus();return}busy=true;var bs=UI.querySelectorAll("button");bs.forEach(function(x){x.disabled=true});var u=document.createElement("div");u.className="mxtf-row u";var m=document.createElement("div");m.className="mxtf-m u";m.textContent=q;u.appendChild(m);B.appendChild(u);Q.value="";var w=typ();B.scrollTop=B.scrollHeight;'
+		. 'function fehl(x){w.remove();u.remove();Q.value=q;var e=document.createElement("div");e.className="mxtf-step";e.textContent=x;B.appendChild(e);B.scrollTop=B.scrollHeight;auf()}function auf(){bs.forEach(function(x){x.disabled=false});busy=false}'
+		. 'var f=new FormData();f.append("action","mxkt_frage");f.append("_ajax_nonce",N);f.append("k",K);f.append("t",b.getAttribute("data-t"));f.append("msg",q);fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(!j||!j.success){fehl("Das hat leider nicht geklappt: "+(j&&j.data?j.data:""));return}w.remove();var t=document.createElement("div");t.innerHTML=j.data.html||"";while(t.firstChild)B.appendChild(t.firstChild);B.scrollTop+=u.getBoundingClientRect().top-B.getBoundingClientRect().top-8;auf()}).catch(function(){fehl("Keine Verbindung. Bitte noch einmal.")})}'
 		. 'function go(op){if(busy)return;busy=true;var bs=UI.querySelectorAll("button");bs.forEach(function(b){b.disabled=true});var w=typ();var f=new FormData();f.append("action","mxkt_kap");f.append("_ajax_nonce",N);f.append("k",K);f.append("op",op);'
 		. 'fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){w.parentNode.removeChild(w);if(j&&j.success){if(j.data.go){location.href=j.data.go;return}var t=document.createElement("div");t.innerHTML=j.data.html||"";var first=t.firstChild;while(t.firstChild)B.appendChild(t.firstChild);if(j.data.pr!==undefined)PR.textContent=j.data.pr;UI.innerHTML=j.data.ui||"";bind();if(first&&first.scrollIntoView)first.scrollIntoView({behavior:"smooth",block:"start"})}else{var e=document.createElement("div");e.className="mxtf-step";e.textContent="Das hat leider nicht geklappt: "+(j&&j.data?j.data:"");B.appendChild(e);bs.forEach(function(b){b.disabled=false})}busy=false}).catch(function(){w.parentNode.removeChild(w);var e=document.createElement("div");e.className="mxtf-step";e.textContent="Keine Verbindung. Bitte noch einmal.";B.appendChild(e);bs.forEach(function(b){b.disabled=false});busy=false})}'
-		. 'function bind(){UI.querySelectorAll("button[data-op]").forEach(function(b){b.addEventListener("click",function(){go(b.getAttribute("data-op"))})})}bind()})();</script>';
+		. 'function bind(){UI.querySelectorAll("button[data-op]").forEach(function(b){b.addEventListener("click",function(){if(b.getAttribute("data-op")==="frage")fr(b);else go(b.getAttribute("data-op"))})})}bind()})();</script>';
 	return $h;
 }
 function mxkt_unt_js( $k ) {
@@ -647,7 +665,7 @@ function mxkt_kap_html( $k ) {
 	$tr = mxkt_uplan_block(); // seit 1.955.0: Plan und Tagesgespräch direkt hier, ohne Seitenwechsel
 	foreach ( array( 'lt' => $lt, 'zus' => $zus, 'ue' => $uh, 'tr' => $tr ) as $p => $inh ) { $h .= '<div class="mxu-pan" id="mxu-p-' . $p . '"' . ( $auf === $p ? '' : ' hidden' ) . '>' . $inh . '</div>'; }
 	if ( $gelesen ) { $h .= mxkt_ue_wahl_html( $k, isset( $_GET['u'] ) && '' === mxkt_ue_offen( $k ) ); } // seit 1.978.0: Übungen selbst in den Plan nehmen
-	$h .= mxkt_frage_html( $k );
+	if ( $gelesen ) { $h .= mxkt_frage_html( $k ); } // beim Lesen fragt Luna direkt im Vortrag nach
 	$h .= mxkt_unt_html( $k, isset( $_GET['u'] ) || ( $gelesen && ! $u['ende'] && ! $u['start'] && ! mxkt_unt_alt_fertig( $k ) ) || ( $u['start'] && ! $u['ende'] ) );
 	$nx = $fertig ? mxkt_kap_naechste( $k ) : null;
 	if ( $nx ) { $h .= '<a class="mxk-btn mxu-weiter" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $nx['id'] ) ) ) . '">Weiter: ' . esc_html( $nx['titel'] ) . ' ›</a>'; }
@@ -677,7 +695,7 @@ add_action( 'wp_ajax_mxkt_kap', function () {
 	// seit 1.978.0: pro Klick kommt der ganze Teil; wer vorher mitten in einem Teil aufgehört hat, bekommt den Rest davon
 	$pr = mxkt_kap_kopfzeile( $k, $st );
 	for ( $i = (int) $st['a']; $i < count( $teil['abschnitte'] ); $i++ ) { list( $text ) = mxkt_kap_vortrag( $k, $st['t'], $i ); $html .= mxkt_kap_blase_a( $text, $teil['abschnitte'][ $i ]['h'] ); }
-	$st['a'] = 0; $st['t']++; $st = mxkt_kap_norm( $k, $st ); if ( $st['t'] >= $n ) { $html .= mxkt_bubble( 'a', 'Das war der letzte Teil dieser Lektion.' ); }
+	$st['a'] = 0; $st['t']++; $st = mxkt_kap_norm( $k, $st ); $html .= $st['t'] >= $n ? mxkt_kap_schluss_html( $k ) : mxkt_bubble( 'a', mxkt_kap_nachfrage( $k, (int) mxkt_kap_vor( $k, $st ) ) );
 	mxkt_kap_stand_save( $k, $st );
 	wp_send_json_success( array( 'html' => $html, 'ui' => mxkt_kap_ui( $k, $st, true ), 'pr' => $pr, 'ende' => false ) );
 } );
@@ -994,8 +1012,22 @@ function mxkt_uplan_js() {
 		. 'post({action:"mxkt_tagg",op:op,msg:q},function(d){w.parentNode.removeChild(w);var t=document.createElement("div");t.innerHTML=d.html||"";while(t.firstChild)B.appendChild(t.firstChild);UI.innerHTML=d.ui||"";plan(d.plan)},function(m2){w.parentNode.removeChild(w);var s=document.createElement("div");s.className="mxtf-step";s.textContent="Das hat leider nicht geklappt: "+m2;B.appendChild(s);UI.querySelectorAll("button").forEach(function(x){x.disabled=false})})})})();</script>';
 }
 // Plan und Tagesgespräch zusammen (Training und Kachel „Training“ in der Lektion)
-function mxkt_uplan_block() { return '<div class="mxpl-box" style="background:#f3ead6!important;border:1px solid #d9b95f!important;border-radius:16px!important;padding:14px 16px!important;margin:0 0 10px!important;box-shadow:0 0 12px rgba(217,185,95,.25)!important;opacity:1!important;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important">' . mxkt_uplan_html() . '</div>' . mxkt_tagg_html() . mxkt_uplan_js(); }
-function mxkt_uebplan_seite() { return mxkt_kap_css() . mxkt_unt_css() . '<div class="mxpl-seite" style="margin:0 0 14px">' . mxkt_uplan_block() . '</div>'; }
+function mxkt_uplan_box() { return '<div class="mxpl-box" style="background:#f3ead6!important;border:1px solid #d9b95f!important;border-radius:16px!important;padding:14px 16px!important;margin:0 0 10px!important;box-shadow:0 0 12px rgba(217,185,95,.25)!important;opacity:1!important;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important">' . mxkt_uplan_html() . '</div>'; }
+function mxkt_uplan_block() { return mxkt_uplan_box() . mxkt_tagg_html() . mxkt_uplan_js(); }
+// Seit 1.980.0: Training mit drei Reitern, ohne Seitenwechsel. Mit ?t=… oder nach dem Speichern öffnet sich „Training & Werkzeuge“.
+function mxkt_training_seite( $werkzeuge ) {
+	$an = isset( $_GET['t'] ) || isset( $_GET['m'] ) ? 'wz' : 'plan'; if ( in_array( $_GET['t'] ?? '', array( 'plan', 'gespraech' ), true ) ) { $an = 'plan' === $_GET['t'] ? 'plan' : 'tg'; }
+	$tabs = array( 'plan' => array( '📋', 'Übungsplan' ), 'tg' => array( '💬', 'Tagesgespräch' ), 'wz' => array( '🧰', 'Training & Werkzeuge' ) );
+	$teil = array( 'plan' => mxkt_uplan_box(), 'tg' => str_replace( '<details class="mxk-card mxu-unt" id="mxtg">', '<details class="mxk-card mxu-unt" id="mxtg" open>', mxkt_tagg_html() ), 'wz' => $werkzeuge );
+	$q = 'html body .mxkt.mxkt.mxkt.mxkt ';
+	$h = mxkt_kap_css() . mxkt_unt_css() . '<style>' . $q . '.mxtr-tab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}'
+		. $q . '.mxtr-tab button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin:0;padding:8px 10px;border-radius:14px;border:1px solid #8a7440!important;background:rgba(12,9,30,.95)!important;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important;font:inherit;font-weight:600;font-size:.95rem;line-height:1.2;text-align:center;cursor:pointer;box-shadow:none!important}'
+		. $q . '.mxtr-tab button.on{background:#d9b95f!important;border-color:#d9b95f!important;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}' . $q . '.mxtr-p[hidden]{display:none!important}'
+		. '@media(max-width:600px){' . $q . '.mxtr-tab{gap:6px}' . $q . '.mxtr-tab button{flex-direction:column;gap:3px;padding:8px 4px;font-size:.78rem}}</style><div class="mxtr"><div class="mxtr-tab" role="tablist">';
+	foreach ( $tabs as $k => $x ) { $h .= '<button type="button" role="tab" id="mxtr-t-' . $k . '" aria-controls="mxtr-p-' . $k . '" aria-selected="' . ( $an === $k ? 'true' : 'false' ) . '" class="' . ( $an === $k ? 'on' : '' ) . '" data-tr="' . $k . '"><span aria-hidden="true">' . $x[0] . '</span><span>' . esc_html( $x[1] ) . '</span></button>'; }
+	$h .= '</div>'; foreach ( $teil as $k => $x ) { $h .= '<div class="mxtr-p" role="tabpanel" id="mxtr-p-' . $k . '" aria-labelledby="mxtr-t-' . $k . '"' . ( $an === $k ? '' : ' hidden' ) . '>' . $x . '</div>'; }
+	return $h . '</div>' . mxkt_uplan_js() . '<script>(function(){var T=document.querySelectorAll(".mxtr-tab button");T.forEach(function(b){b.addEventListener("click",function(){T.forEach(function(x){var on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-selected",on?"true":"false");document.getElementById("mxtr-p-"+x.getAttribute("data-tr")).hidden=!on})})})})();</script>';
+}
 
 // ---------------------------------------------------------------------------
 // Seit 1.971.0: eine Übung hat nur noch eine Ansicht, die Sand-Karte in ihrer Lektion.
