@@ -1,0 +1,27 @@
+name: Infinity-Audio bauen
+
+# Baut die Aufnahmen für das FLUX Infinity Portal (nur auf dem Zweig infinity-bau) und legt sie in data/infinity ab.
+on:
+  push:
+    branches: [infinity-bau]
+    paths: ['tools/infinity/**', '.github/workflows/infinity.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ffmpeg
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: Bauen
+        run: python3 tools/infinity/bauen.py
+      - name: Ablegen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/infinity
+          git diff --cached --quiet || git commit -m "Infinity Portal: Audio gebaut"
+          git push
