@@ -411,14 +411,14 @@ function mxbo_hk_html( $uid ) {
 		if ( $st ) { $h .= '<li><span class="ic">🌅</span><span class="tx"><b>Start</b>: ' . esc_html( $st['w'] ) . '<small>' . esc_html( wp_date( 'H:i', (int) $st['ts'] ) ) . ' Uhr</small></span><a href="#" class="mxbo-chg" role="button">ändern</a></li>'; }
 		foreach ( $hw as $x ) { $h .= mxbo_li( $x, $arten ); }
 		$h .= '</ul>';
-		if ( $st ) { $h .= '<div id="mxbo-sa-w" class="mxbo-sa" style="display:none"><p class="mxbo-q" style="margin:0 0 4px"><b>Start-Aspekt ändern</b></p>' . mxbo_select( 'mxbo-sa', array_merge( array( '👁 Beobachter (Hauptaspekt)' ), mxbo_aspekte() ), 'Aspekt auswählen …' ) . '<input type="text" id="mxbo-sa-e" maxlength="200" placeholder="Oder selbst eintragen" aria-label="Anderer Start-Aspekt"><button type="button" class="mxbo-go mxbo-sm" data-act="startmini" style="width:auto;margin:6px 0 4px;padding:8px 16px">Speichern</button></div>'; }
+		if ( $st ) { $h .= '<div id="mxbo-sa-w" class="mxbo-sa" style="display:none"><p class="mxbo-q" style="margin:0 0 4px"><b>Start-Aspekt ändern</b></p>' . mxbo_select( 'mxbo-sa', array_merge( array( '👁 Beobachter (Hauptaspekt)' ), mxbo_aspekte() ), 'Aspekt auswählen …' ) . '<input type="hidden" id="mxbo-sa-e" maxlength="200" placeholder="Oder selbst eintragen" aria-label="Anderer Start-Aspekt"><button type="button" class="mxbo-go mxbo-sm" data-act="startmini" style="width:auto;margin:6px 0 4px;padding:8px 16px">Speichern</button></div>'; }
 	}
 	$sec = function ( $cls, $kopf, $inner ) { return '<section class="mxbo-sec ' . $cls . '"><div class="sh">' . $kopf . '</div><div class="sb">' . $inner . '</div></section>'; };
 	$stp = function ( $nr, $titel, $opt, $inner, $attr = '', $cls = '' ) { return '<div class="mxbo-stp' . ( '' !== $cls ? ' ' . $cls : '' ) . '"' . $attr . '><div class="stph"><span class="n">' . $nr . '</span><b>' . $titel . '</b>' . ( '' !== $opt ? '<em>' . $opt . '</em>' : '' ) . '</div>' . $inner . '</div>'; };
 	$out = $sec( 's-heute', '🎭 Heute: Startaspekt &amp; Aspektwechsel', $h );
 	// Schritt 1: Aspekt
 	$s1 = mxbo_select( 'mxbo-asp', array_merge( array( '👁 Beobachter (Hauptaspekt)' ), mxbo_aspekte() ), 'Aspekt auswählen …' )
-		. '<input type="text" id="mxbo-eigen" maxlength="200" placeholder="Oder eigenen Unteraspekt eintragen" aria-label="Eigener Unteraspekt">'
+		. '<input type="hidden" id="mxbo-eigen" maxlength="200" placeholder="Oder eigenen Unteraspekt eintragen" aria-label="Eigener Unteraspekt">'
 		. '<p class="mxbo-hint" style="margin:4px 0 8px;font-size:13px;color:#5a567a">Eigene Unteraspekte ordnet die App automatisch einem übergeordneten Aspekt zu. Du siehst ihn danach im Verlauf und in der Auswertung.</p>'
 		. '<details class="mxbo-mini"><summary>👁 Was ist der Beobachter (Hauptaspekt)?</summary><p>Wähle ihn, wenn du das Erlebte aus der übergeordneten Position wahrnimmst, also zusiehst, ohne dich mit einem Aspekt zu identifizieren.</p></details>';
 	$t1 = $st || $hw ? 'Aspekt gewechselt?' : 'In welchem Aspekt bist du gerade?';
@@ -722,7 +722,7 @@ function mxbo_jetzt_html( $uid ) {
 	$j = get_user_meta( $uid, 'mxbo_j', true ); $w = is_array( $j ) ? (string) ( $j['w'] ?? '' ) : '';
 	// gilt nur fuer heute: am naechsten Tag waehlt man den Start-Aspekt neu
 	if ( '' !== $w && wp_date( 'Y-m-d', (int) ( $j['ts'] ?? 0 ) ) !== current_time( 'Y-m-d' ) ) { $w = ''; }
-	$form = '<p class="mxbo-q" style="margin:8px 0 4px"><b>In welchem Aspekt bin ich gerade?</b></p>' . mxbo_select( 'mxbo-j-start', mxbo_aspekte(), 'Aspekt auswählen …' ) . '<input type="text" id="mxbo-j-start-e" maxlength="200" placeholder="Oder selbst eintragen: anderer Aspekt" aria-label="Oder selbst eintragen: anderer Aspekt">';
+	$form = '<p class="mxbo-q" style="margin:8px 0 4px"><b>In welchem Aspekt bin ich gerade?</b></p>' . mxbo_select( 'mxbo-j-start', mxbo_aspekte(), 'Aspekt auswählen …' ) . '<input type="hidden" id="mxbo-j-start-e" maxlength="200" placeholder="Oder selbst eintragen: anderer Aspekt" aria-label="Oder selbst eintragen: anderer Aspekt">';
 	if ( '' === $w ) {
 		return $form . '<button type="button" class="mxbo-go" data-act="start">🔎 Start-Aspekt festlegen</button>';
 	}
@@ -850,7 +850,7 @@ function mxbo_glaub_pane( $uid ) {
 	$f = '<p class="mxbo-hint" style="margin:0 0 12px;font-size:14px;color:#5a567a">Zu jedem Thema glauben verschiedene Aspekte Verschiedenes. Geh die Schritte der Reihe nach durch. Zum selben Thema kannst du später weitere Aspekte ergänzen.</p>';
 	$f .= $stp( '1', 'Zu welchem Thema?', 'nötig', mxbo_select( 'mxbo-g-th', mxbo_glaub_themen(), 'Thema auswählen …' ) . '<input type="text" id="mxbo-g-th-e" maxlength="200" placeholder="Oder eigenes Thema eintragen" aria-label="Eigenes Thema">' );
 	$f .= $stp( '2', 'Der Glaubenssatz', 'nötig', '<textarea id="mxbo-g-t" maxlength="300" rows="3" placeholder="Zum Beispiel: Geld ist schwer zu verdienen" aria-label="Glaubenssatz"></textarea>' );
-	$f .= $stp( '3', 'Welcher Aspekt sagt das?', 'freiwillig', mxbo_select( 'mxbo-g-w', $w, 'Aspekt auswählen …' ) . '<input type="text" id="mxbo-g-we" maxlength="200" placeholder="Oder eigenen Unteraspekt eintragen" aria-label="Eigener Unteraspekt">'
+	$f .= $stp( '3', 'Welcher Aspekt sagt das?', 'freiwillig', mxbo_select( 'mxbo-g-w', $w, 'Aspekt auswählen …' ) . '<input type="hidden" id="mxbo-g-we" maxlength="200" placeholder="Oder eigenen Unteraspekt eintragen" aria-label="Eigener Unteraspekt">'
 		. '<p class="mxbo-hint" style="margin:6px 0 8px;font-size:13px;color:#5a567a">Eigene Unteraspekte ordnet die App automatisch einem übergeordneten Aspekt zu. Die Auswertung fasst alles unter diesem Hauptaspekt zusammen.</p>' );
 	$f .= $stp( '4', 'Woher kenne ich ihn? Wie stark glaube ich ihn?', 'freiwillig',
 		'<p class="mxbo-sb3" style="margin:0 0 4px;font-weight:700;color:#5a567a">Woher kenne ich ihn?</p>' . mxbo_select( 'mxbo-g-q', mxbo_glaub_quellen(), 'Auswählen …' ) . '<input type="text" id="mxbo-g-q-e" maxlength="200" placeholder="Oder selbst eintragen" aria-label="Oder selbst eintragen">'
@@ -884,7 +884,7 @@ function mxbo_fuehr_pane( $uid ) {
 	$gef = mxbo_fuehr_gef();
 	$q = function ( $id, $frage, $ph ) { return '<div><p class="mxbo-q" style="margin:0 0 4px"><b>' . esc_html( $frage ) . '</b></p><textarea id="' . $id . '" maxlength="600" rows="4" placeholder="' . esc_attr( $ph ) . '"></textarea></div>'; };
 	return '<div class="mxbo-card"><h3>🤝 Gespräch mit meinem Aspekt</h3><small>Für den Aspekt, der gegen deine Wünsche arbeitet, dein Leben blockiert oder sabotiert. Du führst ein Gespräch mit ihm, schreibst seine Antworten auf und übernimmst danach die Führung. Nur du siehst es.</small>'
-		. '<p class="mxbo-q" style="margin:10px 0 4px"><b>1. Welcher Aspekt schießt quer?</b></p>' . mxbo_select( 'mxbo-v-w', mxbo_aspekte(), 'Aspekt auswählen …' ) . '<input type="text" id="mxbo-v-we" maxlength="200" placeholder="Oder anderer Aspekt" aria-label="Anderer Aspekt">'
+		. '<p class="mxbo-q" style="margin:10px 0 4px"><b>1. Welcher Aspekt schießt quer?</b></p>' . mxbo_select( 'mxbo-v-w', mxbo_aspekte(), 'Aspekt auswählen …' ) . '<input type="hidden" id="mxbo-v-we" maxlength="200" placeholder="Oder anderer Aspekt" aria-label="Anderer Aspekt">'
 		. '<p class="mxbo-q" style="margin:0 0 4px"><b>2. Was blockiert er?</b></p>' . mxbo_select( 'mxbo-v-was', $blk, 'Auswählen …' ) . '<input type="text" id="mxbo-v-was-e" maxlength="200" placeholder="Oder eigene Angabe: Was blockiert er?" aria-label="Oder eigene Angabe: Was blockiert er?">'
 		. '<p class="mxbo-q" style="margin:0 0 4px"><b>3. Wann taucht er auf?</b> (Ort, Person oder Zeitpunkt, freiwillig)</p>' . mxbo_sit_kacheln( 'mxbo-v-wann' ) . '<input type="text" id="mxbo-v-wann-e" maxlength="200" placeholder="Oder eigene Angabe: Ort, Person, Zeitpunkt" aria-label="Oder eigene Angabe: Ort, Person, Zeitpunkt">'
 		. '<p class="mxbo-q" style="margin:8px 0 4px"><b>4. Stell ihm die Fragen und schreib auf, was er antwortet.</b> Bleib freundlich und neugierig. Er hat eine Absicht, auch wenn die Wirkung stört.</p>'
@@ -1034,7 +1034,7 @@ function mxbo_t_liste_html( $uid ) {
 			. '<p class="mxbo-q" style="margin:6px 0 4px"><b>Auslöser</b></p>' . mxbo_gruppen_kacheln( array_values( array_unique( array_merge( $opt_a, (array) $t['a'] ) ) ), 'data-f="a"', (array) $t['a'] ) . mxbo_ausl_frei( 'data-f="ae"' )
 			. '<p class="mxbo-q" style="margin:6px 0 4px"><b>Wie habe ich reagiert?</b></p><textarea data-f="re" maxlength="600" rows="2">' . esc_textarea( $t['re'] ) . '</textarea>'
 			. '<p class="mxbo-q" style="margin:6px 0 4px"><b>Was lag darunter?</b> (freiwillig)</p><textarea data-f="da" maxlength="600" rows="2">' . esc_textarea( $t['da'] ) . '</textarea>'
-			. '<div class="mxbo-duo" style="gap:0 12px"><div><p class="mxbo-q" style="margin:6px 0 4px"><b>Welcher Aspekt hat reagiert?</b> (freiwillig)</p>' . mxbo_select_f( 'p', $opt_p, 'Auswählen …', (string) $t['asp'] ) . '<input type="text" data-f="pe" maxlength="200" placeholder="Oder anderer Aspekt" aria-label="Anderer Aspekt"></div>'
+			. '<div class="mxbo-duo" style="gap:0 12px"><div><p class="mxbo-q" style="margin:6px 0 4px"><b>Welcher Aspekt hat reagiert?</b> (freiwillig)</p>' . mxbo_select_f( 'p', $opt_p, 'Auswählen …', (string) $t['asp'] ) . '<input type="hidden" data-f="pe" maxlength="200" placeholder="Oder anderer Aspekt" aria-label="Anderer Aspekt"></div>'
 			. '<div><p class="mxbo-q" style="margin:6px 0 4px"><b>Wie stark war es?</b> (1 bis 5)</p>' . mxbo_select_f( 's', array( '1', '2', '3', '4', '5' ), 'Auswählen …', ! empty( $t['st'] ) ? (string) (int) $t['st'] : '' ) . '</div></div>'
 			. '<p class="mxbo-q" style="margin:6px 0 4px"><b>So wäre ich als wahres Selbst</b></p><textarea data-f="wu" maxlength="600" rows="2">' . esc_textarea( $t['wu'] ) . '</textarea>'
 			. '<button type="button" class="mxbo-go" data-act="tsave" data-tid="' . esc_attr( $tid ) . '">Änderungen speichern</button><button type="button" class="mxbo-go" data-act="tedit" style="background:#efe9ff;color:#4b2fd0">Abbrechen</button></div>';
@@ -1072,7 +1072,7 @@ function mxbo_trigger_pane( $uid ) {
 		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Auslöser</b></p>' . mxbo_gruppen_kacheln( mxbo_t_optionen(), 'id="mxbo-t-a"' ) . mxbo_ausl_frei( 'id="mxbo-t-ae"' )
 		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Wie habe ich reagiert?</b></p><textarea id="mxbo-t-re" maxlength="600" rows="2" placeholder="Was habe ich gedacht, gesagt oder getan?" aria-label="Meine Reaktion"></textarea>'
 		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Was lag darunter?</b> (freiwillig)</p><textarea id="mxbo-t-da" maxlength="600" rows="2" placeholder="Angst, Verletzung, ein Bedürfnis …" aria-label="Was lag darunter"></textarea>'
-		. '<div class="mxbo-duo" style="gap:0 12px"><div><p class="mxbo-q" style="margin:0 0 4px"><b>Welcher Aspekt hat reagiert?</b> (freiwillig)</p>' . mxbo_select( 'mxbo-t-p', $w, 'Auswählen …' ) . '<input type="text" id="mxbo-t-pe" maxlength="200" placeholder="Oder anderer Aspekt" aria-label="Anderer Aspekt"></div>'
+		. '<div class="mxbo-duo" style="gap:0 12px"><div><p class="mxbo-q" style="margin:0 0 4px"><b>Welcher Aspekt hat reagiert?</b> (freiwillig)</p>' . mxbo_select( 'mxbo-t-p', $w, 'Auswählen …' ) . '<input type="hidden" id="mxbo-t-pe" maxlength="200" placeholder="Oder anderer Aspekt" aria-label="Anderer Aspekt"></div>'
 		. '<div><p class="mxbo-q" style="margin:0 0 4px"><b>Wie stark war es?</b> (1 bis 5)</p>' . mxbo_select( 'mxbo-t-s', array( '1', '2', '3', '4', '5' ), 'Auswählen …' ) . '</div></div>'
 		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Wie hätte ich gern reagiert?</b> Wie würde ich reagieren, wenn ich mein wahres Selbst wäre?</p><textarea id="mxbo-t-wu" maxlength="600" rows="3" placeholder="Ruhig, klar, liebevoll … was würde ich sagen oder tun?" aria-label="Reaktion als wahres Selbst"></textarea>'
 		. '<button type="button" class="mxbo-go" data-act="tadd">Trigger speichern</button></div>';
