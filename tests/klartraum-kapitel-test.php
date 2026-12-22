@@ -317,6 +317,6 @@ $GLOBALS['MXT_ADMIN'] = false; $_GET = array();
 pruefe( mxkt_frei( 'l11_1' ) && mxkt_frei( 'l5_3' ) && mxkt_frei( 'y_a' ), 'Alle Lektionen und Auswertungen sind jederzeit offen' );
 $ak = mxkt_aktuell(); pruefe( $ak && ! mxkt_kap_gesehen( $ak['id'] ) && ! isset( mxkt_prog()['done'][ $ak['id'] ] ), 'Empfohlen ist die erste noch nicht gelesene Lektion' );
 $mn = mxkt_l_gespraeche( 'l1_1' ); pruefe( false !== strpos( $mn, 'mxlu-emp' ) && false !== strpos( $mn, 'Empfohlen als Nächstes' ) && false !== strpos( mxkt_l_mobil(), ' emp"' ), 'Menü: empfohlene Lektion golden markiert (Desktop und Handy)' );
-$GLOBALS['MXT_ADMIN'] = true; $pq = mxkt_pruefung_html( mxkt_items()['g_p'] ); $GLOBALS['MXT_ADMIN'] = false;
-pruefe( false === strpos( $pq, 'Was ist ein Klartraum?' ) && false !== strpos( $pq, 'Lektionen der Grundlagen gelesen' ), 'Meilenstein Kapitel 1: kein Quiz mehr, nur der Stand' );
+list( , $gz ) = mxkt_krit( 'g_p' ); pruefe( 2 === count( $gz ) && false !== strpos( $gz[0][1], 'Lektionen der Grundlagen gelesen' ), 'Meilenstein Kapitel 1: kein Quiz mehr, nur der Stand' );
+$pr = 0; foreach ( mxkt_items() as $x ) { if ( 'pruefung' === $x['typ'] ) { $pr++; } } pruefe( 0 === $pr && 'Rückblick nach Woche 4' === mxkt_rueck_titel( 'meilenstein', 4 ), 'Seit 1.974.0: keine Meilenstein-Seiten, Gespräche nach Woche 4, 8, 12 heißen Rückblick' );
 echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
