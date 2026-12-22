@@ -24,6 +24,12 @@ function mxbo_aspekte() {
 	if ( function_exists( 'mxha_namen' ) && mxha_namen() ) { return mxha_namen(); }
 	return array( 'Der Wütende', 'Der Ängstliche', 'Der Optimist', 'Der Pessimist', 'Der Tollpatsch', 'Der Verliebte', 'Der Streber', 'Der Clown', 'Der Schüchterne', 'Der Lügner', 'Der Helfer', 'Der Kontrollierende', 'Der Müde', 'Das Kind', 'Die Chef-Rolle', 'Die Partner-Rolle' );
 }
+// Gültige Wahl für „Wer ist am Steuer?“ und ähnliche Auswahlen: einer der 12 Aspekte oder seine integrierte Seite (seit 1.970.0). Gibt den sauberen Namen zurück oder ''.
+function mxbo_wahl( $w ) {
+	$w = trim( (string) $w ); if ( '' === $w ) { return ''; }
+	if ( in_array( $w, array_map( 'strval', (array) mxbo_aspekte() ), true ) ) { return $w; }
+	return function_exists( 'mxha_int_sauber' ) ? mxha_int_sauber( $w ) : '';
+}
 function mxbo_situationen() {
 	return array( 'Arbeit', 'Zuhause', 'Partner', 'Familie', 'Freunde', 'Behörde / Amt', 'Telefon', 'Streit', 'Social Media', 'Allein', 'Unterwegs' );
 }
@@ -151,6 +157,7 @@ function mxbo_oavor_los( $uid ) {
 function mxbo_oa_auto( $uid, $w ) {
 	$w = trim( (string) $w ); if ( '' === $w || false !== mb_stripos( $w, 'beobachter' ) || false !== mb_stripos( $w, 'wahres selbst' ) || 0 === mb_strpos( $w, '👁' ) ) { return ''; }
 	foreach ( mxbo_aspekte() as $a ) { if ( mb_strtolower( $a ) === mb_strtolower( $w ) ) { return $a; } }
+	if ( function_exists( 'mxha_int_zu' ) && '' !== mxha_int_zu( $w ) ) { return mxha_int_zu( $w ); } // integrierte Seite: derselbe Aspekt, keine KI nötig
 	$mm = get_user_meta( $uid, 'mxoa_map', true ); $mm = is_array( $mm ) ? $mm : array();
 	foreach ( $mm as $k => $v ) { if ( mb_strtolower( trim( (string) $k ) ) === mb_strtolower( $w ) && '' !== (string) $v ) { return (string) $v; } }
 	$oa = mxbo_oa_ki( $w ); if ( '' === $oa ) { return ''; }
@@ -366,6 +373,7 @@ function mxbo_chips( $id, $liste ) {
 function mxbo_ober( $w, $map ) {
 	$w = trim( (string) $w ); if ( '' === $w ) { return ''; }
 	foreach ( mxbo_aspekte() as $a ) { if ( mb_strtolower( $a ) === mb_strtolower( $w ) ) { return $a; } }
+	if ( function_exists( 'mxha_int_zu' ) && '' !== mxha_int_zu( $w ) ) { return mxha_int_zu( $w ); } // integrierte Seite: derselbe Aspekt (seit 1.970.0)
 	foreach ( (array) $map as $k => $v ) { if ( mb_strtolower( trim( (string) $k ) ) === mb_strtolower( $w ) && '' !== (string) $v ) { return (string) $v; } }
 	return $w;
 }
@@ -601,8 +609,14 @@ function mxbo_a_wissen_allg() {
 	. '';
 }
 
+// Liste für Auswahlfelder: steht ein Hauptaspekt darin, folgt direkt seine integrierte Seite (seit 1.970.0). Rückgabe: Wert => Beschriftung
+function mxbo_mit_int( $liste ) {
+	$o = array(); $im = function_exists( 'mxha_int_js' ) ? mxha_int_js() : array();
+	foreach ( (array) $liste as $a ) { $a = (string) $a; if ( isset( $o[ $a ] ) || ( function_exists( 'mxha_ist_int' ) && mxha_ist_int( $a ) && isset( $im[ mxha_int_zu( $a ) ] ) ) ) { continue; } $o[ $a ] = $a; if ( isset( $im[ $a ] ) ) { $o[ $im[ $a ][0] ] = '✦ ' . $im[ $a ][0] . ' (integriert)'; } }
+	return $o;
+}
 function mxbo_select( $id, $liste, $leer ) {
-	$o = '<option value="">' . esc_html( $leer ) . '</option>'; foreach ( $liste as $a ) { $o .= '<option value="' . esc_attr( $a ) . '">' . esc_html( $a ) . '</option>'; }
+	$o = '<option value="">' . esc_html( $leer ) . '</option>'; foreach ( mxbo_mit_int( $liste ) as $a => $t ) { $o .= '<option value="' . esc_attr( $a ) . '">' . esc_html( $t ) . '</option>'; }
 	return '<select id="' . esc_attr( $id ) . '" class="mxbo-sel" aria-label="' . esc_attr( $leer ) . '">' . $o . '</select>';
 }
 // Auswahlfeld mit vorbelegtem Wert (fuer das Bearbeiten); steht der Wert nicht in der Liste, wird er mit aufgenommen
@@ -610,7 +624,7 @@ function mxbo_select_f( $f, $liste, $leer, $wert ) {
 	$wert = (string) $wert; $liste = array_values( (array) $liste );
 	if ( '' !== $wert && ! in_array( $wert, $liste, true ) ) { array_unshift( $liste, $wert ); }
 	$o = '<option value="">' . esc_html( $leer ) . '</option>';
-	foreach ( $liste as $a ) { $o .= '<option value="' . esc_attr( $a ) . '"' . ( (string) $a === $wert ? ' selected' : '' ) . '>' . esc_html( $a ) . '</option>'; }
+	foreach ( mxbo_mit_int( $liste ) as $a => $t ) { $a = (string) $a; $o .= '<option value="' . esc_attr( $a ) . '"' . ( $a === $wert ? ' selected' : '' ) . '>' . esc_html( $t ) . '</option>'; }
 	return '<select data-f="' . esc_attr( $f ) . '" class="mxbo-sel" aria-label="' . esc_attr( $leer ) . '">' . $o . '</select>';
 }
 function mxbo_a_werkzeug() {

@@ -20,7 +20,9 @@ function mxsp_status_label( $s ) { return array( 'ok' => 'stimmt', 'unklar' => '
 /** Dropdown mit den Aspekten. $sel = gewählter Aspekt. */
 function mxsp_aspekt_select( $sel, $attr = '' ) {
 	$o = '<option value="">Aspekt: weiß ich noch nicht</option>';
-	foreach ( mxsp_aspekte() as $a ) { $o .= '<option value="' . esc_attr( $a ) . '"' . ( $sel === $a ? ' selected' : '' ) . '>' . esc_html( $a ) . '</option>'; }
+	// seit 1.970.0 je Aspekt direkt danach seine integrierte Seite (derselbe Aspekt, bewusst gelenkt)
+	$l = function_exists( 'mxha_wahl_liste' ) && mxha_wahl_liste() ? mxha_wahl_liste() : array_map( function ( $a ) { return array( 'w' => $a, 'l' => $a, 'i' => 0 ); }, mxsp_aspekte() );
+	foreach ( $l as $x ) { $a = (string) $x['w']; $o .= '<option value="' . esc_attr( $a ) . '"' . ( $sel === $a ? ' selected' : '' ) . '>' . esc_html( ( $x['i'] ? '✦ ' : '' ) . $x['l'] ) . '</option>'; }
 	return '<select ' . $attr . '>' . $o . '</select>';
 }
 
@@ -120,7 +122,7 @@ add_action( 'wp_ajax_mxew_sp', function () {
 	$gd = sanitize_text_field( wp_unslash( $_POST['date'] ?? '' ) ); if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $gd ) ) { $gd = gmdate( 'Y-m-d' ); }
 	$act = sanitize_key( wp_unslash( $_POST['act'] ?? '' ) ); $v = mxsp_get(); $hin = '';
 	$id = (int) ( $_POST['id'] ?? 0 ); $pos = -1; foreach ( $v as $k => $e ) { if ( (int) $e['id'] === $id ) { $pos = $k; } }
-	$asp = sanitize_text_field( wp_unslash( $_POST['a'] ?? '' ) ); if ( ! in_array( $asp, mxsp_aspekte(), true ) ) { $asp = ''; }
+	$asp = sanitize_text_field( wp_unslash( $_POST['a'] ?? '' ) ); $asp = function_exists( 'mxbo_wahl' ) ? mxbo_wahl( $asp ) : ( in_array( $asp, mxsp_aspekte(), true ) ? $asp : '' ); // Aspekt oder integrierte Seite
 	if ( 'add' === $act ) {
 		$t = mb_substr( trim( sanitize_text_field( wp_unslash( $_POST['t'] ?? '' ) ) ), 0, 80 ); if ( '' === $t ) { wp_send_json_error( 'Schreib bitte eine Eigenschaft.' ); }
 		$ar = sanitize_key( wp_unslash( $_POST['art'] ?? '' ) ); if ( ! isset( mxsp_art()[ $ar ] ) ) { $ar = 'sw'; }

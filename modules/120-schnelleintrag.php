@@ -62,7 +62,9 @@ function mxqe_weg_wahl() { $o = array(); foreach ( mxqe_weg_stufen() as $k => $x
 function mxqe_weg_wert() { $k = sanitize_key( wp_unslash( $_POST['wl'] ?? '' ) ); return isset( mxqe_weg_stufen()[ $k ] ) ? $k : ''; }
 function mxqe_wahl() {
 	$rs = array(); foreach ( function_exists( 'mxbn_rs_arten' ) ? (array) mxbn_rs_arten() : array() as $x ) { $rs[] = array( (string) $x['k'], (string) $x['n'], (string) $x['e'] ); }
-	$asp = array(); foreach ( function_exists( 'mxbo_aspekte' ) ? (array) mxbo_aspekte() : array() as $n ) { $asp[] = array( (string) $n, (string) $n, '' ); }
+	$asp = array(); // seit 1.970.0 je Aspekt direkt danach seine integrierte Seite, mit kurzer Erklärung
+	if ( function_exists( 'mxha_wahl_liste' ) && mxha_wahl_liste() ) { foreach ( mxha_wahl_liste() as $x ) { $asp[] = array( (string) $x['w'], ( $x['i'] ? '✦ ' : '' ) . (string) $x['l'], (string) $x['e'] ); } }
+	else { foreach ( function_exists( 'mxbo_aspekte' ) ? (array) mxbo_aspekte() : array() as $n ) { $asp[] = array( (string) $n, (string) $n, '' ); } }
 	return array(
 		'asp'   => $asp,
 		'traum' => array( array( 'traum|nacht', 'Traum (Nacht)', '' ), array( 'klar|nacht', 'Klartraum', 'Du wusstest im Traum, dass du träumst.' ), array( 'traum|mittag', 'Traum (Mittagsschlaf)', '' ) ),
@@ -93,7 +95,7 @@ function mxqe_speichern( $uid, $id, $a, $tx, $p ) {
 		if ( function_exists( 'mxbn_heute_voll' ) && mxbn_heute_voll( $uid ) ) { return array( 'Für heute reicht es. Bis morgen!', '', false, '' ); }
 		$n = array( 'id' => $rid, 'ts' => time(), 'k' => 'asp' === $a ? 'a' : ( 'tz' === $a ? 't' : 's' ), 'w' => '', 't' => mxqe_len( $tx, 1000 ), 'o' => '' );
 		if ( 'asp' === $a ) {
-			$w = (string) ( $p['w'] ?? '' ); if ( ! in_array( $w, array_map( 'strval', (array) mxbo_aspekte() ), true ) ) { return array( 'Bitte wähle aus, wer gerade am Steuer ist.', '', false, '' ); }
+			$w = function_exists( 'mxbo_wahl' ) ? mxbo_wahl( (string) ( $p['w'] ?? '' ) ) : ''; if ( '' === $w ) { return array( 'Bitte wähle aus, wer gerade am Steuer ist.', '', false, '' ); } // Aspekt oder integrierte Seite
 			$n['w'] = $w;
 		} else { $n['oz'] = 0; if ( 'rs' === $a && in_array( (string) ( $p['ak'] ?? '' ), array( 'b', 'r' ), true ) ) { $n['ak'] = (string) $p['ak']; } }
 		$e = mxbo_alle( $uid ); $e[] = $n; mxbo_speichern( $uid, $e );
@@ -203,7 +205,7 @@ function mxqe_index_neu( $uid, $id, $a, $tx, $ref, $d, $fertig ) {
 }
 // Den Eintrag im Bereich ergänzen (Felder des Bereichs). Gibt einen Fehlertext zurück oder ''.
 function mxqe_ergaenzen( $uid, $x ) {
-	$a = (string) ( $x['a'] ?? '' ); $ref = (string) ( $x['ref'] ?? '' ); $tx = mxqe_text( 'tx', 3000 ); $asp = mxqe_zeile( 'as' ); if ( '' !== $asp && ( ! function_exists( 'mxbo_aspekte' ) || ! in_array( $asp, array_map( 'strval', (array) mxbo_aspekte() ), true ) ) ) { $asp = ''; }
+	$a = (string) ( $x['a'] ?? '' ); $ref = (string) ( $x['ref'] ?? '' ); $tx = mxqe_text( 'tx', 3000 ); $asp = mxqe_zeile( 'as' ); if ( '' !== $asp ) { $asp = function_exists( 'mxbo_wahl' ) ? mxbo_wahl( $asp ) : ''; } // Aspekt oder integrierte Seite (seit 1.970.0)
 	if ( in_array( $a, array( 'asp', 'tz', 'rs' ), true ) ) {
 		if ( ! function_exists( 'mxbo_alle' ) ) { return mxqe_fehlt(); } $e = mxbo_alle( $uid ); $ix = -1; foreach ( $e as $i => $y ) { if ( is_array( $y ) && (string) ( $y['id'] ?? '' ) === $ref ) { $ix = $i; break; } }
 		if ( $ix < 0 ) { return 'Der Eintrag wurde nicht gefunden.'; }
@@ -494,7 +496,7 @@ function mxqe_js() {
   else listeBau(BD);
   if(!br||!(S.o||[]).length){var nb=btn("mxqe-gh","⚡ Neuer Schnelleintrag");nb.onclick=zeigeKacheln;FU.appendChild(nb)}};
  // 4) Ergänzen: die Felder des Bereichs
- var formBau=function(x,box,fu){var a=x.a,art=A[a]||["Eintrag","📝","no",""],je=el("p","mxqe-je"),F={},asps=C.asp||[],ohneText=x.a==="asp"?(x.tx.indexOf(" · ")>-1?x.tx.slice(x.tx.indexOf(" · ")+3):""):x.tx;
+ var formBau=function(x,box,fu){var a=x.a,art=A[a]||["Eintrag","📝","no",""],je=el("p","mxqe-je"),F={},asps=((C.wahl||{}).asp&&C.wahl.asp.length)?C.wahl.asp:(C.asp||[]),ohneText=x.a==="asp"?(x.tx.indexOf(" · ")>-1?x.tx.slice(x.tx.indexOf(" · ")+3):""):x.tx;
   box.appendChild(el("p","mxqe-info",art[1]+" "+art[0]+" · "+wann(x.ts)));fu.innerHTML="";
   var fertig=function(p,ok){p.id=x.id;post(p,function(er){[].forEach.call(fu.querySelectorAll("button"),function(b){b.disabled=false});if(er){je.textContent=er;return}toast(ok||"✓ Ergänzt");offenId="";melde(p.o==="zu"?p.a:x.a);zeigeSammel()})};
   var los=function(p,ok){je.textContent="";[].forEach.call(fu.querySelectorAll("button"),function(b){b.disabled=true});fertig(p,ok)};

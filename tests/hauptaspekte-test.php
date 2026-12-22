@@ -14,6 +14,17 @@ $v = mxbn_vorschlaege(); pruefe( 12 === count( $v ) && isset( $v['Ängstlicher A
 foreach ( $v as $n => $x ) { pruefe( '' !== $x['angst'] && '' !== $x['will'] && '' !== $x['pol'] && '' !== $x['poldient'], 'Vorschlag vollständig: ' . $n ); }
 pruefe( 'Wille, Durchsetzungskraft, klare Grenze' === $v['Wütender Aspekt']['pol'], 'Gegenpol = Stärke ohne die Gewissheit' );
 
+// Integrierte Seite (seit 1.970.0): Namen wie im PDF, gewählt werden kann Aspekt oder integrierte Seite, gezählt wird beim Aspekt
+pruefe( 12 === count( mxha_int_map() ) && 'Ängstlicher Aspekt' === mxha_int_map()['Der Wächter'] && 'Kritischer / Urteils-Aspekt' === mxha_int_map()['Der Klarsichtige'], 'Zwölf integrierte Seiten mit Namen' );
+foreach ( mxha_liste() as $a ) { pruefe( '' !== trim( $a['in'] ?? '' ) && '' !== trim( $a['is'] ?? '' ), 'Integrierte Seite vollständig: ' . $a['name'] ); }
+pruefe( 'Wütender Aspekt' === mxha_int_zu( 'der entschlossene (integriert)' ) && '' === mxha_int_zu( 'Wütender Aspekt' ), 'Integrierte Seite wird erkannt, auch klein und mit Zusatz' );
+pruefe( 'Ängstlicher Aspekt' === mxha_norm( 'Der Wächter' ) && 'Ängstlicher Aspekt' === mxbo_ober( 'Der Wächter', array() ), 'Integrierte Seite zählt beim Aspekt' );
+pruefe( 'Der Wächter' === mxbo_wahl( 'der wächter' ) && 'Wütender Aspekt' === mxbo_wahl( 'Wütender Aspekt' ) && '' === mxbo_wahl( 'Mein Faultier' ), 'Gültige Wahl: Aspekt oder integrierte Seite' );
+$wl = mxha_wahl_liste(); pruefe( 24 === count( $wl ) && 'Ängstlicher Aspekt' === $wl[0]['w'] && 'Der Wächter' === $wl[1]['w'] && 1 === $wl[1]['i'] && '' !== $wl[1]['e'], 'Auswahl: je Aspekt direkt danach seine integrierte Seite, mit Erklärung' );
+pruefe( false !== strpos( mxha_modell_text(), 'Der Wächter' ) && false !== strpos( mxha_modell_text(), 'es bleibt derselbe Aspekt' ), 'Alle KIs kennen die integrierten Seiten' );
+$ef = mxha_einfuehrung(); pruefe( 'Zwei Seiten einer Münze' === $ef['titel'] && 4 === count( $ef['bl'] ) && false !== strpos( $ef['bl'][1][1], '<b>Der Name ist nur eine Hilfe zum Rufen. Es bleibt derselbe Aspekt.</b>' ), 'Einführung wie im PDF' );
+$o = mxbo_mit_int( array( 'Wütender Aspekt', 'Arbeit' ) ); pruefe( array( 'Wütender Aspekt', 'Der Entschlossene', 'Arbeit' ) === array_keys( $o ), 'Alte Auswahlfelder bekommen die integrierte Seite dazu' );
+
 // Umstellung gespeicherter Daten
 $u = 7;
 $GLOBALS['MXT_META'][ $u ] = array(

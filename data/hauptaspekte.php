@@ -4,12 +4,14 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  * Die 12 Hauptaspekte (Grundkurs, Aspekte-Modell): eine einzige Quelle für das ganze Plugin.
  * nr, name, gr (A Emotionsträger, B Handlungsorientiert, C Kognitiv / Selbstbild), em Emotionen, ha Handlungen, ke Kehrseite (Gegenpol, mit der Gewissheit des Aspekts),
  * sch Folgen, wenn der Aspekt unbewusst steuert, nu wofür die Energie nutzbar ist (integriert, unter Kontrolle), fg weitere Gefühlswörter der belastenden Seite, fr Beobachterfrage,
- * an die Angst, die der Aspekt tarnt, wi der Vorteil, den das Ego vom Aspekt hat (warum man ihn gerade nutzt). Bei 10, 11 und 12 sind an und wi ein Entwurf zum Prüfen.
+ * an die Angst, die der Aspekt tarnt, wi der Vorteil, den das Ego vom Aspekt hat (warum man ihn gerade nutzt). in Name der integrierten Seite (Hilfe zum Rufen, es bleibt derselbe Aspekt), is ein Satz zur integrierten Seite (seit 1.970.0, wie im PDF „Profil aller Aspekte“).
  */
 return array(
 	array(
 		'nr' => 1,
 		'name' => 'Ängstlicher Aspekt',
+		'in' => 'Der Wächter',
+		'is' => 'Er sieht früh, was möglich ist, gibt dir ruhig Auskunft und überlässt dir die Entscheidung.',
 		'gr' => 'A',
 		'em' => 'Angst, Unruhe, Besorgnis, Anspannung',
 		'ha' => 'Rückzug, Vermeiden, Absichern, Kontrollieren, Zögern',
@@ -24,6 +26,8 @@ return array(
 	array(
 		'nr' => 2,
 		'name' => 'Wütender Aspekt',
+		'in' => 'Der Entschlossene',
+		'is' => 'Er kennt seine Werte, fühlt den Schmerz darunter und setzt Grenzen mit ruhiger, gezielter Kraft.',
 		'gr' => 'A',
 		'em' => 'Wut, Ärger, Frustration, Gereiztheit',
 		'ha' => 'Angreifen, Durchsetzen, Grenzen verteidigen, laut werden',
@@ -38,6 +42,8 @@ return array(
 	array(
 		'nr' => 3,
 		'name' => 'Selbstmitleidiger Aspekt',
+		'in' => 'Der Fürsorgliche',
+		'is' => 'Er nimmt den eigenen Schmerz ernst, gibt sich selbst, was er braucht, und bleibt dabei Schöpfer.',
 		'gr' => 'A',
 		'em' => 'Selbstmitleid, Opfergefühl, Enttäuschung',
 		'ha' => 'Jammern, sich zurückziehen, Verantwortung abgeben',
@@ -52,6 +58,8 @@ return array(
 	array(
 		'nr' => 4,
 		'name' => 'Depressiver Aspekt',
+		'in' => 'Der Stille',
+		'is' => 'Er geht bewusst in die Stille, zieht ehrlich Bilanz und lässt los, was gehen darf.',
 		'gr' => 'A',
 		'em' => 'Schwere, Leere, Hoffnungslosigkeit, Traurigkeit',
 		'ha' => 'Rückzug, Inaktivität, Grübeln, sich isolieren',
@@ -66,6 +74,8 @@ return array(
 	array(
 		'nr' => 5,
 		'name' => 'Liebevoller Aspekt',
+		'in' => 'Der Herzoffene',
+		'is' => 'Er gibt aus Fülle, hört zu und schafft heilsame Nähe, mit klaren eigenen Grenzen.',
 		'gr' => 'A',
 		'em' => 'Wärme, Verbundenheit, Mitgefühl, Offenheit',
 		'ha' => 'Fürsorge, Nähe suchen, Unterstützen, Zuhören',
@@ -80,6 +90,8 @@ return array(
 	array(
 		'nr' => 6,
 		'name' => 'Fleißiger / Leistungs-Aspekt',
+		'in' => 'Der Baumeister',
+		'is' => 'Er setzt um, schafft Struktur und bringt zu Ende, und du bestimmst, wann es genug ist.',
 		'gr' => 'B',
 		'em' => 'Antrieb, Druck, Unruhe („noch nicht genug“)',
 		'ha' => 'Tun, Erledigen, Organisieren, Durchhalten',
@@ -94,6 +106,8 @@ return array(
 	array(
 		'nr' => 7,
 		'name' => 'Fauler / Vermeidender Aspekt',
+		'in' => 'Der Ruhende',
+		'is' => 'Er spürt, wann der Körper Ruhe braucht, spart Kraft und sagt klar Nein.',
 		'gr' => 'B',
 		'em' => 'Trägheit, Widerwillen, Erschöpfung',
 		'ha' => 'Aufschieben, Ausweichen, Ruhen, Nicht-Anfangen',
@@ -108,6 +122,8 @@ return array(
 	array(
 		'nr' => 8,
 		'name' => 'Tollpatschiger / Unsicherer Aspekt',
+		'in' => 'Der Lernende',
+		'is' => 'Er gibt Fehler offen zu, bittet um Hilfe und bleibt mit Anfängergeist neugierig.',
 		'gr' => 'B',
 		'em' => 'Unsicherheit, Scham, Verlegenheit',
 		'ha' => 'Fehler machen, sich entschuldigen, klein machen',
@@ -122,6 +138,8 @@ return array(
 	array(
 		'nr' => 9,
 		'name' => 'Spielerischer / Leichter Aspekt',
+		'in' => 'Der Leichte',
+		'is' => 'Er bringt Leichtigkeit und Humor ins Leben, ohne die Wahrheit zu überspielen.',
 		'gr' => 'B',
 		'em' => 'Freude, Leichtigkeit, Neugier',
 		'ha' => 'Spielen, Humor einsetzen, Experimentieren',
@@ -136,6 +154,8 @@ return array(
 	array(
 		'nr' => 10,
 		'name' => 'Intellektueller Aspekt',
+		'in' => 'Der Ordnende',
+		'is' => 'Er fühlt zuerst und ordnet danach, erkennt Muster und macht Wissen klar.',
 		'gr' => 'C',
 		'em' => 'Distanz, Klarheit oder Überforderung',
 		'ha' => 'Analysieren, Erklären, Argumentieren, Denken statt Fühlen',
@@ -150,6 +170,8 @@ return array(
 	array(
 		'nr' => 11,
 		'name' => 'Eitler / Selbstwert-Aspekt',
+		'in' => 'Der Würdevolle',
+		'is' => 'Er tritt souverän auf, zeigt sich und strahlt, ohne Applaus zu brauchen.',
 		'gr' => 'C',
 		'em' => 'Stolz, Unsicherheit, Bedürfnis nach Anerkennung',
 		'ha' => 'Sich darstellen, Vergleichen, Anerkennung suchen',
@@ -164,6 +186,8 @@ return array(
 	array(
 		'nr' => 12,
 		'name' => 'Kritischer / Urteils-Aspekt',
+		'in' => 'Der Klarsichtige',
+		'is' => 'Er durchschaut Täuschung, unterscheidet klar und beschreibt, was ist, statt zu urteilen.',
 		'gr' => 'C',
 		'em' => 'Überlegenheit oder Unzufriedenheit',
 		'ha' => 'Bewerten, Kritisieren, Rechthaben, Verbessern wollen',

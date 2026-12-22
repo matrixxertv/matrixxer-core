@@ -525,7 +525,10 @@ function mxagk_ll_felder() {
 	);
 }
 function mxagk_ll_alle() { $x = get_user_meta( get_current_user_id(), 'mxagk_ll', true ); $x = is_array( $x ) ? $x : array(); $x['e'] = is_array( $x['e'] ?? null ) ? $x['e'] : array(); return $x; }
-function mxagk_ll_aspekte() { return function_exists( 'mxbo_aspekte' ) ? array_values( mxbo_aspekte() ) : array(); }
+function mxagk_ll_aspekte() { // seit 1.970.0 je Aspekt direkt danach seine integrierte Seite
+	if ( function_exists( 'mxha_wahl_liste' ) && mxha_wahl_liste() ) { return array_values( array_map( function ( $x ) { return (string) $x['w']; }, mxha_wahl_liste() ) ); }
+	return function_exists( 'mxbo_aspekte' ) ? array_values( mxbo_aspekte() ) : array();
+}
 function mxagk_ll_zeile( $id, $x ) {
 	$fe = mxagk_ll_felder(); $f1 = function ( $f ) use ( $x ) { return (string) ( $x[ $f ] ?? '' ); };
 	$h = '<div class="agk-vc agk-ll-row" data-id="' . (int) $id . '"><div class="agk-ll-g">';
@@ -534,7 +537,7 @@ function mxagk_ll_zeile( $id, $x ) {
 	$h .= '<label class="agk-ll-w">' . esc_html( $fe['g'][0] ) . '<input type="number" inputmode="numeric" min="0" max="10" placeholder="' . esc_attr( $fe['g'][3] ) . '" data-f="g" value="' . esc_attr( $f1( 'g' ) ) . '"></label>';
 	$o = '<option value="">Noch unklar</option>'; $cur = $f1( 'asp' ); $liste = mxagk_ll_aspekte();
 	if ( '' !== $cur && ! in_array( $cur, $liste, true ) ) { $liste[] = $cur; }
-	foreach ( $liste as $n ) { $o .= '<option value="' . esc_attr( $n ) . '"' . ( $cur === $n ? ' selected' : '' ) . '>' . esc_html( $n ) . '</option>'; }
+	foreach ( $liste as $n ) { $o .= '<option value="' . esc_attr( $n ) . '"' . ( $cur === $n ? ' selected' : '' ) . '>' . esc_html( function_exists( 'mxha_ist_int' ) && mxha_ist_int( $n ) ? '✦ ' . $n . ' (integriert)' : $n ) . '</option>'; }
 	$h .= '<label class="agk-ll-p">' . esc_html( $fe['asp'][0] ) . '<select data-f="asp">' . $o . '</select></label></div>';
 	$h .= '<div class="agk-ll-f"><label class="agk-ll-h"><input type="checkbox" data-f="h"' . ( '1' === $f1( 'h' ) ? ' checked' : '' ) . '><span>' . esc_html( $fe['h'][0] ) . '</span></label><button type="button" class="agk-ll-del">Entfernen</button></div></div>';
 	return $h;
@@ -689,7 +692,7 @@ function mxagk_kernwissen() {
 	$o .= "KERNWISSEN ASPEKTE, EGO UND BEOBACHTER (aus dem Grundkurs von Nicki & Jonathan, überall gleich; nutze es in eigenen Worten, nur wenn es die Frage voranbringt, nie als Vortrag):\n";
 	if ( function_exists( 'mxha_liste' ) ) {
 		foreach ( mxha_liste() as $a ) {
-			$o .= $a['nr'] . '. ' . $a['name'] . ': Gefühle ' . ( $a['em'] ?? '' ) . '. Handlungen ' . ( $a['ha'] ?? '' ) . '. Kehrseite ' . ( $a['ke'] ?? '' ) . '. Tarnt die Angst: ' . ( $a['an'] ?? '' ) . '. Vorteil fürs Ego: ' . ( $a['wi'] ?? '' ) . '. Beobachterfrage: ' . ( $a['fr'] ?? '' ) . "\n";
+			$o .= $a['nr'] . '. ' . $a['name'] . ': Gefühle ' . ( $a['em'] ?? '' ) . '. Handlungen ' . ( $a['ha'] ?? '' ) . '. Kehrseite ' . ( $a['ke'] ?? '' ) . '. Tarnt die Angst: ' . ( $a['an'] ?? '' ) . '. Vorteil fürs Ego: ' . ( $a['wi'] ?? '' ) . '. Beobachterfrage: ' . ( $a['fr'] ?? '' ) . ( '' !== (string) ( $a['in'] ?? '' ) ? '. Integrierte Seite: ' . $a['in'] . ' (' . rtrim( (string) ( $a['is'] ?? '' ), '.' ) . ')' : '' ) . "\n";
 		}
 	}
 	foreach ( array( 'e6', 'bewusst', 'bq', 'gedanken', 'wid', 'trauma' ) as $k ) {

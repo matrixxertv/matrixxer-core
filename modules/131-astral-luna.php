@@ -227,7 +227,7 @@ function mxas_reise_prompt( $tech, $ziel, $schritt ) {
 		. ( $schritt <= 0 ? "Beginne jetzt mit Phase 1 und frage am Ende, ob sie bereit ist." : "Bisher wurden " . (int) $schritt . " Schritte gegangen." ) . "\n";
 }
 function mxas_system( $k, $q = '', $tech = '', $ziel = '', $schritt = 0 ) {
-	$items = mxas_items(); $p = mxas_p(); $s = mxas_charakter() . mxas_wissen();
+	$items = mxas_items(); $p = mxas_p(); $s = mxas_charakter() . mxas_wissen() . ( function_exists( 'mxha_int_text' ) ? "\n" . mxha_int_text() . "\n" : '' ); // seit 1.970.0: die integrierten Seiten der 12 Aspekte
 	$kl = mxas_klassen(); $ueb = ''; foreach ( $kl as $kid => $c ) { $t = array(); foreach ( $c[2] as $id => $x ) { $t[] = $x[1] . ( isset( $p['done'][ $id ] ) ? ' (erledigt)' : '' ); } $ueb .= '- ' . $c[0] . ': ' . implode( ', ', $t ) . "\n"; }
 	$s .= "\nDer Lehrplan:\n" . $ueb;
 	$last = array_slice( array_reverse( $p['rep'] ), 0, 5 ); if ( $last ) { $s .= "\nIhre letzten Reisen und Übungen (neueste zuerst):\n"; foreach ( $last as $r ) { $s .= '- ' . wp_date( 'j.n.', (int) $r['t'] ) . ' ' . ( $r['titel'] ?? '' ) . ', Stufe ' . (int) $r['stufe'] . ': ' . mb_substr( (string) $r['text'], 0, 300 ) . "\n"; } }
