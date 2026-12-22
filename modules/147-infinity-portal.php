@@ -46,7 +46,7 @@ function mxip_abschnitte( $html ) { // „1. Überschrift“ (h3) samt Text daru
 function mxip_codes( $html = null ) { // Nummer => [Name, Wirkung, Formel]
 	$o = array();
 	foreach ( mxip_abschnitte( null === $html ? mxip_text( '[mx_lichtcodes' ) : $html ) as $n => $a ) {
-		$f = preg_match( '/<blockquote\b[^>]*>(.*?)<\/blockquote>/is', $a[1], $m ) ? trim( mxip_klar( $m[1] ), " \"„“”" ) : '';
+		$f = preg_match( '/<blockquote\b[^>]*>(.*?)<\/blockquote>/is', $a[1], $m ) ? (string) preg_replace( '/^[\s"„“”]+|[\s"„“”]+$/u', '', mxip_klar( $m[1] ) ) : '';
 		$w = preg_replace( '/<blockquote\b.*$/is', '', $a[1] ); $w = trim( (string) preg_replace( array( '/^Wirkung:\s*/u', '/\s*Aktivierungsformel:?\s*$/u' ), '', mxip_klar( $w ) ) );
 		$o[ $n ] = array( $a[0], $w, $f );
 	}
