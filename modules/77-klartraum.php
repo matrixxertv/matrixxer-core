@@ -1030,6 +1030,10 @@ function mxkt_l_css() {
 	. $q . '.mxtf-m.a{background:#f6f2ff!important;color:#241a52!important;-webkit-text-fill-color:#241a52!important}' . $q . '.mxtf-m.u{background:#d9b95f!important;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}' . $q . '.mxtf-m.u *{color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}'
 	. $q . '.mxtf-chips button{border-color:#b8a9e6!important;background:#f6f2ff!important;color:#241a52!important;-webkit-text-fill-color:#241a52!important}'
 	. $q . '.mxtf-step{color:' . $go . '!important;-webkit-text-fill-color:' . $go . '!important}'
+	/* Seit 1.976.4: Texte direkt auf der dunklen Chat-Karte hell (Kopfzeile, Bisher gelesen, Zwischenüberschriften, Hinweis) */
+	. $qm . '.mxlg-r.mxlg-r.mxlg-r .mxk-card.mxk-card>:is(.mxkap-pr,.mxtf-pro,p),' . $qm . '.mxlg-r.mxlg-r.mxlg-r .mxk-card.mxk-card>details.mxu-mehr>summary,' . $qm . '.mxlg-r.mxlg-r.mxlg-r .mxk-card.mxk-card>details.mxu-mehr>.mxkap-lt,' . $qm . '.mxlg-r.mxlg-r.mxlg-r .mxk-card.mxk-card>details.mxu-mehr>.mxkap-lt *:not(a){color:' . $cr . '!important;-webkit-text-fill-color:' . $cr . '!important;opacity:1!important}'
+	. $qm . '.mxlg-r.mxlg-r.mxlg-r .mxk-card.mxk-card>p.mxk-small{color:' . $mu . '!important;-webkit-text-fill-color:' . $mu . '!important}'
+	. $qm . '.mxlg-r.mxlg-r.mxlg-r .mxk-card.mxk-card .mxtf-chat>.mxtf-step,' . $qm . '.mxlg-r.mxlg-r.mxlg-r .mxk-card.mxk-card>:is(h3,h4),' . $qm . '.mxlg-r.mxlg-r.mxlg-r .mxk-card.mxk-card>details.mxu-mehr>.mxkap-lt :is(h3,h4,h5,.mxtf-step){color:' . $go . '!important;-webkit-text-fill-color:' . $go . '!important;opacity:1!important}'
 	/* Gesprächsseite: Liste links, Chat rechts (seit 1.614.0) */
 	. $q . '.mxlu-pb .mxk-card{margin:0 0 10px!important}'
 	. $q . '.mxlg{display:grid;grid-template-columns:minmax(250px,330px) minmax(0,1fr);gap:14px;align-items:start}' . $q . '.mxlg-l{position:sticky;top:64px;max-height:calc(100vh - 84px);overflow:auto}' . $q . '.mxlg-r{min-width:0}'
