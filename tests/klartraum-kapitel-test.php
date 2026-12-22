@@ -308,4 +308,8 @@ pruefe( count( $sc ) >= 4 && false !== strpos( $vt, 'So geht die Probenacht' ) &
 $GLOBALS['M']['mxkl_chat'] = array(); mxkt_chat_save( 'e1', array() ); $u1 = mxkt_uc_html( 'e1' );
 pruefe( false !== strpos( $u1, 'data-uc="weiter"' ) && false !== strpos( $u1, 'class="mxuc-frage" hidden' ) && 1 === substr_count( $u1, 'class="mxuc-sc">' ), 'Übung starten: erst der erste Schritt, Fragen erst danach' );
 $se = mxkt_system( 'e2p' ); pruefe( false !== strpos( $se, 'DER ÜBUNGSTEXT' ) && false !== strpos( $se, 'So geht die Probenacht' ), 'Luna kennt beim Fragen den Übungstext' );
+// Seit 1.972.1: Lunas Durchgang in einem Chatfenster mit fester Höhe, ein einziger Weiter-Knopf
+mxkt_chat_save( 'e1', array() ); $u2 = mxkt_uc_html( 'e1' );
+pruefe( false !== strpos( $u2, 'max-height:min(60vh,420px);overflow-y:auto' ) && 1 === substr_count( $u2, 'data-uc="weiter"' ) && substr_count( $u2, 'class="mxuc-sc" hidden' ) >= 3 && false !== strpos( $u2, '<b style="display:block' ), 'Übung starten: Chatfenster mit fester Höhe, Abschnitte als Nachrichten mit Überschrift' );
+pruefe( false === strpos( mxkt_ue_volltext( 'e1' ), '###' ) && false !== strpos( mxkt_ue_volltext( 'e1' ), 'Häufige Fehler' ), 'Übungstext für Luna ohne Formatzeichen, vollständig' );
 echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );

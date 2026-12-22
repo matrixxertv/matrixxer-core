@@ -938,35 +938,40 @@ function mxkt_ue_kanal_ok( $uid ) {
 function mxkt_ue_offen( $k ) { $u = sanitize_key( wp_unslash( $_GET['ue'] ?? '' ) ); return '' !== $u && mxkt_ue_karten_lek( $u ) === $k ? $u : ''; }
 function mxkt_uc_blase( $r, $t ) {
 	$dk = 'color:#1b1530!important;-webkit-text-fill-color:#1b1530!important;';
-	if ( 's' === $r ) { return '<p class="mxuc-s" style="margin:6px 0;font-size:.88rem;font-style:italic;' . $dk . '">' . esc_html( $t ) . '</p>'; }
-	$u = 'u' === $r;
-	return '<div class="mxuc-b ' . ( $u ? 'u' : 'a' ) . '" style="margin:6px 0;padding:9px 12px;border-radius:12px;line-height:1.5;white-space:pre-wrap;' . ( $u ? 'margin-left:18%;background:#e9dbb5!important;' : 'margin-right:8%;background:#fffdf7!important;border:1px solid #e2d3a8!important;' ) . $dk . '">' . ( $u ? '' : '🌙 ' ) . esc_html( $t ) . '</div>';
+	if ( 's' === $r ) { return '<p class="mxuc-s" style="margin:6px 0;font-size:.85rem;font-style:italic;' . $dk . '">' . esc_html( $t ) . '</p>'; }
+	$u = 'u' === $r; $t = (string) $t; $kopf = '';
+	if ( ! $u && preg_match( '/^###\s+(.+?)\n+/u', $t, $m ) ) { $kopf = '<b style="display:block;margin:0 0 4px;' . $dk . '">' . esc_html( trim( $m[1] ) ) . '</b>'; $t = substr( $t, strlen( $m[0] ) ); }
+	return '<div class="mxuc-b ' . ( $u ? 'u' : 'a' ) . '" style="margin:6px 0;padding:8px 12px;border-radius:14px;line-height:1.5;font-size:.95rem;white-space:pre-wrap;' . ( $u ? 'margin-left:20%;background:#e3d2a4!important;border-bottom-right-radius:4px;' : 'margin-right:10%;background:#fffdf7!important;border:1px solid #e2d3a8!important;border-bottom-left-radius:4px;' ) . $dk . '">' . ( $u ? '' : '<span aria-hidden="true">🌙 </span>' ) . $kopf . esc_html( $t ) . '</div>';
 }
+// Seit 1.972.1: Lunas Durchgang und die Fragen laufen in einem Chatfenster mit fester Höhe, die Seite wird nicht länger
 function mxkt_uc_html( $uid ) {
 	if ( ! ( mxkt_frei( $uid ) || mxkt_ue_kanal_ok( $uid ) ) ) { return '<p class="mxu-wann" style="margin:10px 0 0">Das Gespräch mit ' . esc_html( mxkt_name() ) . ' zu dieser Übung öffnet sich, sobald du die Lektion gelesen hast.</p>'; }
-	$c = mxkt_chat( $uid ); $nm = mxkt_name(); $it = mxkt_items()[ $uid ];
-	while ( $c && 'u' !== ( $c[0]['r'] ?? '' ) ) { array_shift( $c ); } // seit 1.971.1: frühere automatische Einstiege (persönlicher Rückblick) erscheinen hier nicht, gelöscht wird nichts
-	$name = ! empty( $it['eigen'] ) ? $it['titel'] : mxkt_ue_name( $uid );
-	// seit 1.971.2: Luna geht die Übung mit dem fertigen Text durch (Schritt für Schritt, ohne KI-Kosten), danach kann man fragen
-	$sch = mxkt_ue_schritte( $uid ); $bl = ''; $i = 0; $n = count( $sch );
-	foreach ( $sch as $t ) { $bl .= '<div class="mxuc-sc"' . ( $c || 0 === $i ? '' : ' hidden' ) . '>' . mxkt_uc_blase( 'a', $t ) . ( $i < $n - 1 ? '<button type="button" class="mxk-btn mxk-btn2" data-uc="weiter"' . ( $c ? ' hidden' : '' ) . '>Weiter ›</button>' : '' ) . '</div>'; $i++; }
+	$c = mxkt_chat( $uid ); $nm = mxkt_name();
+	while ( $c && 'u' !== ( $c[0]['r'] ?? '' ) ) { array_shift( $c ); } // frühere automatische Einstiege erscheinen hier nicht, gelöscht wird nichts
+	$sch = mxkt_ue_schritte( $uid ); $bl = ''; $i = 0;
+	foreach ( $sch as $t ) { $bl .= '<div class="mxuc-sc"' . ( $c || 0 === $i ? '' : ' hidden' ) . '>' . mxkt_uc_blase( 'a', $t ) . '</div>'; $i++; }
 	foreach ( $c as $x ) { $bl .= mxkt_uc_blase( (string) ( $x['r'] ?? 'a' ), (string) ( $x['t'] ?? '' ) ); }
-	$ta = 'width:100%;min-height:70px;margin:8px 0 6px;padding:9px 11px;border-radius:10px;border:1px solid #cdb67a!important;background:#fffdf7!important;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important;font:inherit;box-sizing:border-box;';
+	$fertig = $c || count( $sch ) < 2;
+	$box = 'max-height:min(60vh,420px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 10px;margin:10px 0 8px;background:#ebe0c3!important;border:1px solid #d6bf85!important;border-radius:14px;';
+	$ta = 'width:100%;min-height:64px;margin:0 0 6px;padding:9px 11px;border-radius:10px;border:1px solid #cdb67a!important;background:#fffdf7!important;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important;font:inherit;box-sizing:border-box;';
 	return '<div class="mxuc" data-k="' . esc_attr( $uid ) . '" style="margin:12px 0 0">'
 		. '<button type="button" class="mxk-btn mxuc-los" data-uc="auf">' . ( $c ? '💬 Gespräch mit ' . esc_html( $nm ) . ' öffnen' : '▶ Übung starten' ) . '</button>'
-		. '<div class="mxuc-in" hidden><div class="mxuc-chat">' . $bl . '</div>'
-		. '<div class="mxuc-frage"' . ( $c ? '' : ' hidden' ) . '><textarea class="mxuc-q" maxlength="3000" placeholder="Schreib ' . esc_attr( $nm ) . ' …" style="' . $ta . '"></textarea>'
+		. '<div class="mxuc-in" hidden><div class="mxuc-chat" style="' . $box . '">' . $bl . '</div>'
+		. '<button type="button" class="mxk-btn mxk-btn2" data-uc="weiter"' . ( $fertig ? ' hidden' : '' ) . '>Weiter ›</button>'
+		. '<div class="mxuc-frage"' . ( $fertig ? '' : ' hidden' ) . '><textarea class="mxuc-q" maxlength="3000" placeholder="Deine Frage an ' . esc_attr( $nm ) . ' …" style="' . $ta . '"></textarea>'
 		. '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="mxk-btn" data-uc="senden">Senden</button><button type="button" class="mxk-btn mxk-btn2" data-uc="ende">Gespräch beenden</button></div></div></div></div>';
 }
 function mxkt_uc_js() {
 	$n_ = wp_create_nonce( 'mxkt_chat' ); $ajax = admin_url( 'admin-ajax.php' );
 	$dk = 'color:#1b1530!important;-webkit-text-fill-color:#1b1530!important;';
 	return '<script>(function(){if(window.mxktUc)return;window.mxktUc=1;var U=' . wp_json_encode( $ajax ) . ',N=' . wp_json_encode( $n_ ) . ',DK=' . wp_json_encode( $dk ) . ';'
-		. 'function bl(C,r,t){var d=document.createElement(r==="s"?"p":"div");if(r==="s"){d.className="mxuc-s";d.style.cssText="margin:6px 0;font-size:.88rem;font-style:italic;"+DK}else{d.className="mxuc-b "+r;d.style.cssText="margin:6px 0;padding:9px 12px;border-radius:12px;line-height:1.5;white-space:pre-wrap;"+(r==="u"?"margin-left:18%;background:#e9dbb5!important;":"margin-right:8%;background:#fffdf7!important;border:1px solid #e2d3a8!important;")+DK}d.textContent=(r==="a"?"\u{1F319} ":"")+t;C.appendChild(d);return d}'
+		. 'function unten(C){if(C)C.scrollTop=C.scrollHeight}'
+		. 'function bl(C,r,t){var d=document.createElement(r==="s"?"p":"div");if(r==="s"){d.className="mxuc-s";d.style.cssText="margin:6px 0;font-size:.85rem;font-style:italic;"+DK}else{d.className="mxuc-b "+r;d.style.cssText="margin:6px 0;padding:8px 12px;border-radius:14px;line-height:1.5;font-size:.95rem;white-space:pre-wrap;"+(r==="u"?"margin-left:20%;background:#e3d2a4!important;border-bottom-right-radius:4px;":"margin-right:10%;background:#fffdf7!important;border:1px solid #e2d3a8!important;border-bottom-left-radius:4px;")+DK}d.textContent=(r==="a"?"\u{1F319} ":"")+t;C.appendChild(d);unten(C);return d}'
 		. 'function post(d,cb,er){var f=new FormData();f.append("_ajax_nonce",N);for(var x in d)f.append(x,d[x]);fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success)cb(j.data);else er(j&&j.data?String(j.data):"Das hat leider nicht geklappt.")}).catch(function(){er("Keine Verbindung. Bitte noch einmal.")})}'
-		. 'document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-uc]"):null;if(!b)return;var W=b.closest(".mxuc");if(!W)return;var op=b.getAttribute("data-uc"),K=W.getAttribute("data-k"),I=W.querySelector(".mxuc-in"),C=W.querySelector(".mxuc-chat"),Q=W.querySelector(".mxuc-q");'
-		. 'if(op==="auf"){b.hidden=true;I.hidden=false;return}if(op==="weiter"){b.hidden=true;var S=b.closest(".mxuc-sc"),nx=S?S.nextElementSibling:null;if(nx&&nx.classList.contains("mxuc-sc")){nx.hidden=false;if(!nx.querySelector("[data-uc=weiter]")){var F=W.querySelector(".mxuc-frage");if(F)F.hidden=false}nx.scrollIntoView({behavior:"smooth",block:"nearest"})}return}if(W.dataset.busy)return;'
-		. 'if(op==="senden"){var q=Q.value.trim();if(!q)return;W.dataset.busy=1;bl(C,"u",q);Q.value="";var w=bl(C,"a","…");post({action:"mxkt_chat",k:K,msg:q},function(d){w.textContent="\u{1F319} "+d.a;if(d.s)bl(C,"s",d.s);delete W.dataset.busy},function(m){w.textContent=m;delete W.dataset.busy});return}'
+		. 'document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-uc]"):null;if(!b)return;var W=b.closest(".mxuc");if(!W)return;var op=b.getAttribute("data-uc"),K=W.getAttribute("data-k"),I=W.querySelector(".mxuc-in"),C=W.querySelector(".mxuc-chat"),Q=W.querySelector(".mxuc-q"),F=W.querySelector(".mxuc-frage");'
+		. 'if(op==="auf"){b.hidden=true;I.hidden=false;unten(C);return}'
+		. 'if(op==="weiter"){var nx=C.querySelector(".mxuc-sc[hidden]");if(nx){nx.hidden=false;unten(C)}if(!C.querySelector(".mxuc-sc[hidden]")){b.hidden=true;if(F)F.hidden=false}return}if(W.dataset.busy)return;'
+		. 'if(op==="senden"){var q=Q.value.trim();if(!q)return;W.dataset.busy=1;bl(C,"u",q);Q.value="";var w=bl(C,"a","…");post({action:"mxkt_chat",k:K,msg:q},function(d){w.textContent="\u{1F319} "+d.a;if(d.s)bl(C,"s",d.s);unten(C);delete W.dataset.busy},function(m){w.textContent=m;delete W.dataset.busy});return}'
 		. 'if(op==="ende"){W.dataset.busy=1;b.disabled=true;post({action:"mxkt_fertig",k:K},function(){bl(C,"s","Gespräch beendet. Das Wichtige ist gemerkt, du kannst hier jederzeit weiterschreiben.");b.disabled=false;delete W.dataset.busy},function(m){bl(C,"s",m);b.disabled=false;delete W.dataset.busy})}'
 		. '});})();</script>';
 }
@@ -984,12 +989,12 @@ function mxkt_ue_schritte( $uid ) {
 	if ( ! empty( $it['eigen'] ) ) { $t = (string) ( $it['text'] ?? '' ) . ( ! empty( $it['grund'] ) ? "\n\nWarum: " . $it['grund'] : '' ); }
 	$o = array(); $cur = '';
 	foreach ( preg_split( '/\n{2,}/', trim( $t ) ) as $p ) { $p = trim( $p ); if ( '' === $p ) { continue; }
-		if ( preg_match( '/^###\s+(.+)$/u', $p, $m ) ) { if ( '' !== $cur ) { $o[] = $cur; } $cur = trim( $m[1] ) . "\n\n"; continue; }
+		if ( preg_match( '/^###\s+(.+)$/u', $p, $m ) ) { if ( '' !== $cur ) { $o[] = $cur; } $cur = '### ' . trim( $m[1] ) . "\n\n"; continue; }
 		$cur .= ( '' !== $cur && "\n\n" !== substr( $cur, -2 ) ? "\n\n" : '' ) . $p; }
 	if ( '' !== trim( $cur ) ) { $o[] = trim( $cur ); }
 	$name = ! empty( $it['eigen'] ) ? (string) ( $it['titel'] ?? '' ) : mxkt_ue_name( $uid );
-	if ( $o ) { $o[0] = mxkt_hallo() . ' Ich gehe die Übung „' . $name . '“ jetzt mit dir durch.' . "\n\n" . $o[0]; }
+	array_unshift( $o, mxkt_hallo() . ' Ich gehe die Übung „' . $name . '“ jetzt mit dir durch. Mit „Weiter“ kommt jeweils der nächste Teil.' );
 	$o[] = 'Das war die Übung. Wenn du noch eine Frage dazu hast, schreib sie mir einfach. Fragen an mich kosten Gesprächszeit.';
 	return $o;
 }
-function mxkt_ue_volltext( $uid ) { $s = mxkt_ue_schritte( $uid ); array_pop( $s ); return implode( "\n\n", $s ); }
+function mxkt_ue_volltext( $uid ) { $s = mxkt_ue_schritte( $uid ); array_pop( $s ); array_shift( $s ); return (string) preg_replace( '/^###\s+/mu', '', implode( "\n\n", $s ) ); }
