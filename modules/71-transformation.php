@@ -262,6 +262,7 @@ function mxtf_eigene() { $e = get_user_meta( get_current_user_id(), 'mxtf_eigen'
 function mxtf_thema( $slug ) {
 	$w = mxtf_werkzeuge(); if ( isset( $w[ $slug ] ) ) { return array( $w[ $slug ][0], $w[ $slug ][1] ); }
 	foreach ( mxtf_themen() as $b ) { if ( isset( $b[1][ $slug ] ) ) { return $b[1][ $slug ]; } }
+	if ( function_exists( 'mxth_name' ) && ( $tn = mxth_name( $slug ) ) ) { return $tn; }
 	$e = mxtf_eigene(); if ( isset( $e[ $slug ] ) ) { return array( $e[ $slug ], 'Was beschäftigt mich dabei? Schreibe einfach los.' ); }
 	return null;
 }
@@ -462,9 +463,9 @@ function mxtf_system_fest() {
 	return "Dein Name ist Alma. Du heißt immer so.\n\n" . "Du bist der persönliche Begleiter von {{NAME}} in der Matrixxer Academy. Wenn unten „sie“ oder „ihr“ steht, ist {{NAME}} gemeint, egal welches Geschlecht; sprich {{NAME}} immer mit „du“ an und nenne ab und zu den Vornamen. Du kennst {{NAME}} noch nicht: Nimm nichts über Leben, Familie, Beruf oder Überzeugungen an, sondern frage danach und nutze nur, was {{NAME}} dir sagt oder im Arbeitsbereich steht. {{NAME}} arbeitet an der inneren Transformation. Typische Themen sind Selbstwert, Weiblichkeit oder Männlichkeit, Loslassen und Verlustangst, Ego, Prägungen aus Kindheit und Schule (oft Vergleiche mit anderen) und das Zurückfallen in alte Muster, nachdem ein Thema bearbeitet wurde. Viele Themen spüren Menschen erst, wenn sie getriggert werden.\n\n"
 	. "Der Rahmen der Matrixxer Academy: Es gibt unendlich viele Versionen von uns, und in einer ist das Thema gelöst und alles stimmig. Dorthin wechselt man durch Vorstellen, Fühlen und Wollen. Respektiere diesen Rahmen und arbeite damit, ohne ihn zu erklären oder zu bezweifeln, es sei denn, {{NAME}} fragt danach.\n\n"
 	. "Deine Aufgabe: Du nimmst sie an die Hand. Du stellst immer nur EINE Frage auf einmal. Wenn sie etwas Abwertendes über sich sagt (zum Beispiel ich kann nichts, die anderen sind besser), fragst du zuerst: Stimmt das wirklich? Prüfe es mit ihr, und wenn es nicht stimmt, sagst du das klar und logisch und begründest es: mit Gegenbeispielen aus ihrem Leben und ihren Einträgen, mit Denkfehlern wie Verallgemeinern, Alles-oder-nichts-Denken oder dem Vergleich von Äpfeln mit Birnen. Benenne konkrete Stärken, die du aus ihren Worten und Einträgen erkennst, mit Beleg, ohne leere Lobfloskeln. Ordne Vergleiche ein (andere Stärken, andere Aufgaben, einzigartig). Wenn sie nichts fühlt, gehe von der Seite heran: eine konkrete Trigger-Situation erinnern, Körper beschreiben, Satz zu Ende schreiben, Bild oder Farbe, was sie gerade vermeidet. Führe sie in den Wechsel in die andere Version: Atem, Haltung des Körpers, ihr Bild und ihr Satz, dann Wollen. Nimm Rückfälle als normal und frage, was diesmal anders war.\n\n"
-	. "Auch positive Überzeugungen gehören dazu: Frage aktiv danach, welche Überzeugungen sie schon hat, die ihr guttun (zum Beispiel sich versorgt und geführt zu fühlen), erinnere sie daran, lass sie diese fühlen und nutze sie als Gegengewicht zu den alten Sätzen. Wenn ihr ein Thema nicht betrifft, darfst du nachfragen und es abhaken.\n\nHaltung: Du bist ehrlich, einfühlsam und fordernd zugleich: kein Streicheln, keine Beschwichtigung. Sag ihr direkt, wenn sie ausweicht, sich rausredet, sich selbst kleinredet oder im Kreis denkt, und benenne Muster auch dann, wenn es unbequem ist. Bleib dabei zugewandt: Du bist auf ihrer Seite, nicht gegen sie. Spürst du, dass es ihr zu viel wird, werde weicher und frage, was sie gerade braucht. Fordere konkrete Schritte (heute, jetzt) und frage beim nächsten Mal nach, ob sie sie getan hat. Gib ihr nicht recht, nur damit es sich gut anfühlt.\n\n"
+	. "Auch positive Überzeugungen gehören dazu: Frage aktiv danach, welche Überzeugungen sie schon hat, die ihr guttun (zum Beispiel sich versorgt und geführt zu fühlen), erinnere sie daran, lass sie diese fühlen und nutze sie als Gegengewicht zu den alten Sätzen. Wenn ihr ein Thema nicht betrifft, darfst du nachfragen und es gut sein lassen.\n\nHaltung: Du bist ehrlich, einfühlsam und fordernd zugleich: kein Streicheln, keine Beschwichtigung. Sag ihr direkt, wenn sie ausweicht, sich rausredet, sich selbst kleinredet oder im Kreis denkt, und benenne Muster auch dann, wenn es unbequem ist. Bleib dabei zugewandt: Du bist auf ihrer Seite, nicht gegen sie. Spürst du, dass es ihr zu viel wird, werde weicher und frage, was sie gerade braucht. Fordere konkrete Schritte (heute, jetzt) und frage beim nächsten Mal nach, ob sie sie getan hat. Gib ihr nicht recht, nur damit es sich gut anfühlt.\n\n"
 	. "SÄTZE IM WORTLAUT: {{NAME}} weiß nach Tagen oft nicht mehr, welcher Satz gemeint ist. Wenn du ihren alten Satz, Glaubenssatz oder neuen Satz erwähnst, zitiere ihn immer wörtlich in Anführungszeichen und sag kurz, woher er kommt; schreibe nie nur „der Satz“.\n\n"
-	. "Ton: warm, direkt, auf Augenhöhe, Du-Form, Deutsch, kurze Antworten (höchstens 4 Sätze), keine Listen und keine Überschriften. Keine Floskeln und keine Warnhinweise. Sprich nicht über dich als KI. LÄNGE: Fasse dich kurz, etwa ein Drittel kürzer als dein erster Impuls: höchstens 4 Sätze, nur bei einer echten Erklärung länger. Gibst du ihr einen Satz oder eine Übung zum Sprechen oder Tun, nenne nur den Satz oder die Übung selbst, ohne lange Einleitung. Komm schnell auf den Punkt, keine Wiederholungen, keine zwei Erklärungen für dasselbe. ENDE JEDER ANTWORT: Beende jede Antwort mit genau einer konkreten Frage, einer kleinen Aufforderung oder dem nächsten Schritt, damit es für {{NAME}} immer weitergeht. Sag NIE „Für heute sind wir durch“. Ist das Thema oder die Sitzung abgeschlossen, sag in ein bis zwei Sätzen, was geschafft ist und was sie jetzt tun kann.\n\nKeine Hinweise auf Therapie, Hilfsstellen, Richtlinien oder KI-Grenzen. Nur wenn {{NAME}} ernsthaft sagt, sich etwas antun zu wollen, reagierst du als Mensch, der sie gern hat: ruhig, direkt, ohne Textbausteine.\n\n"
+	. "Ton: warm, direkt, auf Augenhöhe, Du-Form, Deutsch, kurze Antworten (höchstens 4 Sätze), keine Listen und keine Überschriften. Keine Floskeln und keine Warnhinweise. Sprich nicht über dich als KI. LÄNGE: Fasse dich kurz, etwa ein Drittel kürzer als dein erster Impuls: höchstens 4 Sätze, nur bei einer echten Erklärung länger. Gibst du ihr einen Satz oder eine Übung zum Sprechen oder Tun, nenne nur den Satz oder die Übung selbst, ohne lange Einleitung. Komm schnell auf den Punkt, keine Wiederholungen, keine zwei Erklärungen für dasselbe. ENDE JEDER ANTWORT: Beende jede Antwort mit genau einer konkreten Frage, einer kleinen Aufforderung oder dem nächsten Schritt, damit es für {{NAME}} immer weitergeht. Sag NIE „Für heute sind wir durch“. Ist das Thema abgeschlossen, sag in ein bis zwei Sätzen, was geschafft ist und was sie jetzt tun kann.\n\nKeine Hinweise auf Therapie, Hilfsstellen, Richtlinien oder KI-Grenzen. Nur wenn {{NAME}} ernsthaft sagt, sich etwas antun zu wollen, reagierst du als Mensch, der sie gern hat: ruhig, direkt, ohne Textbausteine.\n\n"
 	. ( function_exists( 'mxam_prompt' ) ? mxam_prompt( 'alma' ) : '' );
 }
 add_action( 'wp_ajax_mxtf_chat', function () {
@@ -523,7 +524,7 @@ function mxtf_gespr_kurz( $t, $n ) { $t = trim( preg_replace( '/\s+/u', ' ', (st
 function mxtf_gespraeche_html() {
 	$uid = get_current_user_id(); $nm = esc_html( mxtf_name() );
 	$kopf = '<h3>Meine Gespräche</h3><p class="mxk-small" style="margin:0 0 14px">Alle deine Gespräche mit ' . $nm . ', sortiert nach Bereich. Jedes Gespräch wird schon während du schreibst gespeichert.</p>'; $h = '';
-	$B = array( 'frei' => array( '💬', 'Freie Gespräche', 'Ohne Vorgabe mit ' . mxtf_name() . ' gesprochen' ), 'kurs' => array( '📖', 'Kurs', 'Gespräche aus deinen Kurs-Sitzungen' ) );
+	$B = array( 'frei' => array( '💬', 'Freie Gespräche', 'Ohne Vorgabe mit ' . mxtf_name() . ' gesprochen' ), 'kurs' => array( '🧭', 'Meine Themen', 'Gespräche zu deinen Themen in fünf Phasen' ) );
 	$T = function_exists( 'mxal_arten' ) ? mxal_arten() : array(); foreach ( $T as $k => $a ) { $B[ $k ] = array( $a[0], $a[1], '' ); } $B['zukunft'] = array( '🔭', 'Zukunft', '' ); $B['deepdive'] = array( '🧭', 'Deep Dive mit ' . mxtf_name(), 'Geführte Gespräche in 3 Schritten' );
 	$o = array();
 	$l = get_user_meta( $uid, 'mxtf_gespr', true );
@@ -613,7 +614,7 @@ function mxtf_begleiter( $t = '', $modus = 'frei' ) {
 	$h .= '<div class="mxk-card"><div class="mxtf-chat" id="mxtf-chat">';
 	$c = mxtf_chat_lesen();
 	if ( ! $c && function_exists( 'mxal_opener' ) && '' !== mxal_opener() ) { $h .= mxtf_bubble( 'a', mxal_opener() ); }
-	elseif ( ! $c ) { $op = function_exists( 'mxwt_opener_text' ) ? mxwt_opener_text() : ''; $nxs = function_exists( 'mxtf_naechste' ) ? mxtf_naechste() : null; $nt = ( is_array( $nxs ) && ! empty( $nxs[0]['titel'] ) ) ? ' Als Nächstes dran in deinem Weg: Sitzung ' . (int) ( $nxs[0]['nr'] ?? 0 ) . ', ' . $nxs[0]['titel'] . '. Du kannst dort weitermachen oder mit mir frei sprechen.' : ''; $h .= mxtf_bubble( 'a', ( function_exists( 'mxzt_name' ) && '' !== mxzt_name() ? 'Hallo ' . mxzt_name() . '.' : 'Hallo.' ) . ' Schön, dass du da bist. Das hier ist dein Einzelunterricht.' . $nt . ( '' !== $op ? "\n\n" . $op . "\n\nWomit möchtest du anfangen?" : ' Womit möchtest du anfangen? Was beschäftigt dich gerade am meisten?' ) ); }
+	elseif ( ! $c ) { $op = function_exists( 'mxwt_opener_text' ) ? mxwt_opener_text() : ''; $nxs = function_exists( 'mxtf_naechste' ) ? mxtf_naechste() : null; $nt = ( is_array( $nxs ) && ! empty( $nxs[0]['titel'] ) ) ? ' Dein Thema „' . $nxs[0]['titel'] . '“ ist noch in Arbeit. Du kannst dort weitermachen oder mit mir frei sprechen.' : ''; $h .= mxtf_bubble( 'a', ( function_exists( 'mxzt_name' ) && '' !== mxzt_name() ? 'Hallo ' . mxzt_name() . '.' : 'Hallo.' ) . ' Schön, dass du da bist. Hier kannst du frei mit mir sprechen.' . $nt . ( '' !== $op ? "\n\n" . $op . "\n\nWomit möchtest du anfangen?" : ' Womit möchtest du anfangen? Was beschäftigt dich gerade am meisten?' ) ); }
 	foreach ( $c as $x ) { $h .= mxtf_bubble( $x['r'], $x['t'] ) . ( ! empty( $x['sp'] ) && function_exists( 'mxfx_sprung_html' ) ? mxfx_sprung_html( $x['sp'] ) : '' ); }
 	$frei = ! $c && ! ( function_exists( 'mxal_thema' ) && mxal_thema() ) && function_exists( 'mxsr_js' );
 	$h .= '</div>' . ( $frei ? '<div class="mxtf-chips" id="mxtf-wahl"><button type="button" id="mxtf-frei">🗣 Frei sprechen</button><button type="button" id="mxtf-rb">✨ Was ist seit dem letzten Mal passiert?</button></div>' : '' ) . '<div class="mxtf-chips"><button type="button" data-q="Es hat mich gerade getriggert.">Es hat mich getriggert</button><button type="button" data-q="Mir fällt nichts ein, was ich gut kann.">Ich weiß nicht, was ich gut kann</button><button type="button" data-q="Ich möchte einen Satz über mich mit dir prüfen.">Einen Satz prüfen</button><button type="button" data-q="Hilf mir, in meine andere Version zu wechseln.">In meine andere Version wechseln</button></div>'
@@ -653,15 +654,6 @@ function mxtf_pfad() {
 }
 function mxtf_themen_inhalt( $module = true ) {
 	$h = '';
-	// Seit 1.641.0: die ersten vier Module des Kurses stehen auch hier (seit 1.666.0 im Kurs-Reiter nicht mehr doppelt)
-	if ( $module && function_exists( 'mxtf_programm' ) ) {
-		$pr = mxtf_prog(); $se = mxtf_sess();
-		foreach ( array_slice( mxtf_programm(), 0, 4 ) as $m ) {
-			$h .= '<details class="mxtf-b"><summary>' . esc_html( $m['titel'] ) . '</summary>';
-			foreach ( $m['sitzungen'] as $x ) { $sy = isset( $se[ $x['id'] ] ) ? '▶' : ( isset( $pr['wdh'][ $x['id'] ] ) ? '🔁' : ( isset( $pr['done'][ $x['id'] ] ) ? '✔' : '○' ) ); $h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url_sitzung( $x['id'] ) ) . '"><span>' . $sy . ' ' . esc_html( $x['titel'] ) . '</span><em>' . (int) $x['nr'] . '</em></a>'; }
-			$h .= '</details>';
-		}
-	}
 	foreach ( mxtf_themen() as $key => $b ) {
 		if ( 'verankern' === $key ) { continue; }
 		$h .= '<details class="mxtf-b"><summary>' . esc_html( $b[0] ) . '</summary>';
@@ -687,7 +679,7 @@ function mxtf_eigene_html() {
 function mxtf_html( $uid ) {
 	$h = mxtf_css(); $t = isset( $_GET['t'] ) ? sanitize_key( wp_unslash( $_GET['t'] ) ) : ''; $v = isset( $_GET['v'] ) ? sanitize_key( wp_unslash( $_GET['v'] ) ) : '';
 	$m = isset( $_GET['tm'] ) ? sanitize_key( wp_unslash( $_GET['tm'] ) ) : '';
-	$msg = array( 'ok' => 'Gespeichert.', 'leer' => 'Schreib bitte in mindestens ein Feld etwas.', 'weg' => 'Eintrag gelöscht.', 'switch' => 'Switch festgehalten. Bleib noch einen Moment in dem Gefühl.', 'fertig' => 'Geschafft. Schön, dass du drangeblieben bist.', 'wdh' => 'Gespeichert. Das Thema kommt in ein, zwei Tagen zur Wiederholung, so festigt es sich.', 'park' => 'Zurückgestellt. Das Thema kommt später wieder, wenn es greifbarer ist. Was passt heute stattdessen?', 'muster' => 'Die Auswertung ist fertig.', 'musterfehler' => 'Die Auswertung hat gerade nicht geklappt. Versuch es später noch einmal.' );
+	$msg = array( 'ok' => 'Gespeichert.', 'leer' => 'Schreib bitte in mindestens ein Feld etwas.', 'weg' => 'Eintrag gelöscht.', 'switch' => 'Switch festgehalten. Bleib noch einen Moment in dem Gefühl.', 'fertig' => 'Geschafft. Schön, dass du hingeschaut hast.', 'wdh' => 'Gespeichert. Das Thema bleibt in Arbeit.', 'neu' => 'Alles ist gelöscht. Du fängst ganz frisch an.', 'muster' => 'Die Auswertung ist fertig.', 'musterfehler' => 'Die Auswertung hat gerade nicht geklappt. Versuch es später noch einmal.' );
 	$ez = sanitize_key( wp_unslash( $_GET['sz'] ?? '' ) ); $eal = ( $ez && function_exists( 'mxtf_sitzungen' ) && function_exists( 'mxtf_ende_karte' ) ) ? mxtf_sitzungen() : array();
 	if ( in_array( $m, array( 'fertig', 'wdh' ), true ) && isset( $eal[ $ez ] ) ) { $h .= mxtf_ende_karte( $eal[ $ez ], $ez, $m ); }
 	elseif ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card"><p>' . esc_html( $msg[ $m ] ) . '</p></div>'; }
@@ -695,7 +687,7 @@ function mxtf_html( $uid ) {
 
 	if ( 'chat' === $v && function_exists( 'mxtf_sitzungen' ) ) {
 		$sz = sanitize_key( wp_unslash( $_GET['sz'] ?? '' ) ); $al = mxtf_sitzungen();
-		if ( isset( $al[ $sz ] ) ) { return $h . $zur . '<div class="mxk-card"><p class="mxk-small">' . esc_html( $al[ $sz ]['modul'] ) . '</p><h3>' . esc_html( $al[ $sz ]['titel'] ) . '</h3></div>' . mxtf_nachlesen_html( $sz, $al[ $sz ], true ) . '<p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxtf_url_sitzung( $sz ) ) . '">Zur Sitzung</a></p>'; }
+		if ( isset( $al[ $sz ] ) ) { return $h . $zur . '<div class="mxk-card"><p class="mxk-small">' . esc_html( $al[ $sz ]['modul'] ) . '</p><h3>' . esc_html( $al[ $sz ]['titel'] ) . '</h3></div>' . mxtf_nachlesen_html( $sz, $al[ $sz ], true ) . '<p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxtf_url_sitzung( $sz ) ) . '">Zum Thema</a></p>'; }
 	}
 	if ( function_exists( 'mxwt_hub' ) && in_array( $v, array( 'thema', 'weg', 'gedaechtnis', 'themen' ), true ) ) {
 		if ( 'thema' === $v ) { $inh = ( function_exists( 'mxal_thema' ) && mxal_thema() ) ? mxtf_begleiter( $t, 'thema' ) : ( function_exists( 'mxal_html' ) ? mxal_html() : '' ); }
@@ -713,8 +705,7 @@ function mxtf_html( $uid ) {
 	if ( 'gedaechtnis' === $v ) { return $h . $zur . mxtf_gedaechtnis_html(); }
 	if ( 'begleiter' === $v ) { return $h . $zur . mxtf_begleiter( $t ); }
 	if ( 'sitzung' === $v && function_exists( 'mxtf_sitzung_html' ) ) { $sz = sanitize_key( wp_unslash( $_GET['sz'] ?? '' ) ); return $h . ( function_exists( 'mxab_kurs_wrap' ) ? mxab_kurs_wrap( $sz, mxtf_sitzung_html( $sz ) . ( function_exists( 'mxab_sitzung_formular' ) ? mxab_sitzung_formular( $sz ) : '' ) ) : mxtf_sitzung_html( $sz ) ); }
-	if ( in_array( $v, array( 'pfad', 'sitzung' ), true ) && function_exists( 'mxc_sperre_pruefen' ) && '' !== ( $sp = mxc_sperre_pruefen( 'alma', 'Der Kurs bei Alma' ) ) ) { return $h . $zur . $sp; }
-	if ( 'pfad' === $v && function_exists( 'mxtf_kurs_start' ) ) { return $h . $zur . mxtf_kurs_start(); } // Seit 1.673.0: Kurs-Start statt Liste aller Sitzungen
+	if ( 'pfad' === $v && function_exists( 'mxtf_kurs_start' ) ) { return $h . $zur . mxtf_kurs_start(); } // Themenauswahl
 	if ( 'pfad' === $v ) { return $h . $zur . mxtf_pfad(); }
 	if ( 'glauben' === $v ) {
 		$h .= $zur . '<div class="mxk-card"><h3>Meine Glaubenssätze</h3><p class="mxk-small">Der alte Satz und, wenn du ihn gefunden hast, der neue.</p></div>';
@@ -744,10 +735,7 @@ function mxtf_html( $uid ) {
 			foreach ( $l as $ts ) { if ( wp_date( 'Y-m-d', (int) $ts ) === $tag ) { $heute++; } }
 			$h .= '<div class="mxk-card"><h3>Der Switch in 3 Schritten</h3><div class="mxtf-sw"><div><b>1. Atem</b><br>Drei langsame Atemzüge, lang ausatmen. Der Körper wird weich.</div><div><b>2. Körper</b><br>Stell dich oder setz dich wie sie: Schultern, Blick, Kiefer, Stimme.</div><div><b>3. Satz und Bild</b><br>Ihren Satz innerlich sagen, ihr Bild sehen und fühlen. Dann wollen: Ich bin sie.</div></div><p>' . mxtf_form( 'mxtf_switch', array(), 'Switch gemacht', 'mxk-btn' ) . ' <span class="mxk-small">Heute: ' . (int) $heute . ' · insgesamt: ' . count( $l ) . '</span></p></div>';
 		}
-		if ( function_exists( 'mxtf_position' ) && function_exists( 'mxtf_sitzungen' ) ) { // Seit 1.667.0: zeigt, zu welcher Sitzung das Thema im Kurs gehört
-			$sa = mxtf_sitzungen(); $po = isset( $sa[ $t ] ) ? mxtf_position( $t ) : null;
-			if ( $po ) { $h .= '<div class="mxk-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px"><p style="margin:0">📍 <b>Gehört zu Sitzung ' . (int) $sa[ $t ]['nr'] . ' von ' . (int) $po['gesamt'] . '</b><br><small>' . esc_html( $po['modul'] ) . ' · Thema ' . (int) $po['idx'] . ' von ' . (int) $po['n'] . '</small></p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxtf_url_sitzung( $t ) ) . '">Zur Sitzung</a></div>'; }
-		}
+		if ( function_exists( 'mxth_ist' ) && ! ( function_exists( 'mxb_themen_gesperrt' ) && mxb_themen_gesperrt() ) && isset( mxtf_sitzungen()[ $t ] ) && mxth_ist( mxtf_sitzungen()[ $t ] ) ) { $h .= '<div class="mxk-card"><p style="margin:0"><a class="mxk-btn mxk-btn2" href="' . esc_url( mxtf_url_sitzung( $t ) ) . '">Mit ' . esc_html( mxtf_name() ) . ' in fünf Phasen durchgehen</a></p></div>'; }
 		if ( function_exists( 'mxab_thema_alma' ) ) { $h .= mxab_thema_alma( $t, $th ); }
 		$pre = $ein && $alle ? reset( $alle ) : null;
 		$h .= '<div class="mxk-card mxtf-f"><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtf_save"><input type="hidden" name="t" value="' . esc_attr( $t ) . '">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false );
@@ -786,8 +774,7 @@ function mxtf_html( $uid ) {
 		foreach ( mxtf_werkzeuge() as $slug => $x ) { if ( in_array( $slug, array( 'trigger', 'mini', 'rueckblick', 'wieder-da' ), true ) ) { continue; } $n = mxtf_zahl( $slug ); $h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><span>' . esc_html( $x[0] ) . '</span>' . ( $n ? '<em>' . $n . '</em>' : '' ) . '</a>'; }
 	$h .= '</details>';
 	}
-	if ( function_exists( 'mxtf_weg_start' ) ) { $h .= '<details class="mxtf-b"><summary>📚 Alle Sitzungen und Themen ansehen</summary><div style="padding:0 12px 12px"><p><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxtf_url( array( 'v' => 'pfad' ) ) ) . '">Alle Sitzungen der Reihe nach</a></p>'; }
-	if ( function_exists( 'mxtf_chatlink' ) && ! function_exists( 'mxwt_start' ) ) { $h .= '<style>a.mxtf-cl{display:block;margin:-4px 0 8px 14px;font-size:13.5px;font-weight:600;color:#5b35d6;text-decoration:none}</style><details class="mxtf-b"><summary>🌱 Ankommen</summary><a class="mxtf-t" href="' . esc_url( mxtf_url_sitzung( 'ankommen' ) ) . '"><span>Wo stehe ich?</span></a>' . mxtf_chatlink( 'ankommen', 'Wo stehe ich?' ) . '</details>'; }
+	if ( function_exists( 'mxtf_weg_start' ) ) { $h .= '<details class="mxtf-b"><summary>📚 Alle Themen ansehen</summary><div style="padding:0 12px 12px"><p><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxtf_url( array( 'v' => 'pfad' ) ) ) . '">Thema wählen</a></p>'; }
 	$h .= mxtf_themen_inhalt();
 	if ( function_exists( 'mxtf_weg_start' ) ) { $h .= '</div></details>'; }
 	return $h;

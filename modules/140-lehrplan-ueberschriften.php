@@ -2,7 +2,7 @@
 /* Matrixxer Core – Modul: Lehrplan als reine Überschriftenliste (Kapitel und Lektionen) */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 /**
- * Knopf „📋 Lehrplan“ in der Kopfzeile von Klartraum mit Luna, Astralreisen mit Luna, Wandel mit Alma und Erwachen mit Cognitus.
+ * Knopf „📋 Lehrplan“ in der Kopfzeile von Klartraum mit Luna, Astralreisen mit Luna und Erwachen mit Cognitus.
  * Er öffnet eine Karte mit allen Kapiteln und Lektionen, nur die Überschriften. Dissoziation hat die Liste schon im Reiter „Lehrplan“.
  * Die Daten kommen aus den Bereichen selbst, es steht nichts doppelt im Code.
  */
@@ -21,10 +21,6 @@ function mxlp_daten() {
 		$c = mxacd_c_dissoziation(); $k = array();
 		foreach ( (array) ( $c['gruppen'] ?? array() ) as $g ) { $l = array(); foreach ( $g[1] as $x ) { $l[] = (string) $x['t']; } $k[] = array( (string) $g[0], $l ); }
 		if ( $k ) { $o['dissoziation'] = $k; }
-	}
-	if ( function_exists( 'mxtf_ok' ) && mxtf_ok() && function_exists( 'mxtf_programm' ) ) {
-		$k = array(); foreach ( mxtf_programm() as $m ) { $l = array(); foreach ( $m['sitzungen'] as $s ) { $l[] = (string) $s['titel']; } $k[] = array( (string) $m['titel'], $l ); }
-		$o['wandel'] = $k;
 	}
 	if ( function_exists( 'mxew_ok' ) && mxew_ok() && function_exists( 'mxew_stufen' ) ) {
 		$s = mxew_stufen(); $t = function ( $a ) use ( $s ) { $l = array(); foreach ( $a as $i ) { if ( isset( $s[ $i ] ) ) { $l[] = (string) $s[ $i ][0]; } } return $l; };

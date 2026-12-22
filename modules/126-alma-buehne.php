@@ -17,39 +17,20 @@ function mxb_bild( $n ) {
 }
 
 // Die Übersicht: Garten mit dem Wandel von Raupe über Kokon zum Schmetterling
-// Mein Themen-Kurs (früher "Kurs") öffnet sich erst nach dem Grundkurs
+// Meine Themen (früher „Mein Themen-Kurs“)
 function mxb_themen_gesperrt() { return function_exists( 'mxagk_themen_gesperrt' ) && mxagk_themen_gesperrt(); }
-function mxb_themen_hinweis() { return '<div class="mxg-lockbox" style="padding:16px 18px;border-radius:16px;border:1px solid #d9b95f;background:#f6efdc;color:#2b2210"><b style="color:#2b2210">🔒 Mein Themen-Kurs</b><p style="margin:6px 0 0;color:#2b2210">Er öffnet sich später. Bis dahin gehst du den Grundkurs Lektion für Lektion durch.</p></div>'; }
+function mxb_themen_hinweis() {
+	$x = get_option( 'mxagk_themen_offen' ) && function_exists( 'mxagk_themen_stand' ) ? mxagk_themen_stand() : null;
+	return '<div class="mxg-lockbox" style="padding:16px 18px;border-radius:16px;border:1px solid #d9b95f;background:#f6efdc;color:#2b2210"><b style="color:#2b2210">🔒 Meine Themen</b><p style="margin:6px 0 0;color:#2b2210">' . ( $x ? 'Öffnet sich, sobald du Teil 1 und Teil 2 im Grundkurs durch hast (' . (int) $x[0] . ' von ' . (int) $x[1] . ' Lektionen).' : 'Öffnet sich später. Bis dahin gehst du den Grundkurs Lektion für Lektion durch.' ) . '</p></div>';
+}
 function mxb_heute_html() {
 	$nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma';
 	$u = wp_get_current_user(); $vn = trim( (string) ( $u->first_name ?: $u->display_name ) );
 	$ln = function ( $p, $cls, $in ) { $q = array(); parse_str( $p, $q ); return '<a class="' . $cls . '" data-p="' . esc_attr( $p ) . '" href="' . esc_url( mxtf_url( $q ) ) . '">' . $in . '</a>'; };
 	$fmt = function ( $x ) { return str_replace( '.', ',', (string) $x ); };
-	// Kurs: Fortschritt gesamt, in vier Abschnitten, und der nächste Schritt
-	$ges = 0; $fg = 0; $bal = ''; $nx = null; $gr = array();
-	if ( function_exists( 'mxtf_programm' ) ) {
-		$p = mxtf_prog(); $nx = function_exists( 'mxtf_naechste' ) ? mxtf_naechste() : null;
-		$teile = array(
-			array( 'Ankommen und Selbstwert', array( 'start', 'selbstwert', 'pruefstein1' ) ),
-			array( 'Beziehungen und Kindheit', array( 'beziehung', 'pruefstein2', 'kindheit' ) ),
-			array( 'Loslassen und schwere Erfahrungen', array( 'verlust', 'schwer' ) ),
-			array( 'Zukunft, Vertrauen und Abschluss', array() ),
-		);
-		$vergeben = array(); foreach ( $teile as $t ) { foreach ( $t[1] as $mid ) { $vergeben[] = $mid; } }
-		foreach ( mxtf_programm() as $m ) {
-			$ti = 3; foreach ( $teile as $i => $t ) { if ( in_array( $m['id'], $t[1], true ) ) { $ti = $i; } }
-			foreach ( $m['sitzungen'] as $x ) {
-				$ges++; $gr[ $ti ][1] = ( $gr[ $ti ][1] ?? 0 ) + 1;
-				if ( isset( $p['done'][ $x['id'] ] ) && ! isset( $p['wdh'][ $x['id'] ] ) ) { $fg++; $gr[ $ti ][0] = ( $gr[ $ti ][0] ?? 0 ) + 1; }
-			}
-		}
-		foreach ( $teile as $i => $t ) {
-			$a = (int) ( $gr[ $i ][0] ?? 0 ); $b = (int) ( $gr[ $i ][1] ?? 0 ); if ( ! $b ) { continue; }
-			$bal .= '<div class="mxg-bz"><span>' . esc_html( $t[0] ) . '</span><em>' . $a . ' von ' . $b . '</em><div class="mxg-bar"><u style="width:' . ( $a ? max( 4, (int) round( 100 * $a / $b ) ) : 0 ) . '%"></u></div></div>';
-		}
-	}
-	$fr = $ges ? $fg / $ges : 0;
-	$ph = $fr < 0.34 ? 0 : ( $fr < 0.67 ? 1 : 2 );
+	// Themen statt Kursfortschritt: Raupe (noch nichts integriert), Kokon (ab dem ersten), Schmetterling (ab dem fünften integrierten Thema)
+	$nx = function_exists( 'mxtf_naechste' ) ? mxtf_naechste() : null; $tz0 = function_exists( 'mxth_zahlen' ) ? mxth_zahlen() : array( 'arbeit' => 0, 'integriert' => 0 );
+	$fr = min( 1, $tz0['integriert'] / 5 ); $ph = $tz0['integriert'] < 1 ? 0 : ( $tz0['integriert'] < 5 ? 1 : 2 );
 	$phn = array( array( 'Raupe', 'Erkunden', 'raupe', '🐛' ), array( 'Kokon', 'Auflösen', 'kokon', '🌙' ), array( 'Schmetterling', 'Verkörpern', 'falter', '🦋' ) );
 	$pos = min( 96, max( 4, (int) round( 100 * $fr ) ) );
 	$stops = '';
@@ -57,8 +38,7 @@ function mxb_heute_html() {
 		$stops .= '<div class="mxg-st' . ( $i === $ph ? ' hier' : '' ) . ( $i < $ph ? ' fertig' : '' ) . '"><span class="mxg-bild"><img src="' . esc_url( mxb_bild( $s[2] ) ) . '" alt="" loading="lazy"><i>' . $s[3] . '</i></span><b>' . esc_html( $s[0] ) . '</b><small>' . esc_html( $s[1] ) . '</small>' . ( $i === $ph ? '<u>du bist hier</u>' : '' ) . '</div>';
 	}
 	// Weiter-Knopf
-	if ( $nx ) { list( $s, $wdh ) = $nx; $weiter = $ln( 'v=sitzung&sz=' . $s['id'], 'mxg-btn gold', ( $wdh ? 'Wiederholung' : 'Weiter' ) . ': Sitzung ' . (int) $s['nr'] . ' · ' . esc_html( mb_strimwidth( trim( explode( ':', (string) $s['titel'] )[0] ), 0, 30, '…' ) ) . ' ›' ); }
-	else { $weiter = $ln( 'v=pfad', 'mxg-btn gold', 'Zum Themen-Kurs ›' ); }
+	$weiter = $nx ? $ln( 'v=sitzung&sz=' . $nx[0]['id'], 'mxg-btn gold', 'Weiter: ' . esc_html( mb_strimwidth( (string) $nx[0]['titel'], 0, 34, '…' ) ) . ' ›' ) : $ln( 'v=pfad', 'mxg-btn gold', 'Thema wählen ›' );
 	if ( function_exists( 'mxb_themen_gesperrt' ) && mxb_themen_gesperrt() ) { $weiter = $ln( 'v=grundkurs&gk=einfuehrung', 'mxg-btn gold', 'Weiter im Grundkurs ›' ); }
 	// Schmetterling: vier Flügel
 	$sa = function_exists( 'mxen_aktuell' ) ? mxen_aktuell( 'tragsatz' ) : null; $st_ = function_exists( 'mxen_aktuell' ) ? mxen_aktuell( 'staerken' ) : null;
@@ -68,7 +48,7 @@ function mxb_heute_html() {
 	$fl = array(
 		array( 'Satz', '🌟', 'v=weg', (bool) $sa, $sa ? $kurz( $sa, 70 ) : 'Noch kein tragender Satz', '#ffd86b' ),
 		array( 'Stärken', '⭐', 'v=weg', (bool) $st_, ( function_exists( 'mxen_top5' ) && mxen_top5( 5 ) ? implode( ' · ', mxen_top5( 5 ) ) : ( $st_ ? $kurz( $st_, 70 ) : 'Noch keine festgehalten' ) ), '#ff7ad0' ),
-		array( 'Beweise', '📏', 'v=beweis', $gel > 0, $gel > 0 ? $gel . ' Themen gelöst' : 'Kommen mit den Sitzungen', '#4de8d4' ),
+		array( 'Beweise', '📏', 'v=beweis', $gel > 0, $gel > 0 ? $gel . ( 1 === $gel ? ' Thema gelöst' : ' Themen gelöst' ) : 'Kommen mit deinen Themen', '#4de8d4' ),
 		array( 'Rituale', '🕯', 'v=tage', $rit > 0, $rit > 0 ? $rit . ' festgehalten' : 'Noch keine', '#c9a8ff' ),
 	);
 	$fk = ''; $svg = '<svg viewBox="0 0 120 90" class="mxg-sv" aria-hidden="true"><path d="M60 45 C40 10 6 12 10 40 C12 56 38 56 60 45Z" fill="' . ( $fl[0][3] ? $fl[0][5] : 'none' ) . '"/><path d="M60 45 C80 10 114 12 110 40 C108 56 82 56 60 45Z" fill="' . ( $fl[1][3] ? $fl[1][5] : 'none' ) . '"/><path d="M60 47 C36 56 14 62 24 78 C36 90 54 70 60 47Z" fill="' . ( $fl[2][3] ? $fl[2][5] : 'none' ) . '"/><path d="M60 47 C84 56 106 62 96 78 C84 90 66 70 60 47Z" fill="' . ( $fl[3][3] ? $fl[3][5] : 'none' ) . '"/><rect x="58" y="30" width="4" height="40" rx="2" class="k"/></svg>';
@@ -86,7 +66,7 @@ function mxb_heute_html() {
 		$s0 = mxab_start(); $l0 = mxab_letzte(); $a = ! empty( $s0['w'] ) ? mxab_mittel( $s0['w'] ) : 0; $j = ! empty( $l0['w'] ) ? mxab_mittel( $l0['w'] ) : 0; $v = $j ?: $a;
 		$swk = $a ? 'Start ' . $fmt( $a ) . ( $j ? ' → ' . $fmt( $j ) : '' ) : 'noch kein Wert';
 		$sap = ! $a ? '🌰' : ( $v < 4.5 ? '🌱' : ( $v < 7 ? '🌿' : '🌳' ) );
-		$w = '<div class="mxg-sw"><span class="mxg-sap">' . $sap . '</span><div>' . ( $a ? '<b>Start ' . esc_html( $fmt( $a ) ) . '</b>' . ( $j ? ' → <b>jetzt ' . esc_html( $fmt( $j ) ) . '</b>' : ' → Prüfstein in zwei Wochen' ) . '<small>Ø von 10, höher ist besser</small>' : '<b>Noch kein Ausgangswert</b><small>Mit „Wo stehe ich?“ legst du ihn fest.</small>' ) . '</div></div>'
+		$w = '<div class="mxg-sw"><span class="mxg-sap">' . $sap . '</span><div>' . ( $a ? '<b>Start ' . esc_html( $fmt( $a ) ) . '</b>' . ( $j ? ' → <b>jetzt ' . esc_html( $fmt( $j ) ) . '</b>' : '' ) . '<small>Ø von 10, höher ist besser</small>' : '<b>Noch kein Ausgangswert</b><small>Mit „Wo stehe ich?“ legst du ihn fest.</small>' ) . '</div></div>'
 			. $ln( 'v=beweis', 'mxg-btn', 'Meine Werte ansehen ›' );
 	}
 	// Ernte direkt auf dem Start (seit 1.659.0): heute Festgehaltenes und was schon trägt. Die Vorschläge zum Bestätigen bleiben in „Wartet auf dich“.
@@ -119,12 +99,12 @@ function mxb_heute_html() {
 	$h .= '<style>.mxg-wk{margin-top:12px}.mxg-wkr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}.mxg-wkt2{min-width:0;padding:10px 14px;border:1px solid var(--kr);border-radius:14px;background:rgba(255,255,255,.6)}.mxg-wkt2 h4{margin:0 0 6px;font-size:1rem}.mxg-wkt2 li,.mxg-wkt2 p{color:var(--tx)!important;-webkit-text-fill-color:var(--tx)!important}.mxg-wkt2 h4,.mxg-wkt2 b{color:var(--g)!important;-webkit-text-fill-color:var(--g)!important}.mxg-wkt2 .mxg-el{margin:0;padding:0;list-style:none}.mxg-wkt2 .mxg-el li{font-size:.9rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}@media(max-width:700px){.mxg-wkr{grid-template-columns:1fr}}.mxg-wk1{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center;margin:0 0 10px}.mxg-wkm{text-align:center}.mxg-wkm b{display:block;color:var(--tx)}.mxg-wkm small{display:block;color:var(--m);font-size:.78rem}.mxg-wk .mxg-ring{width:96px;height:96px;margin:0 auto 4px;padding:5px}.mxg-wk .mxg-ring .mxg-bild{width:100%!important;height:100%!important;margin:0!important;aspect-ratio:1}.mxg-wkr h3{margin:0 0 8px}.mxg-wkr .mxg-btn{display:block;text-align:center}.mxg-h3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}.mxg-h3 .mxg-hk{min-height:0;padding:9px 11px}.mxg-un{margin:12px 0}@media(max-width:700px){.mxg-h3{grid-template-columns:1fr}.mxg-wk1{grid-template-columns:90px 1fr}}.mxg-wk .mxg-wkt{display:flex;align-items:center;gap:10px;margin:0 0 6px}.mxg-wk .mxg-wkt h3{margin:0;flex:1}.mxg-wk .mxg-wkt span{font-size:.85rem;color:var(--m)}.mxg-wk .mxg-sv{width:34px;height:auto}.mxg-wk .mxg-pfad{display:block!important;margin:2px 0 8px}.mxg-wk .mxg-sts{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px;margin:0 0 10px}.mxg-wk .mxg-st{display:block!important;text-align:center!important}.mxg-wk .mxg-bild{width:46px!important;margin:0 auto 3px!important;grid-row:auto!important}.mxg-wk .mxg-bild i{font-size:1.3rem!important;line-height:2!important}.mxg-wk .mxg-st b{font-size:.9rem}.mxg-wk .mxg-st small{font-size:.74rem}.mxg-wk .mxg-st u{display:none}.mxg-fg4{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}.mxg-wk .mxg-fl{min-height:0;padding:7px 9px}.mxg-wk .mxg-fl i{font-size:1.05rem}.mxg-wk .mxg-fl b{font-size:.88rem}.mxg-wk .mxg-fl small{font-size:.72rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}@media(max-width:700px){.mxg-fg4{grid-template-columns:repeat(2,minmax(0,1fr))!important}}</style>';
 	$gk = '';
 	if ( function_exists( 'mxagk_ok' ) && mxagk_ok() && function_exists( 'mxagk_stand' ) ) { $gs = mxagk_stand( mxagk_player() ); $gk = $ln( 'v=grundkurs&gk=einfuehrung', 'mxg-hk', '<i>📚</i><span><b>Grundkurs</b><small><strong class="mxg-sh">Starte hier</strong>' . (int) $gs[0] . ' von ' . (int) $gs[1] . ' Lektionen</small></span>' ); }
-	$tk = mxb_themen_gesperrt() ? '<span class="mxg-hk mxg-lock" aria-disabled="true"><i>🔒</i><span><b>Mein Themen-Kurs</b><small>Öffnet sich später</small></span></span>' : $mk( '🧭', 'Mein Themen-Kurs', $nx ? 'Nächste: Sitzung ' . (int) $nx[0]['nr'] : 'Alle Sitzungen', 'v=pfad' );
+	$tk = mxb_themen_gesperrt() ? '<span class="mxg-hk mxg-lock" aria-disabled="true"><i>🔒</i><span><b>Meine Themen</b><small>' . ( get_option( 'mxagk_themen_offen' ) ? 'Nach Teil 1 und 2 im Grundkurs' : 'Öffnet sich später' ) . '</small></span></span>' : $mk( '🧭', 'Meine Themen', $tz0['arbeit'] || $tz0['integriert'] ? $tz0['arbeit'] . ' in Arbeit, ' . $tz0['integriert'] . ' integriert' : 'Thema wählen und auflösen', 'v=pfad' );
 	$h .= '<style>.mxg .mxg-h3.mxg-h4{grid-template-columns:repeat(2,minmax(0,1fr))}.mxg .mxg-lock{opacity:.6;cursor:default}.mxg .mxg-hk .mxg-sh{display:block;color:#7dffb0!important;-webkit-text-fill-color:#7dffb0!important;font-weight:800;font-size:.95rem;margin-bottom:1px}.mxg .mxfa-grid{grid-template-columns:1fr}.mxg .mxg-un{margin-top:12px}</style>';
 	$h .= '<div class="mxg" data-v="foto" style="--bg:url(\'' . $bg . '\')">'
 		. '<section class="mxg-hero"><div class="mxg-gr"><h2>Hallo' . ( '' !== $vn ? ' ' . esc_html( $vn ) : '' ) . '</h2><p>Schön, dass du da bist. Dein Garten wächst, Schritt für Schritt.</p></div>'
 		. ( function_exists( 'mxp_intro_html' ) ? mxp_intro_html( 'alma' ) : '' )
-		. '<div class="mxg-weg mxg-wk"><div class="mxg-wk1"><div class="mxg-wkm"><div class="mxg-ring" style="--w:' . (int) round( 360 * $fr ) . 'deg"><span class="mxg-bild"><img src="' . esc_url( mxb_bild( $phn[ $ph ][2] ) ) . '" alt="" loading="lazy"><i>' . $phn[ $ph ][3] . '</i></span></div><b>' . esc_html( $phn[ $ph ][0] ) . '</b><small>' . (int) $fg . ' von ' . (int) $ges . '</small></div><div class="mxg-wkr"><div class="mxg-wkl"><h3>Dein Wandel</h3>' . $weiter . '</div><div class="mxg-wkt2"><h4>🌟 Das trägt mich schon</h4>' . ( '' !== $tz ? '<ul class="mxg-el">' . $tz2 . '</ul>' : '<p class="mxg-s">Hier steht später dein tragender Satz, ein Satz, der dich trägt. Er entsteht im Gespräch mit Alma, und du bestätigst ihn selbst.</p>' ) . '</div></div></div>'
+		. '<div class="mxg-weg mxg-wk"><div class="mxg-wk1"><div class="mxg-wkm"><div class="mxg-ring" style="--w:' . (int) round( 360 * $fr ) . 'deg"><span class="mxg-bild"><img src="' . esc_url( mxb_bild( $phn[ $ph ][2] ) ) . '" alt="" loading="lazy"><i>' . $phn[ $ph ][3] . '</i></span></div><b>' . esc_html( $phn[ $ph ][0] ) . '</b><small>' . (int) $tz0['integriert'] . ( 1 === (int) $tz0['integriert'] ? ' Thema' : ' Themen' ) . ' integriert</small></div><div class="mxg-wkr"><div class="mxg-wkl"><h3>Dein Wandel</h3>' . $weiter . '</div><div class="mxg-wkt2"><h4>🌟 Das trägt mich schon</h4>' . ( '' !== $tz ? '<ul class="mxg-el">' . $tz2 . '</ul>' : '<p class="mxg-s">Hier steht später dein tragender Satz, ein Satz, der dich trägt. Er entsteht im Gespräch mit Alma, und du bestätigst ihn selbst.</p>' ) . '</div></div></div>'
 		. '<div class="mxg-h3 mxg-h4">' . $gk . $tk . $mk( '💬', 'Mit ' . $nm . ' sprechen', 'Frei oder zu einem Eintrag', 'v=begleiter' ) . $mk( '🌿', 'Mein Raum', 'Sätze, Stärken, Verlauf', 'v=weg' ) . '</div>'
 		. '</section></div>';
 
@@ -189,32 +169,6 @@ function mxb_heute_css( $mehr = array() ) {
 		return implode( ',', $p ) . '{';
 	}, $css );
 	return '<style>' . $css . '</style>';
-}
-
-// Die Bereiche als Kacheln um das Medaillon (wie bei Luna): von hier erreicht man alles
-function mxb_hub_teil() {
-	$nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma';
-	$ln = function ( $p, $cls, $in ) { $q = array(); parse_str( $p, $q ); return '<a class="' . $cls . '" data-p="' . esc_attr( $p ) . '" href="' . esc_url( mxtf_url( $q ) ) . '">' . $in . '</a>'; };
-	$ges = 0; $fg = 0; $nx = null;
-	if ( function_exists( 'mxtf_programm' ) ) {
-		$p = mxtf_prog(); $nx = function_exists( 'mxtf_naechste' ) ? mxtf_naechste() : null;
-		foreach ( mxtf_programm() as $m ) { foreach ( $m['sitzungen'] as $x ) { $ges++; if ( isset( $p['done'][ $x['id'] ] ) && ! isset( $p['wdh'][ $x['id'] ] ) ) { $fg++; } } }
-	}
-	$fr = $ges ? $fg / $ges : 0; $ph = $fr < 0.34 ? 0 : ( $fr < 0.67 ? 1 : 2 );
-	$phn = array( array( 'Raupe', 'raupe', '🐛' ), array( 'Kokon', 'kokon', '🌙' ), array( 'Schmetterling', 'falter', '🦋' ) );
-	$grad = (int) round( 360 * $fr );
-	$nv = function_exists( 'mxen_vor' ) ? count( (array) mxen_vor() ) : 0;
-	$kachel = function ( $ic, $t, $s, $p ) use ( $ln ) { return $ln( $p, 'mxg-hk', '<i>' . $ic . '</i><span><b>' . esc_html( $t ) . '</b><small>' . esc_html( $s ) . '</small></span>' ); };
-	$h = ( function_exists( 'mxp_intro_html' ) ? mxp_intro_html( 'alma' ) : '' ) . '<div class="mxg-hg">'
-		. $kachel( '💬', 'Mit ' . $nm . ' sprechen', 'Frei reden, Fragen stellen', 'v=begleiter' )
-		. $kachel( '🧭', 'Kurs', ( $nx ? 'Nächste: Sitzung ' . (int) $nx[0]['nr'] : 'Alle Sitzungen' ), 'v=pfad' )
-		. '<div class="mxg-med"><div class="mxg-ring" style="--w:' . $grad . 'deg"><span class="mxg-bild"><img src="' . esc_url( mxb_bild( $phn[ $ph ][1] ) ) . '" alt="" loading="lazy"><i>' . $phn[ $ph ][2] . '</i></span></div><b>' . esc_html( $phn[ $ph ][0] ) . '</b><small>' . (int) $fg . ' von ' . (int) $ges . ' Sitzungen</small></div>'
-		. $kachel( '📝', 'Über einen Eintrag sprechen', 'Trigger, Glaubenssatz, Thema …', 'v=thema' )
-		. $kachel( '🌿', 'Mein Raum', 'Überblick, Sätze, Stärken, Verlauf', 'v=weg' )
-		. '</div>'
-		. '<div class="mxg-bt">' . ( $nx ? $ln( 'v=sitzung&sz=' . $nx[0]['id'], 'mxg-btn gold', '▶ Weitermachen: Sitzung ' . (int) $nx[0]['nr'] ) : $ln( 'v=begleiter', 'mxg-btn gold', '▶ Weitermachen mit ' . esc_html( $nm ) ) ) . '</div>'
-		. '';
-	return $h;
 }
 
 // Der Überblick von Mein Raum (seit 1.683.0): ersetzt die lange Übersicht und die Ernte, nur hier stehen die Vorschläge zum Bestätigen
@@ -315,7 +269,8 @@ function mxb_raum_html( $q ) {
 	if ( 'ddasp' === $raum ) { return mxb_ddmodus_html( 'asp' ); }
 	if ( 'ddws' === $raum ) { return mxb_ddmodus_html( 'ws' ); }
 	if ( mxb_themen_gesperrt() && in_array( $q['v'] ?? '', array( 'pfad', 'sitzung' ), true ) ) { return mxb_themen_hinweis(); }
-	if ( 'lehrplan' === ( $q['v'] ?? '' ) && function_exists( 'mxlp_liste_html' ) ) { return mxlp_liste_html( 'wandel' ); }
+	if ( 'lehrplan' === ( $q['v'] ?? '' ) ) { $q['v'] = 'pfad'; } // den Lehrplan gibt es nicht mehr
+	if ( 'methoden' === ( $q['v'] ?? '' ) && function_exists( 'mxth_methoden_html' ) ) { return mxth_methoden_html( (string) ( $q['wt'] ?? '' ) ); }
 	if ( 'grundkurs' === ( $q['v'] ?? '' ) && function_exists( 'mxagk_html' ) && function_exists( 'mxagk_ok' ) && mxagk_ok() ) { return mxagk_html( (string) ( $q['gk'] ?? '' ) ); }
 	if ( 'heute' === $raum || ( empty( $q['v'] ) && empty( $q['t'] ) && empty( $q['sz'] ) ) ) { return mxb_heute_html(); }
 	// Seit 1.683.0: alte Adressen führen zu den neuen Punkten in Mein Raum
@@ -328,7 +283,6 @@ function mxb_raum_html( $q ) {
 	$GLOBALS['mxb_frag'] = true;
 	remove_all_filters( 'mxco_ansicht', 99 ); // die Gesprächszeit steht einmal unter der ganzen Seite
 	$x = apply_filters( 'mxco_ansicht', null, 'transformation', get_current_user_id() );
-	if ( is_string( $x ) && 'pfad' === ( $q['v'] ?? '' ) && function_exists( 'mxp_intro_html' ) ) { $x = mxp_intro_html( 'alma' ) . $x; } // Kurs-Start: auch hier die Einführung
 	return is_string( $x ) ? $x : '';
 }
 
@@ -383,25 +337,8 @@ function mxb_weg_html() {
 	// $h .= $a( '🧰', 'Themen & Werkzeuge', 'v=themen', 'Trigger, tragende Sätze und mehr' );
 	$h .= '</div>';
 	$h .= '<div class="mxb-grp" data-g="k" style="display:none">';
-	// Mein Themen-Kurs (gesperrt bis der Grundkurs abgeschlossen ist)
-	if ( mxb_themen_gesperrt() ) { $h .= '<div class="mxb-g">Mein Themen-Kurs</div>' . mxb_themen_hinweis(); }
-	elseif ( function_exists( 'mxtf_programm' ) ) {
-		$p = mxtf_prog(); $se = mxtf_sess(); $prog = mxtf_programm(); $ges = 0; $fg = 0; $nx = function_exists( 'mxtf_naechste' ) ? mxtf_naechste() : null; $nid = $nx ? $nx[0]['id'] : '';
-		$mods = ''; $mn = 0; $am = '';
-		foreach ( $prog as $m ) { foreach ( $m['sitzungen'] as $x ) { if ( $x['id'] === $nid ) { $am = $m['id']; } } }
-		foreach ( $prog as $m ) {
-			$mn++; $fm = 0; $zl = '';
-			foreach ( $m['sitzungen'] as $x ) {
-				$ges++; if ( isset( $p['done'][ $x['id'] ] ) && ! isset( $p['wdh'][ $x['id'] ] ) ) { $fm++; $fg++; }
-				$fert = isset( $p['done'][ $x['id'] ] ) && ! isset( $p['wdh'][ $x['id'] ] ); // erledigt: grüner Haken im Kreis, grüne Schrift (seit 1.755.1, auch wenn die Sitzung noch gespeichert ist)
-				$sy = $fert ? '✓' : ( isset( $se[ $x['id'] ] ) ? '▶' : ( isset( $p['wdh'][ $x['id'] ] ) ? '🔁' : '○' ) );
-				$zl .= '<a class="mxb-i mxb-s' . ( $fert ? ' mxb-ok' : '' ) . '" data-p=""' . esc_attr( 'v=sitzung&sz=' . $x['id'] ) . '" href="' . esc_url( mxtf_url_sitzung( $x['id'] ) ) . '"><i>' . $sy . '</i><span>' . esc_html( $x['titel'] ) . ( $x['id'] === $nid ? ' <u>jetzt dran</u>' : '' ) . '</span></a>';
-			}
-			$mods .= '<details class="mxb-m' . ( count( $m['sitzungen'] ) > 0 && $fm >= count( $m['sitzungen'] ) ? ' mxb-md' : '' ) . '"' . ( $m['id'] === $am ? ' open' : '' ) . '><summary><b>' . esc_html( $mn . '. ' . preg_replace( '/^[^\p{L}\p{N}]+/u', '', (string) $m['titel'] ) ) . '</b><em>' . $fm . '/' . count( $m['sitzungen'] ) . '</em></summary>' . $zl . '</details>';
-		}
-		$h .= $a( '🧭', 'Kurs-Start', 'v=pfad', 'Weitermachen, Wiederholung, Was passt heute' );
-		$h .= '<div class="mxb-g">Mein Themen-Kurs · ' . (int) $fg . ' von ' . (int) $ges . '</div>' . $mods;
-	}
+	if ( mxb_themen_gesperrt() ) { $h .= '<div class="mxb-g">Meine Themen</div>' . mxb_themen_hinweis(); }
+	elseif ( function_exists( 'mxth_menu_html' ) ) { $h .= mxth_menu_html( $a ); }
 	$h .= '</div><div class="mxb-grp" data-g="r" style="display:none">';
 	// Seit 1.683.0: sieben Punkte, jeder Inhalt steht nur einmal
 	$h .= $a( '🌿', 'Überblick', 'v=weg', 'Vorschläge, Satz heute, Zahlen' );
@@ -412,8 +349,7 @@ function mxb_weg_html() {
 	$h .= $a( '📏', 'Beweise & Stand', 'v=beweis', 'Werte, vorher/nachher, Wo ich stehe' );
 	$h .= $a( '🧠', 'Gedächtnis', 'v=gedaechtnis', 'Das weiß ' . $nm . ' über dich' );
 	$h .= '</div><div class="mxb-grp" data-g="gk" style="display:none">' . ( function_exists( 'mxagk_menu_html' ) && function_exists( 'mxagk_ok' ) && mxagk_ok() ? mxagk_menu_html() : '' );
-	$h .= '</div><div class="mxb-grp" data-g="l" style="display:none">';
-	$h .= $a( '📋', 'Lehrplan kompakt', 'v=lehrplan', 'Alle Kapitel und Lektionen' );
+	$h .= '</div><div class="mxb-grp" data-g="m" style="display:none">' . ( function_exists( 'mxth_methoden_menu' ) ? mxth_methoden_menu( $a ) : '' );
 	return $h . '</div>';
 }
 
@@ -509,7 +445,7 @@ function mxb_js( $dd = false ) {
 		. 'window.mxbNav=function(u,x){var p=u==null?cur:(String(u).indexOf("?")>-1?fromUrl(u):String(u));if(p===null||p===undefined)p=cur;if(x)p+="&"+x;load(p,u!=null||!!x);ernte()};'
 		. 'function fromUrl(u){try{var x=new URL(u,location.href);if(x.search.indexOf("ansicht=transformation")<0)return null;var hh=x.hash.replace(/^#/,"");return /(^|&)raum=/.test(hh)?qs(hh):qs(x.search)}catch(e){return null}}'
 		. 'R.addEventListener("click",function(e){var x=e.target.closest&&e.target.closest(".mxb-ex");if(x){ER.classList.remove("offen");return}var a=e.target.closest&&e.target.closest("a[href]");if(!a||!R.contains(a)||e.metaKey||e.ctrlKey||e.shiftKey||a.target==="_blank"||a.hasAttribute("data-voll"))return;var p=a.getAttribute("data-p")||fromUrl(a.href);if(p===null||p===undefined)return;e.preventDefault();load(p,true)});'
-		. 'R.addEventListener("submit",function(e){var f=e.target;if(!f||f.tagName!=="FORM"||!R.contains(f))return;var ac=f.getAttribute("action")||"";if(ac.indexOf("admin-post.php")<0)return;var act=f.querySelector("[name=action]");if(act&&/export|download/i.test(act.value))return;var eig=!!(act&&/^mxtf_eigen/.test(act.value));e.preventDefault();var fd=new FormData(f);if(e.submitter&&e.submitter.name){fd.append(e.submitter.name,e.submitter.value)}var inE=ER.contains(f),was=cur;'
+		. 'R.addEventListener("submit",function(e){if(e.defaultPrevented)return;var f=e.target;if(!f||f.tagName!=="FORM"||!R.contains(f))return;var ac=f.getAttribute("action")||"";if(ac.indexOf("admin-post.php")<0)return;var act=f.querySelector("[name=action]");if(act&&/export|download/i.test(act.value))return;var eig=!!(act&&/^mxtf_eigen/.test(act.value));e.preventDefault();var fd=new FormData(f);if(e.submitter&&e.submitter.name){fd.append(e.submitter.name,e.submitter.value)}var inE=ER.contains(f),was=cur;'
 		. 'fetch(ac,{method:"POST",body:fd,credentials:"same-origin",redirect:"follow"}).then(function(r){var p=inE?null:fromUrl(r.url);ernte();if(eig)menu();if(inE){if(/^v=weg/.test(was))load(was,false);else mark()}else{load(p||was,true)}}).catch(function(){alert("Das hat leider nicht geklappt. Bitte noch einmal.")})});'
 		. 'var qi=R.querySelector(".mxb-q");if(qi){qi.addEventListener("input",function(){var t=qi.value.trim().toLowerCase();if(t){W.querySelectorAll(".mxb-grp").forEach(function(g){g.style.display=""})}else{tab(tcur)}W.querySelectorAll("a.mxb-i").forEach(function(a){a.style.display=!t||a.textContent.toLowerCase().indexOf(t)>-1?"":"none"});W.querySelectorAll("details.mxb-m").forEach(function(d){var any=false;d.querySelectorAll("a.mxb-i").forEach(function(a){if(a.style.display!=="none")any=true});d.style.display=any?"":"none";if(t&&any)d.open=true})})}'
 		. 'if(WK){WK.addEventListener("click",function(){W.classList.toggle("zu")})}'
@@ -530,15 +466,15 @@ function mxb_seite_html( $dd = false ) {
 	$hcss = '<style>' . $p . '{display:flex!important;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px!important;padding:10px 16px!important;border-radius:20px!important;border:1.5px solid #d9b95f!important;background:linear-gradient(135deg,#1d1450 0%,#0b0818 60%)!important;box-shadow:0 0 22px rgba(217,185,95,.28),inset 0 0 0 1px rgba(255,255,255,.05)!important}'
 		. $p . '.mxb-hl{flex:1;min-width:0}' . $p . '.mxb-hl small{display:inline-block;margin:0 0 1px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#d9b95f!important;-webkit-text-fill-color:#d9b95f!important}' . $p . '.mxb-hl h2{margin:0;font-size:1.3rem;line-height:1.15;color:#fff!important;-webkit-text-fill-color:#fff!important}'
 		. $p . '.mxkt-chip{flex:none;margin:0}'
-		. $p . '.mxb-ha{display:flex;gap:8px;align-items:center}html body .mxb-wrap .mxb-hd .mxb-ha button.mxb-wk,html body .mxb-wrap .mxb-hd .mxb-ha button.mxb-ek{display:none!important}'
+		. $p . '.mxb-ha{display:flex;flex-wrap:wrap;gap:8px;align-items:center}html body .mxb-wrap .mxb-hd .mxb-ha button.mxb-wk,html body .mxb-wrap .mxb-hd .mxb-ha button.mxb-ek{display:none!important}'
 		. $p . '.mxb-ha a,' . $p . '.mxb-ha button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px;border-radius:999px;font:inherit;font-weight:700;font-size:.95rem;line-height:1.2;text-decoration:none!important;cursor:pointer;min-width:0;flex:none}'
 		. $p . '.mxb-ha a.mxb-hs{border:1px solid #d9b95f;background:#241a5a;color:#fff!important;-webkit-text-fill-color:#fff!important}' . $p . '.mxb-ha button.on{background:linear-gradient(135deg,#f6e2a0,#d9b95f);border-color:#f6e2a0;color:#241800!important;-webkit-text-fill-color:#241800!important}'
 		. $p . '.mxb-ha button{border:1px solid #d9b95f;background:#241a5a;color:#fff!important;-webkit-text-fill-color:#fff!important}' . $p . '.mxb-ha button.neu{background:linear-gradient(135deg,#e9cf86,#b88a2e);color:#241800!important;-webkit-text-fill-color:#241800!important}'
 		. $p . '.mxb-ha button.mxb-hgk .mxb-hgt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}' . $p . '.mxb-ha button.mxb-hgk .mxb-hgt small{font-size:.68rem;font-weight:700;color:#7dffb0!important;-webkit-text-fill-color:#7dffb0!important}' . $p . '.mxb-ha button.mxb-hgk.on .mxb-hgt small{color:#0d5b2e!important;-webkit-text-fill-color:#0d5b2e!important}'
-		. '.mxb-ha i.mxb-hi{font-style:normal}' . $p . '.mxb-ha .mxb-hlb,' . $p . '.mxb-ha .mxb-lk{display:contents}' . $p . '.mxb-ha .mxb-lk{display:none}@media(max-width:699px){' . $p . '{padding:10px 12px!important}' . $p . '.mxb-ha{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}' . $p . '.mxb-ha a,' . $p . '.mxb-ha button{flex-direction:column;gap:1px;padding:5px 1px 4px;min-width:0;min-height:48px;border-radius:12px;font-size:.7rem;line-height:1.1;white-space:nowrap;overflow:hidden}' . $p . '.mxb-ha i.mxb-hi{font-size:1.15rem;line-height:1}' . $p . '.mxb-ha .mxb-ld{display:none}' . $p . '.mxb-ha .mxb-lk{display:inline}' . $p . '.mxb-ha button.mxb-hgk .mxb-hgt{align-items:center;text-align:center}' . $p . '.mxb-ha button.mxb-hgk .mxb-hgt small{font-size:.58rem}}</style>';
+		. '.mxb-ha i.mxb-hi{font-style:normal}' . $p . '.mxb-ha .mxb-hlb,' . $p . '.mxb-ha .mxb-lk{display:contents}' . $p . '.mxb-ha .mxb-lk{display:none}@media(max-width:699px){' . $p . '{padding:10px 12px!important}' . $p . '.mxb-ha{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;align-items:stretch;gap:5px}' . $p . '.mxb-ha a,' . $p . '.mxb-ha button{flex-direction:column;gap:1px;padding:5px 1px 4px;min-width:0;min-height:48px;border-radius:12px;font-size:.7rem;line-height:1.1;white-space:nowrap;overflow:hidden}' . $p . '.mxb-ha i.mxb-hi{font-size:1.15rem;line-height:1}' . $p . '.mxb-ha .mxb-ld{display:none}' . $p . '.mxb-ha .mxb-lk{display:inline}' . $p . '.mxb-ha button.mxb-hgk .mxb-hgt{align-items:center;text-align:center}' . $p . '.mxb-ha button.mxb-hgk .mxb-hgt small{font-size:.58rem}}</style>';
 	return $css . $alma . mxb_css() . $hcss . '<div class="mxb-wrap' . ( $dd ? ' ddp' : '' ) . '" id="mxb-wrap">'
 		. '<div class="mxkt mxal mxb-kopf mxb-hd"><div class="mxb-hl"><small>Mentor Portal</small><h2>' . ( $dd ? '🧭 Deep Dive mit ' : '✨ Wandel mit ' ) . esc_html( mxtf_name() ) . '</h2></div>'
-		. '<div class="mxb-ha">' . ( $dd ? '' : '<a class="mxb-hs" data-voll="1" href="' . esc_url( mxtf_url() ) . '"><i class="mxb-hi">🏡</i><span class="mxb-hlb"><span class="mxb-ld">Start</span><span class="mxb-lk">Start</span></span></a><button type="button" data-t="k"><i class="mxb-hi">' . ( mxb_themen_gesperrt() ? '🔒' : '📖' ) . '</i><span class="mxb-hlb"><span class="mxb-ld">Mein Themen-Kurs</span><span class="mxb-lk">Themen</span></span></button>' . ( function_exists( 'mxagk_ok' ) && mxagk_ok() ? '<button type="button" data-t="gk" class="mxb-hgk"><i class="mxb-hi">📚</i> <span class="mxb-hgt"><span>Grundkurs</span><small>Hier starten</small></span></button>' : '' ) . '<button type="button" data-t="g"><i class="mxb-hi">💬</i><span class="mxb-hlb"><span class="mxb-ld">Gespräche</span><span class="mxb-lk">Gespräche</span></span></button><button type="button" data-t="r"><i class="mxb-hi">🌿</i><span class="mxb-hlb"><span class="mxb-ld">Mein Raum</span><span class="mxb-lk">Raum</span></span></button>' ) . '<button type="button" class="mxb-wk" style="display:none"><b>Dein Weg</b></button><button type="button" class="mxb-ek" style="display:none"><b>🌾 Ernte</b></button></div></div>'
+		. '<div class="mxb-ha">' . ( $dd ? '' : '<a class="mxb-hs" data-voll="1" href="' . esc_url( mxtf_url() ) . '"><i class="mxb-hi">🏡</i><span class="mxb-hlb"><span class="mxb-ld">Start</span><span class="mxb-lk">Start</span></span></a><button type="button" data-t="k"><i class="mxb-hi">' . ( mxb_themen_gesperrt() ? '🔒' : '🧭' ) . '</i><span class="mxb-hlb"><span class="mxb-ld">Meine Themen</span><span class="mxb-lk">Themen</span></span></button>' . ( function_exists( 'mxagk_ok' ) && mxagk_ok() ? '<button type="button" data-t="gk" class="mxb-hgk"><i class="mxb-hi">📚</i> <span class="mxb-hgt"><span>Grundkurs</span><small>Hier starten</small></span></button>' : '' ) . '<button type="button" data-t="g"><i class="mxb-hi">💬</i><span class="mxb-hlb"><span class="mxb-ld">Gespräche</span><span class="mxb-lk">Gespräche</span></span></button><button type="button" data-t="r"><i class="mxb-hi">🌿</i><span class="mxb-hlb"><span class="mxb-ld">Mein Raum</span><span class="mxb-lk">Raum</span></span></button><button type="button" data-t="m"><i class="mxb-hi">✨</i><span class="mxb-hlb"><span class="mxb-ld">Methoden</span><span class="mxb-lk">Methoden</span></span></button>' ) . '<button type="button" class="mxb-wk" style="display:none"><b>Dein Weg</b></button><button type="button" class="mxb-ek" style="display:none"><b>🌾 Ernte</b></button></div></div>'
 		. '<div class="mxb" id="mxb">'
 		. '<aside class="mxb-w" aria-label="Dein Weg"><div class="mxb-wi">' . ( $dd ? '<input type="search" class="mxb-q" placeholder="Im Weg suchen" aria-label="Im Weg suchen">' . mxb_weg_dd_html() : mxb_weg_html() ) . '</div></aside>'
 		. '<main class="mxkt mxal mxb-st" aria-live="polite"><div class="mxb-lade">Einen Moment …</div></main>'

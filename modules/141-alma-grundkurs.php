@@ -93,11 +93,12 @@ function mxagk_frei( $k ) {
 	$v = mxagk_vorher( $k ); return '' === $v || mxagk_fertig( $v );
 }
 function mxagk_stand( $keys ) { $n = 0; $f = 0; foreach ( $keys as $k ) { if ( mxagk_vt_lesen( $k )['teile'] ) { $n++; if ( mxagk_fertig( $k ) ) { $f++; } } } return array( $f, $n ); }
-// Grundkurs abgeschlossen = alle Lektionen mit Lehrteil sind durch. Erst danach öffnet sich "Mein Themen-Kurs" (Administratoren sehen immer alles).
+// Grundkurs abgeschlossen = alle Lektionen mit Lehrteil sind durch. (Administratoren sehen immer alles.)
 function mxagk_abgeschlossen() { $x = mxagk_stand( mxagk_player() ); return $x[1] > 0 && $x[0] >= $x[1]; }
-// Mein Themen-Kurs: vorerst nur für Administratoren offen, auch für Käufer gesperrt (sie machen zuerst den Grundkurs).
-// Später öffnen: Option mxagk_themen_offen auf 1 setzen, dann öffnet er sich für jede Person nach Abschluss des Grundkurses.
-function mxagk_themen_gesperrt( $ok = null ) { if ( current_user_can( 'manage_options' ) ) { return false; } if ( ! get_option( 'mxagk_themen_offen' ) ) { return true; } if ( ! ( null === $ok ? mxagk_ok() : $ok ) ) { return false; } return ! mxagk_abgeschlossen(); }
+// Meine Themen: vorerst nur für Administratoren offen. Später öffnen: Option mxagk_themen_offen auf 1 setzen.
+// Seit 1.974.0 reichen dann Teil 1 und Teil 2 des Grundkurses (13 Lektionen), Teil 3 ist keine Bedingung mehr.
+function mxagk_themen_stand() { return mxagk_stand( array_merge( mxagk_einstieg(), mxagk_teil1() ) ); }
+function mxagk_themen_gesperrt( $ok = null ) { if ( current_user_can( 'manage_options' ) ) { return false; } if ( ! get_option( 'mxagk_themen_offen' ) ) { return true; } if ( ! ( null === $ok ? mxagk_ok() : $ok ) ) { return false; } $x = mxagk_themen_stand(); return $x[1] < 1 || $x[0] < $x[1]; }
 function mxagk_menu_html() {
 	$d = mxagk_daten();
 	$a = function ( $ic, $t, $k, $s = '', $cl = '' ) { if ( ! mxagk_frei( $k ) ) { return '<a class="mxb-i mxb-lock' . $cl . '" aria-disabled="true"><i>🔒</i><span>' . esc_html( $t ) . '</span></a>'; } if ( in_array( $k, mxagk_player(), true ) && mxagk_fertig( $k ) ) { $cl .= ' mxb-ok'; $ic = '✓'; } return '<a class="mxb-i' . $cl . '" data-p="' . esc_attr( mxagk_p( $k ) ) . '" href="' . esc_url( mxagk_url( $k ) ) . '"><i>' . $ic . '</i><span>' . esc_html( $t ) . ( '' !== $s ? '<small>' . esc_html( $s ) . '</small>' : '' ) . '</span></a>'; };

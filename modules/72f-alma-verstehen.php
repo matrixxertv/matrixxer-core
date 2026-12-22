@@ -107,7 +107,7 @@ add_action( 'wp_ajax_mxav_verstehen', function () {
 // ---------------------------------------------------------------------------
 // „Wie ist es gerade da?“ in den Schritten mit Situation und Gefühl
 // ---------------------------------------------------------------------------
-function mxav_schritte() { return array( 's2', 'g1', 'g2' ); }
+function mxav_schritte() { return array( 's2', 'g1', 'g2', 'ph2' ); }
 function mxav_modi() {
 	return array(
 		'jetzt' => array( 'Ich spüre es gerade', 'Wir arbeiten jetzt im Körper, hier und heute.' ),

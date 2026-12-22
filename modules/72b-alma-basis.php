@@ -227,61 +227,7 @@ function mxab_satz_der_woche() {
 	foreach ( (array) $p['neu'] as $id => $s ) { $ts = (int) ( $p['done'][ $id ]['ts'] ?? 0 ); if ( '' !== trim( (string) $s ) && $ts >= $best ) { $best = $ts; $satz = trim( (string) $s ); } }
 	return $satz;
 }
-function mxab_start_html( $mit_fundament = true ) {
-	if ( ! function_exists( 'mxtf_sitzungen' ) ) { return ''; }
-	$alle = mxtf_sitzungen(); $p = mxtf_prog(); $n = count( $alle ); $nx = mxtf_naechste(); $tage = mxab_tage_seit_start();
-	$st = mxab_start(); $l = mxab_letzte(); $proz = mxab_bruecke_prozent();
-	$h = mxab_css();
-	// Kopf: die zwei Ufer
-	$h .= '<div class="mxab-hero"><small>Die zwei Ufer</small><h3>Von der Version, die reagiert, zu der, die wählt.</h3>';
-	$h .= '<div class="mxab-br" role="img" aria-label="' . (int) $proz . ' Prozent des Weges"><i style="width:' . max( 3, min( 100, $proz ) ) . '%"></i><b style="left:' . max( 3, min( 97, $proz ) ) . '%"></b></div><div class="mxab-uf"><span>Ich jetzt</span><span>Meine andere Version</span></div>';
-	if ( ! empty( $st['w'] ) ) {
-		$a = mxab_mittel( $st['w'] ); $j = ! empty( $l['w'] ) ? mxab_mittel( $l['w'] ) : 0;
-		$h .= '<p style="margin-top:10px">Wo ich stehe (Ø von 10, höher ist besser): Start <b>' . esc_html( str_replace( '.', ',', (string) $a ) ) . '</b>' . ( $j ? ' · jetzt <b>' . esc_html( str_replace( '.', ',', (string) $j ) ) . '</b>' : ' · der erste Prüfstein folgt nach zwei Wochen' ) . '</p>';
-	} else { $h .= '<p style="margin-top:10px">Mit „Wo stehe ich?“ legst du deinen Ausgangswert fest. Daran messen wir später, was sich verändert hat.</p>'; }
-	$satz = mxab_satz_der_woche(); if ( '' !== $satz ) { $h .= '<p class="mxab-satz">„' . esc_html( $satz ) . '“</p>'; }
-	if ( $nx ) { list( $s, $wdh ) = $nx; $h .= '<a class="mxk-btn" href="' . esc_url( mxtf_url_sitzung( $s['id'] ) ) . '">' . ( $wdh ? 'Wiederholung' : 'Heute weitergehen' ) . ' · Sitzung ' . (int) $s['nr'] . '</a>'; }
-	else { $h .= '<a class="mxk-btn" href="' . esc_url( mxtf_url( array( 'v' => 'pfad' ) ) ) . '">Alle Sitzungen ansehen</a>'; }
-	$h .= '<p class="mxk-small" style="margin:10px 0 0;color:#cfc3f5">Empfohlen sind drei bis vier Sitzungen pro Woche, je etwa 30 bis 45 Minuten. Pausen gehören zum Weg.</p></div>';
-	// Heute, drei Handgriffe
-	$pr = ''; $pu = mxtf_url( array( 'v' => 'beweis' ) ); $pt = 'Prüfstein';
-	foreach ( array( 'pruef-1' => 14, 'pruef-2' => 60 ) as $pid => $d ) {
-		if ( isset( $p['done'][ $pid ] ) || ! isset( $alle[ $pid ] ) ) { continue; }
-		if ( $tage >= $d ) { $pr = 'fällig'; $pu = mxtf_url_sitzung( $pid ); } else { $pr = $tage >= 0 ? 'in ' . ( $d - $tage ) . ' Tagen' : 'nach dem Start'; }
-		break;
-	}
-	if ( '' === $pr ) { $pr = 'alles gemessen'; }
-	$g1 = '<div class="mxab-c"><h3>Heute, drei Handgriffe</h3><div class="mxab-g">'
-		. '<a class="mxab-t on" href="' . esc_url( $nx ? mxtf_url_sitzung( $nx[0]['id'] ) : mxtf_url( array( 'v' => 'pfad' ) ) ) . '"><b>🧩 Lösen</b><small>' . esc_html( $nx ? mb_strimwidth( $nx[0]['titel'], 0, 34, '…' ) : 'Alle Sitzungen' ) . '</small></a>'
-		. '<a class="mxab-t' . ( 'fällig' === $pr ? ' on' : '' ) . '" href="' . esc_url( $pu ) . '"><b>🧪 ' . $pt . '</b><small>' . esc_html( $pr ) . '</small></a>'
-		. '<a class="mxab-t" href="' . esc_url( mxtf_url( array( 'v' => 'tage' ) ) ) . '"><b>👁 Beobachten</b><small>Tageseintrag</small></a></div></div>';
-	// Beweise statt Fortschritt
-	$gel = 0; $vo = 0; $na = 0; $nz = 0;
-	foreach ( (array) $p['done'] as $id => $d ) { if ( ! empty( $d['geloest'] ) && in_array( $alle[ $id ]['typ'] ?? '', array( 'sitzung', 'positiv' ), true ) ) { $gel++; } if ( ! empty( $d['vor'] ) && ! empty( $d['nach'] ) ) { $vo += (int) $d['vor']; $na += (int) $d['nach']; $nz++; } }
-	$ms = get_user_meta( get_current_user_id(), 'mxab_m', true ); $ms = is_array( $ms ) ? $ms : array();
-	$mt = '<a class="mxab-t" href="' . esc_url( mxtf_url( array( 'v' => 'beweis' ) ) ) . '"><b>📏 Meine Messgröße</b><small>festlegen</small></a>';
-	if ( ! empty( $ms['name'] ) ) { $lw = ! empty( $ms['werte'] ) ? end( $ms['werte'] )[1] : $ms['start']; $mt = '<a class="mxab-t" href="' . esc_url( mxtf_url( array( 'v' => 'beweis' ) ) ) . '"><b>' . esc_html( mb_strimwidth( $ms['name'], 0, 24, '…' ) ) . '</b><em>' . esc_html( $ms['start'] . ' → ' . $lw ) . '</em><small>' . esc_html( $ms['einheit'] ?? '' ) . '</small></a>'; }
-	$g2 = '<div class="mxab-c"><h3>Beweise statt Fortschritt</h3><div class="mxab-g">'
-		. '<a class="mxab-t" href="' . esc_url( mxtf_url( array( 'v' => 'beweis' ) ) ) . '"><b>✅ Gelöst</b><em>' . (int) $gel . '</em><small>Themen</small></a>'
-		. '<a class="mxab-t" href="' . esc_url( mxtf_url( array( 'v' => 'beweis' ) ) ) . '"><b>↗ Vorher → nachher</b><em>' . ( $nz ? esc_html( str_replace( '.', ',', (string) round( $vo / $nz, 1 ) ) . ' → ' . str_replace( '.', ',', (string) round( $na / $nz, 1 ) ) ) : '–' ) . '</em><small>Ø je Sitzung</small></a>'
-		. $mt . '</div><p class="mxab-k" style="margin:8px 0 0"><a href="' . esc_url( mxtf_url( array( 'v' => 'beweis' ) ) ) . '">Alle Beweise ansehen ›</a></p></div>';
-	// Meine Bereiche
-	$mod = array(); foreach ( mxtf_programm() as $m ) { $mod[ $m['id'] ] = $m['sitzungen']; }
-	$t = '';
-	foreach ( mxab_bereiche() as $key => $b ) {
-		$sv = $st['w'][ $key ] ?? null; $lv = $l['w'][ $key ] ?? null; $f = 0; $c = 0;
-		foreach ( $b[2] as $mid ) { foreach ( (array) ( $mod[ $mid ] ?? array() ) as $x ) { $c++; if ( isset( $p['done'][ $x['id'] ] ) && ! isset( $p['wdh'][ $x['id'] ] ) ) { $f++; } } }
-		$z = null !== $sv ? $sv . ( null !== $lv ? ' → ' . $lv : '' ) : '–';
-		$t .= '<a class="mxab-t" href="' . esc_url( mxtf_url( array( 'v' => 'themen' ) ) ) . '"><b>' . esc_html( $b[0] ) . '</b><em>' . esc_html( $z ) . '</em><small>' . (int) $f . ' von ' . (int) $c . ' Sitzungen</small><div class="mxab-bar"><u style="width:' . ( $c ? max( 3, (int) round( 100 * $f / $c ) ) : 3 ) . '%"></u></div></a>';
-	}
-	$g3 = '<div class="mxab-c"><h3>Meine Bereiche</h3><p class="mxab-k">Start → jetzt, 1 (sehr belastet) bis 10 (ganz in Ordnung)</p><div class="mxab-g z2 z3d">' . $t . '</div></div>';
-	// Fundament
-	$fu = ''; $fd = 0; $fn = 0;
-	foreach ( $alle as $id => $x ) { if ( 'lehre' !== ( $x['typ'] ?? '' ) || 'abschluss' === $id ) { continue; } $fn++; $ok = isset( $p['done'][ $id ] ); if ( $ok ) { $fd++; } $fu .= '<a class="mxab-t' . ( $ok ? '' : '' ) . '" href="' . esc_url( mxtf_url_sitzung( $id ) ) . '"><b>' . ( $ok ? '✔ ' : '○ ' ) . esc_html( mb_strimwidth( $x['titel'], 0, 26, '…' ) ) . '</b></a>'; }
-	$g4 = ( $fn && $mit_fundament ) ? '<div class="mxab-c"><h3>Fundament</h3><p class="mxab-k">' . ( $fd >= $fn ? 'Dein Fundament steht. Du kannst jede Sitzung wiederholen.' : (int) $fd . ' von ' . (int) $fn . ': Spüren, Modell, Beobachter, Stimmen, Anker. Das trägt alles Weitere.' ) . '</p><div class="mxab-g z2 z3d">' . $fu . '</div></div>' : '';
-	$vs = function_exists( 'mxfx_vorschlag_html' ) ? mxfx_vorschlag_html() : '';
-	return $h . '<div class="mxab-cols"><div>' . $g1 . $g2 . '</div><div>' . $g3 . $g4 . '</div></div>' . $vs;
-}
+function mxab_start_html() { return function_exists( 'mxth_html' ) ? mxth_html() : ''; } // seit 1.974.0 Themenauswahl statt Kurs-Übersicht
 function mxab_beweis_html() {
 	if ( ! function_exists( 'mxtf_sitzungen' ) ) { return ''; }
 	$alle = mxtf_sitzungen(); $p = mxtf_prog(); $st = mxab_start(); $z = mxab_z(); $pr = (array) ( $z['pruef'] ?? array() );
@@ -289,7 +235,7 @@ function mxab_beweis_html() {
 	if ( function_exists( 'mxwt_stand_karte' ) && function_exists( 'mxen_karte_html' ) ) { $h .= ( function_exists( 'mxwt_css' ) ? mxwt_css() : '' ) . mxen_karte_html( '#8a5a2b', '📍 Wo ich stehe', mxwt_stand_karte() ); } // seit 1.683.0 hier statt in der Übersicht
 	// Bereiche
 	$h .= '<div class="mxab-c"><h3>Meine Bereiche: Start und jetzt</h3><p class="mxab-k">1 (sehr belastet) bis 10 (ganz in Ordnung). Höher ist besser.</p>';
-	if ( empty( $st['w'] ) ) { $h .= '<p>Noch kein Ausgangswert. Er entsteht in der Sitzung „Wo stehe ich?“.</p>'; }
+	if ( empty( $st['w'] ) ) { $h .= '<p>Noch kein Ausgangswert. Er entsteht im Grundkurs, Kapitel 1 „Ankommen: Wo stehe ich?“.</p>'; }
 	else {
 		$h .= '<table class="mxab-tab"><tr><th>Bereich</th><th>Start</th>'; foreach ( $pr as $i => $x ) { $h .= '<th>P' . ( $i + 1 ) . '</th>'; } $h .= '</tr>';
 		foreach ( mxab_bereiche() as $k => $b ) {
@@ -299,17 +245,17 @@ function mxab_beweis_html() {
 			$h .= '</tr>';
 		}
 		$h .= '</table>';
-		if ( ! $pr ) { $h .= '<p class="mxab-k" style="margin-top:8px">Der erste Prüfstein folgt nach etwa zwei Wochen, der zweite nach etwa zwei Monaten.</p>'; }
+		if ( ! $pr ) { $h .= '<p class="mxab-k" style="margin-top:8px">Weitere Werte kommen mit den Prüfsteinen im Grundkurs dazu.</p>'; }
 	}
 	$h .= '</div>';
-	// Sitzungen vorher nachher
+	// Themen vorher und nachher (seit 1.974.0: Belastung 0 bis 10, weniger ist besser)
 	$v = ''; $vo = 0; $na = 0; $nz = 0;
-	foreach ( (array) $p['done'] as $id => $d ) { if ( empty( $d['vor'] ) || empty( $d['nach'] ) || ! isset( $alle[ $id ] ) ) { continue; } $nz++; $vo += (int) $d['vor']; $na += (int) $d['nach']; $v .= '<li>' . esc_html( $alle[ $id ]['titel'] ) . ': ' . (int) $d['vor'] . ' → ' . (int) $d['nach'] . '</li>'; }
-	$h .= '<div class="mxab-c"><h3>Meine Sitzungen: vorher und nachher</h3>' . ( $nz ? '<p class="mxab-k">Durchschnitt: ' . esc_html( str_replace( '.', ',', (string) round( $vo / $nz, 1 ) ) . ' → ' . str_replace( '.', ',', (string) round( $na / $nz, 1 ) ) ) . ' (wie es dir geht, 1 bis 10)</p><ul style="margin:0;padding-left:18px">' . $v . '</ul>' : '<p>Sobald du Sitzungen abgeschlossen hast, siehst du hier, wie es dir davor und danach ging.</p>' ) . '</div>';
+	foreach ( (array) $p['done'] as $id => $d ) { if ( ! isset( $d['bv'], $d['bn'], $alle[ $id ] ) || 'positiv' === $alle[ $id ]['typ'] ) { continue; } $nz++; $vo += (int) $d['bv']; $na += (int) $d['bn']; $v .= '<li>' . esc_html( $alle[ $id ]['titel'] ) . ': ' . (int) $d['bv'] . ' → ' . (int) $d['bn'] . '</li>'; }
+	$h .= '<div class="mxab-c"><h3>Meine Themen: vorher und nachher</h3>' . ( $nz ? '<p class="mxab-k">Durchschnitt: ' . esc_html( str_replace( '.', ',', (string) round( $vo / $nz, 1 ) ) . ' → ' . str_replace( '.', ',', (string) round( $na / $nz, 1 ) ) ) . ' (wie stark es dich belastet, 0 bis 10, weniger ist leichter)</p><ul style="margin:0;padding-left:18px">' . $v . '</ul>' : '<p>Sobald du ein Thema durchgegangen bist, siehst du hier, wie stark es dich vorher und nachher belastet hat.</p>' ) . '</div>';
 	// Gelöst und Nachprüfung
 	$gel = 0; foreach ( (array) $p['done'] as $id => $d ) { if ( ! empty( $d['geloest'] ) && in_array( $alle[ $id ]['typ'] ?? '', array( 'sitzung', 'positiv' ), true ) ) { $gel++; } }
 	$np = array(); foreach ( (array) ( $p['np'] ?? array() ) as $id => $due ) { if ( isset( $alle[ $id ] ) ) { $np[] = esc_html( $alle[ $id ]['titel'] ) . ' (ab ' . esc_html( wp_date( 'j.n.', (int) $due ) ) . ')'; } }
-	$h .= '<div class="mxab-c"><h3>Gelöst und wieder geprüft</h3><p>' . (int) $gel . ' Themen hast du als integriert abgeschlossen. Nach zwei und nach sechs Wochen kommt jedes Thema kurz zur Kontrolle zurück, denn erst im Alltag zeigt sich, ob es wirklich weg ist.</p>' . ( $np ? '<p class="mxab-k">Kommt zur Kontrolle: ' . implode( ', ', $np ) . '</p>' : '' ) . '</div>';
+	$h .= '<div class="mxab-c"><h3>Gelöst und wieder geprüft</h3><p>' . (int) $gel . ( 1 === (int) $gel ? ' Thema' : ' Themen' ) . ' hast du als integriert abgeschlossen. Nach zwei und nach sechs Wochen kommt jedes Thema kurz zur Kontrolle zurück, denn erst im Alltag zeigt sich, ob es wirklich weg ist.</p>' . ( $np ? '<p class="mxab-k">Kommt zur Kontrolle: ' . implode( ', ', $np ) . '</p>' : '' ) . '</div>';
 	// Messgröße
 	$ms = get_user_meta( get_current_user_id(), 'mxab_m', true ); $ms = is_array( $ms ) ? $ms : array(); $ap = esc_url( admin_url( 'admin-post.php' ) );
 	$h .= '<div class="mxab-c"><h3>Meine Messgröße im Alltag</h3>';
@@ -357,18 +303,18 @@ function mxab_gespraeche_items( $max = 80, $nur_frei = false ) {
 	foreach ( $meta( 'mxtf_gespr' ) as $x ) { if ( ! empty( $x['msgs'] ) && $hat_u( $x['msgs'] ) ) { $roh[] = array( 'ts' => (int) ( $x['ts'] ?? 0 ), 't' => $erste( $x['msgs'] ) ?: 'Freies Gespräch', 's' => 'Frei gesprochen mit ' . $nm, 'm' => $x['msgs'] ); } }
 	foreach ( $nur_frei ? array() : $meta( 'mxtf_chats' ) as $runden ) {
 		if ( isset( $runden['msgs'] ) ) { $runden = array( $runden ); }
-		foreach ( (array) $runden as $x ) { if ( ! empty( $x['msgs'] ) ) { $roh[] = array( 'ts' => (int) ( $x['ts'] ?? 0 ), 't' => (string) ( $x['t'] ?? 'Sitzung' ), 's' => 'Sitzung', 'm' => $x['msgs'] ); } }
+		foreach ( (array) $runden as $x ) { if ( ! empty( $x['msgs'] ) ) { $roh[] = array( 'ts' => (int) ( $x['ts'] ?? 0 ), 't' => (string) ( $x['t'] ?? 'Thema' ), 's' => 'Mein Thema', 'm' => $x['msgs'] ); } }
 	}
 	foreach ( $nur_frei ? array() : $meta( 'mxtf_arch' ) as $x ) {
 		if ( empty( $x['msgs'] ) ) { continue; } $dopp = false;
 		foreach ( $roh as $r ) { if ( $r['t'] === (string) ( $x['t'] ?? '' ) && abs( $r['ts'] - (int) ( $x['ts'] ?? 0 ) ) < 300 ) { $dopp = true; break; } }
-		if ( ! $dopp ) { $roh[] = array( 'ts' => (int) ( $x['ts'] ?? 0 ), 't' => (string) ( $x['t'] ?? 'Sitzung' ), 's' => 'Sitzung', 'm' => $x['msgs'] ); }
+		if ( ! $dopp ) { $roh[] = array( 'ts' => (int) ( $x['ts'] ?? 0 ), 't' => (string) ( $x['t'] ?? 'Thema' ), 's' => 'Mein Thema', 'm' => $x['msgs'] ); }
 	}
 	$sitz = function_exists( 'mxtf_sitzungen' ) ? mxtf_sitzungen() : array();
 	foreach ( $nur_frei ? array() : $meta( 'mxtf_sess' ) as $id => $z ) {
 		if ( empty( $z['msgs'] ) || ! $hat_u( $z['msgs'] ) ) { continue; }
 		$ts = 0; foreach ( $z['msgs'] as $m ) { $ts = max( $ts, (int) ( $m['ts'] ?? 0 ) ); }
-		$roh[] = array( 'ts' => $ts ?: time(), 't' => ( $sitz[ $id ]['titel'] ?? (string) $id ), 's' => 'Sitzung läuft noch', 'm' => $z['msgs'] );
+		$roh[] = array( 'ts' => $ts ?: time(), 't' => ( $sitz[ $id ]['titel'] ?? (string) $id ), 's' => 'Thema in Arbeit', 'm' => $z['msgs'] );
 	}
 	usort( $roh, function ( $a, $b ) { return $b['ts'] <=> $a['ts']; } );
 	$o = array();
@@ -407,9 +353,9 @@ function mxab_sitzungen_items() {
 			$n = count( $runden ) + ( $hatl ? 1 : 0 ); $ts = $d['ts'] ?? 0; if ( $runden ) { $e = end( $runden ); $ts = max( (int) $ts, (int) $e['ts'] ); }
 			$st = $hatl ? '💬 läuft' : ( $d ? ( ! empty( $d['skip'] ) ? '✓ übersprungen' : '✅ geschafft' ) : ( $n ? '💬 begonnen' : '⚪ noch nicht gemacht' ) );
 			$sub = $st . ( $n ? ' · ' . $n . ( 1 === $n ? ' Runde' : ' Runden' ) : '' ) . ( $ts ? ' · zuletzt ' . wp_date( 'j.n.Y', (int) $ts ) : '' );
-			$h = '<p class="mxk-small" style="margin:0 0 2px">' . esc_html( 'Modul ' . $mn . ' von ' . count( $prog ) . ': ' . $m['titel'] ) . '</p><h4 style="margin:0 0 4px">' . esc_html( 'Sitzung ' . (int) ( $s['nr'] ?? 0 ) . ' von ' . $ges . ': ' . $s['titel'] ) . '</h4>'
+			$h = '<p class="mxk-small" style="margin:0 0 2px">' . esc_html( $m['titel'] ) . '</p><h4 style="margin:0 0 4px">' . esc_html( $s['titel'] ) . '</h4>'
 				. '<p class="mxk-small" style="margin:0 0 10px">' . esc_html( $sub ) . ( ! empty( $d['n'] ) ? ' · ' . (int) $d['n'] . 'x gemacht' : '' ) . ( isset( $d['vor'], $d['nach'] ) && ( $d['vor'] || $d['nach'] ) ? ' · Gefühl vorher ' . (int) $d['vor'] . ', nachher ' . (int) $d['nach'] : '' ) . '</p>';
-			if ( ! $n ) { $h .= '<p>Diese Sitzung hast du noch nicht gemacht. Du startest sie im Reiter „Weg“ von ' . esc_html( $nm ) . '.</p>'; }
+			if ( ! $n ) { $h .= '<p>Dieses Thema hast du noch nicht begonnen. Du findest es unter „Meine Themen“.</p>'; }
 			if ( $hatl ) { $h .= '<h5 style="margin:10px 0 6px">Läuft gerade (noch nicht abgeschlossen)</h5>' . $chat( $l ); }
 			$k = count( $runden );
 			foreach ( array_reverse( $runden, true ) as $i => $x ) {
@@ -490,7 +436,7 @@ function mxab_sitzung_formular( $id ) {
 	$alle = mxtf_sitzungen(); if ( ! isset( $alle[ $id ] ) || ! in_array( $alle[ $id ]['typ'] ?? '', array( 'sitzung', 'positiv' ), true ) || ! mxtf_thema( $id ) ) { return ''; }
 	$s = $alle[ $id ]; $laufend = mxtf_sess(); $z = $laufend[ $id ] ?? array(); $pre = array();
 	if ( ! empty( $z['ans'] ) ) { foreach ( mxtf_schritte( $s, ! empty( $z['wdh'] ), array() ) as $st ) { if ( '' !== $st[3] && ! empty( $z['ans'][ $st[0] ] ) ) { $pre[ $st[3] ] = trim( ( $pre[ $st[3] ] ?? '' ) . "\n" . $z['ans'][ $st[0] ] ); } } }
-	$h = '<div class="mxk-card mxtf-f"><h3>📝 Mein Eintrag zu „' . esc_html( $s['titel'] ) . '“</h3><p class="mxk-small">' . ( $pre ? 'Das hast du in dieser Sitzung schon geschrieben, du kannst es ergänzen. ' : '' ) . 'Du kannst auch selbst schreiben. Beim Beenden der Sitzung wird alles in diesen Eintrag übernommen. Nur du siehst das.</p>'
+	$h = '<div class="mxk-card mxtf-f"><h3>📝 Mein Eintrag zu „' . esc_html( $s['titel'] ) . '“</h3><p class="mxk-small">' . ( $pre ? 'Das hast du im Gespräch schon geschrieben, du kannst es ergänzen. ' : '' ) . 'Du kannst auch selbst schreiben. Beim Abschluss wird das Gespräch in einen Eintrag übernommen. Nur du siehst das.</p>'
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtf_save"><input type="hidden" name="t" value="' . esc_attr( $id ) . '"><input type="hidden" name="sz" value="' . esc_attr( $id ) . '">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false );
 	foreach ( mxtf_felder_fuer( $id ) as $k => $f ) { $h .= mxtf_feld_html( $k, $f, $pre[ $k ] ?? '' ); }
 	$h .= '<p style="text-align:center"><button class="mxk-btn">Eintrag speichern</button></p></form>';
@@ -505,48 +451,7 @@ function mxab_sitzung_formular( $id ) {
 	return $h . '</div>';
 }
 
-// Seit 1.640.0: der ganze Kurs wie im Lehrplan von Luna. Links das Menü (Alma sprechen, Module mit allen Sitzungen), rechts der Inhalt.
-function mxab_kurs_wrap( $aktiv, $inner ) {
-	if ( ! function_exists( 'mxtf_programm' ) ) { return $inner; }
-	static $css = false; $p = mxtf_prog(); $sess = mxtf_sess(); $prog = mxtf_programm(); $ges = 0; $fg = 0; $nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma';
-	$st = function ( $id ) use ( $p, $sess ) { return isset( $sess[ $id ] ) ? '▶' : ( isset( $p['wdh'][ $id ] ) ? '🔁' : ( isset( $p['done'][ $id ] ) ? '✔' : '○' ) ); };
-	$nx = function_exists( 'mxtf_naechste' ) ? mxtf_naechste() : null; $nid = $nx ? $nx[0]['id'] : '';
-	$am = ''; foreach ( $prog as $m ) { foreach ( $m['sitzungen'] as $x ) { if ( $x['id'] === $aktiv ) { $am = $m['id']; } } } if ( '' === $am && $nid ) { foreach ( $prog as $m ) { foreach ( $m['sitzungen'] as $x ) { if ( $x['id'] === $nid ) { $am = $m['id']; } } } }
-	$nav = '<a class="mxab-kt" href="' . esc_url( mxtf_url( array( 'v' => 'thema' ) ) ) . '"><b>💬 ' . esc_html( $nm ) . ' sprechen</b><small>Frei reden, Fragen stellen</small></a>'
-		. '<a class="mxab-kt' . ( '' === $aktiv && ( ( isset( $_GET['v'] ) && 'themen' === $_GET['v'] ) || isset( $_GET['t'] ) ) ? ' on' : '' ) . '" href="' . esc_url( mxtf_url( array( 'v' => 'themen' ) ) ) . '"><b>📚 Themen</b><small>Eigene Themen und Glaubenssätze</small></a>';
-	$opt = '<option value="">Sitzung wählen …</option>'; $mn = 0;
-	foreach ( $prog as $m ) {
-		$mn++; $fm = 0; foreach ( $m['sitzungen'] as $x ) { $ges++; if ( isset( $p['done'][ $x['id'] ] ) && ! isset( $p['wdh'][ $x['id'] ] ) ) { $fm++; $fg++; } }
-		$nav .= '<details class="mxab-km"' . ( $m['id'] === $am ? ' open' : '' ) . '><summary><b>' . esc_html( $mn . '. ' . preg_replace( '/^[^\p{L}\p{N}]+/u', '', (string) $m['titel'] ) ) . '</b><em>' . $fm . '/' . count( $m['sitzungen'] ) . '</em></summary>';
-		$opt .= '<optgroup label="' . esc_attr( $mn . '. ' . preg_replace( '/^[^\p{L}\p{N}]+/u', '', (string) $m['titel'] ) ) . '">';
-		foreach ( $m['sitzungen'] as $x ) {
-			$sy = $st( $x['id'] ); $u = mxtf_url_sitzung( $x['id'] );
-			$nav .= '<a class="mxab-ks' . ( $x['id'] === $aktiv ? ' on' : '' ) . '" href="' . esc_url( $u ) . '"><i>' . $sy . '</i><span>' . esc_html( $x['titel'] ) . ( $x['id'] === $nid ? ' <u>jetzt dran</u>' : '' ) . '</span></a>';
-			$opt .= '<option value="' . esc_url( $u ) . '"' . ( $x['id'] === $aktiv ? ' selected' : '' ) . '>' . $sy . ' ' . esc_html( $x['titel'] ) . '</option>';
-		}
-		$nav .= '</details>'; $opt .= '</optgroup>';
-	}
-	$o = '';
-	if ( ! $css ) {
-		$css = true;
-		$q = 'html body .mxkt.mxal.mxal .mxab-kw ';
-		$o .= '<style>.mxab-kw{display:grid;grid-template-columns:minmax(250px,320px) minmax(0,1fr);gap:16px;align-items:start;margin:0 0 14px}.mxab-kl{max-height:calc(100vh - 120px);overflow:auto;padding:12px;border-radius:18px;background:#ece6f9;border:1px solid #d9cffb;border-top:4px solid #d9b95f}.mxab-kr{min-width:0}.mxab-ksel{display:none}'
-			. $q . '.mxab-kl .mxab-kz{margin:0 0 8px;font-size:.82rem;color:#5a4b94!important;-webkit-text-fill-color:#5a4b94!important}'
-			. $q . '.mxab-kt{display:block;margin:0 0 6px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid #d9cffb;text-decoration:none!important}'
-			. $q . '.mxab-kt b{display:block;font-size:.95rem;color:#2a1670!important;-webkit-text-fill-color:#2a1670!important}' . $q . '.mxab-kt small{display:block;font-size:.8rem;color:#5a4b94!important;-webkit-text-fill-color:#5a4b94!important}'
-			. $q . '.mxab-kt.on{background:linear-gradient(135deg,#e9cf86,#b88a2e);border-color:#e9cf86}'
-			. $q . 'details.mxab-km{margin:6px 0 0;border:0;background:transparent}' . $q . 'details.mxab-km>summary{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 6px;cursor:pointer;list-style:none;border-radius:12px}'
-			. $q . 'details.mxab-km>summary::-webkit-details-marker{display:none}' . $q . 'details.mxab-km>summary b{font-size:.9rem;color:#2a1670!important;-webkit-text-fill-color:#2a1670!important}'
-			. $q . 'details.mxab-km>summary em{font-style:normal;font-size:.78rem;font-weight:800;color:#6b5a30!important;-webkit-text-fill-color:#6b5a30!important}'
-			. $q . 'a.mxab-ks{display:flex;gap:8px;align-items:flex-start;margin:2px 0 2px 6px;padding:8px 10px;border-radius:12px;text-decoration:none!important;background:transparent}'
-			. $q . 'a.mxab-ks i{font-style:normal;flex:none;width:18px;text-align:center}' . $q . 'a.mxab-ks span{font-size:.92rem;line-height:1.3;color:#2a1670!important;-webkit-text-fill-color:#2a1670!important}'
-			. $q . 'a.mxab-ks span u{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:99px;background:#4a3a8a;font-size:.7rem;text-decoration:none;color:#fff!important;-webkit-text-fill-color:#fff!important}'
-			. $q . 'a.mxab-ks:hover{background:#fff}' . $q . 'a.mxab-ks.on{background:linear-gradient(135deg,#e9cf86,#b88a2e)}' . $q . 'a.mxab-ks.on span{color:#241800!important;-webkit-text-fill-color:#241800!important;font-weight:700}'
-			. '@media(max-width:860px){.mxab-kw{display:block}.mxab-kl{display:none}.mxab-ksel{display:block;width:100%;box-sizing:border-box;margin:0 0 12px;padding:12px;border-radius:12px;border:1px solid #b7a9e3;background:#fff;font:inherit;font-size:16px;color:#2a1670}}</style>'
-			. '<script>document.addEventListener("change",function(e){var s=e.target;if(s.classList&&s.classList.contains("mxab-ksel")&&s.value){window.location=s.value}})</script>';
-	}
-	return $o . '<div class="mxab-kw"><aside class="mxab-kl" aria-label="Kurs"><p class="mxab-kz">' . esc_html( $fg . ' von ' . $ges . ' Sitzungen geschafft' ) . '</p>' . $nav . '</aside><div class="mxab-kr"><select class="mxab-ksel" aria-label="Sitzung wählen">' . $opt . '</select>' . $inner . '</div></div>';
-}
+function mxab_kurs_wrap( $aktiv, $inner ) { return $inner; } // das Kursmenü gibt es seit 1.974.0 nicht mehr, die Themen stehen im Menü links
 
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	if ( 'transformation' !== $ans || ! is_string( $x ) || ! function_exists( 'mxtf_ok' ) || ! mxtf_ok() || false !== strpos( $x, 'noch geschlossen' ) ) { return $x; }

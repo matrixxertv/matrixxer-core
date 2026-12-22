@@ -24,7 +24,7 @@ $l = mxfx_liste();
 pruefe( false !== strpos( $l, 'vergleichen = Vergleichen' ) && false !== strpos( $l, 'geliebt = Ich bin geliebt' ), 'Liste enthält die wählbaren Themen' );
 pruefe( false === strpos( $l, 'staerken' ) && false === strpos( $l, 'ankommen' ), 'Liste enthält keine Links und kein Ankommen' );
 pruefe( false !== strpos( mxfx_prompt(), '[[SPRUNG:id]]' ) && false !== strpos( mxfx_prompt(), '{{NAME}}' ), 'Prompt nennt die Marke und den Namensplatzhalter' );
-pruefe( false !== strpos( mxfx_prompt(), 'Rückgrat' ), 'Prompt: Plan bleibt Rückgrat' );
+pruefe( false !== strpos( mxfx_prompt(), 'keine Reihenfolge' ), 'Prompt: freie Themenwahl ohne Reihenfolge' );
 
 // Sprung-Marke
 $t = "Das klingt nach Vergleichen. Magst du das vorziehen?\n\n[[SPRUNG:vergleichen]]"; $sp = mxfx_sprung_extrahieren( $t );
@@ -39,20 +39,11 @@ $t = 'Ganz normal [[TRIGGER:abc]]'; mxfx_sprung_extrahieren( $t );
 pruefe( false !== strpos( $t, '[[TRIGGER:abc]]' ), 'Andere Marken bleiben für die Tagesseite stehen' );
 pruefe( false !== strpos( mxfx_sprung_html( array( 'id' => 'vergleichen' ) ), 'sz=vergleichen' ) && '' === mxfx_sprung_html( array( 'id' => 'xyz' ) ), 'Knopf-HTML nur für bekannte Themen' );
 
-// Zurückstellen: 7 Tage, nicht für Erledigtes
-$jetzt = $GLOBALS['MXT_NOW'];
-pruefe( mxfx_ist_geparkt( array( 'done' => array(), 'park' => array( 'a' => $jetzt - 3 * DAY_IN_SECONDS ) ), 'a' ), 'Nach 3 Tagen noch zurückgestellt' );
-pruefe( ! mxfx_ist_geparkt( array( 'done' => array(), 'park' => array( 'a' => $jetzt - 8 * DAY_IN_SECONDS ) ), 'a' ), 'Nach 8 Tagen wieder in der Reihenfolge' );
-pruefe( ! mxfx_ist_geparkt( array( 'done' => array( 'a' => array() ), 'park' => array( 'a' => $jetzt ) ), 'a' ), 'Erledigtes zählt nicht als zurückgestellt' );
-pruefe( ! mxfx_ist_geparkt( array( 'done' => array(), 'park' => array() ), 'a' ), 'Nicht zurückgestellt ohne Eintrag' );
-
 // Einhängen in den bestehenden Code
 $q = function ( $f ) { return file_get_contents( __DIR__ . '/../' . $f ); };
 $w = $q( 'modules/72-transformation-weg.php' ); $c = $q( 'modules/71-transformation.php' );
 pruefe( false !== strpos( $w, "'park' => array() )" ), 'Fortschritt kennt die Liste zurückgestellter Themen' );
-pruefe( false !== strpos( $w, 'mxfx_ist_geparkt( $p, $id )' ), 'Reihenfolge überspringt zurückgestellte Themen' );
-pruefe( false !== strpos( $w, 'mxfx_start_html' ) && false !== strpos( $w, 'mxfx_start_knoepfe' ) && false !== strpos( $w, 'mxfx_park_zeile' ), 'Startbildschirm und laufende Sitzung haben die Knöpfe' );
-pruefe( false !== strpos( $w, 'mxfx_vorschlag_html' ), 'Mein Weg zeigt die Vorschläge' );
+pruefe( false !== strpos( $q( 'modules/72g-alma-themen.php' ), 'mxfx_vorschlag_html' ), 'Meine Themen zeigt die Vorschläge' );
 pruefe( false !== strpos( $w, 'mxfx_sprung_extrahieren( $reply )' ) && false !== strpos( $w, '\'sprung\' => $sp' ), 'Sitzungs-Chat verarbeitet die Sprung-Marke' );
 pruefe( false !== strpos( $c, 'mxfx_prompt()' ) && false !== strpos( $c, 'mxfx_sprung_extrahieren( $r[1] )' ), 'Freies Gespräch: Prompt und Sprung-Marke' );
 pruefe( substr_count( $c, '$aus' ) >= 3, 'Freies Gespräch: beide Antwortwege nutzen dieselbe Ausgabe' );

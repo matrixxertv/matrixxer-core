@@ -165,7 +165,9 @@ $t( mxagk_abgeschlossen() && mxagk_themen_gesperrt(), 'Themen-Kurs: auch nach Ab
 $GLOBALS['MXT_ADMIN'] = true; $t( ! mxagk_themen_gesperrt(), 'Themen-Kurs: Administratoren sehen immer alles' );
 $GLOBALS['MXT_ADMIN'] = false; $GLOBALS['MXT_OPT']['mxagk_themen_offen'] = 1;
 $t( ! mxagk_themen_gesperrt(), 'Themen-Kurs (später geöffnet): nach Abschluss des Grundkurses offen' );
-$GLOBALS['MXT_META'] = array(); $t( mxagk_themen_gesperrt( true ), 'Themen-Kurs (später geöffnet): vor dem Abschluss gesperrt' );
+$GLOBALS['MXT_META'] = array(); $t( mxagk_themen_gesperrt( true ), 'Themen (später geöffnet): vor Teil 1 und 2 gesperrt' );
+$t( array( 0, 13 ) === array_map( 'intval', array_slice( mxagk_themen_stand(), 0, 2 ) ), 'Themen: Teil 1 und 2 sind 13 Lektionen' );
+$GLOBALS['MXT_META'][1]['mxagk_vtok'] = array_fill_keys( array_merge( mxagk_einstieg(), mxagk_teil1() ), 1 ); $t( ! mxagk_abgeschlossen() && ! mxagk_themen_gesperrt( true ), 'Themen (später geöffnet): nach Teil 1 und 2 offen, Teil 3 ist keine Bedingung' ); $GLOBALS['MXT_META'] = array();
 $GLOBALS['MXT_OPT']['mxagk_themen_offen'] = 0;
 // Grundkurs für alle mit Zugang zum Mentor Portal
 $GLOBALS['MXT_ADMIN'] = false; if ( ! function_exists( 'mxtf_ok' ) ) { function mxtf_ok() { return ! empty( $GLOBALS['MXT_KAEUFER'] ); } }

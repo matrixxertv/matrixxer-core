@@ -27,13 +27,6 @@ function mxal_reiter_html( $v, $t = '' ) {
 }
 function mxal_kopf_html() {
 	$chip = '';
-	try {
-	if ( function_exists( 'mxtf_sitzungen' ) && function_exists( 'mxtf_prog' ) ) {
-		$alle = mxtf_sitzungen(); $p = mxtf_prog(); $n = count( $alle ); $f = 0;
-		foreach ( $alle as $id => $s ) { if ( isset( $p['done'][ $id ] ) && ! isset( $p['wdh'][ $id ] ) ) { $f++; } }
-		if ( $n ) { $chip = '<span class="mxkt-chip">' . (int) $f . ' von ' . (int) $n . '</span>'; }
-	}
-	} catch ( \Throwable $e ) { $chip = ''; }
 	return '<div class="mxkt-gr"><div><small>Mentor Portal</small><h2>✨ Wandel mit ' . esc_html( mxtf_name() ) . '</h2></div>' . $chip . '</div>';
 }
 

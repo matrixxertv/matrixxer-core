@@ -197,7 +197,7 @@ function mxsw_lebenslinie_get( $uid = 0 ) { $uid = $uid ? (int) $uid : get_curre
 // ---------------------------------------------------------------------------
 function mxsw_form( $st, $s, $wdh = false ) {
 	$id = (string) ( $s['id'] ?? '' ); $typ = (string) ( $s['typ'] ?? '' );
-	if ( ! is_array( $st ) || ! $st ) { return $st; }
+	if ( ! is_array( $st ) || ! $st || ( function_exists( 'mxth_neu' ) && mxth_neu( $st[0][0] ) ) ) { return $st; } // die fünf Phasen bringen Dosierung und Integrationstest selbst mit
 	// 1. Integrationstest statt Löschtest, in allen Abläufen
 	foreach ( $st as $k => $x ) {
 		if ( 'l4' === $x[0] ) { $st[ $k ] = array( 'l4', 'Der Test: Kann es da sein, ohne mich zu steuern?', mxsw_ix_text(), 'erholung' ); }
