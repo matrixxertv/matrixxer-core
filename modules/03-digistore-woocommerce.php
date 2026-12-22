@@ -78,6 +78,10 @@ function matrixxer_digistore_create_woo_order( WP_REST_Request $request ) {
 		'575742' => 20797, // Holistix
 		'575636' => 27853, // Garden of the Gods
 		'575732' => 21684, // ChakraStar
+		'575753' => 20345, // Axonix
+		'575793' => 16441, // Digestix
+		'575643' => 21912, // NutriShot
+		'410297' => 27410, // BioBalance
 
 		// Light Reset / Change NOW / Lifetimer
 		'575633' => 28749, // Flux Light Reset
@@ -92,13 +96,10 @@ function matrixxer_digistore_create_woo_order( WP_REST_Request $request ) {
 		// Fragen an FLUX (20 Ja/Nein-Fragen)
 		'575399' => 38210, // Persönliche Antworten von FLUX
 
-		// Flux-Transmissionen: Digistore24-Produkt-ID steht noch aus (Produkte noch nicht angelegt).
-		// Sobald angelegt, hier ergänzen (Woo-ID ist schon bekannt):
-		// 'DIGISTORE_ID_HIER' => 28744,
-		// 'DIGISTORE_ID_HIER' => 28742,
-		// 'DIGISTORE_ID_HIER' => 28738,
-		// 'DIGISTORE_ID_HIER' => 28729,
-		// 'DIGISTORE_ID_HIER' => 28730,
+		// Flux-Transmissionen
+		'575886' => 28729, // Instant Release
+		'575755' => 28730, // Flux Tages-Reset
+		// Noch Entwürfe im Shop, bei Digistore24 noch nicht angelegt: 28744, 28742, 28738
 
 		// Kurse (MasterStudy -> LifterLMS Migration)
 		'575395' => 26805, // Online Campus

@@ -691,12 +691,36 @@ function mxk_my_courses( $uid = 0 ) {
 	foreach ( $ids as $k ) { if ( 'publish' === get_post_status( $k ) ) { $out[] = $k; } }
 	return $out;
 }
+// Kurzer Produktname: "Instant Release – emotionale ..." -> "Instant Release", "Axonix: Nerven ..." -> "Axonix" ("Flux: Name" bleibt ganz)
+function mxk_kurzname( $n ) {
+	$n = trim( html_entity_decode( wp_strip_all_tags( (string) $n ), ENT_QUOTES, 'UTF-8' ) );
+	$n = trim( (string) preg_split( '/\s+[–—-]\s+/u', $n )[0] );
+	return preg_match( '/^flux\s*:/i', $n ) ? $n : trim( explode( ':', $n )[0] );
+}
+// Gekaufte Essenzen und Transmissionen je Bereich (mehrere Produkte teilen sich einen Bereich): [ bereich_id => [ Name, ... ] ]
+function mxk_gekauft_je_bereich( $uid ) {
+	static $c = array(); $uid = (int) $uid;
+	if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
+	$out = array();
+	if ( $uid > 0 && function_exists( 'wc_get_orders' ) && function_exists( 'mxac_typ_von_produkt' ) ) {
+		$map = (array) get_option( 'mxk_produkte', array() ); $anz = array();
+		foreach ( $map as $ks ) { foreach ( array_unique( array_map( 'intval', (array) $ks ) ) as $k ) { $anz[ $k ] = ( $anz[ $k ] ?? 0 ) + 1; } }
+		foreach ( (array) wc_get_orders( array( 'type' => 'shop_order', 'customer_id' => $uid, 'status' => array( 'completed', 'processing' ), 'limit' => 200, 'orderby' => 'date', 'order' => 'DESC' ) ) as $o ) {
+			foreach ( $o->get_items() as $it ) {
+				$pid = (int) $it->get_product_id(); if ( ! mxac_typ_von_produkt( $pid ) ) { continue; }
+				$n = mxk_kurzname( $it->get_name() ); if ( '' === $n ) { continue; }
+				foreach ( mxk_kurse_fuer_produkt( $pid, $map ) as $k ) { $k = (int) $k; if ( ( $anz[ $k ] ?? 0 ) > 1 && ! in_array( $n, $out[ $k ] ?? array(), true ) ) { $out[ $k ][] = $n; } }
+			}
+		}
+	}
+	return $c[ $uid ] = $out;
+}
 // Gibt '' zurueck, wenn der Besucher noch keine Kurse im neuen System hat
 function mxk_account_courses_html( $with_progress = true, $typ = '' ) {
 	$uid = get_current_user_id(); $ids = mxk_my_courses( $uid );
 	if ( $typ ) { $ids = array_values( array_filter( $ids, function ( $k ) use ( $typ ) { return get_post_type( $k ) === $typ; } ) ); }
 	if ( ! $ids ) { return ''; }
-	$groups = array();
+	$groups = array(); $gek = 'mx_kurs' === $typ ? array() : mxk_gekauft_je_bereich( $uid );
 	foreach ( $ids as $k ) { $g = (string) get_post_meta( $k, '_mxk_gruppe', true ); $groups[ '' === $g ? ( 'mx_bereich' === get_post_type( $k ) ? 'Meine Bereiche' : 'Meine Kurse' ) : $g ][] = $k; }
 	$h = '<div class="mxk mxk-account">';
 	foreach ( $groups as $g => $list ) {
@@ -704,6 +728,7 @@ function mxk_account_courses_html( $with_progress = true, $typ = '' ) {
 		foreach ( $list as $k ) {
 			$pr = mxk_progress( $uid, $k );
 			$h .= '<div class="mxk-card"><strong>' . esc_html( get_the_title( $k ) ) . '</strong>';
+			if ( ! empty( $gek[ $k ] ) ) { $h .= '<p class="mxk-small mxk-gekauft">' . esc_html( implode( ', ', $gek[ $k ] ) ) . '</p>'; }
 			if ( $with_progress && $pr['total'] ) { $h .= mxk_bar( $pr['pct'] ) . '<span class="mxk-small">' . (int) $pr['done'] . ' / ' . (int) $pr['total'] . '</span>'; }
 			$h .= '<p><a class="mxk-btn" href="' . esc_url( get_permalink( $k ) ) . '">' . esc_html( $with_progress && $pr['done'] ? 'Weiter lernen' : 'Öffnen' ) . '</a></p></div>';
 		}
