@@ -18,6 +18,15 @@ function mxth_ober( $m ) {
 		'impuls' => 'Was davon beschäftigt dich gerade am meisten?', 'erkl' => 'Du hast das Oberthema gewählt, ohne dich auf ein Unterthema festzulegen. Alma findet mit dir heraus, worum es bei dir genau geht.',
 		'fokus' => 'Sie hat nur das Oberthema „' . $ti . '“ gewählt. Finde in den Phasen Ankommen und Verstehen mit ihr heraus, worum es bei ihr genau geht, und bleib dann bei diesem einen Punkt. Mögliche Unterthemen zur Orientierung, nicht als Liste vorlesen: ' . implode( '; ', $n ) . '. Biete höchstens zwei davon an, wenn sie es selbst nicht findet.' );
 }
+// Eigene Themen (unter Gespräche angelegt) laufen genauso durch die fünf Phasen
+function mxth_eigene() {
+	$o = array(); if ( ! function_exists( 'mxtf_eigene' ) ) { return $o; }
+	foreach ( mxtf_eigene() as $id => $n ) {
+		$o[ $id ] = array( 'id' => $id, 'typ' => 'sitzung', 'eigen' => 1, 'titel' => (string) $n, 'modul' => 'Eigenes Thema', 'nr' => 0, 'impuls' => '', 'erkl' => '',
+			'fokus' => 'Dieses Thema hat sie selbst angelegt und ihm den Namen „' . $n . '“ gegeben. Nimm nichts darüber an, sondern lass dir in der Phase Ankommen erklären, was sie damit meint. Ist es etwas Schweres (Gewalt, Verlust, Todesangst), geh besonders langsam vor: erst sicherer Ort und Anker, dann nur kleine Dosen, keine Fragen nach Details.' );
+	}
+	return $o;
+}
 function mxth_name( $id ) { // Titel für Einträge zu Oberthemen und schweren Themen
 	if ( 0 === strpos( (string) $id, 'ober-' ) && function_exists( 'mxtf_sitzungen' ) ) { $a = mxtf_sitzungen(); return isset( $a[ $id ] ) ? array( $a[ $id ]['titel'], $a[ $id ]['impuls'] ) : null; }
 	if ( function_exists( 'mxsw_thema' ) && ( $t = mxsw_thema( $id ) ) ) { return array( $t['titel'], $t['impuls'] ); }
@@ -124,7 +133,7 @@ function mxth_zahl( &$t ) {
 }
 // Der rote Faden füllt beim Abschluss den Eintrag zum Thema (Situation, Satz, Herkunft, Aspekt, Gefühl, neuer Satz)
 function mxth_faden_felder( $f, $faden, $pos = false ) {
-	$k = array( 'SITUATION' => 'sit', 'SATZ' => $pos ? 'neu' : 'gedanke', 'HERKUNFT' => 'herkunft', 'ASPEKT' => 'schutz', 'GEFUEHL' => 'gef', 'NEU' => 'neu' );
+	$k = array( 'SITUATION' => 'sit', 'SATZ' => $pos ? 'neu' : 'gedanke', 'HERKUNFT' => 'herkunft', 'ASPEKT' => 'schutz', 'GEFUEHL' => 'gef', 'WAHR' => 'wahr', 'NEU' => 'neu', 'FREI' => 'frei' );
 	foreach ( $k as $a => $b ) { $v = trim( (string) ( $faden[ $a ] ?? '' ), " \t\n\r\"“”„" ); if ( '' !== $v ) { $f[ $b ] = $v; } }
 	return $f;
 }
@@ -140,21 +149,22 @@ function mxth_css() {
 	$w = 'html body .mxkt.mxal.mxal.mxal.mxal.mxal.mxal .mxk-card '; // die Karten liegen direkt auf der Bühne, damit sie den Look von Alma bekommen (77b)
 	return '<style>.mxth-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.mxth-g{grid-template-columns:1fr}}'
 		. $w . 'select{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid #b8932f!important;border-radius:12px;background:#fffdf6!important;color:#241800!important;-webkit-text-fill-color:#241800!important;font:inherit;font-size:16px}' . $w . 'select:disabled{opacity:.55}'
-		. '.mxth-g label{display:block;margin:0 0 5px;font-weight:700}.mxth-e{margin:12px 0 0;min-height:3em;line-height:1.5}.mxth-l{list-style:none;margin:0;padding:0}'
+		. '.mxth-g label{display:block;margin:0 0 5px;font-weight:700}.mxth-e{margin:12px 0 0;min-height:3em;line-height:1.5}.mxth-d{border-top:1px solid rgba(184,147,47,.35);padding:8px 0}.mxth-d>summary{cursor:pointer;font-weight:700;padding:4px 0}.mxth-l{list-style:none;margin:0;padding:0}'
 		. $w . 'a.mxth-z{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 4px;border-top:1px solid rgba(184,147,47,.35);text-decoration:none!important;color:#241800!important;-webkit-text-fill-color:#241800!important}' . $w . '.mxth-l li:first-child a.mxth-z{border-top:0}'
 		. '.mxth-z b{display:block;line-height:1.3}.mxth-z small{display:block;opacity:.8}.mxth-z em{font-style:normal;font-weight:800;white-space:nowrap}.mxth-z i{font-style:normal;text-align:center}'
 		. '.mxth-ph{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0 0}.mxth-ph div{text-align:center;font-size:.78rem;line-height:1.2;color:#5a567a}.mxth-ph i{display:block;width:26px;height:26px;margin:0 auto 3px;border-radius:50%;border:2px solid #c9b98a;font-style:normal;font-weight:800;line-height:22px;box-sizing:border-box}.mxth-ph span{overflow-wrap:anywhere}.mxth-ph .on{color:#241800;font-weight:800}.mxth-ph .on i{background:#d9b95f;border-color:#b8932f;color:#241800}html body .mxth-ph.mxth-ph .ok i{background:#1f8a5b;border-color:#1f8a5b;color:#fff!important;-webkit-text-fill-color:#fff!important}'
 		. '.mxth-m{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}.mxth-m>div{padding:10px 0;border-top:1px solid rgba(184,147,47,.35)}.mxth-m b{display:block;line-height:1.3}.mxth-m p{margin:2px 0 0;line-height:1.45}@media(max-width:700px){.mxth-m{grid-template-columns:1fr}.mxth-ph{gap:1px;margin:10px -8px 0}.mxth-ph div{font-size:.66rem;letter-spacing:-.01em}.mxth-ph span{white-space:nowrap}}</style>';
 }
 function mxth_html() {
-	if ( function_exists( 'mxb_themen_gesperrt' ) && mxb_themen_gesperrt() ) { return mxb_themen_hinweis(); }
 	$p = mxtf_prog(); $se = mxtf_sess(); $nm = mxtf_name(); $D = array(); $o1 = '<option value="">Bitte wählen</option>';
 	foreach ( mxtf_programm() as $m ) {
 		$u = array();
 		foreach ( $m['sitzungen'] as $s ) { $st = mxth_ist( $s ) ? mxth_stand( $s['id'], $p, $se ) : 'offen'; $u[] = array( $s['id'], $s['titel'] . ( 'offen' === $st ? '' : ' (' . mxth_stand_name( $st )[1] . ')' ), trim( (string) ( ! empty( $s['erkl'] ) ? $s['erkl'] : ( $s['text'] ?? ( $s['impuls'] ?? '' ) ) ) ), 'offen' === $st ? 0 : 1 ); }
 		$D[ $m['id'] ] = $u; $o1 .= '<option value="' . esc_attr( $m['id'] ) . '">' . esc_html( mxth_rein( $m['titel'] ) ) . '</option>';
 	}
-	$h = mxth_css() . '<div class="mxk-card"><h3 style="margin-top:0">Was möchtest du anschauen?</h3>'
+	$u = array(); foreach ( mxth_eigene() as $id => $s ) { $st = mxth_stand( $id, $p, $se ); $u[] = array( $id, $s['titel'] . ( 'offen' === $st ? '' : ' (' . mxth_stand_name( $st )[1] . ')' ), 'Dein eigenes Thema.', 'offen' === $st ? 0 : 1 ); }
+	$D['eigen'] = $u; $o1 .= '<option value="eigen">✍️ Eigenes Thema</option>';
+	$h = mxth_css() . mxth_empfehlung_html() . '<div class="mxk-card"><h3 style="margin-top:0">Was möchtest du anschauen?</h3>'
 		. '<div class="mxth-g"><div><label for="mxth-o">Oberthema</label><select id="mxth-o">' . $o1 . '</select></div><div><label for="mxth-u">Unterthema (wenn du magst)</label><select id="mxth-u" disabled><option value="">Erst das Oberthema wählen</option></select></div></div>'
 		. '<p class="mxth-e" id="mxth-e">' . esc_html( $nm ) . ' geht dein Thema in fünf Phasen mit dir durch: Ankommen, Verstehen, Auflösen, Verankern, Prüfen. Du kannst jederzeit pausieren.</p>'
 		. '<p style="margin:12px 0 0"><button type="button" class="mxk-btn" id="mxth-los" disabled>Mit ' . esc_html( $nm ) . ' beginnen</button></p></div>';
@@ -168,11 +178,60 @@ function mxth_html() {
 	$h .= '<div class="mxk-card"><h3 style="margin-top:0">Meine Themen</h3>' . ( '' !== $l ? '<p class="mxk-small" style="margin:0 0 6px">Rechts steht, wie stark dich das Thema vorher und nachher belastet hat, 0 bis 10. Bei guten Sätzen, wie stark du sie glaubst.</p><ul class="mxth-l">' . $l . '</ul>' : '<p style="margin:0">Hier sammeln sich deine Themen, sobald du eines beginnst: in Arbeit oder integriert, mit den Zahlen vorher und nachher.</p>' ) . '</div>';
 	$h .= ( function_exists( 'mxfx_vorschlag_html' ) ? mxfx_vorschlag_html() : '' ) . mxth_neu_html() . '<template id="mxth-mn">' . mxth_menu_html() . '</template>';
 	// Das Menü links bekommt nach jedem Gespräch den neuen Stand
-	return $h . '<script>(function(){var g=document.querySelector(".mxb-grp[data-g=k]"),t=document.getElementById("mxth-mn");if(g&&t){g.innerHTML=t.innerHTML;var x=g.querySelector("a.mxb-i");if(x)x.classList.add("on")}' . ( 'neu' === sanitize_key( $_GET['tm'] ?? '' ) ? 'var ei=document.querySelector(".mxb-eig");if(ei)ei.innerHTML="";' : '' ) . '})();(function(){var D=' . wp_json_encode( $D, JSON_HEX_TAG | JSON_HEX_AMP ) . ',U=' . wp_json_encode( mxtf_url_sitzung( 'XIDX' ) ) . ',o=document.getElementById("mxth-o"),u=document.getElementById("mxth-u"),e=document.getElementById("mxth-e"),b=document.getElementById("mxth-los"),T=' . wp_json_encode( $nm ) . ';if(!o)return;'
+	return $h . '<script>(function(){var g=document.querySelector(".mxb-grp[data-g=k]"),t=document.getElementById("mxth-mn");if(g&&t){g.innerHTML=t.innerHTML;var x=g.querySelector("a.mxb-i");if(x)x.classList.add("on")}' . ( 'neu' === sanitize_key( $_GET['tm'] ?? '' ) ? 'var ei=document.querySelector(".mxb-eig");if(ei)ei.innerHTML="";' : '' ) . '})();(function(){var D=' . wp_json_encode( $D, JSON_HEX_TAG | JSON_HEX_AMP ) . ',U=' . wp_json_encode( mxtf_url_sitzung( 'XIDX' ) ) . ',o=document.getElementById("mxth-o"),u=document.getElementById("mxth-u"),e=document.getElementById("mxth-e"),b=document.getElementById("mxth-los"),T=' . wp_json_encode( $nm ) . ',NE=' . wp_json_encode( mxtf_url( array( 'v' => 'eigene' ) ) ) . ';if(!o)return;'
 		. 'function opt(v,t){var x=document.createElement("option");x.value=v;x.textContent=t;return x}'
-		. 'function info(){var l=D[o.value];b.disabled=!l;if(!l)return;var f=null;l.forEach(function(x){if(x[0]===u.value)f=x});e.textContent=f?f[2]:T+" findet mit dir heraus, worum es dir bei diesem Oberthema genau geht.";b.textContent=f&&f[3]?"Weitermachen mit "+T:"Mit "+T+" beginnen"}'
-		. 'o.addEventListener("change",function(){var l=D[o.value];u.innerHTML="";u.disabled=!l;u.appendChild(opt("",l?"Noch offen, "+T+" hilft mir":"Erst das Oberthema wählen"));(l||[]).forEach(function(x){u.appendChild(opt(x[0],x[1]))});info()});u.addEventListener("change",info);'
-		. 'b.addEventListener("click",function(){if(!o.value)return;var x=U.replace("XIDX",u.value||("ober-"+o.value));b.disabled=true;b.textContent="Einen Moment …";(window.mxbNav||function(y){location.href=y})(x)})})();</script>';
+		. 'function info(){var l=D[o.value];b.disabled=!l;if(!l)return;var f=null;l.forEach(function(x){if(x[0]===u.value)f=x});if(o.value==="eigen"&&!f){e.textContent="Etwas, das in keiner Liste steht? Gib ihm einen Namen, dann geht "+T+" es genauso mit dir durch.";b.textContent="Eigenes Thema anlegen";return}e.textContent=f?f[2]:T+" findet mit dir heraus, worum es dir bei diesem Oberthema genau geht.";b.textContent=f&&f[3]?"Weitermachen mit "+T:"Mit "+T+" beginnen"}'
+		. 'o.addEventListener("change",function(){var l=D[o.value];u.innerHTML="";u.disabled=!l;u.appendChild(opt("",l?(o.value==="eigen"?"Neues Thema anlegen":"Noch offen, "+T+" hilft mir"):"Erst das Oberthema wählen"));(l||[]).forEach(function(x){u.appendChild(opt(x[0],x[1]))});info()});u.addEventListener("change",info);'
+		. 'b.addEventListener("click",function(){if(!o.value)return;var x=o.value==="eigen"&&!u.value?NE:U.replace("XIDX",u.value||("ober-"+o.value));b.disabled=true;b.textContent="Einen Moment …";(window.mxbNav||function(y){location.href=y})(x)})})();</script>';
+}
+
+// ---------------------------------------------------------------------------
+// Ein Thema: Gespräch mit Alma, darunter alles, was dabei festgehalten wurde (kein Formular zum Selbstausfüllen mehr, seit 1.976.0)
+// ---------------------------------------------------------------------------
+function mxth_empfehlung_offen() { if ( ! function_exists( 'mxagk_themen_stand' ) || ! function_exists( 'mxagk_ok' ) || ! mxagk_ok() ) { return false; } $x = mxagk_themen_stand(); return $x[1] > 0 && $x[0] < $x[1]; }
+function mxth_empfehlung_html() {
+	if ( ! mxth_empfehlung_offen() ) { return ''; } $x = mxagk_themen_stand();
+	return '<div class="mxk-card"><h3 style="margin-top:0">⭐ Mach bitte zuerst den Grundkurs</h3><p style="margin:0 0 6px"><b>Unsere dringende Empfehlung: zumindest Teil 1 und Teil 2.</b> Sie sind das Fundament, auf dem alle Themen aufbauen. Ohne sie kratzt du leicht nur an der Oberfläche.</p><p style="margin:0 0 12px">Drückt gerade etwas Akutes, kannst du hier trotzdem sofort beginnen.</p>'
+		. '<p style="margin:0"><a class="mxk-btn" href="' . esc_url( mxtf_url( array( 'v' => 'grundkurs', 'gk' => 'einfuehrung' ) ) ) . '">Zum Grundkurs</a> <span class="mxk-small" style="margin-left:8px">' . (int) $x[0] . ' von ' . (int) $x[1] . ' Lektionen geschafft</span></p></div>';
+}
+function mxth_eigen_leiste( $id ) { // eigenes Thema umbenennen oder löschen
+	$e = mxtf_eigene(); if ( ! isset( $e[ $id ] ) ) { return ''; }
+	$kn = 'min-height:36px!important;padding:0 14px!important;font-size:13px!important;line-height:1!important;border-radius:10px!important;width:auto!important'; $u = esc_url( admin_url( 'admin-post.php' ) ); $n = wp_nonce_field( 'mxtf', '_wpnonce', true, false );
+	return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px">'
+		. '<form method="post" action="' . $u . '" style="flex:1 1 220px;display:flex;gap:6px;margin:0"><input type="hidden" name="action" value="mxtf_eigen_name"><input type="hidden" name="t" value="' . esc_attr( $id ) . '">' . $n . '<input type="text" name="name" maxlength="80" value="' . esc_attr( $e[ $id ] ) . '" aria-label="Name des Themas" style="flex:1;min-width:0;box-sizing:border-box;min-height:36px;padding:0 10px;font-size:14px"><button class="mxk-btn mxk-btn2" style="' . $kn . '">Umbenennen</button></form>'
+		. '<form method="post" action="' . $u . '" style="margin:0" onsubmit="return confirm(\'Thema wirklich löschen? Dein Stand und alles, was dazu festgehalten ist, wird auch gelöscht. Das geht nicht rückgängig.\')"><input type="hidden" name="action" value="mxtf_eigen_weg"><input type="hidden" name="t" value="' . esc_attr( $id ) . '">' . $n . '<button class="mxk-btn mxk-btn2" style="' . $kn . '" aria-label="Thema löschen">🗑 Löschen</button></form></div>';
+}
+function mxth_seite_html( $id ) {
+	$s = mxtf_sitzungen()[ $id ] ?? null; if ( ! mxth_ist( $s ) ) { return mxtf_sitzung_html( $id ); }
+	$neu = 'offen' === mxth_stand( $id ) && ! isset( $_GET['los'] );
+	return mxth_css() . ( ! empty( $s['eigen'] ) ? mxth_eigen_leiste( $id ) : '' ) . ( $neu ? mxth_empfehlung_html() : '' ) . mxtf_sitzung_html( $id ) . mxth_eintraege_html( $s );
+}
+function mxth_eintrag_html( $x, $pos ) {
+	$l = $pos ? array( 'neu' => 'Mein Satz', 'herkunft' => 'Wann ich es erlebt habe', 'gef' => 'Gefühl im Körper', 'wahr' => 'Was sich dagegen meldet', 'tun' => 'Meine kleine Übung', 'frei' => 'Was ich noch erkannt habe' )
+		: array( 'sit' => 'Situation', 'gef' => 'Gefühl und Körper', 'gedanke' => 'Alter Satz', 'herkunft' => 'Woher er kommt', 'schutz' => 'Der Aspekt dahinter', 'wahr' => 'Ist er wahr?', 'neu' => 'Neuer Satz', 'tun' => 'Meine kleine Übung', 'erholung' => 'Wie ich jetzt dazu stehe', 'frei' => 'Was ich noch erkannt habe' );
+	$h = ''; foreach ( $l as $k => $n ) { $v = trim( (string) ( $x['f'][ $k ] ?? '' ) ); if ( '' !== $v ) { $h .= '<div><b>' . esc_html( $n ) . '</b><p style="white-space:pre-wrap">' . esc_html( $v ) . '</p></div>'; } }
+	return '<div class="mxth-m">' . $h . '</div>';
+}
+// Beim Unterthema seine Einträge, beim Oberthema alle aus dem ganzen Oberthema, nach Unterthema geordnet, neueste zuerst
+function mxth_eintraege_html( $s ) {
+	$alle = mxtf_sitzungen(); $id = (string) $s['id']; $ids = array( $id );
+	if ( ! empty( $s['ober'] ) ) { foreach ( mxtf_programm() as $m ) { if ( 'ober-' . $m['id'] === $id ) { foreach ( $m['sitzungen'] as $u ) { if ( mxth_ist( $u ) ) { $ids[] = $u['id']; } } } } }
+	$g = array(); foreach ( array_reverse( mxtf_daten() ) as $x ) { if ( in_array( $x['t'] ?? '', $ids, true ) && ! empty( $x['f'] ) ) { $g[ $x['t'] ][] = $x; } }
+	$nm = esc_html( mxtf_name() ); $h = '<div class="mxk-card"><h3 style="margin-top:0">📝 Festgehalten zu „' . esc_html( $s['titel'] ) . '“</h3>';
+	if ( ! $g ) { return $h . '<p style="margin:0">Du musst hier nichts selbst ausfüllen. ' . $nm . ' fragt dich im Gespräch und hält alles für dich fest: Situation, Gefühl im Körper, alter Satz, Herkunft, Aspekt, neuer Satz und deine kleine Übung. Nach dem Abschluss steht es hier.</p></div>'; }
+	$n = 0;
+	foreach ( $ids as $i ) {
+		if ( empty( $g[ $i ] ) ) { continue; } if ( count( $ids ) > 1 ) { $h .= '<h4 style="margin:14px 0 4px">' . esc_html( $i === $id ? 'Zum ganzen Oberthema' : $alle[ $i ]['titel'] ) . '</h4>'; }
+		foreach ( $g[ $i ] as $x ) {
+			$zl = isset( $x['bv'], $x['bn'] ) ? ' · ' . (int) $x['bv'] . ' → ' . (int) $x['bn'] : '';
+			$h .= '<details class="mxth-d"' . ( 0 === $n++ ? ' open' : '' ) . '><summary>' . esc_html( wp_date( 'j. F Y', (int) $x['ts'] ) . $zl ) . '</summary>' . mxth_eintrag_html( $x, 'positiv' === ( $alle[ $i ]['typ'] ?? '' ) ) . '<p style="margin:4px 0 12px">' . mxtf_form( 'mxtf_del', array( 'id' => $x['id'], 't' => $id ), 'Eintrag löschen' ) . '</p></details>';
+		}
+	}
+	return $h . '</div>';
+}
+// Almas Methoden im freien Gespräch und beim Sprechen über einen Eintrag (fester Text, bleibt im Zwischenspeicher der KI)
+function mxth_frei_prompt() {
+	return "\n\nAUFLÖSEN IM FREIEN GESPRÄCH: {{NAME}} spricht hier frei mit dir, ohne Phasen und ohne Plan. Will sie nur erzählen, hör zu und bleib im Gespräch. Zeigt sich etwas, das sie belastet, versteh zuerst kurz, was los ist, und biete ihr dann in einem Satz an, es gleich hier gemeinsam aufzulösen. Sagt sie ja, nimm EINE passende Methode aus deinem Werkzeugkasten, sag kurz, was ihr macht, leite an und frage vorher und nachher nach der Zahl 0 bis 10. Trägt sie nicht, wechsle zu einer anderen Art von Methode. Höchstens drei Methoden pro Gespräch, nie als Liste zum Aussuchen. Bei schweren Erfahrungen zuerst einen sicheren Ort und einen Anker, dann nur kleine Dosen, nie nach Details fragen. Bei Panik oder Erstarrung nur Körper und Orientierung im Raum, keine Geschichte. Braucht es mehr Raum, biete ihr das passende Thema an, sie kann auch ein eigenes Thema anlegen (Gespräche, Eigenes Thema anlegen)." . ( function_exists( 'mxtf_werkzeugkasten' ) ? mxtf_werkzeugkasten() : '' );
 }
 
 // Das Menü links im Reiter „Meine Themen“: Themen in Arbeit, darunter alle Themen zum Stöbern (ohne Nummern)
@@ -184,7 +243,7 @@ function mxth_menu_html( $a = null ) {
 	if ( '' !== $n ) { $h .= '<div class="mxb-g">In Arbeit</div>' . $n; }
 	$h .= '<div class="mxb-g">Alle Themen</div>';
 	foreach ( mxtf_programm() as $m ) {
-		$l = ''; foreach ( $m['sitzungen'] as $s ) { $l .= $zeile( $s['id'], $s['titel'], mxth_ist( $s ) ? mxth_stand( $s['id'], $p, $se ) : 'offen' ); }
+		$l = $zeile( 'ober-' . $m['id'], 'Ganzes Oberthema', mxth_stand( 'ober-' . $m['id'], $p, $se ) ); foreach ( $m['sitzungen'] as $s ) { $l .= $zeile( $s['id'], $s['titel'], mxth_ist( $s ) ? mxth_stand( $s['id'], $p, $se ) : 'offen' ); }
 		$h .= '<details class="mxb-m"><summary><b>' . esc_html( mxth_rein( $m['titel'] ) ) . '</b><em aria-hidden="true">▾</em></summary>' . $l . '</details>';
 	}
 	return $h;

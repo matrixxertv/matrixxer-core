@@ -80,9 +80,7 @@ if ( ! function_exists( 'wp_create_nonce' ) ) { function wp_create_nonce() { ret
 if ( ! function_exists( 'esc_textarea' ) ) { function esc_textarea( $s ) { return htmlspecialchars( (string) $s ); } }
 if ( ! function_exists( 'selected' ) ) { function selected( $a, $b, $e = true ) { return (string) $a === (string) $b ? ' selected' : ''; } }
 if ( ! function_exists( 'admin_url' ) ) { function admin_url( $p = '' ) { return 'https://x.test/' . $p; } }
-$fo = mxab_sitzung_formular( 'vergleichen' );
-pruefe( false !== strpos( $fo, 'name="sz"' ) && false !== strpos( $fo, 'f_sit' ), 'Formular unter der Sitzung' );
-pruefe( '' === mxab_sitzung_formular( 'ankommen' ) && false !== strpos( $fo, 'mxab_feldhilfe' ), 'Kein Formular bei Ankommen, Hilfe-Knopf im Formular' );
+pruefe( ! function_exists( 'mxab_sitzung_formular' ), 'Kein Formular mehr unter dem Thema' );
 
 if ( $fehler ) { echo "FEHLER (" . count( $fehler ) . " von $zahl):\n - " . implode( "\n - ", $fehler ) . "\n"; exit( 1 ); }
 echo "ALLES OK (Alma Basis, $zahl Prüfungen)\n";

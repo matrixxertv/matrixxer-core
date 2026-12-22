@@ -411,45 +411,6 @@ function mxab_aspekt_schritte( $s ) {
 		array( 'g8', 'Abschluss', "Wie geht es dir jetzt, 1 bis 10? Was nimmst du mit? Sag mir ehrlich: Fühlt sich das Thema gelöst an, oder braucht es noch eine Runde?", '' ),
 	);
 }
-add_action( 'wp_ajax_mxab_feldhilfe', function () {
-	check_ajax_referer( 'mxtf_chat' ); if ( ! function_exists( 'mxtf_ok' ) || ! mxtf_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
-	if ( ! function_exists( 'mxw_claude' ) ) { wp_send_json_error( 'Die KI-Verbindung ist nicht aktiv.' ); }
-	$t = sanitize_key( $_POST['t'] ?? '' ); $th = mxtf_thema( $t ); $fk = preg_replace( '/^f_/', '', sanitize_key( $_POST['feld'] ?? '' ) ); $fl = mxtf_felder_fuer( $t );
-	if ( ! $th || ! isset( $fl[ $fk ] ) ) { wp_send_json_error( 'Dieses Feld gibt es nicht.' ); }
-	$v = json_decode( wp_unslash( $_POST['v'] ?? '' ), true ); $v = is_array( $v ) ? $v : array(); $bis = '';
-	foreach ( $fl as $k => $f ) { $w = trim( sanitize_textarea_field( (string) ( $v[ 'f_' . $k ] ?? '' ) ) ); if ( '' !== $w && $k !== $fk ) { $bis .= '- ' . $f[0] . ': ' . mb_substr( $w, 0, 500 ) . "\n"; } }
-	$eigen = trim( sanitize_textarea_field( (string) ( $v[ 'f_' . $fk ] ?? '' ) ) );
-	$q = "Ich fülle gerade mein Formular zum Thema „" . $th[0] . "“ aus und komme beim Feld „" . $fl[ $fk ][0] . "“ nicht weiter. Die Frage dort lautet: " . $fl[ $fk ][1] . "\n\n"
-		. ( '' !== $bis ? "Das habe ich in den anderen Feldern schon geschrieben:\n" . $bis . "\n" : '' ) . ( '' !== $eigen ? "In diesem Feld steht schon: " . mb_substr( $eigen, 0, 500 ) . "\n\n" : '' )
-		. "Bitte hilf mir kurz: Schreib eine bis zwei einfache Fragen, die mir helfen, darauf zu kommen (höchstens drei Sätze, in meinem Ton). Danach schreib in einer neuen Zeile genau 'SATZ: ' und einen Vorschlag in der Ich-Form, den ich übernehmen oder ändern kann. Mach keine Diagnose und behaupte nichts über mich, was ich nicht geschrieben habe.";
-	$st3 = mxtf_system_teile( $t, false );
-	$r = mxw_claude( array( $st3, function_exists( 'mxwt_prompt' ) ? mxwt_prompt() : '' ), array( array( 'role' => 'user', 'content' => $q ) ), 700, 'wandel' );
-	if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
-	$tx = trim( (string) $r[1] ); $satz = '';
-	if ( preg_match( '/^\s*SATZ:\s*(.+)$/mu', $tx, $m ) ) { $satz = trim( $m[1], " \t„“\"" ); $tx = trim( preg_replace( '/^\s*SATZ:.*$/mu', '', $tx ) ); }
-	wp_send_json_success( array( 't' => $tx, 'satz' => $satz ) );
-} );
-
-// Das Formular zum Thema der Sitzung, vorbefüllt mit dem, was du in der laufenden Sitzung schon geschrieben hast
-function mxab_sitzung_formular( $id ) {
-	if ( ! function_exists( 'mxtf_sitzungen' ) || ! function_exists( 'mxtf_thema' ) ) { return ''; }
-	$alle = mxtf_sitzungen(); if ( ! isset( $alle[ $id ] ) || ! in_array( $alle[ $id ]['typ'] ?? '', array( 'sitzung', 'positiv' ), true ) || ! mxtf_thema( $id ) ) { return ''; }
-	$s = $alle[ $id ]; $laufend = mxtf_sess(); $z = $laufend[ $id ] ?? array(); $pre = array();
-	if ( ! empty( $z['ans'] ) ) { foreach ( mxtf_schritte( $s, ! empty( $z['wdh'] ), array() ) as $st ) { if ( '' !== $st[3] && ! empty( $z['ans'][ $st[0] ] ) ) { $pre[ $st[3] ] = trim( ( $pre[ $st[3] ] ?? '' ) . "\n" . $z['ans'][ $st[0] ] ); } } }
-	$h = '<div class="mxk-card mxtf-f"><h3>📝 Mein Eintrag zu „' . esc_html( $s['titel'] ) . '“</h3><p class="mxk-small">' . ( $pre ? 'Das hast du im Gespräch schon geschrieben, du kannst es ergänzen. ' : '' ) . 'Du kannst auch selbst schreiben. Beim Abschluss wird das Gespräch in einen Eintrag übernommen. Nur du siehst das.</p>'
-		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtf_save"><input type="hidden" name="t" value="' . esc_attr( $id ) . '"><input type="hidden" name="sz" value="' . esc_attr( $id ) . '">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false );
-	foreach ( mxtf_felder_fuer( $id ) as $k => $f ) { $h .= mxtf_feld_html( $k, $f, $pre[ $k ] ?? '' ); }
-	$h .= '<p style="text-align:center"><button class="mxk-btn">Eintrag speichern</button></p></form>';
-	$nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma';
-	$h .= '<script>(function(){var f=document.currentScript.previousElementSibling;if(!f)return;var U=' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',N=' . wp_json_encode( wp_create_nonce( 'mxtf_chat' ) ) . ',T=' . wp_json_encode( $id ) . ',NM=' . wp_json_encode( $nm ) . ';'
-		. 'function vals(){var o={};f.querySelectorAll("textarea").forEach(function(t){o[t.name]=t.value});return o}'
-		. 'f.querySelectorAll("textarea").forEach(function(ta){var l=ta.id?f.querySelector("label[for=\\""+ta.id+"\\"]"):null;if(!l)return;var b=document.createElement("button");b.type="button";b.className="mxab-hilfe";b.textContent="🦋 "+NM+" hilft mir hier";var box=document.createElement("div");box.className="mxab-hbox";box.style.display="none";'
-		. 'b.addEventListener("click",function(){b.disabled=true;b.textContent="Einen Moment …";box.style.display="block";box.textContent="";var d=new FormData();d.append("action","mxab_feldhilfe");d.append("_ajax_nonce",N);d.append("t",T);d.append("feld",ta.name);d.append("v",JSON.stringify(vals()));'
-		. 'fetch(U,{method:"POST",body:d,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){b.disabled=false;b.textContent="🦋 "+NM+" hilft mir hier";if(!j||!j.success){box.textContent="Das hat leider nicht geklappt: "+(j&&j.data?j.data:"");return}var tx=j.data.t||"";var sa=j.data.satz||"";var p=document.createElement("div");p.style.whiteSpace="pre-wrap";p.textContent=tx;box.appendChild(p);if(sa){var q=document.createElement("div");q.className="mxab-hsatz";q.textContent=sa;box.appendChild(q);var u=document.createElement("button");u.type="button";u.className="mxab-uebern";u.textContent="↓ Diesen Satz übernehmen";u.addEventListener("click",function(){ta.value=(ta.value?ta.value+"\n":"")+sa;ta.focus()});box.appendChild(u)}}).catch(function(){b.disabled=false;b.textContent="🦋 "+NM+" hilft mir hier";box.textContent="Keine Verbindung."})});'
-		. 'l.parentNode.insertBefore(b,l.nextSibling);b.parentNode.insertBefore(box,b.nextSibling)});})();</script>';
-	$h .= '<style>html body .mxkt.mxal .mxab-hilfe{display:inline-block;margin:4px 0 6px;padding:6px 12px;border-radius:99px;border:1px solid #b7a9e3!important;background:#fff!important;color:#4a3a8a!important;-webkit-text-fill-color:#4a3a8a!important;font:inherit;font-size:.85rem;cursor:pointer}html body .mxkt.mxal .mxab-uebern{display:block;margin:8px 0 0;padding:6px 12px;border-radius:12px;border:1px solid #b88a2e!important;background:#fff6dc!important;color:#241800!important;-webkit-text-fill-color:#241800!important;font:inherit;font-size:.85rem;cursor:pointer}html body .mxkt.mxal .mxab-hbox{margin:0 0 8px;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #d9cffb;color:#2a1670;-webkit-text-fill-color:#2a1670}html body .mxkt.mxal .mxab-hsatz{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#fff6dc;border:1px solid #e9cf86;font-weight:700;color:#241800;-webkit-text-fill-color:#241800}</style>';
-	return $h . '</div>';
-}
 
 function mxab_kurs_wrap( $aktiv, $inner ) { return $inner; } // das Kursmenü gibt es seit 1.974.0 nicht mehr, die Themen stehen im Menü links
 

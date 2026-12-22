@@ -68,9 +68,9 @@ function mxtf_programm() {
 }
 // Alle wählbaren Gespräche: die Unterthemen und je Oberthema eines ohne Unterthema ("ober-…")
 function mxtf_sitzungen() {
-	static $a = null; if ( null !== $a ) { return $a; } $a = array();
+	static $a = null; if ( null !== $a ) { return $a + ( function_exists( 'mxth_eigene' ) ? mxth_eigene() : array() ); } $a = array();
 	foreach ( mxtf_programm() as $m ) { foreach ( $m['sitzungen'] as $s ) { $s['modul'] = $m['titel']; $a[ $s['id'] ] = $s; } if ( function_exists( 'mxth_ober' ) ) { $o = mxth_ober( $m ); $a[ $o['id'] ] = $o; } }
-	return $a;
+	return $a + ( function_exists( 'mxth_eigene' ) ? mxth_eigene() : array() ); // eigene Themen immer frisch
 }
 
 // Schritte einer Sitzung: array( key, name, frage, feld )
@@ -291,11 +291,11 @@ function mxtf_leiste( $k, $pan ) {
 // Roter Faden: kurze Zusammenfassung dessen, worum es in dieser Sitzung bisher ging (aus dem Gespraech, in ihren Worten)
 function mxtf_faden_inner( $s, $z ) {
 	$f = is_array( $z['faden'] ?? null ) ? $z['faden'] : null; $pos = 'positiv' === ( $s['typ'] ?? '' );
-	$lab = array( 'SITUATION' => 'Deine Situation', 'SATZ' => $pos ? 'Dein Satz' : 'Dein alter Satz', 'HERKUNFT' => 'Woher er kommt', 'ASPEKT' => 'Welcher Aspekt spricht', 'GEFUEHL' => 'Dein Gefühl im Körper', 'NEU' => 'Dein neuer Satz' );
+	$lab = array( 'SITUATION' => 'Deine Situation', 'SATZ' => $pos ? 'Dein Satz' : 'Dein alter Satz', 'HERKUNFT' => 'Woher er kommt', 'ASPEKT' => 'Welcher Aspekt spricht', 'GEFUEHL' => 'Dein Gefühl im Körper', 'WAHR' => $pos ? 'Was sich dagegen meldet' : 'Ist er wahr?', 'NEU' => 'Dein neuer Satz', 'FREI' => 'Was du noch erkannt hast' );
 	$h = '<b>🧵 Dein roter Faden</b><small>Thema: ' . esc_html( $s['titel'] ) . '</small>';
 	if ( ! $f ) { return $h . '<p class="mxtf-fw">Wird aus deinem Gespräch zusammengestellt …</p>'; }
 	foreach ( $lab as $k => $l ) {
-		$v = trim( (string) ( $f[ $k ] ?? '' ) ); if ( '' === $v && 'NEU' === $k ) { continue; }
+		$v = trim( (string) ( $f[ $k ] ?? '' ) ); if ( '' === $v && in_array( $k, array( 'WAHR', 'NEU', 'FREI' ), true ) ) { continue; }
 		$h .= '<div class="mxtf-fz"><span>' . esc_html( $l ) . '</span><p>' . ( '' !== $v ? esc_html( $v ) : '<i>noch offen</i>' ) . '</p></div>';
 	}
 	return $h;
@@ -310,18 +310,20 @@ function mxtf_faden_bauen( $s, $z ) {
 		. "HERKUNFT: <woher sie ihn kennt, wer ihn gesagt oder vorgelebt hat>\n"
 		. "ASPEKT: <welcher Aspekt (welche Rolle) den Satz spricht, sein Vorteil und die Angst dahinter, falls schon besprochen>\n"
 		. "GEFUEHL: <wo und wie sie das Gefühl im Körper spürt>\n"
+		. "WAHR: <" . ( $pos ? "welcher Zweifel oder alte Satz sich dagegen meldet" : "was gegen den alten Satz spricht, welche Belege sie gefunden hat" ) . ">\n"
 		. "NEU: <ihr neuer, stimmigerer Satz, falls sie schon einen gefunden hat>\n"
+		. "FREI: <eine weitere wichtige Erkenntnis, die in keine andere Zeile passt>\n"
 		. "Regeln: Nutze nur, was im Gespräch wirklich gesagt wurde, und erfinde nichts. Wurde etwas noch nicht gesagt oder ist es noch unklar, lass die ganze Zeile weg. Pro Zeile höchstens 25 Wörter, Du-Form, kein weiterer Text, keine Einleitung.";
 	$r = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => "Gespräch bisher:\n" . $tr ) ), 600, 'wandel' );
 	if ( empty( $r[0] ) ) { return false; }
-	$o = array(); if ( preg_match_all( '/^\s*(SITUATION|SATZ|HERKUNFT|ASPEKT|GEFUEHL|NEU):\s*(.+)$/mu', (string) $r[1], $m, PREG_SET_ORDER ) ) { foreach ( $m as $x ) { $o[ $x[1] ] = mb_substr( trim( $x[2] ), 0, 300 ); } }
+	$o = array(); if ( preg_match_all( '/^\s*(SITUATION|SATZ|HERKUNFT|ASPEKT|GEFUEHL|WAHR|NEU|FREI):\s*(.+)$/mu', (string) $r[1], $m, PREG_SET_ORDER ) ) { foreach ( $m as $x ) { $o[ $x[1] ] = mb_substr( trim( $x[2] ), 0, 300 ); } }
 	return $o ? $o : false;
 }
 function mxtf_sitzung_css() {
 	return '<style>.mxtf-fertig{padding:0!important;overflow:hidden;color:#14112b}.mxtf-fh{background:linear-gradient(135deg,#1f8a5b,#35b37e);color:#fff;font-weight:800;font-size:1.05rem;padding:14px 18px}.mxtf-fb{padding:16px 18px 4px}.mxtf-fb h3{margin:0 0 8px}.mxtf-fb p{margin:0 0 6px}.mxtf-fa{margin:12px 18px;padding:12px 14px;border-radius:14px;background:#efeaff;color:#14112b}.mxtf-fa small,.mxtf-fn small{display:block;font-weight:700;opacity:.75;margin-bottom:4px}.mxtf-fa p{margin:0;white-space:pre-wrap}.mxtf-fn{margin:12px 18px;padding:12px 14px;border-radius:14px;background:#120c2e;color:#fff}.mxtf-fn b{font-size:1.02rem}.mxtf-fk{padding:6px 18px 18px}.mxtf-sl{display:flex;gap:8px;align-items:baseline;padding:8px 6px;border-top:1px solid #e6e0fa;color:#5a567a}.mxtf-sl span{width:18px;flex:none}.mxtf-sl b{color:#5b34d1;min-width:22px;flex:none}.mxtf-sl em{font-style:normal}.mxtf-sl.ok{color:#14112b}.mxtf-sl.on{color:#14112b;font-weight:700;background:#efeaff;border-radius:8px}.mxtf-wk{margin:0 0 10px;padding:12px 14px;border-radius:14px;background:#fff6dc;color:#14112b;border:1px solid #f0dca0}.mxtf-bz{padding:8px 0;border-top:1px solid #e6e0fa}.mxtf-bz small{display:block;font-weight:700;color:#5b34d1}.mxtf-bz p{margin:2px 0 0;white-space:pre-wrap;color:#14112b}.mxtf-kg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.mxtf-k{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:12px 6px;min-height:84px;border:2px solid transparent;border-radius:16px;color:#14112b;font-weight:700;font-size:.88rem;line-height:1.2;text-align:center;cursor:pointer;user-select:none}.mxtf-k .ic{font-size:1.4rem}.mxtf-k .ct{font-weight:600;font-size:.8rem;opacity:.7}.mxtf-k.f{background:#efeaff}.mxtf-k.n{background:#e3effe}.mxtf-k.a{background:#e1f5ea}.mxtf-k.on{border-color:#5b34d1;box-shadow:0 4px 14px rgba(91,52,209,.25)}.mxtf-panel{display:none;margin:0 0 10px;padding:8px 14px 14px;border-radius:16px;color:#14112b}.mxtf-panel.open{display:block}.mxtf-panel.f{background:#f6f3ff;border:1px solid #d9d2f5}.mxtf-panel.n{background:#f2f7ff;border:1px solid #c9dcf7}.mxtf-panel.a{background:#f1faf5;border:1px solid #bfe6d0}.mxtf-panel .mxtf-b{margin:8px 0;background:#fff}.mxtf-faden{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#fff6dc;border:1px solid #f0dca0;color:#14112b}.mxtf-faden>b{display:block}.mxtf-faden>small{display:block;color:#6b5a1f;margin-bottom:6px}.mxtf-fz{padding:6px 0;border-top:1px solid #f0dca0}.mxtf-fz span{display:block;font-size:.8rem;font-weight:700;color:#8a6a10}.mxtf-fz p{margin:1px 0 0;white-space:pre-wrap}.mxtf-fz i{opacity:.65}.mxtf-fw{margin:4px 0 0;opacity:.75}.mxtf-ok{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:.88rem;color:#5b34d1}.mxtf-ok b{color:#14112b}.mxtf-ok .mxtf-av{width:24px;height:24px;font-size:13px}.mxtf-ut{margin:0 0 8px;font-size:1.2rem;line-height:1.25;color:#14112b}.mxtf-zk{display:grid;gap:8px}.mxtf-z{padding:6px 9px 8px;border-radius:14px;color:#14112b;min-width:0}.mxtf-z small{display:block;font-weight:700;font-size:.72rem;opacity:.75;line-height:1.2}.mxtf-z b{display:block;font-size:.98rem;margin:0 0 4px;white-space:nowrap}.mxtf-z i{display:block;height:4px;border-radius:99px;background:rgba(20,17,43,.1);overflow:hidden}.mxtf-z i u{display:block;height:100%;border-radius:99px;text-decoration:none}.mxtf-z span{display:block;font-size:.76rem;opacity:.75;margin-top:5px;line-height:1.25}.mxtf-zu{margin-top:12px;padding:11px;text-align:center;font-weight:700;color:#5b34d1;border-top:1px solid rgba(91,52,209,.2);cursor:pointer;user-select:none}#mxtf-chat{padding:2px;gap:12px}#mxtf-chat .mxtf-row{width:100%;box-sizing:border-box}#mxtf-chat .mxtf-row.a{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;row-gap:6px;align-items:center}#mxtf-chat .mxtf-row.a .mxtf-av{grid-column:1;grid-row:1;width:36px;height:36px;margin:0}#mxtf-chat .mxtf-row.a .mxtf-m{grid-column:1/-1;grid-row:2;max-width:100%!important;width:100%;box-sizing:border-box}#mxtf-chat .mxtf-row.a .mxmd-b{grid-column:2;grid-row:1;justify-self:end;margin:0}#mxtf-chat .mxtf-row.u .mxtf-m{max-width:92%!important}.mxtf-chat{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}</style>';
 }
 function mxtf_sitzung_html( $id ) {
-	$alle = mxtf_sitzungen(); if ( function_exists( 'mxb_themen_gesperrt' ) && mxb_themen_gesperrt() ) { return mxb_themen_hinweis(); }
+	$alle = mxtf_sitzungen();
 	if ( ! isset( $alle[ $id ] ) ) { return '<div class="mxk-card"><p>Dieses Thema gibt es nicht mehr. Wähle oben ein anderes.</p></div>'; }
 	$s = $alle[ $id ]; $p = mxtf_prog();
 	$zur = mxco_zurueck( mxtf_url() );
@@ -424,7 +426,7 @@ function mxtf_sitzung_html( $id ) {
 	return $h;
 }
 
-function mxtf_s_pruefen() { check_ajax_referer( 'mxtf_chat' ); if ( ! mxtf_ok() || ( function_exists( 'mxb_themen_gesperrt' ) && mxb_themen_gesperrt() ) ) { wp_send_json_error( 'Kein Zugriff.' ); } $id = sanitize_key( $_POST['s'] ?? '' ); $alle = mxtf_sitzungen(); $all = mxtf_sess(); if ( ! isset( $alle[ $id ], $all[ $id ] ) ) { wp_send_json_error( 'Dieses Gespräch wurde nicht gefunden. Bitte lade die Seite neu.' ); } if ( empty( $all[ $id ]['v5'] ) ) { wp_send_json_error( 'Der Ablauf wurde erneuert. Bitte lade die Seite einmal neu.' ); } return array( $id, $alle[ $id ], $all ); }
+function mxtf_s_pruefen() { check_ajax_referer( 'mxtf_chat' ); if ( ! mxtf_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); } $id = sanitize_key( $_POST['s'] ?? '' ); $alle = mxtf_sitzungen(); $all = mxtf_sess(); if ( ! isset( $alle[ $id ], $all[ $id ] ) ) { wp_send_json_error( 'Dieses Gespräch wurde nicht gefunden. Bitte lade die Seite neu.' ); } if ( empty( $all[ $id ]['v5'] ) ) { wp_send_json_error( 'Der Ablauf wurde erneuert. Bitte lade die Seite einmal neu.' ); } return array( $id, $alle[ $id ], $all ); }
 function mxtf_zahl_aus( $t ) { return preg_match( '/\b(10|[1-9])\b/', $t, $m ) ? (int) $m[1] : 0; }
 
 add_action( 'wp_ajax_mxtf_s_senden', function () {
@@ -529,7 +531,7 @@ add_action( 'wp_ajax_mxtf_s_ende', function () {
 		if ( ! empty( $z['uebung'] ) ) { $f['tun'] = $z['uebung']; }
 	}
 	$thema = $id;
-	if ( $f ) { $d = mxtf_daten(); $d[] = array( 'id' => wp_generate_password( 8, false ), 't' => $thema, 'ts' => current_time( 'timestamp' ), 'f' => $f ); mxtf_save_daten( $d ); }
+	if ( $f ) { $d = mxtf_daten(); $d[] = array( 'id' => wp_generate_password( 8, false ), 't' => $thema, 'ts' => current_time( 'timestamp' ), 'f' => $f ) + ( isset( $z['bv'] ) ? array( 'bv' => (int) $z['bv'] ) : array() ) + ( isset( $z['bn'] ) ? array( 'bn' => (int) $z['bn'] ) : array() ); mxtf_save_daten( $d ); }
 	if ( ! empty( $f['neu'] ) ) { $p['neu'][ $id ] = mb_substr( $f['neu'], 0, 400 ); }
 	$uebung = ! empty( $z['uebung'] ) ? $z['uebung'] : ( ! empty( $f['tun'] ) ? $f['tun'] : '' );
 	if ( '' !== $uebung ) { $p['task'][ $id ] = mb_substr( $uebung, 0, 300 ); $p['lasttask'] = $p['task'][ $id ]; $p['taskv'] = 2; }
@@ -588,5 +590,5 @@ function mxtf_chatlink( $id, $titel ) {
 function mxtf_ende_karte( $s, $id, $m ) {
 	$d = mxtf_prog()['done'][ $id ] ?? array(); $zl = isset( $d['bv'], $d['bn'] ) ? ' ' . ( 'positiv' === $s['typ'] ? 'So stark glaubst du den Satz' : 'So stark hat es dich belastet' ) . ': vorher ' . (int) $d['bv'] . ', jetzt ' . (int) $d['bn'] . '.' : '';
 	return mxtf_sitzung_css() . '<div class="mxk-card mxtf-fertig"><div class="mxtf-fh" style="color:#fff!important;-webkit-text-fill-color:#fff!important">' . ( 'wdh' === $m ? '◐ Für heute gespeichert' : '✔ Integriert' ) . '</div><div class="mxtf-fb"><h3>' . esc_html( $s['titel'] ) . '</h3><p>' . ( 'wdh' === $m ? 'Das Thema bleibt in Arbeit. Gib ihm ein, zwei Tage, dann schaut ihr noch einmal hin.' : 'Schön, dass du hingeschaut hast. In zwei Wochen fragt ' . esc_html( mxtf_name() ) . ' noch einmal kurz nach, wie es damit ist.' ) . esc_html( $zl ) . ' Dein Gespräch ist gespeichert.</p></div>'
-		. '<div class="mxtf-fk"><a class="mxk-btn mxk-btn2" style="display:block;text-align:center;margin:8px 0" href="' . esc_url( mxtf_url( array( 'v' => 'chat', 'sz' => $id ) ) ) . '">💬 Gespräch nachlesen</a></div></div>';
+		. '<div class="mxtf-fk"><a class="mxk-btn mxk-btn2" style="display:block;text-align:center;margin:8px 0" href="' . esc_url( mxtf_url( array( 'v' => 'chat', 'sz' => $id ) ) ) . '">💬 Gespräch nachlesen</a><a class="mxk-btn mxk-btn2" style="display:block;text-align:center;margin:8px 0" href="' . esc_url( mxtf_url_sitzung( $id ) ) . '">📝 Was ' . esc_html( mxtf_name() ) . ' festgehalten hat</a></div></div>';
 }

@@ -47,6 +47,17 @@ update_user_meta( 1, 'mxtf_prog', $p ); $n = mxtf_naechste(); pruefe( $n && 'wut
 $h = mxth_html(); pruefe( false !== strpos( $h, '8 → 2' ) && false !== strpos( $h, 'mxth-o' ) && ! preg_match( '/von 114|Sitzung \d/u', $h ), 'Seite: Auswahl, Zahlen vorher und nachher, keine Nummern' );
 delete_user_meta( 1, 'mxtf_prog' ); pruefe( null === mxtf_naechste(), 'Nichts begonnen: es wird nichts vorgegeben' );
 
+// Festgehalten statt Formular
+$GLOBALS['MXT_META'][1]['mxtf_eigen'] = array( 'eigen-abc123' => 'Mein Umgang mit Ärger' );
+$e = mxtf_sitzungen()['eigen-abc123'] ?? null; pruefe( $e && mxth_ist( $e ) && 5 === count( mxtf_schritte( $e, false, array() ) ), 'Eigenes Thema läuft durch die fünf Phasen' );
+pruefe( false !== strpos( mxth_html(), 'Mein Umgang mit Ärger' ), 'Eigenes Thema steht in der Auswahl' );
+$leer = mxth_eintraege_html( $alle['wut'] ); pruefe( false === strpos( $leer, '<textarea' ) && false !== strpos( $leer, 'nichts selbst ausfüllen' ), 'Noch leer: Hinweis statt Formular' );
+$GLOBALS['MXT_META'][1]['mxtf_d'] = array( array( 'id' => 'a1', 't' => 'wut', 'ts' => $j, 'bv' => 8, 'bn' => 2, 'f' => mxth_faden_felder( array(), array( 'SATZ' => '„Ich darf nicht wütend sein“', 'WAHR' => 'Freunde blieben trotzdem', 'FREI' => 'Wut schützt mich' ) ) ), array( 'id' => 'a2', 't' => 'vergleichen', 'ts' => $j, 'f' => array( 'sit' => 'Anderes Thema' ) ) );
+$u = mxth_eintraege_html( $alle['wut'] ); $o = mxth_eintraege_html( $alle['ober-gefuehle'] );
+foreach ( array( $u, $o ) as $x ) { pruefe( false !== strpos( $x, 'Ich darf nicht wütend sein' ) && false !== strpos( $x, 'Freunde blieben trotzdem' ) && false !== strpos( $x, 'Wut schützt mich' ) && false !== strpos( $x, '8 → 2' ) && false === strpos( $x, 'Anderes Thema' ), 'Eintrag steht beim Unterthema und beim Oberthema, nichts Fremdes' ); }
+$GLOBALS['MXT_META'][1] = array(); pruefe( ! isset( mxtf_sitzungen()['eigen-abc123'] ), 'Gelöschtes eigenes Thema ist sofort weg' );
+pruefe( false !== strpos( mxth_frei_prompt(), mxtf_werkzeugkasten() ) && false !== strpos( file_get_contents( __DIR__ . '/../modules/71-transformation.php' ), 'mxth_frei_prompt()' ), 'Freies Gespräch hat den Werkzeugkasten' );
+
 // Methoden
 $c = 0; foreach ( mxth_methoden() as $g ) { $c += count( $g[3] ); } pruefe( 66 === $c && 8 === count( mxth_methoden() ), '66 Methoden in 8 Gruppen' );
 pruefe( 66 === substr_count( mxth_methoden_html(), '<div><b>' ) && 8 === substr_count( mxth_methoden_html( 'koerper' ), '<div><b>' ), 'Reiter Methoden: alle oder eine Gruppe' );

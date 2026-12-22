@@ -297,18 +297,19 @@ add_action( 'admin_post_mxtf_eigen', function () {
 	mxtf_post_ok(); $n = trim( sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ) );
 	if ( '' === $n ) { mxtf_back(); }
 	$e = mxtf_eigene(); $slug = 'eigen-' . substr( md5( $n . microtime() ), 0, 6 ); $e[ $slug ] = mb_substr( $n, 0, 80 ); update_user_meta( get_current_user_id(), 'mxtf_eigen', $e );
-	mxtf_back( array( 't' => $slug ) );
+	mxtf_back( array( 'v' => 'sitzung', 'sz' => $slug ) );
 } );
 add_action( 'admin_post_mxtf_eigen_name', function () {
 	mxtf_post_ok(); $t = sanitize_key( $_POST['t'] ?? '' ); $n = trim( sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ) ); $e = mxtf_eigene();
 	if ( isset( $e[ $t ] ) && '' !== $n ) { $e[ $t ] = mb_substr( $n, 0, 80 ); update_user_meta( get_current_user_id(), 'mxtf_eigen', $e ); }
-	mxtf_back( isset( $e[ $t ] ) ? array( 't' => $t, 'tm' => 'ok' ) : array( 'v' => 'eigene' ) );
+	mxtf_back( isset( $e[ $t ] ) ? array( 'v' => 'sitzung', 'sz' => $t, 'tm' => 'ok' ) : array( 'v' => 'eigene' ) );
 } );
 add_action( 'admin_post_mxtf_eigen_weg', function () {
 	mxtf_post_ok(); $t = sanitize_key( $_POST['t'] ?? '' ); $e = mxtf_eigene();
 	if ( isset( $e[ $t ] ) ) {
 		unset( $e[ $t ] ); update_user_meta( get_current_user_id(), 'mxtf_eigen', $e );
 		mxtf_save_daten( array_values( array_filter( mxtf_daten(), function ( $x ) use ( $t ) { return $x['t'] !== $t; } ) ) );
+		$se = mxtf_sess(); unset( $se[ $t ] ); mxtf_sess_save( $se ); $p = mxtf_prog(); foreach ( array( 'done', 'wdh', 'np', 'npk', 'task', 'neu' ) as $k ) { unset( $p[ $k ][ $t ] ); } mxtf_prog_save( $p );
 	}
 	mxtf_back( array( 'v' => 'eigene' ) );
 } );
@@ -478,7 +479,7 @@ add_action( 'wp_ajax_mxtf_chat', function () {
 	$msgs = function_exists( 'mxzt_msgs' ) ? mxzt_msgs( $h, 16, $uid ) : array();
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	$msgs[] = array( 'role' => 'user', 'content' => ( function_exists( 'mxzt_fmt' ) ? '[' . mxzt_fmt( time(), $uid ) . '] ' : '' ) . $qm );
-	$st3 = mxtf_system_teile( $t, false ); $st3[2] .= function_exists( 'mxsr_prompt' ) ? mxsr_prompt( 'alma' ) : '';
+	$st3 = mxtf_system_teile( $t, false ); $st3[0] .= function_exists( 'mxth_frei_prompt' ) ? mxth_frei_prompt() : ''; $st3[2] .= function_exists( 'mxsr_prompt' ) ? mxsr_prompt( 'alma' ) : '';
 	$r = mxw_claude( array( $st3, ( function_exists( 'mxzt_system' ) ? mxzt_system( $h, $uid ) : '' ) . ( function_exists( 'mxwt_prompt' ) ? mxwt_prompt() : '' ) ), $msgs, 1600, 'wandel' );
 	if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
 	$sp = function_exists( 'mxfx_sprung_extrahieren' ) ? mxfx_sprung_extrahieren( $r[1] ) : null;
@@ -669,9 +670,9 @@ function mxtf_eigene_html() {
 	$h .= '<div class="mxk-card"><h3>✍️ Eigenes Thema anlegen</h3>'
 		. '<p><b>Was ist das?</b> Ein eigenes Thema ist eine Mappe mit deinem Namen dafür, zum Beispiel „Mein Umgang mit Ärger“ oder „Angst vor Ablehnung“.</p>'
 		. '<p><b>Wozu?</b> Wenn dich etwas beschäftigt, das noch in keinem Eintrag steht, fängst du hier neu an. ' . esc_html( function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma' ) . ' arbeitet mit dir daran, und alles dazu sammelt sich an einer Stelle.</p>'
-		. '<p><b>So geht es:</b> 1. Namen eingeben. 2. „Thema anlegen“ tippen. 3. Schreib auf, was kommt, oder sprich mit ' . esc_html( function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma' ) . '. Du musst nichts vollständig ausfüllen.</p>'
+		. '<p><b>So geht es:</b> 1. Namen eingeben. 2. „Thema anlegen“ tippen. 3. ' . esc_html( function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma' ) . ' geht das Thema mit dir in fünf Phasen durch und hält alles für dich fest.</p>'
 		. '<p class="mxk-small">Etwas, das du schon eingetragen hast (Trigger, Glaubenssatz, Traum …)? Dafür nimmst du „Über einen Eintrag sprechen“.</p></div><div class="mxtf-b">';
-	foreach ( $e as $slug => $name ) { $n = mxtf_zahl( $slug ); $h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><span>' . esc_html( $name ) . '</span>' . ( $n ? '<em>' . $n . '</em>' : '' ) . '</a>'; }
+	foreach ( $e as $slug => $name ) { $n = mxtf_zahl( $slug ); $h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url( array( 'v' => 'sitzung', 'sz' => $slug ) ) ) . '"><span>' . esc_html( $name ) . '</span>' . ( $n ? '<em>' . $n . '</em>' : '' ) . '</a>'; }
 	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="padding:12px 16px;border-top:1px solid #e6e0fa"><input type="hidden" name="action" value="mxtf_eigen">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false ) . '<input type="text" name="name" maxlength="80" placeholder="Neues Thema, zum Beispiel: Mein Umgang mit Ärger" style="width:100%;box-sizing:border-box;margin-bottom:8px"><button class="mxk-btn mxk-btn2">Thema anlegen</button></form></div>';
 
 	return $h;
@@ -704,7 +705,7 @@ function mxtf_html( $uid ) {
 	if ( 'gespraeche' === $v ) { return $h . $zur . mxtf_gespraeche_html(); }
 	if ( 'gedaechtnis' === $v ) { return $h . $zur . mxtf_gedaechtnis_html(); }
 	if ( 'begleiter' === $v ) { return $h . $zur . mxtf_begleiter( $t ); }
-	if ( 'sitzung' === $v && function_exists( 'mxtf_sitzung_html' ) ) { $sz = sanitize_key( wp_unslash( $_GET['sz'] ?? '' ) ); return $h . ( function_exists( 'mxab_kurs_wrap' ) ? mxab_kurs_wrap( $sz, mxtf_sitzung_html( $sz ) . ( function_exists( 'mxab_sitzung_formular' ) ? mxab_sitzung_formular( $sz ) : '' ) ) : mxtf_sitzung_html( $sz ) ); }
+	if ( 'sitzung' === $v && function_exists( 'mxth_seite_html' ) ) { return $h . mxth_seite_html( sanitize_key( wp_unslash( $_GET['sz'] ?? '' ) ) ); }
 	if ( 'pfad' === $v && function_exists( 'mxtf_kurs_start' ) ) { return $h . $zur . mxtf_kurs_start(); } // Themenauswahl
 	if ( 'pfad' === $v ) { return $h . $zur . mxtf_pfad(); }
 	if ( 'glauben' === $v ) {
@@ -719,23 +720,16 @@ function mxtf_html( $uid ) {
 		return $h;
 	}
 
+	// Seit 1.976.0 gibt es zu Themen kein Formular mehr: Alma geht sie mit dir durch, der Eintrag entsteht im Gespräch. Formulare haben nur noch die Werkzeuge (tragende Sätze, Stärken …).
+	if ( $t && function_exists( 'mxth_seite_html' ) && ( $sx = mxtf_sitzungen()[ $t ] ?? null ) && mxth_ist( $sx ) ) { return $h . mxth_seite_html( $t ); }
 	if ( $t && ( $th = mxtf_thema( $t ) ) ) {
 		$felder = mxtf_felder_fuer( $t ); $ein = mxtf_einzeln( $t ); $alle = array_reverse( array_filter( mxtf_daten(), function ( $x ) use ( $t ) { return $x['t'] === $t; } ) );
 		$h .= '<div class="mxk-card"><h3>' . esc_html( $th[0] ) . '</h3><p>' . esc_html( $th[1] ) . '</p><p class="mxk-small">Du musst nicht alle Felder ausfüllen. Schreibe, was kommt. Nur du siehst das.</p></div>';
-		if ( 0 === strpos( $t, 'eigen-' ) && isset( mxtf_eigene()[ $t ] ) ) { // Seit 1.672.0: eigenes Thema umbenennen oder löschen
-			$nz = mxtf_zahl( $t );
-			// Seit 1.684.0: eine schmale Zeile statt einer großen Karte
-			$kn = 'min-height:36px!important;padding:0 14px!important;font-size:13px!important;line-height:1!important;border-radius:10px!important;width:auto!important';
-			$h .= '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px">'
-				. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="flex:1 1 220px;display:flex;gap:6px;margin:0"><input type="hidden" name="action" value="mxtf_eigen_name"><input type="hidden" name="t" value="' . esc_attr( $t ) . '">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false ) . '<input type="text" name="name" maxlength="80" value="' . esc_attr( $th[0] ) . '" aria-label="Name des Themas" style="flex:1;min-width:0;box-sizing:border-box;min-height:36px;padding:0 10px;font-size:14px"><button class="mxk-btn mxk-btn2" style="' . $kn . '">Umbenennen</button></form>'
-				. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:0" onsubmit="return confirm(\'Thema wirklich löschen?' . ( $nz ? ' Die ' . (int) $nz . ' Einträge dazu werden auch gelöscht.' : '' ) . ' Das geht nicht rückgängig.\')"><input type="hidden" name="action" value="mxtf_eigen_weg"><input type="hidden" name="t" value="' . esc_attr( $t ) . '">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2" style="' . $kn . '" aria-label="Thema löschen">🗑 Löschen</button></form></div>';
-		}
 		if ( 'andere-version' === $t ) {
 			$l = get_user_meta( get_current_user_id(), 'mxtf_switch', true ); $l = is_array( $l ) ? $l : array(); $heute = 0; $tag = current_time( 'Y-m-d' );
 			foreach ( $l as $ts ) { if ( wp_date( 'Y-m-d', (int) $ts ) === $tag ) { $heute++; } }
 			$h .= '<div class="mxk-card"><h3>Der Switch in 3 Schritten</h3><div class="mxtf-sw"><div><b>1. Atem</b><br>Drei langsame Atemzüge, lang ausatmen. Der Körper wird weich.</div><div><b>2. Körper</b><br>Stell dich oder setz dich wie sie: Schultern, Blick, Kiefer, Stimme.</div><div><b>3. Satz und Bild</b><br>Ihren Satz innerlich sagen, ihr Bild sehen und fühlen. Dann wollen: Ich bin sie.</div></div><p>' . mxtf_form( 'mxtf_switch', array(), 'Switch gemacht', 'mxk-btn' ) . ' <span class="mxk-small">Heute: ' . (int) $heute . ' · insgesamt: ' . count( $l ) . '</span></p></div>';
 		}
-		if ( function_exists( 'mxth_ist' ) && ! ( function_exists( 'mxb_themen_gesperrt' ) && mxb_themen_gesperrt() ) && isset( mxtf_sitzungen()[ $t ] ) && mxth_ist( mxtf_sitzungen()[ $t ] ) ) { $h .= '<div class="mxk-card"><p style="margin:0"><a class="mxk-btn mxk-btn2" href="' . esc_url( mxtf_url_sitzung( $t ) ) . '">Mit ' . esc_html( mxtf_name() ) . ' in fünf Phasen durchgehen</a></p></div>'; }
 		if ( function_exists( 'mxab_thema_alma' ) ) { $h .= mxab_thema_alma( $t, $th ); }
 		$pre = $ein && $alle ? reset( $alle ) : null;
 		$h .= '<div class="mxk-card mxtf-f"><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtf_save"><input type="hidden" name="t" value="' . esc_attr( $t ) . '">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false );
