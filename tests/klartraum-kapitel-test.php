@@ -142,7 +142,7 @@ $GLOBALS['KI'] = array( true, "Danke dir. Fang mit dem stillen Aufwachen an.\n[[
 $r = ruf_u( array( 'k' => 'l1_1', 'op' => 'antwort', 'msg' => 'Kaum.' ) );
 pruefe( $r['success'] && false !== strpos( mxkt_startbild(), 'Wichtigkeit 9' ) && false === strpos( $r['data']['html'], '[[' ) && false !== strpos( $r['data']['html'], 'Mein Startbild' ) && mxkt_kap_fertig( 'l1_1' ), 'Einführungsgespräch: Startbild gespeichert und gezeigt' );
 pruefe( false !== strpos( mxkt_kap_html( 'l1_1' ), 'Mein Startbild' ) && false !== strpos( mxkt_unt_prompt( 'l1_3' ), 'Wichtigkeit 9' ), 'Startbild in 1.1 sichtbar und in späteren Stunden bei Luna' );
-$uh = mxkt_kap_html( 'l1_1' ); pruefe( 0 === substr_count( $uh, 'class="mxu-uh"' ) && 7 === substr_count( $uh, 'class="mxuc" data-k=' ), 'Übungstexte stehen nur noch in den Übungskarten' );
+$uh = mxkt_kap_html( 'l1_1' ); pruefe( 0 === substr_count( $uh, 'class="mxu-uh"' ) && 7 === substr_count( $uh, 'data-uc="auf"' ) && 7 === substr_count( $uh, 'data-uc="zeig"' ) && false === strpos( mxkt_ue_wahl_html( 'l1_1', true ), '<a href' ), 'Übungstexte im Chat der Karte und direkt in der Übungsliste, ohne Seitenwechsel' );
 // Seit 1.954.3: in der ersten Lektion gibt es keinen Einzelunterricht, das Einführungsgespräch geht am Ende die Übungen durch
 $uh = mxkt_kap_html( 'l1_1' ); pruefe( false === strpos( $uh, '4 · Einzelunterricht (freiwillig)' ) && false === strpos( $uh, 'data-uop="frei"' ) && false !== strpos( $uh, 'Weiter: ' ), 'Lektion 1.1: kein Einzelunterricht, Weiter da' );
 $r = ruf_u( array( 'k' => 'l1_1', 'op' => 'frei', 'msg' => 'Hallo' ) ); pruefe( ! $r['success'], 'Lektion 1.1: Einzelunterricht abgelehnt' );
@@ -306,7 +306,7 @@ $ok = true; foreach ( mxkt_ue_der_lektion( 'l1_1' ) as $x ) { $z = mxkt_ue_kurz(
 $sc = mxkt_ue_schritte( 'e2p' ); $vt = implode( "\n", $sc );
 pruefe( count( $sc ) >= 4 && false !== strpos( $vt, 'So geht die Probenacht' ) && false !== strpos( $vt, 'Wie die vier Übungen zusammenwirken' ) && false !== strpos( end( $sc ), 'kosten Gesprächszeit' ), 'Luna geht die ganze Übung Schritt für Schritt durch, Hinweis auf Gesprächszeit am Ende' );
 $GLOBALS['M']['mxkl_chat'] = array(); mxkt_chat_save( 'e1', array() ); $u1 = mxkt_uc_html( 'e1' );
-pruefe( false !== strpos( $u1, 'data-uc="weiter"' ) && false !== strpos( $u1, 'class="mxuc-frage" hidden' ) && 1 === substr_count( $u1, 'class="mxuc-sc">' ), 'Übung starten: erst der erste Schritt, Fragen erst danach' );
+pruefe( false !== strpos( $u1, 'data-uc="weiter"' ) && false !== strpos( $u1, 'class="mxuc-frage" style="margin:0 0 12px" hidden' ) && 1 === substr_count( $u1, 'class="mxuc-sc">' ), 'Übung starten: erst der erste Schritt, Fragen erst danach' );
 $se = mxkt_system( 'e2p' ); pruefe( false !== strpos( $se, 'DER ÜBUNGSTEXT' ) && false !== strpos( $se, 'So geht die Probenacht' ), 'Luna kennt beim Fragen den Übungstext' );
 // Seit 1.972.1: Lunas Durchgang in einem Chatfenster mit fester Höhe, ein einziger Weiter-Knopf
 mxkt_chat_save( 'e1', array() ); $u2 = mxkt_uc_html( 'e1' );
