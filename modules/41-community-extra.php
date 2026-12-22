@@ -402,7 +402,7 @@ function mxcb_fq_admin_page() {
 	$wochen = mxcb_fq_wochen(); $cur = mxcb_fq_woche();
 	$wk = isset( $_GET['wk'] ) ? sanitize_text_field( wp_unslash( $_GET['wk'] ) ) : '';
 	if ( '' === $wk ) { $wk = $wochen ? $wochen[0]->wk : $cur; }
-	echo '<div class="wrap"><h1>Fragen an FLUX: Wochenübersicht</h1>';
+	echo '<div class="wrap"><h1>Fragen an FLUX: Wochenübersicht</h1>'; if ( function_exists( 'mxfi_offene' ) ) { echo '<p>Fragen aus dem Infinity Portal: <b>' . count( mxfi_offene() ) . ' offen</b>. <a href="' . esc_url( mxco_url( array( 'ansicht' => 'admin', 'bereich' => 'woche' ) ) ) . '">Hier beantworten</a></p>'; }
 	if ( isset( $_GET['ok'] ) ) { echo '<div class="notice notice-success"><p>Gespeichert. ' . (int) $_GET['ok'] . ' Antworten eingetragen' . ( isset( $_GET['mails'] ) ? ', ' . (int) $_GET['mails'] . ' Mails gesendet' : '' ) . '.</p></div>'; }
 	echo '<form method="get" style="margin:12px 0"><input type="hidden" name="post_type" value="mx_woche"><input type="hidden" name="page" value="mxcb-fragen"><label>Woche: <select name="wk" onchange="this.form.submit()">';
 	$seen = false;

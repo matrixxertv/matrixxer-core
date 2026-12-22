@@ -440,7 +440,7 @@ function mxap_flux_detail( $id, $n ) {
 function mxap_woche( $n ) {
 	$q = get_posts( array( 'post_type' => 'mx_flux_woche', 'post_status' => 'publish', 'numberposts' => 40, 'orderby' => 'date', 'order' => 'DESC' ) );
 	$o = array(); $f = array(); foreach ( $q as $p ) { if ( function_exists( 'mxcb_fq_beantwortet' ) && mxcb_fq_beantwortet( $p->ID ) ) { $f[] = $p; } else { $o[] = $p; } }
-	$h = '<div class="mxk-card"><h3>Wochenfragen an FLUX</h3><p class="mxk-small" style="margin:0">Offen: ' . count( $o ) . '</p></div>';
+	$h = ( function_exists( 'mxfi_admin_html' ) ? mxfi_admin_html( $n ) : '' ) . '<div class="mxk-card"><h3>Wochenfragen an FLUX (BaseCamp)</h3><p class="mxk-small" style="margin:0">Offen: ' . count( $o ) . '</p></div>';
 	$hf = '';
 	foreach ( array_merge( $o, $f ) as $p ) {
 		$a = (string) get_post_meta( $p->ID, 'mxcb_fq_a', true ); $t = (string) get_post_meta( $p->ID, 'mxcb_fq_t', true ); $fertig = in_array( $p, $f, true );

@@ -153,7 +153,7 @@ function mxm_zaehler( $k ) {
 	}
 	if ( 'woche' === $k && post_type_exists( 'mx_flux_woche' ) && function_exists( 'mxcb_fq_beantwortet' ) ) {
 		$n = 0; foreach ( get_posts( array( 'post_type' => 'mx_flux_woche', 'post_status' => 'publish', 'numberposts' => 300, 'fields' => 'ids' ) ) as $id ) { if ( ! mxcb_fq_beantwortet( $id ) ) { $n++; } }
-		return $n;
+		return $n + ( function_exists( 'mxfi_offene' ) ? count( mxfi_offene() ) : 0 ); // dazu die Fragen aus dem Infinity Portal
 	}
 	if ( 'meldung' === $k && function_exists( 'mxmd_offen' ) ) { return mxmd_offen(); } // seit 1.732.0: offene Meldungen aus dem Mentor Portal
 	if ( 'ytblog' === $k && function_exists( 'mxyb_open_count' ) ) { return (int) mxyb_open_count(); }
