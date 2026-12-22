@@ -208,4 +208,16 @@ $q108 = (string) file_get_contents( dirname( __DIR__ ) . '/modules/108-logbuch-n
 pruefe( false !== strpos( $q108, "'t' => 'Widerstand aufgelöst'" ) && false !== strpos( $q108, "'t' => 'Widerstand'," ) && false !== strpos( $q60, "'Widerstand festgehalten'" ) && false !== strpos( $q60, "'Widerstand aufgelöst'" ), 'Widerstände stehen in „Mein Tag bisher“ und in der Admin-Statistik' );
 unset( $GLOBALS['MXT_META'][1]['mxbn_ws'] );
 
+// 1.968.0: Meine Einträge – alle Trigger mit allen Angaben, alle Glaubenssätze (nicht nur 60) mit Datum, frische Listen nach dem Speichern
+$tl = mxbn_tr_liste( 1 ); pruefe( 1 === count( $tl ) && 'Witz' === $tl[0]['was'] && 'Der Clown' === $tl[0]['ob'] && 3 === $tl[0]['st'] && gmdate( 'd.m.Y', $j ) === $tl[0]['d'], 'Meine Trigger: Trigger mit Text, Aspekt, Stärke und Datum' );
+if ( ! function_exists( 'mxbo_liste' ) ) { function mxbo_liste( $k ) { $n = get_user_meta( 1, $k, true ); return is_array( $n ) ? $n : array(); } }
+$gsx = array(); for ( $i = 0; $i < 75; $i++ ) { $gsx[] = array( 'id' => 'g' . $i, 'ts' => $j - $i * 60, 't' => 'Satz ' . $i, 'th' => 'Geld', 'w' => 'Die Perfektionistin', 'pol' => 0 === $i % 2 ? 'neg' : '', 'wp' => 'teils', 'q' => 'Eltern oder Familie' ); }
+$GLOBALS['MXT_META'][1]['mxbo_gs'] = $gsx; $gk = mxbn_gs_kurz();
+pruefe( 75 === count( $gk ), 'Glaubenssätze: alle stehen in der Liste, nicht nur die neuesten 60' );
+pruefe( 'Satz 74' === $gk[0][1] && 'Der Kontrollierende' === $gk[0][10] && 'Die Perfektionistin' === $gk[0][9] && 'teils' === $gk[0][12] && '' !== $gk[0][6], 'Glaubenssatz: Datum, Aspekt mit Hauptaspekt und Wahrheits-Prüfung zum Nachlesen' );
+unset( $GLOBALS['MXT_META'][1]['mxbo_gs'] );
+$q106 = (string) file_get_contents( dirname( __DIR__ ) . '/modules/106-beobachter-neu.php' );
+pruefe( false !== strpos( $q106, "if ( 'lis' === \$o )" ) && false !== strpos( $q106, "\$r['gsl'] = mxbn_gs_kurz();" ) && false !== strpos( $q106, 'if(d.gsl)C.gsl=d.gsl;' ), 'Neuer Glaubenssatz erscheint sofort ohne Neuladen' );
+pruefe( false !== strpos( $q106, '"📖 Meine Einträge"' ) && false !== strpos( $q106, 'trListe(lz9)' ), 'Karten Trigger, Glaubenssätze, Widerstände: Reiter Meine Einträge' );
+
 echo $fehler ? count( $fehler ) . " FEHLER von $zahl:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Beobachter neu, $zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
