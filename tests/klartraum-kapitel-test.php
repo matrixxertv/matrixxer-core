@@ -279,4 +279,18 @@ $GLOBALS['KI'] = array( true, 'Schön, dass du es versucht hast. Was war schwer?
 $r = ruf_t( array( 'op' => 'senden', 'msg' => 'Die Achtsamkeit klappte nur halb.' ) );
 pruefe( $r['success'] && false !== strpos( $r['data']['html'], 'Was war schwer' ) && false === strpos( $r['data']['html'], '[[' ) && 2 === count( mxkt_tagg()['m'] ) && false !== strpos( json_encode( $GLOBALS['SYS'], JSON_UNESCAPED_UNICODE ), 'TAGESGESPRÄCH' ) && false !== strpos( $r['data']['ui'], 'Gespräch beenden' ), 'Tagesgespräch: Antwort, gespeichert, Plan im Prompt' );
 $r = ruf_t( array( 'op' => 'ende' ) ); pruefe( $r['success'] && 2 === (int) mxkt_tagg()['fm'], 'Tagesgespräch beenden: Gedächtnis nachgezogen' );
+// Seit 1.971.0: eine einzige Übungsansicht, die Sand-Karte in der Lektion, mit Gespräch in der Karte
+$GLOBALS['MXT_ADMIN'] = false; $_GET = array();
+$lk = mxkt_ue_link( 'e2p' ); pruefe( false !== strpos( $lk, 'k=l1_1' ) && false !== strpos( $lk, 'ue=e2p' ) && false !== strpos( $lk, '#mxue-e2p' ), 'Übung: Adresse führt zur Karte in ihrer Lektion' );
+$_GET = array( 'k' => 'l1_1', 'ue' => 'e2p' ); $mn = mxkt_l_gespraeche( 'l1_1' );
+pruefe( false !== strpos( $mn, 'mxlu-an' ) && false !== strpos( $mn, '#mxue-e2p' ) && false === strpos( $mn, 'k=zusatz&amp;u=' ) && false === strpos( mxkt_l_mobil(), 'k=zusatz&amp;u=' ), 'Menü: Übung markiert, Links führen zur Lektion' );
+$kh = mxkt_kap_html( 'l1_1' );
+pruefe( false !== strpos( $kh, 'id="mxu-p-ue">' ) && false !== strpos( $kh, 'id="mxue-e2p" open' ) && false !== strpos( $kh, 'data-uc="auf"' ) && false !== strpos( $kh, 'mxuc-q' ) && false !== strpos( $kh, 'window.mxktUc' ), 'Lektion: Übungskarte offen, mit Übung starten und Gespräch in der Karte' );
+pruefe( false !== strpos( $kh, 'mxpl-neu' ) && false !== strpos( mxkt_unt_ue_html( 'l1_1' ), 'mxuc-los' ), 'Übungskarte: Übungsplan und Übung starten' );
+$_GET = array( 'v' => 'gespraech', 'k' => 'zusatz', 'u' => 'e2p' ); $ro = mxkt_html_roh();
+pruefe( 'l1_1' === $_GET['k'] && 'e2p' === $_GET['ue'] && false !== strpos( $ro, 'id="mxue-e2p" open' ), 'Alte Übungsadresse öffnet die Karte in der Lektion' );
+$_GET = array( 'v' => 'gespraech', 'k' => 'e2p', 'los' => 1 ); $ro = mxkt_html_roh(); pruefe( 'l1_1' === $_GET['k'] && false !== strpos( $ro, 'id="mxue-e2p" open' ), 'Alter Gesprächsstart einer Übung öffnet ebenfalls die Karte' );
+$_GET = array(); mxkt_chat_save( 'e2p', array( array( 'r' => 'u', 't' => 'Wie lange wach bleiben?', 'ts' => time() ), array( 'r' => 'a', 't' => 'Etwa fünfzehn Minuten.', 'ts' => time() ) ) );
+$uc = mxkt_uc_html( 'e2p' ); pruefe( false !== strpos( $uc, 'Etwa fünfzehn Minuten.' ) && false !== strpos( $uc, 'Gespräch mit' ) && false === strpos( $uc, '▶ Übung starten' ), 'Übungskarte: gespeichertes Gespräch bleibt lesbar' );
+$_POST = array( 'k' => 'e2p' ); pruefe( 'e2p' === mxkt_kanal() && mxkt_ue_kanal_ok( 'e2p' ), 'Übungsgespräch läuft auf der Übung, nicht im Wochenrückblick' );
 echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
