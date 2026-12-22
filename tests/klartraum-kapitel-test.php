@@ -299,4 +299,13 @@ pruefe( false === strpos( $se, 'GEHEIM-GEDAECHTNIS' ) && false === strpos( $se, 
 pruefe( false !== strpos( $sl, 'GEHEIM-GEDAECHTNIS' ), 'Lektionen behalten Lunas Gedächtnis' );
 mxkt_chat_save( 'k0b', array( array( 'r' => 'a', 't' => 'ALTER-RUECKBLICK seit 44 Tagen', 'ts' => time() ) ) ); $ucb = mxkt_uc_html( 'k0b' );
 pruefe( false === strpos( $ucb, 'ALTER-RUECKBLICK' ) && false !== strpos( $ucb, '▶ Übung starten' ) && 1 === count( mxkt_chat( 'k0b' ) ), 'Übungskarte: alter automatischer Rückblick erscheint nicht, bleibt gespeichert' );
+// Seit 1.971.2: auf der Karte nur 1 bis 2 Sätze, Luna geht die Übung mit dem fertigen Text durch, Fragen kosten Gesprächszeit
+$_GET = array(); $uk = mxkt_unt_ue_html( 'l1_1' ); $kz = mxkt_ue_kurz( 'l1_1', 'e2p' );
+pruefe( '' !== $kz && false !== strpos( $uk, esc_html( $kz ) ) && false === strpos( $uk, '<h5>So geht die Probenacht</h5>' ) && false === strpos( mxkt_unt_uetext( 'l1_1', 'e2p' ), 'Kurz:' ), 'Übungskarte: nur Kurzfassung, voller Text nicht auf der Karte' );
+$ok = true; foreach ( mxkt_ue_der_lektion( 'l1_1' ) as $x ) { $z = mxkt_ue_kurz( 'l1_1', $x ); if ( '' === $z || mb_strlen( $z ) > 330 || preg_match_all( '/[.!?](\s|$)/u', $z ) > 2 ) { $ok = false; } } pruefe( $ok, 'Kurzfassungen: höchstens zwei Sätze' );
+$sc = mxkt_ue_schritte( 'e2p' ); $vt = implode( "\n", $sc );
+pruefe( count( $sc ) >= 4 && false !== strpos( $vt, 'So geht die Probenacht' ) && false !== strpos( $vt, 'Wie die vier Übungen zusammenwirken' ) && false !== strpos( end( $sc ), 'kosten Gesprächszeit' ), 'Luna geht die ganze Übung Schritt für Schritt durch, Hinweis auf Gesprächszeit am Ende' );
+$GLOBALS['M']['mxkl_chat'] = array(); mxkt_chat_save( 'e1', array() ); $u1 = mxkt_uc_html( 'e1' );
+pruefe( false !== strpos( $u1, 'data-uc="weiter"' ) && false !== strpos( $u1, 'class="mxuc-frage" hidden' ) && 1 === substr_count( $u1, 'class="mxuc-sc">' ), 'Übung starten: erst der erste Schritt, Fragen erst danach' );
+$se = mxkt_system( 'e2p' ); pruefe( false !== strpos( $se, 'DER ÜBUNGSTEXT' ) && false !== strpos( $se, 'So geht die Probenacht' ), 'Luna kennt beim Fragen den Übungstext' );
 echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
