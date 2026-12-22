@@ -276,18 +276,6 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'transformation
 function mxtf_post_ok() { if ( ! mxtf_ok() ) { wp_die( 'Kein Zugriff.' ); } check_admin_referer( 'mxtf' ); }
 function mxtf_back( $a = array() ) { wp_safe_redirect( mxtf_url( $a ) . ( isset( $a['v'] ) && in_array( $a['v'], array( 'thema', 'weg', 'gedaechtnis', 'themen' ), true ) ? '#mxtf-hub' : '' ) ); exit; }
 
-add_action( 'admin_post_mxtf_save', function () {
-	mxtf_post_ok(); $t = sanitize_key( $_POST['t'] ?? '' ); if ( ! mxtf_thema( $t ) ) { mxtf_back(); }
-	$f = array(); $any = false;
-	foreach ( array_keys( mxtf_felder_fuer( $t ) ) as $k ) { $v = trim( sanitize_textarea_field( wp_unslash( $_POST[ 'f_' . $k ] ?? '' ) ) ); if ( 'wert' === $k ) { $v = $v ? (string) max( 1, min( 10, (int) $v ) ) : ''; } if ( '' !== $v ) { $any = true; } $f[ $k ] = $v; }
-	if ( ! $any ) { mxtf_back( array( 't' => $t, 'tm' => 'leer' ) ); }
-	$d = mxtf_daten();
-	if ( mxtf_einzeln( $t ) ) { $d = array_values( array_filter( $d, function ( $x ) use ( $t ) { return $x['t'] !== $t; } ) ); }
-	$d[] = array( 'id' => wp_generate_password( 8, false ), 't' => $t, 'ts' => current_time( 'timestamp' ), 'f' => $f );
-	mxtf_save_daten( $d ); $zs = sanitize_key( $_POST['sz'] ?? '' );
-	if ( '' !== $zs && function_exists( 'mxtf_sitzungen' ) && isset( mxtf_sitzungen()[ $zs ] ) ) { mxtf_back( array( 'v' => 'sitzung', 'sz' => $zs, 'tm' => 'ok' ) ); }
-	mxtf_back( array( 't' => $t, 'tm' => 'ok' ) );
-} );
 add_action( 'admin_post_mxtf_del', function () {
 	mxtf_post_ok(); $id = sanitize_text_field( $_POST['id'] ?? '' ); $t = sanitize_key( $_POST['t'] ?? '' );
 	$d = array_values( array_filter( mxtf_daten(), function ( $x ) use ( $id ) { return $x['id'] !== $id; } ) ); mxtf_save_daten( $d );
@@ -597,15 +585,6 @@ function mxtf_css() {
 	. '.mxtf-hub{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}.mxtf-hub a{display:block;padding:14px;border-radius:16px;background:#120c2e;color:#fff!important;text-decoration:none!important;font-weight:700}.mxtf-hub a small{display:block;font-weight:400;color:#cfc8ff;margin-top:3px}.mxtf-hub a.gross{grid-column:1/-1;background:linear-gradient(135deg,#5b34d1,#8a63ff)}@media(max-width:560px){.mxtf-hub{grid-template-columns:1fr}}'
 	. '.mxtf-chat{display:flex;flex-direction:column;gap:10px;max-height:62vh;overflow:auto;padding:4px}.mxtf-m{max-width:88%;padding:11px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.5}.mxtf-m.a{align-self:flex-start;background:#efeaff;color:#14112b}.mxtf-m.u{align-self:flex-end;background:#5b34d1;color:#fff}.mxtf-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}.mxtf-chips button{padding:8px 12px;border-radius:999px;border:1px solid #cdbfff;background:#fff;color:#14112b;cursor:pointer}.mxtf-in{display:flex;gap:8px;margin-top:12px}.mxtf-in textarea{flex:1;min-height:56px;box-sizing:border-box}.mxtf-step{align-self:center;font-size:.85rem;color:#5b34d1;font-weight:700;margin:8px 0 0;text-align:center}.mxtf-sw{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}@media(max-width:560px){.mxtf-sw{grid-template-columns:1fr}}.mxtf-sw div{padding:12px;border-radius:14px;background:#efeaff;color:#14112b}</style>';
 }
-function mxtf_feld_html( $k, $f, $wert = '' ) {
-	$id = 'mxtf-' . esc_attr( $k );
-	if ( isset( $f[2] ) && 'zahl' === $f[2] ) {
-		$o = '<label for="' . $id . '">' . esc_html( $f[0] ) . '</label><select id="' . $id . '" name="f_' . esc_attr( $k ) . '"><option value="">–</option>';
-		for ( $i = 1; $i <= 10; $i++ ) { $o .= '<option value="' . $i . '"' . selected( (string) $wert, (string) $i, false ) . '>' . $i . '</option>'; }
-		return $o . '</select>';
-	}
-	return '<label for="' . $id . '">' . esc_html( $f[0] ) . ( '' !== $f[1] ? '<small>' . esc_html( $f[1] ) . '</small>' : '' ) . '</label><textarea id="' . $id . '" name="f_' . esc_attr( $k ) . '" maxlength="4000">' . esc_textarea( $wert ) . '</textarea>';
-}
 function mxtf_begleiter( $t = '', $modus = 'frei' ) {
 	$kompakt = ( 'frei' === $modus );
 	if ( $kompakt && function_exists( 'mxal_thema' ) && mxal_thema() ) {
@@ -680,7 +659,7 @@ function mxtf_eigene_html() {
 function mxtf_html( $uid ) {
 	$h = mxtf_css(); $t = isset( $_GET['t'] ) ? sanitize_key( wp_unslash( $_GET['t'] ) ) : ''; $v = isset( $_GET['v'] ) ? sanitize_key( wp_unslash( $_GET['v'] ) ) : '';
 	$m = isset( $_GET['tm'] ) ? sanitize_key( wp_unslash( $_GET['tm'] ) ) : '';
-	$msg = array( 'ok' => 'Gespeichert.', 'leer' => 'Schreib bitte in mindestens ein Feld etwas.', 'weg' => 'Eintrag gelöscht.', 'switch' => 'Switch festgehalten. Bleib noch einen Moment in dem Gefühl.', 'fertig' => 'Geschafft. Schön, dass du hingeschaut hast.', 'wdh' => 'Gespeichert. Das Thema bleibt in Arbeit.', 'neu' => 'Alles ist gelöscht. Du fängst ganz frisch an.', 'muster' => 'Die Auswertung ist fertig.', 'musterfehler' => 'Die Auswertung hat gerade nicht geklappt. Versuch es später noch einmal.' );
+	$msg = array( 'ok' => 'Gespeichert.', 'fest' => 'Alma hat es festgehalten. Du findest es unten.', 'weg' => 'Eintrag gelöscht.', 'switch' => 'Switch festgehalten. Bleib noch einen Moment in dem Gefühl.', 'fertig' => 'Geschafft. Schön, dass du hingeschaut hast.', 'wdh' => 'Gespeichert. Das Thema bleibt in Arbeit.', 'neu' => 'Alles ist gelöscht. Du fängst ganz frisch an.', 'muster' => 'Die Auswertung ist fertig.', 'musterfehler' => 'Die Auswertung hat gerade nicht geklappt. Versuch es später noch einmal.' );
 	$ez = sanitize_key( wp_unslash( $_GET['sz'] ?? '' ) ); $eal = ( $ez && function_exists( 'mxtf_sitzungen' ) && function_exists( 'mxtf_ende_karte' ) ) ? mxtf_sitzungen() : array();
 	if ( in_array( $m, array( 'fertig', 'wdh' ), true ) && isset( $eal[ $ez ] ) ) { $h .= mxtf_ende_karte( $eal[ $ez ], $ez, $m ); }
 	elseif ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card"><p>' . esc_html( $msg[ $m ] ) . '</p></div>'; }
@@ -720,36 +699,8 @@ function mxtf_html( $uid ) {
 		return $h;
 	}
 
-	// Seit 1.976.0 gibt es zu Themen kein Formular mehr: Alma geht sie mit dir durch, der Eintrag entsteht im Gespräch. Formulare haben nur noch die Werkzeuge (tragende Sätze, Stärken …).
+	// Seit 1.976.0 gibt es zu Themen kein Formular mehr: Alma geht sie mit dir durch, der Eintrag entsteht im Gespräch. Seit 1.977.0 gilt das auch für die Werkzeuge (tragende Sätze, Stärken, andere Version, Trigger …).
 	if ( $t && function_exists( 'mxth_seite_html' ) && ( $sx = mxtf_sitzungen()[ $t ] ?? null ) && mxth_ist( $sx ) ) { return $h . mxth_seite_html( $t ); }
-	if ( $t && ( $th = mxtf_thema( $t ) ) ) {
-		$felder = mxtf_felder_fuer( $t ); $ein = mxtf_einzeln( $t ); $alle = array_reverse( array_filter( mxtf_daten(), function ( $x ) use ( $t ) { return $x['t'] === $t; } ) );
-		$h .= '<div class="mxk-card"><h3>' . esc_html( $th[0] ) . '</h3><p>' . esc_html( $th[1] ) . '</p><p class="mxk-small">Du musst nicht alle Felder ausfüllen. Schreibe, was kommt. Nur du siehst das.</p></div>';
-		if ( 'andere-version' === $t ) {
-			$l = get_user_meta( get_current_user_id(), 'mxtf_switch', true ); $l = is_array( $l ) ? $l : array(); $heute = 0; $tag = current_time( 'Y-m-d' );
-			foreach ( $l as $ts ) { if ( wp_date( 'Y-m-d', (int) $ts ) === $tag ) { $heute++; } }
-			$h .= '<div class="mxk-card"><h3>Der Switch in 3 Schritten</h3><div class="mxtf-sw"><div><b>1. Atem</b><br>Drei langsame Atemzüge, lang ausatmen. Der Körper wird weich.</div><div><b>2. Körper</b><br>Stell dich oder setz dich wie sie: Schultern, Blick, Kiefer, Stimme.</div><div><b>3. Satz und Bild</b><br>Ihren Satz innerlich sagen, ihr Bild sehen und fühlen. Dann wollen: Ich bin sie.</div></div><p>' . mxtf_form( 'mxtf_switch', array(), 'Switch gemacht', 'mxk-btn' ) . ' <span class="mxk-small">Heute: ' . (int) $heute . ' · insgesamt: ' . count( $l ) . '</span></p></div>';
-		}
-		if ( function_exists( 'mxab_thema_alma' ) ) { $h .= mxab_thema_alma( $t, $th ); }
-		$pre = $ein && $alle ? reset( $alle ) : null;
-		$h .= '<div class="mxk-card mxtf-f"><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtf_save"><input type="hidden" name="t" value="' . esc_attr( $t ) . '">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false );
-		foreach ( $felder as $k => $f ) { $h .= mxtf_feld_html( $k, $f, $pre ? ( $pre['f'][ $k ] ?? '' ) : '' ); }
-		$h .= '<p><button class="mxk-btn">' . ( $ein ? 'Speichern' : 'Eintrag speichern' ) . '</button></p></form></div>';
-		if ( 'mini' === $t && $alle ) {
-			$w = array(); foreach ( array_slice( $alle, 0, 14 ) as $x ) { if ( ! empty( $x['f']['wert'] ) ) { $w[] = wp_date( 'j.n.', $x['ts'] ) . ': ' . $x['f']['wert']; } }
-			if ( $w ) { $h .= '<div class="mxk-card"><h3>Verlauf Selbstwert</h3><p>' . esc_html( implode( ' · ', $w ) ) . '</p></div>'; }
-		}
-		if ( ! $ein && $alle ) {
-			$h .= '<h3 class="mxco-h">Meine Einträge zu diesem Thema</h3>';
-			foreach ( $alle as $x ) {
-				$h .= '<div class="mxk-card mxtf-e"><p class="mxk-small">' . esc_html( wp_date( 'j. F Y, H:i', $x['ts'] ) ) . '</p><dl style="margin:0">';
-				foreach ( $felder as $k => $f ) { if ( ! empty( $x['f'][ $k ] ) ) { $h .= '<dt>' . esc_html( $f[0] ) . '</dt><dd>' . esc_html( $x['f'][ $k ] ) . '</dd>'; } }
-				$h .= '</dl><p style="margin-top:12px">' . mxtf_form( 'mxtf_del', array( 'id' => $x['id'], 't' => $t ), 'Löschen' ) . '</p></div>';
-			}
-		}
-		if ( function_exists( 'mxab_kurs_wrap' ) ) { return mxab_kurs_wrap( '', $h ); }
-		return $h;
-	}
 
 	if ( function_exists( 'mxwt_hub' ) && function_exists( 'mxtf_weg_start' ) ) { return $h . mxwt_hub( '' ); }
 	$zw = '<details class="mxtf-b"><summary>⚡ Alltagstools</summary><div style="padding:0 12px 12px"><div class="mxtf-hub"><a href="' . esc_url( mxtf_url( array( 't' => 'trigger' ) ) ) . '">⚡ Mich hat etwas getriggert<small>In 30 Sekunden festhalten</small></a><a href="' . esc_url( mxtf_url( array( 't' => 'mini' ) ) ) . '">🌅 Meine 2 Minuten<small>Jeden Tag kurz</small></a><a href="' . esc_url( mxtf_url( array( 'v' => 'gedaechtnis' ) ) ) . '">🧠 Woran sich ' . esc_html( mxtf_name() ) . ' über dich erinnert<small>Ansehen und ändern</small></a><a href="' . esc_url( mxtf_url( array( 'v' => 'gespraeche' ) ) ) . '">🗂 Meine Gespräche<small>Frühere Gespräche nachlesen</small></a></div>';

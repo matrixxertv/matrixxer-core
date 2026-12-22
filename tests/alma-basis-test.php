@@ -69,7 +69,7 @@ pruefe( ! isset( $p['np']['f-modell'] ), 'Fundament wird nicht nachgeprüft' );
 $uid = get_current_user_id();
 update_user_meta( $uid, 'mxtf_chats', array( 'kein-selbstbewusstsein' => array( array( 't' => 'Das Modell', 'ts' => 1700000000, 'msgs' => array( array( 'r' => 'u', 't' => 'Hallo eins' ), array( 'r' => 'a', 't' => 'Antwort eins' ) ) ), array( 't' => 'Das Modell', 'ts' => 1700100000, 'msgs' => array( array( 'r' => 'u', 't' => 'Hallo zwei' ) ) ) ) ) );
 $si = mxab_sitzungen_items(); $fm = null; foreach ( $si as $x ) { if ( false !== strpos( $x['h'], 'Hallo eins' ) ) { $fm = $x; } }
-pruefe( count( $si ) === count( array_filter( $alle, function ( $x ) { return empty( $x['ober'] ); } ) ), 'Alle Unterthemen stehen in der Liste, auch ungemachte' );
+pruefe( count( $si ) === array_sum( array_map( function ( $m ) { return count( $m['sitzungen'] ); }, $pr ) ), 'Alle Unterthemen stehen in der Liste, auch ungemachte' );
 pruefe( $fm && false !== strpos( $fm['h'], 'Hallo zwei' ) && false !== strpos( $fm['h'], 'Runde 2 von 2' ) && false !== strpos( $fm['h'], 'Selbstwert' ), 'Sitzung zeigt alle Runden mit Datum und Oberthema' );
 pruefe( $fm && false !== strpos( $fm['g'], 'Selbstwert' ), 'Gruppe ist das Oberthema' );
 pruefe( empty( mxab_gespraeche_items( 80, true ) ), 'Freie Gespräche sind getrennt, Sitzungen tauchen dort nicht auf' );

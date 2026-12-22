@@ -141,7 +141,7 @@ function mxen_offen() {
 	$p = mxtf_prog(); $rev = mxen_rev(); $o = array();
 	foreach ( mxtf_programm() as $m ) {
 		if ( empty( $m['sitzungen'] ) || in_array( $m['id'], $rev, true ) ) { continue; }
-		$ok = true; foreach ( $m['sitzungen'] as $s ) { if ( empty( $p['done'][ $s['id'] ] ) ) { $ok = false; break; } }
+		$ok = true; foreach ( $m['sitzungen'] as $s ) { if ( ! in_array( $s['typ'], array( 'sitzung', 'positiv' ), true ) ) { continue; } if ( empty( $p['done'][ $s['id'] ] ) ) { $ok = false; break; } }
 		if ( $ok ) { $o[ $m['id'] ] = $m['titel']; }
 	}
 	return $o;

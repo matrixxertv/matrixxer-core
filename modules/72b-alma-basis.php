@@ -367,19 +367,6 @@ function mxab_sitzungen_items() {
 	return $o;
 }
 
-// Seit 1.641.0: Thema = Gespräch mit Alma und Formular auf einer Seite, mit Hilfe an jedem Feld
-function mxab_thema_alma( $t, $th ) {
-	if ( ! function_exists( 'mxtf_begleiter' ) ) { return ''; }
-	$nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma';
-	$js = '<script>(function(){var F=null,C=document.getElementById("mxtf-chat");if(!C)return;var TH=' . wp_json_encode( (string) $th[0] ) . ';'
-		. 'function msg(){return document.getElementById("mxtf-msg")}function snd(){return document.getElementById("mxtf-send")}'
-		. 'document.querySelectorAll(".mxtf-f textarea").forEach(function(ta){var l=ta.id?document.querySelector("label[for=\\""+ta.id+"\\"]"):null;if(!l)return;var b=document.createElement("button");b.type="button";b.className="mxab-hilfe";b.textContent="🦋 "+' . wp_json_encode( $nm ) . '+" hilft mir hier";'
-		. 'b.addEventListener("click",function(){F=ta;var n=l.childNodes[0]?l.childNodes[0].textContent.trim():"dieses Feld";var m=msg(),s=snd();if(!m||!s)return;m.value="Ich bin beim Thema „"+TH+"“ und weiß bei „"+n+"“ nicht, was ich schreiben soll. Hilf mir mit ein bis zwei kurzen Fragen und schlag mir danach einen Satz für dieses Feld vor, den ich übernehmen kann.";C.scrollIntoView({behavior:"smooth",block:"center"});s.click()});l.parentNode.insertBefore(b,l.nextSibling)});'
-		. 'new MutationObserver(function(ms){ms.forEach(function(x){[].forEach.call(x.addedNodes,function(n){if(!F||!n.querySelector)return;var m=n.classList&&n.classList.contains("a")?n:n.querySelector(".mxtf-m.a");if(!m||m.classList.contains("typ")||m.querySelector(".mxab-uebern"))return;var tx=m.textContent;if(!tx||tx.length<20)return;var u=document.createElement("button");u.type="button";u.className="mxab-uebern";u.textContent="↓ In das Feld übernehmen";var ta=F;u.addEventListener("click",function(){ta.value=(ta.value?ta.value+"\n":"")+tx;ta.focus();ta.scrollIntoView({behavior:"smooth",block:"center"})});m.appendChild(u)})})}).observe(C,{childList:true,subtree:true,characterData:true});})();</script>';
-	$css = '<style>html body .mxkt.mxal .mxab-hilfe{display:inline-block;margin:4px 0 6px;padding:6px 12px;border-radius:99px;border:1px solid #b7a9e3!important;background:#fff!important;color:#4a3a8a!important;-webkit-text-fill-color:#4a3a8a!important;font:inherit;font-size:.85rem;cursor:pointer}html body .mxkt.mxal .mxab-uebern{display:block;margin:8px 0 0;padding:6px 12px;border-radius:12px;border:1px solid #b88a2e!important;background:#fff6dc!important;color:#241800!important;-webkit-text-fill-color:#241800!important;font:inherit;font-size:.85rem;cursor:pointer}</style>';
-	return $css . '<details class="mxtf-b" open><summary>🦋 Mit ' . esc_html( $nm ) . ' darüber sprechen</summary><div style="padding:0 6px 10px">' . mxtf_begleiter( $t ) . '</div></details>' . $js;
-}
-
 // Seit 1.642.0: eigene Abläufe für Aspekt-Sitzungen und für Ego-Muster
 function mxab_aspekt_ids() { return array( 'inneres-kind', 'beschuetzer', 'antreiber', 'rebell', 'helfer', 'schatten' ); }
 function mxab_ego_ids() { return array( 'ego-stolz', 'spirituelles-ego', 'besser-besonders', 'selbstueberschaetzung', 'egoismus', 'narzissmus' ); }

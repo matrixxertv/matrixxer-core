@@ -19,7 +19,7 @@ foreach ( $pr as $m ) { pruefe( isset( $alle[ 'ober-' . $m['id'] ] ) && mxtf_the
 
 // Fünf Phasen für jedes Thema, auch in der Wiederholung und bei schweren Themen
 foreach ( $alle as $id => $s ) {
-	if ( ! mxth_ist( $s ) ) { continue; }
+	if ( ! mxth_ist( $s ) || 'werkzeug' === $s['typ'] ) { continue; }
 	foreach ( array( false, true ) as $w ) { $st = mxtf_schritte( $s, $w, array( 'neu' => 'X' ) ); if ( 5 !== count( $st ) || array_column( $st, 1 ) !== mxth_phasen_namen() ) { pruefe( false, "Fünf Phasen: $id" ); } }
 	foreach ( mxtf_schritte( $s, false, array() ) as $x ) { if ( '' === trim( $x[2] ) || '' === mxth_prompt( $x, $s, array() ) || preg_match( '/Sitzung|Lektion/u', $x[2] ) ) { pruefe( false, "Frage und Auftrag je Phase: $id " . $x[0] ); } }
 }
@@ -57,6 +57,26 @@ $u = mxth_eintraege_html( $alle['wut'] ); $o = mxth_eintraege_html( $alle['ober-
 foreach ( array( $u, $o ) as $x ) { pruefe( false !== strpos( $x, 'Ich darf nicht wütend sein' ) && false !== strpos( $x, 'Freunde blieben trotzdem' ) && false !== strpos( $x, 'Wut schützt mich' ) && false !== strpos( $x, '8 → 2' ) && false === strpos( $x, 'Anderes Thema' ), 'Eintrag steht beim Unterthema und beim Oberthema, nichts Fremdes' ); }
 $GLOBALS['MXT_META'][1] = array(); pruefe( ! isset( mxtf_sitzungen()['eigen-abc123'] ), 'Gelöschtes eigenes Thema ist sofort weg' );
 pruefe( false !== strpos( mxth_frei_prompt(), mxtf_werkzeugkasten() ) && false !== strpos( file_get_contents( __DIR__ . '/../modules/71-transformation.php' ), 'mxth_frei_prompt()' ), 'Freies Gespräch hat den Werkzeugkasten' );
+
+// Werkzeuge: Sammeln im Gespräch statt Formular
+if ( ! function_exists( 'sanitize_textarea_field' ) ) { function sanitize_textarea_field( $s ) { return trim( strip_tags( (string) $s ) ); } }
+$GLOBALS['KI'] = array( false, '' ); if ( ! function_exists( 'mxw_claude' ) ) { function mxw_claude( $s ) { $GLOBALS['KI_S'] = $s; return $GLOBALS['KI']; } }
+$alle = mxtf_sitzungen(); foreach ( array_diff( array_keys( mxtf_werkzeuge() ), array( 'ankommen' ) ) as $id ) {
+	$s = $alle[ $id ] ?? null; $st = $s ? mxtf_schritte( $s, false, array() ) : array(); $pw = $s ? mxth_prompt( $st[0], $s, array() ) : ''; $ok = $s && 'werkzeug' === $s['typ'] && 1 === count( $st );
+	foreach ( mxtf_felder_fuer( $id ) as $fx ) { $ok = $ok && false !== strpos( $pw, $fx[0] ); } pruefe( $ok, "Werkzeug $id: ein Gespräch, Alma fragt alle Felder" );
+}
+$sx = $alle['staerken']; $z = array( 'msgs' => array( array( 'r' => 'u', 't' => 'Freunde sagen, ich höre gut zu' ) ) );
+pruefe( false === mxth_werkzeug_bauen( $sx, $z ), 'KI nicht erreichbar: nichts wird festgehalten, das Gespräch bleibt' );
+$GLOBALS['KI'] = array( true, 'Hier: {"sit":"Ich höre gut zu","gef":["Ordnen","Planen"],"fremd":"weg"}' ); $fx = mxth_werkzeug_bauen( $sx, $z );
+pruefe( array( 'sit' => 'Ich höre gut zu', 'gef' => "Ordnen\nPlanen" ) === $fx, 'Antworten landen in den richtigen Feldern, Fremdes nicht' );
+$GLOBALS['KI'] = array( true, '{"wert":"12 von 10"}' ); pruefe( array( 'wert' => '10' ) === mxth_werkzeug_bauen( $alle['mini'], $z ), 'Selbstwert bleibt zwischen 1 und 10' );
+$GLOBALS['MXT_META'][1]['mxtf_d'] = array( array( 'id' => 'v1', 't' => 'andere-version', 'ts' => $j, 'f' => array( 'sit' => 'Sie mag sich', 'neu' => 'Ich bin frei' ) ) );
+$GLOBALS['KI'] = array( true, '{"sit":"","neu":"Ich bin ganz frei"}' ); pruefe( array( 'sit' => 'Sie mag sich', 'neu' => 'Ich bin ganz frei' ) === mxth_werkzeug_bauen( $alle['andere-version'], $z ), 'Andere Version wird ergänzt, nichts geht verloren' );
+pruefe( 'gesammelt' === mxth_stand( 'andere-version' ) && 0 === mxth_zahlen()['integriert'], 'Gesammeltes zählt nicht als integriertes Thema' );
+$hw = mxth_eintraege_html( $alle['andere-version'] ); pruefe( false !== strpos( $hw, 'Wie denkt sie über sich selbst?' ) && false !== strpos( $hw, 'Ich bin frei' ), 'Liste zeigt die Felder des Werkzeugs' );
+$GLOBALS['MXT_META'][1] = array();
+pruefe( false === strpos( file_get_contents( __DIR__ . '/../modules/71-transformation.php' ), 'mxtf_save\'' ), 'Kein Formular zum Selbstausfüllen mehr' );
+$GLOBALS['MXT_META'][1]['mxtf_eigen'] = array( 'eigen-x' => 'Privat' ); pruefe( ! mxav_gilt( mxtf_sitzungen()['eigen-x'] ), 'Eigene Themen bekommen keine gespeicherte Erklärung für alle' ); $GLOBALS['MXT_META'][1] = array();
 
 // Methoden
 $c = 0; foreach ( mxth_methoden() as $g ) { $c += count( $g[3] ); } pruefe( 66 === $c && 8 === count( mxth_methoden() ), '66 Methoden in 8 Gruppen' );

@@ -60,7 +60,7 @@ function mxav_text( $slug ) {
 	if ( is_array( $g ) ) { foreach ( array_keys( mxav_teile() ) as $k ) { if ( '' === trim( (string) ( $g[ $k ] ?? '' ) ) ) { return null; } } return $g; }
 	return null;
 }
-function mxav_gilt( $s ) { return is_array( $s ) && ! empty( $s['id'] ) && in_array( (string) ( $s['typ'] ?? '' ), array( 'sitzung', 'positiv' ), true ); }
+function mxav_gilt( $s ) {  if ( ! empty( $s['eigen'] ) || 'werkzeug' === ( $s['typ'] ?? '' ) ) { return false; } /* eigene Themen sind privat, ihr Text darf nicht für alle gespeichert werden */ return is_array( $s ) && ! empty( $s['id'] ) && in_array( (string) ( $s['typ'] ?? '' ), array( 'sitzung', 'positiv' ), true ); }
 
 function mxav_inner( $t ) {
 	$h = '';
