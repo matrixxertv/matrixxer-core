@@ -109,14 +109,13 @@ function mxkt_kap_blase_a( $t, $h = '' ) {
 function mxkt_kap_kopfzeile( $id, $st ) {
 	$d = mxkt_kap_lesen( $id ); $li = mxkt_kap_lese_idx( $id ); $m = count( $li ); $pos = array_search( (int) $st['t'], $li, true );
 	if ( false === $pos ) { return $m ? 'Alle ' . $m . ' Teile gelesen' : ''; }
-	$teil = $d['teile'][ $st['t'] ]; $as = count( $teil['abschnitte'] );
-	return 'Teil ' . ( $pos + 1 ) . ' von ' . $m . ' · ' . mxkt_kap_teilname( $teil['titel'] ) . ' · Abschnitt ' . min( $st['a'] + 1, $as ) . ' von ' . $as;
+	return 'Teil ' . ( $pos + 1 ) . ' von ' . $m . ' · ' . mxkt_kap_teilname( $d['teile'][ $st['t'] ]['titel'] );
 }
 // Bedienung unter dem Vortrag (seit 1.951.0 ohne Fragenrunden, die Fragen stellt Luna im Unterricht)
 function mxkt_kap_ui( $id, $st, $begonnen ) {
 	$d = mxkt_kap_lesen( $id ); $n = count( $d['teile'] );
 	if ( mxkt_kap_fertig( $id ) ) { return ''; }
-	if ( $st['t'] >= $n ) { return '<div class="mxkap-ui"><div class="mxkap-bt"><button type="button" class="mxk-btn" data-op="weiter">✔ Gelesen, weiter zum Unterricht</button></div></div>'; }
+	if ( $st['t'] >= $n ) { return '<div class="mxkap-ui"><div class="mxkap-bt"><button type="button" class="mxk-btn" data-op="weiter">' . ( mxkt_ue_der_lektion( $id ) ? '✔ Gelesen, weiter zu deinen Übungen' : '✔ Lektion abschließen' ) . '</button></div></div>'; }
 	$lab = ! $begonnen ? 'Los geht’s' : ( 0 === $st['a'] ? 'Nächsten Teil beginnen' : 'Weiter' );
 	return '<div class="mxkap-ui"><div class="mxkap-bt"><button type="button" class="mxk-btn" data-op="weiter">' . esc_html( $lab ) . '</button></div></div>';
 }
@@ -519,12 +518,13 @@ function mxkt_kap_lesekarte( $k, $st, $begonnen ) {
 	$h = '<div class="mxk-card mxu-lese"><p class="mxkap-pr" id="mxkap-pr">' . esc_html( mxkt_kap_kopfzeile( $k, $st ) ) . '</p>';
 	if ( $begonnen && $st['t'] > 0 ) { $bl = mxkt_kap_lehrtext( $k, array( 't' => $st['t'], 'a' => 0, 'fr' => 0 ) ); if ( '' !== $bl ) { $h .= '<details class="mxu-mehr"><summary>📖 Bisher gelesen</summary><div class="mxkap-lt">' . $bl . '</div></details>'; } }
 	$h .= '<div class="mxtf-chat" id="mxkt-chat">';
-	if ( ! $begonnen ) { $h .= mxkt_bubble( 'a', mxkt_hallo() . ' Wir beginnen die Lektion „' . $it['titel'] . '“. Ich trage dir den Stoff Teil für Teil vor. Danach gehen wir im Unterricht gemeinsam deine Übungen durch. Wollen wir?' ); }
+	if ( ! $begonnen ) { $h .= mxkt_bubble( 'a', mxkt_hallo() . ' Wir beginnen die Lektion „' . $it['titel'] . '“. Ich trage dir den Stoff Teil für Teil vor. ' . ( mxkt_ue_der_lektion( $k ) ? 'Danach suchst du dir deine Übungen aus. ' : '' ) . 'Wollen wir?' ); }
 	elseif ( $st['t'] < $n ) {
 		$teil = $d['teile'][ $st['t'] ]; $pos = array_search( $st['t'], $li, true );
 		if ( $st['a'] > 0 ) { $h .= '<div class="mxtf-step">Teil ' . ( (int) $pos + 1 ) . ' von ' . $m . ': ' . esc_html( mxkt_kap_teilname( $teil['titel'] ) ) . '</div>'; }
+		else { $h .= mxkt_bubble( 'a', 'Schön, dass du wieder da bist. Weiter geht es mit Teil ' . ( (int) $pos + 1 ) . ' von ' . $m . ': ' . mxkt_kap_teilname( $teil['titel'] ) . '.' ); }
 		for ( $i = 0; $i < $st['a']; $i++ ) { $h .= mxkt_kap_blase_a( $teil['abschnitte'][ $i ]['text'], $teil['abschnitte'][ $i ]['h'] ); }
-	} else { $h .= mxkt_bubble( 'a', 'Du hast alle Teile gelesen. Jetzt kommt dein Unterricht.' ); }
+	} else { $h .= mxkt_bubble( 'a', 'Du hast alle Teile gelesen.' ); }
 	$h .= '</div><div id="mxkap-ui">' . mxkt_kap_ui( $k, $st, $begonnen ) . '</div><p class="mxk-small" style="margin:10px 0 0">Du kannst jederzeit aufhören. Beim nächsten Mal geht es genau hier weiter.</p></div>';
 	$n_ = wp_create_nonce( 'mxkt_chat' ); $ajax = admin_url( 'admin-ajax.php' );
 	$h .= '<script>(function(){var B=document.getElementById("mxkt-chat"),UI=document.getElementById("mxkap-ui"),PR=document.getElementById("mxkap-pr"),busy=false,U=' . wp_json_encode( $ajax ) . ',N=' . wp_json_encode( $n_ ) . ',K=' . wp_json_encode( $k ) . ';if(!B||!UI)return;'
@@ -565,6 +565,21 @@ function mxkt_hell( $html ) {
 	}, (string) $html );
 	return '<div class="mxu-hell" style="background:#f3ead6!important;border:1px solid #d9b95f!important;border-radius:16px!important;padding:16px 18px!important;margin:0 0 10px!important;box-shadow:0 0 12px rgba(217,185,95,.25)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;opacity:1!important;filter:none!important;' . $tx . '">' . $html . '</div>';
 }
+// Seit 1.978.0: nach dem Lesen stehen alle Übungen der Lektion mit „In meinen Übungsplan“ da, auch ohne Unterricht
+function mxkt_ue_wahl_html( $k, $offen ) {
+	$items = mxkt_items(); $ids = array_values( array_filter( mxkt_ue_der_lektion( $k ), function ( $u ) use ( $items ) { return isset( $items[ $u ] ); } ) ); if ( ! $ids ) { return ''; }
+	$empf = mxkt_unt_empf( $k ); $rg = array( 'immer' => 0, 'testen' => 2, 'auswahl' => 3 ); $r = array(); $fest = 0;
+	foreach ( $ids as $i => $u ) { $a = mxkt_unt_art( $k, $u ); if ( 'immer' === $a ) { $fest++; } $r[ $u ] = ( in_array( $u, $empf, true ) && 'immer' !== $a ? 1 : ( $rg[ $a ] ?? 2 ) ) * 100 + $i; }
+	asort( $r ); $wahl = count( $ids ) - $fest; $z = array(); $dk = 'color:#1b1530!important;-webkit-text-fill-color:#1b1530!important;';
+	foreach ( array_keys( $r ) as $u ) { $z[] = '<div class="mxpl-w">' . mxkt_uplan_zeile( $u, true ) . '<a href="' . esc_url( mxkt_ue_link( $u ) ) . '" style="display:inline-block;margin:0 0 8px 30px;font-size:.85rem;text-decoration:underline!important;color:#6b4f12!important;-webkit-text-fill-color:#6b4f12!important">So geht die Übung ›</a></div>'; }
+	$im = count( array_filter( array_intersect( $ids, mxkt_uplan_ids() ), function ( $u ) use ( $k ) { return 'immer' === mxkt_unt_art( $k, $u ); } ) ); // nur sagen, was wirklich im Plan steht
+	$tx = $im ? ( 1 === $im ? 'Eine Übung ist fest und steht schon in deinem Plan.' : $im . ' Übungen sind fest und stehen schon in deinem Plan.' ) : '';
+	if ( $wahl ) { $tx .= ( $tx ? ' ' : '' ) . ( 1 === $wahl ? ( $fest ? 'Eine weitere kannst du dazunehmen.' : 'Nimm sie in deinen Plan, wenn du sie üben möchtest.' ) : ( $wahl > 3 ? 'Such dir am besten eine oder zwei' . ( $fest ? ' weitere' : '' ) . ' aus, die dich ansprechen.' : 'Nimm dazu, was dich anspricht.' ) ); }
+	$zeig = count( $z ) > 6 ? max( 5, $fest ) : count( $z ); $rest = array_slice( $z, $zeig );
+	return '<details class="mxpl-wahl" id="mxpl-wahl"' . ( $offen ? ' open' : '' ) . ' style="background:#f3ead6!important;border:1px solid #d9b95f!important;border-radius:16px!important;padding:14px 16px!important;margin:0 0 10px!important;' . $dk . '"><summary style="cursor:pointer;font-weight:800;font-size:1.05rem;' . $dk . '">🏋 Deine Übungen zu dieser Lektion</summary>'
+		. '<p style="margin:8px 0 6px;' . $dk . '">' . esc_html( $tx ) . '</p><div class="mxpl-voll">' . mxkt_uplan_voll_html() . '</div><div class="mxpl-neu">' . implode( '', array_slice( $z, 0, $zeig ) )
+		. ( $rest ? '<details><summary style="cursor:pointer;font-weight:700;padding:10px 0;border-top:1px solid #e2daf5;' . $dk . '">Noch ' . count( $rest ) . ' Übungen zeigen</summary>' . implode( '', $rest ) . '</details>' : '' ) . '</div></details>';
+}
 function mxkt_kap_html( $k ) {
 	$items = mxkt_items(); $it = $items[ $k ] ?? null; if ( ! $it ) { return ''; }
 	$nm = mxkt_name(); $d = mxkt_kap_lesen( $k ); $n = count( $d['teile'] ); $st = mxkt_kap_norm( $k, mxkt_kap_stand( $k ) ); $c = mxkt_chat( $k );
@@ -595,6 +610,7 @@ function mxkt_kap_html( $k ) {
 	$uh = mxkt_hell( $ue || $zs ? mxkt_unt_ue_html( $k ) . mxkt_zuklappen_knopf() : '<p style="margin:0">Zu dieser Lektion gehören keine eigenen Übungen. Deine laufenden Übungen findest du im Training.</p>' );
 	$tr = mxkt_uplan_block(); // seit 1.955.0: Plan und Tagesgespräch direkt hier, ohne Seitenwechsel
 	foreach ( array( 'lt' => $lt, 'zus' => $zus, 'ue' => $uh, 'tr' => $tr ) as $p => $inh ) { $h .= '<div class="mxu-pan" id="mxu-p-' . $p . '"' . ( $auf === $p ? '' : ' hidden' ) . '>' . $inh . '</div>'; }
+	if ( $gelesen ) { $h .= mxkt_ue_wahl_html( $k, isset( $_GET['u'] ) && '' === mxkt_ue_offen( $k ) ); } // seit 1.978.0: Übungen selbst in den Plan nehmen
 	$h .= mxkt_unt_html( $k, isset( $_GET['u'] ) || ( $gelesen && ! $u['ende'] && ! $u['start'] && ! mxkt_unt_alt_fertig( $k ) ) || ( $u['start'] && ! $u['ende'] ) );
 	$nx = $fertig ? mxkt_kap_naechste( $k ) : null;
 	if ( $nx ) { $h .= '<a class="mxk-btn mxu-weiter" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $nx['id'] ) ) ) . '">Weiter: ' . esc_html( $nx['titel'] ) . ' ›</a>'; }
@@ -621,11 +637,12 @@ add_action( 'wp_ajax_mxkt_kap', function () {
 	$teil = $d['teile'][ $st['t'] ]; $ab = $teil['abschnitte'][ $st['a'] ] ?? null; if ( ! $ab ) { wp_send_json_error( 'Abschnitt nicht gefunden.' ); }
 	$li = mxkt_kap_lese_idx( $k ); $pos = array_search( $st['t'], $li, true );
 	if ( 0 === $st['a'] ) { $html .= '<div class="mxtf-step">Teil ' . ( (int) $pos + 1 ) . ' von ' . count( $li ) . ': ' . esc_html( mxkt_kap_teilname( $teil['titel'] ) ) . '</div>'; }
-	list( $text ) = mxkt_kap_vortrag( $k, $st['t'], $st['a'] );
-	$html .= mxkt_kap_blase_a( $text, $ab['h'] ); $st['a']++;
-	if ( $st['a'] >= count( $teil['abschnitte'] ) ) { $st['a'] = 0; $st['t']++; $st = mxkt_kap_norm( $k, $st ); if ( $st['t'] >= $n ) { $html .= mxkt_bubble( 'a', 'Das war der letzte Teil. Jetzt kommt dein Unterricht.' ); } }
+	// seit 1.978.0: pro Klick kommt der ganze Teil; wer vorher mitten in einem Teil aufgehört hat, bekommt den Rest davon
+	$pr = mxkt_kap_kopfzeile( $k, $st );
+	for ( $i = (int) $st['a']; $i < count( $teil['abschnitte'] ); $i++ ) { list( $text ) = mxkt_kap_vortrag( $k, $st['t'], $i ); $html .= mxkt_kap_blase_a( $text, $teil['abschnitte'][ $i ]['h'] ); }
+	$st['a'] = 0; $st['t']++; $st = mxkt_kap_norm( $k, $st ); if ( $st['t'] >= $n ) { $html .= mxkt_bubble( 'a', 'Das war der letzte Teil dieser Lektion.' ); }
 	mxkt_kap_stand_save( $k, $st );
-	wp_send_json_success( array( 'html' => $html, 'ui' => mxkt_kap_ui( $k, $st, true ), 'pr' => mxkt_kap_kopfzeile( $k, $st ), 'ende' => false ) );
+	wp_send_json_success( array( 'html' => $html, 'ui' => mxkt_kap_ui( $k, $st, true ), 'pr' => $pr, 'ende' => false ) );
 } );
 
 // Lehrtexte und Zusammenfassungen (Kurs › Lehrtexte): jede Lektion lädt ihren Lehrtext erst beim Aufklappen
@@ -767,6 +784,13 @@ function mxkt_uplan_ids() {
 	return $o;
 }
 function mxkt_uplan_tage( $id ) { $n = 0; foreach ( mxkt_item_log( $id ) as $x ) { if ( is_array( $x ) && 'nein' !== ( $x['g'] ?? 'ja' ) ) { $n++; } } return $n; }
+// Seit 1.978.0: freundlicher Hinweis ab 5 laufenden Übungen. Die vier aus Lektion 1.1, die immer nebenher laufen, zählen nicht mit. Gesperrt wird nichts.
+function mxkt_uplan_neben() { return array( 'e2p', 'k0e', 'k0s', 'k0b' ); }
+function mxkt_uplan_viele() { $n = count( array_diff( mxkt_uplan_ids(), mxkt_uplan_neben() ) ); return $n >= 5 ? $n : 0; }
+function mxkt_uplan_voll_html() {
+	$n = mxkt_uplan_viele(); if ( ! $n ) { return ''; }
+	return '<p style="margin:0 0 8px;padding:9px 12px;border-radius:12px;background:#fff7dc!important;border:1px solid #d9b95f;font-size:.92rem;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important">💛 Gerade laufen ' . $n . ' Übungen. Schließ am besten erst eine davon ab, bevor du eine neue dazunimmst. Oder leg eine mit „Pausieren“ zur Seite. Wenige Übungen, dafür regelmäßig, bringen dich weiter.</p>';
+}
 function mxkt_uplan_heute( $id ) { $x = mxkt_log()[ current_time( 'Y-m-d' ) ][ $id ] ?? null; return is_array( $x ) ? (string) ( $x['g'] ?? 'ja' ) : ''; }
 function mxkt_uplan_einheit( $it, $n ) { $na = 'technik' === ( $it['art'] ?? '' ); return $na ? ( 1 === $n ? 'Nacht' : 'Nächten' ) : ( 1 === $n ? 'Tag' : 'Tagen' ); }
 // Nach dem Unterricht: „Immer“ und Lunas Empfehlungen kommen in den Plan (ohne Einordnung alle Übungen der Lektion)
@@ -806,7 +830,8 @@ function mxkt_uplan_zeile( $id, $neu = false ) {
 		$tag = min( $soll, $n + ( '' === $g || 'nein' === $g ? 1 : 0 ) );
 		$st = '<small style="display:block;' . $gr . '">' . esc_html( ucfirst( 'technik' === $it['art'] ? 'Nacht' : 'Tag' ) . ' ' . $tag . ' von ' . $soll . ( 'nein' === $g ? ' · heute nicht' : ( 'ja' === $g || 'teil' === $g ? ' · heute erledigt' : '' ) ) ) . '</small>';
 		$bt = ( 'ja' === $g || 'teil' === $g ) ? '<button type="button" data-plan="weg" data-id="' . esc_attr( $id ) . '" style="' . $leise . '">Zurücknehmen</button>'
-			: '<button type="button" data-plan="ja" data-id="' . esc_attr( $id ) . '" style="' . $gold . '">✓ Erledigt</button>' . ( 'nein' === $g ? '' : ' <button type="button" data-plan="nein" data-id="' . esc_attr( $id ) . '" style="' . $leise . '">Nicht heute</button>' );
+			: '<button type="button" data-plan="ja" data-id="' . esc_attr( $id ) . '" style="' . $gold . '">✓ Erledigt</button>' . ( 'nein' === $g ? '' : ' <button type="button" data-plan="nein" data-id="' . esc_attr( $id ) . '" style="' . $leise . '">Nicht heute</button>' )
+				. ( $neu || mxkt_uplan_viele() ? ' <button type="button" data-plan="pause" data-id="' . esc_attr( $id ) . '" style="' . $leise . '">Pausieren</button>' : '' );
 	}
 	$ok = isset( $p['done'][ $id ] ) || 'ja' === $g || 'teil' === $g;
 	return '<div class="mxpl-r" data-id="' . esc_attr( $id ) . '" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 0;border-top:1px solid #e2daf5;' . $dk . '">'
@@ -818,7 +843,8 @@ function mxkt_uplan_html() {
 	foreach ( $ids as $id ) { $grp[ mxkt_zeit( $id, $items[ $id ] ) ][] = $id; $g = mxkt_uplan_heute( $id ); if ( 'ja' === $g || 'teil' === $g ) { $fertig++; } }
 	$dk = 'color:#1b1530!important;-webkit-text-fill-color:#1b1530!important;';
 	$o = '<p style="margin:0 0 2px;font-size:1.15rem;font-weight:800;' . $dk . '">📋 Mein Übungsplan</p><p style="margin:0 0 8px;font-size:.88rem;color:#4b4263!important;-webkit-text-fill-color:#4b4263!important">Heute, ' . esc_html( wp_date( 'l, j. F' ) ) . ( $ids ? ' · ' . $fertig . ' von ' . count( $ids ) . ' erledigt' : '' ) . '</p>';
-	if ( ! $ids ) { return $o . '<p style="margin:0;' . $dk . '">Gerade läuft keine Übung. Sobald du eine Lektion gelesen hast, kommen ihre festen Übungen von selbst hierher.</p>'; }
+	if ( ! $ids ) { return $o . '<p style="margin:0;' . $dk . '">Gerade läuft keine Übung. Sobald du eine Lektion gelesen hast, kommen ihre festen Übungen von selbst hierher. Weitere wählst du dort selbst aus.</p>'; }
+	$o .= mxkt_uplan_voll_html();
 	foreach ( array( 'morgen', 'tag', 'abend', 'nacht' ) as $z ) {
 		if ( empty( $grp[ $z ] ) ) { continue; }
 		$o .= '<p style="margin:10px 0 0;font-weight:800;' . $dk . '">' . ( $b[ $z ][0] ?? '' ) . ' ' . esc_html( $b[ $z ][1] ?? '' ) . '</p>';
@@ -911,11 +937,13 @@ add_action( 'wp_ajax_mxkt_uplan', function () {
 	if ( ! isset( $items[ $id ] ) || 'training' !== $items[ $id ]['typ'] ) { wp_send_json_error( 'Übung nicht gefunden.' ); }
 	if ( 'auf' === $w ) {
 		$p = mxkt_prog(); if ( ! isset( $p['done'][ $id ] ) ) { $p['aktiv'] = array_values( array_unique( array_merge( (array) ( $p['aktiv'] ?? array() ), array( $id ) ) ) ); $p['pause'] = array_values( array_diff( (array) ( $p['pause'] ?? array() ), array( $id ) ) ); mxkt_prog_save( $p ); }
+	} elseif ( 'pause' === $w ) { // zur Seite legen, die geübten Tage bleiben erhalten
+		$p = mxkt_prog(); $p['aktiv'] = array_values( array_diff( (array) ( $p['aktiv'] ?? array() ), array( $id ) ) ); $p['pause'] = array_values( array_unique( array_merge( (array) ( $p['pause'] ?? array() ), array( $id ) ) ) ); mxkt_prog_save( $p );
 	} elseif ( in_array( $w, array( 'ja', 'nein', 'weg' ), true ) ) {
 		if ( ! in_array( $id, mxkt_uplan_ids(), true ) ) { wp_send_json_error( 'Diese Übung läuft gerade nicht in deinem Plan.' ); }
 		mxkt_uplan_setzen( $id, $w );
 	} else { wp_send_json_error( 'Unbekannte Aktion.' ); }
-	wp_send_json_success( array( 'row' => mxkt_uplan_zeile( $id, ! empty( $_POST['neu'] ) ), 'plan' => mxkt_uplan_html() ) );
+	wp_send_json_success( array( 'row' => mxkt_uplan_zeile( $id, true ), 'plan' => mxkt_uplan_html(), 'voll' => mxkt_uplan_voll_html() ) );
 } );
 // Ein Skript für Plan und Tagesgespräch, auf jeder Seite nur einmal
 function mxkt_uplan_js() {
@@ -923,7 +951,7 @@ function mxkt_uplan_js() {
 	return '<script>(function(){if(window.mxktPlan)return;window.mxktPlan=1;var U=' . wp_json_encode( $ajax ) . ',N=' . wp_json_encode( $n_ ) . ';'
 		. 'function post(d,cb,er){var f=new FormData();f.append("_ajax_nonce",N);for(var k in d)f.append(k,d[k]);fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success)cb(j.data);else er(j&&j.data?j.data:"")}).catch(function(){er("Keine Verbindung. Bitte noch einmal.")})}'
 		. 'function plan(h){if(h===undefined)return;document.querySelectorAll(".mxpl-box").forEach(function(b){b.innerHTML=h})}'
-		. 'document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest("button[data-plan]"):null;if(b){e.preventDefault();var r=b.closest(".mxpl-r");var neu=r&&r.closest(".mxpl-neu")?1:0;b.disabled=true;post({action:"mxkt_uplan",id:b.getAttribute("data-id"),w:b.getAttribute("data-plan"),neu:neu},function(d){if(r&&neu){var t=document.createElement("div");t.innerHTML=d.row||"";if(t.firstChild)r.parentNode.replaceChild(t.firstChild,r)}plan(d.plan)},function(m){b.disabled=false;alert(m||"Das hat leider nicht geklappt.")});return}'
+		. 'document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest("button[data-plan]"):null;if(b){e.preventDefault();var id=b.getAttribute("data-id");b.disabled=true;post({action:"mxkt_uplan",id:id,w:b.getAttribute("data-plan"),neu:1},function(d){document.querySelectorAll(".mxpl-neu .mxpl-r").forEach(function(r){if(r.getAttribute("data-id")!==id)return;var t=document.createElement("div");t.innerHTML=d.row||"";if(t.firstChild)r.parentNode.replaceChild(t.firstChild,r)});document.querySelectorAll(".mxpl-voll").forEach(function(x){x.innerHTML=d.voll||""});plan(d.plan)},function(m){b.disabled=false;alert(m||"Das hat leider nicht geklappt.")});return}'
 		. 'var g=e.target&&e.target.closest?e.target.closest("button[data-tg]"):null;if(!g)return;e.preventDefault();var op=g.getAttribute("data-tg"),B=document.getElementById("mxtg-chat"),UI=document.getElementById("mxtg-ui"),Q=document.getElementById("mxtg-q"),q="";if(!B||!UI)return;if(op==="senden"){q=Q?Q.value.trim():"";if(!q)return;var u=document.createElement("div");u.className="mxtf-row u";var m=document.createElement("div");m.className="mxtf-m u";m.textContent=q;u.appendChild(m);B.appendChild(u);if(Q)Q.value=""}'
 		. 'UI.querySelectorAll("button").forEach(function(x){x.disabled=true});var w=document.createElement("div");w.className="mxtf-row a";w.innerHTML="<span class=\"mxtf-av mxtf-luna\">🌙</span><div class=\"mxtf-m a typ\"><i></i><i></i><i></i></div>";B.appendChild(w);'
 		. 'post({action:"mxkt_tagg",op:op,msg:q},function(d){w.parentNode.removeChild(w);var t=document.createElement("div");t.innerHTML=d.html||"";while(t.firstChild)B.appendChild(t.firstChild);UI.innerHTML=d.ui||"";plan(d.plan)},function(m2){w.parentNode.removeChild(w);var s=document.createElement("div");s.className="mxtf-step";s.textContent="Das hat leider nicht geklappt: "+m2;B.appendChild(s);UI.querySelectorAll("button").forEach(function(x){x.disabled=false})})})})();</script>';
