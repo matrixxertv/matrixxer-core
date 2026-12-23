@@ -51,7 +51,7 @@ return array(
 		array( 'Hier und Jetzt', 'Orientierung im Raum, Füße spüren, 5-4-3-2-1 mit den Sinnen' ),
 		array( 'Kleine Dosen', 'Nur ein bis zwei Minuten am Schweren bleiben, jede Dosis endet im Sicheren' ),
 	) ),
-	'verankern' => array( '🌱', 'Verankern und nachprüfen', 'Dazu misst Alma vorher und nachher, wie stark dich das Thema belastet, von 0 bis 10.', array(
+	'verankern' => array( '🌱', 'Verankern und Rückblick', 'Dazu misst Alma vorher und nachher, wie stark dich das Thema belastet, von 0 bis 10.', array(
 		array( 'Blick des Beobachters', 'Von außen auf sich schauen, zuerst in der dritten Person mit dem eigenen Vornamen' ),
 		array( 'Neuer Satz', 'Einen ehrlichen, stimmigen Satz in der Ich-Form finden' ),
 		array( 'Wechsel in die andere Version', 'Über Atem, Haltung, Bild und Satz in die Version gehen, in der das Thema gelöst ist' ),
@@ -61,7 +61,7 @@ return array(
 		array( 'Wenn-Dann-Übung', 'Ein klarer Auslöser und eine kleine Handlung für den Alltag' ),
 		array( 'Gegenteil-Experiment', 'Im Alltag bewusst das Gegenteil des alten Musters ausprobieren' ),
 		array( 'Integrationstest', 'Kann das Thema da sein, ohne mich zu steuern, und wie schnell bin ich danach wieder bei mir?' ),
-		array( 'Nachprüfung', 'Ein gelöstes Thema kommt nach 14 Tagen und nach weiteren 28 Tagen kurz zurück' ),
+		array( 'Späterer Rückblick', 'Nach 14 Tagen und nach weiteren 28 Tagen fragt Alma kurz nach, wie es dir mit dem Thema geht' ),
 	) ),
 	'deepdive' => array( '🤿', 'Zusätzliche Methoden im Deep Dive', '', array(
 		array( 'Alma spricht als Aspekt', 'Sie übernimmt die Rolle des Aspekts, man redet als Beobachter direkt mit ihm' ),

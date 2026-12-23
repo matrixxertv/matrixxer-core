@@ -1,7 +1,7 @@
 <?php
 /* Matrixxer Core – Modul: Meine Themen mit Alma (seit 1.974.0)
    Kein Kurs mehr: Jede Person wählt ein Oberthema und, wenn sie mag, ein Unterthema. Alma geht es in fünf Phasen durch:
-   Ankommen, Verstehen, Auflösen, Verankern, Prüfen. Beim Auflösen wählt sie ein bis drei passende Methoden aus ihrem Werkzeugkasten und wechselt, wenn eine nicht trägt.
+   Ankommen, Verstehen, Auflösen, Verankern, Rückblick. Beim Auflösen wählt sie ein bis drei passende Methoden aus ihrem Werkzeugkasten und wechselt, wenn eine nicht trägt.
    Statt Fortschritt gibt es je Thema einen Stand: offen, in Arbeit, integriert, dazu die Belastung vorher und nachher (0 bis 10).
    Die Themen selbst stehen in mxtf_programm() (72), die Erklärtexte in 72c und 72d. Außerdem hier: der Reiter „Methoden“ und „Ganz neu anfangen“ (nur Leitung). */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -130,7 +130,7 @@ function mxth_zahlen() { $n = array( 'arbeit' => 0, 'integriert' => 0 ); foreach
 // ---------------------------------------------------------------------------
 // Die fünf Phasen: array( Schlüssel, Name, Frage, Feld im Eintrag )
 // ---------------------------------------------------------------------------
-function mxth_phasen_namen() { return array( 'Ankommen', 'Verstehen', 'Auflösen', 'Verankern', 'Prüfen' ); }
+function mxth_phasen_namen() { return array( 'Ankommen', 'Verstehen', 'Auflösen', 'Verankern', 'Rückblick' ); }
 function mxth_schritte( $s, $wdh = false, $alt = array() ) {
 	if ( 'werkzeug' === ( $s['typ'] ?? '' ) ) { return array( array( 'wz', 'Gespräch', ( mxtf_zahl( $s['id'] ) ? 'Schön, dass du wieder da bist. Was schon in deiner Liste steht, habe ich im Blick.' : 'Schön, dass du da bist. Ich frage dich ein bisschen aus und halte alles für dich fest.' ) . "\n\n" . mxth_werkzeug_frage( $s ), '' ) ); }
 	$T = (string) $s['titel']; $N = mxth_phasen_namen(); $imp = trim( (string) ( $s['impuls'] ?? '' ) ); $erkl = trim( (string) ( $s['erkl'] ?? '' ) );
@@ -172,7 +172,7 @@ function mxth_prompt( $step, $s, $z ) {
 	$sw = function_exists( 'mxsw_thema' ) && ! empty( $s['schwer'] ) ? mxsw_thema( (string) $s['id'] ) : null; $schwer = function_exists( 'mxsw_ist_schwer' ) && mxsw_ist_schwer( (string) $s['id'] ); $panik = 'panik-erstarrung' === (string) $s['id'];
 	$dos = "\nDOSIERUNG BEI DIESEM SCHWEREN THEMA: Frage, bevor es in die Tiefe geht, einmal nach ihrem Platz (0 bis 10: innen eng und dicht bis ruhig und klar). Ab 6 geht es weiter. Bei 4 oder 5 kurz erden (lang ausatmen, Füße in den Boden, drei Dinge sehen) und behutsamer weitermachen. Bei 3 oder weniger heute nur stabilisieren (sicherer Ort, Anker) und ihr sagen, dass sie jederzeit hierher zurückkommen kann. Arbeite in kleinen Dosen von ein bis zwei Minuten, pendle zwischen dem Schweren und dem sicheren Ort, lass Szenen nur von außen ansehen und frage nie nach Details. Jede Dosis endet im Sicheren. Zeigt sich Überflutung (Zittern, Wegtreten, Leere, sehr kurze Antworten), verlangsame sofort und hol sie ins Hier und Jetzt.";
 	$zahl = "\nZAHL FESTHALTEN: Sobald {{NAME}} in dieser Phase die Zahl von 0 bis 10 nennt, schreibe ganz am Ende in eine eigene Zeile [ZAHL:n], mit ihrer Zahl statt n. Nur mit einer Zahl, die sie selbst zu dieser Frage genannt hat, nie mit einer Zeitangabe oder dem Platz. Fehlt sie, frage einmal kurz nach.";
-	$o = "\n\nTHEMEN-GESPRÄCH: Das ist kein Kurs und kein Programm. {{NAME}} hat sich dieses Thema selbst ausgesucht. Es gibt fünf Phasen (Ankommen, Verstehen, Auflösen, Verankern, Prüfen). Innerhalb einer Phase führst du ein echtes Gespräch in ihrem Tempo, eine Frage nach der anderen, kein Abfragen. Sag nie „Sitzung“, „Lektion“ oder „Kurs“, nenne es Thema oder Gespräch.";
+	$o = "\n\nTHEMEN-GESPRÄCH: Das ist kein Kurs und kein Programm. {{NAME}} hat sich dieses Thema selbst ausgesucht. Es gibt fünf Phasen (Ankommen, Verstehen, Auflösen, Verankern, Rückblick). Innerhalb einer Phase führst du ein echtes Gespräch in ihrem Tempo, eine Frage nach der anderen, kein Abfragen. Sag nie „Sitzung“, „Lektion“ oder „Kurs“, nenne es Thema oder Gespräch.";
 	if ( 'ph1' === $k ) {
 		$o .= "\nPHASE ANKOMMEN: Sie soll da sein und kurz sagen, was los ist. Kläre, wie sich das Thema bei ihr heute zeigt und was sie sich davon wünscht. Zwei bis drei Austausche genügen, noch nichts auflösen und nicht nach der Herkunft fragen." . $zahl;
 		if ( $sw && ! $panik ) { $o .= "\nHALT ZUERST: Baue mit ihr einen sicheren Ort und einen Anker (Geste, Wort oder Bild) auf, bevor ihr weitergeht. Hilfsfrage: " . $sw['ress']; }
@@ -190,10 +190,10 @@ function mxth_prompt( $step, $s, $z ) {
 	} elseif ( 'ph4' === $k || 'pp4' === $k ) {
 		$o .= 'ph4' === $k ? "\nPHASE VERANKERN: Zuerst der neue Satz: Lass sie ihn als Beobachter zuerst in der dritten Person mit dem eigenen Vornamen sagen, danach in der Ich-Form. Er muss ehrlich sein, nicht perfekt. Lass sie ihn kurz im Körper spüren. Erst danach die kleine Wenn-Dann-Übung für den Alltag." : "\nPHASE VERANKERN: Lass sie den Satz im Körper spüren (Haltung, Atem, Bild) und mit einer Geste oder einem Wort verbinden. Daraus wird die kleine Wenn-Dann-Übung.";
 	} elseif ( 'ix' === $k ) {
-		$o .= "\nPHASE PRÜFEN: Vergleiche ehrlich mit dem Anfang" . ( isset( $z['bv'] ) ? ' (Belastung am Anfang: ' . (int) $z['bv'] . ')' : '' ) . ". Fasse in zwei bis drei Sätzen zusammen, was sie erkannt hat, was sich gelöst hat, ihren neuen Satz und ihre Übung." . $zahl;
+		$o .= "\nPHASE RÜCKBLICK: Vergleiche ehrlich mit dem Anfang" . ( isset( $z['bv'] ) ? ' (Belastung am Anfang: ' . (int) $z['bv'] . ')' : '' ) . ". Fasse in zwei bis drei Sätzen zusammen, was sie erkannt hat, was sich gelöst hat, ihren neuen Satz und ihre Übung." . $zahl;
 	} elseif ( 'pp1' === $k ) { $o .= "\nPHASE ANKOMMEN: Es geht um einen Satz, der sie trägt, nicht um ein Problem. Hilf ihr, ihn in eigenen Worten zu formulieren." . $zahl;
 	} elseif ( 'pp2' === $k ) { $o .= "\nPHASE VERSTEHEN: Sammle mit ihr zwei bis drei echte Erlebnisse, die den Satz bestätigen, je konkreter, desto besser.";
-	} elseif ( 'pp5' === $k ) { $o .= "\nPHASE PRÜFEN: Fasse kurz zusammen, was den Satz trägt, und nenne ihren Anker." . $zahl; }
+	} elseif ( 'pp5' === $k ) { $o .= "\nPHASE RÜCKBLICK: Fasse kurz zusammen, was den Satz trägt, und nenne ihren Anker." . $zahl; }
 	return $o . "\nHat sie zu diesem Thema gerade nichts, ist das in Ordnung: Sag ihr, dass sie das Gespräch pausieren und oben jederzeit ein anderes Thema wählen kann.";
 }
 // Liest [ZAHL:n] aus Almas Antwort und entfernt die Marke. Gibt die Zahl zurück oder null.
@@ -236,7 +236,7 @@ function mxth_html() {
 	$D['eigen'] = $u; $o1 .= '<option value="eigen">✍️ Eigenes Thema</option>';
 	$h = mxth_css() . mxth_empfehlung_html() . '<div class="mxk-card"><h3 style="margin-top:0">Was möchtest du anschauen?</h3>'
 		. '<div class="mxth-g"><div><label for="mxth-o">Oberthema</label><select id="mxth-o">' . $o1 . '</select></div><div><label for="mxth-u">Unterthema (wenn du magst)</label><select id="mxth-u" disabled><option value="">Erst das Oberthema wählen</option></select></div></div>'
-		. '<p class="mxth-e" id="mxth-e">' . esc_html( $nm ) . ' geht dein Thema in fünf Phasen mit dir durch: Ankommen, Verstehen, Auflösen, Verankern, Prüfen. Du kannst jederzeit pausieren.</p>'
+		. '<p class="mxth-e" id="mxth-e">' . esc_html( $nm ) . ' geht dein Thema in fünf Phasen mit dir durch: Ankommen, Verstehen, Auflösen, Verankern, Rückblick. Du kannst jederzeit pausieren.</p>'
 		. '<p style="margin:12px 0 0"><button type="button" class="mxk-btn" id="mxth-los" disabled>Mit ' . esc_html( $nm ) . ' beginnen</button></p></div>';
 	$l = '';
 	foreach ( mxth_meine() as $id => $x ) {
