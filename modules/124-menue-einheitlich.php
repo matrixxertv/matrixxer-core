@@ -53,7 +53,7 @@ function mxum_ist_seelen( $a, $mp = '' ) {
 function mxum_gruppe( $a ) {
 	if ( function_exists( 'mxp_ansichten' ) && in_array( $a, mxp_ansichten(), true ) ) { return 'mp'; }
 	$m = array(
-		'durchlauf' => 'tag', 'zaehler' => 'z',
+		'durchlauf' => 'tag', 'zaehler' => 'relax', 'rc' => 'relax', // „zaehler“ zeigt heute nur noch die Relax-Seite, die Zähler selbst öffnen als Karte
 		'woche' => 'bc', 'programm' => 'bc', 'tagebuch' => 'bc', 'atmen' => 'relax', 'academy' => 'mp', // nur für Käufer, gehört zum Seelenportal
 		 'entdecken' => 'bc', 'flux' => 'bc', 'mediathek' => 'bc', 'geschenke' => 'bc', 'reise' => 'bc', 'ruhepol' => 'bc',
 		'privat' => 'lab', 'beobachter' => 'lab', 'selbsterkenntnis' => 'lab', 'nachtlabor' => 'lab', 'matrix' => 'lab', 'medial' => 'lab', 'traum' => 'lab',
@@ -270,7 +270,7 @@ function mxum_html( $uid ) {
 	// Welt: Mentor Portal, wenn der Bereich dazugehört oder (auf neutralen Seiten wie Mein Tag, Tools, Start) die gewählte Welt das Portal ist
 	$mp_ok = $adm || ( function_exists( 'mxp_ok' ) && mxp_ok() );
 	$wc = isset( $_COOKIE['mxn_welt'] ) ? sanitize_key( wp_unslash( $_COOKIE['mxn_welt'] ) ) : '';
-	$pw = $mp_ok && ! empty( $mp ) && ( 'mp' === $gr || ( 'm' === $wc && in_array( $gr, array( '', 'tag', 'z', 'tools' ), true ) ) );
+	$pw = $mp_ok && ! empty( $mp ) && ( 'mp' === $gr || ( 'm' === $wc && in_array( $gr, array( '', 'tag', 'z', 'relax', 'tools' ), true ) ) );
 	// --- Die Zeile
 	// Seelenportal (mp2): Deep Dive, AI Mind, Traumdeutung, Ruhepol, Analyse; alles andere im Mentor Portal gehört zu den Stargates (mp)
 	$gm = mxum_ist_seelen( $a, isset( $_GET['mp'] ) ? sanitize_key( wp_unslash( $_GET['mp'] ) ) : '' ) ? 'mp2' : $gr;
@@ -301,7 +301,7 @@ function mxum_html( $uid ) {
 		$n += 7;
 		$zp = str_replace( 'class="mxum ' . ( $pw ? 'mp' : 'bc' ) . ' mxum-pw', 'style="--mxn:' . $n . '" class="mxum ' . ( $pw ? 'mp' : 'bc' ) . ' mxum-pw', $zp );
 		$zp .= '</nav>';
-		$zp .= '<script>(function(){var g="' . esc_js( $gr ) . '",c=g==="mp"?"m":(g==="bc"||g==="lab"||g==="talk"||g==="relax"?"b":"");if(c)try{document.cookie="mxn_welt="+c+";path=/;max-age=31536000;SameSite=Lax"}catch(e){}})();</script>';
+		$zp .= '<script>(function(){var g="' . esc_js( $gr ) . '",c=g==="mp"?"m":(g==="bc"||g==="lab"||g==="talk"?"b":"");if(c)try{document.cookie="mxn_welt="+c+";path=/;max-age=31536000;SameSite=Lax"}catch(e){}})();</script>';
 	}
 
 	// --- BaseCamp

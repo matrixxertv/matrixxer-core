@@ -1454,6 +1454,8 @@ html body.mxum-an .mxum.mxum.mxum.mxum-pw .mxum-i.mxum-i.mxum-i i svg{width:22px
 html body.mxum-an .mxum.mxum.mxum.mxum-pw .mxum-i.mxum-i.mxum-i span,html body.mxum-an .mxum.mxum.mxum.mxum-pw .mxum-i.mxum-i.mxum-i.on span{font-size:10.5px!important;letter-spacing:-.2px;padding:0 2px!important;max-width:100%!important;white-space:nowrap}
 html body.mxum-an .mxum.mxum.mxum.mxum-pw .mxum-i.mxum-i.mxum-i em{top:-4px!important;right:-2px!important;min-width:16px!important;height:16px!important;font-size:10px!important}
 }
+/* 1.1000.4 Handy/App: der Punkt am aktiven Symbol steht unter der Schrift, nicht dahinter */
+@media(max-width:700px){html body.mxum-an .mxum.mxum.mxum.mxum-pw .mxum-i.mxum-i.mxum-i.on::after{bottom:-5px!important;width:5px!important;height:5px!important;margin-left:-2.5px!important}}
 /* 1.576.8 Eigene Symbole fuer Stargates (Portalring) und Seelenportal (Torbogen mit Seelenstern) in hellem Lila mit Schein */
 html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.mxum-m.mxum-m i.mxum-sv.mxum-sv{filter:drop-shadow(0 0 3px rgba(207,179,255,.9)) drop-shadow(0 0 7px rgba(184,144,255,.6))!important;color:#d9c4ff!important}
 html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.mxum-m.mxum-m i.mxum-sv.mxum-sv svg{width:24px!important;height:24px!important}
