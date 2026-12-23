@@ -280,10 +280,10 @@ function mxdk_alma_merken( $s ) {
 // Was in diesem Gespräch schon beantwortet ist, damit Alma es auch dann nicht noch einmal fragt, wenn es früher als vorgesehen kam
 function mxdk_beantwortet( $s ) {
 	$teil = mxdk_teil( $s ); $d = (array) ( $s['daten'] ?? array() ); $da = array(); $offen = array(); $still = array( 'spaeter', 'wo', 'datum', 'ausloeser', 'aspekt_name', 'thema', 'glaub_thema', 'g_bereiche', 'g_offen', 'g_stand', 'g_weiter', 'g_obersaetze' );
-	if ( 5 === $teil ) { $still[] = 'vereinbarung'; }
+	if ( 5 === $teil ) { $still[] = 'vereinbarung'; } if ( 3 === $teil ) { $still[] = 'g_kern'; }
 	$ord = array_keys( mxdk_sektionen( $teil ) ); $ph = (string) ( $s['ph'] ?? 'ankommen' );
 	foreach ( mxdk_sektionen( $teil ) as $k => $x ) { foreach ( $x[1] as $f ) { if ( in_array( $f, $still, true ) ) { continue; } if ( '' !== trim( (string) ( $d[ $f ] ?? '' ) ) ) { $da[] = $f; } elseif ( $k === $ph ) { $offen[] = $f; } } }
-	return ( $da ? "\nSCHON BEANTWORTET (frage danach nicht noch einmal, auch nicht mit anderen Worten): " . implode( ', ', $da ) . '.' : '' ) . ( $offen && 3 !== $teil ? "\nIn der Phase " . $ph . ' noch offen: ' . implode( ', ', $offen ) . '.' : '' );
+	return ( $da ? "\nSCHON BEANTWORTET (frage danach nicht noch einmal, auch nicht mit anderen Worten; sagt sie selbst etwas Neues dazu, trägst du es ein): " . implode( ', ', $da ) . '.' : '' ) . ( $offen && 3 !== $teil ? "\nIn der Phase " . $ph . ' noch offen: ' . implode( ', ', $offen ) . '.' : '' );
 }
 function mxdk_system_k( $s, $uid ) { $r = mxdk_system( $s, $uid ); if ( is_array( $r ) ) { $r[1] .= mxdk_beantwortet( $s ); } if ( ! empty( $s['vor'] ) && is_array( $r ) ) { $r[1] .= "\n\n" . $s['vor']; } return mxdk_alma_huelle( $r ); }
 function mxdk_heil_text( $s ) {
@@ -714,7 +714,7 @@ function mxdk_system( $s, $uid ) {
 	$req = array( 'ankommen' => array( 'staerke_vor' ), 'trigger' => array( 'was', 'aspekt' ), 'glaub' => array( 'glaubenssatz' ), 'ursprung' => array( 'glaub_staerke', 'beweis_dagegen' ), 'muster' => array( 'spiegel', 'warum', 'an_vergleich' ), 'integration' => array( 'a1', 'a2', 'a3', 'vereinbarung' ), 'verankern' => array( 'glaub_neu', 'wenn_dann', 'glaub_staerke_nach' ) );
 	$ordk = array_keys( mxdk_sektionen() ); $cix = (int) array_search( $s['ph'] ?? 'ankommen', $ordk, true ); $miss = array(); $dd = (array) ( $s['daten'] ?? array() );
 	foreach ( $req as $pk => $fs ) { if ( (int) array_search( $pk, $ordk, true ) < $cix || ( 'abschluss' === ( $s['ph'] ?? '' ) ) ) { foreach ( $fs as $f ) { if ( '' === trim( (string) ( $dd[ $f ] ?? '' ) ) ) { $miss[] = $pk . ':' . $f; } } } }
-	if ( $miss ) { $var .= 'Aus früheren Phasen fehlen noch (hole sie in deiner nächsten Antwort nach, bevor du weitergehst, frage dazu höchstens zweimal): ' . implode( ', ', $miss ) . ".\n"; }
+	if ( $miss && empty( $s['kurz'] ) ) { $var .= 'Aus früheren Phasen fehlen noch (hole sie in deiner nächsten Antwort nach, bevor du weitergehst, frage dazu höchstens zweimal): ' . implode( ', ', $miss ) . ".\n"; }
 	if ( ! empty( $s['hint'] ) ) { $var .= 'WICHTIG: ' . $s['hint'] . "\n"; }
 	$nu = mxdk_nu( $s ); $var .= 'Antworten der Person bisher: ' . $nu . ' von höchstens ' . mxdk_max_u() . ".\n" . ( $nu >= mxdk_max_u() - 10 ? "Führe jetzt zügig und sanft zum Abschluss, es bleiben nur noch wenige Antworten.\n" : '' ) . 'Aktuelle Phase: ' . ( $s['ph'] ?? 'ankommen' ) . ".\nHeute ist " . wp_date( 'Y-m-d' ) . ' (' . wp_date( 'd.m.Y' ) . ").\n";
 	$var .= "Bisher in diesem Deep Dive festgehalten: " . wp_json_encode( (object) (array) ( $s['daten'] ?? array() ), JSON_UNESCAPED_UNICODE );
@@ -760,13 +760,54 @@ function mxdk_zahl( $feld, $text ) {
 	$mx = mxdk_zahlfelder()[ $feld ] ?? 0; if ( ! $mx || ! preg_match( '/(?<![\d.,])(\d{1,3})(?![\d]|[.,]\d)/u', (string) $text, $m ) ) { return ''; }
 	$z = (int) $m[1]; return $z <= $mx && ( 5 !== $mx || $z > 0 ) ? (string) $z : '';
 }
+// Felder mit fester Auswahl: Schlüssel => Anzeigename (seit 1.996.3)
+function mxdk_auswahl( $feld ) {
+	if ( 'w_gegen' === $feld ) { return function_exists( 'mxbn_ws_gegen' ) ? mxbn_ws_gegen() : array(); }
+	if ( 'w_form' === $feld ) { return function_exists( 'mxbn_ws_formen' ) ? array_map( function ( $x ) { return $x[0]; }, mxbn_ws_formen() ) : array(); }
+	if ( 'w_stand' === $feld ) { return function_exists( 'mxbn_ws_stand' ) ? mxbn_ws_stand() : array(); }
+	if ( 'g_bereiche' === $feld || 'g_weiter' === $feld ) { return array_map( function ( $x ) { return $x[0]; }, mxgk_sonden() ); }
+	if ( 'g_stand' === $feld ) { return array( 'weiter' => 'Noch nicht ausgeschöpft', 'ausgeschoepft' => 'Ausgeschöpft' ); }
+	return array();
+}
+// Alma schreibt statt des Schlüssels manchmal eigene Worte („beschäftigen“ statt ablenken). Ohne gültigen Schlüssel stünde der Widerstand in keiner Liste, deshalb wird er hier gefunden; passt nichts, bleibt das Feld offen und Alma fragt.
+function mxdk_schluessel( $feld, $wert ) {
+	$o = mxdk_auswahl( $feld ); $n = function ( $t ) { return preg_replace( '/[^a-z ]/', '', strtr( mb_strtolower( trim( (string) $t ) ), array( 'ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'ß' => 'ss' ) ) ); }; $w = $n( $wert );
+	if ( ! $o || '' === $w ) { return $o ? '' : (string) $wert; }
+	foreach ( $o as $k => $l ) { if ( $w === $k || $w === $n( $l ) ) { return $k; } }
+	foreach ( $o as $k => $l ) { if ( false !== strpos( $w, $k ) || false !== strpos( $w, $n( $l ) ) ) { return $k; } }
+	$sy = 'w_form' === $feld ? array( 'ablenken' => 'beschaeftig|ablenk|handy|arbeit', 'starktun' => 'stark|ueberspiel|unberuehrt', 'leugnen' => 'leugn|so tun|tue so|waere nichts', 'rueckzug' => 'zurueckzieh|ziehe mich|zurueck|dicht', 'aufschieben' => 'aufschieb|spaeter|verschieb', 'betaeuben' => 'betaeub|essen|alkohol|serie', 'verdraengen' => 'verdraeng|wegschieb', 'zerdenken' => 'erklaer|analysier', 'gruebeln' => 'gruebel', 'kaempfen' => 'kaempf', 'schoenreden' => 'schoen', 'beschwichtigen' => 'schlimm' ) : ( 'w_stand' === $feld ? array( 'geloest' => 'geloest|aufgeloest|weg', 'leichter' => 'leicht|weich|besser', 'fest' => 'fest|gleich' ) : array() );
+	foreach ( $sy as $k => $re ) { if ( isset( $o[ $k ] ) && preg_match( '/' . $re . '/', $w ) ) { return $k; } }
+	return '';
+}
+// Die Person sagt, dass es reicht: „ende“ = zum Abschluss, „genug“ = zu diesem Teil fällt ihr nichts mehr ein. „Schluss machen“ bleibt beim Pegel-Wächter (Landung).
+function mxdk_genug( $text ) {
+	$t = mb_strtolower( trim( (string) $text ) ); if ( '' === $t || false !== strpos( $t, 'schluss machen' ) ) { return ''; }
+	if ( preg_match( '/\b(noch nicht|nicht) (\w+ ){0,3}(abschließen|aufhören|zum abschluss|fertig)/u', $t ) ) { return ''; }
+	if ( preg_match( '/für heute (reicht|genügt|ist es genug|genug)|(reicht|genügt)( es)?( mir)? für heute|genug für heute|(zum|den) abschluss (kommen|machen|gehen)|bereit für den abschluss|(möchte|will|würde)[^.!?]*\b(jetzt|heute|hier|bitte|gespräch|deep dive|station)\b[^.!?]*(abschließen|aufhören|beenden|zum ende kommen)\s*([.!?]|$)/u', $t ) ) { return 'ende'; }
+	return preg_match( '/(fällt|kommt) mir( \w+){0,3} (nichts|nicht)( mehr)?( ein)?\b|(nichts|nicht) mehr ein\b|(mehr|weiteres) (fällt|kommt) mir( \w+){0,3} nicht|mehr habe ich( \w+){0,3} nicht|das (war|ist|wäre) alles/u', $t ) ? 'genug' : '';
+}
+// Vor der KI-Runde: Sagt die Person, dass es reicht, oder sind in Station 3 am Stück genug Suchfragen gestellt, wechselt die App selbst die Phase. Allein auf die Anweisung verlässt sie sich nicht.
+function mxdk_vorlauf( $s, $text ) {
+	$teil = mxdk_teil( $s ); $ph = (string) ( $s['ph'] ?? 'ankommen' ); $d = (array) ( $s['daten'] ?? array() ); $g = '' !== $text ? mxdk_genug( $text ) : '';
+	$ab = mxdk_sektionen( $teil )['abschluss'][1]; $voll = true; foreach ( $ab as $f ) { if ( 'spaeter' !== $f && '' === trim( (string) ( $d[ $f ] ?? '' ) ) ) { $voll = false; } }
+	if ( 'abschluss' === $ph && mxdk_sagt_bereit( $text, $voll, '' !== trim( (string) ( $d['mitnehmen'] ?? '' ) ) ) ) { $s['hint'] = 'Sie ist bereit abzuschließen. Verabschiede dich warm in höchstens zwei Sätzen, stelle KEINE Frage mehr, lass vorschlaege leer und setze bereit auf true.'; return $s; }
+	if ( 'ende' === $g && 'abschluss' !== $ph ) {
+		$s['ph'] = 'abschluss'; $s['kurz'] = 1;
+		$s['hint'] = 'Sie möchte jetzt zum Abschluss kommen. Respektiere das sofort und sage in einem halben Satz, dass das gut ist. Stelle keine vertiefende Frage und keine Suchfrage mehr. Ihr seid in der Phase abschluss: Frage nur noch nach dem, was dort fehlt (' . implode( ', ', array_filter( $ab, function ( $f ) use ( $d ) { return 'spaeter' !== $f && 'g_weiter' !== $f && '' === trim( (string) ( $d[ $f ] ?? '' ) ); } ) ) . '), höchstens eine Frage.' . ( 3 === $teil ? ' Trage in g_weiter selbst ein, mit welcher Suchfrage es weitergeht, und in g_obersaetze die tragenden Sätze.' : '' );
+	} elseif ( 3 === $teil && ! empty( $s['kd'] ) && 'sammeln' === $ph && ( ( 'genug' === $g && mxdk_nu( $s ) >= 4 ) || mxgk_sonden_fertig( (string) ( $d['g_bereiche'] ?? '' ) ) >= 5 || mxdk_nu( $s ) + 1 >= 8 ) ) {
+		$s['ph'] = 'ordnen'; $s['hint'] = 'Die Suche ist für diesen Durchlauf fertig, ihr seid jetzt in der Phase ordnen. Halte ihre letzten Sätze noch fest, stelle aber KEINE Suchfrage mehr. Nenne ihr die zwei bis vier Sätze, die alle anderen tragen (g_obersaetze), und frage, ob das so stimmt. Trage in g_weiter ein, welche Suchfrage als Nächstes käme. Danach geht es in den Abschluss.';
+	} elseif ( 3 === $teil && ! empty( $s['kd'] ) && 'ordnen' === $ph && '' !== trim( (string) ( $d['g_obersaetze'] ?? '' ) ) ) {
+		$s['ph'] = 'abschluss'; $s['hint'] = 'Ihr seid jetzt in der Phase abschluss: keine Suchfragen mehr. Frage, welcher Satz für sie die meiste Kraft hat (g_kern), danach was sie mitnimmt (mitnehmen). Hat sie eines davon gerade gesagt, trage es ein und frage nur nach dem anderen.';
+	}
+	return $s;
+}
 // Felder, die die App nicht aus einer Antwort übernimmt: feste Listen, Zuordnungen und was der Aspekt oder Alma formuliert
 function mxdk_nicht_woertlich() { return array( 'aspekt', 'aspekt_name', 'datum', 'ausloeser', 'glaub_thema', 'glaub_quelle', 'thema', 'glaubenssatz', 'a1', 'a2', 'a3', 'an_aspekt', 'an_beobachter', 'an_wahres_selbst', 'an_vergleich', 'an_rueckfrage', 'an_uebung', 'w_gegen', 'w_gefuehl', 'w_form', 'w_aspekt', 'w_stand', 'g_thema', 'g_unter', 'g_bereiche', 'g_offen', 'g_stand', 'g_weiter', 'g_obersaetze', 'g_kern', 'p_stufe', 'spaeter' ); }
 // Alma hat nach genau diesem Feld gefragt, die Antwort aber nicht eingetragen: Zahl herauslesen oder die Worte der Person übernehmen
 function mxdk_antwort_fuer( $feld, $text ) {
 	if ( isset( mxdk_zahlfelder()[ $feld ] ) ) { return mxdk_zahl( $feld, $text ); }
 	$f = mxdk_felder()[ $feld ] ?? null; $t = trim( sanitize_textarea_field( (string) $text ) );
-	if ( ! $f || in_array( $feld, mxdk_nicht_woertlich(), true ) || false !== strpos( $t, '?' ) || count( preg_split( '/\s+/u', $t ) ) < 3 || preg_match( '/^(ja|nein|genau|stimmt|okay|ok|keine ahnung|wei(ß|ss) (ich )?nicht|ich wei(ß|ss)( es| das)? nicht|ich bin (mir )?(nicht sicher|unsicher|bereit)|nichts|später|weiter)\b/iu', $t ) ) { return ''; }
+	if ( ! $f || in_array( $feld, mxdk_nicht_woertlich(), true ) || false !== strpos( $t, '?' ) || count( preg_split( '/\s+/u', $t ) ) < ( in_array( $feld, array( 'gefuehl', 'koerper' ), true ) ? 1 : 3 ) || preg_match( '/^(ja|nein|genau|stimmt|okay|ok|keine ahnung|wei(ß|ss) (ich )?nicht|ich wei(ß|ss)( es| das)? nicht|ich bin (mir )?(nicht sicher|unsicher|bereit)|nichts|später|weiter)\b/iu', $t ) ) { return ''; }
 	return mb_substr( $t, 0, $f[1] );
 }
 // Der Wert vom Anfang bleibt stehen: Nennt sie später einen neuen, gehört er zu „nachher“. Nur wenn sie sich ausdrücklich verbessert, gilt der neue.
@@ -796,6 +837,7 @@ function mxdk_runde( $uid, $s, $text ) {
 	$msgs = (array) $s['msgs']; if ( '' !== $text ) { $msgs[] = array( 'r' => 'u', 't' => $text ); }
 	$teil = mxdk_teil( $s ); $los = array( 1 => 'Ich möchte einen Trigger verarbeiten (Deep Dive).', 2 => 'Ich möchte mir einen Aspekt in der Tiefe ansehen (Deep Dive 2: Die zwei Seiten).', 3 => 'Ich möchte meine Glaubenssätze herausarbeiten (Deep Dive 3: Alle Glaubenssätze).', 5 => 'Ich möchte ein Gespräch mit einem Aspekt führen (Aspektarbeit).', 6 => 'Ich möchte einen Widerstand ansehen und auflösen.' );
 	if ( 3 === $teil && '' !== trim( (string) ( $s['daten']['g_unter'] ?? '' ) ) ) { $los[3] = 'Ich möchte das Unterthema „' . $s['daten']['g_unter'] . '“ im Oberthema „' . ( $s['daten']['g_thema'] ?? '' ) . '“ herausarbeiten (Deep Dive 3: Alle Glaubenssätze).'; }
+	$s = mxdk_vorlauf( $s, $text );
 	$api = array( array( 'role' => 'user', 'content' => $los[ $teil ] ) );
 	$mt = count( $msgs ); $ms = $mt > 16 ? (int) ( ceil( ( $mt - 16 ) / 8 ) * 8 ) : 0; // Fenster rutscht in 8er-Schritten (Zwischenspeicher)
 	foreach ( array_slice( $msgs, $ms ) as $m ) {
@@ -817,7 +859,8 @@ function mxdk_runde( $uid, $s, $text ) {
 	$fl = mxdk_felder(); $d = (array) ( $s['daten'] ?? array() );
 	foreach ( (array) ( $j['daten'] ?? array() ) as $k => $v ) {
 		if ( ! isset( $fl[ $k ] ) || ! is_scalar( $v ) ) { continue; }
-		$v = mb_substr( trim( sanitize_textarea_field( (string) $v ) ), 0, $fl[ $k ][1] ); if ( '' !== $v ) { $d[ $k ] = $v; }
+		$v = mb_substr( trim( sanitize_textarea_field( (string) $v ) ), 0, $fl[ $k ][1] ); if ( in_array( $k, array( 'w_gegen', 'w_form', 'w_stand' ), true ) ) { $v = mxdk_schluessel( $k, sanitize_text_field( (string) ( $j['daten'][ $k ] ) ) ); }
+		if ( '' !== $v ) { $d[ $k ] = $v; }
 	}
 	$d = mxdk_anfang_halten( (array) ( $s['daten'] ?? array() ), $d, $text );
 	// Hat Alma zuletzt nach einem Feld gefragt und die Antwort jetzt nicht eingetragen, übernimmt die App sie
@@ -1176,7 +1219,7 @@ if(has){C.msgs.forEach(function(m){chat.appendChild(bubble(m.r,m.t))})}
 if(busy){var WT=["Alma überlegt …","Alma formuliert …","Alma nimmt sich einen Moment …","Alma spürt in deine Worte hinein …"];chat.appendChild(bubble("a",WT[((C&&C.msgs&&C.msgs.length)||0)%WT.length],"d"))}
 var vs=$("mxdl-vs");vs.innerHTML="";if(has&&!busy&&!C.fertig&&!rdy&&C.vs){C.vs.forEach(function(t){var b=el("button","",t);b.type="button";b.setAttribute("data-dl","chip");vs.appendChild(b)})}
 var ph=$("mxdl-ph");ph.innerHTML="";var pi=-1;if(has){L.forEach(function(g,i){if(g[0]===C.ph)pi=i});var ps=el("div","mxdl-phs");L.forEach(function(g,i){var c=el("span","mxdl-pc"+(i===pi&&!C.fertig?" on":"")+(i<pi||C.fertig?" ok":""),g[1]);ps.appendChild(c)});var pd=el("details","mxdl-phd"),pz=el("summary","mxdl-phz"),pb=el("span","mxdl-phb");pz.appendChild(el("span","mxdl-pht",C.fertig?"Abschluss erreicht":"Schritt "+(pi+1)+" von "+L.length+" · "+(L[pi]?L[pi][1]:"")));L.forEach(function(g,i){pb.appendChild(el("i",(i<pi||C.fertig)?"ok":(i===pi?"on":"")))});pz.appendChild(pb);if(typeof C.rest==="number")pz.appendChild(el("small","mxdl-phr","noch "+C.rest+" Antworten"));pz.setAttribute("title","Alle Schritte zeigen");pd.appendChild(pz);pd.appendChild(ps);pd.open=phAuf;pd.addEventListener("toggle",function(){phAuf=pd.open});ph.appendChild(pd)}
-var fb=$("mxdl-fest-b"),n=0;fb.innerHTML="";if(C&&C.daten){L.forEach(function(g,i){var box=el("div","mxdl-sec"+(i===pi&&!C.fertig?" on":""));box.appendChild(el("b",null,g[1]));var k=0;g[2].forEach(function(f){var v=C.daten[f[0]];if(v){n++;k++;var p=el("p");p.appendChild(el("small",null,f[1]));p.appendChild(document.createTextNode(v));box.appendChild(p)}});if(!k)box.appendChild(el("p","mxdl-leer","noch offen"));fb.appendChild(box)})}
+var fb=$("mxdl-fest-b"),n=0;fb.innerHTML="";if(C&&C.daten){L.forEach(function(g,i){var box=el("div","mxdl-sec"+(i===pi&&!C.fertig?" on":""));box.appendChild(el("b",null,g[1]));var k=0;g[2].forEach(function(f){var v=C.daten[f[0]];if(v&&f[2])v=String(v).split(/\s*,\s*/).map(function(x){return f[2][x]||x}).join(", ");if(v){n++;k++;var p=el("p");p.appendChild(el("small",null,f[1]));p.appendChild(document.createTextNode(v));box.appendChild(p)}});if(!k)box.appendChild(el("p","mxdl-leer","noch offen"));fb.appendChild(box)})}
 $("mxdl-fest-n").textContent="("+n+")";$("mxdl-fest").style.display=has?"block":"none";
 var d=(C&&C.daten)||{},sm=$("mxdl-sv"),tx="";if(has&&C.fest){var f=[];if(C.fest.t)f.push("Trigger");if(C.fest.a)f.push("Aspektwechsel");if(C.fest.g)f.push("Glaubenssatz");if(C.fest.v)f.push("Integration");if(C.fest.p)f.push("Aspekt-Profil");if(C.fest.gs)f.push(C.fest.gs+(C.fest.gs===1?" Glaubenssatz":" Glaubenssätze"));tx=f.length?"💾 Schon gespeichert: "+f.join(" · "):""}sm.textContent=tx;
 var hb=$("mxdl-heil"),hl=[];if(d.staerke_vor&&d.staerke_nach)hl.push("Belastung: "+d.staerke_vor+" → "+d.staerke_nach+" von 10");if(d.annahme_vor&&d.annahme_nach)hl.push("Sicherheit in die Annahme: "+d.annahme_vor+" → "+d.annahme_nach+" %");if(d.glaub_staerke&&d.glaub_staerke_nach)hl.push("Glaube an den alten Satz: "+d.glaub_staerke+" → "+d.glaub_staerke_nach+" von 5");if(d.p_vor&&d.p_nach)hl.push("Er steuert mich: "+d.p_vor+" → "+d.p_nach+" von 10");if(C&&C.teil===3&&C.fest&&C.fest.gs)hl.push(C.fest.gs+" Glaubenssätze festgehalten");hb.textContent=(has&&C.fertig&&hl.length)?"🌿 "+hl.join(" · "):"";hb.style.display=hb.textContent?"block":"none";var at=$("mxdl-atem");if(at)at.style.display=(has&&C.fertig)?"block":"none";
@@ -1209,7 +1252,7 @@ boot();
 })();</script>
 JS;
 	$fl = mxdk_felder(); $L = array(); $T = array();
-	foreach ( mxdk_teile() as $tn => $tx ) { $T[ $tn ] = $tx[0] . ' · ' . $tx[1]; $L[ $tn ] = array(); foreach ( mxdk_sektionen( $tn ) as $k => $sk ) { $fs = array(); foreach ( $sk[1] as $f ) { $fs[] = array( $f, ( 'aspekt' === $f && 1 !== $tn ) ? '🎭 Aspekt' : $fl[ $f ][0] ); } $L[ $tn ][] = array( $k, $sk[0], $fs ); } }
+	foreach ( mxdk_teile() as $tn => $tx ) { $T[ $tn ] = $tx[0] . ' · ' . $tx[1]; $L[ $tn ] = array(); foreach ( mxdk_sektionen( $tn ) as $k => $sk ) { $fs = array(); foreach ( $sk[1] as $f ) { $fs[] = array( $f, ( 'aspekt' === $f && 1 !== $tn ) ? '🎭 Aspekt' : $fl[ $f ][0], mxdk_auswahl( $f ) ? (object) mxdk_auswahl( $f ) : 0 ); } $L[ $tn ][] = array( $k, $sk[0], $fs ); } }
 	$j = function ( $x ) { return wp_json_encode( $x, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); };
 	$T[4] = 'Selbst eintragen · Die zwei Seiten';
 	return str_replace( array( '__U__', '__N__', '__L__', '__T__', '__I__' ), array( $j( admin_url( 'admin-ajax.php' ) ), $j( wp_create_nonce( 'mxbo' ) ), $j( (object) $L ), $j( (object) $T ), $j( $init ) ), $js );
