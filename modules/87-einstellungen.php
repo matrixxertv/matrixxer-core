@@ -514,7 +514,8 @@ function mxse_alias( $k, $s = '' ) {
 function mxse_stand( $uid ) {
 	$o = array(); $u = wp_get_current_user(); $em = (string) ( $u->user_email ?? '' ); if ( '' !== $em ) { $o['konto'] = $em; }
 	$ms = $GLOBALS['mxse_mail_stand'] ?? null; if ( is_array( $ms ) && $ms[1] ) { $o['mail'] = $ms[0] . ' von ' . $ms[1] . ' an'; }
-	if ( function_exists( 'mxht_items_roh' ) && function_exists( 'mxht_sichtbar' ) && function_exists( 'mxht_wahl' ) ) {
+	if ( function_exists( 'mxci_listenpunkte' ) && is_array( mxci_listenpunkte( $uid ) ) ) { $zn = mxci_listenzahl( $uid ); $o['heute'] = 1 === $zn ? '1 Punkt ausgewählt' : $zn . ' Punkte ausgewählt'; }
+	elseif ( function_exists( 'mxht_items_roh' ) && function_exists( 'mxht_sichtbar' ) && function_exists( 'mxht_wahl' ) ) {
 		$w = mxht_wahl( $uid ); $n = 0; $ids = array(); $zsid = array_fill_keys( mxse_zk_tag_sids( $uid ), 1 );
 		foreach ( (array) mxht_items_roh( $uid ) as $x ) { $sid = (string) ( $x['sid'] ?? '' ); if ( '' === $sid || isset( $ids[ $sid ] ) || isset( $zsid[ $sid ] ) ) { continue; } $ids[ $sid ] = 1; if ( mxht_sichtbar( $x, $w ) ) { $n++; } }
 		if ( $ids ) { $o['heute'] = $n . ' von ' . count( $ids ) . ' Punkten'; }
@@ -570,7 +571,7 @@ function mxse_bereiche( $uid, $auf = '', $s = '' ) {
 		if ( '' !== $rl ) { $ht = (string) preg_replace( '#<label class="mxht-ziel">.*?</label>#s', '', $ht ); }
 		// Die Punkte der Zähler stehen in der Kachel „Zähler“ (Reiter Mein Tag); beim Speichern dieser Liste behalten sie ihre Wahl
 		$ohne = '';
-		foreach ( mxse_zk_tag_sids( $uid ) as $zs ) { $ht = (string) preg_replace( '#<label><input type="checkbox" name="an\\[\\]" value="' . preg_quote( $zs, '#' ) . '"[^>]*>.*?</label>#s', '', $ht ); $ohne .= '<input type="hidden" name="ohne[]" value="' . esc_attr( $zs ) . '">'; }
+		foreach ( function_exists( 'mxci_listenpunkte' ) && is_array( mxci_listenpunkte( $uid ) ) ? array() : mxse_zk_tag_sids( $uid ) as $zs ) { $ht = (string) preg_replace( '#<label><input type="checkbox" name="an\\[\\]" value="' . preg_quote( $zs, '#' ) . '"[^>]*>.*?</label>#s', '', $ht ); $ohne .= '<input type="hidden" name="ohne[]" value="' . esc_attr( $zs ) . '">'; }
 		if ( '' !== $ohne ) { $ht = (string) preg_replace( '#<h4>(?:(?!</h4>).)*</h4>(?=\\s*(?:<h4>|<button class="mxk-btn"))#s', '', str_replace( 'class="mxht-ein">', 'class="mxht-ein">' . $ohne, $ht ) ); }
 		if ( $sa ) { $ht = $ab( 'liste', '☀️', 'Meine Liste', 'Was jeden Tag in „Mein Tag“ steht', $ht, 'satz' !== $s ) . $ab( 'satz', '🌟', 'Mein tragender Satz', $sa[0], $sa[1], 'satz' === $s ); }
 	} elseif ( $sa ) { $ht = $ab( 'satz', '🌟', 'Mein tragender Satz', $sa[0], $sa[1], 'satz' === $s ); }
@@ -751,9 +752,12 @@ function senden(f,dann){fetch(f.getAttribute("action")||location.href,{method:"P
 w.querySelectorAll(".mxse-p.sw form").forEach(function(f){if(f.hasAttribute("onsubmit")||f.closest("#mxse-hf")||f.closest(".mxse-tr"))return;var el=[].slice.call(f.elements),wahl=0,sub=0,ok=true;el.forEach(function(x){var t=(x.type||"").toLowerCase();if("checkbox"===t||"radio"===t){wahl++;if(x.hasAttribute("onchange"))ok=false}else if("submit"===t){sub++}else if("hidden"!==t&&"button"!==t&&"fieldset"!==t){ok=false}});if(!ok||!wahl||1!==sub)return;f.classList.add("mxse-auto");var z=0;function spaeter(){clearTimeout(z);z=setTimeout(function(){senden(f,function(){stand(f)})},350)}f.addEventListener("change",spaeter);f.addEventListener("click",function(e){if(e.target.closest("a[onclick],button[type=button]"))setTimeout(spaeter,30)});});
 // Stand auf der Kachel gleich mitziehen (ohne neu zu laden)
 function kz(k){var s=w.querySelector('button.mxse-k[data-k="'+k+'"] small.st');return s}
+// „Meine Liste“: die Zahl oben zählt beim Schalten sofort mit (sie ist gleich der Zahl in „Mein Tag“)
+function lz(p){var n=0,e=p.querySelector(".mxht-lz");p.querySelectorAll('.mxht-ein input[type=checkbox]').forEach(function(x){if(x.checked&&x.getAttribute("data-z")!=="0")n++});var t=(n===1?"1 Punkt":n+" Punkte")+" ausgewählt";if(e)e.textContent=t;return t}
+w.querySelectorAll(".mxse-p .mxht-ein").forEach(function(f){var p=f.closest(".mxse-p");if(!p.querySelector(".mxht-lz"))return;f.addEventListener("change",function(){lz(p)});f.addEventListener("click",function(e){if(e.target.closest("button[type=button]"))setTimeout(function(){lz(p)},0)})});
 function stand(f){var p=f.closest(".mxse-p");if(!p)return;var k=p.getAttribute("data-k"),s=kz(k);if(!s)return;
 if("mail"===k){var a=p.querySelectorAll(".mxse-sw input"),n=0;a.forEach(function(x){if(x.checked)n++});s.textContent=n+" von "+a.length+" an"}
-else if("heute"===k){var b=p.querySelectorAll('.mxht-ein input[type=checkbox]'),m=0;b.forEach(function(x){if(x.checked)m++});s.textContent=m+" von "+b.length+" Punkten"}
+else if("heute"===k){var b=p.querySelectorAll('.mxht-ein input[type=checkbox]'),m=0;b.forEach(function(x){if(x.checked)m++});s.textContent=p.querySelector(".mxht-lz")?lz(p):m+" von "+b.length+" Punkten"}
 else if("zaehler"===k){var c=p.querySelectorAll('.mxse-zp[data-zt="karte"] .mxse-sw input'),q=0;c.forEach(function(x){if(x.checked)q++});s.textContent=q+" von "+c.length+" angezeigt"}
 else if("teilen"===k){var r=p.querySelector('input[name=anon]:checked');if(r)s.textContent="1"===r.value?"Anonym":"Mit Vornamen"}}
 // Logbuch: Schalter speichern sofort (das ganze Formular), Textfelder weiter mit „Speichern“

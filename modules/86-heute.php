@@ -419,25 +419,33 @@ add_action( 'admin_post_mxht_einst', function () {
 	if ( function_exists( 'mxz_c' ) && function_exists( 'mxz_ziel_wahl' ) ) { foreach ( array( 'atem', 'meditation', 'reality', 'bewusst', 'dankbarkeit' ) as $zs ) { $cz = mxz_c( $zs ); if ( $cz && isset( $_POST[ 'ziel_' . $zs ] ) ) { $zm = (int) $_POST[ 'ziel_' . $zs ]; if ( in_array( $zm, mxz_ziel_wahl( $cz ), true ) ) { update_user_meta( $uid, 'mxz_ziel_' . $zs, $zm ); } } } }
 	$alt = get_user_meta( $uid, 'mxht_sel', true ); // Punkte, die heute nicht in der Liste sind, behalten ihre Wahl
 	if ( is_array( $alt ) ) { foreach ( (array) ( $alt['s'] ?? array() ) as $k => $v ) { if ( ! isset( $s[ $k ] ) ) { $s[ $k ] = (int) $v; $g[ $k ] = (string) ( $alt['g'][ $k ] ?? '' ); $d[ $k ] = (int) ( $alt['d'][ $k ] ?? 1 ); } } }
+	if ( ! empty( $_POST['ci'] ) && function_exists( 'mxci_feste_speichern' ) ) { $s = mxci_feste_speichern( $uid, $s, $an, $vor ); foreach ( $s as $k => $v ) { if ( ! isset( $g[ $k ] ) ) { $g[ $k ] = ''; } if ( ! isset( $d[ $k ] ) ) { $d[ $k ] = 1; } } }
 	update_user_meta( $uid, 'mxht_sel', array( 's' => $s, 'g' => $g, 'd' => $d, 'ts' => time() ) );
 	wp_safe_redirect( function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'heute', 'gespeichert' => 1 ) ) : home_url( '/' ) ); exit;
 } );
 function mxht_einst_html( $uid ) {
 	$w = mxht_wahl( $uid ); $gr = array();
 	foreach ( mxht_items_roh( $uid ) as $x ) { if ( ! empty( $x['sid'] ) ) { $gr[ mxht_gz( $x ) ][ $x['sid'] ] = $x; } }
+	// Mit Check-in: ein Schalter je Punkt in „Mein Tag“, was dort nicht als eigener Punkt steht, behält still seine Wahl
+	$lp = function_exists( 'mxci_listenpunkte' ) ? mxci_listenpunkte( $uid ) : null; $versteckt = ''; $kopf = '';
+	if ( is_array( $lp ) ) {
+		foreach ( $gr as $l ) { foreach ( $l as $sid => $x ) { if ( ! isset( $lp[ $sid ] ) ) { $versteckt .= '<input type="hidden" name="ohne[]" value="' . esc_attr( $sid ) . '">'; } } }
+		$gr = array(); foreach ( $lp as $sid => $x ) { $gr[ $x['g'] ][ $sid ] = $x; } $zn = mxci_listenzahl( $uid );
+		$versteckt .= '<input type="hidden" name="ci" value="1">'; $kopf = '<p class="mxht-lz" role="status" style="margin:0 0 6px;font-size:17px;font-weight:800">' . ( 1 === $zn ? '1 Punkt' : (int) $zn . ' Punkte' ) . ' ausgewählt</p>';
+	}
 	if ( ! $gr ) { return '<p class="mxk-small">Noch nichts in deiner Liste.</p>'; }
 	$ord = array_keys( mxht_gruppen() ); $ic = mxht_gruppen() + array( 'Weitere Bereiche' => '➕' );
 	$h = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="mxht-ein"><input type="hidden" name="action" value="mxht_einst">' . wp_nonce_field( 'mxht_einst', '_wpnonce', true, false )
 		. '<style>.mxht-ein label{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;gap:10px;align-items:flex-start!important;margin:6px 0!important;line-height:1.4;font-size:15px;text-align:left!important;width:100%!important;padding:0!important}.mxht-ein label>span{flex:1 1 auto;text-align:left!important}.mxht-ein input[type=checkbox]{width:22px!important;height:22px!important;flex:none!important;margin:1px 0 0 0!important;float:none!important;position:static!important}.mxht-ein h4{margin:14px 0 2px;font-size:16px}.mxht-ein .mxht-nb{display:flex;gap:8px;margin:8px 0}</style>'
-		. '<p class="mxk-small" style="margin:0 0 6px">Was soll in deiner Liste „Heute für dich“ stehen? Mit Haken steht es in der Liste, ohne Haken nicht. Punkte mit „neu“ sind erstmal aus. Alles, wo du etwas eintragen oder anklicken kannst, lässt sich hier wählen.</p>'
+		. $versteckt . $kopf . '<p class="mxk-small" style="margin:0 0 6px">Was soll in deiner Liste „Heute für dich“ stehen? Mit Haken steht es in der Liste, ohne Haken nicht. Punkte mit „neu“ sind erstmal aus. Alles, wo du etwas eintragen oder anklicken kannst, lässt sich hier wählen.</p>'
 		. '<div class="mxht-nb"><button type="button" class="mxk-btn mxk-btn2" onclick="this.closest(\'form\').querySelectorAll(\'input[type=checkbox]\').forEach(function(c){c.checked=true})">Alle an</button><button type="button" class="mxk-btn mxk-btn2" onclick="this.closest(\'form\').querySelectorAll(\'input[type=checkbox]\').forEach(function(c){c.checked=false})">Alle aus</button></div>';
 	foreach ( array_merge( $ord, array_diff( array_keys( $gr ), $ord ) ) as $g ) {
 		if ( empty( $gr[ $g ] ) ) { continue; }
-		if ( 'Zähler' === $g ) { foreach ( $gr[ $g ] as $sid => $x ) { $h .= '<input type="hidden" name="ohne[]" value="' . esc_attr( $sid ) . '">'; } continue; } // die Zähler stehen immer unten in der Zähler-Leiste, keine Auswahl mehr nötig; ihre bisherige Wahl bleibt erhalten
+		if ( 'Zähler' === $g && ! is_array( $lp ) ) { foreach ( $gr[ $g ] as $sid => $x ) { $h .= '<input type="hidden" name="ohne[]" value="' . esc_attr( $sid ) . '">'; } continue; } // die Zähler stehen immer unten in der Zähler-Leiste, keine Auswahl mehr nötig; ihre bisherige Wahl bleibt erhalten
 		$gu = mxht_gz_url( $g ); $h .= '<h4>' . ( '' !== $gu ? '<a href="' . esc_url( $gu ) . '" style="color:inherit;text-decoration:none">' : '' ) . esc_html( ( $ic[ $g ] ?? '•' ) . ' ' . $g ) . ( '' !== $gu ? ' &rsaquo;</a>' : '' ) . '</h4>';
 		foreach ( $gr[ $g ] as $sid => $x ) {
-			$an = isset( $w[ $sid ] ) ? (bool) $w[ $sid ] : empty( $x['aus'] );
-			$h .= '<label><input type="checkbox" name="an[]" value="' . esc_attr( $sid ) . '"' . ( $an ? ' checked' : '' ) . '><span>' . esc_html( $x['sl'] ?? $x['t'] ) . ( ! empty( $x['aus'] ) && ! isset( $w[ $sid ] ) ? ' <small>(neu)</small>' : '' ) . '</span></label>';
+			$an = is_array( $lp ) ? $x['an'] : ( isset( $w[ $sid ] ) ? (bool) $w[ $sid ] : empty( $x['aus'] ) ); $neu = is_array( $lp ) ? $x['neu'] : ! empty( $x['aus'] ) && ! isset( $w[ $sid ] ); $weg = is_array( $lp ) && ! $x['z'];
+			$h .= '<label><input type="checkbox" name="an[]" value="' . esc_attr( $sid ) . '"' . ( $an ? ' checked' : '' ) . ( $weg ? ' data-z="0"' : '' ) . '><span>' . esc_html( $x['sl'] ?? $x['t'] ) . ( $neu ? ' <small>(neu)</small>' : '' ) . ( $weg ? ' <small>(diese Woche schon erledigt)</small>' : '' ) . '</span></label>';
 		}
 		if ( in_array( $g, array( 'Relax', 'Zähler' ), true ) && function_exists( 'mxz_c' ) && function_exists( 'mxz_ziel' ) && function_exists( 'mxz_ziel_wahl' ) ) {
 			foreach ( ( 'Relax' === $g ? array( 'atem' => 'Atmen', 'meditation' => 'Meditieren' ) : array( 'reality' => 'Reality Check', 'bewusst' => 'Bewusst werden', 'dankbarkeit' => 'Dankbarkeit' ) ) as $zs => $zn ) {

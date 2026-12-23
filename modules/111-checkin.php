@@ -347,17 +347,64 @@ function mxci_abgewaehlt( $uid, $sids = array(), $namen = array() ) {
 	}
 	return $n > 0;
 }
+// Punkte, die es nur als Zeile im Check-in gibt, mit eigenem Schalter in „Meine Liste“ (seit 1.988.0): sid => array( Bereich, Name ). Ohne Wahl sind sie an.
+function mxci_feste( $uid ) {
+	if ( ! mxci_aktiv() ) { return array(); }
+	$sz = function_exists( 'mxtb_sz' ) ? mxtb_sz() : 'beide'; $o = array();
+	if ( 'abend' !== $sz ) { $o['ci_st'] = array( 'Logbuch', 'Stimmung und Energie' . ( 'beide' === $sz ? ' tagsüber' : '' ) ); }
+	if ( 'mittag' !== $sz ) { $o['ci_stab'] = array( 'Logbuch', 'Stimmung und Energie' . ( 'beide' === $sz ? ' abends' : '' ) ); }
+	$o['ci_frage'] = array( 'Logbuch', 'Frage des Tages' );
+	if ( function_exists( 'mxtb_ein' ) && mxtb_ein( 'mittel' ) && ! mxtb_ein( 'ernaehrung' ) ) { $o['lb_ernaehrung'] = array( 'Logbuch', 'Supplemente eingetragen' ); }
+	$o['ci_jetzt'] = array( 'Beobachter', 'Was ist gerade? (Aspektwechsel, Trigger, Reality Switch)' );
+	$o['ci_schlaf'] = array( 'Nachtlabor', 'Schlaf eingetragen' );
+	return $o;
+}
+function mxci_fest_an( $uid, $sid ) { $w = function_exists( 'mxht_wahl' ) ? (array) mxht_wahl( $uid ) : array(); return ! isset( $w[ $sid ] ) || ! empty( $w[ $sid ] ); }
+// Alle Schalter von „Meine Liste“, jeder steht für genau einen Punkt in „Mein Tag“: sid => array( g, sl, an, neu, z ). z = 0: an, steht aber gerade nicht da (Frage an FLUX, für diese Woche schon gestellt). null = kein Check-in
+function mxci_listenpunkte( $uid ) {
+	static $c = array(); if ( array_key_exists( $uid, $c ) ) { return $c[ $uid ]; }
+	if ( ! mxci_aktiv() || ! function_exists( 'mxht_items_roh' ) || ! function_exists( 'mxdd_im_zaehler' ) ) { return $c[ $uid ] = null; }
+	$w = (array) mxht_wahl( $uid ); $z = mxci_zeilen( $uid ); $o = array();
+	$roh = (array) mxht_items_roh( $uid ); $satzz = mxdd_hat_satzzaehler( array( array_filter( $roh, function ( $x ) use ( $uid, $w ) { return mxht_sichtbar( $x, $w ) && ! mxci_deckt( $x, $uid ) && ! mxdd_im_zaehler( $x, $uid ); } ) ) );
+	foreach ( mxci_feste( $uid ) as $sid => $f ) { $k = array( 'ci_st' => 'st', 'ci_stab' => 'stimmung', 'ci_frage' => 'frage', 'ci_jetzt' => 'jetzt', 'ci_schlaf' => 'schlaf', 'lb_ernaehrung' => 'ern' )[ $sid ]; $an = ! empty( $z[ $k ] ); $o[ $sid ] = array( 'g' => $f[0], 'sl' => $f[1], 'an' => $an, 'neu' => false, 'z' => 1 ); }
+	foreach ( $roh as $x ) {
+		$sid = (string) ( $x['sid'] ?? '' ); if ( '' === $sid || 'st_heute' === $sid || 'nl_iw' === $sid || isset( $o[ $sid ] ) ) { continue; }
+		$k = mxci_kachel_zeile( $x ); if ( 'jetzt' === $k || 'stimmung' === $k ) { continue; } // haben oben ihren eigenen Schalter
+		$da = mxht_sichtbar( $x, $w ); $g = mxht_gz( $x );
+		if ( '' !== $k ) { $an = ! empty( $z[ $k ] ) || $da; if ( 'satz' === $k && empty( $z[ $k ] ) && $satzz ) { continue; } }
+		else {
+			if ( mxci_deckt( $x, $uid ) || mxdd_im_zaehler( $x, $uid ) ) { continue; } // steht nur in der Zähler-Leiste oder doppelt
+			if ( 0 === strpos( $sid, 'zk_' ) && ! $da ) { continue; } // Zähler wählt man in der Kachel „Zähler“; hier stehen nur die, die gerade als Kachel in „Mein Tag“ sind
+			$an = $da;
+		}
+		$o[ $sid ] = array( 'g' => $g, 'sl' => (string) ( $x['sl'] ?? $x['t'] ), 'an' => $an, 'neu' => ! $an && ! empty( $x['aus'] ) && ! isset( $w[ $sid ] ), 'z' => mxht_weg( $x ) ? 0 : 1 );
+	}
+	return $c[ $uid ] = $o;
+}
+// Wie viele Punkte sind in „Meine Liste“ an? Gleich der Gesamtzahl in „Mein Tag“
+function mxci_listenzahl( $uid ) { $n = 0; foreach ( (array) mxci_listenpunkte( $uid ) as $x ) { if ( $x['an'] && $x['z'] ) { $n++; } } return $n; }
+// Beim Speichern von „Meine Liste“: Wahl der festen Zeilen dazunehmen. $s = bisherige neue Wahl (sid => 1/0), $an = angehakte sids, $vor = Wahl vor dem Speichern
+function mxci_feste_speichern( $uid, $s, $an, $vor ) {
+	$f = mxci_feste( $uid ); if ( ! $f ) { return $s; }
+	foreach ( $f as $sid => $x ) { if ( 'ci_jetzt' !== $sid ) { $s[ $sid ] = in_array( $sid, $an, true ) ? 1 : 0; } }
+	$tr = array( 'as_wechsel', 'as_trigger', 'rl_wechsel' ); $ja = in_array( 'ci_jetzt', $an, true ); $war = false; foreach ( $tr as $t ) { if ( ! empty( $s[ $t ] ) || ! empty( $vor[ $t ] ) ) { $war = true; } }
+	foreach ( $tr as $t ) { $s[ $t ] = $ja ? ( $war ? (int) ! empty( $vor[ $t ] ) : 1 ) : 0; }
+	if ( $ja && ! array_filter( array_intersect_key( $s, array_flip( $tr ) ) ) ) { foreach ( $tr as $t ) { $s[ $t ] = 1; } }
+	$lb = ! empty( $s['ci_st'] ) || ! empty( $s['ci_stab'] ) ? 1 : 0; // „Logbuch geführt“ (Haken am Planeten) folgt der Stimmung
+	foreach ( (array) mxht_items_roh( $uid ) as $x ) { if ( 'stimmung' === mxci_kachel_zeile( $x ) ) { $s[ (string) $x['sid'] ] = $lb; } }
+	return $s;
+}
 // Welche Zeilen stehen im Check-in? Schlüssel => true/false
 function mxci_zeilen( $uid ) {
 	static $c = array(); if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
 	$ein = function ( $b ) { return function_exists( 'mxtb_ein' ) && mxtb_ein( $b ); };
 	$wo = (array) mxci_wo_cfg( $uid );
 	return $c[ $uid ] = array(
-		'traum' => ! mxci_abgewaehlt( $uid, array(), array( 'Traum eingetragen' ) ), 'schlaf' => true, 'aspekt' => ! mxci_abgewaehlt( $uid, array( 'as_start' ) ),
-		'intention' => ! mxci_abgewaehlt( $uid, array( 'nl_a5' ) ), 'stimmung' => true, 'ern' => ( $ein( 'ernaehrung' ) || $ein( 'mittel' ) ) && ! mxci_abgewaehlt( $uid, array( 'lb_ernaehrung' ) ),
+		'traum' => ! mxci_abgewaehlt( $uid, array(), array( 'Traum eingetragen' ) ), 'schlaf' => mxci_fest_an( $uid, 'ci_schlaf' ), 'aspekt' => ! mxci_abgewaehlt( $uid, array( 'as_start' ) ),
+		'intention' => ! mxci_abgewaehlt( $uid, array( 'nl_a5' ) ), 'st' => mxci_fest_an( $uid, 'ci_st' ), 'stimmung' => mxci_fest_an( $uid, 'ci_stab' ), 'ern' => ( $ein( 'ernaehrung' ) || $ein( 'mittel' ) ) && mxci_fest_an( $uid, 'lb_ernaehrung' ),
 		'lb' => function_exists( 'mxln_lb_an' ) && mxln_lb_an( $uid ),
 		'jetzt' => function_exists( 'mxjz_jt' ) && mxjz_jt( $uid ), 'zy' => function_exists( 'mxdd_zyklus_daten' ) && $ein( 'zyklus' ) && ! mxci_abgewaehlt( $uid, array( 'lb_zyklus' ) ),
-		'satz' => function_exists( 'mxjz_sz' ) && null !== mxjz_sz( $uid ), 'tb' => function_exists( 'mxjz_tb_an' ) && mxjz_tb_an( $uid ), 'frage' => true, 'wo' => ! empty( $wo['w'] ) && ! mxci_abgewaehlt( $uid, array( 'wb_woche' ), array( 'Wochen-Journal geschrieben' ) ),
+		'satz' => function_exists( 'mxjz_sz' ) && null !== mxjz_sz( $uid ), 'tb' => function_exists( 'mxjz_tb_an' ) && mxjz_tb_an( $uid ), 'frage' => mxci_fest_an( $uid, 'ci_frage' ), 'wo' => ! empty( $wo['w'] ) && ! mxci_abgewaehlt( $uid, array( 'wb_woche' ), array( 'Wochen-Journal geschrieben' ) ),
 	);
 }
 // Welche Zeile deckt einen Punkt aus „Mein Tag“ ab? '' = keine
@@ -377,7 +424,8 @@ add_filter( 'mxht_items', function ( $o, $uid ) {
 function mxci_deckt( $x, $uid ) {
 	if ( ! mxci_aktiv() ) { return false; }
 	$sl0 = (string) ( $x['sl'] ?? '' ); if ( 0 === strpos( (string) ( $x['sid'] ?? '' ), 'tr_' ) && 'Dankbar gewesen' === $sl0 ) { return true; } // der Zähler Dankbarkeit steht unten in der Zähler-Leiste
-	$k = mxci_kachel_zeile( $x ); if ( '' !== $k ) { return ! empty( mxci_zeilen( $uid )[ $k ] ); }
+	$k = mxci_kachel_zeile( $x ); if ( 'stimmung' === $k || 'nl_iw' === (string) ( $x['sid'] ?? '' ) ) { return true; } // Stimmung hat ihre eigenen Zeilen, „Intention wiederholen“ steckt in der Zeile Intention; abgewählt gibt es dafür auch keine Kachel
+	if ( '' !== $k ) { return ! empty( mxci_zeilen( $uid )[ $k ] ); }
 	$sid = (string) ( $x['sid'] ?? '' );
 	if ( 0 === strpos( $sid, 'dy_' ) ) { // Tägliche Praxis, die es schon als eigenen Punkt gibt
 		$n = trim( (string) ( $x['sl'] ?? '' ) );
@@ -386,35 +434,30 @@ function mxci_deckt( $x, $uid ) {
 	}
 	return false;
 }
-// Zählende Zeilen des Check-ins: array( erledigt, gesamt ). Das Tagebuch zählt wie auf der Seite nicht mit.
+// Zählende Zeilen des Check-ins: array( erledigt, gesamt ), genau wie das Skript auf der Seite zählt.
 function mxci_zahl( $uid ) {
 	$z = mxci_zeilen( $uid ); $feld = function ( $x ) { $x = json_decode( (string) wp_json_encode( $x ), true ); return is_array( $x ) ? $x : array(); }; // Objekte im Stand zu Feldern machen
 	$m = function_exists( 'mxmr_stand' ) ? $feld( mxmr_stand( $uid ) ) : array(); $mo = (array) ( $m['ok'] ?? array() );
 	$j = function_exists( 'mxjz_stand' ) ? $feld( mxjz_stand( $uid ) ) : array(); $jo = (array) ( $j['ok'] ?? array() ); $jz = mxci_jetzt(); $ab = 'a' === $jz; $l = array();
-	$hn = mxci_hn_norm( $uid ); $p = function ( $k, $v ) use ( &$l, $hn ) { $l[] = (bool) $v || in_array( $k, $hn, true ); }; // „Heute nicht“ zählt als erledigt
-	if ( $z['traum'] ) { $p( 'traum', ! empty( $mo['traum'] ) ); } $p( 'schlaf', ! empty( $mo['schlaf'] ) );
+	$hr = mxci_hn( $uid ); $hn = array_merge( array_diff( mxci_hn_norm( $uid ), array( 'stimmung' ) ), array_intersect( $hr, array( 'st', 'stimmung' ) ) ); /* Tagsüber und Abends sind zwei Zeilen mit je eigenem „Heute nicht“ */ $p = function ( $k, $v ) use ( &$l, $hn ) { $l[] = (bool) $v || in_array( $k, $hn, true ); }; // „Heute nicht“ zählt als erledigt
+	if ( $z['traum'] ) { $p( 'traum', ! empty( $mo['traum'] ) ); } if ( $z['schlaf'] ) { $p( 'schlaf', ! empty( $mo['schlaf'] ) ); }
 	if ( $z['aspekt'] ) { $p( 'aspekt', ! empty( $mo['aspekt'] ) ); } if ( $z['intention'] ) { $p( 'intention', ! empty( $mo['intention'] ) && ( ! function_exists( 'mxmr_iw_heute' ) || mxmr_iw_heute( $uid ) >= mxmr_iw_ziel() ) ); } // erst gesetzt und oft genug wiederholt
-	$cm = (array) ( $j['c']['mittag'] ?? array() ); $sz = function_exists( 'mxtb_sz' ) ? mxtb_sz() : 'beide'; if ( 'abend' !== $sz ) { $p( 'st', ! empty( $cm['st'] ) || ! empty( $cm['en'] ) ); } if ( 'mittag' !== $sz ) { $p( 'stimmung', ! empty( $jo['stimmung'] ) ); } // seit 1.575.2 zwei Zeilen: Tagsüber und Abends
+	$cm = (array) ( $j['c']['mittag'] ?? array() ); $sz = function_exists( 'mxtb_sz' ) ? mxtb_sz() : 'beide'; if ( 'abend' !== $sz && $z['st'] ) { $p( 'st', ! empty( $cm['st'] ) || ! empty( $cm['en'] ) ); } if ( 'mittag' !== $sz && $z['stimmung'] ) { $p( 'stimmung', ! empty( $jo['stimmung'] ) ); } // seit 1.575.2 zwei Zeilen: Tagsüber und Abends
 	if ( $z['ern'] ) { $p( 'ern', (bool) array_filter( (array) ( $j['ml'] ?? array() ) ) || (bool) array_filter( array_intersect_key( (array) ( $j['nm'] ?? array() ), array( 0 => 1, 1 => 1, 2 => 1 ) ) ) || ! empty( $j['sn'] ) || array_sum( array_map( 'intval', (array) ( $j['su'] ?? array() ) ) ) > 0 ); }
 	if ( $z['lb'] ) { $p( 'lb', ! empty( $j['lb'] ) ); }
 	if ( ! empty( $z['zy'] ) && function_exists( 'mxht_items' ) ) { $zo = false; foreach ( (array) mxht_items( $uid ) as $it ) { if ( 'lb_zyklus' === (string) ( $it['sid'] ?? '' ) ) { $zo = function_exists( 'mxdd_ok' ) ? mxdd_ok( $it, $uid ) : ! empty( $it['ok'] ); break; } } $p( 'zy', $zo ); } // seit 1.529.1 zählt der Zyklus mit (eingetragen oder „Heute nicht“), sonst stand „Körper erledigt“ trotz offenem Zyklus
 	if ( $z['jetzt'] ) { $p( 'jetzt', ! empty( $j['nm'][ $ab ? 12 : 11 ] ) || (int) ( $j['jn'][ $ab ? 'a' : 't' ] ?? 0 ) > 0 ); }
 	if ( $z['satz'] ) { $q = (array) mxjz_sz( $uid ); $p( 'satz', (int) ( $q['n'] ?? 0 ) >= (int) ( $q['z'] ?? 10 ) ); }
-	$p( 'frage', ! empty( $jo['frage'] ) ); if ( $z['intention'] && ! function_exists( 'mxmr_stand' ) ) { $p( 'intention', ! empty( $jo['intention'] ) ); } // seit 1.491.0 nur noch eine Zeile „Meine Intention“
+	if ( $z['tb'] ) { $p( 'tb', (int) ( $j['tbn'] ?? 0 ) > 0 ); }
+	if ( $z['frage'] ) { $p( 'frage', ! empty( $jo['frage'] ) ); } if ( $z['intention'] && ! function_exists( 'mxmr_stand' ) ) { $p( 'intention', ! empty( $jo['intention'] ) ); } // seit 1.491.0 nur noch eine Zeile „Meine Intention“
 	if ( $z['wo'] ) { $p( 'wo', ! empty( ( (array) mxci_wo_cfg( $uid ) )['ok'] ) ); }
 	return array( count( array_filter( $l ) ), count( $l ) );
 }
 // Die eine Zahl: Zeilen des Check-ins plus die Kacheln, die darunter noch stehen
 add_filter( 'mxht_zahlen', function ( $r, $uid ) {
-	if ( ! mxci_aktiv() || ! function_exists( 'mxht_items' ) ) { return $r; }
+	if ( ! mxci_aktiv() || ! function_exists( 'mxdd_gruppen' ) ) { return $r; }
 	try {
-		$it = (array) mxht_items( $uid ); $satz = false; foreach ( $it as $x ) { $y = (string) ( $x['sid'] ?? '' ); if ( 0 === strpos( $y, 'zk_' ) && false !== stripos( (string) ( $x['t'] ?? '' ), 'satz' ) ) { $satz = true; } }
-		$ok = 0; $tot = 0;
-		foreach ( $it as $x ) {
-			$sid = (string) ( $x['sid'] ?? '' ); if ( 'st_heute' === $sid || mxci_deckt( $x, $uid ) ) { continue; }
-			if ( 'g_satz' === $sid && function_exists( 'mxdd_hat_satzzaehler' ) && function_exists( 'mxht_gruppiert' ) && mxdd_hat_satzzaehler( mxht_gruppiert( $uid ) ) ) { continue; }
-			$tot++; if ( function_exists( 'mxdd_ok' ) ? mxdd_ok( $x, $uid ) : ! empty( $x['ok'] ) ) { $ok++; }
-		}
+		list( $ok, $tot ) = mxdd_gruppen_zahl( mxdd_gruppen( $uid ), $uid );
 		list( $a, $b ) = mxci_zahl( $uid );
 		return array( $ok + $a, $tot + $b, $tot + $b - $ok - $a );
 	} catch ( \Throwable $e ) { return $r; }
