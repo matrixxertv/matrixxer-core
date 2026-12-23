@@ -135,10 +135,12 @@ function mxdk_max_u() { return 50; }
 function mxdk_max_tag() { return 120; }
 function mxdk_max_starts() { return 8; }
 function mxdk_max_text() { return 600; }
-function mxdk_tag_pruefen( $uid, $start ) {
+// Ein kompletter Durchlauf am Stück darf nie am Tageslimit zerbrechen: Dort gilt eine eigene, höhere Grenze (seit 1.996.2)
+function mxdk_max_tag_kd() { return 260; }
+function mxdk_tag_pruefen( $uid, $start, $kd = false ) {
 	$t = get_user_meta( $uid, 'mxdl_tag', true ); $t = is_array( $t ) ? $t : array(); $h = wp_date( 'Y-m-d' ); $x = is_array( $t[ $h ] ?? null ) ? $t[ $h ] : array( 'c' => 0, 's' => 0 );
-	if ( (int) $x['c'] >= mxdk_max_tag() ) { return 'Für heute ist das Limit an KI-Antworten erreicht. Alles bisher Festgehaltene ist schon in deinen Reitern gespeichert. Morgen geht es weiter.'; }
-	if ( $start && (int) $x['s'] >= mxdk_max_starts() ) { return 'Für heute sind genug Deep Dives gestartet. Morgen geht es weiter.'; }
+	if ( (int) $x['c'] >= ( $kd ? mxdk_max_tag_kd() : mxdk_max_tag() ) ) { return 'Für heute ist das Limit an KI-Antworten erreicht. Alles bisher Festgehaltene ist schon in deinen Reitern gespeichert. Morgen geht es weiter.'; }
+	if ( $start && (int) $x['s'] >= mxdk_max_starts() * ( $kd ? 2 : 1 ) ) { return 'Für heute sind genug Deep Dives gestartet. Morgen geht es weiter.'; }
 	return '';
 }
 function mxdk_tag_zaehlen( $uid, $start ) {
@@ -234,7 +236,7 @@ function mxdk_faden_daten( $teil, $k ) {
 }
 function mxdk_faden_auftrag( $teil, $k, $d ) {
 	$leer = array(); foreach ( mxdk_felder_teil( $teil ) as $f => $x ) { if ( empty( $d[ $f ] ) && 'spaeter' !== $f ) { $leer[] = $f; } }
-	$t = "KOMPLETTER DEEP DIVE AM STÜCK (geht den Regeln und Abläufen oben vor): Alle fünf Stationen gehören zu EINEM Gespräch über EIN Thema. Setze genau dort an, wo die letzte Station aufgehört hat, in einem einzigen Übergangssatz, ohne neue Vorstellung.\n"
+	$t = "KOMPLETTER DEEP DIVE AM STÜCK (geht den Regeln und Abläufen oben vor): Alle fünf Stationen gehören zu EINEM Gespräch über EIN Thema. Setze genau dort an, wo die letzte Station aufgehört hat, in einem einzigen Übergangssatz. Ihr seid mitten im Gespräch: keine Begrüßung, kein „Schön, dass du da bist“, kein „Ich bin Alma“, und frage nicht, wie der Aspekt heißen soll. Deine erste Nachricht endet gleich mit der ersten inhaltlichen Frage.\n"
 		. "- Was oben oder in „festgehalten“ steht, ist erarbeitet. Frage es nicht noch einmal und fasse es nicht erneut zusammen, sondern vertiefe es. Passt etwas nicht mehr, verbessert sie es und du trägst die neue Fassung ein.\n"
 		. "- Nichts wird ausgelassen: Jedes noch leere Feld dieser Station wird erarbeitet. Gibt eine Antwort mehrere Felder her, trägst du alle ein, statt sie einzeln abzufragen. Noch leer: " . implode( ', ', $leer ) . ".\n"
 		. "- Tiefe geht vor Tempo. Bewegt sie etwas oder möchte sie irgendwo länger bleiben, bleibst du dort, so lange sie will. Drängle nie und sprich nie über Zeit oder Zahl der Fragen.\n"
@@ -254,12 +256,12 @@ function mxdk_faden_auftrag( $teil, $k, $d ) {
 // Steht bei jeder Antwort ganz am Schluss der Anweisung (seit 1.990.0): Weiter vorn ging die Form im langen Text unter, dann kam nur Fließtext und nichts wurde festgehalten.
 function mxdk_schluss() {
 	return "\n\nBEVOR DU ANTWORTEST (das geht allem anderen vor):\n"
-		. "1. Stelle genau EINE Frage, mit nur einem Fragezeichen in der ganzen Nachricht. Frage nichts, was in diesem Gespräch schon gesagt oder oben festgehalten ist.\n"
+		. "1. Stelle genau EINE Frage, mit nur einem Fragezeichen in der ganzen Nachricht. Frage nichts, was in diesem Gespräch schon gesagt oder oben festgehalten ist. Frage nie nach Ort oder Tag des Ereignisses.\n"
 		. "2. Sprich nur über das, was die Person in diesem Gespräch (oder in den Stationen dieses Durchlaufs, falls sie oben stehen) selbst gesagt hat. Nenne keine Namen und keine Menschen, die sie hier nicht selbst genannt hat. Sage nie, dass du etwas von ihr schon kennst oder dass etwas bei ihr öfter vorkommt.\n"
 		. "3. Gib in vorschlaege 2 bis 4 kurze Antworten, wenn sie etwas auswählen kann (Aspekt, Auslöser, Gefühl, Körperstelle, Satz, Thema). Erkläre einen Fachbegriff beim ersten Mal in einem halben Satz.\n"
-		. "4. Lies ihre letzte Nachricht noch einmal: Jede Angabe, die zu einem Feld passt, kommt in daten, auch wenn du nicht danach gefragt hast oder mehrere in einem Satz stehen (Zahlen nie vergessen). Deine eigenen Vorschläge zählen erst, wenn sie einen davon gewählt hat. Fragst du nach einer Zahl, steht der Name des Feldes in zahl, sonst bleibt zahl leer. Hat die aktuelle Phase, was sie braucht, setze phase auf die nächste. Schreibe jede Angabe in daten in der Ich-Form der Person (ich, mir, mein), als hätte sie es selbst aufgeschrieben, nie mit „sie“ oder „ihr“: nicht „Freundinnen fragen sie um Rat“, sondern „Freundinnen fragen mich um Rat“. Nur in a1, a2 und a3 spricht der Aspekt selbst („Ich will dich davor schützen, dass …“).\n"
+		. "4. Lies ihre letzte Nachricht noch einmal: Jede Angabe, die zu einem Feld passt, kommt in daten, auch wenn du nicht danach gefragt hast oder mehrere in einem Satz stehen (Zahlen nie vergessen). Deine eigenen Vorschläge zählen erst, wenn sie einen davon gewählt hat. In frage steht der Name des einen Feldes, nach dem deine Frage fragt (zum Beispiel spiegel oder staerke_vor), sonst bleibt frage leer. Die Angaben vom Anfang (staerke_vor, annahme_vor, glaub_staerke, p_vor) änderst du nie, wenn sich der Wert später bessert, dafür gibt es die Felder mit „nach“. Hat die aktuelle Phase, was sie braucht, setze phase auf die nächste. Schreibe jede Angabe in daten in der Ich-Form der Person (ich, mir, mein), als hätte sie es selbst aufgeschrieben, nie mit „sie“ oder „ihr“: nicht „Freundinnen fragen sie um Rat“, sondern „Freundinnen fragen mich um Rat“. Nur in a1, a2 und a3 spricht der Aspekt selbst („Ich will dich davor schützen, dass …“).\n"
 		. "5. Nennt sie einen Aspekt mit eigenen Worten (zum Beispiel „der Stille“), steht in aspekt der passende Standardaspekt und in aspekt_name genau ihr Wort. Sprich ihn ab dann immer nur mit ihrem Wort an, auch als 🎭. Den Standardnamen nennst du höchstens einmal, als kurze Erklärung.\n"
-		. "6. Antworte NUR mit dem JSON-Objekt aus dem Antwortformat (antwort, vorschlaege, daten, saetze, phase, bereit, zahl). Das erste Zeichen ist { und das letzte ist }. Kein Text davor oder danach. In den Texten keine geraden Anführungszeichen, nur „ und “.";
+		. "6. Antworte NUR mit dem JSON-Objekt aus dem Antwortformat (antwort, vorschlaege, daten, saetze, phase, bereit, frage). Das erste Zeichen ist { und das letzte ist }. Kein Text davor oder danach. In den Texten keine geraden Anführungszeichen, nur „ und “.";
 }
 function mxdk_alma_huelle( $r ) {
 	if ( ! is_array( $r ) || ! function_exists( 'mxtf_name' ) ) { return $r; }
@@ -275,7 +277,15 @@ function mxdk_alma_merken( $s ) {
 	if ( count( $msgs ) < 2 ) { return; }
 	mxtf_gedaechtnis_update( $titel, $msgs );
 }
-function mxdk_system_k( $s, $uid ) { $r = mxdk_system( $s, $uid ); if ( ! empty( $s['vor'] ) && is_array( $r ) ) { $r[1] .= "\n\n" . $s['vor']; } return mxdk_alma_huelle( $r ); }
+// Was in diesem Gespräch schon beantwortet ist, damit Alma es auch dann nicht noch einmal fragt, wenn es früher als vorgesehen kam
+function mxdk_beantwortet( $s ) {
+	$teil = mxdk_teil( $s ); $d = (array) ( $s['daten'] ?? array() ); $da = array(); $offen = array(); $still = array( 'spaeter', 'wo', 'datum', 'ausloeser', 'aspekt_name', 'thema', 'glaub_thema', 'g_bereiche', 'g_offen', 'g_stand', 'g_weiter', 'g_obersaetze' );
+	if ( 5 === $teil ) { $still[] = 'vereinbarung'; }
+	$ord = array_keys( mxdk_sektionen( $teil ) ); $ph = (string) ( $s['ph'] ?? 'ankommen' );
+	foreach ( mxdk_sektionen( $teil ) as $k => $x ) { foreach ( $x[1] as $f ) { if ( in_array( $f, $still, true ) ) { continue; } if ( '' !== trim( (string) ( $d[ $f ] ?? '' ) ) ) { $da[] = $f; } elseif ( $k === $ph ) { $offen[] = $f; } } }
+	return ( $da ? "\nSCHON BEANTWORTET (frage danach nicht noch einmal, auch nicht mit anderen Worten): " . implode( ', ', $da ) . '.' : '' ) . ( $offen && 3 !== $teil ? "\nIn der Phase " . $ph . ' noch offen: ' . implode( ', ', $offen ) . '.' : '' );
+}
+function mxdk_system_k( $s, $uid ) { $r = mxdk_system( $s, $uid ); if ( is_array( $r ) ) { $r[1] .= mxdk_beantwortet( $s ); } if ( ! empty( $s['vor'] ) && is_array( $r ) ) { $r[1] .= "\n\n" . $s['vor']; } return mxdk_alma_huelle( $r ); }
 function mxdk_heil_text( $s ) {
 	$d = (array) ( $s['daten'] ?? array() ); $v = trim( (string) ( $d['staerke_vor'] ?? '' ) ); $n = trim( (string) ( $d['staerke_nach'] ?? '' ) );
 	if ( 2 === mxdk_teil( $s ) ) { $v = trim( (string) ( $d['p_vor'] ?? '' ) ); $n = trim( (string) ( $d['p_nach'] ?? '' ) ); return ( '' !== $v && '' !== $n ) ? 'steuert mich ' . $v . ' → ' . $n : ''; }
@@ -689,7 +699,7 @@ function mxdk_system( $s, $uid ) {
 		. "3. wahrheit: Die Annahmen und Deutungen prüfen, die sie aus dem Ereignis gemacht hat. Du fragst nur und belehrst nicht, du sagst ihr nie, was wahr ist, und redest ihr nichts schön. Eine Frage nach der anderen, jeweils mit ihren Worten: (a) Was ist wirklich passiert, nur das, was man hätte filmen können, ohne Deutung (fakt)? (b) Welche Annahme oder Geschichte hat sie daraus gemacht, zum Beispiel „Er ist genervt, also habe ich etwas falsch gemacht“ oder „Es liegt an mir“ (annahme)? (c) Wie sicher ist sie, dass diese Annahme stimmt, von 0 bis 100 Prozent (annahme_vor, nur die Zahl)? (d) Was könnte es noch bedeuten? Hilf ihr, selbst zwei bis drei andere mögliche Erklärungen zu finden, ohne sie ihr aufzudrängen (andere_deutung). Hat es wirklich mit ihr zu tun, oder ist es die Sache der anderen Person? Was davon gehört ihr, was nicht (anteil)? (e) Wie sicher ist sie jetzt, dass die ursprüngliche Annahme stimmt, von 0 bis 100 Prozent (annahme_nach, nur die Zahl)? Was hat sich verändert? Bleibt die Annahme für sie plausibel, ist das in Ordnung, nimm es ernst und gehe weiter.\n"
 		. "4. glaub: Den Glaubenssatz herauskristallisieren. Gehe von dem aus, was darunter lag, und frage nach unten: „Und was würde das über dich bedeuten, wenn es stimmt?“, so lange, bis ein kurzer Ich-Satz da ist (zum Beispiel „Ich bin nicht genug“). Biete 2 bis 3 Formulierungen als vorschlaege an, sie wählt oder ändert (glaubenssatz) und ordnet ihn einem Thema zu (glaub_thema, aus der Themenliste oder ein eigenes). \n"
 		. "5. ursprung: Woher kennt sie ihn (glaub_quelle, aus der Quellenliste oder frei)? Wie stark glaubt sie ihn jetzt, 1 bis 5 (glaub_staerke)? Dann die ehrliche Prüfung: Was spricht dafür (beweis_dafuer), was dagegen (beweis_dagegen)? Frage nach konkreten Situationen aus ihrem Leben, in denen es anders war. Fällt ihr nichts ein, hilf mit Fragen, aber erfinde keine Beispiele.\n"
-		. "6. muster: Hier soll sie ihre Muster wirklich klarer sehen. Das ist ein richtiges Gespräch mit 3 bis 6 Austauschen, kein Schnelldurchlauf. Schritt für Schritt, immer nur eine Frage: (a) Was spiegelt mir das? (spiegel) (b) Warum erschaffe ich mir diese Situation, was will ich dadurch lernen oder bekommen? (warum) (c) Wo kennt sie genau dieses Gefühl oder diese Reaktion noch, in welchen anderen Situationen, mit welchen anderen Menschen, schon früher? Frage konkret nach, die Beispiele kommen von ihr. (d) Danach DEINE Sicht, kurz und konkret (an_aspekt: was der Aspekt hier tut, an_beobachter: was der Beobachter sieht, an_wahres_selbst: wie das wahre Selbst reagieren würde). (e) Benenne das Muster in ein bis zwei klaren Sätzen („Immer wenn …, dann … , weil …“), verbinde es mit ihrem Glaubenssatz und frage genau einmal, ob es für sie stimmt (an_vergleich, mit ihrer Bestätigung oder Korrektur). Das Muster fasst du im ganzen Gespräch nur dieses eine Mal zusammen, erst nach (a), (b) und (c), nie vorher und nie noch einmal. Arbeite nur mit ihren eigenen Beispielen aus diesem Gespräch. (f) Eine kleine Aufmerksamkeitsübung für die nächsten Tage (an_uebung) und eine Rückfrage (an_rueckfrage). Ordne alles einem Thema zu (thema). Verlasse die Phase erst, wenn spiegel, warum und das Muster (an_vergleich) vorliegen.\n"		. "7. integration: Das eigentliche Gespräch mit dem Aspekt. Du übernimmst die Rolle des Aspekts und sprichst selbst als er in Ich-Form (beginne jede Aspekt-Zeile mit 🎭 und dem Namen, den sie ihm gegeben hat, siehe aspekt_name, sonst mit dem Aspektnamen). Der Aspekt hat eine eigene Stimme, Haltung und Geschichte, die du aus dem ableitest, was sie dir erzählt hat (Trigger, Reaktion, was darunter lag, Glaubenssatz, Ursprung, Selbsterkenntnis). Erfinde keine Fakten über ihr Leben. Es ist ein echter, differenzierter Dialog über mehrere Austausche, kein Fragebogen und kein Monolog:\n"
+		. "6. muster: Hier soll sie ihre Muster wirklich klarer sehen. Das ist ein richtiges Gespräch mit 3 bis 6 Austauschen, kein Schnelldurchlauf. Schritt für Schritt, immer nur eine Frage: (a) Was spiegelt mir das? (spiegel) (b) Warum erschaffe ich mir diese Situation, was will ich dadurch lernen oder bekommen? (warum) (c) Wo kennt sie genau dieses Gefühl oder diese Reaktion noch, in welchen anderen Situationen, mit welchen anderen Menschen, schon früher? Frage konkret nach, die Beispiele kommen von ihr. (d) Danach DEINE Sicht, kurz und konkret, du formulierst sie selbst und fragst sie nicht danach (an_aspekt: was der Aspekt hier tut, an_beobachter: was der Beobachter sieht, an_wahres_selbst: wie das wahre Selbst reagieren würde). (e) Benenne das Muster in ein bis zwei klaren Sätzen („Immer wenn …, dann … , weil …“), verbinde es mit ihrem Glaubenssatz und frage genau einmal, ob es für sie stimmt (an_vergleich, mit ihrer Bestätigung oder Korrektur). Das Muster fasst du im ganzen Gespräch nur dieses eine Mal zusammen, erst nach (a), (b) und (c), nie vorher und nie noch einmal. Arbeite nur mit ihren eigenen Beispielen aus diesem Gespräch. (f) Eine kleine Aufmerksamkeitsübung für die nächsten Tage (an_uebung) und eine Rückfrage (an_rueckfrage). Ordne alles einem Thema zu (thema). Verlasse die Phase erst, wenn spiegel, warum und das Muster (an_vergleich) vorliegen.\n"		. "7. integration: Das eigentliche Gespräch mit dem Aspekt. Du übernimmst die Rolle des Aspekts und sprichst selbst als er in Ich-Form (beginne jede Aspekt-Zeile mit 🎭 und dem Namen, den sie ihm gegeben hat, siehe aspekt_name, sonst mit dem Aspektnamen). Der Aspekt hat eine eigene Stimme, Haltung und Geschichte, die du aus dem ableitest, was sie dir erzählt hat (Trigger, Reaktion, was darunter lag, Glaubenssatz, Ursprung, Selbsterkenntnis). Erfinde keine Fakten über ihr Leben. Es ist ein echter, differenzierter Dialog über mehrere Austausche, kein Fragebogen und kein Monolog:\n"
 		. "   a) Der Aspekt meldet sich (Einstieg): Er sagt in seiner Stimme, wie es ihm gerade geht und was er in der Situation gemacht hat. Er darf zu Beginn abwehrend, trotzig, müde oder misstrauisch sein, wenn das zu ihm passt. Kein Schönreden, keine Therapiesprache. Er schweigt nie nur und antwortet nie nur mit „…“: Der Aspekt sagt immer mindestens zwei bis drei volle Sätze in seiner Stimme, auch wenn er abwehrend ist. Ein kurzer Satz vorab (ohne 🎭) erklärt ihr, dass du jetzt als der Aspekt sprichst und sie jederzeit als Beobachterin antworten kann. Ganz am Ende der Nachricht steht immer eine kurze Frage an sie (ohne 🎭), zum Beispiel: Was möchtest du deinem Aspekt sagen oder ihn fragen? Die Vorschläge sind mögliche Antworten von ihr.\n"
 		. "   b) Vertiefen (3 bis 5 Austausche): Der Aspekt antwortet echt auf ihre Fragen, Einwände und Gefühle, widerspricht auch einmal, wenn es zu ihm passt, und wird erst weicher, wenn sie ihn ernst nimmt, statt ihn wegzuschieben. Frage ihn für sie, was er für sie erreichen will, wovor er Angst hat, was er braucht und wann er das erste Mal gebraucht wurde. Er benennt seine guten Absichten genauso wie das, was er blockiert. Er darf auch sie etwas fragen, zum Beispiel: Siehst du mich überhaupt? Stütze dich nur auf ihre Angaben und auf das, was im Gespräch neu entsteht. Die Vorschläge sind mögliche Antworten von ihr an den Aspekt.\n"
 		. "   c) Würdigen und verhandeln: Sie bedankt sich bei dem Aspekt und sagt, was sie von ihm braucht. Der Aspekt antwortet, was er dafür braucht, und beide kommen zu einer Vereinbarung (2 bis 3 Vorschläge, vereinbarung).\n"
@@ -750,10 +760,28 @@ function mxdk_zahl( $feld, $text ) {
 	$mx = mxdk_zahlfelder()[ $feld ] ?? 0; if ( ! $mx || ! preg_match( '/(?<![\d.,])(\d{1,3})(?![\d]|[.,]\d)/u', (string) $text, $m ) ) { return ''; }
 	$z = (int) $m[1]; return $z <= $mx && ( 5 !== $mx || $z > 0 ) ? (string) $z : '';
 }
+// Felder, die die App nicht aus einer Antwort übernimmt: feste Listen, Zuordnungen und was der Aspekt oder Alma formuliert
+function mxdk_nicht_woertlich() { return array( 'aspekt', 'aspekt_name', 'datum', 'ausloeser', 'glaub_thema', 'glaub_quelle', 'thema', 'glaubenssatz', 'a1', 'a2', 'a3', 'an_aspekt', 'an_beobachter', 'an_wahres_selbst', 'an_vergleich', 'an_rueckfrage', 'an_uebung', 'w_gegen', 'w_gefuehl', 'w_form', 'w_aspekt', 'w_stand', 'g_thema', 'g_unter', 'g_bereiche', 'g_offen', 'g_stand', 'g_weiter', 'g_obersaetze', 'g_kern', 'p_stufe', 'spaeter' ); }
+// Alma hat nach genau diesem Feld gefragt, die Antwort aber nicht eingetragen: Zahl herauslesen oder die Worte der Person übernehmen
+function mxdk_antwort_fuer( $feld, $text ) {
+	if ( isset( mxdk_zahlfelder()[ $feld ] ) ) { return mxdk_zahl( $feld, $text ); }
+	$f = mxdk_felder()[ $feld ] ?? null; $t = trim( sanitize_textarea_field( (string) $text ) );
+	if ( ! $f || in_array( $feld, mxdk_nicht_woertlich(), true ) || false !== strpos( $t, '?' ) || count( preg_split( '/\s+/u', $t ) ) < 3 || preg_match( '/^(ja|nein|genau|stimmt|okay|ok|keine ahnung|wei(ß|ss) (ich )?nicht|ich wei(ß|ss)( es| das)? nicht|ich bin (mir )?(nicht sicher|unsicher|bereit)|nichts|später|weiter)\b/iu', $t ) ) { return ''; }
+	return mb_substr( $t, 0, $f[1] );
+}
+// Der Wert vom Anfang bleibt stehen: Nennt sie später einen neuen, gehört er zu „nachher“. Nur wenn sie sich ausdrücklich verbessert, gilt der neue.
+function mxdk_anfang_halten( $alt, $neu, $text ) {
+	foreach ( array( 'staerke_vor' => 'staerke_nach', 'annahme_vor' => 'annahme_nach', 'glaub_staerke' => 'glaub_staerke_nach', 'p_vor' => 'p_nach' ) as $v => $n ) {
+		$a = trim( (string) ( $alt[ $v ] ?? '' ) ); $b = trim( (string) ( $neu[ $v ] ?? '' ) );
+		if ( '' === $a || $a === $b || preg_match( '/korrigier|verbesser|vertan|vertippt|meinte|falsch|stimmt nicht/iu', (string) $text ) ) { continue; }
+		$neu[ $v ] = $a; if ( ( $neu[ $n ] ?? '' ) === ( $alt[ $n ] ?? '' ) ) { $neu[ $n ] = $b; }
+	}
+	return $neu;
+}
 // Almas frühere Antworten gehen in derselben Form zurück, in der sie antworten soll. Stünde dort nur Text, antwortet sie nach wenigen Runden selbst nur noch mit Text.
 function mxdk_verlauf_json( $m, $ph ) {
 	$j = is_array( $m['j'] ?? null ) ? $m['j'] : array();
-	return wp_json_encode( array( 'antwort' => (string) $m['t'], 'vorschlaege' => array_values( (array) ( $j['v'] ?? array() ) ), 'daten' => (object) (array) ( $j['d'] ?? array() ), 'saetze' => array_values( (array) ( $j['s'] ?? array() ) ), 'phase' => (string) ( $j['p'] ?? $ph ), 'bereit' => false, 'zahl' => (string) ( $j['z'] ?? '' ) ), JSON_UNESCAPED_UNICODE );
+	return wp_json_encode( array( 'antwort' => (string) $m['t'], 'vorschlaege' => array_values( (array) ( $j['v'] ?? array() ) ), 'daten' => (object) (array) ( $j['d'] ?? array() ), 'saetze' => array_values( (array) ( $j['s'] ?? array() ) ), 'phase' => (string) ( $j['p'] ?? $ph ), 'bereit' => false, 'frage' => (string) ( $j['z'] ?? '' ) ), JSON_UNESCAPED_UNICODE );
 }
 // Sagt die Person selbst, dass sie abschließen möchte (falls die KI es nicht meldet)? $voll = alles aus dem Abschluss steht schon, $am_ende = Abschluss läuft und „Mitnehmen“ steht. Ein Nein oder „noch nicht“ zählt nie.
 function mxdk_sagt_bereit( $text, $voll, $am_ende ) {
@@ -764,7 +792,7 @@ function mxdk_sagt_bereit( $text, $voll, $am_ende ) {
 function mxdk_runde( $uid, $s, $text ) {
 	if ( '' !== $text && mxdk_beendet( $s ) ) { return array( false, 'Dieser Deep Dive ist abgeschlossen. Mit „＋ Neu“ beginnst du einen neuen.' ); }
 	if ( '' !== $text && mxdk_nu( $s ) >= mxdk_max_u() ) { return array( false, 'Dieser Deep Dive hat seine Höchstlänge erreicht. Was bis hierher festgehalten wurde, ist schon gespeichert. Mit „＋ Neu“ beginnst du einen neuen.' ); }
-	$lim = mxdk_tag_pruefen( $uid, '' === $text && empty( $s['msgs'] ) ); if ( '' !== $lim ) { return array( false, $lim ); }
+	$lim = mxdk_tag_pruefen( $uid, '' === $text && empty( $s['msgs'] ), ! empty( $s['kd'] ) ); if ( '' !== $lim ) { return array( false, $lim ); }
 	$msgs = (array) $s['msgs']; if ( '' !== $text ) { $msgs[] = array( 'r' => 'u', 't' => $text ); }
 	$teil = mxdk_teil( $s ); $los = array( 1 => 'Ich möchte einen Trigger verarbeiten (Deep Dive).', 2 => 'Ich möchte mir einen Aspekt in der Tiefe ansehen (Deep Dive 2: Die zwei Seiten).', 3 => 'Ich möchte meine Glaubenssätze herausarbeiten (Deep Dive 3: Alle Glaubenssätze).', 5 => 'Ich möchte ein Gespräch mit einem Aspekt führen (Aspektarbeit).', 6 => 'Ich möchte einen Widerstand ansehen und auflösen.' );
 	if ( 3 === $teil && '' !== trim( (string) ( $s['daten']['g_unter'] ?? '' ) ) ) { $los[3] = 'Ich möchte das Unterthema „' . $s['daten']['g_unter'] . '“ im Oberthema „' . ( $s['daten']['g_thema'] ?? '' ) . '“ herausarbeiten (Deep Dive 3: Alle Glaubenssätze).'; }
@@ -791,17 +819,19 @@ function mxdk_runde( $uid, $s, $text ) {
 		if ( ! isset( $fl[ $k ] ) || ! is_scalar( $v ) ) { continue; }
 		$v = mb_substr( trim( sanitize_textarea_field( (string) $v ) ), 0, $fl[ $k ][1] ); if ( '' !== $v ) { $d[ $k ] = $v; }
 	}
-	// Hat Alma zuletzt nach einer Zahl gefragt und sie jetzt nicht eingetragen, liest die App sie aus der Antwort
+	$d = mxdk_anfang_halten( (array) ( $s['daten'] ?? array() ), $d, $text );
+	// Hat Alma zuletzt nach einem Feld gefragt und die Antwort jetzt nicht eingetragen, übernimmt die App sie
 	$zf = ''; foreach ( array_reverse( $msgs ) as $mz ) { if ( 'a' === $mz['r'] ) { $zf = (string) ( $mz['j']['z'] ?? '' ); break; } }
-	if ( '' !== $zf && ( $s['daten'][ $zf ] ?? '' ) === ( $d[ $zf ] ?? '' ) ) { $zw = mxdk_zahl( $zf, $text ); if ( '' !== $zw ) { $d[ $zf ] = $zw; } }
+	if ( '' !== $zf && ( isset( mxdk_zahlfelder()[ $zf ] ) ? ( $s['daten'][ $zf ] ?? '' ) === ( $d[ $zf ] ?? '' ) : '' === trim( (string) ( $d[ $zf ] ?? '' ) ) ) ) { $zw = mxdk_antwort_fuer( $zf, $text ); if ( '' !== $zw ) { $d[ $zf ] = $zw; } }
 	$vs = array(); foreach ( (array) ( $j['vorschlaege'] ?? array() ) as $v ) { if ( is_string( $v ) && '' !== trim( $v ) ) { $vs[] = mb_substr( trim( sanitize_text_field( $v ) ), 0, 160 ); } }
 	// Phasen dürfen nicht übersprungen werden: höchstens eine Phase vor, und beendet wird erst im Abschluss
 	$ph = (string) ( $j['phase'] ?? '' ); $sek = mxdk_sektionen( $teil ); $ord = array_keys( $sek );
 	if ( isset( $sek[ $ph ] ) ) {
 		$ci = (int) array_search( $s['ph'] ?? 'ankommen', $ord, true ); $ni = (int) array_search( $ph, $ord, true );
 		$mx = $ci + 1; // am Stück dürfen Phasen übersprungen werden, in denen schon alles steht
-		while ( ! empty( $s['kd'] ) && isset( $ord[ $mx ] ) && $mx < count( $ord ) - 1 ) { $vl = true; foreach ( $sek[ $ord[ $mx ] ][1] as $fk ) { if ( '' === trim( (string) ( $d[ $fk ] ?? '' ) ) ) { $vl = false; break; } } if ( ! $vl ) { break; } $mx++; }
+		while ( ! empty( $s['kd'] ) && isset( $ord[ $mx ] ) && $mx < count( $ord ) - 1 ) { $vl = true; foreach ( array_diff( $sek[ $ord[ $mx ] ][1], array( 'aspekt_name', 'wo', 'datum', 'ausloeser', 'thema', 'gefuehl', 'an_rueckfrage' ) ) as $fk ) { if ( '' === trim( (string) ( $d[ $fk ] ?? '' ) ) ) { $vl = false; break; } } if ( ! $vl ) { break; } $mx++; }
 		if ( $ni > $mx ) { $ni = $mx; }
+		if ( $ni < $ci ) { $ni = $ci; } // holt Alma etwas nach, bleibt die Anzeige, wo sie ist, statt zurückzuspringen
 		$hint = '';
 		// Ohne benannten Aspekt kann nichts richtig in Aspekte, Trigger und Integration eingetragen werden: erst klären
 		if ( 2 === $teil && $ni > 0 && '' === mxdk_aspekt_ok( (string) ( $d['aspekt'] ?? '' ) ) ) { $ni = 0; $hint = 'Es ist noch kein Aspekt festgehalten. Frage jetzt, welchen Aspekt sie sich ansehen möchte (schlage 2 bis 3 als vorschlaege vor, sie kann auch einen eigenen nennen) und setze aspekt. Erst danach geht es weiter.'; }
@@ -820,7 +850,7 @@ function mxdk_runde( $uid, $s, $text ) {
 	if ( '' !== $gv && empty( $ref['gid'] ) && mxdk_idx( mxbo_liste( 'mxbo_gs' ), $gv ) >= 0 ) { $ref['gvor'] = $gv; }
 	$s['ref'] = $ref;
 	$dn = array(); foreach ( $d as $k => $v ) { if ( ( $dv[ $k ] ?? null ) !== $v ) { $dn[ $k ] = $v; } } // was in dieser Runde neu dazukam
-	$msgs[] = array( 'r' => 'a', 't' => mb_substr( $antwort, 0, 3000 ), 'j' => array( 'v' => array_slice( $vs, 0, 4 ), 'd' => $dn, 's' => array_map( function ( $x ) { return array( 't' => $x['t'], 'th' => $x['th'] ); }, mxdk_saetze_lesen( $j['saetze'] ?? array() ) ), 'p' => (string) ( $s['ph'] ?? 'ankommen' ), 'z' => isset( mxdk_zahlfelder()[ (string) ( $j['zahl'] ?? '' ) ] ) ? (string) $j['zahl'] : '' ) );
+	$msgs[] = array( 'r' => 'a', 't' => mb_substr( $antwort, 0, 3000 ), 'j' => array( 'v' => array_slice( $vs, 0, 4 ), 'd' => $dn, 's' => array_map( function ( $x ) { return array( 't' => $x['t'], 'th' => $x['th'] ); }, mxdk_saetze_lesen( $j['saetze'] ?? array() ) ), 'p' => (string) ( $s['ph'] ?? 'ankommen' ), 'z' => is_string( $j['frage'] ?? null ) && isset( mxdk_felder_teil( $teil )[ $j['frage'] ] ) ? $j['frage'] : '' ) );
 	$s['msgs'] = $msgs; $s['daten'] = $d; $s['vs'] = array_slice( $vs, 0, 4 ); $s['upd'] = time();
 	if ( 1 === $teil && ! empty( $j['kein_trigger'] ) && ! array_filter( $d ) ) { $s['kein'] = 1; $s['fertig'] = 1; $s['vs'] = array(); }
 	$fest = mxdk_fest_teil( $uid, $s, $teil );
