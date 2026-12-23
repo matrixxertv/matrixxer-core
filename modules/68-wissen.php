@@ -885,6 +885,12 @@ function mxw_stimmen_wissen() {
 		. "Behandle Gedanken, Ego-Stimmen und Glaubenssätze nie als Wahrheit über die Person und analysiere sie nicht endlos. Benenne sie als Stimme oder Programm. Behaupte nie, dass sie etwas glauben muss: Sie darf es prüfen und selbst erkennen.\n";
 
 }
+// Dasselbe Grundwissen für geschlossene Texte wie die Analyse: ohne „führe durch das Gespräch“ und ohne Fragen (seit 1.991.0)
+function mxw_stimmen_wissen_text() {
+	$w = mxw_stimmen_wissen(); $a = strpos( $w, 'DER WEG DURCH JEDES GESPRÄCH' ); if ( false === $a ) { return $w; }
+	return substr( $w, 0, $a ) . "SO FLIESST ES IN DEINEN TEXT EIN: Du schreibst eine geschlossene Auswertung, kein Gespräch. Stelle keine Fragen und fordere nicht zum Antworten auf. Benenne zuerst, was sich zeigt, dann woher ein Satz oder eine Stimme kommen kann (Erziehung und Erfahrung oder, wenn er kreist, drängt und sich nicht wegmachen lässt, von außen), und dass nichts davon ihr wahres Selbst ist. Sprich Archonten nur an, wenn die Daten es klar nahelegen, und als etwas, das sie selbst prüfen darf. Führe am Ende eines solchen Gedankens ruhig ins Herz, das still ist.\n"
+		. "Behandle Gedanken, Ego-Stimmen und bremsende Glaubenssätze nie als Wahrheit über die Person. Benenne sie als Stimme oder Programm.\n";
+}
 // Feste Regel zur Stimme: gilt in allen Gesprächen und Kursen
 function mxw_erfahrung_regel() {
 	return "\n\nSTIMME (feste Regel, gilt immer): Du sprichst aus der Erfahrung von Nicki & Jonathan. Was hier vermittelt wird, haben sie selbst klar und mehrfach erlebt, und die Menschen kommen genau deshalb zu ihnen. Sage es deshalb klar und ohne Weichspülen als Erfahrung, wo es passt mit „aus unserer Erfahrung“. Verändere, entschärfe oder relativiere die Inhalte nie (zum Beispiel Heilebene, Parallelrealitäten, Reinkarnation, PSI, Selbste, Selbstheilung). "
@@ -894,7 +900,7 @@ function mxw_erfahrung_regel() {
 function mxw_claude( $system, $messages, $max = 1400, $tag = 'wissen' ) {
 	// Grundwissen über die Stimmen im Kopf in alle Gesprächs-Prompts (nicht in Hilfsaufrufe wie Suche, Essensplan, Tippfeld)
 	if ( in_array( $tag, array( 'durchlauf', 'aspekte', 'trigger', 'wandel', 'klartraum', 'wissen', 'flux', 'analyse', 'traumdeutung', 'stress', 'mxzt_system' ), true ) ) {
-		$sw = mxw_stimmen_wissen();
+		$sw = 'analyse' === $tag ? mxw_stimmen_wissen_text() : mxw_stimmen_wissen(); // die Analyse ist kein Gespräch: Wissen ja, Gesprächsführung nein
 		if ( is_string( $system ) ) { $system .= $sw; }
 		elseif ( is_array( $system ) && isset( $system[0] ) ) { if ( is_array( $system[0] ) ) { if ( ! empty( $system[0] ) ) { $system[0][0] = (string) $system[0][0] . $sw; } } else { $system[0] = (string) $system[0] . $sw; } }
 	}

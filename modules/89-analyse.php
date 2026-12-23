@@ -1,7 +1,7 @@
 <?php
 /**
  * Matrixxer Core: Persönliche Analyse (Praefix mxan_). Fuer alle Mitglieder, nur fuer die eigenen Daten und nur mit Haken je Datenquelle.
- * Die KI liest die eigenen Daten der letzten 60 Tage und schreibt eine Auswertung (kein Chat). Einmal pro Woche automatisch, oder per Knopf.
+ * Alma liest die eigenen Daten der letzten 120 Tage (Träume auch ältere) und schreibt eine Auswertung (kein Chat). Per Knopf, auf Wunsch auch einmal pro Woche automatisch.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -19,7 +19,6 @@ function mxan_zugang( $uid = 0 ) {
 }
 // Datenquellen, die die KI nutzen darf. Jede einzelne muss von der Person selbst angehakt werden (Einstellungen → KI-Analyse)
 function mxan_quellen() {
-	$a = current_user_can( 'manage_options' );
 	$q = array(
 		'beo' => array( '🎭 Beobachter', 'Zähler, Aspekte, Wechselstellen, Reality Switches', function_exists( 'mxbo_alle' ) ),
 		'glaub' => array( '💭 Glaubenssätze', 'Deine gesammelten Sätze mit Thema, Aspekt und Herkunft', function_exists( 'mxbo_alle' ) ),
@@ -38,12 +37,21 @@ function mxan_quellen() {
 		'zaehl' => array( '🔢 Zähler und Atmen', 'Reality Check, Meditation, Atemübungen und Bestzeiten', function_exists( 'mxz_t' ) ),
 		'ruhepol' => array( '🕊 Ruhepol', 'Dein Ruhepol-Wert, der Gesamt-Stress im Wochen-Check und wie oft du geübt hast (nur Zahlen)', function_exists( 'mxst_daten' ) ),
 		'kurse' => array( '🎓 Kurse, Mediathek, Abzeichen', 'Erledigte Lektionen und erreichte Abzeichen', function_exists( 'mxk_t' ) || function_exists( 'mxcb_pruefe' ) ),
-		'alma' => array( '🦋 Gespräche mit Alma', 'Gedächtnis und deine Nachrichten', $a && function_exists( 'mxtf_ok' ) ),
-		'luna' => array( '🌙 Gespräche mit Luna', 'Gedächtnis, Notizen und deine Nachrichten', $a && function_exists( 'mxkt_ok' ) ),
+		'medial' => array( '👁 Medialität', 'Deine Übungen mit Ergebnis und Notiz', function_exists( 'mxme_liste' ) ),
+		'schnell' => array( '⚡ Schnelleinträge', 'Erkenntnisse, Wahrnehmungen, Synchronizitäten, Erfolge und Notizen', function_exists( 'mxqe_eigene' ) ),
+		'widerst' => array( '🧱 Widerstände', 'Wogegen du dich gewehrt hast und was sich gelöst hat', function_exists( 'mxbn_ws_liste' ) ),
+		'deutung' => array( '🔎 Traumdeutungen', 'Deine gespeicherten Traumdeutungen', function_exists( 'mxtd_ablegen' ) ),
+		'saetze' => array( '💛 Tragende Sätze und Stärken', 'Dein tragender Satz, alte und neue Sätze, deine Stärken', function_exists( 'mxen_zeilen' ) ),
+		'themen' => array( '🧭 Meine Themen mit Alma', 'Deine Themen, ihr Stand und wie stark sie dich vorher und nachher belastet haben', function_exists( 'mxth_meine' ) ),
+		'grundkurs' => array( '🎓 Grundkurs', 'Wo du stehst, deine Antworten und deine Übungen', function_exists( 'mxagk_ue_alle' ) ),
+		'alma' => array( '🦋 Gespräche mit Alma', 'Almas Notizen und deine Nachrichten an sie', function_exists( 'mxtf_ok' ) ),
+		'luna' => array( '🌙 Gespräche mit Luna', 'Lunas Notizen und deine Nachrichten an sie', function_exists( 'mxkt_ok' ) ),
+		'frueher' => array( '📈 Deine früheren Analysen', 'Damit Alma sieht, was sich seit dem letzten Mal verändert hat', true ),
 	);
 	if ( function_exists( 'mxtb_bausteine' ) ) { // Logbuch: jeder Baustein einzeln, z. B. Beziehung
 		$lb = array( 'lb_basis' => array( '📓 Logbuch: Stimmung, Energie und Freitext', 'Smiley-Stimmung, Energie und dein Text zum Tag', true ) );
 		foreach ( mxtb_bausteine() as $bid => $b ) { if ( 'trigger' === $bid ) { continue; } $kurz = preg_split( '/(?<=[.?!])\s/u', (string) $b[2] ); $lb[ 'lb_' . $bid ] = array( $b[0] . ' Logbuch: ' . $b[1], trim( (string) ( $kurz[0] ?? '' ) ), true ); }
+		if ( isset( $lb['lb_zyklus'] ) ) { $lb['lb_intim'] = array( '💞 Logbuch: Intimität', 'Tage mit Intimität und die Lust auf Sex. Eigener Haken, unabhängig vom Zyklus.', true ); }
 		$lb['lb_eigen'] = array( '✏️ Logbuch: Eigene Felder', 'Felder, die du dir selbst im Logbuch angelegt hast', true );
 		$neu = array(); foreach ( $q as $k => $x ) { if ( '@logbuch' === $k ) { $neu += $lb; } else { $neu[ $k ] = $x; } } $q = $neu;
 	} else { unset( $q['@logbuch'] ); }
@@ -69,7 +77,7 @@ function mxan_lb_filter( $lb, $E ) {
 		foreach ( (array) ( $x['f'] ?? array() ) as $k => $v ) {
 			// Felder je Tageszeit tragen ein Suffix (z. B. da_text_morgen, be_stim_abend, en_mittag): fürs Zuordnen weglassen
 			$bk = (string) $k; foreach ( array( 'morgen', 'mittag', 'abend', 'ganz' ) as $zs ) { $suf = '_' . $zs; if ( strlen( $bk ) > strlen( $suf ) && substr( $bk, -strlen( $suf ) ) === $suf ) { $bk = substr( $bk, 0, -strlen( $suf ) ); break; } }
-			$bid = $map[ $bk ] ?? ( in_array( $bk, array( 'en', 'st' ), true ) ? 'basis' : ( 0 === strpos( $bk, 'tr_' ) ? 'trigger' : ( 0 === strpos( $bk, 'e_' ) ? 'eigen' : '' ) ) );
+			$bid = 'zy_lust' === $bk ? 'intim' : ( $map[ $bk ] ?? ( in_array( $bk, array( 'en', 'st' ), true ) ? 'basis' : ( 0 === strpos( $bk, 'tr_' ) ? 'trigger' : ( 0 === strpos( $bk, 'e_' ) ? 'eigen' : '' ) ) ) );
 			if ( '' !== $bid && 'trigger' !== $bid && $E( 'lb_' . $bid ) ) { $n['f'][ $k ] = $v; }
 		}
 		if ( $n ) { $o[ $d ] = $n; }
@@ -80,11 +88,54 @@ function mxan_kurz( $t, $n ) { $t = trim( preg_replace( '/\s+/u', ' ', wp_strip_
 function mxan_kuerzen_rek( $x, $n ) { if ( is_array( $x ) ) { foreach ( $x as $k => $v ) { $x[ $k ] = mxan_kuerzen_rek( $v, $n ); } return $x; } return is_string( $x ) ? mxan_kurz( $x, $n ) : $x; }
 function mxan_meta( $uid, $k ) { $v = get_user_meta( $uid, $k, true ); return is_array( $v ) ? $v : array(); }
 
-// Sammelt die eigenen Daten der letzten 60 Tage als kompakten Text
-function mxan_sammeln( $uid, $mit_logbuch = true, $erl_ov = null, $ab_ts = 0 ) {
-	global $wpdb; $erl = null !== $erl_ov ? $erl_ov : mxan_erlaubt( $uid ); if ( (int) $ab_ts > 0 ) { $erl['alma'] = false; $erl['luna'] = false; $erl['kurse'] = false; $erl['zeichen'] = false; } $E = function ( $k ) use ( $erl ) { return ! empty( $erl[ $k ] ); }; $u = get_userdata( $uid ); $dabei = $u ? max( 1, (int) ceil( ( time() - strtotime( $u->user_registered . ' UTC' ) ) / DAY_IN_SECONDS ) ) : 60; $tage = min( 120, $dabei ); $nur_neu = (int) $ab_ts > 0; if ( $nur_neu ) { $tage = max( 1, min( 14, (int) ceil( ( time() - (int) $ab_ts ) / DAY_IN_SECONDS ) ) ); }
+// Ein Logbuch-Tag als lesbare Zeile statt als Rohdaten: „2026-12-20: Stimmung 4/5; Gefühle (morgens): Kreativ, Ruhig“
+function mxan_lb_zeile( $d, $x, $lang = true ) {
+	static $n = array( 'st' => 'Stimmung', 'en' => 'Energie', 'ern_m' => 'Mahlzeiten', 'ern_anz' => 'Mahlzeiten, Anzahl', 'ern_snack' => 'Snacks', 'ern_fasten' => 'Fasten', 'ern_tags' => 'Essen, Stichworte', 'ern_reakt' => 'Körper nach dem Essen', 'sp_m' => 'Sport', 'sp_art' => 'Sportart', 'mi_z' => 'Supplemente genommen', 'mi_tags' => 'Supplemente', 'mi_n' => 'Supplemente, Anzahl', 'mi_notiz' => 'Supplemente, Notiz', 'pr_n' => 'Praxis, Anzahl', 'pr_tun' => 'Praxis gemacht', 'da_text' => 'Lichtblick',
+		'zy_besch' => 'Zyklus-Beschwerden', 'zy_hg' => 'im Hintergrund da', 'zy_hgs' => 'Stärke im Hintergrund', 'zy_lust' => 'Lust auf Sex', 'zy_harm' => 'Harmonie in der Beziehung', 'gf_tags' => 'Gefühle',
+		'be_stim' => 'Beziehung', 'be_gedanken' => 'Beziehung, was da ist', 'be_koerper' => 'Beziehung, Körper', 'be_ich' => 'eigene Wirkung auf die Beziehung', 'be_ich_tags' => 'so war sie in der Beziehung', 'be_partner' => 'Wirkung des anderen auf die Beziehung', 'be_partner_tags' => 'so wirkte der andere', 'be_notiz' => 'Beziehung, Notiz',
+		'ko_schlaf' => 'Schlafqualität', 'ko_dauer' => 'Schlafdauer', 'ko_genug' => 'genug Schlaf', 'ko_gesamt' => 'Körper gesamt', 'ko_besch' => 'Beschwerden', 'ko_frei' => 'Körper, eigene Worte' );
+	$zs = array( 'morgen' => 'morgens', 'mittag' => 'tagsüber', 'abend' => 'abends', 'ganz' => '' ); $o = array();
+	$flach = function ( $v ) use ( &$flach ) { if ( ! is_array( $v ) ) { return trim( (string) $v ); } $l = array(); foreach ( $v as $k => $w ) { $w = $flach( $w ); if ( '' !== $w ) { if ( 'auto' === $k || 'k' === $k ) { continue; } $l[] = is_int( $k ) || in_array( (string) $k, array( 'tx', 't', 'was' ), true ) ? $w : $k . ' ' . $w; } } return implode( ', ', $l ); };
+	foreach ( array( 'st' => 'Stimmung', 'en' => 'Energie' ) as $k => $l ) { if ( ! empty( $x[ $k ] ) ) { $o[] = $l . ' ' . (int) $x[ $k ] . '/5'; } }
+	if ( '' !== trim( (string) ( $x['tx'] ?? '' ) ) ) { $o[] = 'Text: ' . mxan_kurz( $x['tx'], $lang ? 320 : 130 ); }
+	foreach ( (array) ( $x['f'] ?? array() ) as $k => $v ) {
+		$t = mxan_kurz( $flach( $v ), $lang ? 180 : 80 ); if ( '' === $t ) { continue; } $bk = (string) $k; $wann = '';
+		foreach ( $zs as $s => $l ) { if ( substr( $bk, -strlen( $s ) - 1 ) === '_' . $s ) { $bk = substr( $bk, 0, -strlen( $s ) - 1 ); $wann = $l; break; } }
+		$o[] = ( $n[ $bk ] ?? str_replace( '_', ' ', (string) preg_replace( '/^e_/', '', $bk ) ) ) . ( '' !== $wann ? ' (' . $wann . ')' : '' ) . ': ' . $t;
+	}
+	foreach ( (array) ( $x['trig'] ?? array() ) as $g ) {
+		if ( ! is_array( $g ) ) { continue; } $p = array();
+		foreach ( array( 'a' => 'Auslöser', 'was' => 'was', 're' => 'Reaktion', 'da' => 'darunter', 'asp' => 'Aspekt', 'wu' => 'Wurzel', 'st' => 'Stärke' ) as $k => $l ) { $t = mxan_kurz( $flach( $g[ $k ] ?? '' ), $lang ? 160 : 70 ); if ( '' !== $t && '0' !== $t ) { $p[] = $l . ' ' . $t; } }
+		if ( $p ) { $o[] = 'TRIGGER' . ( ! empty( $g['z'] ) ? ' ' . $g['z'] . ' Uhr' : '' ) . ': ' . implode( ', ', $p ); }
+	}
+	return $o ? '- ' . $d . ': ' . implode( '; ', $o ) : '';
+}
+// Jeder Bereich bekommt seinen festen Platz: Wird es zu lang, werden die größten Bereiche am Ende (= älteste Einträge) gekürzt, kein Bereich fällt ganz heraus (seit 1.991.0).
+// $o: Zeilen, dazwischen Marken "\x01Schlüssel", die einen neuen Bereich beginnen
+function mxan_einteilen( $o, $max ) {
+	$b = array( 'kopf' => '' ); $k = 'kopf';
+	foreach ( $o as $z ) { $z = (string) $z; if ( '' !== $z && "\x01" === $z[0] ) { $k = substr( $z, 1 ); if ( ! isset( $b[ $k ] ) ) { $b[ $k ] = ''; } continue; } $b[ $k ] .= ( '' === $b[ $k ] ? '' : "\n" ) . $z; }
+	$b = array_filter( $b, 'strlen' ); $len = array_map( 'mb_strlen', $b ); if ( array_sum( $len ) + count( $b ) <= $max ) { return implode( "\n", $b ); }
+	$gew = array( 'logbuch' => 4, 'traum' => 3, 'alma' => 2, 'beo' => 2, 'dl' => 2 ); $rest = $max - count( $b ); $offen = $len; $platz = array();
+	while ( $offen ) { // wer weniger braucht als seinen Anteil, bekommt alles; der Rest teilt sich den übrigen Platz nach Gewicht
+		$g = 0; foreach ( $offen as $k => $l ) { $g += $gew[ $k ] ?? 1; } $fertig = false;
+		foreach ( $offen as $k => $l ) { if ( $l <= $rest * ( $gew[ $k ] ?? 1 ) / $g ) { $platz[ $k ] = $l; $rest -= $l; unset( $offen[ $k ] ); $fertig = true; break; } }
+		if ( ! $fertig ) { foreach ( $offen as $k => $l ) { $platz[ $k ] = (int) floor( $rest * ( $gew[ $k ] ?? 1 ) / $g ); } break; }
+	}
+	$r = array();
+	foreach ( $b as $k => $t ) {
+		if ( $len[ $k ] <= $platz[ $k ] ) { $r[] = $t; continue; }
+		$t = mb_substr( $t, 0, max( 0, $platz[ $k ] - 24 ) ); $p = mb_strrpos( $t, "\n" ); if ( false === $p || $p < $platz[ $k ] * 0.6 ) { $p = mb_strrpos( $t, ' ' ); } if ( $p ) { $t = mb_substr( $t, 0, $p ); }
+		$r[] = $t . "\n(ältere hier gekürzt)";
+	}
+	return implode( "\n", $r );
+}
+// Die eigenen Daten der letzten 120 Tage als kompakter Text, je Bereich ein Abschnitt, neueste zuerst. $max: höchstens so viele Zeichen
+function mxan_sammeln( $uid, $mit_logbuch = true, $erl_ov = null, $ab_ts = 0, $max = 34000 ) {
+	global $wpdb; $erl = null !== $erl_ov ? $erl_ov : mxan_erlaubt( $uid ); if ( (int) $ab_ts > 0 ) { $erl['alma'] = false; $erl['luna'] = false; $erl['kurse'] = false; $erl['zeichen'] = false; $erl['frueher'] = false; $erl['grundkurs'] = false; } $E = function ( $k ) use ( $erl ) { return ! empty( $erl[ $k ] ); }; $u = get_userdata( $uid ); $dabei = $u ? max( 1, (int) ceil( ( time() - strtotime( $u->user_registered . ' UTC' ) ) / DAY_IN_SECONDS ) ) : 60; $tage = min( 120, $dabei ); $nur_neu = (int) $ab_ts > 0; if ( $nur_neu ) { $tage = max( 1, min( 14, (int) ceil( ( time() - (int) $ab_ts ) / DAY_IN_SECONDS ) ) ); }
 	$von = gmdate( 'Y-m-d', time() - $tage * DAY_IN_SECONDS ); $vts = time() - $tage * DAY_IN_SECONDS; $o = array();
 	$o[] = $nur_neu ? 'ZEITRAUM: nur Neues seit der letzten Sitzung, ab ' . wp_date( 'j.n.Y, H:i', (int) $ab_ts ) . ' Uhr (höchstens ' . $tage . ' Tage), bis ' . current_time( 'Y-m-d H:i' ) : 'ZEITRAUM: ' . ( $dabei < 60 ? 'alle Daten seit Beginn, die Person ist erst seit ' . $dabei . ' Tagen dabei' : 'letzte 120 Tage' ) . ', bis ' . current_time( 'Y-m-d' );
+	$o[] = "\x01beo";
 	// Beobachter
 	if ( $E( 'beo' ) && function_exists( 'mxbo_alle' ) ) {
 		$e = array_filter( mxbo_alle( $uid ), function ( $x ) use ( $vts ) { return (int) $x['ts'] >= $vts; } ); $arten = mxbo_arten(); $z = array(); $asp = array(); $sit = array(); $std = array_fill( 0, 24, 0 ); $tagea = array();
@@ -99,12 +150,14 @@ function mxan_sammeln( $uid, $mit_logbuch = true, $erl_ov = null, $ab_ts = 0 ) {
 	}
 	foreach ( array( 'mxbo_gs' => 'GLAUBENSSÄTZE', 'mxbo_n' => 'EIGENE BEOBACHTUNGEN (Aspekte und Sprünge)' ) as $k => $titel ) {
 		if ( ( 'mxbo_gs' === $k && ! $E( 'glaub' ) ) || ( 'mxbo_n' === $k && ! $E( 'notiz' ) ) ) { continue; }
-		$l = mxan_meta( $uid, $k ); if ( $nur_neu ) { $l = array_filter( $l, function ( $x ) use ( $vts ) { return is_array( $x ) && (int) ( $x['ts'] ?? 0 ) >= $vts; } ); } if ( ! $l ) { continue; } $o[] = $titel . ':'; $n = 0;
-		foreach ( array_reverse( $l ) as $x ) { if ( ++$n > ( 'mxbo_gs' === $k ? 40 : 15 ) ) { break; } $o[] = '- ' . ( 'mxbo_gs' === $k ? ( ( $x['th'] ?? '' ) ? 'Thema ' . $x['th'] . ' | ' : '' ) . ( ( $x['w'] ?? '' ) ? '[Aspekt: ' . $x['w'] . '] ' : '' ) . mxan_kurz( $x['t'], 200 ) . ( ! empty( $x['n'] ) ? ' → neuer Satz: ' . mxan_kurz( $x['n'], 150 ) : '' ) . ( ! empty( $x['q'] ) ? ' (von: ' . $x['q'] . ')' : '' ) . ( ! empty( $x['s'] ) ? ' (geglaubt ' . $x['s'] . '/5)' : '' ) : wp_date( 'j.n.', (int) $x['ts'] ) . ': ' . mxan_kurz( $x['t'], 250 ) ); }
+		$l = mxan_meta( $uid, $k ); if ( $nur_neu ) { $l = array_filter( $l, function ( $x ) use ( $vts ) { return is_array( $x ) && (int) ( $x['ts'] ?? 0 ) >= $vts; } ); } if ( ! $l ) { continue; } $o[] = "\x01" . $k; $o[] = $titel . ':'; $n = 0;
+		foreach ( array_reverse( $l ) as $x ) { if ( ++$n > ( 'mxbo_gs' === $k ? 40 : 15 ) ) { break; } $o[] = '- ' . ( 'mxbo_gs' === $k ? ( ( $x['th'] ?? '' ) ? 'Thema ' . $x['th'] . ' | ' : '' ) . ( ( $x['w'] ?? '' ) ? '[Aspekt: ' . $x['w'] . '] ' : '' ) . mxan_kurz( $x['t'], 200 ) . ( mxan_traegt( $x ) ? ' (TRÄGT SIE: ein stärkender Satz, der bleibt, keine Blockade)' : '' ) . ( ! empty( $x['n'] ) ? ' → neuer Satz: ' . mxan_kurz( $x['n'], 150 ) : '' ) . ( ! empty( $x['q'] ) ? ' (von: ' . $x['q'] . ')' : '' ) . ( ! empty( $x['s'] ) ? ' (geglaubt ' . $x['s'] . '/5)' : '' ) : wp_date( 'j.n.', (int) $x['ts'] ) . ': ' . mxan_kurz( $x['t'], 250 ) ); }
 	}
+	$o[] = "\x01gesp";
 	$v = $E( 'gesp' ) ? mxan_meta( $uid, 'mxbo_v' ) : array(); if ( $nur_neu ) { $v = array_filter( $v, function ( $x ) use ( $vts ) { return is_array( $x ) && (int) ( $x['ts'] ?? 0 ) >= $vts; } ); }
 	if ( $v ) { $o[] = 'GESPRÄCHE MIT ASPEKTEN (Versöhnung und Führung):'; $n = 0; foreach ( array_reverse( $v ) as $x ) { if ( ++$n > 6 ) { break; } $o[] = '- ' . wp_date( 'j.n.', (int) $x['ts'] ) . ' ' . $x['w'] . ' | blockiert: ' . ( $x['was'] ?? '' ) . ' | wann: ' . ( $x['wann'] ?? '' ) . ' | will erreichen: ' . mxan_kurz( $x['a1'] ?? '', 150 ) . ' | Angst: ' . mxan_kurz( $x['a2'] ?? '', 150 ) . ' | braucht: ' . mxan_kurz( $x['a3'] ?? '', 150 ) . ' | Vereinbarung: ' . mxan_kurz( $x['ang'] ?? '', 200 ) . ' | danach: ' . ( $x['gef'] ?? '' ); } }
 	if ( $E( 'gesp' ) && ! $nur_neu && function_exists( 'mxbn_profil_zeilen' ) ) { $pz = mxbn_profil_zeilen( $uid ); if ( $pz ) { $o[] = 'ASPEKT-PROFILE (wo sie mit dem Aspekt steht: fremd, erkannt, versöhnt, geführt, frei; sein Gegenpol; die Angst dahinter):'; foreach ( $pz as $zl ) { $o[] = $zl; } } }
+	$o[] = "\x01dl";
 	// Tiefengespräche (Durchläufe) und Heilungsverlauf
 	if ( $E( 'dl' ) && function_exists( 'mxdk_laden' ) ) {
 		$hl = array_filter( mxan_meta( $uid, 'mxdl_heil' ), function ( $x ) use ( $vts ) { return is_array( $x ) && (int) ( $x['ts'] ?? 0 ) >= $vts; } );
@@ -114,14 +167,16 @@ function mxan_sammeln( $uid, $mit_logbuch = true, $erl_ov = null, $ab_ts = 0 ) {
 			foreach ( $ch as $x ) { if ( ++$n > 6 ) { break; } $w = array(); foreach ( (array) ( $x['msgs'] ?? array() ) as $m ) { if ( 'u' === ( $m['r'] ?? '' ) && count( $w ) < 12 ) { $w[] = mxan_kurz( $m['t'] ?? '', 260 ); } }
 				if ( $w ) { $o[] = '- ' . wp_date( 'j.n.', (int) ( $x['ts'] ?? 0 ) ) . ( ! empty( $x['fertig'] ) ? ' (abgeschlossen)' : ' (nicht abgeschlossen)' ) . ': ' . implode( ' / ', $w ); } } }
 	}
+	$o[] = "\x01traum";
 	// Traumjournal
 	if ( function_exists( 'mxtr_t' ) ) {
 		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, art, klarheit, stimmung, tags, essenz, text, eindruck FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag>=%s ORDER BY tag DESC LIMIT ' . ( $nur_neu ? 40 : 150 ), $uid, $nur_neu ? $von : '2000-01-01' ) ); // alle bisherigen Träume (die neuesten ausführlich, ältere kürzer)
 		if ( $E( 'traum' ) && $rows ) { $zt_n = 0; $o[] = 'TRAUMJOURNAL (' . count( $rows ) . ' Einträge; Art, Klarheit 1-5, Tags, Eindrücke, Schlaf):'; $arten = function_exists( 'mxtr_arten' ) ? mxtr_arten() : array();
 			foreach ( $rows as $r ) { $zt_n++; $ein = function_exists( 'mxtr_eindruck_lesen' ) ? mxtr_eindruck_lesen( $r->eindruck ) : array(); $o[] = '- ' . $r->tag . ' ' . ( $arten[ $r->art ] ?? $r->art ) . ( $r->klarheit ? ' Klarheit ' . $r->klarheit : '' ) . ( $r->tags ? ' [' . $r->tags . ']' : '' ) . ( $r->essenz ? ' Essenz ' . $r->essenz : '' ) . ( $ein ? ' Eindruck/Schlaf: ' . mxan_kurz( wp_json_encode( $ein, JSON_UNESCAPED_UNICODE ), 260 ) : '' ) . ( '' !== trim( (string) $r->text ) ? ' | ' . mxan_kurz( $r->text, $zt_n <= 25 ? 450 : 140 ) : '' ); } }
 		$vs = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, art, text FROM ' . mxtr_t( 'vorsatz' ) . ' WHERE user_id=%d AND tag>=%s ORDER BY tag DESC LIMIT 20', $uid, $von ) );
-		if ( $E( 'vors' ) && $vs ) { $o[] = 'INTENTIONEN FÜR DIE NACHT:'; foreach ( $vs as $r ) { $o[] = '- ' . $r->tag . ' ' . $r->art . ': ' . mxan_kurz( $r->text, 160 ); } }
+		$o[] = "\x01vors"; if ( $E( 'vors' ) && $vs ) { $o[] = 'INTENTIONEN FÜR DIE NACHT:'; foreach ( $vs as $r ) { $o[] = '- ' . $r->tag . ' ' . $r->art . ': ' . mxan_kurz( $r->text, 160 ); } }
 	}
+	$o[] = "\x01wochen";
 	// 52-Wochen-Programm (Tagebuch), eigene Beitraege im Austausch, Antworten, Kurse, Atmen, Abzeichen, Traumzeichen, Tageseindruecke
 	if ( function_exists( 'mxco_t' ) ) {
 		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT woche, tag, text, geteilt FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d AND tag>=%s ORDER BY tag DESC LIMIT 40', $uid, $von ) );
@@ -129,14 +184,17 @@ function mxan_sammeln( $uid, $mit_logbuch = true, $erl_ov = null, $ab_ts = 0 ) {
 		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT text, datum FROM ' . mxco_t( 'antwort' ) . ' WHERE user_id=%d AND datum>=%s ORDER BY datum DESC LIMIT 15', $uid, $von ) );
 		if ( $E( 'austausch' ) && $rows ) { $o[] = 'EIGENE ANTWORTEN AUF BEITRÄGE:'; foreach ( $rows as $r ) { $o[] = '- ' . substr( $r->datum, 0, 10 ) . ': ' . mxan_kurz( $r->text, 200 ); } }
 	}
+	$o[] = "\x01austausch";
 	if ( function_exists( 'mxax_t' ) ) {
 		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT thema, text, datum FROM ' . mxax_t( 'post' ) . ' WHERE user_id=%d AND geloescht IS NULL AND datum>=%s ORDER BY datum DESC LIMIT 15', $uid, $von ) );
 		if ( $E( 'austausch' ) && $rows ) { $o[] = 'EIGENE BEITRÄGE IM AUSTAUSCH:'; foreach ( $rows as $r ) { $o[] = '- ' . substr( $r->datum, 0, 10 ) . ' [' . $r->thema . ']: ' . mxan_kurz( $r->text, 250 ); } }
 		$n = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxax_t( 'antw' ) . ' WHERE user_id=%d AND geloescht IS NULL AND datum>=%s', $uid, $von ) ); if ( $E( 'austausch' ) && $n ) { $o[] = 'Antworten im Austausch geschrieben: ' . $n; }
 	}
+	$o[] = "\x01kurse";
 	if ( function_exists( 'mxk_t' ) ) { $n = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxk_t( 'fortschritt' ) . ' WHERE user_id=%d', $uid ) ); $n2 = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxk_t( 'fortschritt' ) . ' WHERE user_id=%d AND datum>=%s', $uid, $von . ' 00:00:00' ) ); if ( $E( 'kurse' ) && $n ) { $o[] = 'KURSE UND MEDIATHEK: ' . $n . ' Lektionen erledigt, davon ' . $n2 . ' im Zeitraum'; } }
 	$ab = array(); $mr = $wpdb->get_results( $wpdb->prepare( "SELECT meta_key, meta_value FROM {$wpdb->usermeta} WHERE user_id=%d AND meta_key LIKE %s", $uid, $wpdb->esc_like( 'mxat_best_' ) . '%' ) ); foreach ( $mr as $r ) { if ( (int) $r->meta_value ) { $ab[] = str_replace( 'mxat_best_', '', $r->meta_key ) . ': ' . (int) $r->meta_value . ' Sek'; } }
 	if ( $E( 'zaehl' ) && $ab ) { $o[] = 'ATMEN, beste Zeiten: ' . implode( ', ', $ab ); }
+	$o[] = "\x01ruhepol";
 	if ( $E( 'ruhepol' ) && function_exists( 'mxst_daten' ) ) {
 		$rd = mxst_daten( $uid );
 		if ( $rd ) {
@@ -146,51 +204,116 @@ function mxan_sammeln( $uid, $mit_logbuch = true, $erl_ov = null, $ab_ts = 0 ) {
 			if ( function_exists( 'mxst_statistik' ) ) { $rs = mxst_statistik( $rd ); $o[] = 'RUHEPOL-Übungen insgesamt: Meditation ' . (int) $rs['n']['m'] . ', Atmen ' . (int) $rs['n']['a'] . ', Bewegung ' . (int) $rs['n']['b']; }
 		}
 	}
+	$o[] = "\x01kurse";
 	$bd = mxan_meta( $uid, 'mxcb_badges' ); if ( $E( 'kurse' ) && $bd ) { $o[] = 'ABZEICHEN erreicht: ' . count( $bd ); }
 	$zn = mxan_meta( $uid, 'mxnl_zeichen' ); if ( $E( 'zeichen' ) && $zn ) { $o[] = 'TRAUMZEICHEN (wiederkehrende Symbole): ' . mxan_kurz( implode( ', ', array_filter( array_map( function ( $x ) { return is_array( $x ) ? (string) ( $x['n'] ?? '' ) : ''; }, $zn ) ) ), 400 ); }
-	if ( function_exists( 'mxtr_t' ) ) { $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, stimmung, tags FROM ' . mxtr_t( 'tb' ) . ' WHERE user_id=%d AND tag>=%s ORDER BY tag DESC LIMIT 40', $uid, $von ) ); if ( $E( 'stimm' ) && $rows ) { $o[] = 'TAGESEINDRÜCKE (Stimmung 1-5, Tags):'; foreach ( $rows as $r ) { $o[] = '- ' . $r->tag . ' Stimmung ' . (int) $r->stimmung . ( $r->tags ? ' [' . $r->tags . ']' : '' ); } } }
+	$o[] = "\x01stimm"; if ( function_exists( 'mxtr_t' ) ) { $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, stimmung, tags FROM ' . mxtr_t( 'tb' ) . ' WHERE user_id=%d AND tag>=%s ORDER BY tag DESC LIMIT 40', $uid, $von ) ); if ( $E( 'stimm' ) && $rows ) { $o[] = 'TAGESEINDRÜCKE (Stimmung 1-5, Tags):'; foreach ( $rows as $r ) { $o[] = '- ' . $r->tag . ' Stimmung ' . (int) $r->stimmung . ( $r->tags ? ' [' . $r->tags . ']' : '' ); } } }
 	// Alma (Wandel) und Luna (Klartraum): Gedächtnis, Notizen und die eigenen Nachrichten der Person
 	$nach = function ( $msgs, $max ) { $r = array(); foreach ( array_reverse( (array) $msgs ) as $m ) { if ( is_array( $m ) && 'u' === ( $m['r'] ?? '' ) && ! empty( $m['t'] ) ) { $r[] = '- ' . mxan_kurz( $m['t'], 220 ); if ( count( $r ) >= $max ) { break; } } } return array_reverse( $r ); };
+	$o[] = "\x01alma";
 	$ag = trim( (string) get_user_meta( $uid, 'mxtf_gedaechtnis', true ) ); if ( $E( 'alma' ) && '' !== $ag ) { $o[] = 'ALMA (Wandel-Begleiterin), Gedächtnis der Gespräche:' . "\n" . mxan_kurz( $ag, 3000 ); }
-	$al = array(); foreach ( array_reverse( mxan_meta( $uid, 'mxtf_gespr' ) ) as $g ) { $al = array_merge( $al, $nach( $g['msgs'] ?? array(), 6 ) ); if ( count( $al ) >= 24 ) { break; } }
-	if ( $E( 'alma' ) && $al ) { $o[] = 'ALMA, eigene Nachrichten der Person (neueste Gespräche):' . "\n" . implode( "\n", array_slice( $al, 0, 24 ) ); }
+	$al = array(); $ge = array(); // alle Gespräche mit Alma: laufendes, freie und die zu den Themen, neueste zuerst
+	if ( $E( 'alma' ) ) {
+		$sam = function ( $msgs, $ts ) use ( &$ge ) { $l = 0; foreach ( (array) $msgs as $m ) { if ( is_array( $m ) ) { $l = max( $l, (int) ( $m['ts'] ?? 0 ) ); } } if ( $msgs ) { $ge[] = array( $l ?: (int) $ts, (array) $msgs ); } };
+		$sam( mxan_meta( $uid, 'mxtf_chat' ), time() ); foreach ( array( 'mxtf_gespr', 'mxtf_arch', 'mxtf_sess' ) as $mk ) { foreach ( mxan_meta( $uid, $mk ) as $g ) { if ( is_array( $g ) ) { $sam( $g['msgs'] ?? array(), $g['ts'] ?? 0 ); } } }
+		foreach ( mxan_meta( $uid, 'mxtf_chats' ) as $ru ) { if ( ! is_array( $ru ) ) { continue; } foreach ( isset( $ru['msgs'] ) ? array( $ru ) : $ru as $g ) { if ( is_array( $g ) ) { $sam( $g['msgs'] ?? array(), $g['ts'] ?? 0 ); } } }
+		usort( $ge, function ( $x, $y ) { return $y[0] <=> $x[0]; } );
+		foreach ( $ge as $g ) { if ( $g[0] && $g[0] < $vts ) { continue; } $nx = $nach( $g[1], 8 ); if ( $nx ) { $al[] = $g[0] ? 'Gespräch vom ' . wp_date( 'j.n.Y', $g[0] ) . ':' : 'Gespräch:'; $al = array_merge( $al, $nx ); } if ( count( $al ) >= 60 ) { break; } }
+	}
+	if ( $E( 'alma' ) && $al ) { $o[] = 'ALMA, eigene Nachrichten der Person (neueste Gespräche):' . "\n" . implode( "\n", array_slice( $al, 0, 60 ) ); }
+	$o[] = "\x01luna";
 	$lg = trim( (string) get_user_meta( $uid, 'mxkl_ged', true ) ); if ( $E( 'luna' ) && '' !== $lg ) { $o[] = 'LUNA (Klartraum-Lehrerin), Gedächtnis der Gespräche:' . "\n" . mxan_kurz( $lg, 3000 ); }
 	$ln = mxan_meta( $uid, 'mxkl_notizen' ); if ( $E( 'luna' ) && $ln ) { $o[] = 'LUNA, Notizen (Erkenntnisse, Blockaden, Sätze):'; $n = 0; foreach ( $ln as $x ) { if ( ++$n > 40 ) { break; } $o[] = '- ' . ( $x['typ'] ?? '' ) . ': ' . mxan_kurz( $x['t'] ?? '', 220 ); } }
-	$lc = array(); foreach ( mxan_meta( $uid, 'mxkl_chat' ) as $k => $msgs ) { $lc = array_merge( $lc, $nach( $msgs, 6 ) ); }
-	if ( $E( 'luna' ) && $lc ) { $o[] = 'LUNA, eigene Nachrichten der Person:' . "\n" . implode( "\n", array_slice( $lc, -24 ) ); }
+	$lc = array(); foreach ( mxan_meta( $uid, 'mxkl_archiv' ) as $g ) { if ( is_array( $g ) && (int) ( $g['ts'] ?? 0 ) >= $vts ) { $lc = array_merge( $lc, $nach( $g['msgs'] ?? array(), 6 ) ); } } foreach ( mxan_meta( $uid, 'mxkl_chat' ) as $k => $msgs ) { $lc = array_merge( $lc, $nach( $msgs, 6 ) ); }
+	if ( $E( 'luna' ) && $lc ) { $o[] = 'LUNA, eigene Nachrichten der Person:' . "\n" . implode( "\n", array_reverse( array_slice( $lc, -40 ) ) ); }
+	$o[] = "\x01zaehl";
 	// Zähler
 	if ( $E( 'zaehl' ) && function_exists( 'mxz_t' ) && function_exists( 'mxz_liste' ) ) {
 		$zt = array(); foreach ( mxz_liste() as $c ) { $n = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxz_t() . ' WHERE user_id=%d AND zaehler=%s AND tag>=%s', $uid, $c['slug'], $von ) ); if ( $n ) { $zt[] = $c['titel'] . ': ' . $n; } }
 		if ( $zt ) { $o[] = 'ZÄHLER (Einträge im Zeitraum): ' . implode( ', ', $zt ); }
 	}
-	// Nachtlabor und Heute für dich
+	$o[] = "\x01stimm";
 	$nl = array_filter( mxan_meta( $uid, 'mxnl_tag' ), function ( $l, $d ) use ( $von ) { return $d >= $von && $l; }, ARRAY_FILTER_USE_BOTH );
 	if ( $E( 'nacht' ) && $nl ) { $o[] = 'NACHTLABOR: an ' . count( $nl ) . ' Tagen Häkchen gesetzt'; }
 	$tg = mxan_meta( $uid, 'mxtg_d' ); $st = array(); foreach ( $tg as $d => $x ) { if ( $d >= $von && ! empty( $x['c'] ) ) { foreach ( $x['c'] as $slot => $c ) { $st[] = $d . ' ' . $slot . ':' . (int) ( $c['s'] ?? 0 ); } } }
-	if ( $E( 'stimm' ) && $st ) { ksort( $st ); $o[] = 'STIMMUNG (Datum Tageszeit:1 schlecht bis 5 sehr gut): ' . implode( ', ', array_slice( $st, 0, 120 ) ); }
+	if ( $E( 'stimm' ) && $st ) { rsort( $st ); $o[] = 'STIMMUNG (neueste zuerst, Datum Tageszeit:1 schlecht bis 5 sehr gut): ' . implode( ', ', array_slice( $st, 0, 360 ) ); }
 	// Logbuch
 	$lb = mxan_meta( $uid, 'mxtb_e' ); $lb = array_filter( $lb, function ( $x, $d ) use ( $von ) { return $d >= $von; }, ARRAY_FILTER_USE_BOTH );
 	$lb = $lb ? mxan_lb_filter( $lb, $E ) : array();
-	if ( $lb && $mit_logbuch ) { krsort( $lb ); $lb = array_slice( $lb, 0, 30, true ); $j = wp_json_encode( mxan_kuerzen_rek( $lb, 140 ), JSON_UNESCAPED_UNICODE ); $o[] = 'LOGBUCH UND TRIGGER (nur die von der Person freigegebenen Bereiche, Tage mit Einträgen, als Rohdaten):' . "\n" . mxan_kurz( $j, $nur_neu ? 12000 : 7000 ); }
-	if ( $E( 'lb_zyklus' ) ) {
-		$zs = mxan_meta( $uid, 'mxtb_s' ); $zz = array();
-		foreach ( array( 'zyk' => 'Periodenbeginn', 'ov' => 'Eisprung', 'pe' => 'Periode', 'in' => 'intim' ) as $k => $lab ) { $d = array_filter( array_map( 'strval', (array) ( $zs[ $k ] ?? array() ) ), function ( $x ) use ( $von ) { return $x >= $von; } ); sort( $d ); if ( $d ) { $zz[] = $lab . ': ' . implode( ', ', array_slice( $d, -40 ) ); } }
-		if ( $zz ) { $o[] = 'ZYKLUS UND INTIMES (Daten):' . "\n" . implode( "\n", $zz ); }
+	$o[] = "\x01logbuch";
+	if ( $lb && $mit_logbuch ) { krsort( $lb ); $lz = array(); foreach ( $lb as $ld => $lx ) { $z = mxan_lb_zeile( $ld, $lx, count( $lz ) < 30 ); if ( '' !== $z ) { $lz[] = $z; } } /* die neuesten 30 Tage ausführlich, ältere kürzer */ if ( $lz ) { $o[] = 'LOGBUCH UND TRIGGER (' . count( $lz ) . ' Tage mit Einträgen, neueste zuerst; Skalen 1 bis 5):'; foreach ( $lz as $z ) { $o[] = $z; } } }
+	$o[] = "\x01zyklus";
+	if ( $E( 'lb_zyklus' ) || $E( 'lb_intim' ) ) {
+		$zs = mxan_meta( $uid, 'mxtb_s' ); $zz = array(); $fe = ( $E( 'lb_zyklus' ) ? array( 'zyk' => 'Periodenbeginn', 'ov' => 'Eisprung', 'pe' => 'Periode' ) : array() ) + ( $E( 'lb_intim' ) ? array( 'in' => 'Intimität' ) : array() );
+		foreach ( $fe as $k => $lab ) { $d = array_filter( array_map( 'strval', (array) ( $zs[ $k ] ?? array() ) ), function ( $x ) use ( $von ) { return $x >= $von; } ); rsort( $d ); if ( $d ) { $zz[] = $lab . ': ' . implode( ', ', array_slice( $d, 0, 40 ) ); } }
+		if ( $zz ) { $o[] = ( $E( 'lb_zyklus' ) ? 'ZYKLUS' : 'INTIMITÄT' ) . ' (Daten, neueste zuerst):' . "\n" . implode( "\n", $zz ); }
 	}
-	return mb_substr( implode( "\n", $o ), 0, 34000 );
+	foreach ( mxan_mehr( $uid, $E, $vts ) as $z ) { $o[] = $z; }
+	return mxan_einteilen( $o, $max );
+}
+// Trägt der Glaubenssatz die Person? (als positiv eingeordnet oder in Meine Entwicklung als „trägt mich“ gemerkt) Solche Sätze bleiben, wie sie sind.
+function mxan_traegt( $x ) { if ( 'pos' === (string) ( $x['pol'] ?? '' ) ) { return true; } return function_exists( 'mxen_pa_ist_trag' ) && mxen_pa_ist_trag( array( 'pol' => $x['pol'] ?? '', 'alt' => (string) ( $x['t'] ?? '' ) ) ); }
+// Seit 1.991.0: Widerstände, Schnelleinträge, Medialität, Traumdeutungen, tragende Sätze und Stärken, Meine Themen, Grundkurs, frühere Analysen
+function mxan_mehr( $uid, $E, $vts ) {
+	$o = array(); $selbst = (int) $uid === get_current_user_id(); // einige Lesefunktionen kennen nur die angemeldete Person
+	$neu = function ( $l ) use ( $vts ) { $l = array_filter( (array) $l, function ( $x ) use ( $vts ) { return is_array( $x ) && (int) ( $x['ts'] ?? 0 ) >= $vts; } ); usort( $l, function ( $a, $b ) { return (int) $b['ts'] <=> (int) $a['ts']; } ); return $l; };
+	$dat = function ( $x ) { return '- ' . wp_date( 'j.n.', (int) $x['ts'] ) . ' '; };
+	if ( $E( 'widerst' ) && function_exists( 'mxbn_ws_liste' ) && ( $l = $neu( mxbn_ws_liste( $uid ) ) ) ) {
+		$g = mxbn_ws_gegen(); $f = mxbn_ws_formen(); $s = mxbn_ws_stand(); $o[] = "\x01widerst"; $o[] = 'WIDERSTÄNDE (' . count( $l ) . '; wogegen, wie sie ausweicht, Aspekt, Angst dahinter, Stand):';
+		foreach ( array_slice( $l, 0, 40 ) as $x ) { $o[] = $dat( $x ) . implode( ' | ', array_filter( array( $g[ $x['g'] ?? '' ] ?? '', mxan_kurz( $x['tx'] ?? '', 220 ), isset( $f[ $x['aw'] ?? '' ] ) ? 'weicht aus: ' . $f[ $x['aw'] ][0] : '', ! empty( $x['as'] ) ? 'Aspekt: ' . mxan_kurz( $x['as'], 60 ) : '', ! empty( $x['an'] ) ? 'Angst: ' . mxan_kurz( $x['an'], 120 ) : '', $s[ $x['st'] ?? '' ] ?? '' ) ) ); }
+	}
+	if ( $E( 'schnell' ) && function_exists( 'mxqe_eigene' ) && ( $l = $neu( mxqe_eigene( $uid ) ) ) ) {
+		$n = array( 'erk' => 'Erkenntnis', 'wahr' => 'Wahrnehmung', 'syn' => 'Synchronizität', 'erf' => 'Erfolg', 'notiz' => 'Notiz' ); $o[] = "\x01schnell"; $o[] = 'SCHNELLEINTRÄGE:';
+		foreach ( array_slice( $l, 0, 50 ) as $x ) { $t = mxan_kurz( $x['tx'] ?? '', 260 ); if ( '' !== $t ) { $o[] = $dat( $x ) . ( $n[ $x['k'] ?? '' ] ?? 'Notiz' ) . ': ' . $t; } }
+	}
+	if ( $E( 'medial' ) && function_exists( 'mxme_liste' ) && ( $l = $neu( mxme_liste( $uid ) ) ) ) {
+		$md = mxme_daten()['bereiche'] ?? array(); $o[] = "\x01medial"; $o[] = 'MEDIALITÄT (' . count( $l ) . ' Übungen):';
+		foreach ( array_slice( $l, 0, 40 ) as $x ) { $ue = mxme_uebung( (string) ( $x['b'] ?? '' ), (int) ( $x['u'] ?? 0 ) ); $o[] = $dat( $x ) . implode( ' | ', array_filter( array( $md[ $x['b'] ?? '' ]['n'] ?? '', is_array( $ue ) ? (string) $ue[0] : '', ! empty( $x['n'] ) ? (int) ( $x['x'] ?? 0 ) . ' von ' . (int) $x['n'] . ' Treffer' : '', ! empty( $x['z'] ) ? 'Zielbild: ' . mxan_kurz( $x['z'], 60 ) : '', mxan_kurz( $x['t'] ?? '', 200 ) ) ) ); }
+	}
+	if ( $E( 'deutung' ) ) {
+		$l = array(); foreach ( mxan_meta( $uid, 'mxtd_analysen' ) as $x ) { if ( is_array( $x ) ) { $x['ts'] = is_numeric( $x['ts'] ?? '' ) ? (int) $x['ts'] : (int) strtotime( (string) ( $x['ts'] ?? '' ) ); $l[] = $x; } } $l = $neu( $l );
+		if ( $l ) { $o[] = "\x01deutung"; $o[] = 'TRAUMDEUTUNGEN (gespeichert):'; foreach ( array_slice( $l, 0, 8 ) as $i => $x ) { $o[] = $dat( $x ) . mxan_kurz( $x['titel'] ?? '', 80 ) . ': ' . mxan_kurz( $x['text'] ?? '', $i < 3 ? 1200 : 400 ); } }
+	}
+	if ( $E( 'saetze' ) && $selbst && function_exists( 'mxen_zeilen' ) ) {
+		$z = array(); $w = mxen_wsatz( true, true ); if ( $w ) { $z[] = 'Ihr aktueller tragender Satz: „' . mxan_kurz( $w['t'], 250 ) . '“'; }
+		$s = array_slice( array_reverse( mxen_zeilen( 'tragsatz' ) ), 0, 8 ); if ( $s ) { $z[] = 'Tragende Sätze: ' . implode( ' / ', array_map( function ( $x ) { return '„' . mxan_kurz( $x, 200 ) . '“'; }, $s ) ); }
+		$t5 = array_filter( mxan_meta( $uid, 'mxen_top5' ), 'is_string' ); if ( $t5 ) { $z[] = 'Ihre Top-Stärken (selbst gewählt): ' . mxan_kurz( implode( ', ', $t5 ), 300 ); }
+		$s = array_slice( array_reverse( mxen_zeilen( 'staerken' ) ), 0, 15 ); if ( $s ) { $z[] = 'Stärken, die sie an sich sieht: ' . implode( ' / ', array_map( function ( $x ) { return mxan_kurz( $x, 120 ); }, $s ) ); }
+		foreach ( array_slice( $neu( mxan_meta( $uid, 'mxen_pa' ) ), 0, 20 ) as $x ) { if ( '' !== (string) ( $x['neu'] ?? '' ) && '' !== (string) ( $x['alt'] ?? '' ) ) { $z[] = '- Alt: ' . mxan_kurz( $x['alt'], 150 ) . ' → Neu: ' . mxan_kurz( $x['neu'], 150 ); } }
+		if ( $z ) { $o[] = "\x01saetze"; $o[] = 'TRAGENDE SÄTZE UND STÄRKEN:'; $o = array_merge( $o, $z ); }
+	}
+	if ( $E( 'themen' ) && $selbst && function_exists( 'mxth_meine' ) && ( $l = mxth_meine() ) ) {
+		$p = mxtf_prog(); $o[] = "\x01themen"; $o[] = 'MEINE THEMEN MIT ALMA (Stand; Belastung 0 bis 10 vorher → nachher, bei stärkenden Sätzen Glaube 0 bis 10):';
+		foreach ( array_slice( $l, 0, 30, true ) as $id => $x ) { $d = $p['done'][ $id ] ?? array(); $o[] = '- ' . mxan_kurz( $x[2]['titel'] ?? $id, 90 ) . ': ' . mxth_stand_name( $x[0] )[1] . ( isset( $d['bv'], $d['bn'] ) ? ', ' . (int) $d['bv'] . ' → ' . (int) $d['bn'] : '' ) . ( $x[1] ? ' (' . wp_date( 'j.n.Y', (int) $x[1] ) . ')' : '' ); }
+		$n = 0; foreach ( $neu( mxtf_daten() ) as $x ) { if ( ++$n > 12 ) { break; } $th = mxtf_thema( $x['t'] ?? '' ); $z = array(); foreach ( mxtf_felder_fuer( $x['t'] ?? '' ) as $k => $fl ) { if ( ! empty( $x['f'][ $k ] ) ) { $z[] = $fl[0] . ' ' . mxan_kurz( $x['f'][ $k ], 200 ); } } if ( $z ) { $o[] = $dat( $x ) . 'Festgehalten zu ' . ( is_array( $th ) ? $th[0] : ( $x['t'] ?? '' ) ) . ': ' . implode( ' | ', $z ); } }
+	}
+	if ( $E( 'grundkurs' ) && $selbst && function_exists( 'mxagk_begonnen' ) && mxagk_begonnen() ) {
+		$s = mxagk_stand( mxagk_player() ); $o[] = "\x01grundkurs"; $o[] = 'GRUNDKURS: ' . (int) $s[0] . ' von ' . (int) $s[1] . ' Lektionen geschafft'; $l = array();
+		foreach ( mxan_meta( $uid, 'mxagk_vtqa' ) as $k => $qa ) { foreach ( (array) $qa as $x ) { if ( is_array( $x ) && '' !== trim( (string) ( $x['q'] ?? '' ) ) ) { $l[] = array( 'ts' => (int) ( $x['ts'] ?? 0 ), 'z' => ( function_exists( 'mxagk_kapname' ) ? mxagk_kapname( $k ) : $k ) . ': ' . mxan_kurz( $x['q'], 220 ) ); } } }
+		foreach ( mxagk_ue_alle() as $e ) { foreach ( (array) $e as $x ) { $f = array(); foreach ( (array) ( $x['f'] ?? array() ) as $y ) { $f[] = mxan_kurz( ( ! empty( $y['l'] ) ? $y['l'] . ': ' : '' ) . ( $y['t'] ?? '' ) . ( '' !== (string) ( $y['n'] ?? '' ) ? ' ' . $y['n'] . '/10' : '' ), 160 ); } if ( $f ) { $l[] = array( 'ts' => (int) strtotime( (string) ( $x['d'] ?? '' ) . ' 12:00:00' ), 'z' => 'Übung: ' . implode( ' | ', array_slice( $f, 0, 6 ) ) ); } } }
+		foreach ( array_slice( $neu( $l ), 0, 25 ) as $x ) { $o[] = $dat( $x ) . $x['z']; }
+	}
+	if ( $E( 'frueher' ) ) {
+		$l = array(); $d = mxan_meta( $uid, 'mxan_t' ); if ( ! empty( $d['text'] ) ) { $l[ (int) ( $d['ts'] ?? 0 ) ] = (string) $d['text']; } foreach ( mxan_meta( $uid, 'mxan_hist' ) as $x ) { if ( is_array( $x ) && ! empty( $x['text'] ) ) { $l[ (int) ( $x['ts'] ?? 0 ) ] = (string) $x['text']; } } krsort( $l ); $i = 0;
+		if ( $l ) { $o[] = "\x01frueher"; $o[] = 'DEINE FRÜHEREN ANALYSEN FÜR SIE (neueste zuerst, nur zum Vergleichen):'; foreach ( $l as $ts => $t ) { if ( $i > 2 ) { break; } $o[] = '--- Analyse vom ' . wp_date( 'j.n.Y', $ts ) . " ---\n" . mb_substr( trim( $t ), 0, 0 === $i ? 5000 : 2000 ); $i++; } }
+	}
+	return $o;
 }
 
-function mxan_system( $profil = true ) {
+function mxan_system( $profil = true, $frueher = false ) {
 	$p = $profil ? "## Kurzes Profil\n" : '';
 	$s = "Du bist Alma, die persönliche Begleiterin in der Matrixxer Academy, und schreibst jetzt als Alma die Auswertung „Meine Analyse mit Alma“ für die Person, die du begleitest: in deiner warmen, klaren, ruhigen Stimme, mit deinem Blick auf Aspekte, Beobachter, Urangst und Polarität, ohne Esoterik-Überhöhung und ohne Floskeln. Du darfst in der Ich-Form schreiben (zum Beispiel „mir fällt auf“). Die Person erforscht ihr Bewusstsein (Aspekte, Realitätssprünge, Träume, Klarträume, Atmen, Logbuch, Gespräche mit den Begleiterinnen Alma und Luna). "
-		. "Du bekommst ihre eigenen Daten seit sie dabei ist (höchstens 120 Tage). Ist der Zeitraum kurz, sagst du das am Anfang in einem Satz und nutzt trotzdem alles, was da ist. "
+		. "Du bekommst ihre eigenen Daten seit sie dabei ist (höchstens 120 Tage, Träume auch ältere). Ist der Zeitraum kurz, sagst du das am Anfang in einem Satz und nutzt trotzdem alles, was da ist. "
 		. "Das ist KEIN Chat: Du schreibst einmal eine in sich geschlossene Auswertung auf Deutsch, per Du, warm, klar und konkret. "
 		. "Stütze dich ausschließlich auf die Daten und erfinde nichts. Keine medizinischen Diagnosen, keine Heilversprechen, keine Warnhinweise, keine Fragen an die Person. "
 		. "Nenne Zahlen und konkrete Beispiele aus den Daten (einzelne Aspekte, Glaubenssätze, Orte, Uhrzeiten, Träume, Sätze aus den Gesprächen). "
 		. "Wenn zu einem Thema mehrere Aspekte unterschiedliche Glaubenssätze haben (Zeilen mit 'Thema … | [Aspekt: …]'), stelle diese Unterschiede im Abschnitt 'Aspekte und Glaubenssätze' nebeneinander und benenne, wo sie sich widersprechen. "
 		. ( function_exists( 'mxam_aspekt_sicht' ) ? mxam_aspekt_sicht( 'text' ) : '' ) . "Das gehört in den Abschnitt 'Aspekte und Glaubenssätze'. "
+		. "Sätze mit dem Zusatz 'TRÄGT SIE' und ihre tragenden Sätze stärken sie: Behandle sie nie als Blockade, stelle sie nicht infrage und schlage keinen neuen Satz dafür vor. "
+		. ( $frueher ? "Du bekommst auch deine früheren Analysen. Vergleiche im Abschnitt 'Deine Entwicklung' die heutigen Daten damit: Was hat sich verändert, was ist leichter geworden, was kehrt wieder, was wurde aus deinen Vorschlägen? Nenne dabei das Datum der früheren Analyse. Wiederhole ihre Sätze und Vorschläge nicht einfach. " : '' )
+		. ""
 		. "Gliedere genau so, mit diesen Überschriften, jeweils eine Zeile mit '## ' davor:\n"
-		. "## Das Wichtigste in drei Sätzen\n## Aspekte und Glaubenssätze\n## Träume und Schlaf\n## Stimmung und Alltag\n## Muster und Zusammenhänge\n" . $p . "## Was gut läuft\n## Woran du arbeiten könntest\n## Vorschläge für die nächste Woche\n"
+		. "## Das Wichtigste in drei Sätzen\n" . ( $frueher ? "## Deine Entwicklung\n" : '' ) . "## Aspekte und Glaubenssätze\n## Träume und Schlaf\n## Stimmung und Alltag\n## Muster und Zusammenhänge\n" . $p . "## Was gut läuft\n## Woran du arbeiten könntest\n## Vorschläge für die nächste Woche\n"
 		. "" . ( $profil ? "Der Abschnitt 'Kurzes Profil' ist eine vorsichtige, wertschätzende Einschätzung in fünf bis acht Sätzen: Wie wirkt die Person in ihren Daten (Antrieb, Umgang mit Gefühlen, Selbstbild, Beziehung zu den eigenen Aspekten, Art zu lernen), welche Stärken zeigen sich, welche inneren Spannungen. Formuliere es als Beobachtung mit Begriffen wie 'es wirkt', 'es deutet darauf hin', nie als feste Wahrheit, und nenne bei jedem Punkt, woran in den Daten du ihn erkennst. " : "" ) . "Lass Abschnitte weg, zu denen du keine Daten bekommst. Du bekommst nur Daten, die die Person selbst freigegeben hat; erwähne nie, was fehlt oder was sie nicht freigegeben hat. "
 		. ( function_exists( 'mxem_ki_liste' ) && '' !== mxem_ki_liste() ? "Wenn es wirklich klar passt, schließe mit dem Abschnitt '## Passend für dich'. Dort nennst du höchstens zwei Essenzen und nur in seltenen, eindeutigen Fällen einen Kurs, jeweils mit einem Satz Begründung aus den Daten der Person. Schreibe den Namen genau so wie in der Liste und setze ihn in doppelte eckige Klammern, zum Beispiel [[Name]]. Nimm ausschließlich Produkte aus dieser Liste, erfinde keine, und lass den ganzen Abschnitt weg, wenn nichts eindeutig passt. Keine Versprechen zur Wirkung, keine Heilaussagen:\n" . mxem_ki_liste() . "\n" : '' )
 		. "Bei 'Woran du arbeiten könntest' höchstens drei Punkte, freundlich und konkret. Bei den Vorschlägen höchstens fünf, kurz und machbar. Fließtext, Aufzählungen nur mit '- '. Keine anderen Formatierungen. Maximal etwa 800 Wörter.";
@@ -200,11 +323,11 @@ function mxan_system( $profil = true ) {
 function mxan_erstellen( $uid ) {
 	if ( ! function_exists( 'mxw_claude' ) ) { return array( false, 'Die KI-Verbindung ist nicht aktiv (Modul Wissens-Assistent).' ); }
 	$e = mxan_einst( $uid ); if ( ! $e['q'] ) { return array( false, 'Du hast noch keine Daten freigegeben. Hake in den Einstellungen unter „KI-Analyse“ an, was die KI lesen darf.' ); }
-	$sys = mxan_system( ! empty( $e['profil'] ) );
+	$alt = in_array( 'frueher', (array) $e['q'], true ) && ( ! empty( mxan_meta( $uid, 'mxan_t' )['text'] ) || mxan_meta( $uid, 'mxan_hist' ) ); $sys = mxan_system( ! empty( $e['profil'] ), $alt );
 	if ( function_exists( 'set_time_limit' ) ) { @set_time_limit( 150 ); }
-	list( $ok, $txt ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => mxan_sammeln( $uid ) ) ), 6000, 'analyse' );
+	list( $ok, $txt ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => mxan_sammeln( $uid, true, null, 0, 100000 ) ) ), 6000, 'analyse' );
 	if ( ! $ok && false !== strpos( (string) $txt, 'keinen Text' ) ) { // zweiter Versuch ohne die Logbuch-Rohdaten
-		list( $ok, $txt ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => mxan_sammeln( $uid, false ) ) ), 6000, 'analyse' );
+		list( $ok, $txt ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => mxan_sammeln( $uid, false, null, 0, 100000 ) ) ), 6000, 'analyse' );
 	}
 	if ( ! $ok ) { return array( false, (string) $txt ); }
 	mxan_hist_schieben( $uid ); update_user_meta( $uid, 'mxan_t', array( 'text' => (string) $txt, 'ts' => time() ) ); if ( ! empty( $e['auto'] ) ) { update_user_meta( $uid, 'mxan_an', 1 ); } else { delete_user_meta( $uid, 'mxan_an' ); }
@@ -223,6 +346,7 @@ add_action( 'admin_post_mxan_neu', function () {
 	$zurueck = isset( $_POST['zurueck'] ) ? esc_url_raw( wp_unslash( $_POST['zurueck'] ) ) : admin_url();
 	$l = (int) get_user_meta( $uid, 'mxan_laeuft', true );
 	if ( $l && time() - $l < 4 * MINUTE_IN_SECONDS ) { wp_safe_redirect( add_query_arg( 'mxan', 'laeuft', $zurueck ) . '#mxan' ); exit; }
+	if ( ! empty( $_POST['qda'] ) ) { mxan_q_speichern( $uid ); } // die Auswahl, wie sie beim Starten auf dem Bildschirm steht, gilt immer
 	$ei = mxan_einst( $uid ); if ( ! $ei['q'] ) { wp_safe_redirect( add_query_arg( 'mxan', 'keine', $zurueck ) . '#mxan' ); exit; }
 	update_user_meta( $uid, 'mxan_laeuft', time() ); delete_user_meta( $uid, 'mxan_fehler' );
 	// Zuerst zurueckleiten und die Verbindung beenden, danach laeuft die KI im Hintergrund weiter (die Seite wartet nicht)
@@ -234,8 +358,20 @@ add_action( 'admin_post_mxan_neu', function () {
 	mxan_lauf( $uid ); exit;
 } );
 
+// Eine einzelne Analyse löschen (die aktuelle oder eine frühere), erkannt am Zeitpunkt
+function mxan_loeschen( $uid, $ts ) {
+	$ts = (int) $ts; if ( $ts < 1 ) { return false; } $da = false; $d = mxan_meta( $uid, 'mxan_t' ); $h = mxan_meta( $uid, 'mxan_hist' );
+	if ( (int) ( $d['ts'] ?? 0 ) === $ts ) { delete_user_meta( $uid, 'mxan_t' ); $da = true; }
+	$n = array_values( array_filter( $h, function ( $x ) use ( $ts ) { return (int) ( $x['ts'] ?? 0 ) !== $ts; } ) ); if ( count( $n ) !== count( $h ) ) { update_user_meta( $uid, 'mxan_hist', $n ); $da = true; }
+	return $da;
+}
+add_action( 'wp_ajax_mxan_del', function () {
+	if ( ! mxan_ok() ) { wp_send_json_error( 'Kein Zugriff.', 403 ); } check_ajax_referer( 'mxan_q', 'n' );
+	if ( ! mxan_loeschen( get_current_user_id(), (int) ( $_POST['ts'] ?? 0 ) ) ) { wp_send_json_error( 'Diese Analyse gibt es nicht mehr.' ); } wp_send_json_success();
+} );
+
 // ---- Alma und Luna: eigene Freigabe (Einstellungen), getrennt von der KI-Analyse ----
-function mxan_al_quellen() { $q = mxan_quellen(); unset( $q['alma'], $q['luna'] ); return $q; }
+function mxan_al_quellen() { $q = mxan_quellen(); unset( $q['alma'], $q['luna'], $q['frueher'], $q['saetze'], $q['themen'], $q['grundkurs'] ); return $q; } // was fehlt, kennt Alma ohnehin aus ihrem eigenen Bereich
 function mxan_al_einst( $uid ) {
 	// Seit 1.990.0 gelten die gespeicherten Haken auch für Administratoren (vorher sah Alma dort immer alles, egal was abgewählt war)
 	$e = get_user_meta( $uid, 'mxan_al', true );
@@ -359,7 +495,7 @@ function mxan_abschnitte( $t ) {
 	return $o;
 }
 function mxan_stil( $titel ) {
-	$m = array( 'Wichtigste' => array( '✨', '#f0c862' ), 'Aspekte' => array( '🎭', '#b388ff' ), 'Träume' => array( '🌙', '#8ab4ff' ), 'Stimmung' => array( '🌤', '#7fd6c2' ), 'Muster' => array( '🧩', '#ff9fc2' ), 'Profil' => array( '🪞', '#d9b3ff' ), 'gut läuft' => array( '🌱', '#8fe0a0' ), 'arbeiten' => array( '🎯', '#ffb780' ), 'Vorschläge' => array( '🗓', '#f0c862' ), 'Passend' => array( '🎁', '#cfc6ff' ) );
+	$m = array( 'Wichtigste' => array( '✨', '#f0c862' ), 'Aspekte' => array( '🎭', '#b388ff' ), 'Träume' => array( '🌙', '#8ab4ff' ), 'Stimmung' => array( '🌤', '#7fd6c2' ), 'Entwicklung' => array( '📈', '#8fe0a0' ), 'Muster' => array( '🧩', '#ff9fc2' ), 'Profil' => array( '🪞', '#d9b3ff' ), 'gut läuft' => array( '🌱', '#8fe0a0' ), 'arbeiten' => array( '🎯', '#ffb780' ), 'Vorschläge' => array( '🗓', '#f0c862' ), 'Passend' => array( '🎁', '#cfc6ff' ) );
 	foreach ( $m as $w => $s ) { if ( false !== mb_stripos( $titel, $w ) ) { return $s; } }
 	return array( '📄', '#b388ff' );
 }
@@ -635,16 +771,16 @@ html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-tabs{display:flex;flex-wrap:
 html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-tab,html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-tab.on{flex:0 0 auto;width:auto;min-height:0;padding:9px 18px!important;border:1px solid #6b5a30!important;border-radius:999px!important;background:transparent!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:.95rem;font-weight:600;box-shadow:none!important}
 html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-tab.on{background:#d9b95f!important;border-color:#d9b95f!important;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important;font-weight:700}
 @media(max-width:700px){html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-split.zu .mxan-det{background:#e4dcf8}html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-ls{height:auto;min-height:0}}
-</style>';
+#mxan .mxan-dk .mxan-del{margin-left:auto;background:transparent;border:1px solid #b9a6e8;border-radius:999px;color:#4a2b86;font-size:13px;padding:6px 12px;min-height:36px;cursor:pointer;white-space:nowrap}</style>';
 }
 // Datenquellen direkt auf der Seite an- und abwählen (gleiche Freigaben wie in den Einstellungen, wird sofort gespeichert)
 function mxan_q_gruppen() {
 	return array(
-		'🎭 Beobachter und Aspekte' => array( 'beo', 'glaub', 'trig', 'notiz', 'gesp', 'dl' ),
-		'🌙 Nacht und Träume' => array( 'traum', 'vors', 'zeichen', 'nacht' ),
-		'📓 Logbuch' => array( 'stimm', 'lb_*' ),
-		'🔢 Praxis und Fortschritt' => array( 'zaehl', 'ruhepol', 'wochen', 'kurse', 'austausch' ),
-		'🦋 Gespräche' => array( 'alma', 'luna' ),
+		'🎭 Beobachter und Aspekte' => array( 'beo', 'glaub', 'trig', 'notiz', 'gesp', 'dl', 'widerst', 'saetze' ),
+		'🌙 Nacht und Träume' => array( 'traum', 'vors', 'zeichen', 'nacht', 'deutung' ),
+		'📓 Logbuch' => array( 'stimm', 'lb_*', 'schnell' ),
+		'🔢 Praxis und Fortschritt' => array( 'zaehl', 'ruhepol', 'medial', 'grundkurs', 'wochen', 'kurse', 'austausch' ),
+		'🦋 Alma und Luna' => array( 'alma', 'luna', 'themen', 'frueher' ),
 	);
 }
 function mxan_q_panel( $qs, $erl ) {
@@ -663,13 +799,18 @@ function mxan_q_panel( $qs, $erl ) {
 	}
 	return $h . '</div>';
 }
-add_action( 'wp_ajax_mxan_q', function () {
-	if ( ! mxan_ok() ) { wp_send_json_error( 'Kein Zugriff.', 403 ); } check_ajax_referer( 'mxan_q', 'n' ); $uid = get_current_user_id();
+// Die mitgeschickte Auswahl speichern (Seite und Startknopf). Rückgabe: die gespeicherten Quellen
+function mxan_q_speichern( $uid ) {
 	$post = isset( $_POST['q'] ) && is_array( $_POST['q'] ) ? array_map( 'sanitize_key', wp_unslash( $_POST['q'] ) ) : array(); $q = array();
 	foreach ( array_keys( mxan_quellen() ) as $k ) { if ( in_array( $k, $post, true ) ) { $q[] = $k; } }
-	$o = mxan_einst( $uid ); $e = array( 'q' => $q, 'profil' => ! empty( $o['profil'] ) ? 1 : 0, 'auto' => ! empty( $o['auto'] ) ? 1 : 0, 'ts' => time() );
+	$o = mxan_einst( $uid ); $e = array( 'q' => $q, 'profil' => isset( $_POST['profil'] ) ? (int) ( '1' === (string) $_POST['profil'] ) : ( ! empty( $o['profil'] ) ? 1 : 0 ), 'auto' => ! empty( $o['auto'] ) ? 1 : 0, 'ts' => time() );
 	update_user_meta( $uid, 'mxan_ok', $e );
 	if ( ! $e['auto'] || ! $q ) { delete_user_meta( $uid, 'mxan_an' ); } elseif ( ! empty( mxan_meta( $uid, 'mxan_t' )['ts'] ) ) { update_user_meta( $uid, 'mxan_an', 1 ); }
+	return $q;
+}
+add_action( 'wp_ajax_mxan_q', function () {
+	if ( ! mxan_ok() ) { wp_send_json_error( 'Kein Zugriff.', 403 ); } check_ajax_referer( 'mxan_q', 'n' ); $uid = get_current_user_id();
+	$q = mxan_q_speichern( $uid );
 	wp_send_json_success( array( 'n' => count( $q ) ) );
 } );
 // Seite „Meine Analyse“ als Cockpit mit Reitern. $zurueck: Adresse nach dem Erstellen. $bud: Gesprächszeit im Rahmen zeigen. $extra: weitere Karte (Logbuch-Auswertung) als eigener Reiter
@@ -694,7 +835,7 @@ function mxan_karte_html( $zurueck, $bud = false, $extra = '' ) {
 	if ( ! $laeuft ) {
 		$zul = ''; $zi = 0; foreach ( array_slice( $hist, 0, 2 ) as $x ) { $ab0 = mxan_abschnitte( $x['text'] ); $zul .= '<button type="button" class="mxan-zu" data-zu="' . $zi . '"><b>' . esc_html( wp_date( 'j. F Y', (int) $x['ts'] ) ) . '</b><small>' . esc_html( $ab0 ? mxan_kurz( $ab0[0]['text'], 60 ) : '' ) . ' …</small></button>'; $zi++; }
 		$h .= '<div class="mxan-nw"><div class="mxan-hero"><div class="mxan-ring"><span>✨</span></div><b class="mxan-ht">Deine nächste Analyse</b><span class="mxan-hs">Muster, Aspekte und Entwicklung aus deinen Einträgen</span>';
-{ $h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="var b=this.querySelector(\'button\');setTimeout(function(){b.disabled=true;b.textContent=\'Wird gestartet …\'},10)"><input type="hidden" name="action" value="mxan_neu"><input type="hidden" name="zurueck" value="' . esc_url( $zurueck ) . '">' . wp_nonce_field( 'mxan_neu', '_wpnonce', true, false ) . '<button class="mxan-gold"' . ( $nq ? '' : ' disabled' ) . '>' . ( $aktuell || ! empty( $d['text'] ) || $hist ? '✨ Neue Analyse' : '✨ Analyse starten' ) . $kost . '</button></form>'; }
+{ $h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="if(window.mxanMit)mxanMit(this);var b=this.querySelector(\'button\');setTimeout(function(){b.disabled=true;b.textContent=\'Wird gestartet …\'},10)"><input type="hidden" name="action" value="mxan_neu"><input type="hidden" name="zurueck" value="' . esc_url( $zurueck ) . '">' . wp_nonce_field( 'mxan_neu', '_wpnonce', true, false ) . '<button class="mxan-gold"' . ( $nq ? '' : ' disabled' ) . '>' . ( $aktuell || ! empty( $d['text'] ) || $hist ? '✨ Neue Analyse' : '✨ Analyse starten' ) . $kost . '</button></form>'; }
 		$h .= '<div class="mxan-qu"><span>🔒 <b class="mxan-qn">' . (int) $nq . '</b> von ' . count( $qs ) . ' Quellen freigegeben</span><button type="button" class="mxan-lnk" data-chips="1">Quellen auswählen</button></div>';
 		$h .= '</div>' . ( $zul ? '<div class="mxan-zl"><small class="mxan-zk">ZULETZT</small>' . $zul . '<button type="button" class="mxan-za" data-zall="1">Alle ansehen</button></div>' : '' ) . '</div>' . mxan_q_panel( $qs, $erl );
 	}
@@ -709,7 +850,7 @@ function mxan_karte_html( $zurueck, $bud = false, $extra = '' ) {
 		foreach ( $hist as $x ) {
 			$ab = mxan_abschnitte( $x['text'] ); $vs = $ab ? mxan_kurz( $ab[0]['text'], 70 ) : '';
 			$li .= '<button type="button" class="mxan-z' . ( 0 === $i ? ' on' : '' ) . '" data-i="' . $i . '"><b>📄 ' . esc_html( wp_date( 'j. F Y', (int) $x['ts'] ) ) . '</b><small>' . esc_html( wp_date( 'H:i', (int) $x['ts'] ) . ' · ' . $vs ) . ' …</small></button>';
-			$de .= '<div class="mxan-dt' . ( 0 === $i ? ' on' : '' ) . '" data-i="' . $i . '"><div class="mxan-dk"><b>Analyse vom ' . esc_html( wp_date( 'j. F Y, H:i', (int) $x['ts'] ) ) . '</b><button type="button" class="mxan-x">✕ Schließen</button></div>' . mxan_karten_html( $x['text'], true ) . '</div>';
+			$de .= '<div class="mxan-dt' . ( 0 === $i ? ' on' : '' ) . '" data-i="' . $i . '"><div class="mxan-dk"><b>Analyse vom ' . esc_html( wp_date( 'j. F Y, H:i', (int) $x['ts'] ) ) . '</b><button type="button" class="mxan-del" data-ts="' . (int) $x['ts'] . '">🗑 Löschen</button><button type="button" class="mxan-x">✕ Schließen</button></div>' . mxan_karten_html( $x['text'], true ) . '</div>';
 			$i++;
 		}
 		$h .= '<div class="mxan-split"><div class="mxan-ls">' . $li . '</div><div class="mxan-det">' . $de . '</div></div>';
@@ -732,8 +873,9 @@ function mxan_karte_html( $zurueck, $bud = false, $extra = '' ) {
 		. '<div class="mxan-bx"><h3>🔒 Datenschutz &amp; Kosten</h3><p style="margin:0">Dafür werden nur die angehakten Daten an die KI (Claude) gesendet. Du kannst jederzeit eine neue Analyse schreiben lassen, sie wird von deiner Gesprächszeit abgezogen.</p></div></div>';
 	$h .= ( $bud && function_exists( 'mxp_bud_balken' ) ? '<div class="mxan-bud">' . mxp_bud_balken( true ) . '</div>' : '' ) . ( function_exists( 'mxp_kostenhinweis' ) ? mxp_kostenhinweis( 'analyse' ) : '' )
 		. '<script>(function(){var r=document.getElementById("mxan");if(!r)return;r.querySelectorAll("[data-zu],[data-zall]").forEach(function(b){b.addEventListener("click",function(){var tb=r.querySelector(".mxan-tab[data-t=alt]");if(tb)tb.click();var i=b.getAttribute("data-zu");if(i!==null){var z=r.querySelector(".mxan-z[data-i=\""+i+"\"]");if(z)z.click()}})});var t=r.querySelectorAll(".mxan-tab"),p=r.querySelectorAll(".mxan-p");t.forEach(function(b){b.onclick=function(){t.forEach(function(x){x.classList.toggle("on",x===b)});p.forEach(function(x){x.classList.toggle("on",x.getAttribute("data-p")===b.getAttribute("data-t"))})}});'
-		. 'var c=r.querySelector("[data-chips]"),cc=r.querySelector(".mxan-qp");if(c&&cc){c.onclick=function(){cc.hidden=!cc.hidden;c.textContent=cc.hidden?"Quellen auswählen":"Auswahl schließen"};var bs=cc.querySelectorAll(".mxan-qb"),st=cc.querySelector(".mxan-qs"),qn=r.querySelector(".mxan-qn"),go=r.querySelector(".mxan-hero .mxan-gold"),tm=0;function sv(){var f=new FormData();f.append("action","mxan_q");f.append("n",cc.getAttribute("data-n"));var n=0;bs.forEach(function(x){if(x.classList.contains("on")){f.append("q[]",x.getAttribute("data-k"));n++}});if(qn)qn.textContent=n;if(go)go.disabled=!n;st.textContent="Speichert …";fetch(cc.getAttribute("data-aj"),{method:"POST",body:f,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){st.textContent=j&&j.success?"Gespeichert ✓":"Nicht gespeichert"}).catch(function(){st.textContent="Nicht gespeichert"})}function dl(){clearTimeout(tm);tm=setTimeout(sv,350)}bs.forEach(function(b){b.onclick=function(){var o=!b.classList.contains("on");b.classList.toggle("on",o);b.setAttribute("aria-pressed",o?"true":"false");dl()}});cc.querySelectorAll(".mxan-qa").forEach(function(a){a.onclick=function(){var o=a.getAttribute("data-all")==="1";bs.forEach(function(b){b.classList.toggle("on",o);b.setAttribute("aria-pressed",o?"true":"false")});dl()}})}'
+		. 'var c=r.querySelector("[data-chips]"),cc=r.querySelector(".mxan-qp");if(c&&cc){c.onclick=function(){cc.hidden=!cc.hidden;c.textContent=cc.hidden?"Quellen auswählen":"Auswahl schließen"};var bs=cc.querySelectorAll(".mxan-qb"),st=cc.querySelector(".mxan-qs"),qn=r.querySelector(".mxan-qn"),go=r.querySelector(".mxan-hero .mxan-gold"),tm=0;function sv(){var f=new FormData();f.append("action","mxan_q");f.append("n",cc.getAttribute("data-n"));var n=0;bs.forEach(function(x){if(x.classList.contains("on")){f.append("q[]",x.getAttribute("data-k"));n++}});if(qn)qn.textContent=n;if(go)go.disabled=!n;st.textContent="Speichert …";fetch(cc.getAttribute("data-aj"),{method:"POST",body:f,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){st.textContent=j&&j.success?"Gespeichert ✓":"Nicht gespeichert"}).catch(function(){st.textContent="Nicht gespeichert"})}window.mxanMit=function(f){clearTimeout(tm);f.querySelectorAll("[data-mit]").forEach(function(x){x.remove()});function i(n,v){var e=document.createElement("input");e.type="hidden";e.name=n;e.value=v;e.setAttribute("data-mit","1");f.appendChild(e)}i("qda","1");bs.forEach(function(x){if(x.classList.contains("on"))i("q[]",x.getAttribute("data-k"))})};function dl(){clearTimeout(tm);tm=setTimeout(sv,350)}bs.forEach(function(b){b.onclick=function(){var o=!b.classList.contains("on");b.classList.toggle("on",o);b.setAttribute("aria-pressed",o?"true":"false");dl()}});cc.querySelectorAll(".mxan-qa").forEach(function(a){a.onclick=function(){var o=a.getAttribute("data-all")==="1";bs.forEach(function(b){b.classList.toggle("on",o);b.setAttribute("aria-pressed",o?"true":"false")});dl()}})}'
 		. 'var z=r.querySelectorAll(".mxan-z"),dt=r.querySelectorAll(".mxan-dt"),sp=r.querySelector(".mxan-split");z.forEach(function(b){b.onclick=function(){z.forEach(function(x){x.classList.toggle("on",x===b)});dt.forEach(function(x){x.classList.toggle("on",x.getAttribute("data-i")===b.getAttribute("data-i"))});if(sp)sp.classList.add("zu")}});'
+		. 'r.querySelectorAll(".mxan-del").forEach(function(b){b.onclick=function(){if(!confirm("Diese Analyse löschen? Das lässt sich nicht rückgängig machen."))return;var q=r.querySelector(".mxan-qp"),f=new FormData();f.append("action","mxan_del");f.append("n","' . esc_js( wp_create_nonce( 'mxan_q' ) ) . '");f.append("ts",b.getAttribute("data-ts"));b.disabled=true;fetch("' . esc_url( admin_url( 'admin-ajax.php' ) ) . '",{method:"POST",body:f,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){if(!j||!j.success)throw 0;var d=b.closest(".mxan-dt"),i=d.getAttribute("data-i"),z=r.querySelector(".mxan-z[data-i=\""+i+"\"]"),zu=r.querySelector("[data-zu=\""+i+"\"]"),w=z&&(z.nextElementSibling||z.previousElementSibling);d.remove();if(z)z.remove();if(zu)zu.remove();if(sp)sp.classList.remove("zu");var n=r.querySelectorAll(".mxan-z").length,t2=r.querySelector(".mxan-tab[data-t=alt]");if(t2)t2.textContent="📚 Vergangene ("+n+")";if(!n&&sp)sp.outerHTML="<p class=\"mxan-hint\">Noch keine früheren Analysen.</p>";else if(w&&innerWidth>760)w.click()}).catch(function(){b.disabled=false;alert("Das Löschen hat nicht geklappt. Bitte versuche es noch einmal.")})}});'
 		. 'r.querySelectorAll(".mxan-x").forEach(function(b){b.onclick=function(){if(sp)sp.classList.remove("zu")}})})()</script></div>';
 	return $h;
 }

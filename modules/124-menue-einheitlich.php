@@ -43,6 +43,12 @@ function mxum_hell() { return array(); }
 // Seiten mit weissen Kacheln auf dunklem Weltraum (feste Regeln in includes/design-system.php, das Umfaerbe-Skript laesst den Inhalt dort in Ruhe). Seit 1.571.0.
 function mxum_weiss() { return array( 'einstellungen', 'admin' ); }
 
+// Gehört die Seite zum „Seelenportal“ (Deep Dive, Matrixxer AI Mind, Traumdeutung, Ruhepol, Analyse)? Nur für den Punkt im Menü, nicht für die Farben.
+function mxum_ist_seelen( $a, $mp = '' ) {
+	if ( in_array( $a, array( 'analyse', 'wissen', 'ruhepol' ), true ) ) { return true; }
+	if ( 'uebung' === $a ) { return 'deepdive' === $mp; }
+	return 'klartraum' === $a && 'deutung' === ( isset( $_GET['v'] ) ? sanitize_key( wp_unslash( $_GET['v'] ) ) : '' );
+}
 // Zu welcher Gruppe gehört die geöffnete Seite? (für den Ring um das aktive Symbol)
 function mxum_gruppe( $a ) {
 	if ( function_exists( 'mxp_ansichten' ) && in_array( $a, mxp_ansichten(), true ) ) { return 'mp'; }
@@ -265,7 +271,9 @@ function mxum_html( $uid ) {
 	$wc = isset( $_COOKIE['mxn_welt'] ) ? sanitize_key( wp_unslash( $_COOKIE['mxn_welt'] ) ) : '';
 	$pw = $mp_ok && ! empty( $mp ) && ( 'mp' === $gr || ( 'm' === $wc && in_array( $gr, array( '', 'tag', 'z', 'tools' ), true ) ) );
 	// --- Die Zeile
-	$ring = function ( $k ) use ( $gr ) { return $k === $gr ? ' on" aria-current="page' : ''; };
+	// Seelenportal (mp2): Deep Dive, AI Mind, Traumdeutung, Ruhepol, Analyse; alles andere im Mentor Portal gehört zu den Stargates (mp)
+	$gm = mxum_ist_seelen( $a, isset( $_GET['mp'] ) ? sanitize_key( wp_unslash( $_GET['mp'] ) ) : '' ) ? 'mp2' : $gr;
+	$ring = function ( $k ) use ( $gm ) { return $k === $gm ? ' on" aria-current="page' : ''; };
 	$todo = ''; $ci = function_exists( 'mxdl_url' ) ? mxdl_url() : mxco_url( array( 'ansicht' => 'zaehler' ) );
 	if ( function_exists( 'mxdl_plan' ) && function_exists( 'mxht_items' ) ) {
 		try { $pl = mxdl_plan( $uid ); $n = max( 0, (int) $pl['tot'] - (int) $pl['ok'] - count( (array) $pl['nein'] ) ); $todo = $n > 0 ? '<em>' . $n . '</em>' : '<em class="ok">&#10003;</em>'; } catch ( \Throwable $e ) { $todo = ''; }
@@ -290,7 +298,7 @@ function mxum_html( $uid ) {
 		$zp .= '<button type="button" class="mxum-i mxum-g' . ( in_array( $gr, array( 'bc', 'talk' ), true ) ? ' on" aria-current="page' : '' ) . '" style="--c:#e58b7b" data-mxum-open="atlas" aria-haspopup="dialog"><i aria-hidden="true">&#128506;&#65039;</i><span>Atlas</span></button>';
 		$zp .= '<button type="button" class="mxum-i mxum-g' . $ring( 'tools' ) . '" style="--c:#d98aa8" data-mxum-open="tools" aria-haspopup="dialog"><i aria-hidden="true">&#129520;</i><span>Tools</span></button>';
 		$zp .= '<button type="button" class="mxum-i mxum-m' . $ring( 'mp' ) . '" style="--c:#a78bfa" data-mxum-open="mp" aria-haspopup="dialog" title="Alma, Luna, Astralreisen, Dissoziation"><i class="mxum-sv" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.1 2.1"/><path d="M12 6.6l1.5 3.9 3.9 1.5-3.9 1.5-1.5 3.9-1.5-3.9-3.9-1.5 3.9-1.5z"/></svg></i><span>Stargates</span></button>';
-		$zp .= '<button type="button" class="mxum-i mxum-m" style="--c:#a78bfa" data-mxum-open="mp2" aria-haspopup="dialog" title="Deep Dive, Matrixxer AI Mind, Traumdeutung, Ruhepol, Auswertung"><i class="mxum-sv" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M4.2 21V11.2a7.8 7.8 0 0 1 15.6 0V21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M2.5 21.2h19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M12 8.2l1.35 3.45 3.45 1.35-3.45 1.35L12 17.8l-1.35-3.45L7.2 13l3.45-1.35z"/></svg></i><span>Seelenportal</span></button>';
+		$zp .= '<button type="button" class="mxum-i mxum-m' . $ring( 'mp2' ) . '" style="--c:#a78bfa" data-mxum-open="mp2" aria-haspopup="dialog" title="Deep Dive, Matrixxer AI Mind, Traumdeutung, Ruhepol, Auswertung"><i class="mxum-sv" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M4.2 21V11.2a7.8 7.8 0 0 1 15.6 0V21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M2.5 21.2h19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M12 8.2l1.35 3.45 3.45 1.35-3.45 1.35L12 17.8l-1.35-3.45L7.2 13l3.45-1.35z"/></svg></i><span>Seelenportal</span></button>';
 		$n += 7;
 		$zp = str_replace( 'class="mxum ' . ( $pw ? 'mp' : 'bc' ) . ' mxum-pw', 'style="--mxn:' . $n . '" class="mxum ' . ( $pw ? 'mp' : 'bc' ) . ' mxum-pw', $zp );
 		$zp .= '</nav>';
