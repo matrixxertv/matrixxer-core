@@ -711,7 +711,7 @@ function mxfn_gs_daten( $uid ) {
 		$t['ko'] = $mw( 'ko_gesamt' ); $t['be'] = $mw( 'be_stim' );
 		// Schlaf: 1 = gut, -1 = schlecht oder zu kurz, 0 = mittel, null = nicht eingetragen
 		$q = (int) ( is_scalar( $f['ko_schlaf'] ?? null ) ? $f['ko_schlaf'] : 0 ); $gn = $liste( $f['ko_genug'] ?? array() ); $da = $liste( $f['ko_dauer'] ?? array() ); $t['sq'] = $q > 0 ? (float) $q : null;
-		$schl = ( $q > 0 && $q <= 2 ) || in_array( 'Zu wenig', $gn, true ) || (bool) array_intersect( $da, array( 'Unter 4 Stunden', '4 bis 5 Stunden' ) ); $gut = $q >= 4 || in_array( 'Genug', $gn, true );
+		$schl = ( $q > 0 && $q <= 2 ) || in_array( 'Zu wenig', $gn, true ) || (bool) array_intersect( $da, array( 'Unter 3 Stunden', '3 bis 4 Stunden', 'Unter 4 Stunden', '4 bis 5 Stunden' ) ); $gut = $q >= 4 || in_array( 'Genug', $gn, true );
 		$t['schlaf'] = $schl ? -1 : ( $gut ? 1 : ( ( $q || $gn || $da ) ? 0 : null ) );
 		// Essen
 		$t['essen'] = false; $t['xk'] = false; $t['xu'] = false; $t['ohnep'] = false; $t['prg'] = null; $hm = 0; $hp = 0;

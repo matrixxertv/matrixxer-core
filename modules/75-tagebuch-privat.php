@@ -62,8 +62,8 @@ function mxtb_bausteine() {
 		) ),
 		'koerper' => array( '🫀', 'Körper', 'Schlaf (Dauer und Qualität), Gesamtgefühl und Beschwerden.', array(
 			'ko_schlaf' => array( 'skala', 'Schlafqualität (1 = schlecht, 3 = mittel, 5 = sehr gut)' ),
-			'ko_dauer' => array( 'wahl', 'Wie lange habe ich geschlafen?', array( 'Unter 4 Stunden', '4 bis 5 Stunden', '5 bis 6 Stunden', '6 bis 7 Stunden',
-				'7 bis 8 Stunden', 'Über 8 Stunden' ) ),
+			'ko_dauer' => array( 'wahl', 'Wie lange habe ich geschlafen?', array( 'Unter 3 Stunden', '3 bis 4 Stunden', '4 bis 5 Stunden', '5 bis 6 Stunden', '6 bis 7 Stunden',
+				'7 bis 8 Stunden', '8 bis 9 Stunden', '9 bis 10 Stunden', 'Über 10 Stunden' ) ), // seit 1.1001.0 dieselben Stufen wie im Traumtagebuch; „Unter 4“ und „Über 8“ aus alten Einträgen bleiben gültig
 			'ko_genug' => array( 'wahl', 'War es genug Schlaf für mich?', array( 'Zu wenig', 'Gerade so', 'Genug' ) ),
 			'ko_gesamt' => array( 'skala', 'Wie fühlt sich mein Körper gesamt an? (1 = gar nicht gut, 3 = mittel, 5 = sehr gut)' ),
 			'ko_besch' => array( 'chips', 'Beschwerden', array( 'Kopfschmerz', 'Migräne', 'Rücken', 'Bauch', 'Gelenke', 'Hitze', 'Erschöpfung' ) ),
@@ -272,6 +272,7 @@ function mxtb_set() {
 }
 function mxtb_set_save( $s ) { update_user_meta( get_current_user_id(), 'mxtb_s', $s ); }
 function mxtb_liste( $feld, $std, $s = null ) {
+	if ( 'ko_dauer' === $feld ) { return $std; } // feste Stufen, gleich wie im Traumtagebuch
 	$s = $s ?: mxtb_set();
 	$gs = mxtb_std_liste( $feld );
 	if ( $gs ) {
@@ -396,7 +397,7 @@ function mxtb_eintraege_laden( $uid ) {
 	}
 	ksort( $e ); return $e;
 }
-function mxtb_eintraege_save( $e ) { ksort( $e ); update_user_meta( get_current_user_id(), 'mxtb_e', $e ); mxtb_cache_leer( get_current_user_id() ); if ( function_exists( 'mxtg_ch_ereignis' ) ) { mxtg_ch_ereignis( get_current_user_id(), 'logbuch' ); $h = current_time( 'Y-m-d' ); if ( isset( $e[ $h ] ) && is_array( $e[ $h ] ) && ( (int) ( $e[ $h ]['st'] ?? 0 ) > 0 || (int) ( $e[ $h ]['en'] ?? 0 ) > 0 ) ) { mxtg_ch_ereignis( get_current_user_id(), 'checkin' ); } } }
+function mxtb_eintraege_save( $e ) { ksort( $e ); $vor = get_user_meta( get_current_user_id(), 'mxtb_e', true ); update_user_meta( get_current_user_id(), 'mxtb_e', $e ); mxtb_cache_leer( get_current_user_id() ); if ( function_exists( 'mxsz_logbuch_neu' ) ) { mxsz_logbuch_neu( $vor, $e ); } if ( function_exists( 'mxtg_ch_ereignis' ) ) { mxtg_ch_ereignis( get_current_user_id(), 'logbuch' ); $h = current_time( 'Y-m-d' ); if ( isset( $e[ $h ] ) && is_array( $e[ $h ] ) && ( (int) ( $e[ $h ]['st'] ?? 0 ) > 0 || (int) ( $e[ $h ]['en'] ?? 0 ) > 0 ) ) { mxtg_ch_ereignis( get_current_user_id(), 'checkin' ); } } }
 // Tagebuch-Einträge eines Tages: tx (alle Texte zusammen, für Verlauf, Statistik, Export), alma/luna (irgendein Eintrag geteilt) werden aus der Liste txl abgeleitet
 function mxtb_tx_sync( &$x ) {
 	$l = array(); foreach ( (array) ( $x['txl'] ?? array() ) as $en ) { if ( is_array( $en ) && '' !== trim( (string) ( $en['tx'] ?? '' ) ) ) { $l[] = $en; } }
@@ -1459,6 +1460,7 @@ function mxtb_feld_html( $k, $typ, $label, $opt, $val ) {
 		return '<label class="mxtb-l">' . esc_html( $label ) . '</label>' . mxtb_chips_html( 'f_' . $k, $opt, (array) $val, 'check' )
 			. mxtb_anderes_html( 'an_' . $k );
 	}
+	if ( 'wahl' === $typ && 'ko_dauer' === $k && is_string( $val ) && '' !== $val && ! in_array( $val, (array) $opt, true ) ) { $opt = array_merge( array( $val ), (array) $opt ); } // alte Angabe bleibt wählbar
 	if ( 'wahl' === $typ ) { return '<label class="mxtb-l">' . esc_html( $label ) . '</label>' . mxtb_chips_html( 'f_' . $k, $opt, (array) $val, 'wahl' ); }
 	return '';
 }
@@ -1607,7 +1609,7 @@ add_action( 'admin_post_mxtb_save', function () {
 				}
 			}
 			foreach ( $an as $w ) { if ( ! in_array( $w, $v, true ) ) { $v[] = $w; } }
-		} elseif ( 'wahl' === $typ ) { $r = sanitize_text_field( wp_unslash( (string) $raw ) ); $v = in_array( $r, $liste, true ) ? $r : '';
+		} elseif ( 'wahl' === $typ ) { $r = sanitize_text_field( wp_unslash( (string) $raw ) ); $v = in_array( $r, $liste, true ) || ( 'ko_dauer' === $k && in_array( $r, array( 'Unter 4 Stunden', 'Über 8 Stunden' ), true ) ) ? $r : '';
 		} elseif ( 'skala' === $typ ) { $v = mxtb_wert( $raw ); } else { $v = mxtb_post_text( $raw ); }
 		if ( ! mxtb_feld_leer( $typ, $v ) ) { $x['f'][ $k ] = $v; }
 	}

@@ -33,7 +33,8 @@ function mxci_bt_felder() { return array( 'ko' => array( 'koerper', 'ko_gesamt',
 function mxci_bt_werte() {
 	$o = array(); if ( ! function_exists( 'mxln_tag' ) || ! function_exists( 'mxtb_eintraege' ) ) { return (object) $o; }
 	$f = (array) ( mxtb_eintraege()[ mxln_tag() ]['f'] ?? array() );
-	foreach ( mxci_bt_felder() as $x ) { foreach ( array( 'morgen', 'mittag', 'abend' ) as $sl ) { $v = (int) ( $f[ $x[1] . '_' . $sl ] ?? 0 ); if ( $v > 0 ) { $o[ $x[1] . '_' . $sl ] = $v; } } }
+	foreach ( mxci_bt_felder() as $x ) { foreach ( array( 'morgen', 'mittag', 'abend' ) as $sl ) { $v = (int) ( $f[ $x[1] . '_' . $sl ] ?? 0 ); if ( $v > 0 ) { $o[ $x[1] . '_' . $sl ] = $v; } }
+		if ( ! array_filter( array_keys( $o ), function ( $k ) use ( $x ) { return 0 === strpos( $k, $x[1] . '_' ); } ) && (int) ( is_scalar( $f[ $x[1] ] ?? 0 ) ? ( $f[ $x[1] ] ?? 0 ) : 0 ) > 0 && function_exists( 'mxln_slots' ) ) { $o[ $x[1] . '_' . array_key_first( mxln_slots() ) ] = (int) $f[ $x[1] ]; } }
 	return (object) $o;
 }
 // Zyklus-Fragen (Beschwerden, Stimmung im Hintergrund, Lust, Harmonie): dieselben Felder wie in der Logbuch-Karte „Zyklus“, nur wenn der Baustein eingeschaltet ist

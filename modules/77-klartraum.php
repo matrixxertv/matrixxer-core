@@ -553,6 +553,7 @@ add_action( 'admin_post_mxkt_checkin', function () {
 	$x['n'] = mb_substr( sanitize_textarea_field( wp_unslash( $_POST['n'] ?? '' ) ), 0, 1500 );
 	$l = mxkt_log(); $l[ $d ][ $it['id'] ] = $x;
 	$l[ $d ]['_f'] = array_values( array_intersect( array_map( 'sanitize_key', (array) ( $_POST['fk'] ?? array() ) ), array_keys( mxkt_faktoren() ) ) );
+	if ( function_exists( 'mxsz_faktoren' ) ) { $l[ $d ]['_f'] = mxsz_faktoren( get_current_user_id(), $d, $l[ $d ]['_f'] ); } // „Unter 6 Stunden“ und „Nachts wach“ folgen den Schlafangaben dieser Nacht
 	mxkt_log_save( $l );
 	$p = mxkt_prog(); if ( empty( $p['start'][ $it['id'] ] ) ) { $p['start'][ $it['id'] ] = $d; mxkt_prog_save( $p ); }
 	mxkt_zurueck( array( 'v' => 'heute', 't' => 'tag', 'm' => 'ok' ) );
@@ -1465,7 +1466,8 @@ function mxkt_schritt_html( $it, $kompakt = false ) {
 	}
 	$lg = mxkt_item_log( $it['id'] ); $n = count( $lg ); $soll = mxkt_tage_soll( $it ); $heute = current_time( 'Y-m-d' );
 	$d = isset( $_GET['d'] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $_GET['d'] ) && $_GET['d'] <= $heute ? sanitize_text_field( wp_unslash( $_GET['d'] ) ) : $heute;
-	$x = $lg[ $d ] ?? array(); $fk = (array) ( mxkt_log()[ $d ]['_f'] ?? array() );
+	$x = $lg[ $d ] ?? array(); $fk = (array) ( mxkt_log()[ $d ]['_f'] ?? array() ); if ( function_exists( 'mxsz_faktoren' ) ) { $fk = mxsz_faktoren( get_current_user_id(), $d, $fk ); }
+	if ( ! isset( $x['anz'] ) && 'check' === $it['art'] && function_exists( 'mxz_summen' ) ) { $rn = (int) ( mxz_summen( get_current_user_id(), 'reality', 'a', $d )[ $d ] ?? 0 ); if ( $rn ) { $x['anz'] = $rn; } } // Vorschlag aus dem Zähler Reality Check
 	$sx = ( ( mxkt_aktuell()['id'] ?? '' ) === $it['id'] ) ? '' : '-' . $it['id'];
 	$h = '<div class="mxk-card mxkt-akt" id="checkin' . esc_attr( $sx ) . '">' . $kopf . '<p style="margin:0 0 8px">' . esc_html( $it['text'] ) . '</p><p style="margin:0 0 6px"><a class="mxk-btn mxk-btn2 mxco-sm" href="' . $gl . '">Mit ' . esc_html( mxkt_name() ) . ' dazu sprechen</a></p>';
 	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxkt_checkin"><input type="hidden" name="id" value="' . esc_attr( $it['id'] ) . '">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false );

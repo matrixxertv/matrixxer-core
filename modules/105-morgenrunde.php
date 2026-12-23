@@ -37,8 +37,8 @@ function mxmr_traum_arten() {
 function mxmr_dauer() { return array( 'u3' => 'unter 3', '3' => '3 bis 4', '4' => '4 bis 5', '5' => '5 bis 6', '6' => '6 bis 7', '7' => '7 bis 8', '8' => '8 bis 9', '9' => '9 bis 10', 'u10' => 'über 10' ); }
 // … und was das im Logbuch (Körper, „Wie lange habe ich geschlafen?“) heißt
 function mxmr_dauer_logbuch( $k ) {
-	$m = array( 'u3' => 'Unter 4 Stunden', '3' => 'Unter 4 Stunden', '4' => '4 bis 5 Stunden', '5' => '5 bis 6 Stunden', '6' => '6 bis 7 Stunden', '7' => '7 bis 8 Stunden',
-		'8' => 'Über 8 Stunden', '9' => 'Über 8 Stunden', 'u10' => 'Über 8 Stunden' );
+	$m = array( 'u3' => 'Unter 3 Stunden', '3' => '3 bis 4 Stunden', '4' => '4 bis 5 Stunden', '5' => '5 bis 6 Stunden', '6' => '6 bis 7 Stunden', '7' => '7 bis 8 Stunden',
+		'8' => '8 bis 9 Stunden', '9' => '9 bis 10 Stunden', 'u10' => 'Über 10 Stunden' );
 	return $m[ (string) $k ] ?? '';
 }
 function mxmr_erholt() { return array( array( 1, '😵', 'Völlig erschöpft' ), array( 2, '🥱', 'Müde' ), array( 3, '😐', 'Es geht so' ), array( 4, '🙂', 'Ausgeruht' ), array( 5, '😄', 'Sehr ausgeruht' ) ); }
@@ -133,6 +133,7 @@ function mxmr_stand( $uid ) {
 		foreach ( array( 'dauer', 'erholt' ) as $k ) { if ( empty( $sl[ $k ] ) && ! empty( $e[ 'sl_' . $k ] ) ) { $sl[ $k ] = (string) $e[ 'sl_' . $k ]; } }
 	}
 	$f = array(); if ( function_exists( 'mxtb_eintraege' ) && get_current_user_id() === (int) $uid ) { $lb = mxtb_eintraege(); $f = (array) ( $lb[ $tag ]['f'] ?? array() ); }
+	if ( function_exists( 'mxsz_ok' ) && mxsz_ok( $uid ) ) { $sz = mxsz_stand( $uid, $tag ); if ( '' !== $sz['dauer'] ) { $sl['dauer'] = $sz['dauer']; } if ( $sz['erholt'] ) { $sl['erholt'] = (string) $sz['erholt']; } } // eine Nacht, ein Wert (modules/150-schlaf-zentral.php)
 	if ( empty( $sl['erholt'] ) && ! empty( $f['ko_schlaf'] ) ) { $sl['erholt'] = (string) (int) $f['ko_schlaf']; }
 	$st = 0; if ( function_exists( 'mxtg_daten' ) ) { $g = mxtg_daten( $uid ); $sk = mxmr_slot(); $st = (int) ( $g[ $tag ]['c'][ $sk ]['s'] ?? ( $g[ $tag ]['c']['morgen']['s'] ?? 0 ) ); }
 	$as = function_exists( 'mxbo_start_heute' ) ? mxbo_start_heute( $uid ) : null; $in = mxmr_intention( $uid );
@@ -192,6 +193,7 @@ function mxmr_logbuch( $tag, $felder ) {
 }
 // Schlafangaben der Runde an den Traum-Eintrag der Nacht hängen (an den, der schon Schlafdaten hat, sonst an den ersten)
 function mxmr_schlaf_sync( $uid, $tag ) {
+	if ( function_exists( 'mxsz_ok' ) && mxsz_ok( $uid ) ) { if ( mxsz_fuellen( $uid, $tag ) && function_exists( 'mxtr_seq_sync' ) ) { mxtr_seq_sync( $uid, $tag ); } return; }
 	$sl = mxmr_meta( $uid )[ $tag ]['sl'] ?? array(); if ( ! is_array( $sl ) || ! $sl || ! function_exists( 'mxtr_t' ) || ! function_exists( 'mxtr_seq_sync' ) ) { return; }
 	$rows = mxmr_naechte( $uid, $tag ); if ( ! $rows ) { return; }
 	$ziel = null; foreach ( $rows as $r ) { $e = mxmr_eindruck( $r->eindruck ); if ( isset( $e['sl_dauer'] ) || isset( $e['sl_erholt'] ) ) { $ziel = $r; break; } }
@@ -238,7 +240,8 @@ function mxmr_save_schlaf( $uid, $tag ) {
 	$d = (string) preg_replace( '/[^a-z0-9]/', '', strtolower( (string) wp_unslash( $_POST['dauer'] ?? '' ) ) ); if ( ! isset( mxmr_dauer()[ $d ] ) ) { $d = ''; }
 	$er = (int) ( $_POST['erholt'] ?? 0 ); if ( $er < 1 || $er > 5 ) { $er = 0; }
 	if ( '' === $d && ! $er ) { return 'Bitte tippe etwas an.'; }
-	$sl = array(); $lf = array();
+	if ( function_exists( 'mxsz_ok' ) && mxsz_ok( $uid ) ) { $n = array(); if ( '' !== $d ) { $n['dauer'] = $d; } if ( $er ) { $n['erholt'] = $er; } mxsz_setzen( $uid, $tag, $n ); return ''; }
+	$sl = (array) ( mxmr_meta( $uid )[ $tag ]['sl'] ?? array() ); $lf = array();
 	if ( '' !== $d ) { $sl['dauer'] = $d; $ld = mxmr_dauer_logbuch( $d ); if ( '' !== $ld ) { $lf['ko_dauer'] = $ld; } }
 	if ( $er ) { $sl['erholt'] = (string) $er; $lf['ko_schlaf'] = $er; }
 	mxmr_meta_set( $uid, $tag, 'sl', $sl ); mxmr_logbuch( $tag, $lf ); mxmr_schlaf_sync( $uid, $tag ); return '';
@@ -456,10 +459,10 @@ function mxmr_js() {
    sav({s:"traum",text:tx,art:art,titel:tt2},function(er){if(!er){alt=tx;art0=art;ti0=tt2;try{localStorage.removeItem(key)}catch(e){}}cb(er)})}}};
 
  BAU.schlaf=function(bd){var s=S.schlaf||{},d=s.dauer||"",er=+s.erholt||0,g=el("div","mxmr-g3");
-  var send=function(){var p={s:"schlaf"};if(d)p.dauer=d;if(er)p.erholt=er;sav(p)};
+  var send=function(k){var p={s:"schlaf"};if(k==="d")p.dauer=d;else p.erholt=er;sav(p)};
   bd.appendChild(el("h2","mxmr-q","Wie hast du geschlafen?"));bd.appendChild(el("p","mxmr-lb","Wie viele Stunden?"));
-  (C.dauer||[]).forEach(function(a){var b=btn("mxmr-opt"+(a[0]===d?" on":""),a[1]);b.onclick=function(){d=a[0];alle(g,"button",function(x){x.classList.toggle("on",x===b)});send()};g.appendChild(b)});
-  bd.appendChild(g);bd.appendChild(el("p","mxmr-lb","Wie erholt bist du aufgewacht?"));bd.appendChild(reihe(C.erholt,er,function(v){er=v;send()}));return null};
+  (C.dauer||[]).forEach(function(a){var b=btn("mxmr-opt"+(a[0]===d?" on":""),a[1]);b.onclick=function(){d=a[0];alle(g,"button",function(x){x.classList.toggle("on",x===b)});send("d")};g.appendChild(b)});
+  bd.appendChild(g);bd.appendChild(el("p","mxmr-lb","Wie erholt bist du aufgewacht?"));bd.appendChild(reihe(C.erholt,er,function(v){er=v;send("e")}));return null};
 
  BAU.stimmung=function(bd){var s=S.stimmung||{},st=+s.st||0,en=+s.en||0,gf=(s.gf||[]).slice(),tm=0,rest=null;
   var jetzt=function(cb){clearTimeout(tm);tm=0;var p={s:"stimmung",gfda:1,gf:gf};if(st)p.st=st;if(en)p.en=en;sav(p,cb)};

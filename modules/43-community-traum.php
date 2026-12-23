@@ -229,7 +229,7 @@ function mxtr_schlafdaten_html( $vals = array(), $roh = false ) {
 		$v = (string) ( $vals[ 'sl_' . $k ] ?? '' ); if ( '' !== $v ) { $voll = true; }
 		$o .= '<label class="mxtr-e"><span>' . esc_html( $d[0] ) . '</span><select name="sl[' . esc_attr( $k ) . ']" style="font-size:16px;max-width:100%"><option value="">Keine Angabe</option>';
 		foreach ( $d[1] as $kk => $l ) { $o .= '<option value="' . esc_attr( $kk ) . '"' . selected( $v, (string) $kk, false ) . '>' . esc_html( $l ) . '</option>'; }
-		$o .= '</select></label>';
+		$o .= '</select><input type="hidden" name="sl0[' . esc_attr( $k ) . ']" value="' . esc_attr( $v ) . '"></label>';
 	}
 	if ( $roh ) { return $o; }
 	return '<details class="mxtr-ein mxtr-eind"' . ( $voll ? ' open' : '' ) . '><summary><span>😴 Schlaf<small>Dauer, Unterbrechung, Erholung (freiwillig)</small></span><b aria-hidden="true">+</b></summary>' . $o . '</details>';
@@ -296,6 +296,7 @@ function mxtr_seq_label( $r ) {
 	return $s . ( '' !== (string) $r->uhr ? ', ' . $r->uhr . ' Uhr' : '' );
 }
 function mxtr_seq_sync( $uid, $tag ) { if ( function_exists( 'mxdr_nach_speichern' ) && is_numeric( $uid ) ) { mxdr_nach_speichern( (int) $uid, 'mxtr_' ); }
+	if ( function_exists( 'mxsz_fuellen' ) && is_numeric( $uid ) ) { mxsz_fuellen( (int) $uid, $tag ); } // Schlaf aus Logbuch und Mein Tag ergänzen (modules/150-schlaf-zentral.php)
 	global $wpdb; $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND tag=%s ORDER BY id ASC', $uid, $tag ) );
 	$eid = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $tag ) );
 	if ( ! $rows ) { if ( $eid ) { $wpdb->delete( mxtr_t( 'eintrag' ), array( 'id' => $eid ) ); } return; }
@@ -334,9 +335,16 @@ function mxtr_seq_speichern( $nonce ) {
 	$sid = (int) ( $_POST['sid'] ?? 0 ); $alt = $sid ? $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mxtr_t( 'seq' ) . ' WHERE id=%d AND user_id=%d', $sid, $uid ) ) : null;
 	if ( $nichts && ! $alt && (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxtr_t( 'seq' ) . " WHERE user_id=%d AND tag=%s AND wann=%s AND art='nichts'", $uid, $tag, $wann ) ) ) { mxtr_zurueck( 'ok', array( 'z' => time() ) ); }
 	if ( ! $nichts ) { $ej = json_decode( (string) $ein, true ); $ej = is_array( $ej ) ? $ej : array(); $ti = mxtr_len( trim( sanitize_text_field( wp_unslash( $_POST['titel'] ?? '' ) ) ), 80 ); $it = (int) ( $_POST['intens'] ?? 0 ); if ( '' !== $ti ) { $ej['titel'] = $ti; } else { unset( $ej['titel'] ); } if ( $it >= 1 && $it <= 5 ) { $ej['int'] = $it; } else { unset( $ej['int'] ); } $ein = empty( $ej ) ? '' : wp_json_encode( $ej, JSON_UNESCAPED_UNICODE ); }
+	$slp = array(); // Schlaf: nur was im Formular wirklich geändert wurde, gilt; sonst bleibt der gespeicherte Stand
+	if ( ! $nichts && isset( $_POST['sl0'] ) && is_array( $_POST['sl0'] ) ) {
+		$ej = mxtr_eindruck_lesen( $ein ); $ea = $alt ? mxtr_eindruck_lesen( $alt->eindruck ) : array(); $s0 = wp_unslash( $_POST['sl0'] );
+		foreach ( array( 'dauer', 'erholt' ) as $k ) { $sv = (string) ( $ej[ 'sl_' . $k ] ?? '' ); if ( $sv !== sanitize_key( (string) ( $s0[ $k ] ?? '' ) ) ) { $slp[ $k ] = $sv; } elseif ( isset( $ea[ 'sl_' . $k ] ) ) { $ej[ 'sl_' . $k ] = $ea[ 'sl_' . $k ]; } else { unset( $ej[ 'sl_' . $k ] ); } }
+		$ein = $ej ? wp_json_encode( $ej, JSON_UNESCAPED_UNICODE ) : '';
+	}
 	$d = array( 'wann' => $wann, 'uhr' => $uhr, 'art' => $nichts ? 'nichts' : $art, 'klarheit' => $kl, 'stimmung' => $st, 'tags' => $tags, 'essenz' => $es, 'text' => $text, 'eindruck' => $ein );
 	if ( $alt ) { $wpdb->update( mxtr_t( 'seq' ), $d + array( 'tag' => $tag ), array( 'id' => $sid ) ); if ( $alt->tag !== $tag ) { mxtr_seq_sync( $uid, $alt->tag ); } mxtr_seq_sync( $uid, $tag ); }
 	else { mxtr_seq_add( $uid, $tag, $d ); }
+	if ( 'nacht' === $wann && function_exists( 'mxsz_setzen' ) ) { if ( $slp ) { mxsz_setzen( $uid, $tag, $slp ); } if ( $alt && $alt->tag !== $tag ) { mxsz_angleichen( $uid, $tag ); } }
 	if ( function_exists( 'mxcb_pruefe' ) ) { mxcb_pruefe( $uid ); }
 	if ( ! $nichts && ! empty( $_POST['teilen_da'] ) ) { mxtr_alma_set( $uid, $tag, ! empty( $_POST['alma'] ) ); mxtr_luna_set( $uid, $tag, ! empty( $_POST['luna'] ) ); }
 	mxtr_zurueck( 'ok', array( 'z' => time() ) );

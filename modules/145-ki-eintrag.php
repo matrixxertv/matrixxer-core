@@ -134,6 +134,7 @@ function mxke_anwenden( $n, $trocken, $heute ) {
 	$r = array( 'neu' => 0, 'ersetzt' => 0, 'skip' => 0, 'fehl' => '' ); $typ = $n['typ']; $uid = get_current_user_id();
 	if ( in_array( $typ, mxke_skala_arten(), true ) ) {
 		$tage = mxke_tage( $n['von'], $n['bis'] ); $w = (int) $n['wert']; $sl = 'beide' === $n['zeit'] ? array( 'mittag', 'abend' ) : array( $n['zeit'] );
+		if ( function_exists( 'mxln_slots' ) ) { $sg = array_keys( mxln_slots() ); $sl = array_values( array_intersect( $sl, $sg ) ) ?: $sg; } // nur Tageszeiten, die im Logbuch eingestellt sind
 		if ( 'stimmung' === $typ ) {
 			if ( ! function_exists( 'mxtg_daten' ) || ! function_exists( 'mxtg_speichern' ) ) { $r['fehl'] = 'Die Stimmung ist gerade nicht erreichbar.'; return $r; }
 			$g = mxtg_daten( $uid ); $ue = 1 === count( $tage ); $ge = false;
@@ -154,6 +155,13 @@ function mxke_anwenden( $n, $trocken, $heute ) {
 			}, $trocken );
 		}
 		$feld = array( 'koerper' => 'ko_gesamt', 'schlaf' => 'ko_schlaf', 'beziehung' => 'be_stim', 'lust' => 'zy_lust' )[ $typ ];
+		if ( in_array( $typ, array( 'koerper', 'beziehung' ), true ) ) { // Körper und Beziehung haben im Logbuch einen Wert je Tageszeit, der Tageswert ist der Durchschnitt
+			return mxke_tage_lauf( $tage, function ( $x, $ue ) use ( $feld, $w, $sl ) {
+				$al = array(); foreach ( array( 'morgen', 'mittag', 'abend', 'ganz' ) as $s1 ) { if ( ! empty( $x['f'][ $feld . '_' . $s1 ] ) ) { $al[ $s1 ] = (int) $x['f'][ $feld . '_' . $s1 ]; } }
+				$da = $al || ! empty( $x['f'][ $feld ] ); if ( $da && ! $ue ) { return array( $x, 'skip' ); }
+				foreach ( $sl as $s1 ) { $al[ $s1 ] = $w; $x['f'][ $feld . '_' . $s1 ] = $w; } $x['f'][ $feld ] = (int) round( array_sum( $al ) / count( $al ) ); return array( $x, $da ? 'ersetzt' : 'neu' );
+			}, $trocken );
+		}
 		return mxke_tage_lauf( $tage, function ( $x, $ue ) use ( $feld, $w ) {
 			$da = ! empty( $x['f'][ $feld ] ); if ( $da && ! $ue ) { return array( $x, 'skip' ); }
 			$x['f'][ $feld ] = $w; return array( $x, $da ? 'ersetzt' : 'neu' );

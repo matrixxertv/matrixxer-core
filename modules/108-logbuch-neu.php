@@ -321,7 +321,9 @@ function mxln_bt_werte( $x ) {
 	$f = (array) ( $x['f'] ?? array() ); $o = array();
 	foreach ( mxln_bt_def() as $b ) { foreach ( $b['f'] as $fl ) {
 		$ks = $fl['s'] ? array_map( function ( $sl ) use ( $fl ) { return $fl['k'] . '_' . $sl; }, array_keys( mxln_slots() ) ) : array( $fl['k'] );
+		$da = false; foreach ( array_merge( $ks, $fl['s'] ? array( $fl['k'] . '_morgen', $fl['k'] . '_mittag', $fl['k'] . '_abend', $fl['k'] . '_ganz' ) : array() ) as $k ) { if ( ! empty( $f[ $k ] ) ) { $da = true; } }
 		foreach ( $ks as $k ) { if ( isset( $f[ $k ] ) && '' !== $f[ $k ] && array() !== $f[ $k ] ) { $o[ $k ] = $f[ $k ]; } }
+		if ( ! $da && $ks && in_array( $fl['k'], array( 'ko_gesamt', 'be_stim' ), true ) && ! empty( $f[ $fl['k'] ] ) ) { $o[ $ks[0] ] = (int) $f[ $fl['k'] ]; } // nur ein Wert für den ganzen Tag (frühere Einträge über „Alles eintragen“)
 	} }
 	return $o;
 }
@@ -619,6 +621,7 @@ function mxln_bt_save( $tag ) {
 		}
 		return $x;
 	} );
+	if ( in_array( $k, array( 'ko_dauer', 'ko_schlaf' ), true ) && ( '' === $v || 0 === $v ) && function_exists( 'mxsz_setzen' ) ) { mxsz_setzen( get_current_user_id(), $tag, array( 'ko_dauer' === $k ? 'dauer' : 'erholt' => '' ) ); } // hier ausdrücklich weggenommen: gilt auch für Mein Tag und den Traum
 	return '';
 }
 // Kacheln unter „Heute“: Essen & Supplemente, Zyklus, Körper, Beziehung, Sport mit kurzem Stand
@@ -1261,7 +1264,7 @@ function mxln_js() {
 (function(){
  var W=document.getElementById("mxln");if(!W||W.getAttribute("data-i"))return;W.setAttribute("data-i","1");
  var C={};try{C=JSON.parse(W.getAttribute("data-c")||"{}")}catch(e){}
- var ESS=document.getElementById("mxln-essen"),RD=null,breit=function(){return !!(window.matchMedia&&window.matchMedia("(min-width:980px)").matches)},H=C.h||{c:{},tb:[],zs:[],lb:[]},P=document.getElementById("mxln-pane"),tab="heute",slot=(function(){var h=new Date().getHours();return h<4?"abend":(h<11?"morgen":(h<17?"mittag":"abend"))})(),WEG=null,gfAlle=false,gfGr=-1,frEdit=false,tep="st",tepM=0,tepT=0,TEPO={},zug=null,xNeu=false,TS=null,tt=0,qt=0,LB=null,auf=null,SHT=null,INS=false,dyEdit=false,tbAlt=false,UN=null,TSH=null,ub=null,USH=null,ESH=null;
+ var ESS=document.getElementById("mxln-essen"),RD=null,breit=function(){return !!(window.matchMedia&&window.matchMedia("(min-width:980px)").matches)},H=C.h||{c:{},tb:[],zs:[],lb:[]},P=document.getElementById("mxln-pane"),tab="heute",slot=(function(){var h=new Date().getHours(),s=h>=4&&h<17?"mittag":"abend",l=(C.sl||[]).map(function(a){return a[0]});return !l.length||l.indexOf(s)>-1?s:l[0]})(),WEG=null,gfAlle=false,gfGr=-1,frEdit=false,tep="st",tepM=0,tepT=0,TEPO={},zug=null,xNeu=false,TS=null,tt=0,qt=0,LB=null,auf=null,SHT=null,INS=false,dyEdit=false,tbAlt=false,UN=null,TSH=null,ub=null,USH=null,ESH=null;
  var DAY=null,L={j:0,m:0,wo:"",jahre:[],sel:null,q:"",rows:[],total:0,more:false,da:false,laedt:false},ENT={fr:null,lb:"",tb:"",satz:null},FD={q:"",r:null,laedt:false},ft=0;
  var FARBE=["#eceaf5","#5b4a8a","#9d8fd0","#d5cdf0","#f3d27a","#e0b040"];
  var el=function(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
@@ -1369,7 +1372,7 @@ function mxln_js() {
    eb.onclick=function(){var v=ei.value.trim();if(!v)return;ei.value="";if(opts.indexOf(v)<0)opts.push(v);if(sel.indexOf(v)<0)wechsle(v);else zeige()};ew.appendChild(ei);ew.appendChild(eb);w.appendChild(ew)}
   bd.appendChild(w);zeige()};
  var ddEin=function(bd,o){var cur=o.sel||"",se=document.createElement("select"),z=document.createElement("option");se.className="mxln-sel";z.value="";z.textContent="Bitte wählen";se.appendChild(z);
-  (o.opts||[]).forEach(function(q){var p=document.createElement("option");p.value=q;p.textContent=q;se.appendChild(p)});se.value=cur;
+  var oo=(o.opts||[]).slice();if(cur&&oo.indexOf(cur)<0)oo.unshift(cur);oo.forEach(function(q){var p=document.createElement("option");p.value=q;p.textContent=q;se.appendChild(p)});se.value=cur;
   se.onchange=function(){var v=se.value,vor=cur;cur=v;o.chg(v,function(er){if(er){cur=vor;se.value=vor}})};bd.appendChild(se)};
  var feld=function(wo,fl,sl,ctx){var key=fl.k,sk=fl.s?sl:"",lab=fl.l,hint="",m=lab.match(/^(.*?)\s*\((.*)\)\s*$/);if(m){lab=m[1];hint=m[2]}
   var cur=bwert(key,sk,ctx),blk=el("div","mxln-fbk");blk.appendChild(el("p","mxln-lb",lab));if(hint)blk.appendChild(el("small","mxln-fh",hint));
