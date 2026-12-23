@@ -442,7 +442,7 @@ function mxkt2_prognose_zeile() {
 }
 function mxkt2_motor_html() {
 	$a = mxkt2_auswertung(); $h = '<div class="mxkt-m" style="margin-top:14px"><p><b>🧭 Dein Muster-Motor</b></p>';
-	if ( $a['n'] < 20 ) { return $h . '<p class="mxk-small">Hier wertet er deine Nächte aus: Was bringt bei dir mehr Klar- und Präluzidträume, was bremst, und ob FLUX-, Gemeinsame und Vollmond-Nächte etwas ändern. Dafür braucht er etwa 20 Nächte mit Eintrag im Abend-Check und im Traumprotokoll (jetzt: ' . (int) $a['n'] . ' von 20).</p></div>'; }
+	if ( $a['n'] < 20 ) { return $h . '<p class="mxk-small">Hier wertet er deine Nächte aus: Was bringt bei dir mehr Klar- und Präluzidträume, was bremst, und ob FLUX-, Gemeinsame und Vollmond-Nächte etwas ändern. Dafür braucht er etwa 20 Nächte mit Eintrag im Abend-Check und im Traumtagebuch (jetzt: ' . (int) $a['n'] . ' von 20).</p></div>'; }
 	$h .= '<p>' . (int) $a['n'] . ' Nächte ausgewertet, in ' . (int) $a['k'] . ' davon ein Klar- oder Präluzidtraum (' . (int) round( 100 * $a['k'] / max( 1, $a['n'] ) ) . ' %).</p>';
 	if ( $a['hebel'] ) { $h .= '<p><b>Das hilft dir:</b></p><ul>'; foreach ( $a['hebel'] as $x ) { $h .= '<li>' . esc_html( $x[1] ) . ': ' . (int) $x[2] . ' % der Nächte (' . (int) $x[3] . ' Nächte), sonst ' . (int) $x[4] . ' % (' . (int) $x[5] . ' Nächte)</li>'; } $h .= '</ul>'; }
 	else { $h .= '<p class="mxk-small">Noch kein klarer Hebel. Nutze mehr verschiedene Bausteine (Gewissheit, Spur, Traumprobe), dann zeigt sich einer.</p>'; }

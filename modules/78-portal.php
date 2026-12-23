@@ -894,13 +894,18 @@ function mxp_intro_gesicht_css() {
 		. 'html body .mxp-ddk{position:relative}html body .mxp-ddk-face{position:absolute;top:10px;right:14px;width:72px;height:72px;border-radius:50%;border:3px solid #d9b95f;background:url(' . $u( 'alma-bild2.jpg' ) . ') center 30%/cover;box-shadow:0 0 24px rgba(255,214,120,.7)}html body .mxp-ddk{padding-right:100px!important;min-height:86px}'
 		. '@media(max-width:700px){.mxin-alma,.mxin-luna,.mxin-cognitus{padding-right:18px!important;padding-top:104px!important}.mxin-face{width:80px;height:80px;top:12px;right:50%;margin-right:-40px}.mxin-tg{margin:12px auto 0}.mxin.mxin-zu ol.mxin-hatgo{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px!important;margin:10px 0 0!important}.mxin.mxin-zu li.mxin-go{padding:0!important}.mxin.mxin-zu li.mxin-go a{padding:10px 6px!important;text-align:center}}}</style>';
 }
+// Eigene Wahl zählt immer. Ohne eigene Wahl ist die Einführung bei Luna offen, bis die erste Lektion gelesen ist (seit 1.1000.0)
+function mxp_intro_zu( $key ) {
+	if ( isset( $_COOKIE[ 'mxin_zu_' . $key ] ) ) { return '1' === $_COOKIE[ 'mxin_zu_' . $key ]; }
+	return 'luna' === $key && function_exists( 'mxkt_kap_gesehen' ) && mxkt_kap_gesehen( 'l1_1' );
+}
 function mxp_intro_knopf( $key, $zu ) {
-	return '<button type="button" class="mxin-tg" data-k="' . esc_attr( $key ) . '" onclick="var c=this.closest(\'.mxin\'),z=c.classList.toggle(\'mxin-zu\');this.textContent=z?\'Mehr anzeigen ▾\':\'Einklappen ▴\';try{document.cookie=\'mxin_zu_\'+this.getAttribute(\'data-k\')+\'=\'+(z?\'1\':\'\')+\';path=/;max-age=\'+(z?31536000:0)+\';SameSite=Lax\'}catch(e){}">' . ( $zu ? 'Mehr anzeigen ▾' : 'Einklappen ▴' ) . '</button>';
+	return '<button type="button" class="mxin-tg" data-k="' . esc_attr( $key ) . '" onclick="var c=this.closest(\'.mxin\'),z=c.classList.toggle(\'mxin-zu\');this.textContent=z?\'Mehr anzeigen ▾\':\'Einklappen ▴\';try{document.cookie=\'mxin_zu_\'+this.getAttribute(\'data-k\')+\'=\'+(z?\'1\':\'0\')+\';path=/;max-age=31536000\'+\';SameSite=Lax\'}catch(e){}">' . ( $zu ? 'Mehr anzeigen ▾' : 'Einklappen ▴' ) . '</button>';
 }
 function mxp_intro_html( $key ) {
 	$d = mxp_intro_daten(); if ( ! isset( $d[ $key ] ) ) { return ''; } $x = $d[ $key ];
 	// Seit 1.918.0: bei Alma und Luna am Handy einklappbar; nach dem ersten Einklappen bleibt es eingeklappt (Cookie), nur Bild und die Kacheln bleiben sichtbar
-	$tg = in_array( $key, array( 'alma', 'luna' ), true ); $zu = $tg && ! empty( $_COOKIE[ 'mxin_zu_' . $key ] ); // seit 1.925.0: Knopf oben; standardmäßig aufgeklappt, wer einmal zugeklappt hat, behält es zugeklappt (Bild, Titel, ein kurzer Satz)
+	$tg = in_array( $key, array( 'alma', 'luna' ), true ); $zu = $tg && mxp_intro_zu( $key ); // seit 1.925.0: Knopf oben; standardmäßig aufgeklappt, wer einmal zugeklappt hat, behält es zugeklappt (Bild, Titel, ein kurzer Satz)
 	$pal = array( '#d9b95f', '#7fb98a', '#7aa7e0', '#a493e6' ); if ( count( $x[3] ) > 4 ) { $pal[] = '#6fc3b8'; $pal[] = '#c9c3da'; } $st = ''; foreach ( $x[3] as $i => $s ) { $fc = ' style="--c:' . $pal[ $i % count( $pal ) ] . '"';
 		if ( ! empty( $s[2] ) && function_exists( 'mxtf_url' ) ) { $pq = array(); parse_str( $s[2], $pq ); $st .= '<li class="mxin-go"' . $fc . '><a data-p="' . esc_attr( $s[2] ) . '" href="' . esc_url( function_exists( 'mxb_dd_url' ) && 0 === strpos( $s[2], 'raum=' ) && 0 !== strpos( $s[2], 'raum=heute' ) ? mxb_dd_url( $pq ) : mxtf_url( $pq ) ) . '"><b>' . esc_html( $s[0] ) . '&nbsp;›</b><span>' . esc_html( $s[1] ) . '</span></a></li>'; }
 		else { $st .= '<li' . $fc . '><b>' . esc_html( $s[0] ) . '</b><span>' . esc_html( $s[1] ) . '</span></li>'; }
