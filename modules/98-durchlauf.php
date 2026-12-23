@@ -244,7 +244,9 @@ function mxdk_faden_auftrag( $teil, $k, $d ) {
 	$n = array(
 		1 => "AUFTRAG DIESER STATION: Der Trigger ist neu, alles andere vielleicht nicht. Zeigt sich darin derselbe Aspekt, dieselbe Angst oder derselbe Satz wie in den anderen Stationen, übernimm ihn, statt ihn neu herzuleiten, und lege das Gewicht auf Wahrheit prüfen, die Begegnung mit dem Aspekt und das Verankern. Richtwert etwa 24 Antworten, ohne Vorwissen mehr.",
 		2 => "AUFTRAG DIESER STATION: Wie er sich zeigt, wofür er dient und welche Angst er tarnt, ist oft schon bekannt. Dann beginne mit dem, was er sie kostet, und geh von dort zur Angst darunter. Das Gewicht liegt auf Gegenpol, Gegenüberstellung der beiden Sätze, Urangst und Freiheit, dort kürzt du nichts. Richtwert etwa 14 Antworten.",
-		3 => "AUFTRAG DIESER STATION: Suche rund um ihren Kernsatz" . ( ! empty( $k['glaubenssatz'] ) ? ' „' . $k['glaubenssatz'] . '“' : '' ) . ". Oberthema und Unterthema fragst du nicht ab: Wähle das am besten passende Unterthema aus der Landkarte selbst, trage g_thema und g_unter ein und gehe gleich in die Phase sammeln. Statt aller Suchfragen nimmst du die fünf, die zu diesem Satz am meisten zutage bringen, je eine Frage: welche Sätze ihn tragen, welche aus ihm folgen, was sie sich verbietet, was sie über andere glaubt, welche Erinnerung dazugehört. Trage in g_bereiche nur die wirklich gestellten Suchfragen ein, setze g_stand auf „weiter“ und halte in g_weiter fest, mit welcher Suchfrage es später weitergeht. Sage ihr am Ende, dass die übrigen Suchfragen unter „Alle Glaubenssätze“ auf sie warten. Richtwert etwa 11 Antworten.",
+		3 => empty( $k['glaubenssatz'] ) && empty( $d['g_kern'] ) && empty( $d['g_unter'] )
+			? "AUFTRAG DIESER STATION: Es gibt in diesem Durchlauf noch keinen Kernsatz. Wähle das Thema NICHT selbst: Frage zuerst nach dem Oberthema (g_thema), dann nach dem Unterthema (g_unter). Danach nimmst du fünf Suchfragen, je eine Frage: welche Sätze sie dazu glaubt, was daraus folgt, was sie sich verbietet, was sie über andere glaubt, welche Erinnerung dazugehört. Trage in g_bereiche nur die wirklich gestellten Suchfragen ein, setze g_stand auf „weiter“ und halte in g_weiter fest, mit welcher Suchfrage es später weitergeht. Richtwert etwa 13 Antworten."
+			: "AUFTRAG DIESER STATION: Suche rund um ihren Kernsatz" . ( ! empty( $k['glaubenssatz'] ) ? ' „' . $k['glaubenssatz'] . '“' : '' ) . ". Oberthema und Unterthema fragst du nicht ab: Wähle das am besten passende Unterthema aus der Landkarte selbst, trage g_thema und g_unter ein und gehe gleich in die Phase sammeln. Statt aller Suchfragen nimmst du die fünf, die zu diesem Satz am meisten zutage bringen, je eine Frage: welche Sätze ihn tragen, welche aus ihm folgen, was sie sich verbietet, was sie über andere glaubt, welche Erinnerung dazugehört. Trage in g_bereiche nur die wirklich gestellten Suchfragen ein, setze g_stand auf „weiter“ und halte in g_weiter fest, mit welcher Suchfrage es später weitergeht. Sage ihr am Ende, dass die übrigen Suchfragen unter „Alle Glaubenssätze“ auf sie warten. Richtwert etwa 11 Antworten.",
 		5 => empty( $d['a1'] ) || empty( $d['a2'] )
 			? "AUFTRAG DIESER STATION: Das Gespräch mit dem Aspekt gab es in diesem Durchlauf noch nicht. Führe es vollständig, nutze aber, was über ihn schon bekannt ist. Richtwert etwa 11 Antworten."
 			: "AUFTRAG DIESER STATION: Der Aspekt hat in diesem Durchlauf schon gesprochen, die drei Fragen stellst du nicht noch einmal. Lass ihn jetzt antworten auf das, was seitdem dazugekommen ist (die tiefere Angst, der Gegenpol, die gefundenen Sätze): Was sagt er dazu, was braucht er jetzt noch? Verfeinere a1, a2 und a3, wenn etwas Tieferes auftaucht. Dann prüfe die Vereinbarung an einer konkreten Situation der nächsten Tage: Hält sie, was könnte sie kippen, wie lautet sie jetzt genau? Halte die endgültige Fassung in vereinbarung fest. Richtwert etwa 7 Antworten.",
@@ -285,7 +287,25 @@ function mxdk_beantwortet( $s ) {
 	foreach ( mxdk_sektionen( $teil ) as $k => $x ) { foreach ( $x[1] as $f ) { if ( in_array( $f, $still, true ) ) { continue; } if ( '' !== trim( (string) ( $d[ $f ] ?? '' ) ) ) { $da[] = $f; } elseif ( $k === $ph ) { $offen[] = $f; } } }
 	return ( $da ? "\nSCHON BEANTWORTET (frage danach nicht noch einmal, auch nicht mit anderen Worten; sagt sie selbst etwas Neues dazu, trägst du es ein): " . implode( ', ', $da ) . '.' : '' ) . ( $offen && 3 !== $teil ? "\nIn der Phase " . $ph . ' noch offen: ' . implode( ', ', $offen ) . '.' : '' );
 }
-function mxdk_system_k( $s, $uid ) { $r = mxdk_system( $s, $uid ); if ( is_array( $r ) ) { $r[1] .= mxdk_beantwortet( $s ); } if ( ! empty( $s['vor'] ) && is_array( $r ) ) { $r[1] .= "\n\n" . $s['vor']; } return mxdk_alma_huelle( $r ); }
+function mxdk_system_k( $s, $uid ) { $r = mxdk_system( $s, $uid ); if ( is_array( $r ) ) { $r[1] .= mxdk_beantwortet( $s ); } $ab = 'abschluss' === (string) ( $s['ph'] ?? '' );
+	if ( ! empty( $s['vor'] ) && is_array( $r ) ) { $vor = (string) $s['vor']; if ( $ab && false !== ( $i = strpos( $vor, 'KOMPLETTER DEEP DIVE AM STÜCK' ) ) ) { $vor = substr( $vor, 0, $i ); } $r[1] .= "\n\n" . $vor; } // im Abschluss gilt der Auftrag der Station nicht mehr, sonst beginnt Alma ihn von vorn (seit 1.1001.1)
+	$r = mxdk_alma_huelle( $r ); if ( is_array( $r ) ) { $r[1] .= ( $ab ? mxdk_abschluss_regel( $s ) : '' ) . ( ! empty( $s['hint'] ) ? "\n\nJETZT GILT VOR ALLEM ANDEREN: " . $s['hint'] : '' ); } return $r; }
+// Was im Abschluss noch fehlt. g_weiter trägt Alma selbst ein, „für später“ ist freiwillig.
+function mxdk_abschluss_offen( $teil, $d ) { return array_values( array_filter( mxdk_sektionen( $teil )['abschluss'][1], function ( $f ) use ( $d ) { return ! in_array( $f, array( 'spaeter', 'g_weiter' ), true ) && '' === trim( (string) ( $d[ $f ] ?? '' ) ); } ) ); }
+function mxdk_abschluss_regel( $s ) {
+	$o = mxdk_abschluss_offen( mxdk_teil( $s ), (array) ( $s['daten'] ?? array() ) );
+	return "\n\nIHR SEID IM ABSCHLUSS (geht dem Ablauf und allen Aufträgen oben vor): Eröffne nichts Neues, stelle keine Suchfrage und keine vertiefende Frage und kehre zu keinem früheren Thema zurück. " . ( $o ? 'Es fehlt noch: ' . implode( ', ', $o ) . '. Steht etwas davon schon in ihrer letzten Nachricht, trage es ein. Frage nur nach dem, was danach noch fehlt. Fehlt nichts mehr, frage nur' : 'Es ist alles da. Frage nur' ) . ', ob es sich rund anfühlt und sie bereit ist abzuschließen. Einzige Ausnahme: Sie sagt ausdrücklich, dass sie noch bei etwas bleiben möchte, dann bleibst du dort, so lange sie will.';
+}
+// Absicherung: Fehlt nichts mehr oder ist die Person bereit, darf am Ende keine neue Frage zum Thema stehen, auch wenn die KI eine stellt
+function mxdk_abschluss_text( $s, $d, $text, $antwort, &$vs, $bereit ) {
+	if ( false === mb_strpos( $antwort, '?' ) ) { return $antwort; }
+	$ohne = trim( implode( ' ', array_filter( preg_split( '/(?<=[.!?…])\s+/u', $antwort ), function ( $x ) { return false === mb_strpos( $x, '?' ) && ! preg_match( '/(lass uns|schauen wir|zurückkommen|bevor wir)/iu', $x ); } ) ) );
+	if ( $bereit ) { $vs = array(); return trim( $ohne . ' Alles ist gespeichert. Danke, dass du dir diese Zeit genommen hast.' ); }
+	$teil = mxdk_teil( $s ); $vorher = mxdk_abschluss_offen( $teil, (array) ( $s['daten'] ?? array() ) );
+	if ( ! $vorher || mxdk_abschluss_offen( $teil, $d ) || preg_match( '/\?|\bnoch\b|bleiben/iu', (string) $text ) || preg_match( '/rund|bereit|abschließen/iu', $antwort ) ) { return $antwort; }
+	$vs = array( 'Ja, es fühlt sich rund an, ich bin bereit', 'Ich möchte noch bei etwas bleiben' );
+	return trim( $ohne . ' Fühlt es sich für dich rund an, und bist du bereit abzuschließen?' );
+}
 function mxdk_heil_text( $s ) {
 	$d = (array) ( $s['daten'] ?? array() ); $v = trim( (string) ( $d['staerke_vor'] ?? '' ) ); $n = trim( (string) ( $d['staerke_nach'] ?? '' ) );
 	if ( 2 === mxdk_teil( $s ) ) { $v = trim( (string) ( $d['p_vor'] ?? '' ) ); $n = trim( (string) ( $d['p_nach'] ?? '' ) ); return ( '' !== $v && '' !== $n ) ? 'steuert mich ' . $v . ' → ' . $n : ''; }
@@ -848,7 +868,7 @@ function mxdk_genug( $text ) {
 function mxdk_vorlauf( $s, $text ) {
 	$teil = mxdk_teil( $s ); $ph = (string) ( $s['ph'] ?? 'ankommen' ); $d = (array) ( $s['daten'] ?? array() ); $g = '' !== $text ? mxdk_genug( $text ) : '';
 	$ab = mxdk_sektionen( $teil )['abschluss'][1]; $voll = true; foreach ( $ab as $f ) { if ( 'spaeter' !== $f && '' === trim( (string) ( $d[ $f ] ?? '' ) ) ) { $voll = false; } }
-	if ( 'abschluss' === $ph && mxdk_sagt_bereit( $text, $voll, '' !== trim( (string) ( $d['mitnehmen'] ?? '' ) ) ) ) { $s['hint'] = 'Sie ist bereit abzuschließen. Verabschiede dich warm in höchstens zwei Sätzen, stelle KEINE Frage mehr, lass vorschlaege leer und setze bereit auf true.'; return $s; }
+	if ( 'abschluss' === $ph && ( mxdk_sagt_bereit( $text, false, '' !== trim( (string) ( $d['mitnehmen'] ?? '' ) ) ) || ( mxdk_sagt_bereit( $text, $voll, false ) && preg_match( '/\b(rund|bereit)\b/iu', $text ) ) ) ) { $s['hint'] = 'Sie ist bereit abzuschließen. Verabschiede dich warm in höchstens zwei Sätzen, stelle KEINE Frage mehr, lass vorschlaege leer und setze bereit auf true.'; return $s; }
 	if ( 'ende' === $g && 'abschluss' !== $ph ) {
 		$s['ph'] = 'abschluss'; $s['kurz'] = 1;
 		$s['hint'] = 'Sie möchte jetzt zum Abschluss kommen. Respektiere das sofort und sage in einem halben Satz, dass das gut ist. Stelle keine vertiefende Frage und keine Suchfrage mehr. Ihr seid in der Phase abschluss: Frage nur noch nach dem, was dort fehlt (' . implode( ', ', array_filter( $ab, function ( $f ) use ( $d ) { return 'spaeter' !== $f && 'g_weiter' !== $f && '' === trim( (string) ( $d[ $f ] ?? '' ) ); } ) ) . '), höchstens eine Frage.' . ( 3 === $teil ? ' Trage in g_weiter selbst ein, mit welcher Suchfrage es weitergeht, und in g_obersaetze die tragenden Sätze.' : '' );
@@ -895,7 +915,7 @@ function mxdk_runde( $uid, $s, $text ) {
 	$msgs = (array) $s['msgs']; if ( '' !== $text ) { $msgs[] = array( 'r' => 'u', 't' => $text ); }
 	$teil = mxdk_teil( $s ); $los = array( 1 => 'Ich möchte einen Trigger verarbeiten (Deep Dive).', 2 => 'Ich möchte mir einen Aspekt in der Tiefe ansehen (Deep Dive 2: Die zwei Seiten).', 3 => 'Ich möchte meine Glaubenssätze herausarbeiten (Deep Dive 3: Alle Glaubenssätze).', 5 => 'Ich möchte ein Gespräch mit einem Aspekt führen (Aspektarbeit).', 6 => 'Ich möchte einen Widerstand ansehen und auflösen.' );
 	if ( 3 === $teil && '' !== trim( (string) ( $s['daten']['g_unter'] ?? '' ) ) ) { $los[3] = 'Ich möchte das Unterthema „' . $s['daten']['g_unter'] . '“ im Oberthema „' . ( $s['daten']['g_thema'] ?? '' ) . '“ herausarbeiten (Deep Dive 3: Alle Glaubenssätze).'; }
-	$s = mxdk_vorlauf( $s, $text );
+	$s = mxdk_vorlauf( $s, $text ); $bereit_jetzt = 0 === strpos( (string) ( $s['hint'] ?? '' ), 'Sie ist bereit abzuschließen.' );
 	$api = array( array( 'role' => 'user', 'content' => $los[ $teil ] ) );
 	$mt = count( $msgs ); $ms = $mt > 16 ? (int) ( ceil( ( $mt - 16 ) / 8 ) * 8 ) : 0; // Fenster rutscht in 8er-Schritten (Zwischenspeicher)
 	foreach ( array_slice( $msgs, $ms ) as $m ) {
@@ -942,6 +962,7 @@ function mxdk_runde( $uid, $s, $text ) {
 		if ( 1 === $teil && $ni > 1 && '' === mxdk_aspekt_ok( (string) ( $d['aspekt'] ?? '' ) ) ) { $ni = 1; $hint = 'Es ist noch kein Aspekt festgehalten. Frage jetzt, welcher Aspekt in ihr reagiert hat (schlage 2 bis 3 passende Standardaspekte als vorschlaege vor, sie kann auch einen eigenen nennen) und setze aspekt. Erst danach geht es weiter. Halte außerdem reaktion fest, falls noch nicht geschehen.'; }
 		$s['ph'] = $ord[ $ni ]; $s['hint'] = $hint;
 	}
+	if ( 'abschluss' === ( $s['ph'] ?? '' ) && '' !== $text ) { $antwort = mxdk_abschluss_text( $s, $d, $text, $antwort, $vs, $bereit_jetzt ); }
 	// Bereit zum Beenden: nur im Abschluss. Die KI meldet es nach der Bestätigung der Person; zusätzlich gilt es, wenn Belastung danach, Mitnehmen und Loslassen schon vor dieser Runde festgehalten waren und die Person nun noch geantwortet hat. Beendet wird erst per Knopf.
 	$dv = (array) ( $s['daten'] ?? array() ); $voll_vorher = true; foreach ( $sek['abschluss'][1] as $fk ) { if ( 'spaeter' !== $fk &&  '' === trim( (string) ( $dv[ $fk ] ?? '' ) ) ) { $voll_vorher = false; } }
 	$s['bereit'] = ( ( 'abschluss' === ( $s['ph'] ?? '' ) && ( ! empty( $j['bereit'] ) || ! empty( $j['fertig'] ) ) ) || mxdk_sagt_bereit( $text, $voll_vorher, 'abschluss' === ( $s['ph'] ?? '' ) && '' !== trim( (string) ( $dv['mitnehmen'] ?? '' ) ) ) ) ? 1 : 0; // seit 1.980.1 jede Runde neu: Wer noch reden möchte, kann weiterreden
