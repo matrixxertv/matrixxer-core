@@ -93,5 +93,15 @@ pruefe( ! mxtf_s_geschrieben( array( 'msgs' => $sg ) ), 'Phase ohne eigenes Wort
 $sg[] = array( 'r' => 'u', 't' => 'Ja' ); $sg[] = array( 'r' => 'a', 't' => 'Gut' ); pruefe( mxtf_s_geschrieben( array( 'msgs' => $sg ) ), 'Mit einem Satz geht es weiter' );
 $sg[] = array( 'r' => 's', 't' => 'Phase 2' ); $sg[] = array( 'r' => 'q', 't' => 'Frage' ); pruefe( ! mxtf_s_geschrieben( array( 'msgs' => $sg ) ), 'Jede neue Phase braucht wieder ein eigenes Wort' );
 
+// Seit 1.987.0: Schweres, Trauer, Gutes und Satzanfänge bekommen den passenden Ablauf
+$al = mxtf_sitzungen(); $tx = function ( $id ) use ( $al ) { return implode( "\n", array_column( mxtf_schritte( $al[ $id ], false, array() ), 2 ) ); };
+$os = $tx( 'ober-schwer' ); pruefe( mxsw_ist_schwer( 'ober-schwer' ) && false !== strpos( $os, 'sicheren Halt' ) && false !== strpos( $os, 'ohne Details' ) && false === strpos( $os, 'Was ist passiert' ), 'Schwere Erfahrungen ohne Unterthema: behutsamer Ablauf' );
+$pt = mxth_prompt( mxtf_schritte( $al['ober-schwer'], false, array() )[0], $al['ober-schwer'], array() ) . mxth_prompt( mxtf_schritte( $al['ober-schwer'], false, array() )[1], $al['ober-schwer'], array() ); pruefe( false !== strpos( $pt, 'HALT ZUERST' ) && false !== strpos( $pt, 'DOSIERUNG' ), 'Alma bekommt dort Halt und Dosierung als Auftrag' );
+foreach ( array( 'verlust-tod', 'geburt-frueh', 'trauer' ) as $k ) { $x = $tx( $k ); pruefe( false === strpos( $x, 'lösen wir es auf' ) && false === strpos( $x, 'erwischt' ) && false !== strpos( $x, 'Raum' ), "Trauer bekommt Raum: $k" ); }
+pruefe( false !== strpos( $tx( 'wut' ), 'lösen wir es auf' ), 'Andere Themen lösen weiter auf' );
+$ov = $tx( 'ober-vertrauen' ); pruefe( 'positiv' === $al['ober-vertrauen']['typ'] && false === strpos( $ov, 'belastet' ) && false !== strpos( $ov, 'Wie stark glaubst du' ), 'Vertrauen als Ganzes fragt nicht nach Belastung' );
+foreach ( $al as $k => $s ) { if ( ! in_array( $s['typ'], array( 'sitzung', 'positiv' ), true ) ) { continue; } $x = mxtf_schritte( $s, false, array() )[0][2]; pruefe( false === strpos( $x, 'Was davon' ) && false === strpos( $x, 'Alma findet' ) && false === strpos( $x, '?.' ) && ! preg_match( '/Frage zum Einstieg: „[^“]*…/u', $x ), "Einstieg passt: $k" ); }
+foreach ( mxtf_programm() as $m ) { $ids = array_column( $m['sitzungen'], 'id' ); if ( in_array( 'ueber-welt', $ids, true ) ) { pruefe( 'glauben' === $m['id'], 'Über die Welt steht bei den Sätzen' ); } }
+
 if ( $fehler ) { echo 'FEHLER (' . count( $fehler ) . " von $zahl):\n - " . implode( "\n - ", $fehler ) . "\n"; exit( 1 ); }
 echo "ALLES OK (Alma Themen, $zahl Prüfungen)\n";

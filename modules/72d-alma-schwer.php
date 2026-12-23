@@ -17,7 +17,7 @@ function mxsw_themen() {
 	$t = array(
 		'gewalt' => array(
 			'titel' => 'Gewalt und Grenzverletzung',
-			'impuls' => 'Hier geht es um Erfahrungen, in denen deine Grenze überschritten wurde: durch Schläge, Drohung, Übergriffe, Demütigung oder Zwang, in der Familie, in einer Beziehung oder von Fremden. Du musst nichts erzählen, was du nicht erzählen willst.',
+			'impuls' => 'Hier geht es um Erfahrungen, in denen deine Grenze überschritten wurde: durch Schläge, Drohung, Übergriffe, Demütigung oder Zwang, in der Familie, in einer Beziehung oder von Fremden.',
 			'erkl' => 'Wenn Grenzen verletzt wurden, bleibt oft keine Geschichte zurück, sondern ein Körperzustand: Anspannung, Erstarrung, Wachsamkeit oder Taubheit. Das war damals Schutz. Hier gehen wir nicht in die Tat, sondern zu dem, was in dir davon geblieben ist, in sehr kleinen Schritten.',
 			'fokus' => 'Dies ist ein Thema mit Gewalt oder Grenzverletzung. Frage nie nach Details der Tat und lass nichts detailliert nacherzählen. Arbeite mit Alter, Gewichtung (0 bis 10), Körperzustand und dem, was der Anteil damals getan hat, um zu überleben (Erstarren, Anpassen, Weglaufen, Kämpfen). Würdige diese Überlebensstrategien. Sprich Schuld nie dem Menschen zu, der es erlebt hat; wenn Schuld auftaucht, benenne sie als Schluss, den ein Kind oder ein Mensch in Not gezogen hat, und lass sie von außen prüfen. Die Täterseite bleibt außen vor, es wird nicht verziehen, bevor ihr Platz da ist.',
 			'ress' => 'Wo bist du sicher, jetzt gerade? Ein Ort, ein Mensch, ein Tier oder ein Ding, bei dem dein Körper ein klein wenig weicher wird. Und eine Kraft, die du damals schon hattest, auch wenn sie klein war.',
@@ -26,14 +26,14 @@ function mxsw_themen() {
 			'teil' => 'Der Teil von dir, der damals Schutz gesucht hat: Wie alt ist er, und was hätte er in dem Moment gebraucht (Schutz, Glauben, Trost, Platz für Wut)? Schick es ihm von hier aus, aus deinem heutigen Raum.',
 		),
 		'verlust-tod' => array(
-			'titel' => 'Tod und Verlust eines Menschen',
-			'impuls' => 'Hier geht es um den Tod eines Menschen, der dir wichtig war: ein Elternteil, ein Kind, ein Partner, ein Freund, ein Tier. Auch um Abschiede, die nie stattgefunden haben.',
-			'erkl' => 'Trauer ist keine Aufgabe, die man abhakt. Sie ist die Form, in der Liebe weiterlebt, wenn der Mensch fehlt. Oft hängt etwas Ungesagtes oder ein Satz wie Ich hätte … daran. Wir schauen, was noch Platz braucht, und lassen die Verbindung bestehen.',
-			'fokus' => 'Dies ist ein Thema mit Tod und Verlust. Löse die Verbindung nicht auf und dränge nie zum Loslassen oder Abschließen: Ziel ist, dass die Liebe bleiben darf und der Schmerz nicht mehr alles steuert. Frage nach dem Menschen selbst (Name, Alter, was er war), nach dem, was ungesagt blieb, und nach Schuldsätzen (Hätte ich …). Arbeite mit Brief, Platzhalter-Stuhl, Erinnerung als Ressource. Keine Deutung, wohin der Mensch gegangen ist, außer die Person bringt es selbst ein.',
-			'ress' => 'Was oder wer hält dich gerade? Und: Welche Erinnerung an den Menschen fühlt sich warm und tragend an, ein Moment, in dem ihr einander ganz nah wart?',
-			'naeher' => 'Wer war dieser Mensch für dich, wie alt warst du, als er ging, und wie schwer wiegt es heute, 0 bis 10? Du musst den Tod selbst nicht beschreiben. Wenn du magst, beschreib nur, wie es dir heute im Körper geht, wenn du an ihn denkst.',
+			'titel' => 'Tod und Verlust',
+			'impuls' => 'Hier geht es um den Tod von jemandem, der dir wichtig war: ein Elternteil, ein Kind, ein Partner, ein Freund oder ein geliebtes Tier. Auch um Abschiede, die nie stattgefunden haben.',
+			'erkl' => 'Trauer ist keine Aufgabe, die man abhakt. Sie ist die Form, in der Liebe weiterlebt, wenn jemand fehlt. Oft hängt etwas Ungesagtes daran oder ein Satz wie „Ich hätte …“. Wir schauen, was noch Platz braucht, und lassen die Verbindung bestehen.',
+			'fokus' => 'Dies ist ein Thema mit Tod und Verlust. Löse die Verbindung nicht auf und dränge nie zum Loslassen oder Abschließen: Ziel ist, dass die Liebe bleiben darf und der Schmerz nicht mehr alles steuert. Frage nach dem Menschen oder dem Tier selbst (Name, Alter, was er oder es für sie war), nach dem, was ungesagt blieb, und nach Schuldsätzen (Hätte ich …). Arbeite mit Brief, Platzhalter-Stuhl, Erinnerung als Ressource. Keine Deutung, wohin der Mensch gegangen ist, außer die Person bringt es selbst ein.',
+			'ress' => 'Was oder wer hält dich gerade? Und: Welche Erinnerung fühlt sich warm und tragend an, ein Moment, in dem ihr einander ganz nah wart?',
+			'naeher' => 'Um wen geht es, wie alt warst du damals, und wie schwer wiegt es heute, 0 bis 10? Du musst den Tod selbst nicht beschreiben. Wenn du magst, beschreib nur, wie es dir heute im Körper geht, wenn du daran denkst.',
 			'schluss' => 'Welcher Satz hängt daran? Zum Beispiel: Ich hätte da sein müssen. Wer liebt, wird verlassen. Ich darf nicht glücklich sein. Ich muss stark sein für die anderen.',
-			'teil' => 'Der Teil von dir, der noch bei dem Abschied steht: Was möchte er dem Menschen sagen, und was würde der Mensch ihm antworten, wenn er dich jetzt ansehen könnte? Schreib beides auf.',
+			'teil' => 'Der Teil von dir, der noch bei dem Abschied steht: Was möchte er noch sagen, und welche Antwort käme zurück, wenn ihr euch jetzt ansehen könntet? Schreib beides auf.',
 		),
 		'krankheit-unfall' => array(
 			'titel' => 'Krankheit, Operation und Unfall',
@@ -68,7 +68,7 @@ function mxsw_themen() {
 		'krieg-ahnen' => array(
 			'titel' => 'Krieg, Flucht und Ahnenlast',
 			'impuls' => 'Hier geht es um Krieg, Flucht und Verfolgung, die du selbst erlebt hast oder die in deiner Familie weitergetragen wurden, auch wenn nie darüber gesprochen wurde.',
-			'erkl' => 'Was die Generationen vor uns erlebt haben, begegnet uns manchmal als Gefühl ohne eigene Geschichte: Angst, Schweigen, Härte, ein Ich darf nicht auffallen. Wir unterscheiden, was deins ist und was getragen wurde, und geben zurück, was nicht dir gehört.',
+			'erkl' => 'Was die Generationen vor uns erlebt haben, begegnet uns manchmal als Gefühl ohne eigene Geschichte: Angst, Schweigen, Härte, ein „Ich darf nicht auffallen“. Wir unterscheiden, was deins ist und was getragen wurde, und geben zurück, was nicht dir gehört.',
 			'fokus' => 'Dies ist ein Thema mit Krieg, Flucht und Ahnenlast. Unterscheide eigenes Erleben (dann Alter, Gewichtung, Körper, kein Detail) und übernommene Last (dann Ahnenlinie, Loyalität, Zurückgeben mit Würdigung). Erfinde keine Familiengeschichte und deute nicht, wer was erlebt haben muss; arbeite nur mit dem, was die Person weiß oder spürt. Würdige die Vorfahren, ohne Täter oder Opfer zu bewerten.',
 			'ress' => 'Was gibt dir heute Sicherheit und Boden, innen und außen? Und welche Kraft aus deiner Familie trägst du gern, etwas, das sie durchgebracht hat?',
 			'naeher' => 'Nenne nur den Rahmen: Ist es etwas, das du selbst erlebt hast, oder etwas aus deiner Familie? Wie schwer wiegt es heute, 0 bis 10? Und: Was wurde in deiner Familie nicht ausgesprochen?',
@@ -98,7 +98,7 @@ function mxsw_themen() {
 		'verrat' => array(
 			'titel' => 'Betrug und Verrat',
 			'impuls' => 'Hier geht es um Vertrauensbrüche: Untreue, Lüge, Ausnutzung, Verleumdung, ein Freund oder Partner, der dich im Stich gelassen hat, oder ein Verrat, den du selbst begangen hast.',
-			'erkl' => 'Verrat trifft nicht nur das Vertrauen in den anderen, sondern auch das in das eigene Urteil: Wie konnte ich das nicht sehen? Wir schauen, was sich in dir zugezogen hat, und was du dir selbst wieder glauben darfst.',
+			'erkl' => 'Verrat trifft nicht nur das Vertrauen in den anderen, sondern auch das in das eigene Urteil: „Wie konnte ich das nicht sehen?“ Wir schauen, was sich in dir zugezogen hat, und was du dir selbst wieder glauben darfst.',
 			'fokus' => 'Dies ist ein Thema mit Betrug und Verrat. Arbeite mit dem Gefühl der Täuschung, mit Selbstzweifeln (Wie konnte ich nur?), mit Wut, Scham und mit dem Vertrauen in die eigene Wahrnehmung. Lass keinen Rachefilm laufen, aber verbiete die Wut nicht. Verzeihen wird nicht gefordert. Bei selbst begangenem Verrat: Schuld und Verantwortung trennen, Wiedergutmachung als Option, nicht als Pflicht.',
 			'ress' => 'Wo hast du Menschen oder Dinge, auf die du dich verlassen kannst? Und: Wann hast du dich auf dein Gespür verlassen, und es hat gestimmt?',
 			'naeher' => 'Nenne nur den Rahmen: Was ist geschehen (in Stichworten), wie lange ist es her, wie schwer wiegt es heute, 0 bis 10? Was hat es in dir verändert: im Vertrauen, in Nähe, im Selbstbild?',
@@ -108,7 +108,20 @@ function mxsw_themen() {
 	);
 	return $t;
 }
-function mxsw_thema( $id ) { $t = mxsw_themen(); if ( isset( $t[ $id ] ) ) { return $t[ $id ]; } if ( 'panik-erstarrung' === $id ) { return mxsw_panik(); } if ( 'lebenslinie' === $id ) { return mxsw_lebenslinie_info(); } return null; }
+// Seit 1.987.0: nur das Oberthema „Schwere Erfahrungen“ gewählt, ohne Unterthema. Derselbe behutsame Ablauf wie bei den Unterthemen.
+function mxsw_ober() {
+	return array(
+		'titel' => 'Schwere Erfahrungen',
+		'impuls' => 'Hier geht es um etwas Schweres, das du erlebt hast oder das du mitträgst. Du musst es noch nicht benennen können. Ich finde mit dir heraus, worum es geht, ein Stichwort genügt.',
+		'erkl' => 'Du musst dich auf kein Unterthema festlegen. Wir gehen behutsam vor, in kleinen Schritten und in deinem Tempo.',
+		'fokus' => 'Dies ist ein schweres Thema, sie hat es noch nicht benannt. Frage nie nach Details und lass nichts detailliert nacherzählen, ein Stichwort und die Gewichtung (0 bis 10) genügen. Sprich ihr nie Schuld zu. Geht es um einen Tod, dränge nicht zum Loslassen, die Verbindung darf bleiben. Geht es um Panik oder Erstarrung, bleib nur beim Körper, ohne Geschichte.',
+		'ress' => 'Wo oder bei wem wird dein Körper gerade ein klein wenig weicher? Ein Ort, ein Mensch, ein Tier oder ein Ding. Und welche Kraft hat dich bis hierher getragen?',
+		'naeher' => 'Nenne nur den Rahmen, ohne Details: Worum geht es, in einem Stichwort, wie alt warst du ungefähr, und wie schwer wiegt es heute, 0 bis 10? Wenn du magst, beschreib nur, wie es heute im Körper ist, wenn du daran denkst.',
+		'schluss' => 'Welcher Satz über dich, über andere oder über das Leben ist daraus geworden? Zum Beispiel: Ich bin nicht sicher. Ich muss stark sein. Ich darf nicht auffallen.',
+		'teil' => 'Der Teil von dir, der das damals erlebt hat: Wie alt ist er, und was hätte er gebraucht (Schutz, Trost, Nähe, jemanden, der ihm glaubt)? Gib es ihm jetzt, von deinem heutigen Platz aus.',
+	);
+}
+function mxsw_thema( $id ) { if ( 'ober-schwer' === $id ) { return mxsw_ober(); } $t = mxsw_themen(); if ( isset( $t[ $id ] ) ) { return $t[ $id ]; } if ( 'panik-erstarrung' === $id ) { return mxsw_panik(); } if ( 'lebenslinie' === $id ) { return mxsw_lebenslinie_info(); } return null; }
 function mxsw_panik() {
 	return array(
 		'titel' => 'Panik und Erstarrung',
@@ -125,7 +138,7 @@ function mxsw_ids_schwer() { return array_merge( array_keys( mxsw_themen() ), ar
 
 // Themen, bei denen vor dem Tiefenschritt nach dem Platz gefragt wird (nicht in jeder Sitzung)
 function mxsw_schwer_ids() {
-	return array_merge( mxsw_ids_schwer(), array( 'mutter', 'vater', 'schule', 'ausgrenzung', 'nicht-gesehen', 'erziehung', 'geschwister', 'zu-frueh-erwachsen', 'verlassen', 'familienregeln',
+	return array_merge( mxsw_ids_schwer(), array( 'ober-schwer', 'mutter', 'vater', 'schule', 'ausgrenzung', 'nicht-gesehen', 'erziehung', 'geschwister', 'zu-frueh-erwachsen', 'verlassen', 'familienregeln',
 		'verlust-selbstwert', 'verlassenwerden', 'bindung', 'verlust', 'trennung-abschied', 'trauer', 'wut', 'taubheit', 'koerper', 'ueberforderung', 'scham-schuld', 'inneres-kind',
 		'mutterlinie', 'vaterlinie', 'koerper-anziehung', 'lust-genuss', 'ablehnung', 'naehe', 'eifersucht', 'konflikt', 'kontrolle', 'weiblichkeit-grund', 'maennlichkeit-grund' ) );
 }

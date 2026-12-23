@@ -49,7 +49,7 @@ function mxtf_programm() {
 		array( 'beziehung', '🤝 Beziehungen und Grenzen', array( 'grenzen', 'recht-machen', 'co-abhaengigkeit', 'beziehungsmuster', 'vertrauen', 'verzeihen' ) ),
 		array( 'kindheit', '🧒 Kindheit und Herkunft', array( 'mutter', 'vater', 'schule', 'ausgrenzung', 'nicht-gesehen', 'erziehung', 'geschwister', 'zu-frueh-erwachsen', 'verlassen', 'familienregeln' ) ),
 		array( 'verlust', '🕊 Loslassen und Verlustangst', array( 'verlust-selbstwert', 'verlassenwerden', 'bindung', 'verlust', 'trennung-abschied', 'loslassen-rollen', 'kontrolle', 'ablehnung', 'fehler', 'erfolg', 'naehe', 'konflikt' ) ),
-		array( 'zukunft', '🌫 Zukunftsangst und Blockaden', array( 'zukunft', 'blockade', 'ueber-welt' ) ),
+		array( 'zukunft', '🌫 Zukunftsangst und Blockaden', array( 'zukunft', 'blockade' ) ),
 		array( 'gefuehle', '🌊 Gefühle und Körper', array( 'wut', 'trauer', 'eifersucht', 'taubheit', 'koerper', 'ueberforderung' ) ),
 		array( 'anteile', '🎭 Ego und innere Anteile', array( 'inneres-kind', 'beschuetzer', 'antreiber', 'rebell', 'helfer', 'schatten', 'ego-stolz', 'spirituelles-ego', 'besser-besonders', 'selbstueberschaetzung', 'egoismus', 'narzissmus' ) ),
 		array( 'schwer', '🌑 Schwere Erfahrungen', array( 'gewalt', 'verlust-tod', 'krankheit-unfall', 'geburt-frueh', 'familiensysteme', 'krieg-ahnen', 'religion-schuld', 'sexualitaet-koerper', 'verrat', 'panik-erstarrung' ) ),
@@ -59,7 +59,7 @@ function mxtf_programm() {
 		array( 'maennlich', '🛡 Männlichkeit', array( 'maennlichkeit-grund', 'vaterlinie', 'staerke-verletzlich', 'gefuehle-zeigen', 'leistung-wert' ) ),
 		array( 'spirit', '🌌 Spirituelle Entwicklung und Blockaden', array( 'stillstand', 'selbst-im-weg', 'astralreisen', 'luzid', 'channeling-kontakt', 'wuerdig', 'kontrollverlust', 'erwartungsdruck', 'eigene-wahrnehmung', 'offenheit-schutz' ) ),
 		array( 'identitaet', '🔭 Identität und Sinn', array( 'wer-bin-ich', 'anerkennung', 'loslassen', 'vergaenglichkeit' ) ),
-		array( 'glauben', '💭 Neue Sätze verankern', array( 'ueber-mich', 'ueber-andere', 'ueber-geld', 'ueber-koerper', 'ueber-liebe', 'ueber-erfolg', 'ueber-gaben', 'switch', 'rueckfaelle' ) ),
+		array( 'glauben', '💭 Neue Sätze verankern', array( 'ueber-mich', 'ueber-andere', 'ueber-geld', 'ueber-koerper', 'ueber-liebe', 'ueber-erfolg', 'ueber-gaben', 'ueber-welt', 'switch', 'rueckfaelle' ) ),
 		array( 'vertrauen', '✨ Vertrauen und Versorgtsein', array( 'tragende', 'versorgt', 'hoeheres-selbst', 'richtige-zeit', 'fuelle', 'richtig-sein', 'geborgen', 'geliebt' ) ),
 	);
 	$p = mxtf_modul_bauen( $m, 0 );

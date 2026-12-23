@@ -14,9 +14,12 @@ function mxth_rein( $t ) { return trim( (string) preg_replace( '/^[^\p{L}\p{N}]+
 function mxth_ober( $m ) {
 	$n = array(); $ti = mxth_rein( $m['titel'] );
 	foreach ( (array) $m['sitzungen'] as $s ) { if ( in_array( $s['typ'] ?? '', array( 'sitzung', 'positiv' ), true ) ) { $n[] = $s['titel']; } }
-	return array( 'id' => 'ober-' . $m['id'], 'typ' => 'sitzung', 'ober' => 1, 'titel' => $ti, 'modul' => $m['titel'], 'nr' => 0,
-		'impuls' => 'Was davon beschäftigt dich gerade am meisten?', 'erkl' => 'Du hast das Oberthema gewählt, ohne dich auf ein Unterthema festzulegen. Alma findet mit dir heraus, worum es bei dir genau geht.',
+	$schwer = 'schwer' === $m['id'] && function_exists( 'mxsw_ober' ) ? mxsw_ober() : null; $gut = 'vertrauen' === $m['id']; // Schweres bekommt den behutsamen Ablauf, Gutes den Ablauf für tragende Sätze
+	$o = array( 'id' => 'ober-' . $m['id'], 'typ' => $gut ? 'positiv' : 'sitzung', 'ober' => 1, 'titel' => $ti, 'modul' => $m['titel'], 'nr' => 0,
+		'impuls' => $gut ? 'Wo fühlst du dich heute schon getragen, und wo wünschst du es dir noch? Daraus finden wir den Satz, der zu dir passt.' : 'Was beschäftigt dich bei diesem Thema gerade am meisten?', 'erkl' => 'Du musst dich auf kein Unterthema festlegen. Ich finde mit dir heraus, worum es bei dir genau geht.',
 		'fokus' => 'Sie hat nur das Oberthema „' . $ti . '“ gewählt. Finde in den Phasen Ankommen und Verstehen mit ihr heraus, worum es bei ihr genau geht, und bleib dann bei diesem einen Punkt. Mögliche Unterthemen zur Orientierung, nicht als Liste vorlesen: ' . implode( '; ', $n ) . '. Biete höchstens zwei davon an, wenn sie es selbst nicht findet.' );
+	if ( $schwer ) { $o['schwer'] = 1; $o['impuls'] = $schwer['impuls']; $o['erkl'] = $schwer['erkl']; $o['fokus'] .= ' ' . $schwer['fokus']; }
+	return $o;
 }
 // Eigene Themen (unter Gespräche angelegt) laufen genauso durch die fünf Phasen
 function mxth_eigene() {
@@ -131,15 +134,17 @@ function mxth_zahlen() { $n = array( 'arbeit' => 0, 'integriert' => 0 ); foreach
 // Die fünf Phasen: array( Schlüssel, Name, Frage, Feld im Eintrag )
 // ---------------------------------------------------------------------------
 function mxth_phasen_namen() { return array( 'Ankommen', 'Verstehen', 'Auflösen', 'Verankern', 'Rückblick' ); }
+// Trauer wird nicht „aufgelöst“: Bei diesen Themen bekommt sie Raum (seit 1.987.0)
+function mxth_trauer( $id ) { return in_array( (string) $id, array( 'verlust-tod', 'geburt-frueh', 'trauer' ), true ); }
 function mxth_schritte( $s, $wdh = false, $alt = array() ) {
 	if ( 'werkzeug' === ( $s['typ'] ?? '' ) ) { return array( array( 'wz', 'Gespräch', ( mxtf_zahl( $s['id'] ) ? 'Schön, dass du wieder da bist. Was schon in deiner Liste steht, habe ich im Blick.' : 'Schön, dass du da bist. Ich frage dich ein bisschen aus und halte alles für dich fest.' ) . "\n\n" . mxth_werkzeug_frage( $s ), '' ) ); }
 	$T = (string) $s['titel']; $N = mxth_phasen_namen(); $imp = trim( (string) ( $s['impuls'] ?? '' ) ); $erkl = trim( (string) ( $s['erkl'] ?? '' ) );
 	$sw = function_exists( 'mxsw_thema' ) && ! empty( $s['schwer'] ) ? mxsw_thema( (string) $s['id'] ) : null; $panik = 'panik-erstarrung' === (string) $s['id'];
-	$atem = 'Nimm drei langsame Atemzüge, lang ausatmen.';
+	$atem = 'Nimm drei langsame Atemzüge, lang ausatmen.'; $tr = mxth_trauer( $s['id'] ?? '' );
 	if ( 'positiv' === ( $s['typ'] ?? '' ) ) {
 		$satz = trim( (string) ( $alt['neu'] ?? '' ) );
 		return array(
-			array( 'pp1', $N[0], $atem . "\n\n" . ( $wdh ? "Wir kommen auf „{$T}“ zurück." . ( '' !== $satz ? " Dein Satz war: „{$satz}“." : '' ) . ' Was hat sich seitdem gezeigt?' : "Heute geht es um etwas Gutes, das dich tragen darf: {$T}.\n\n{$imp}" ) . "\n\nSchreib den Satz in deinen eigenen Worten auf. Wie stark glaubst du ihn gerade, 0 (gar nicht) bis 10 (ganz)?", 'neu' ),
+			array( 'pp1', $N[0], $atem . "\n\n" . ( $wdh ? "Wir kommen auf „{$T}“ zurück." . ( '' !== $satz ? " Dein Satz war: „{$satz}“." : '' ) . ' Was hat sich seitdem gezeigt?' : "Heute geht es um etwas Gutes, das dich tragen darf: {$T}.\n\n{$imp}" ) . "\n\n" . ( ! empty( $s['ober'] ) && ! $wdh ? 'Schreib dazu einen Satz in deinen eigenen Worten auf, zum Beispiel: Ich bin immer versorgt.' : 'Schreib den Satz in deinen eigenen Worten auf.' ) . " Wie stark glaubst du ihn gerade, 0 (gar nicht) bis 10 (ganz)?", 'neu' ),
 			array( 'pp2', $N[1], 'Wann hast du das schon erlebt? Erinnere dich an konkrete Situationen, in denen es sich bestätigt hat, auch kleine.', 'herkunft' ),
 			array( 'pp3', $N[2], 'Gibt es etwas in dir, das widerspricht? Ein Zweifel, ein alter Gedanke, ein Gefühl im Körper? Schreib auf, was sich meldet, dann lösen wir es zusammen.', 'wahr' ),
 			array( 'pp4', $N[3], "Stell dir vor, es ist ganz wahr. Wie sitzt du, wie atmest du, was fühlst du im Körper? Und woran erinnerst du dich im Alltag daran: eine Geste, ein Ort, ein Atemzug oder ein Wort? Wir machen daraus einen Wenn-Dann-Satz.", 'tun' ),
@@ -152,16 +157,17 @@ function mxth_schritte( $s, $wdh = false, $alt = array() ) {
 	} elseif ( $sw ) {
 		$a1 = "Schön, dass du da bist. Heute geht es um: {$T}.\n\n" . $sw['impuls'] . "\n\nDu bestimmst Tempo, Tiefe und wie viel du sagst. Du musst nichts erzählen, was du nicht erzählen willst.\n\n{$atem} Wie stark belastet dich das Thema gerade, 0 (gar nicht) bis 10 (sehr stark)? Danach suchen wir zuerst einen sicheren Halt für dich.";
 	} else {
-		$a1 = "Schön, dass du da bist. Heute geht es um: {$T}.\n\n" . ( '' !== $erkl ? $erkl . "\n\n" : '' ) . $atem . ( '' !== $imp ? "\n\nEine Frage zum Einstieg: „{$imp}“" : '' ) . "\n\nWie zeigt sich das bei dir? Und wie stark belastet es dich gerade, 0 (gar nicht) bis 10 (sehr stark)?";
+		$satz0 = false !== mb_strpos( $imp, '…' ); // Satzanfänge zum Weiterschreiben statt einer Frage
+		$a1 = 'Schön, dass du da bist. Heute geht es um: ' . $T . ( preg_match( '/[?!.]$/u', $T ) ? '' : '.' ) . "\n\n" . ( '' !== $erkl ? $erkl . "\n\n" : '' ) . $atem . ( '' === $imp ? '' : ( $satz0 ? "\n\nSchreib spontan weiter, ohne lange nachzudenken: „{$imp}“" : ( ! empty( $s['ober'] ) ? "\n\n{$imp}" : "\n\nEine Frage zum Einstieg: „{$imp}“" ) ) ) . ( $satz0 ? "\n\nWelcher deiner Sätze ist der stärkste?" : "\n\nWie zeigt sich das bei dir?" ) . " Und wie stark belastet es dich gerade, 0 (gar nicht) bis 10 (sehr stark)?";
 	}
 	$a2 = $panik ? 'Beschreib deinen Zustand in Körperworten: Panik, Erstarrung oder ein Wechsel zwischen beiden. Wo sitzt er, wie fühlt er sich an? Du musst nicht wissen, woher er kommt.'
 		: ( $sw ? $sw['naeher'] . "\n\nSchau dabei von außen darauf, wie auf eine Szene in einem Film. Ein Satz reicht." : 'Denk an eine konkrete Situation aus letzter Zeit, in der es da war. Was ist passiert, und was hast du dabei gefühlt? Von dort aus finden wir heraus, was dahintersteckt und woher es kommt.' );
 	return array(
 		array( 'ph1', $N[0], $a1, 'sit' ),
 		array( 'ph2', $N[1], $a2, 'gedanke' ),
-		array( 'ph3', $N[2], $panik ? 'Jetzt darf sich dein Körper in ganz kleinen Schritten wieder bewegen. Schau dich langsam im Raum um und nenn mir drei Dinge, die du siehst. Was verändert sich dabei in dir?' : 'Jetzt lösen wir es auf, nicht nur im Kopf. Setz dich bequem hin, Füße am Boden. Wo spürst du das Thema gerade im Körper, und wie fühlt es sich dort an? Wenn du nichts spürst, schreib mir einfach das, dann gehen wir einen anderen Weg.', '' ),
-		array( 'ph4', $N[3], "Was hat jetzt Platz, wo vorher das Alte war? Schau als Beobachter von außen auf dich: Welcher neue, ehrliche Satz fühlt sich stimmig an?\n\nDanach machen wir daraus eine kleine Übung für deinen Alltag, als Wenn-Dann-Satz.", 'tun' ),
-		array( 'ix', $N[4], "Jetzt schauen wir, wie du zu dem Thema stehst. Es muss nicht verschwunden sein.\n\n1. Wie stark belastet es dich jetzt, 0 (gar nicht) bis 10 (sehr stark)?\n2. Kann es da sein, ohne dass es dich steuert?\n3. Wenn es dich das nächste Mal erwischt: Wie lange brauchst du wohl, bis du wieder bei dir bist (Sekunden, Minuten, Stunden, Tage)?", 'erholung' ),
+		array( 'ph3', $N[2], $panik ? 'Jetzt darf sich dein Körper in ganz kleinen Schritten wieder bewegen. Schau dich langsam im Raum um und nenn mir drei Dinge, die du siehst. Was verändert sich dabei in dir?' : ( $tr ? 'Jetzt geben wir dem Raum, was noch da ist. Es muss nichts weg. Setz dich bequem hin, Füße am Boden. Wo spürst du es gerade im Körper, und wie fühlt es sich dort an? Wenn du nichts spürst, schreib mir einfach das, dann gehen wir einen anderen Weg.' : 'Jetzt lösen wir es auf, nicht nur im Kopf. Setz dich bequem hin, Füße am Boden. Wo spürst du das Thema gerade im Körper, und wie fühlt es sich dort an? Wenn du nichts spürst, schreib mir einfach das, dann gehen wir einen anderen Weg.' ), '' ),
+		array( 'ph4', $N[3], ( $tr ? 'Was darf bleiben, und was darf leichter werden? Schau als Beobachter von außen liebevoll auf dich: Welcher ehrliche Satz tut dir jetzt gut?' : 'Was hat jetzt Platz, wo vorher das Alte war? Schau als Beobachter von außen auf dich: Welcher neue, ehrliche Satz fühlt sich stimmig an?' ) . "\n\nDanach machen wir daraus eine kleine Übung für deinen Alltag, als Wenn-Dann-Satz.", 'tun' ),
+		array( 'ix', $N[4], $tr ? "Jetzt schauen wir, wie es dir damit geht. Es muss nicht vorbei sein.\n\n1. Wie stark belastet es dich jetzt, 0 (gar nicht) bis 10 (sehr stark)?\n2. Kann es da sein, ohne alles andere zu überdecken?\n3. Wenn die Welle wiederkommt: Wie lange brauchst du ungefähr, bis du wieder Halt spürst (Minuten, Stunden, Tage)?" : "Jetzt schauen wir, wie du zu dem Thema stehst. Es muss nicht verschwunden sein.\n\n1. Wie stark belastet es dich jetzt, 0 (gar nicht) bis 10 (sehr stark)?\n2. Kann es da sein, ohne dass es dich steuert?\n3. Wenn es dich das nächste Mal erwischt: Wie lange brauchst du wohl, bis du wieder bei dir bist (Sekunden, Minuten, Stunden, Tage)?", 'erholung' ),
 	);
 }
 function mxth_neu( $key ) { return in_array( (string) $key, array( 'ph1', 'ph2', 'ph3', 'ph4', 'ix', 'pp1', 'pp2', 'pp3', 'pp4', 'pp5', 'wz' ), true ); }
@@ -183,6 +189,7 @@ function mxth_prompt( $step, $s, $z ) {
 		if ( $schwer && ! $panik ) { $o .= $dos; }
 	} elseif ( 'ph3' === $k || 'pp3' === $k ) {
 		$o .= "\nPHASE AUFLÖSEN: Wähle aus deinem Werkzeugkasten EINE Methode, die zu dem passt, was sie gesagt hat: Sitzt es im Körper, nimm eine Körpermethode. Hängt es an einer Szene oder einem Alter, arbeite mit dem Anteil oder der Szene. Gehört der Satz jemand anderem, gib ihn zurück. Hält ein Schwur, ein Gewinn oder ein Band es fest, löse das. Sag in einem Satz, was ihr jetzt macht und warum es passt, dann leite an. Frage danach, was sich verändert hat, auch mit der Zahl 0 bis 10. Trägt eine Methode nicht (die Zahl bewegt sich nicht, sie kommt nicht hinein oder mag sie nicht), wechsle ohne Aufhebens zu einer anderen Art von Methode. Ein bis drei Methoden pro Gespräch, nie mehrere gleichzeitig und keine Liste zum Aussuchen. [WEITER] erst, wenn es spürbar leichter ist, sie es halten kann oder nach drei Methoden klar ist, was heute noch offen bleibt. Das ist dann auch in Ordnung.";
+		if ( mxth_trauer( $s['id'] ?? '' ) ) { $o .= "\nHIER GEHT ES UM TRAUER: Die Phase heißt zwar Auflösen, aber die Trauer wird nicht aufgelöst, sie bekommt Raum. Sprich nie von Auflösen, Loswerden oder Abschließen. Ziel ist, dass sie es halten kann und die Liebe bleiben darf. Geht es ihr nicht um einen Verlust, sondern um die eigene Geburt oder frühe Zeit, gib ebenso dem Raum, was da ist."; }
 		if ( $sw && ! $panik ) { $o .= "\nFür die Begegnung mit dem Teil von damals: " . $sw['teil']; }
 		if ( $panik ) { $o .= "\nNUR KÖRPERMETHODEN: Orientierung im Raum, kleine Bewegungen (Finger, Hände, Kopf, Füße), Ausatmen mit Ton, Pendeln zu einer neutralen Stelle. Keine Szenen, keine Geschichte, immer winzige Schritte."; }
 		if ( 'ph3' === $k && $schwer ) { $o .= $dos; }
