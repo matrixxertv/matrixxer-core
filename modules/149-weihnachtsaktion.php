@@ -105,3 +105,42 @@ add_action( 'woocommerce_before_single_product', function () {
 	$done = true;
 	echo mxweih_css() . mxweih_html();
 }, 4 );
+
+/* ---------- Website-Kopf: kleine goldene Zeile unter den Social-Symbolen (seit 1.995.0) ----------
+ * Desktop: direkt unter den Social-Symbolen rechts im Kopf. Handy-Browser: schmale Zeile unter der Kopfleiste
+ * (dort sind die Social-Symbole ausgeblendet). In der App gibt es keinen Website-Kopf, dort zeigt der Shop den Hinweis.
+ * Klick führt in den Shop. Verschwindet nach dem Ende von selbst (Server und Browser). */
+add_action( 'wp_footer', function () {
+	if ( is_admin() || ! mxweih_aktiv() ) { return; }
+	if ( function_exists( 'mx_is_english_page' ) && mx_is_english_page() ) { return; }
+	$a    = mxweih_aktion();
+	$shop = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/shop/' );
+	$d    = array(
+		'url'  => $shop,
+		'zeile'=> 'XMas-Glitch: 33 % bis 1. Januar',
+		'code' => $a['code'],
+		'ende' => (int) mxweih_ende_ts() * 1000,
+	);
+	echo '<style id="mxxg-css">'
+	. '.mxxg{text-decoration:none!important;font-family:inherit;line-height:1.25}'
+	. '.mxxg b{display:block;font-size:13px;font-weight:700;letter-spacing:.02em;color:#e9cf86}'
+	. '.mxxg small{display:block;font-size:11.5px;font-weight:600;letter-spacing:.03em;color:rgba(241,223,160,.78)}'
+	. '.mxxg:hover b{color:#f6e7b0}.mxxg:hover small{color:#f1dfa0}'
+	. '.mxxg-hat{position:relative!important;overflow:visible!important}'
+	. '.mxxg-d{position:absolute;top:100%;left:0;right:0;margin-top:8px;text-align:center;white-space:nowrap;z-index:5}'
+	. '.mxxg-m{display:none;text-align:center;padding:7px 12px;background:linear-gradient(180deg,#120c35,#0c0824);border-bottom:1px solid rgba(233,207,134,.55)}'
+	. '.mxxg-m b,.mxxg-m small{display:inline;font-size:12.5px}.mxxg-m small{margin-left:8px}'
+	. '@media(max-width:921px){.mxxg-d{display:none!important}.mxxg-m{display:block}}'
+	. '@media(min-width:922px){.mxxg-m.mxxg-ohne{display:block}}'
+	. '.mxapp:not(.mxapp-web) .mxxg{display:none!important}'
+	. '</style>';
+	echo '<script>(function(){var D=' . wp_json_encode( $d ) . ';if(Date.now()>D.ende)return;'
+	. 'function el(c){var a=document.createElement("a");a.className="mxxg "+c;a.href=D.url;a.setAttribute("aria-label",D.zeile+", Code "+D.code+", zum Shop");'
+	. 'var b=document.createElement("b");b.textContent=D.zeile;var s=document.createElement("small");s.textContent="Code: "+D.code;a.appendChild(b);a.appendChild(s);return a;}'
+	. 'function go(){if(document.querySelector(".mxxg"))return;var mh=document.getElementById("masthead");if(!mh)return;'
+	. 'var so=document.querySelector("#ast-desktop-header .ast-header-social-1-wrap")||document.querySelector("#ast-desktop-header [class*=header-social]");'
+	. 'if(so){so.classList.add("mxxg-hat");so.appendChild(el("mxxg-d"));}'
+	. 'var m=el("mxxg-m"+(so?"":" mxxg-ohne"));mh.parentNode.insertBefore(m,mh.nextSibling);}'
+	. 'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();'
+	. '})();</script>';
+}, 130 );
