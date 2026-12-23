@@ -46,7 +46,7 @@ Wähle Ereignisse, die weder zu oft noch zu selten vorkommen, am besten ein- bis
 
 ### Ein Beispieltag mit Zählung
 
-Ein Beispiel (die Zahlen sind erfunden): Am ersten Tag wählst du Tür, Hund und Handyklingeln. Es gibt 10 Gelegenheiten, nämlich Tür 6, Hund 1, Klingeln 3. Du erinnerst dich viermal: 40 Prozent. Am siebten Tag gibt es 9 Gelegenheiten, du erinnerst dich siebenmal: etwa 78 Prozent. Diese Entwicklung zeigt, dass dein Absichtsgedächtnis wächst.
+Ein Beispiel: Am ersten Tag wählst du Tür, Hund und Handyklingeln. Es gibt 10 Gelegenheiten, nämlich Tür 6, Hund 1, Klingeln 3. Du erinnerst dich viermal: 40 Prozent. Am siebten Tag gibt es 9 Gelegenheiten, du erinnerst dich siebenmal: etwa 78 Prozent. Diese Entwicklung zeigt, dass dein Absichtsgedächtnis wächst.
 
 ### Die Wochenauswertung
 
