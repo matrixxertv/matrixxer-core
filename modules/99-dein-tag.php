@@ -495,7 +495,7 @@ JS
 }
 add_action( 'wp_ajax_mxdd_seite', function () {
 	check_ajax_referer( 'mxdl', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
-	if ( 'analyse' === sanitize_key( wp_unslash( $_POST['k'] ?? '' ) ) && function_exists( 'mxan_karte_html' ) ) { $a = mxan_karte_html( function_exists( 'mxdl_url' ) ? mxdl_url() : home_url( '/' ) ); if ( '' !== $a ) { wp_send_json_success( array( 'html' => $a ) ); } }
+	if ( 'analyse' === sanitize_key( wp_unslash( $_POST['k'] ?? '' ) ) && function_exists( 'mxan_karte_html' ) ) { $a = mxan_karte_html( function_exists( 'mxp_url' ) ? mxp_url( 'analyse' ) : home_url( '/' ) ); if ( '' !== $a ) { wp_send_json_success( array( 'html' => $a ) ); } }
 	$u = esc_url_raw( wp_unslash( $_POST['u'] ?? '' ) ); $p = wp_parse_url( $u ); $h = wp_parse_url( home_url() );
 	if ( empty( $p['host'] ) || empty( $h['host'] ) || strtolower( $p['host'] ) !== strtolower( $h['host'] ) ) { wp_send_json_error(); }
 	$q = array(); if ( ! empty( $p['query'] ) ) { parse_str( $p['query'], $q ); }

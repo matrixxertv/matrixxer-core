@@ -874,8 +874,8 @@ function mxp_intro_daten() {
 		'aimind' => array( 'Matrixxer AI Mind', 'Hier stellst du Fragen an das gesammelte Wissen von Nicki und Jonathan aus Blog und Videos. Die Antworten kommen in der Sprache von Matrixxer.', 'Du bekommst schnell eine verständliche Antwort, ohne selbst alle Artikel und Videos durchsuchen zu müssen.',
 			array( array( 'Fragen', 'Schreib deine Frage in eigenen Worten.' ), array( 'Lesen', 'Du bekommst eine Antwort mit Hinweisen auf die Quellen.' ), array( 'Vertiefen', 'Stell Nachfragen oder öffne die Quelle.' ) ),
 			'' ),
-		'analyse' => array( 'Meine Analyse mit Alma', 'Die Analyse wertet die Daten aus, die du freigegeben hast (zum Beispiel Logbuch, Träume, Aspekte), und zeigt dir, was darin steckt.', 'Du erkennst Muster, die dir im Alltag entgehen, und siehst deine Entwicklung. Du bekommst höchstens drei Punkte zum Dranbleiben.',
-			array( array( 'Freigeben', 'Du bestimmst, welche Daten die KI lesen darf.' ), array( 'Auswerten', 'Die Analyse wird geschrieben, alle 7 Tage ist eine neue möglich.' ), array( 'Nachlesen', 'Jede Analyse bleibt gespeichert unter „Vergangene Analysen“.' ) ),
+		'analyse' => array( 'Meine Analyse mit Alma', 'Alma liest, was du freigegeben hast (zum Beispiel Logbuch, Träume, Aspekte), und schreibt dir auf, was darin steckt.', 'Du erkennst Muster, die dir im Alltag entgehen, und siehst deine Entwicklung. Du bekommst höchstens drei Punkte zum Dranbleiben.',
+			array( array( 'Freigeben', 'Du bestimmst, was Alma lesen darf.' ), array( 'Auswerten', 'Alma schreibt deine Analyse, so oft du möchtest.' ), array( 'Nachlesen', 'Die letzten 25 Analysen bleiben unter „Vergangene“ gespeichert.' ) ),
 			'Aspekt = ein innerer Anteil von dir. Glaubenssatz = ein Satz, den du für wahr hältst.' ),
 	);
 }
@@ -915,7 +915,7 @@ function mxp_intro_html( $key ) {
 }
 // Die Einführung steht über den Bereichen, die als eigene Seite laufen (Alma und Deep Dive zeigen sie in ihrer Bühne)
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
-	$map = array( 'klartraum' => 'luna', 'wissen' => 'aimind', 'analyse' => 'analyse' );
+	$map = array( 'klartraum' => 'luna', 'wissen' => 'aimind' ); // die Analyse hat seit 1.992.0 ihre Einführung im Reiter „So geht’s“
 	if ( ! is_string( $x ) || ! isset( $map[ $ans ] ) || ! mxp_ok() || false !== strpos( $x, 'noch geschlossen' ) ) { return $x; }
 	// Seit 1.881.2: auf dem Kurs-Reiter von Klartraum mit Luna steht nur der Kurs, ohne die lange Einführung (weniger Scrollen)
 	// Seit 1.914.2: die Einführung steht nur noch auf der Startseite von Klartraum mit Luna, auf allen anderen Reitern (Kurs, Training, Erkenntnisse, Träume deuten) nicht

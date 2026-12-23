@@ -322,9 +322,9 @@ function mxan_system( $profil = true, $frueher = false ) {
 
 function mxan_erstellen( $uid ) {
 	if ( ! function_exists( 'mxw_claude' ) ) { return array( false, 'Die KI-Verbindung ist nicht aktiv (Modul Wissens-Assistent).' ); }
-	$e = mxan_einst( $uid ); if ( ! $e['q'] ) { return array( false, 'Du hast noch keine Daten freigegeben. Hake in den Einstellungen unter „KI-Analyse“ an, was die KI lesen darf.' ); }
+	$e = mxan_einst( $uid ); if ( ! $e['q'] ) { return array( false, 'Du hast noch keine Daten freigegeben. Wähle zuerst aus, was Alma lesen darf.' ); }
 	$alt = in_array( 'frueher', (array) $e['q'], true ) && ( ! empty( mxan_meta( $uid, 'mxan_t' )['text'] ) || mxan_meta( $uid, 'mxan_hist' ) ); $sys = mxan_system( ! empty( $e['profil'] ), $alt );
-	if ( function_exists( 'set_time_limit' ) ) { @set_time_limit( 150 ); }
+	if ( function_exists( 'set_time_limit' ) ) { @set_time_limit( 330 ); }
 	list( $ok, $txt ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => mxan_sammeln( $uid, true, null, 0, 100000 ) ) ), 6000, 'analyse' );
 	if ( ! $ok && false !== strpos( (string) $txt, 'keinen Text' ) ) { // zweiter Versuch ohne die Logbuch-Rohdaten
 		list( $ok, $txt ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => mxan_sammeln( $uid, false, null, 0, 100000 ) ) ), 6000, 'analyse' );
@@ -338,19 +338,18 @@ function mxan_erstellen( $uid ) {
 add_action( 'init', function () { if ( ! wp_next_scheduled( 'mxan_woche' ) ) { wp_schedule_event( time() + 6 * HOUR_IN_SECONDS, 'weekly', 'mxan_woche' ); } } );
 add_filter( 'cron_schedules', function ( $s ) { if ( ! isset( $s['weekly'] ) ) { $s['weekly'] = array( 'interval' => WEEK_IN_SECONDS, 'display' => 'Einmal pro Woche' ); } return $s; } );
 add_action( 'mxan_woche', function () {
-	foreach ( get_users( array( 'meta_key' => 'mxan_an', 'meta_value' => '1', 'fields' => 'ID' ) ) as $uid ) { if ( ! mxan_zugang( (int) $uid ) ) { continue; } /* ohne Mentor Portal keine automatische Analyse */ $ei = mxan_einst( (int) $uid ); if ( ! empty( $ei['auto'] ) && $ei['q'] ) { $t = mxan_meta( (int) $uid, 'mxan_t' ); if ( empty( $t['ts'] ) || time() >= (int) $t['ts'] + 6 * DAY_IN_SECONDS ) { mxan_lauf( (int) $uid ); } } }
+	foreach ( get_users( array( 'meta_key' => 'mxan_an', 'meta_value' => '1', 'fields' => 'ID' ) ) as $uid ) { if ( ! mxan_zugang( (int) $uid ) ) { continue; } /* ohne Mentor Portal keine automatische Analyse */ $ei = mxan_einst( (int) $uid ); if ( ! empty( $ei['auto'] ) && $ei['q'] ) { $t = mxan_meta( (int) $uid, 'mxan_t' ); if ( empty( $t['ts'] ) || time() >= (int) $t['ts'] + 6 * DAY_IN_SECONDS ) { mxan_lauf( (int) $uid, true ); } } }
 } );
 
 add_action( 'admin_post_mxan_neu', function () {
 	if ( ! mxan_zugang() ) { wp_die( 'Kein Zugriff.' ); } check_admin_referer( 'mxan_neu' ); $uid = get_current_user_id();
 	$zurueck = isset( $_POST['zurueck'] ) ? esc_url_raw( wp_unslash( $_POST['zurueck'] ) ) : admin_url();
-	$l = (int) get_user_meta( $uid, 'mxan_laeuft', true );
-	if ( $l && time() - $l < 4 * MINUTE_IN_SECONDS ) { wp_safe_redirect( add_query_arg( 'mxan', 'laeuft', $zurueck ) . '#mxan' ); exit; }
+	if ( mxan_laeuft( $uid ) ) { wp_safe_redirect( add_query_arg( 'mxan', 'laeuft', $zurueck ) . '#mxan' ); exit; }
 	if ( ! empty( $_POST['qda'] ) ) { mxan_q_speichern( $uid ); } // die Auswahl, wie sie beim Starten auf dem Bildschirm steht, gilt immer
 	$ei = mxan_einst( $uid ); if ( ! $ei['q'] ) { wp_safe_redirect( add_query_arg( 'mxan', 'keine', $zurueck ) . '#mxan' ); exit; }
 	update_user_meta( $uid, 'mxan_laeuft', time() ); delete_user_meta( $uid, 'mxan_fehler' );
 	// Zuerst zurueckleiten und die Verbindung beenden, danach laeuft die KI im Hintergrund weiter (die Seite wartet nicht)
-	ignore_user_abort( true ); if ( function_exists( 'set_time_limit' ) ) { @set_time_limit( 200 ); }
+	ignore_user_abort( true ); if ( function_exists( 'set_time_limit' ) ) { @set_time_limit( 330 ); }
 	wp_safe_redirect( add_query_arg( 'mxan', 'laeuft', $zurueck ) . '#mxan' );
 	if ( function_exists( 'litespeed_finish_request' ) ) { @litespeed_finish_request(); }
 	elseif ( function_exists( 'fastcgi_finish_request' ) ) { @fastcgi_finish_request(); }
@@ -443,31 +442,31 @@ add_action( 'admin_post_mxan_einst', function () {
 	if ( ! mxan_ok() ) { wp_die( 'Kein Zugriff.' ); } check_admin_referer( 'mxan_einst' ); $uid = get_current_user_id();
 	$q = array(); $post = isset( $_POST['q'] ) && is_array( $_POST['q'] ) ? array_map( 'sanitize_key', wp_unslash( $_POST['q'] ) ) : array();
 	foreach ( array_keys( mxan_quellen() ) as $k ) { if ( in_array( $k, $post, true ) ) { $q[] = $k; } }
-	$e = array( 'q' => $q, 'profil' => empty( $_POST['profil'] ) ? 0 : 1, 'auto' => empty( $_POST['auto'] ) ? 0 : 1, 'ts' => time() );
+	$e = array( 'q' => $q, 'profil' => empty( $_POST['profil'] ) ? 0 : 1, 'auto' => empty( $_POST['auto'] ) ? 0 : 1, 'bk' => array_keys( mxan_quellen() ), 'ts' => time() );
 	update_user_meta( $uid, 'mxan_ok', $e );
 	if ( ! $e['auto'] || ! $q ) { delete_user_meta( $uid, 'mxan_an' ); } elseif ( ! empty( mxan_meta( $uid, 'mxan_t' )['ts'] ) ) { update_user_meta( $uid, 'mxan_an', 1 ); }
 	$ziel = function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'ki', 's' => 'ana', 'gespeichert' => 1 ) ) : admin_url();
 	wp_safe_redirect( $ziel ); exit;
 } );
-// Formular mit einem Haken je Datenquelle (Einstellungen → KI-Analyse). Ohne Haken liest die KI nichts.
+// Formular mit einem Haken je Datenquelle (Einstellungen → Meine Analyse mit Alma). Ohne Haken liest Alma nichts.
 function mxan_einst_html( $uid ) {
 	$e = mxan_einst( $uid ); $adm = user_can( (int) $uid, 'manage_options' ) && ! is_array( get_user_meta( $uid, 'mxan_ok', true ) );
 	$h = '<style>.mxan-c{display:flex;gap:10px;align-items:flex-start;margin:6px 0;padding:11px 12px;border-radius:12px;background:#f3efff;border:1px solid #d9cffb;cursor:pointer;line-height:1.35}.mxan-c input{width:20px;height:20px;margin:1px 0 0;flex:none}.mxan-c small{display:block;font-weight:400;opacity:.75}.mxan-c b{font-weight:600}</style>';
-	$h .= '<div class="mxk-card"><h3 style="margin-top:0">🧠 KI-Analyse: Was darf die KI lesen?</h3><p class="mxk-small">Die „Meine Analyse“ wird von einer KI (Claude) geschrieben. Dafür werden die Daten, die du hier anhakst, an die KI gesendet. <b>Ohne Haken wird nichts gelesen und nichts gesendet.</b> Gelesen werden nur deine eigenen Daten, seit du dabei bist (höchstens 120 Tage). Du kannst jeden Haken jederzeit wieder entfernen.</p></div>';
+	$h .= '<div class="mxk-card"><h3 style="margin-top:0">🧠 Analyse mit Alma: Was darf Alma lesen?</h3><p class="mxk-small">Alma ist eine KI. Damit sie deine Analyse schreiben kann, werden die Daten, die du hier anhakst, an die KI Claude gesendet. <b>Ohne Haken wird nichts gelesen und nichts gesendet.</b> Gelesen werden nur deine eigenen Einträge der letzten 120 Tage, Träume auch ältere. Du kannst jeden Haken jederzeit wieder entfernen.</p></div>';
 	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxan_einst"><input type="hidden" name="zurueck" value="einstellungen"><input type="hidden" name="k" value="analyse">' . wp_nonce_field( 'mxan_einst', '_wpnonce', true, false );
 	$h .= '<div class="mxk-card"><h3 style="margin-top:0">Datenquellen</h3><p class="mxk-small" style="margin-top:0"><a href="#" onclick="document.querySelectorAll(\'.mxan-q\').forEach(function(c){c.checked=true});return false">Alle anhaken</a> · <a href="#" onclick="document.querySelectorAll(\'.mxan-q\').forEach(function(c){c.checked=false});return false">Alle abwählen</a></p>';
-	$gr = 0; foreach ( mxan_quellen() as $k => $x ) { if ( 0 === strpos( $k, 'lb_' ) && ! $gr ) { $gr = 1; $h .= '</div><div class="mxk-card"><h3 style="margin-top:0">📓 Logbuch: genau auswählen</h3><p class="mxk-small" style="margin-top:0">Du entscheidest je Bereich. Wenn die KI z. B. deine Beziehung nicht auswerten soll, lass genau diesen Haken leer.</p>'; } $h .= '<label class="mxan-c"><input class="mxan-q" type="checkbox" name="q[]" value="' . esc_attr( $k ) . '"' . ( in_array( $k, $e['q'], true ) ? ' checked' : '' ) . '><span><b>' . esc_html( $x[0] ) . '</b><small>' . esc_html( $x[1] ) . '</small></span></label>'; }
+	$gr = 0; foreach ( mxan_quellen() as $k => $x ) { if ( 0 === strpos( $k, 'lb_' ) && ! $gr ) { $gr = 1; $h .= '</div><div class="mxk-card"><h3 style="margin-top:0">📓 Logbuch: genau auswählen</h3><p class="mxk-small" style="margin-top:0">Du entscheidest je Bereich. Wenn Alma zum Beispiel deine Beziehung nicht auswerten soll, lass genau diesen Haken leer.</p>'; } $h .= '<label class="mxan-c"><input class="mxan-q" type="checkbox" name="q[]" value="' . esc_attr( $k ) . '"' . ( in_array( $k, $e['q'], true ) ? ' checked' : '' ) . '><span><b>' . esc_html( $x[0] ) . '</b><small>' . esc_html( $x[1] ) . '</small></span></label>'; }
 	$h .= '</div><div class="mxk-card"><h3 style="margin-top:0">Auswertung</h3>'
-		. '<label class="mxan-c"><input type="checkbox" name="profil" value="1"' . ( $e['profil'] ? ' checked' : '' ) . '><span><b>Kurzes Profil dazu schreiben</b><small>Eine vorsichtige Einschätzung, was gut läuft und woran du arbeiten könntest</small></span></label>'
-		. '<label class="mxan-c"><input type="checkbox" name="auto" value="1"' . ( $e['auto'] ? ' checked' : '' ) . '><span><b>Automatisch alle 7 Tage neu schreiben</b><small>Sonst startest du sie selbst per Knopf (auch dann nur einmal alle 7 Tage)</small></span></label></div>'
+		. '<label class="mxan-c"><input type="checkbox" name="profil" value="1"' . ( $e['profil'] ? ' checked' : '' ) . '><span><b>Kurzes Profil dazu schreiben</b><small>Alma beschreibt dazu, wie du in deinen Einträgen wirkst</small></span></label>'
+		. '<label class="mxan-c"><input type="checkbox" name="auto" value="1"' . ( $e['auto'] ? ' checked' : '' ) . '><span><b>Automatisch alle 7 Tage neu schreiben</b><small>Sonst startest du sie selbst per Knopf, so oft du möchtest</small></span></label></div>'
 		. '<button class="mxk-btn">Speichern</button></form>';
 	if ( $adm ) { $h .= '<p class="mxk-small">Für dich als Administratorin ist vorab alles angehakt, bis du hier einmal speicherst.</p>'; }
 	return $h; // die Freigabe für Alma und Luna steht jetzt unter „Teilen und Privatsphäre“
 }
-function mxan_lauf( $uid ) {
+function mxan_lauf( $uid, $auto = false ) {
 	wp_set_current_user( (int) $uid ); // damit die Analyse auch bei der automatischen Erstellung von der Gesprächszeit abgezogen wird
-	try { list( $ok, $m ) = mxan_erstellen( $uid ); if ( ! $ok ) { update_user_meta( $uid, 'mxan_fehler', mxan_kurz( $m, 400 ) ); } }
-	catch ( \Throwable $e ) { update_user_meta( $uid, 'mxan_fehler', 'Fehler: ' . mxan_kurz( $e->getMessage(), 300 ) ); }
+	try { list( $ok, $m ) = mxan_erstellen( $uid ); if ( ! $ok && ! $auto ) { update_user_meta( $uid, 'mxan_fehler', mxan_kurz( $m, 400 ) ); } }
+	catch ( \Throwable $e ) { if ( ! $auto ) update_user_meta( $uid, 'mxan_fehler', 'Fehler: ' . mxan_kurz( $e->getMessage(), 300 ) ); }
 	delete_user_meta( $uid, 'mxan_laeuft' );
 }
 add_action( 'delete_user', function ( $uid ) { delete_user_meta( $uid, 'mxan_t' ); delete_user_meta( $uid, 'mxan_hist' ); delete_user_meta( $uid, 'mxan_an' ); delete_user_meta( $uid, 'mxan_fehler' ); delete_user_meta( $uid, 'mxan_laeuft' ); delete_user_meta( $uid, 'mxan_ok' ); } );
@@ -523,10 +522,10 @@ function mxan_karten_html( $text, $erste_offen = true ) {
 	}
 	return $h . '</div>';
 }
-// Vergangene Analysen: die aktuelle (mxan_t) wandert nach dem ersten Ansehen dazu; ältere stehen in mxan_hist (neueste zuerst, höchstens 25)
+// Alle Analysen, neueste zuerst: die aktuelle (mxan_t) steht immer mit dabei, ältere in mxan_hist (höchstens 25)
 function mxan_hist_alle( $uid ) {
 	$l = array_values( array_filter( mxan_meta( $uid, 'mxan_hist' ), function ( $x ) { return is_array( $x ) && ! empty( $x['text'] ); } ) );
-	$d = mxan_meta( $uid, 'mxan_t' ); if ( ! empty( $d['text'] ) && ! empty( $d['arch'] ) ) { $l[] = array( 'text' => $d['text'], 'ts' => (int) $d['ts'] ); }
+	$d = mxan_meta( $uid, 'mxan_t' ); if ( ! empty( $d['text'] ) ) { $l[] = array( 'text' => $d['text'], 'ts' => (int) $d['ts'] ); }
 	usort( $l, function ( $a, $b ) { return (int) $b['ts'] - (int) $a['ts']; } );
 	return array_slice( $l, 0, 25 );
 }
@@ -534,244 +533,98 @@ function mxan_hist_schieben( $uid ) { // aufgerufen vor dem Überschreiben der a
 	$d = mxan_meta( $uid, 'mxan_t' ); if ( empty( $d['text'] ) ) { return; }
 	$h = mxan_meta( $uid, 'mxan_hist' ); array_unshift( $h, array( 'text' => (string) $d['text'], 'ts' => (int) $d['ts'] ) ); update_user_meta( $uid, 'mxan_hist', array_slice( $h, 0, 25 ) );
 }
+// Seit 1.992.0 ein einziges, aufgeräumtes Design (vorher sechs übereinandergelegte): schwarz mit Gold, nur die Lesefläche ist hell. Alles hängt an #mxan.
 function mxan_css() {
+	$u = function ( $f ) { return esc_url( plugins_url( 'img/' . $f, MXC_FILE ) ); };
 	return '<style>
-html body .mxan-f{box-sizing:border-box;width:100%;max-width:none;margin:0 0 20px;padding:20px;border-radius:26px;border:1.5px solid rgba(179,136,255,.75);background:linear-gradient(180deg,#1b1048,#0e0a26)!important;box-shadow:0 0 28px rgba(150,100,255,.28);color:#fff!important}
-html body .mxan-f *{box-sizing:border-box}
-html body .mxan-f .mxan-bud{margin:0 0 14px}
-html body .mxan-f .mxan-gr small{display:block;color:#f0c862!important;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
-html body .mxan-f h2.mxan-t{margin:2px 0 4px;color:#fff!important;font-size:1.7rem;line-height:1.2}
-html body .mxan-f p,html body .mxan-f li{color:#fff!important;line-height:1.55}
-html body .mxan-f .mxan-hint{color:#cfc6ff!important}
-html body .mxan-f .mxan-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 12px}html body .mxan-f .mxan-tabs.v4{grid-template-columns:repeat(4,minmax(0,1fr))}
-html body .mxan-f .mxan-tab{cursor:pointer;border:1px solid rgba(179,136,255,.5);background:rgba(255,255,255,.06);color:#fff!important;border-radius:14px;padding:9px 6px;font-size:.95rem;font-weight:700;line-height:1.25;text-align:center}
-html body .mxan-f .mxan-tab small{display:block;font-weight:400;font-size:.78rem;color:#cfc6ff!important;margin-top:2px}
-html body .mxan-f .mxan-tab.on{background:linear-gradient(180deg,#f6dc8c,#dcb04a)!important;border-color:#f0c862;color:#2a1c00!important;box-shadow:0 0 18px rgba(240,200,98,.35)}
-html body .mxan-f .mxan-tab.on small{color:#4a3500!important}
-html body .mxan-f .mxan-p{display:none}html body .mxan-f .mxan-p.on{display:block}
-html body .mxan-f .mxan-bx{background:rgba(255,255,255,.07);border:1px solid rgba(179,136,255,.4);border-radius:16px;padding:14px;margin:0 0 14px}
-html body .mxan-f .mxan-bx h3{margin:0 0 8px;color:#f0c862!important;font-size:1.05rem}
-html body .mxan-f .mxan-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
-html body .mxan-f .mxan-chip{background:rgba(179,136,255,.18);border:1px solid rgba(179,136,255,.45);border-radius:999px;padding:4px 10px;font-size:.8rem;color:#fff!important}
-html body .mxan-f .mxan-chip.off{opacity:.5;text-decoration:line-through}
-html body .mxan-f .mxan-gold{display:inline-block;text-decoration:none;cursor:pointer;border:0;border-radius:14px;padding:14px 24px;font-size:1.05rem;font-weight:800;background:linear-gradient(180deg,#f6dc8c,#dcb04a)!important;color:#2a1c00!important;box-shadow:0 0 16px rgba(240,200,98,.3)}
-html body .mxan-f .mxan-gold:hover,html body .mxan-f .mxan-gold:focus{background:linear-gradient(180deg,#fbe9a8,#e6bb55)!important;color:#2a1c00!important}
-html body .mxan-f .mxan-gold[disabled]{opacity:.6}
-html body .mxan-f .mxan-lila{display:inline-block;text-decoration:none;border:1px solid rgba(179,136,255,.7);border-radius:12px;padding:9px 14px;font-weight:700;color:#fff!important;background:rgba(124,77,255,.35)}
-html body .mxan-f .mxan-ms{color:#9be7b4!important}html body .mxan-f .mxan-fe{color:#ffb4b4!important}
-html body .mxan-f .mxan-st{margin:18px 0 10px;font-size:.85rem;color:#cfc6ff!important}
-html body .mxan-f .mxan-kg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
-html body .mxan-f details.mxan-k{background:rgba(255,255,255,.07);border:1px solid var(--c);border-left-width:5px;border-radius:16px;overflow:hidden}
-html body .mxan-f details.mxan-k.mxan-w{grid-column:1/-1;background:rgba(240,200,98,.1)}
-html body .mxan-f details.mxan-k>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:13px 14px;font-weight:800;color:#fff!important;font-size:1.02rem}
-html body .mxan-f details.mxan-k>summary::-webkit-details-marker{display:none}
-html body .mxan-f details.mxan-k>summary::after{content:"＋";margin-left:auto;color:var(--c)}
-html body .mxan-f details.mxan-k[open]>summary::after{content:"－"}
-html body .mxan-f .mxan-sy{font-size:1.3rem}
-html body .mxan-f .mxan-kb{padding:0 16px 12px}
-html body .mxan-f .mxan-kb p{margin:8px 0}html body .mxan-f .mxan-kb ul{margin:6px 0 8px 18px}
-html body .mxan-f .mxan-kb h4{color:#f0c862!important;margin:12px 0 4px}
-html body .mxan-f details.mxan-v{background:rgba(255,255,255,.06);border:1px solid rgba(179,136,255,.45);border-radius:16px;margin:0 0 10px}
-html body .mxan-f details.mxan-v>summary{cursor:pointer;list-style:none;padding:13px 14px;color:#fff!important;font-weight:700}
-html body .mxan-f details.mxan-v>summary::-webkit-details-marker{display:none}
-html body .mxan-f details.mxan-v>summary small{display:block;color:#cfc6ff!important;font-weight:400;margin-top:2px}
-html body .mxan-f details.mxan-v[open]>summary{border-bottom:1px solid rgba(179,136,255,.35)}
-html body .mxan-f details.mxan-v .mxan-kg{padding:12px}
-html body .mxan-f .mxan-lei0{text-align:center;padding:26px 10px}
-html body .mxan-f .mxan-lei .mxan-ic{font-size:2.6rem}
-html body .mxan-f ul.mxan-vt{margin:0 0 0 4px;padding:0;list-style:none}html body .mxan-f ul.mxan-vt li{margin:9px 0}html body .mxan-f ol.mxan-so{margin:8px 0 0 20px;padding:0}html body .mxan-f ol.mxan-so li{margin:8px 0}
-html body .mxan-f .mxan-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(179,136,255,.4);border-radius:14px;padding:8px 12px}
-html body .mxan-f .mxan-bi{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:.92rem}
-html body .mxan-f .mxan-lnk{background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;color:#cfc6ff!important;font-size:.88rem}
-html body .mxan-f .mxan-bar .mxan-gold{padding:9px 16px;font-size:.95rem;border-radius:12px;box-shadow:none}
-html body .mxan-f .mxan-bar form{margin:0}
-html body .mxan-f .mxan-chips[hidden]{display:none}
-html body .mxan-f .mxan-split{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}
-html body .mxan-f .mxan-ls{display:grid;gap:8px;max-height:70vh;overflow:auto}
-html body .mxan-f .mxan-z{text-align:left;cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(179,136,255,.4);border-radius:12px;padding:10px 12px;color:#fff!important}
-html body .mxan-f .mxan-z b{display:block;font-size:.95rem}html body .mxan-f .mxan-z small{display:block;color:#cfc6ff!important;margin-top:2px;font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html body .mxan-f .mxan-z.on{border-color:#f0c862;background:rgba(240,200,98,.14)}
-html body .mxan-f .mxan-dt{display:none}html body .mxan-f .mxan-dt.on{display:block}
-html body .mxan-f .mxan-dk{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;color:#f0c862!important}
-html body .mxan-f .mxan-x{display:none;cursor:pointer;border:1px solid rgba(179,136,255,.6);background:rgba(124,77,255,.35);color:#fff!important;border-radius:10px;padding:6px 12px}
-@media(max-width:700px){html body .mxan-f .mxan-split{grid-template-columns:1fr}html body .mxan-f .mxan-ls{max-height:none}html body .mxan-f .mxan-det{display:none}html body .mxan-f .mxan-split.zu .mxan-det{display:block;position:fixed;inset:0;z-index:99999;overflow:auto;padding:16px;background:linear-gradient(180deg,#1b1048,#0e0a26)}html body .mxan-f .mxan-split.zu .mxan-x{display:inline-block}html body .mxan-f .mxan-tabs.v4{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){html body .mxan-f{padding:14px;border-radius:20px}html body .mxan-f h2.mxan-t{font-size:1.4rem}html body .mxan-f .mxan-kg{grid-template-columns:1fr}html body .mxan-f .mxan-tabs{gap:6px}html body .mxan-f .mxan-tab{padding:10px 4px;font-size:.86rem}}
-
-html body .mxan-f.mxan-f{background:#2b2262!important;border:1px solid #9a85f0;box-shadow:none;color:#f1ecff!important;padding:18px}
-html body .mxan-f.mxan-f .mxan-bud{margin:0 0 16px}
-html body .mxan-f.mxan-f .mxan-gr{margin:0 0 12px}
-html body .mxan-f.mxan-f .mxan-gr small{color:#b9a4ff!important;-webkit-text-fill-color:#b9a4ff!important;font-size:.75rem;letter-spacing:.1em}
-html body .mxan-f.mxan-f h2.mxan-t{color:#f1ecff!important;-webkit-text-fill-color:#f1ecff!important;font-size:1.5rem;margin:2px 0 0}
-html body .mxan-f.mxan-f :is(p,li){color:#e6dffa!important;-webkit-text-fill-color:#e6dffa!important}
-html body .mxan-f.mxan-f .mxan-hint{color:#c9c0ee!important;-webkit-text-fill-color:#c9c0ee!important;text-align:left!important;font-size:.95rem}
-html body .mxan-f.mxan-f .mxan-tabs{gap:8px;margin:0 0 14px}
-html body .mxan-f.mxan-f .mxan-tab{border:0;background:#3d3182;color:#e2d9ff!important;-webkit-text-fill-color:#e2d9ff!important;min-height:46px;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 4px;font-size:.88rem;line-height:1.15;box-shadow:none}
-html body .mxan-f.mxan-f .mxan-tab.on{background:#6d4fd0!important;color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:none}
-html body .mxan-f.mxan-f .mxan-bar{display:flex;flex-direction:column;align-items:stretch;gap:12px;background:#3d3182;border:0;border-radius:16px;padding:14px}
-html body .mxan-f.mxan-f .mxan-bi{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px 18px;font-size:.95rem;color:#f1ecff}
-html body .mxan-f.mxan-f .mxan-bi>span{flex:1 1 100%;font-weight:600}
-html body .mxan-f.mxan-f .mxan-bi .mxan-lnk{flex:0 0 auto;width:auto!important;margin:0!important;display:inline-flex;align-items:center;gap:6px;text-align:left;color:#cbb8ff!important;-webkit-text-fill-color:#cbb8ff!important;text-decoration:none;font-size:.92rem;font-weight:700;padding:4px 0}
-html body .mxan-f.mxan-f .mxan-bar form{margin:0;width:100%}
-html body .mxan-f.mxan-f .mxan-bar .mxan-gold,html body .mxan-f.mxan-f .mxan-gold{display:block;width:100%;min-height:52px;border-radius:14px;background:#7a5ce0!important;color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:none;font-size:1.02rem;padding:0 16px}
-html body .mxan-f.mxan-f .mxan-gold:hover,html body .mxan-f.mxan-f .mxan-gold:focus{background:#6d4fd0!important;color:#fff!important}
-html body .mxan-f.mxan-f .mxan-chip{background:#51439e;border:0;color:#f1ecff!important;-webkit-text-fill-color:#f1ecff!important}
-html body .mxan-f.mxan-f .mxan-st{color:#c9c0ee!important;-webkit-text-fill-color:#c9c0ee!important}
-html body .mxan-f.mxan-f .mxan-bx{background:#3d3182;border:0}
-html body .mxan-f.mxan-f .mxan-bx h3,html body .mxan-f.mxan-f .mxan-kb h4{color:#cbb8ff!important;-webkit-text-fill-color:#cbb8ff!important}
-html body .mxan-f.mxan-f details.mxan-k,html body .mxan-f.mxan-f details.mxan-v{background:#3d3182;border-top:0;border-right:0;border-bottom:0;border-left-width:5px;border-left-style:solid}
-html body .mxan-f.mxan-f details.mxan-v{border-left-color:#6d4fd0}
-html body .mxan-f.mxan-f details.mxan-k.mxan-w{background:#26204f}
-html body .mxan-f.mxan-f details.mxan-k>summary,html body .mxan-f.mxan-f details.mxan-v>summary{color:#f1ecff!important;-webkit-text-fill-color:#f1ecff!important}
-html body .mxan-f.mxan-f details.mxan-v>summary small{color:#c9c0ee!important;-webkit-text-fill-color:#c9c0ee!important}
-html body .mxan-f.mxan-f details.mxan-v[open]>summary{border-bottom-color:#51439e}
-html body .mxan-f.mxan-f .mxan-z{background:#3d3182;border:0;color:#f1ecff!important}
-html body .mxan-f.mxan-f .mxan-z b{color:#f1ecff!important;-webkit-text-fill-color:#f1ecff!important}
-html body .mxan-f.mxan-f .mxan-z small{color:#c9c0ee!important;-webkit-text-fill-color:#c9c0ee!important}
-html body .mxan-f.mxan-f .mxan-z.on{background:#51439e}
-html body .mxan-f.mxan-f .mxan-dk{color:#f1ecff!important}
-html body .mxan-f.mxan-f .mxan-x{background:#51439e;border:0;color:#f1ecff!important}
-html body .mxan-f.mxan-f .mxan-ms{color:#8fe0ae!important;-webkit-text-fill-color:#8fe0ae!important}
-html body .mxan-f.mxan-f .mxan-fe{color:#ffb4b4!important;-webkit-text-fill-color:#ffb4b4!important}
-html body .mxan-f.mxan-f .mxan-lila{background:#51439e;border:0;color:#f1ecff!important}
-html body .mxan-f.mxan-f .mxan-split{grid-template-columns:minmax(0,320px) minmax(0,1fr)}
-html body .mxan-f.mxan-f .mxan-ls{grid-template-columns:minmax(0,1fr);overflow-x:hidden}
-html body .mxan-f.mxan-f .mxan-z{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden;border-radius:12px}
-html body .mxan-f.mxan-f .mxan-z small{white-space:normal;overflow:hidden;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
-@media(max-width:700px){html body .mxan-f.mxan-f .mxan-split{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:700px){html body .mxan-f.mxan-f .mxan-split.zu .mxan-det{background:#2b2262}html body .mxan-f.mxan-f .mxan-tab{font-size:.84rem}}
-html body .mxan-f.mxan-f.mxan-f .mxan-kg{grid-template-columns:minmax(0,1fr);gap:8px}
-html body .mxan-f.mxan-f.mxan-f details.mxan-k{background:#231b4d;border:1px solid #3a3176;border-left-width:1px;border-radius:14px}
-html body .mxan-f.mxan-f.mxan-f details.mxan-k[open]{border-color:#5a4cc0}
-html body .mxan-f.mxan-f.mxan-f details.mxan-k.mxan-w{background:#1f1948;border-left:4px solid #ebd38f}
-html body .mxan-f.mxan-f.mxan-f details.mxan-k>summary{display:grid;grid-template-columns:28px minmax(0,1fr) 20px;align-items:center;gap:10px;padding:13px 16px}
-html body .mxan-f.mxan-f.mxan-f details.mxan-k>summary::after{margin-left:0;color:#cdbcff;font-size:1.1rem;text-align:right}
-html body .mxan-f.mxan-f.mxan-f .mxan-st2{display:flex;flex-direction:column;min-width:0}
-html body .mxan-f.mxan-f.mxan-f .mxan-st2 b{color:#cdbcff!important;-webkit-text-fill-color:#cdbcff!important;font-size:1.03rem}
-html body .mxan-f.mxan-f.mxan-f details.mxan-w .mxan-st2 b{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
-html body .mxan-f.mxan-f.mxan-f .mxan-st2 small{margin-top:2px;font-weight:500;font-size:.86rem;color:#b9aee6!important;-webkit-text-fill-color:#b9aee6!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html body .mxan-f.mxan-f.mxan-f details.mxan-k[open] .mxan-st2 small{display:none}
-html body .mxan-f.mxan-f.mxan-f .mxan-kb{padding:2px 20px 18px 54px;max-width:84ch;font-size:1.02rem;line-height:1.75;color:#eae5ff!important;-webkit-text-fill-color:#eae5ff!important}
-html body .mxan-f.mxan-f.mxan-f .mxan-kb p{margin:0 0 12px}
-html body .mxan-f.mxan-f.mxan-f .mxan-kb :is(p,li,span){color:#eae5ff!important;-webkit-text-fill-color:#eae5ff!important}
-html body .mxan-f.mxan-f.mxan-f .mxan-kb .mxan-num{color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:700;background:rgba(205,188,255,.16);border-radius:6px;padding:0 5px}
-html body .mxan-f.mxan-f.mxan-f .mxan-kb h4{color:#cdbcff!important;-webkit-text-fill-color:#cdbcff!important}
-html body .mxan-f.mxan-f.mxan-f .mxan-bx{background:#231b4d;border:1px solid #3a3176}
-html body .mxan-f.mxan-f.mxan-f .mxan-z{background:#231b4d;border:1px solid #3a3176}
-html body .mxan-f.mxan-f.mxan-f .mxan-z.on{background:#2d2466;border-color:#5a4cc0}
-html body .mxan-f.mxan-f.mxan-f :is(.mxan-chip,.mxan-x,.mxan-lila){background:#2d2466;border:1px solid #3a3176}
-html body .mxan-f.mxan-f.mxan-f{background:#171233!important;border:1px solid #5a4cc0}
-html body .mxan-f.mxan-f.mxan-f .mxan-ls{position:sticky;top:76px;align-self:start}
-@media(max-width:700px){html body .mxan-f.mxan-f.mxan-f .mxan-kb{padding:2px 14px 16px 14px}html body .mxan-f.mxan-f.mxan-f details.mxan-k>summary{padding:12px 12px}}
-/* Farben aus dem Menü: leuchtendes Flieder mit dunkler Schrift, Rand hell mit Schein */
-html body .mxan-f.mxan-f.mxan-f{background:#0b0820!important;border:1px solid #b9a5f0;box-shadow:0 0 22px rgba(185,165,240,.35)}
-html body .mxan-f.mxan-f.mxan-f details.mxan-k{background:#150f33;border-color:#4a3d96}
-html body .mxan-f.mxan-f.mxan-f details.mxan-k[open]{border-color:#b9a5f0;box-shadow:0 0 14px rgba(185,165,240,.28)}
-html body .mxan-f.mxan-f.mxan-f details.mxan-k[open]>summary{background:linear-gradient(180deg,#b79cf5,#8f6ee0);border-radius:13px 13px 0 0;box-shadow:0 2px 14px rgba(185,165,240,.4)}
-html body .mxan-f.mxan-f.mxan-f details.mxan-k[open]>summary .mxan-st2 b,html body .mxan-f.mxan-f.mxan-f details.mxan-k[open]>summary::after{color:#1c0f4f!important;-webkit-text-fill-color:#1c0f4f!important}
-html body .mxan-f.mxan-f.mxan-f details.mxan-k.mxan-w{background:#150f33;border-left:1px solid #b9a5f0}
-html body .mxan-f.mxan-f.mxan-f details.mxan-w .mxan-st2 b{color:#cdbcff!important;-webkit-text-fill-color:#cdbcff!important}
-html body .mxan-f.mxan-f.mxan-f details.mxan-w[open]>summary .mxan-st2 b{color:#1c0f4f!important;-webkit-text-fill-color:#1c0f4f!important}
-html body .mxan-f.mxan-f.mxan-f .mxan-bar .mxan-gold,html body .mxan-f.mxan-f.mxan-f .mxan-gold{background:linear-gradient(180deg,#b79cf5,#8f6ee0)!important;color:#1c0f4f!important;-webkit-text-fill-color:#1c0f4f!important;font-weight:800;box-shadow:0 0 18px rgba(185,165,240,.45)}
-html body .mxan-f.mxan-f.mxan-f .mxan-gold:hover,html body .mxan-f.mxan-f.mxan-f .mxan-gold:focus{background:linear-gradient(180deg,#c5adff,#9b7cec)!important;color:#1c0f4f!important}
-html body .mxan-f.mxan-f.mxan-f .mxan-z.on,html body .mxan-f.mxan-f.mxan-f .mxan-tab.on{background:linear-gradient(180deg,#b79cf5,#8f6ee0)!important;border-color:#d8cffb;box-shadow:0 0 14px rgba(185,165,240,.4)}
-html body .mxan-f.mxan-f.mxan-f .mxan-z.on :is(b,small),html body .mxan-f.mxan-f.mxan-f .mxan-tab.on,html body .mxan-f.mxan-f.mxan-f .mxan-tab.on small{color:#1c0f4f!important;-webkit-text-fill-color:#1c0f4f!important}
-html body .mxan-f.mxan-f.mxan-f .mxan-z,html body .mxan-f.mxan-f.mxan-f .mxan-bx{background:#150f33;border-color:#4a3d96}
-html body .mxan-f.mxan-f.mxan-f :is(.mxan-chip,.mxan-x,.mxan-lila){background:#150f33;border:1px solid #6a58c8}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-tabs{display:flex;gap:26px;margin:0 0 16px;border-bottom:1px solid #2a2360}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-tab,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-tab.on{flex:0 0 auto;width:auto;min-height:0;padding:0 0 9px;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#b9aee6!important;-webkit-text-fill-color:#b9aee6!important;font-size:.95rem;font-weight:600}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-tab.on{color:#fff!important;-webkit-text-fill-color:#fff!important;border-bottom-color:#cdbcff!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-nw{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start;margin:0 0 6px}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-hero{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:22px 20px;border-radius:16px;background:#15103a;border:1px solid #3a3176}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-ring{width:84px;height:84px;border-radius:50%;border:1px solid #6b57c9;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-ring span{width:56px;height:56px;border-radius:50%;border:1px dashed #ebd38f;display:flex;align-items:center;justify-content:center;font-size:24px}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-ht{font-size:1.15rem;font-weight:600;color:#fff!important;-webkit-text-fill-color:#fff!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-hs{font-size:.88rem;color:#b9aee6!important;-webkit-text-fill-color:#b9aee6!important;margin-bottom:10px}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-hero form{width:auto;margin:0}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-hero .mxan-gold{display:inline-block;width:auto;min-height:0;padding:11px 24px;border-radius:999px;border:1px solid #d1ab56;font-size:.95rem}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qu{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:12px;font-size:.84rem;color:#b9aee6!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qu .mxan-lnk{width:auto!important;min-height:0;padding:0;background:transparent!important;border:0;color:#cdbcff!important;-webkit-text-fill-color:#cdbcff!important;font-size:.84rem;font-weight:600;text-decoration:underline}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-chips{width:100%}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-zl{display:grid;gap:10px}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-zk{font-size:.75rem;letter-spacing:.1em;color:#8f7fe0!important;-webkit-text-fill-color:#8f7fe0!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-zu{display:block;width:100%;text-align:left;cursor:pointer;padding:12px 14px;border-radius:14px;background:#15103a;border:1px solid #3a3176;color:#fff!important;-webkit-text-fill-color:#fff!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-zu b{display:block;font-size:.95rem;color:#fff!important;-webkit-text-fill-color:#fff!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-zu small{display:block;margin-top:3px;font-size:.82rem;color:#b9aee6!important;-webkit-text-fill-color:#b9aee6!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-za{justify-self:end;background:transparent;border:0;padding:0;color:#cdbcff!important;-webkit-text-fill-color:#cdbcff!important;font-size:.88rem;font-weight:600;cursor:pointer}
-@media(max-width:700px){html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-nw{grid-template-columns:minmax(0,1fr)}html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-tabs{gap:16px;overflow-x:auto}}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-hero .mxan-lnk{width:auto!important;min-height:0;padding:7px 16px;border-radius:999px;border:1px solid #6b57c9!important;background:transparent!important;color:#cdbcff!important;-webkit-text-fill-color:#cdbcff!important;font-size:.85rem;font-weight:600;text-decoration:none;cursor:pointer}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-gold[disabled]{opacity:.45;cursor:not-allowed}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qp{margin:16px 0 4px;padding:16px 18px;border-radius:16px;background:#15103a;border:1px solid #3a3176}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qp[hidden]{display:none}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qk{display:flex;align-items:center;gap:12px;margin-bottom:6px}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qk b{flex:1;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:1rem}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qs{font-size:.8rem;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qa{background:transparent;border:0;padding:0;color:#cdbcff!important;-webkit-text-fill-color:#cdbcff!important;font-size:.85rem;font-weight:600;text-decoration:underline;cursor:pointer}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qg{padding:12px 0 2px;border-top:1px solid #2a2360}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qt{font-size:.8rem;letter-spacing:.08em;color:#8f7fe0!important;-webkit-text-fill-color:#8f7fe0!important;margin-bottom:8px}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qc{display:flex;flex-wrap:wrap;gap:8px}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qb{cursor:pointer;padding:7px 14px;border-radius:999px;border:1px solid #4a3d96;background:transparent;color:#b9aee6!important;-webkit-text-fill-color:#b9aee6!important;font-size:.88rem;font-weight:500}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qb.on{background:linear-gradient(135deg,#b79cf5,#8f6ee0);border-color:#d1ab56;color:#1c0f4f!important;-webkit-text-fill-color:#1c0f4f!important;font-weight:700}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qb.on:before{content:"✓ "}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f{background:#0f0b2a;border:1px solid #5b4fb8;box-shadow:none}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-tabs{border-bottom-color:#2f2770}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-hero,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qp,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-zu{background:#171240;border-color:#3a3176}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-ring{border-color:#5b4fb8}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qg{border-top-color:#2f2770}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qb{border-color:#5b4fb8;color:#e2d9ff!important;-webkit-text-fill-color:#e2d9ff!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-hs,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qu,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-zu small{color:#d6cdff!important;-webkit-text-fill-color:#d6cdff!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-z,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-bx{background:#171240;border:1px solid #3a3176}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f{background:#0b0818;border:1px solid #8a7440;box-shadow:none}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-tabs{border-bottom-color:#3a3050}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-hero,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qp{background:#0b0818;border-color:#6b5a30}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-zu{background:#e4dcf8;border-color:#e4dcf8}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-z,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-bx{background:#e4dcf8;border:1px solid #e4dcf8}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-z *,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-bx *,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-zu *{color:#241a52!important;-webkit-text-fill-color:#241a52!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-hs,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qu,html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-zu small{color:#5d5290!important;-webkit-text-fill-color:#5d5290!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-ring{border-color:#6b5a30}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qg{border-top-color:#3a3050}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qb{border-color:#6b5a30;color:#fff!important;-webkit-text-fill-color:#fff!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f .mxan-qb.on{background:#d9b95f;border-color:#ebd38f;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}
-/* Schema: schwarz mit Gold, nur die Lesefläche hell */
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f{background:#0b0818!important;border:1px solid #8a7440}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-tab{background:transparent;border:1px solid #6b5a30;color:#fff!important;-webkit-text-fill-color:#fff!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-tab.on{background:#d9b95f!important;border-color:#d9b95f;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-bar{background:transparent;border:1px solid #6b5a30}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-bi,html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-bi>span{color:#fff!important;-webkit-text-fill-color:#fff!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-bi .mxan-lnk{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-gold,html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-bar .mxan-gold{background:#d9b95f!important;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-gold:hover,html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-gold:focus{background:#ebd38f!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-hero,html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-qp{background:transparent;border:1px solid #6b5a30}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-split{align-items:stretch}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-ls{align-content:start!important;grid-auto-rows:max-content!important}html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-z{height:auto!important;min-height:0!important;align-self:start!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-ls{position:static;align-self:stretch;height:0;min-height:100%;overflow:auto;background:transparent;border:1px solid #6b5a30;border-radius:16px;padding:10px;box-sizing:border-box}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-z{background:transparent;border:1px solid #3a3050}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-z.on{background:transparent;border-color:#ebd38f}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-z *,html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-z b{color:#fff!important;-webkit-text-fill-color:#fff!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-z small{color:#e8e0f6!important;-webkit-text-fill-color:#e8e0f6!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-det{background:#e4dcf8;border-radius:16px;padding:14px;color:#241a52;min-height:420px;box-sizing:border-box}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-det :is(p,li,span,b,small,summary,label,div){color:#241a52!important;-webkit-text-fill-color:#241a52!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-det :is(small,.mxan-st2 small,.mxan-hint,.mxan-st){color:#5d5290!important;-webkit-text-fill-color:#5d5290!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-det details.mxan-k,html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-det details.mxan-v{background:#f6f2ff;border:1px solid #cfc4ee;border-left:4px solid #8a6a1c;border-radius:14px}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-det details.mxan-k.mxan-w{background:#f6f2ff;border-left-color:#d9b95f}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-det .mxan-st2 b,html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-det details.mxan-w .mxan-st2 b,html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-det .mxan-kb h4,html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-det .mxan-bx h3{color:#6a4f10!important;-webkit-text-fill-color:#6a4f10!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-det .mxan-kb .mxan-num{background:rgba(138,106,28,.14);color:#241a52!important;-webkit-text-fill-color:#241a52!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-det summary::after{color:#6a4f10!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-bx{background:#e4dcf8;border:1px solid #e4dcf8}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-bx :is(p,li,span,b,label,div),html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-zu :is(p,li,span,b){color:#241a52!important;-webkit-text-fill-color:#241a52!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-bx h3{color:#6a4f10!important;-webkit-text-fill-color:#6a4f10!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-det :is(.mxan-chip,.mxan-x,.mxan-lila){background:#f6f2ff;border:1px solid #cfc4ee;color:#241a52!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-det .mxan-ms{color:#1c7a45!important;-webkit-text-fill-color:#1c7a45!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-det .mxan-fe{color:#b3261e!important;-webkit-text-fill-color:#b3261e!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-hs,html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-qu,html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-qu span{color:#e8e0f6!important;-webkit-text-fill-color:#e8e0f6!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-qu b{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-qt{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-hint{color:#e8e0f6!important;-webkit-text-fill-color:#e8e0f6!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-det .mxan-hint{color:#5d5290!important;-webkit-text-fill-color:#5d5290!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-tabs{display:flex;flex-wrap:wrap;gap:10px;border-bottom:0!important;margin:0 0 16px}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-tab,html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-tab.on{flex:0 0 auto;width:auto;min-height:0;padding:9px 18px!important;border:1px solid #6b5a30!important;border-radius:999px!important;background:transparent!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:.95rem;font-weight:600;box-shadow:none!important}
-html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-tab.on{background:#d9b95f!important;border-color:#d9b95f!important;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important;font-weight:700}
-@media(max-width:700px){html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-split.zu .mxan-det{background:#e4dcf8}html body .mxan-f.mxan-f.mxan-f.mxan-f.mxan-f .mxan-ls{height:auto;min-height:0}}
-#mxan .mxan-dk .mxan-del{margin-left:auto;background:transparent;border:1px solid #b9a6e8;border-radius:999px;color:#4a2b86;font-size:13px;padding:6px 12px;min-height:36px;cursor:pointer;white-space:nowrap}</style>';
+#mxan{box-sizing:border-box;width:100%;margin:0 0 20px;padding:0;color:#fff;text-align:left;font-size:1rem;line-height:1.55}
+#mxan *,#mxan *::before{box-sizing:border-box}
+#mxan [hidden]{display:none!important}
+#mxan :is(p,li,h2,h3,b,span,small){-webkit-text-fill-color:currentColor!important}
+#mxan .mxan-kopf{display:flex;align-items:center;gap:18px;margin:0 0 14px;padding:16px 20px;border:1px solid #8a7440;border-radius:20px;background:linear-gradient(90deg,rgba(11,8,24,.92) 40%,rgba(11,8,24,.55)),url(' . $u( 'wandel/bg.webp' ) . ') center/cover}
+#mxan .mxan-al{flex:none;width:84px;height:84px;border-radius:50%;border:2px solid #d9b95f;background:url(' . $u( 'alma-bild2.jpg' ) . ') center 30%/cover;box-shadow:0 0 22px rgba(255,214,120,.5)}
+#mxan .mxan-kopf small{display:block;color:#ebd38f!important;font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+#mxan h2{margin:2px 0 4px;padding:0;color:#fff!important;font-size:1.5rem;line-height:1.2}
+#mxan .mxan-kopf p{margin:0;max-width:70ch;color:#f1ecff!important}
+#mxan .mxan-tabs{display:flex;gap:10px;margin:0 0 14px}
+#mxan .mxan-tab{min-height:44px;margin:0;padding:8px 18px;border:1px solid #6b5a30;border-radius:999px;background:#0f0b1c!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:.95rem;font-weight:700;line-height:1.2;box-shadow:none;cursor:pointer}
+#mxan .mxan-tab.on{border-color:#d9b95f;background:#d9b95f!important;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}
+#mxan .mxan-p{display:none}#mxan .mxan-p.on{display:block}
+#mxan .mxan-neu{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#8fe0a0;color:#0c2a14!important;font-size:.7rem;font-weight:800;letter-spacing:.04em;vertical-align:middle}
+#mxan .mxan-nw{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:stretch}
+#mxan .mxan-start,#mxan .mxan-qp{padding:16px;border:1px solid #6b5a30;border-radius:16px;background:#0b0818}
+#mxan .mxan-s+.mxan-s{margin-top:16px;padding-top:16px;border-top:1px solid #3a3050}
+#mxan .mxan-s>b{display:flex;align-items:center;gap:8px;margin:0 0 4px;color:#fff!important}
+#mxan .mxan-s>b i{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#d9b95f;color:#1a1405;-webkit-text-fill-color:#1a1405;font-size:.8rem;font-style:normal}
+#mxan .mxan-s p{margin:0 0 10px;color:#d6cdf0!important;font-size:.92rem;line-height:1.45}
+#mxan .mxan-s form{margin:0}
+#mxan :is(.mxan-gold,.mxan-rand){display:block;width:100%;min-height:46px;margin:0;padding:10px 16px;border-radius:999px;font-size:.98rem;font-weight:800;line-height:1.2;box-shadow:none;cursor:pointer}
+#mxan .mxan-gold{border:1px solid #d9b95f;background:#d9b95f!important;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}
+#mxan .mxan-gold:is(:hover,:focus){background:#ebd38f!important}
+#mxan .mxan-gold[disabled]{border-color:#3a3050;background:#1b1530!important;color:#b9aee6!important;-webkit-text-fill-color:#b9aee6!important;cursor:not-allowed}
+#mxan .mxan-rand{border:1px solid #8a7440;background:transparent!important;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important;font-weight:700}
+#mxan .mxan-gold+.mxan-rand{margin-top:8px}
+#mxan .mxan-pr{display:flex;align-items:flex-start;gap:10px;margin:12px 0 0;color:#fff;font-size:.92rem;cursor:pointer}
+#mxan input[type=checkbox]{appearance:auto;-webkit-appearance:auto;flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:#d9b95f}
+#mxan .mxan-pr small,#mxan .mxan-qz small{display:block;color:#cfc6ff!important;font-size:.82rem;font-weight:400;line-height:1.35}
+#mxan .mxan-s .mxan-hin{margin:12px 0 0;color:#8fe0a0!important;font-size:.88rem}
+#mxan .mxan-fe{margin:0 0 14px;padding:12px 16px;border:1px solid #e07a8c;border-radius:14px;background:#2a0f1a;color:#ffd9df!important}
+#mxan .mxan-warte{display:flex;align-items:center;gap:18px;padding:22px 20px;border:1px solid #6b5a30;border-radius:16px;background:#0b0818}
+#mxan .mxan-warte p{margin:0;color:#f1ecff!important}
+#mxan .mxan-warte .mxan-al{animation:mxanPuls 2.4s ease-in-out infinite}
+@keyframes mxanPuls{50%{box-shadow:0 0 40px rgba(255,214,120,.95)}}
+@media(prefers-reduced-motion:reduce){#mxan .mxan-warte .mxan-al{animation:none}}
+#mxan .mxan-qp{margin:0 0 16px}
+#mxan .mxan-qk{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 10px}
+#mxan .mxan-qk b{flex:1 1 200px;color:#fff!important;font-size:1.05rem}
+#mxan .mxan-qs{color:#8fe0a0!important;font-size:.85rem}
+#mxan .mxan-qa{min-height:36px;margin:0;padding:6px 14px;border:1px solid #8a7440;border-radius:999px;background:transparent!important;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important;font-size:.85rem;font-weight:700;box-shadow:none;cursor:pointer}
+#mxan .mxan-qgs{columns:2;column-gap:10px}
+#mxan .mxan-qg{margin:0 0 10px;break-inside:avoid;border:1px solid #3a3050;border-radius:14px;background:#120d26}
+#mxan .mxan-qg>summary{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 14px;color:#fff;font-weight:700;list-style:none;cursor:pointer}
+#mxan .mxan-qg>summary::-webkit-details-marker{display:none}
+#mxan .mxan-qg>summary em{margin-left:auto;color:#ebd38f;font-size:.85rem;font-style:normal;font-weight:600}
+#mxan .mxan-qg>summary::after{content:"+";width:14px;color:#ebd38f;font-size:1.2rem;text-align:center}#mxan .mxan-qg[open]>summary::after{content:"−"}
+#mxan .mxan-qz{display:flex;align-items:flex-start;gap:10px;margin:0;padding:9px 14px;border-top:1px solid #2a2342;color:#fff;font-size:.95rem;font-weight:600;line-height:1.35;cursor:pointer}
+#mxan .mxan-lese{min-width:0;padding:16px;border-radius:16px;background:#e4dcf8;color:#241a52}
+#mxan .mxan-dk{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+#mxan .mxan-dk b{flex:1;color:#241a52!important;font-size:1.05rem}
+#mxan .mxan-dk button{flex:none;min-height:38px;margin:0;padding:6px 14px;border:1px solid #8f7cc4;border-radius:999px;background:#f6f2ff!important;color:#3d2a80!important;-webkit-text-fill-color:#3d2a80!important;font-size:.85rem;font-weight:700;box-shadow:none;cursor:pointer}
+#mxan .mxan-x{display:none}
+#mxan .mxan-kg{display:grid;gap:8px}
+#mxan details.mxan-k{overflow:hidden;border:1px solid #cfc4ee;border-left:4px solid #8a6a1c;border-radius:14px;background:#f8f5ff}
+#mxan details.mxan-k>summary{display:grid;grid-template-columns:28px minmax(0,1fr) 18px;align-items:center;gap:10px;padding:12px 16px;list-style:none;cursor:pointer}
+#mxan details.mxan-k>summary::-webkit-details-marker{display:none}
+#mxan details.mxan-k>summary::after{content:"+";color:#241a52;font-size:1.25rem;text-align:center}#mxan details.mxan-k[open]>summary::after{content:"−"}
+#mxan details.mxan-k[open]>summary{border-bottom:1px solid #e0d8f5;background:#efe8fd}
+#mxan .mxan-sy{font-size:1.25rem}
+#mxan .mxan-st2{display:flex;flex-direction:column;min-width:0}
+#mxan .mxan-st2 b{color:#4f3a08!important;font-size:1.03rem;line-height:1.3}
+#mxan .mxan-st2 small{overflow:hidden;color:#544887!important;font-size:.86rem;white-space:nowrap;text-overflow:ellipsis}#mxan details.mxan-k[open] .mxan-st2 small{display:none}
+#mxan .mxan-kb{max-width:84ch;padding:14px 20px 8px 54px;line-height:1.7}
+#mxan .mxan-kb :is(p,li,span){color:#241a52!important}#mxan .mxan-kb p{margin:0 0 12px}#mxan .mxan-kb ul{margin:4px 0 12px 18px!important;padding:0}#mxan .mxan-kb li{margin:0 0 6px}#mxan .mxan-kb a{color:#4a2b9a!important;font-weight:700;text-decoration:underline}
+#mxan .mxan-num{font-weight:700}
+#mxan .mxan-lese .mxmd-b{margin:0 0 12px 54px;border-color:#8a6a1c;background:#fff6dc!important;color:#5a4208!important;opacity:1}
+#mxan .mxan-vor h3{margin:0 0 4px;color:#4f3a08!important;font-size:1.1rem}#mxan .mxan-vor p{margin:0 0 12px;color:#241a52!important}
+#mxan .mxan-vor ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+#mxan .mxan-vor li{margin:0;padding:10px 12px;border-radius:12px;background:#f8f5ff;color:#241a52!important;font-size:.92rem;line-height:1.35}#mxan .mxan-vor li b{display:block;color:#4f3a08!important}
+#mxan .mxan-split{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:stretch}
+#mxan .mxan-ls{display:grid;align-content:start;gap:8px;min-height:100%;height:0;overflow:auto;padding:10px;border:1px solid #6b5a30;border-radius:16px}
+#mxan .mxan-z{display:block;width:100%;height:auto;min-height:0;margin:0;padding:10px 12px;border:1px solid #3a3050;border-radius:12px;background:#120d26!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-align:left;box-shadow:none;cursor:pointer}
+#mxan .mxan-z.on{border-color:#ebd38f;background:#2a2140!important}
+#mxan .mxan-z b{display:block;color:#fff!important;font-size:.95rem}#mxan .mxan-z small{display:-webkit-box;overflow:hidden;margin-top:2px;color:#e8e0f6!important;font-size:.82rem;font-weight:400;line-height:1.35;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#mxan .mxan-dt{display:none}#mxan .mxan-dt.on{display:block}
+#mxan .mxan-leer{margin:0;padding:18px;border:1px solid #6b5a30;border-radius:16px;color:#e8e0f6!important}
+#mxan .mxan-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+#mxan .mxan-info .mxan-lese{padding:18px 20px}#mxan .mxan-info .breit{grid-column:1/-1}
+#mxan .mxan-info h3{margin:0 0 8px;color:#4f3a08!important;font-size:1.08rem}
+#mxan .mxan-info :is(p,li){margin:0 0 8px;color:#241a52!important}#mxan .mxan-info :is(ul,ol){margin:0;padding:0 0 0 20px}#mxan .mxan-info ul.mxan-vt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px;padding:0;list-style:none}
+@media(max-width:900px){#mxan :is(.mxan-nw,.mxan-split,.mxan-info,.mxan-info ul.mxan-vt){grid-template-columns:minmax(0,1fr)}#mxan .mxan-qgs{columns:1}#mxan .mxan-ls{height:auto;min-height:0}
+#mxan .mxan-det{display:none}#mxan .mxan-split.zu .mxan-det{display:block;position:fixed;inset:0;z-index:2147481000;overflow:auto;padding:0 14px calc(env(safe-area-inset-bottom,0px) + 90px);border-radius:0;-webkit-overflow-scrolling:touch}
+#mxan .mxan-split.zu .mxan-dk{position:sticky;top:0;z-index:2;margin:0 -14px 12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:#e4dcf8;box-shadow:0 2px 10px rgba(36,26,82,.18)}#mxan .mxan-split.zu .mxan-x{display:inline-block}}
+@media(max-width:600px){#mxan .mxan-kopf{gap:12px;padding:12px 14px}#mxan .mxan-al{width:60px;height:60px}#mxan h2{font-size:1.2rem}#mxan .mxan-kopf p{font-size:.92rem;line-height:1.4}
+#mxan .mxan-tabs{gap:6px}#mxan .mxan-tab{flex:1 1 auto;padding:8px 6px;font-size:.86rem}#mxan .mxan-tab i{display:none}#mxan .mxan-lese{padding:12px}#mxan .mxan-kb{padding:12px 14px 6px}#mxan .mxan-lese .mxmd-b{margin-left:14px}#mxan details.mxan-k>summary{padding:12px}#mxan .mxan-vor ul{grid-template-columns:minmax(0,1fr)}#mxan .mxan-dk b{font-size:.98rem}}
+</style>';
 }
 // Datenquellen direkt auf der Seite an- und abwählen (gleiche Freigaben wie in den Einstellungen, wird sofort gespeichert)
 function mxan_q_gruppen() {
@@ -783,7 +636,7 @@ function mxan_q_gruppen() {
 		'🦋 Alma und Luna' => array( 'alma', 'luna', 'themen', 'frueher' ),
 	);
 }
-function mxan_q_panel( $qs, $erl ) {
+function mxan_q_panel( $qs, $erl, $neu = array() ) {
 	$vergeben = array(); $gr = array();
 	foreach ( mxan_q_gruppen() as $t => $keys ) {
 		foreach ( $qs as $k => $x ) {
@@ -791,19 +644,28 @@ function mxan_q_panel( $qs, $erl ) {
 		}
 	}
 	$rest = array_diff( array_keys( $qs ), array_keys( $vergeben ) ); if ( $rest ) { $gr['➕ Weitere'] = $rest; }
-	$h = '<div class="mxan-qp" hidden data-aj="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-n="' . esc_attr( wp_create_nonce( 'mxan_q' ) ) . '" data-m="' . count( $qs ) . '"><div class="mxan-qk"><b>Was darf die KI lesen?</b><span class="mxan-qs" aria-live="polite"></span><button type="button" class="mxan-qa" data-all="1">alle</button><button type="button" class="mxan-qa" data-all="0">keine</button></div>';
+	$h = '<div class="mxan-qp" hidden><div class="mxan-qk"><b>Was darf Alma lesen?</b><span class="mxan-qs" aria-live="polite"></span><button type="button" class="mxan-qa" data-all="1">Alles</button><button type="button" class="mxan-qa" data-all="0">Nichts</button><button type="button" class="mxan-qa" data-qzu="1">Fertig</button></div><div class="mxan-qgs">';
 	foreach ( $gr as $t => $keys ) {
-		$h .= '<div class="mxan-qg"><div class="mxan-qt">' . esc_html( $t ) . '</div><div class="mxan-qc">';
-		foreach ( $keys as $k ) { $on = ! empty( $erl[ $k ] ); $h .= '<button type="button" class="mxan-qb' . ( $on ? ' on' : '' ) . '" data-k="' . esc_attr( $k ) . '" aria-pressed="' . ( $on ? 'true' : 'false' ) . '" title="' . esc_attr( $qs[ $k ][1] ) . '">' . esc_html( $qs[ $k ][0] ) . '</button>'; }
-		$h .= '</div></div>';
+		$n = 0; $z = ''; $nn = 0;
+		foreach ( $keys as $k ) {
+			$on = ! empty( $erl[ $k ] ); $n += $on ? 1 : 0; $ist = in_array( $k, $neu, true ); $nn += $ist ? 1 : 0;
+			$z .= '<label class="mxan-qz"><input type="checkbox" class="mxan-qb" value="' . esc_attr( $k ) . '"' . ( $on ? ' checked' : '' ) . '><span>' . esc_html( str_replace( 'Logbuch: ', '', $qs[ $k ][0] ) ) . ( $ist ? '<span class="mxan-neu">NEU</span>' : '' ) . '<small>' . esc_html( $qs[ $k ][1] ) . '</small></span></label>';
+		}
+		$h .= '<details class="mxan-qg"><summary>' . esc_html( $t ) . ( $nn ? '<span class="mxan-neu">NEU</span>' : '' ) . '<em><span class="mxan-qgn">' . $n . '</span> von ' . count( $keys ) . '</em></summary>' . $z . '</details>';
 	}
-	return $h . '</div>';
+	return $h . '</div></div>';
+}
+// Bereiche, die es bei der letzten Auswahl der Person noch nicht gab (nur als Hinweis, freigegeben wird nie von selbst)
+function mxan_neue_quellen( $uid ) {
+	$e = get_user_meta( $uid, 'mxan_ok', true ); if ( ! is_array( $e ) || empty( $e['q'] ) ) { return array(); }
+	$alt = isset( $e['bk'] ) ? (array) $e['bk'] : array_diff( array_keys( mxan_quellen() ), array( 'lb_intim', 'medial', 'schnell', 'widerst', 'deutung', 'saetze', 'themen', 'grundkurs', 'alma', 'luna', 'frueher' ) );
+	return array_values( array_diff( array_keys( mxan_quellen() ), $alt, (array) $e['q'] ) );
 }
 // Die mitgeschickte Auswahl speichern (Seite und Startknopf). Rückgabe: die gespeicherten Quellen
 function mxan_q_speichern( $uid ) {
 	$post = isset( $_POST['q'] ) && is_array( $_POST['q'] ) ? array_map( 'sanitize_key', wp_unslash( $_POST['q'] ) ) : array(); $q = array();
 	foreach ( array_keys( mxan_quellen() ) as $k ) { if ( in_array( $k, $post, true ) ) { $q[] = $k; } }
-	$o = mxan_einst( $uid ); $e = array( 'q' => $q, 'profil' => isset( $_POST['profil'] ) ? (int) ( '1' === (string) $_POST['profil'] ) : ( ! empty( $o['profil'] ) ? 1 : 0 ), 'auto' => ! empty( $o['auto'] ) ? 1 : 0, 'ts' => time() );
+	$o = mxan_einst( $uid ); $e = array( 'q' => $q, 'profil' => isset( $_POST['profil'] ) ? (int) ( '1' === (string) $_POST['profil'] ) : ( ! empty( $o['profil'] ) ? 1 : 0 ), 'auto' => ! empty( $o['auto'] ) ? 1 : 0, 'bk' => array_keys( mxan_quellen() ), 'ts' => time() );
 	update_user_meta( $uid, 'mxan_ok', $e );
 	if ( ! $e['auto'] || ! $q ) { delete_user_meta( $uid, 'mxan_an' ); } elseif ( ! empty( mxan_meta( $uid, 'mxan_t' )['ts'] ) ) { update_user_meta( $uid, 'mxan_an', 1 ); }
 	return $q;
@@ -813,71 +675,142 @@ add_action( 'wp_ajax_mxan_q', function () {
 	$q = mxan_q_speichern( $uid );
 	wp_send_json_success( array( 'n' => count( $q ) ) );
 } );
-// Seite „Meine Analyse“ als Cockpit mit Reitern. $zurueck: Adresse nach dem Erstellen. $bud: Gesprächszeit im Rahmen zeigen. $extra: weitere Karte (Logbuch-Auswertung) als eigener Reiter
-function mxan_karte_html( $zurueck, $bud = false, $extra = '' ) {
-	if ( ! mxan_zugang() ) { return ''; } $uid = get_current_user_id(); $d = mxan_meta( $uid, 'mxan_t' ); $m = isset( $_GET['mxan'] ) ? sanitize_key( wp_unslash( $_GET['mxan'] ) ) : '';
-	// Alles, was schon einmal angezeigt wurde (oder älter als eine Stunde ist), rutscht zu den vergangenen Analysen
-	if ( ! empty( $d['text'] ) && empty( $d['arch'] ) && ( ! empty( $d['seen'] ) || time() > (int) $d['ts'] + HOUR_IN_SECONDS ) ) { $d['arch'] = 1; update_user_meta( $uid, 'mxan_t', $d ); }
-	elseif ( ! empty( $d['text'] ) && empty( $d['arch'] ) && empty( $d['seen'] ) ) { $neu = $d; $neu['seen'] = 1; update_user_meta( $uid, 'mxan_t', $neu ); }
-	$ei = mxan_einst( $uid ); $su = function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'analyse' ) ) : '';
-	$l = (int) get_user_meta( $uid, 'mxan_laeuft', true ); $laeuft = $l && time() - $l < 4 * MINUTE_IN_SECONDS; $fe = (string) get_user_meta( $uid, 'mxan_fehler', true );
-	if ( $l && ! $laeuft && '' === $fe ) { $fe = 'Die letzte Erstellung wurde unterbrochen, bevor ein Text fertig war. Bitte versuche es noch einmal.'; }
-	$aktuell = ! empty( $d['text'] ) && empty( $d['arch'] ); $hist = mxan_hist_alle( $uid ); $qs = mxan_quellen(); $erl = mxan_erlaubt( $uid ); $nq = count( array_filter( $erl ) );
-	$kost = function_exists( 'mxp_bud_einst' ) && ! empty( mxp_bud_einst()['aktiv'] ) ? ' · ca. 5–15 ct' : '';
-	$h = mxan_css() . '<div class="mxan-f" id="mxan">'
-		. '<div class="mxan-gr"><small>🧭 Im Mentor Portal</small><h2 class="mxan-t">🧠 Meine Analyse mit Alma</h2></div>'
-		. '<div class="mxan-tabs' . ( '' !== $extra ? ' v4' : '' ) . '"><button type="button" class="mxan-tab on" data-t="neu">✨ Neue Analyse</button><button type="button" class="mxan-tab" data-t="alt">📚 Vergangene (' . count( $hist ) . ')</button>' . ( '' !== $extra ? '<button type="button" class="mxan-tab" data-t="log">📓 Logbuch</button>' : '' ) . '<button type="button" class="mxan-tab" data-t="info">ℹ️ So geht’s</button></div>';
-	// Reiter 1: Neue Analyse
-	$h .= '<div class="mxan-p on" data-p="neu">';
-	if ( 'keine' === $m ) { $h .= '<p class="mxan-fe"><b>Es ist noch nichts angehakt.</b> Die KI liest nichts, solange du keine Daten freigibst.</p>'; }
-	if ( $laeuft ) { $h .= '<div class="mxan-bx mxan-lei"><div class="mxan-ic">⏳</div><p class="mxan-ms"><b>Die Analyse wird gerade geschrieben.</b><br>Das dauert etwa eine Minute. Diese Seite lädt sich selbst neu.</p></div><script>setTimeout(function(){location.reload()},8000)</script>'; }
-	elseif ( '' !== $fe ) { $h .= '<p class="mxan-fe"><b>Das hat nicht geklappt:</b> ' . esc_html( $fe ) . '</p>'; }
-	if ( ! $laeuft ) {
-		$zul = ''; $zi = 0; foreach ( array_slice( $hist, 0, 2 ) as $x ) { $ab0 = mxan_abschnitte( $x['text'] ); $zul .= '<button type="button" class="mxan-zu" data-zu="' . $zi . '"><b>' . esc_html( wp_date( 'j. F Y', (int) $x['ts'] ) ) . '</b><small>' . esc_html( $ab0 ? mxan_kurz( $ab0[0]['text'], 60 ) : '' ) . ' …</small></button>'; $zi++; }
-		$h .= '<div class="mxan-nw"><div class="mxan-hero"><div class="mxan-ring"><span>✨</span></div><b class="mxan-ht">Deine nächste Analyse</b><span class="mxan-hs">Muster, Aspekte und Entwicklung aus deinen Einträgen</span>';
-{ $h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="if(window.mxanMit)mxanMit(this);var b=this.querySelector(\'button\');setTimeout(function(){b.disabled=true;b.textContent=\'Wird gestartet …\'},10)"><input type="hidden" name="action" value="mxan_neu"><input type="hidden" name="zurueck" value="' . esc_url( $zurueck ) . '">' . wp_nonce_field( 'mxan_neu', '_wpnonce', true, false ) . '<button class="mxan-gold"' . ( $nq ? '' : ' disabled' ) . '>' . ( $aktuell || ! empty( $d['text'] ) || $hist ? '✨ Neue Analyse' : '✨ Analyse starten' ) . $kost . '</button></form>'; }
-		$h .= '<div class="mxan-qu"><span>🔒 <b class="mxan-qn">' . (int) $nq . '</b> von ' . count( $qs ) . ' Quellen freigegeben</span><button type="button" class="mxan-lnk" data-chips="1">Quellen auswählen</button></div>';
-		$h .= '</div>' . ( $zul ? '<div class="mxan-zl"><small class="mxan-zk">ZULETZT</small>' . $zul . '<button type="button" class="mxan-za" data-zall="1">Alle ansehen</button></div>' : '' ) . '</div>' . mxan_q_panel( $qs, $erl );
-	}
-	if ( $aktuell ) { $h .= '<p class="mxan-st"><b>Stand: ' . esc_html( wp_date( 'j. F Y, H:i', (int) $d['ts'] ) ) . '</b> · beim nächsten Öffnen findest du sie bei „Vergangene“.</p>' . mxan_karten_html( $d['text'] ); }
-	elseif ( ! $laeuft ) { $h .= '<p class="mxan-hint" style="text-align:center;margin:14px 0 0;color:#cfc6ff!important">' . ( $hist ? 'Deine letzte Analyse findest du unter „Vergangene“.' : 'Noch keine Analyse erstellt. Tippe oben auf den Knopf (etwa eine Minute).' ) . '</p>'; }
-	$h .= '</div>';
-	// Reiter 2: Vergangene wie „Meine Träume“: Liste links, Analyse rechts (am Handy als Karte)
-	$h .= '<div class="mxan-p" data-p="alt">';
-	if ( ! $hist ) { $h .= '<p class="mxan-hint" style="color:#cfc6ff!important">Noch keine. Hier stehen deine früheren Analysen, die letzten 25.</p>'; }
+// Verständliche Meldung statt technischer Fehlertexte. Meldungen zur Gesprächszeit und zu Freigaben sind schon verständlich und bleiben.
+function mxan_fehler_text( $m ) {
+	$m = trim( (string) $m ); if ( '' === $m ) { return ''; }
+	if ( ! preg_match( '/HTTP \d|Overloaded|Keine Verbindung|keinen Text|API-Key|KI-Verbindung|^Fehler:/iu', $m ) ) { return $m; }
+	return 'Alma ist gerade nicht erreichbar. Bitte versuche es in ein paar Minuten noch einmal.' . ( current_user_can( 'manage_options' ) ? ' (Nur für dich als Leitung: ' . mxan_kurz( $m, 160 ) . ')' : '' );
+}
+// Läuft gerade eine Analyse? Nach sechs Minuten gilt sie als abgebrochen.
+function mxan_laeuft( $uid ) { wp_cache_delete( $uid, 'user_meta' ); $l = (int) get_user_meta( $uid, 'mxan_laeuft', true ); return $l > 0 && time() - $l < 6 * MINUTE_IN_SECONDS; }
+// Starten, ohne die Seite zu verlassen: die Antwort kommt sofort, Alma schreibt im Hintergrund weiter
+add_action( 'wp_ajax_mxan_start', function () {
+	if ( ! mxan_zugang() ) { wp_send_json_error( 'Kein Zugriff.', 403 ); } check_ajax_referer( 'mxan_q', 'n' ); $uid = get_current_user_id();
+	if ( mxan_laeuft( $uid ) ) { wp_send_json_success(); }
+	if ( ! mxan_q_speichern( $uid ) ) { wp_send_json_error( 'Es ist noch nichts freigegeben. Wähle zuerst aus, was Alma lesen darf.' ); }
+	update_user_meta( $uid, 'mxan_laeuft', time() ); delete_user_meta( $uid, 'mxan_fehler' );
+	ignore_user_abort( true ); if ( function_exists( 'set_time_limit' ) ) { @set_time_limit( 330 ); }
+	if ( ! headers_sent() ) { header( 'Content-Type: application/json; charset=UTF-8' ); } echo '{"success":true}';
+	if ( function_exists( 'litespeed_finish_request' ) ) { @litespeed_finish_request(); } elseif ( function_exists( 'fastcgi_finish_request' ) ) { @fastcgi_finish_request(); }
+	mxan_lauf( $uid ); exit;
+} );
+// Stand abfragen; mit voll=1 kommt die ganze Seite neu (nach dem Schreiben)
+add_action( 'wp_ajax_mxan_stand', function () {
+	if ( ! mxan_zugang() ) { wp_send_json_error( 'Kein Zugriff.', 403 ); } check_ajax_referer( 'mxan_q', 'n' ); $uid = get_current_user_id(); nocache_headers();
+	if ( ! empty( $_POST['voll'] ) ) { wp_send_json_success( array( 'html' => mxan_karte_html( esc_url_raw( wp_unslash( $_POST['z'] ?? '' ) ), ! empty( $_POST['bud'] ) ) ) ); }
+	wp_send_json_success( array( 'laeuft' => mxan_laeuft( $uid ) ? 1 : 0, 'ts' => (int) ( mxan_meta( $uid, 'mxan_t' )['ts'] ?? 0 ), 'fe' => mxan_fehler_text( get_user_meta( $uid, 'mxan_fehler', true ) ) ) );
+} );
+// Die Seite „Meine Analyse mit Alma“: Kopfkachel, drei Reiter. $zurueck: Adresse nach dem Starten ohne JavaScript. $bud: Gesprächszeit im Rahmen zeigen.
+function mxan_karte_html( $zurueck, $bud = false ) {
+	if ( ! mxan_zugang() ) { return ''; }
+	$uid = get_current_user_id(); $d = mxan_meta( $uid, 'mxan_t' ); $laeuft = mxan_laeuft( $uid ); $fe = mxan_fehler_text( get_user_meta( $uid, 'mxan_fehler', true ) );
+	if ( ! $laeuft && '' === $fe && (int) get_user_meta( $uid, 'mxan_laeuft', true ) ) { $fe = 'Die letzte Analyse wurde unterbrochen, bevor sie fertig war. Bitte starte sie noch einmal.'; delete_user_meta( $uid, 'mxan_laeuft' ); }
+	if ( '' !== $fe && ! $laeuft ) { delete_user_meta( $uid, 'mxan_fehler' ); } // eine Meldung erscheint nur einmal
+	if ( '' === $fe && 'keine' === ( isset( $_GET['mxan'] ) ? sanitize_key( wp_unslash( $_GET['mxan'] ) ) : '' ) ) { $fe = 'Es ist noch nichts freigegeben. Wähle zuerst aus, was Alma lesen darf.'; }
+	$da = ! empty( $d['text'] ); $neu = $da && empty( $d['seen'] ) && empty( $d['arch'] ); if ( $neu && ! $laeuft ) { $d2 = $d; $d2['seen'] = 1; update_user_meta( $uid, 'mxan_t', $d2 ); }
+	$qs = mxan_quellen(); $erl = mxan_erlaubt( $uid ); $nq = count( array_filter( $erl ) ); $nn = mxan_neue_quellen( $uid ); $hist = mxan_hist_alle( $uid );
+	$gesp = get_user_meta( $uid, 'mxan_ok', true ); $profil = is_array( $gesp ) ? ! empty( $gesp['profil'] ) : true;
+	$dat = function ( $ts ) { return esc_html( wp_date( 'j. F Y', (int) $ts ) ); };
+	$h = mxan_css() . '<div class="mxan-f" id="mxan" data-aj="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-n="' . esc_attr( wp_create_nonce( 'mxan_q' ) ) . '" data-ts="' . (int) ( $d['ts'] ?? 0 ) . '" data-laeuft="' . ( $laeuft ? 1 : 0 ) . '" data-bud="' . ( $bud ? 1 : 0 ) . '" data-z="' . esc_url( $zurueck ) . '">'
+		. '<div class="mxan-kopf"><div class="mxan-al" role="img" aria-label="Alma"></div><div><small>Im Mentor Portal</small><h2>Meine Analyse mit Alma</h2><p>Alma liest, was du eingetragen hast, und schreibt dir auf, was sich zeigt, was sich wiederholt und was sich verändert.</p></div></div>'
+		. '<div class="mxan-tabs" role="tablist"><button type="button" class="mxan-tab on" data-t="neu"><i style="font-style:normal">✨ </i>Analyse</button><button type="button" class="mxan-tab" data-t="alt"><i style="font-style:normal">📚 </i>Vergangene (<span class="mxan-hn">' . count( $hist ) . '</span>)</button><button type="button" class="mxan-tab" data-t="info"><i style="font-style:normal">ℹ️ </i>So geht’s</button></div>';
+	// Reiter 1: Analyse
+	$h .= '<div class="mxan-p on" data-p="neu"><p class="mxan-fe"' . ( '' === $fe || $laeuft ? ' hidden' : '' ) . ' role="alert">' . esc_html( $fe ) . '</p>'
+		. '<div class="mxan-warte"' . ( $laeuft ? '' : ' hidden' ) . ' aria-live="polite"><div class="mxan-al" aria-hidden="true"></div><p><b>Alma liest gerade deine Einträge und schreibt.</b><br>Das dauert etwa eine Minute. Du kannst in Ruhe weitermachen: Deine Analyse erscheint hier von selbst und wartet auf dich, auch wenn du die Seite schließt.</p></div>'
+		. '<div class="mxan-ruhe"' . ( $laeuft ? ' hidden' : '' ) . '>' . mxan_q_panel( $qs, $erl, $nn ) . '<div class="mxan-nw"><div class="mxan-start">';
+	$h .= '<div class="mxan-s"><b><i>1</i>Freigeben</b><p>Alma liest nur, was du ihr erlaubst.</p><div class="mxan-q0"' . ( $nq ? ' hidden' : '' ) . '><button type="button" class="mxan-gold" data-alles="1">Alles freigeben</button><p style="margin:8px 0">Intimität bleibt dabei aus, bis du sie selbst anhakst.</p></div>'
+		. '<p class="mxan-q1"' . ( $nq ? '' : ' hidden' ) . '>🔒 <b class="mxan-qn">' . (int) $nq . '</b> von ' . count( $qs ) . ' Bereichen freigegeben</p><button type="button" class="mxan-rand" data-chips="1">Einzeln auswählen</button>'
+		. ( $nn ? '<p class="mxan-hin">✨ ' . ( 1 === count( $nn ) ? 'Ein neuer Bereich' : count( $nn ) . ' neue Bereiche' ) . ' zum Freigeben, zum Beispiel ' . esc_html( trim( (string) preg_replace( '/^[^\p{L}]+(Logbuch: )?/u', '', $qs[ current( array_diff( $nn, array( 'lb_intim' ) ) ?: $nn ) ][0] ) ) ) . '.</p>' : '' ) . '</div>';
+	$h .= '<div class="mxan-s"><b><i>2</i>Starten</b><p class="mxan-erst"' . ( $nq ? ' hidden' : '' ) . '>Sobald etwas freigegeben ist, kannst du starten.</p><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxan_neu"><input type="hidden" name="zurueck" value="' . esc_url( $zurueck ) . '">' . wp_nonce_field( 'mxan_neu', '_wpnonce', true, false )
+		. '<button class="mxan-gold mxan-go"' . ( $nq ? '' : ' disabled' ) . '>' . ( $da || $hist ? '✨ Neue Analyse starten' : '✨ Analyse starten' ) . '</button></form><label class="mxan-pr"><input type="checkbox" class="mxan-prof"' . ( $profil ? ' checked' : '' ) . '><span>🪞 Mit kurzem Profil<small>Alma beschreibt dazu, wie du in deinen Einträgen wirkst</small></span></label></div></div>';
+	if ( $da ) { $h .= '<div class="mxan-lese mxan-akt"><div class="mxan-dk"><b>Deine Analyse vom ' . $dat( $d['ts'] ) . ( $neu ? '<span class="mxan-neu">NEU</span>' : '' ) . '</b></div>' . mxan_karten_html( $d['text'] ) . '</div>'; }
 	else {
-		$li = ''; $de = ''; $i = 0;
-		foreach ( $hist as $x ) {
-			$ab = mxan_abschnitte( $x['text'] ); $vs = $ab ? mxan_kurz( $ab[0]['text'], 70 ) : '';
-			$li .= '<button type="button" class="mxan-z' . ( 0 === $i ? ' on' : '' ) . '" data-i="' . $i . '"><b>📄 ' . esc_html( wp_date( 'j. F Y', (int) $x['ts'] ) ) . '</b><small>' . esc_html( wp_date( 'H:i', (int) $x['ts'] ) . ' · ' . $vs ) . ' …</small></button>';
-			$de .= '<div class="mxan-dt' . ( 0 === $i ? ' on' : '' ) . '" data-i="' . $i . '"><div class="mxan-dk"><b>Analyse vom ' . esc_html( wp_date( 'j. F Y, H:i', (int) $x['ts'] ) ) . '</b><button type="button" class="mxan-del" data-ts="' . (int) $x['ts'] . '">🗑 Löschen</button><button type="button" class="mxan-x">✕ Schließen</button></div>' . mxan_karten_html( $x['text'], true ) . '</div>';
-			$i++;
-		}
-		$h .= '<div class="mxan-split"><div class="mxan-ls">' . $li . '</div><div class="mxan-det">' . $de . '</div></div>';
+		$h .= '<div class="mxan-lese mxan-vor"><h3>' . ( $hist ? 'Deine früheren Analysen stehen unter „Vergangene“' : 'Das bekommst du von Alma' ) . '</h3><p>' . ( $hist ? 'Eine neue Analyse erscheint hier, sobald Alma sie geschrieben hat.' : 'Einen Text nur für dich, in Karten zum Aufklappen. Er bleibt hier stehen, bis du eine neue Analyse startest.' ) . '</p><ul>'
+			. '<li><b>✨ Das Wichtigste</b>in drei Sätzen</li><li><b>🎭 Aspekte und Glaubenssätze</b>wer sich zeigt und was dahintersteckt</li><li><b>🌙 Träume und Schlaf</b>was wiederkehrt</li><li><b>🌤 Stimmung und Alltag</b>was dich trägt und was dich zieht</li><li><b>🧩 Muster</b>wie alles zusammenhängt</li><li><b>🌱 Was gut läuft</b>deine Stärken</li><li><b>🎯 Woran du arbeiten könntest</b>höchstens drei Punkte</li><li><b>🗓 Die nächste Woche</b>kleine, machbare Vorschläge</li></ul></div>';
 	}
-	$h .= '</div>';
-	if ( '' !== $extra ) { $h .= '<div class="mxan-p" data-p="log">' . $extra . '</div>'; }
-	// Reiter: So geht's
-	$h .= '<div class="mxan-p" data-p="info"><div class="mxan-bx"><h3>Was ist „Meine Analyse mit Alma“?</h3><p style="margin:0">Eine persönliche Auswertung nur für dich: Die KI liest deine eigenen Einträge (höchstens 120 Tage, seit du dabei bist) und schreibt dir, was sich zeigt, was sich wiederholt und was dir guttut. Es ist kein Chat.</p></div>'
-		. '<div class="mxan-bx"><h3>✨ Das bringt dir die Analyse</h3><ul class="mxan-vt">'
-		. '<li><b>🔍 Muster sehen:</b> Was sich in Wochen und Monaten wiederholt, erkennst du im Alltag kaum. Die Analyse legt es offen.</li>'
+	$h .= '</div></div></div>';
+	// Reiter 2: Vergangene, Liste links, Analyse rechts (am Handy als Karte)
+	$h .= '<div class="mxan-p" data-p="alt">';
+	$li = ''; $de = ''; $i = 0;
+	foreach ( $hist as $x ) {
+		$ab = mxan_abschnitte( $x['text'] ); $ak = $da && (int) $x['ts'] === (int) $d['ts'];
+		$li .= '<button type="button" class="mxan-z' . ( 0 === $i ? ' on' : '' ) . '" data-i="' . $i . '"><b>' . $dat( $x['ts'] ) . ( $ak ? ' · aktuell' : '' ) . '</b><small>' . esc_html( $ab ? mxan_kurz( $ab[0]['text'], 90 ) . ' …' : '' ) . '</small></button>';
+		$de .= '<div class="mxan-dt' . ( 0 === $i ? ' on' : '' ) . '" data-i="' . $i . '"><div class="mxan-dk"><b>' . esc_html( wp_date( 'j. F Y, H:i', (int) $x['ts'] ) ) . ' Uhr</b><button type="button" class="mxan-del" data-ts="' . (int) $x['ts'] . '">🗑 Löschen</button><button type="button" class="mxan-x">✕ Schließen</button></div>' . mxan_karten_html( $x['text'] ) . '</div>'; $i++;
+	}
+	$h .= $hist ? '<div class="mxan-split"><div class="mxan-ls">' . $li . '</div><div class="mxan-det mxan-lese">' . $de . '</div></div>' : '';
+	$h .= '<p class="mxan-leer"' . ( $hist ? ' hidden' : '' ) . '>Noch keine Analyse. Hier sammeln sich deine Analysen, damit du sie vergleichen kannst. Die letzten 25 bleiben gespeichert.</p></div>';
+	// Reiter 3: So geht's (hier steht auch die Einführung, die früher über der Seite stand)
+	$h .= '<div class="mxan-p" data-p="info"><div class="mxan-info">'
+		. '<div class="mxan-lese breit"><h3>🧭 Worum geht es hier?</h3><p>Du trägst mit der Zeit viel ein: Träume, Stimmung, Trigger, Aspekte. Alma liest alles, was du ihr freigibst, im Zusammenhang und schreibt dir auf, was sie darin sieht. Es ist kein Gespräch, sondern ein Text nur für dich, den du in Ruhe lesen kannst.</p></div>'
+		. '<div class="mxan-lese breit"><h3>✨ Das bringt dir die Analyse</h3><ul class="mxan-vt">'
+		. '<li><b>🔍 Muster sehen:</b> Was sich in Wochen und Monaten wiederholt, erkennst du im Alltag kaum. Alma legt es offen.</li>'
 		. '<li><b>🎭 Aspekte verstehen:</b> Du siehst, welche Aspekte sich zeigen, welche Glaubenssätze dahinterstecken und wo sie sich widersprechen.</li>'
-		. '<li><b>🌙 Träume und Schlaf verbinden:</b> Sie zeigt, wie Träume, Schlaf, Stimmung und Energie zusammenhängen.</li>'
-		. '<li><b>📈 Entwicklung erkennen:</b> Du siehst schwarz auf weiß, was sich schon verändert hat, auch das, was dir selbst nicht mehr auffällt.</li>'
+		. '<li><b>🌙 Träume und Schlaf verbinden:</b> Du siehst, wie Träume, Schlaf, Stimmung und Energie zusammenhängen.</li>'
+		. '<li><b>📈 Entwicklung erkennen:</b> Alma vergleicht mit deinen früheren Analysen und zeigt dir, was sich verändert hat, auch das, was dir selbst nicht mehr auffällt.</li>'
 		. '<li><b>🌱 Stärken benennen:</b> Du erfährst, was bei dir gut läuft und was dir guttut.</li>'
-		. '<li><b>🎯 Konkret weiterkommen:</b> Es gibt höchstens drei Punkte zum Dranbleiben und kurze, machbare Vorschläge für die nächste Woche.</li>'
+		. '<li><b>🎯 Konkret weiterkommen:</b> Höchstens drei Punkte zum Dranbleiben und kurze, machbare Vorschläge für die nächste Woche.</li>'
 		. '<li><b>🧭 Klarer Fokus:</b> Statt alles auf einmal zu machen, weißt du, womit du als Nächstes anfängst.</li>'
-		. '<li><b>📚 Verlauf behalten:</b> Jede Analyse bleibt gespeichert. So vergleichst du später, was sich verändert hat.</li></ul>'
-		. '<p class="mxan-hint" style="margin:10px 0 0;color:#cfc6ff!important">Je mehr du einträgst und freigibst, desto genauer wird sie. Alles bleibt nur bei dir.</p></div>'
-		. '<div class="mxan-bx"><h3>So geht’s</h3><ol class="mxan-so"><li><b>Freigeben:</b> Du bestimmst in den Einstellungen, was gelesen werden darf.</li><li><b>Starten:</b> Im Reiter „Neue Analyse“ auf den Knopf tippen, das dauert etwa eine Minute.</li><li><b>Lesen:</b> Die Analyse erscheint in Themen-Karten, „Das Wichtigste“ steht oben.</li><li><b>Aufbewahren:</b> Sobald du die Seite wieder öffnest, wandert sie zu „Vergangene“.</li></ol></div>'
-		. '<div class="mxan-bx"><h3>🔒 Datenschutz &amp; Kosten</h3><p style="margin:0">Dafür werden nur die angehakten Daten an die KI (Claude) gesendet. Du kannst jederzeit eine neue Analyse schreiben lassen, sie wird von deiner Gesprächszeit abgezogen.</p></div></div>';
-	$h .= ( $bud && function_exists( 'mxp_bud_balken' ) ? '<div class="mxan-bud">' . mxp_bud_balken( true ) . '</div>' : '' ) . ( function_exists( 'mxp_kostenhinweis' ) ? mxp_kostenhinweis( 'analyse' ) : '' )
-		. '<script>(function(){var r=document.getElementById("mxan");if(!r)return;r.querySelectorAll("[data-zu],[data-zall]").forEach(function(b){b.addEventListener("click",function(){var tb=r.querySelector(".mxan-tab[data-t=alt]");if(tb)tb.click();var i=b.getAttribute("data-zu");if(i!==null){var z=r.querySelector(".mxan-z[data-i=\""+i+"\"]");if(z)z.click()}})});var t=r.querySelectorAll(".mxan-tab"),p=r.querySelectorAll(".mxan-p");t.forEach(function(b){b.onclick=function(){t.forEach(function(x){x.classList.toggle("on",x===b)});p.forEach(function(x){x.classList.toggle("on",x.getAttribute("data-p")===b.getAttribute("data-t"))})}});'
-		. 'var c=r.querySelector("[data-chips]"),cc=r.querySelector(".mxan-qp");if(c&&cc){c.onclick=function(){cc.hidden=!cc.hidden;c.textContent=cc.hidden?"Quellen auswählen":"Auswahl schließen"};var bs=cc.querySelectorAll(".mxan-qb"),st=cc.querySelector(".mxan-qs"),qn=r.querySelector(".mxan-qn"),go=r.querySelector(".mxan-hero .mxan-gold"),tm=0;function sv(){var f=new FormData();f.append("action","mxan_q");f.append("n",cc.getAttribute("data-n"));var n=0;bs.forEach(function(x){if(x.classList.contains("on")){f.append("q[]",x.getAttribute("data-k"));n++}});if(qn)qn.textContent=n;if(go)go.disabled=!n;st.textContent="Speichert …";fetch(cc.getAttribute("data-aj"),{method:"POST",body:f,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){st.textContent=j&&j.success?"Gespeichert ✓":"Nicht gespeichert"}).catch(function(){st.textContent="Nicht gespeichert"})}window.mxanMit=function(f){clearTimeout(tm);f.querySelectorAll("[data-mit]").forEach(function(x){x.remove()});function i(n,v){var e=document.createElement("input");e.type="hidden";e.name=n;e.value=v;e.setAttribute("data-mit","1");f.appendChild(e)}i("qda","1");bs.forEach(function(x){if(x.classList.contains("on"))i("q[]",x.getAttribute("data-k"))})};function dl(){clearTimeout(tm);tm=setTimeout(sv,350)}bs.forEach(function(b){b.onclick=function(){var o=!b.classList.contains("on");b.classList.toggle("on",o);b.setAttribute("aria-pressed",o?"true":"false");dl()}});cc.querySelectorAll(".mxan-qa").forEach(function(a){a.onclick=function(){var o=a.getAttribute("data-all")==="1";bs.forEach(function(b){b.classList.toggle("on",o);b.setAttribute("aria-pressed",o?"true":"false")});dl()}})}'
-		. 'var z=r.querySelectorAll(".mxan-z"),dt=r.querySelectorAll(".mxan-dt"),sp=r.querySelector(".mxan-split");z.forEach(function(b){b.onclick=function(){z.forEach(function(x){x.classList.toggle("on",x===b)});dt.forEach(function(x){x.classList.toggle("on",x.getAttribute("data-i")===b.getAttribute("data-i"))});if(sp)sp.classList.add("zu")}});'
-		. 'r.querySelectorAll(".mxan-del").forEach(function(b){b.onclick=function(){if(!confirm("Diese Analyse löschen? Das lässt sich nicht rückgängig machen."))return;var q=r.querySelector(".mxan-qp"),f=new FormData();f.append("action","mxan_del");f.append("n","' . esc_js( wp_create_nonce( 'mxan_q' ) ) . '");f.append("ts",b.getAttribute("data-ts"));b.disabled=true;fetch("' . esc_url( admin_url( 'admin-ajax.php' ) ) . '",{method:"POST",body:f,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){if(!j||!j.success)throw 0;var d=b.closest(".mxan-dt"),i=d.getAttribute("data-i"),z=r.querySelector(".mxan-z[data-i=\""+i+"\"]"),zu=r.querySelector("[data-zu=\""+i+"\"]"),w=z&&(z.nextElementSibling||z.previousElementSibling);d.remove();if(z)z.remove();if(zu)zu.remove();if(sp)sp.classList.remove("zu");var n=r.querySelectorAll(".mxan-z").length,t2=r.querySelector(".mxan-tab[data-t=alt]");if(t2)t2.textContent="📚 Vergangene ("+n+")";if(!n&&sp)sp.outerHTML="<p class=\"mxan-hint\">Noch keine früheren Analysen.</p>";else if(w&&innerWidth>760)w.click()}).catch(function(){b.disabled=false;alert("Das Löschen hat nicht geklappt. Bitte versuche es noch einmal.")})}});'
-		. 'r.querySelectorAll(".mxan-x").forEach(function(b){b.onclick=function(){if(sp)sp.classList.remove("zu")}})})()</script></div>';
-	return $h;
+		. '<li><b>📚 Verlauf behalten:</b> Die letzten 25 Analysen bleiben gespeichert, damit du vergleichen kannst.</li></ul></div>'
+		. '<div class="mxan-lese"><h3>👣 So geht’s</h3><ol><li><b>Freigeben:</b> Du wählst direkt auf der Seite aus, was Alma lesen darf.</li><li><b>Starten:</b> Ein Tipp auf den goldenen Knopf. Alma braucht etwa eine Minute.</li><li><b>Lesen:</b> „Das Wichtigste“ steht oben, die übrigen Karten klappst du auf.</li><li><b>Dranbleiben:</b> Eine neue Analyse kannst du jederzeit starten. Am meisten siehst du nach ein bis zwei Wochen mit neuen Einträgen.</li></ol></div>'
+		. '<div class="mxan-lese"><h3>🔒 Deine Daten</h3><p>Alma ist eine KI. Damit sie schreiben kann, werden genau die Bereiche, die du freigibst, an die KI Claude gesendet, sonst nichts. Gelesen werden Einträge der letzten 120 Tage, Träume auch ältere.</p><p>Andere Mitglieder sehen deine Analysen nicht. Du kannst jede Freigabe zurücknehmen und jede Analyse löschen.</p><p>Eine Analyse wird von deiner Gesprächszeit abgezogen.</p></div>'
+		. '<div class="mxan-lese breit"><h3>💡 Kurz erklärt</h3><p style="margin:0"><b>Aspekt</b> = ein innerer Anteil von dir, zum Beispiel der Ängstliche. <b>Glaubenssatz</b> = ein Satz, den du für wahr hältst. <b>Tragender Satz</b> = ein Satz, der dich stärkt. <b>Trigger</b> = etwas, das dich plötzlich heftig reagieren lässt.</p></div></div></div>';
+	return $h . ( $bud && function_exists( 'mxp_bud_balken' ) ? '<div class="mxan-bud">' . mxp_bud_balken( true ) . '</div>' : '' ) . '</div>' . mxan_js();
+}
+function mxan_js() {
+	return '<script>' . <<<'JS'
+(function(){
+if(!window.mxanInit){
+ window.mxanInit=function(){
+  var r=document.getElementById("mxan");if(!r||r.getAttribute("data-js"))return;r.setAttribute("data-js","1");
+  var q=function(s){return r.querySelector(s)},a=function(s){return Array.prototype.slice.call(r.querySelectorAll(s))};
+  var post=function(akt,w){var f=new FormData();f.append("action",akt);f.append("n",r.getAttribute("data-n"));(w||[]).forEach(function(x){f.append(x[0],x[1])});return fetch(r.getAttribute("data-aj"),{method:"POST",body:f,credentials:"same-origin"}).then(function(x){return x.json()})};
+  var reiter=function(t){a(".mxan-tab").forEach(function(x){var o=x.getAttribute("data-t")===t;x.classList.toggle("on",o);x.setAttribute("aria-selected",o?"true":"false")});a(".mxan-p").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-p")===t)})};
+  a(".mxan-tab").forEach(function(b){b.onclick=function(){reiter(b.getAttribute("data-t"))}});
+  // Freigaben: jede Änderung wird gleich gespeichert; beim Starten geht die Auswahl vom Bildschirm noch einmal mit
+  var qp=q(".mxan-qp"),bs=a(".mxan-qb"),st=q(".mxan-qs"),go=q(".mxan-go"),prof=q(".mxan-prof"),ch=q("[data-chips]"),tm=0;
+  var wahl=function(){var w=[["profil",prof&&prof.checked?"1":"0"]];bs.forEach(function(x){if(x.checked)w.push(["q[]",x.value])});return w};
+  var stand=function(){var n=bs.filter(function(x){return x.checked}).length;q(".mxan-qn").textContent=n;q(".mxan-q0").hidden=n>0;q(".mxan-q1").hidden=!n;q(".mxan-erst").hidden=n>0;go.disabled=!n;a(".mxan-qg").forEach(function(g){g.querySelector(".mxan-qgn").textContent=g.querySelectorAll(".mxan-qb:checked").length});return n};
+  var sichern=function(){clearTimeout(tm);stand();st.textContent="Speichert …";tm=setTimeout(function(){post("mxan_q",wahl()).then(function(j){st.textContent=j&&j.success?"Gespeichert ✓":"Nicht gespeichert"}).catch(function(){st.textContent="Nicht gespeichert"})},250)};
+  var panel=function(auf){qp.hidden=!auf;ch.textContent=auf?"Auswahl schließen":"Einzeln auswählen";if(auf)qp.scrollIntoView({block:"nearest",behavior:"smooth"})};
+  var alle=function(o){bs.forEach(function(b){b.checked=o&&(b.value!=="lb_intim"||b.checked)});sichern()};
+  bs.forEach(function(b){b.onchange=sichern});if(prof)prof.onchange=sichern;
+  a(".mxan-qa[data-all]").forEach(function(b){b.onclick=function(){alle(b.getAttribute("data-all")==="1")}});
+  ch.onclick=function(){panel(qp.hidden)};q("[data-qzu]").onclick=function(){panel(false);q(".mxan-start").scrollIntoView({block:"nearest"})};q("[data-alles]").onclick=function(){alle(true)};
+  // Starten und warten, ohne die Seite zu verlassen
+  var warte=q(".mxan-warte"),ruhe=q(".mxan-ruhe"),fe=q(".mxan-fe"),leer=0;
+  var zeige=function(w,m){warte.hidden=!w;ruhe.hidden=w;fe.hidden=!m;if(m)fe.textContent=m};
+  var lebt=function(){return document.body.contains(r)};
+  var fertig=function(){post("mxan_stand",[["voll","1"],["bud",r.getAttribute("data-bud")],["z",r.getAttribute("data-z")]]).then(function(j){
+    if(!j||!j.success||!j.data.html||!lebt())return;var on=q(".mxan-tab.on"),t=on?on.getAttribute("data-t"):"neu",d=document.createElement("div");d.innerHTML=j.data.html;var n=d.querySelector("#mxan");if(!n)return;
+    if(q(".mxan-split.zu"))zu(true);r.replaceWith(n);window.mxanInit();var tb=n.querySelector(".mxan-tab[data-t=neu]");if(t!=="neu"){n.querySelector(".mxan-tab[data-t="+t+"]").click();tb.insertAdjacentHTML("beforeend",'<span class="mxan-neu">NEU</span>')}
+    else{var k=n.querySelector(".mxan-akt");if(k&&k.getBoundingClientRect().top>innerHeight*.5)k.scrollIntoView({block:"start",behavior:"smooth"})}}).catch(function(){})};
+  var frage=function(){if(!lebt())return;post("mxan_stand").then(function(j){if(!j||!j.success)throw 0;var x=j.data;
+    if(x.ts&&String(x.ts)!==r.getAttribute("data-ts")){fertig();return}
+    if(x.fe&&!x.laeuft){zeige(false,x.fe);return}
+    if(!x.laeuft&&++leer>2){zeige(false,"Das hat nicht geklappt. Bitte versuche es noch einmal.");return}
+    setTimeout(frage,4000)}).catch(function(){setTimeout(frage,8000)})};
+  go.closest("form").addEventListener("submit",function(e){e.preventDefault();clearTimeout(tm);leer=0;zeige(true,"");panel(false);var k=q(".mxan-tabs");if(k.getBoundingClientRect().top<0)k.scrollIntoView({block:"start"});
+    post("mxan_start",wahl()).then(function(j){if(j&&!j.success){leer=99;zeige(false,typeof j.data==="string"?j.data:"Das Starten hat nicht geklappt. Lade die Seite bitte neu.")}}).catch(function(){});setTimeout(frage,5000)});
+  if(r.getAttribute("data-laeuft")==="1")setTimeout(frage,3000);
+  // Vergangene: am Handy geht die Analyse als Karte auf, die Zurück-Taste schließt sie
+  var sp=q(".mxan-split"),klein=function(){return matchMedia("(max-width:900px)").matches};
+  var zu=function(still){if(!sp||!sp.classList.contains("zu"))return;sp.classList.remove("zu");document.documentElement.style.overflow="";if(!still&&history.state&&history.state.mxan)history.back()};
+  window.mxanZu=function(){zu(true)};
+  a(".mxan-z").forEach(function(b){b.onclick=function(){a(".mxan-z").forEach(function(x){x.classList.toggle("on",x===b)});a(".mxan-dt").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-i")===b.getAttribute("data-i"))});
+    if(klein()&&!sp.classList.contains("zu")){sp.classList.add("zu");q(".mxan-det").scrollTop=0;document.documentElement.style.overflow="hidden";try{history.pushState({mxan:1},"")}catch(e){}}}});
+  a(".mxan-x").forEach(function(b){b.onclick=function(){zu()}});
+  a(".mxan-del").forEach(function(b){b.onclick=function(){if(!confirm("Diese Analyse löschen? Das lässt sich nicht rückgängig machen."))return;b.disabled=true;var ts=b.getAttribute("data-ts");
+    post("mxan_del",[["ts",ts]]).then(function(j){if(!j||!j.success)throw 0;zu();var d=b.closest(".mxan-dt"),z=q('.mxan-z[data-i="'+d.getAttribute("data-i")+'"]'),w=z.nextElementSibling||z.previousElementSibling;d.remove();z.remove();
+      var n=a(".mxan-z").length;q(".mxan-hn").textContent=n;if(!n){sp.remove();q(".mxan-leer").hidden=false}else if(w&&!klein())w.click();
+      if(ts===r.getAttribute("data-ts")){r.setAttribute("data-ts","0");var k=q(".mxan-akt");if(k)k.innerHTML='<div class="mxan-dk"><b>Diese Analyse ist gelöscht.</b></div>'}
+    }).catch(function(){b.disabled=false;alert("Das Löschen hat nicht geklappt. Bitte versuche es noch einmal.")})}});
+ };
+ addEventListener("popstate",function(){if(window.mxanZu)window.mxanZu()});
+}
+window.mxanInit();
+})();
+JS
+	. '</script>';
 }
 
 add_action( 'admin_menu', function () {

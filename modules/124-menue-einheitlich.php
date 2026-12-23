@@ -263,7 +263,7 @@ function mxum_html( $uid ) {
 		'Deep Dive mit Alma' => array( '🎭 Deine Aspekte und dein Ego erkennen', '🪜 Alma führt dich durch 5 Stationen', '📝 Dein Protokoll bleibt gespeichert' ),
 		'Traumdeutung mit Luna' => array( '🌙 Erzähl einen Traum, Luna deutet ihn mit dir', '🔎 Symbole und Muster über mehrere Träume', '🔗 Verbunden mit deinem Nachtjournal' ),
 		'Ruhepol' => array( '🌿 Das Nervensystem beruhigen', '🫁 Kurze Übungen für Stress und Anspannung', '😴 Hilft beim Runterkommen und Einschlafen' ),
-		'Analyse mit Alma' => array( '🔍 Muster erkennen, die dir im Alltag entgehen', '📈 Deine Entwicklung sehen', '🎯 Höchstens drei Punkte zum Dranbleiben, jede Auswertung bleibt gespeichert' ),
+		'Analyse mit Alma' => array( '🔍 Muster erkennen, die dir im Alltag entgehen', '📈 Deine Entwicklung sehen', '🎯 Höchstens drei Punkte zum Dranbleiben, die letzten 25 bleiben gespeichert' ),
 	);
 	foreach ( $mp_b as $bi => $bx ) { if ( isset( $mehr[ $bx[1] ] ) ) { $mp_b[ $bi ]['mehr'] = $mehr[ $bx[1] ]; } }
 	// Welt: Mentor Portal, wenn der Bereich dazugehört oder (auf neutralen Seiten wie Mein Tag, Tools, Start) die gewählte Welt das Portal ist
