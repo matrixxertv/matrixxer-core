@@ -11,6 +11,7 @@ require __DIR__ . '/../modules/127-cognitus.php';
 require __DIR__ . '/../modules/90f-academy-dissoziation.php';
 require __DIR__ . '/../modules/130-dissoziation-kurs.php';
 require __DIR__ . '/../modules/130c-dissoziation-uebungen.php';
+require __DIR__ . '/../modules/140-lehrplan-ueberschriften.php';
 $fehler = array(); $zahl = 0;
 function pruefe( $ok, $text ) { global $fehler, $zahl; $zahl++; if ( ! $ok ) { $fehler[] = $text; } }
 function ajax( $p ) { $_POST = $p; foreach ( $GLOBALS['MXT_HOOKS']['wp_ajax_mxdu'] as $cb ) { try { $cb(); } catch ( MxtStop $e ) { return $e->payload; } } return null; }
@@ -23,7 +24,8 @@ $h = mxdz_html();
 pruefe( false !== strpos( $h, 'data-t="ue">Übungen' ), 'Reiter Übungen in der Leiste' );
 pruefe( false !== strpos( $h, 'data-p="ue"' ), 'Panel Übungen vorhanden' );
 pruefe( false !== strpos( $h, 'data-zur="1"' ), 'Zurückholen-Knopf vorhanden' );
-pruefe( false !== strpos( $h, 'Alle Kapitel und Lektionen' ) && false !== strpos( $h, 'Die fünf Tiefen' ), 'Lehrplan: Liste aller Kapitel und Lektionen' );
+$fehlt = 0; $anz = 0; foreach ( mxlp_daten()['dissoziation'] as $c ) { foreach ( array_merge( array( $c[0] ), $c[1] ) as $l ) { $anz++; if ( false === strpos( $h, esc_html( $l ) ) ) { $fehlt++; } } }
+pruefe( 1 === substr_count( $h, 'Lehrplan kompakt' ) && $anz > 20 && 0 === $fehlt, 'Lehrplan kompakt: alle Kapitel und Lektionen (' . $fehlt . ' von ' . $anz . ' fehlen)' );
 pruefe( false !== strpos( $h, 'data-t="weg">Lehrplan' ) && false === strpos( $h, 'data-p="lp"' ), 'Lehrplan-Reiter ohne Extra-Panel' );
 pruefe( false === strpos( $h, 'bisherigen Übungsreihe' ), 'Kein Link zur bisherigen Übungsreihe' );
 foreach ( mxdz_stufen() as $i => $x ) { pruefe( false !== strpos( $h, 'data-ue="' ) , 'Liste' ); break; }

@@ -100,7 +100,7 @@ p( 90 === mxgp_prozent( 9.0, 1 ), 'Prozent-Anzeige falsch' );
 p( '' === mxgp_knopf_html( 80 ), 'Knopf erscheint, obwohl noch viel Gesprächszeit da ist' );
 $kn = mxgp_knopf_html( 20 );
 p( false !== strpos( $kn, 'Gesprächszeit nachbuchen' ) && 1 === substr_count( $kn, 'class="mxgp-p"' ) && false !== strpos( $kn, '+ 90 %' ) && false !== strpos( $kn, '19,90 €' ) && false === strpos( $kn, '$' ), 'Karte mit dem einen Paket stimmt nicht' );
-p( false !== strpos( mxp_bud_balken(), 'Zusatz-Gesprächszeit' ), 'Zusatz-Guthaben fehlt in der Leiste' );
+p( false !== strpos( mxp_bud_balken(), 'Zusatzzeit: noch ' ), 'Zusatz-Guthaben fehlt in der Leiste' );
 
 // 7b. Verwaltung: eigener Reiter, drei Felder, die alten Felder je Bereich sind weg und ihre Werte bleiben
 $ad = file_get_contents( dirname( __DIR__ ) . '/modules/52-admin-app.php' ); $po = file_get_contents( dirname( __DIR__ ) . '/modules/78-portal.php' ); $kt = file_get_contents( dirname( __DIR__ ) . '/modules/77-klartraum.php' );
@@ -109,7 +109,7 @@ $gp = file_get_contents( dirname( __DIR__ ) . '/modules/121-gespraechspakete.php
 p( false !== strpos( $ka, 'Von Hand gutschreiben' ) && false !== strpos( $ka, 'mxgp_kaeufer_html()' ) && false !== strpos( $ka, 'mxgp_zusatz_html()' ), 'Kunden-Reiter Gesprächszeit unvollständig' );
 p( false === strpos( $gp, '<details class="mxap-ul"><summary>Käufer' ) && false === strpos( $zz, 'Von Hand gutschreiben' ) && false === strpos( $zz, 'mxgp_kaeufer_html()' ), 'Käufer oder Von Hand stehen noch zugeklappt oder doppelt bei Zahlen' );
 $stt = file_get_contents( dirname( __DIR__ ) . '/modules/60-community-statistik.php' );
-p( false !== strpos( $ad, "'statmp' === \$b" ) && false !== strpos( $ad, "'statmp' => 'Mentor Portal'" ) && false !== strpos( $stt, 'function mxcs_mentor_html' ) && false !== strpos( $stt, "array( 'Mentor Portal' ) );" ), 'Statistik: Reiter Mentor Portal fehlt' );
+p( false !== strpos( $ad, "'statmp' === \$b" ) && false !== strpos( $ad, "'statmp' => 'Mentor Portal'" ) && false !== strpos( $stt, 'function mxcs_mentor_html' ) && false !== strpos( $stt, "foreach ( array( 'Mentor Portal', 'Academy', 'Klartraum mit Luna', 'Grundkurs mit Alma' ) as \$bn )" ), 'Statistik: Reiter Mentor Portal fehlt' );
 p( false !== strpos( $ad, "'zeit' => 'Gesprächszeit'" ) && false !== strpos( $ad, "array( 'stat', 'statmp', 'kosten', 'zeit' )" ) && false !== strpos( $ad, "'zeit' === \$b" ), 'Reiter Gesprächszeit fehlt im Admin' );
 p( false === strpos( $po, 'name="cap[' ) && false !== strpos( $po, '$capalt[ $k ]' ) && false === strpos( $po, 'name="usd"' ), 'alte Budget-Felder je Bereich sind noch da oder ihre Werte gehen verloren' );
 p( false !== strpos( $kt, 'function mxkt_system_teile' ) && false !== strpos( $kt, 'mxw_claude( array( $lt3,' ), 'Luna sendet nicht in drei Blöcken' );

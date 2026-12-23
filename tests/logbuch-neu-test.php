@@ -15,7 +15,7 @@ $fehler = array(); $zahl = 0;
 function pruefe( $ok, $t ) { global $fehler, $zahl; $zahl++; if ( ! $ok ) { $fehler[] = $t; } }
 
 // Tageszeit
-pruefe( 'morgen' === mxln_slot_jetzt( 4 ) && 'morgen' === mxln_slot_jetzt( 10 ) && 'mittag' === mxln_slot_jetzt( 11 ) && 'mittag' === mxln_slot_jetzt( 16 ) && 'abend' === mxln_slot_jetzt( 17 ) && 'abend' === mxln_slot_jetzt( 23 ) && 'abend' === mxln_slot_jetzt( 0 ) && 'abend' === mxln_slot_jetzt( 3 ), 'Tageszeit' );
+pruefe( array( 'mittag', 'abend' ) === array_keys( mxln_slots() ) && 'mittag' === mxln_slot_jetzt( 4 ) && 'mittag' === mxln_slot_jetzt( 10 ) && 'mittag' === mxln_slot_jetzt( 11 ) && 'mittag' === mxln_slot_jetzt( 16 ) && 'abend' === mxln_slot_jetzt( 17 ) && 'abend' === mxln_slot_jetzt( 23 ) && 'abend' === mxln_slot_jetzt( 0 ) && 'abend' === mxln_slot_jetzt( 3 ), 'Tageszeit: nur Tagsüber (4 bis 17 Uhr) und Abends' );
 
 // Datum
 pruefe( 'Do, 12.11.' === mxln_dlabel( '2026-11-12' ) && 'Mo, 2.3.2020' === mxln_dlabel( '2020-03-02' ), 'Datum kurz: ' . mxln_dlabel( '2026-11-12' ) );

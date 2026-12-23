@@ -72,7 +72,7 @@ function mxco_url( $a = array() ) { return MXT_BASIS . '/community/' . ( $a ? '?
 function mxtg_heute() { return '2026-11-18'; } function mxtg_karte( $d ) { return array( 'nr' => 1 ); }
 function mxht_karte_btn( $u ) { return '<button type="button" id="mxht-kb" onclick="window.mxTK=1">Tageskarte</button>'; }
 function mxnw_kachel() { return array( '<button type="button" id="mxnw-f" onclick="window.mxNF=1">F</button><button type="button" id="mxnw-k">N</button>', '<div id="mxnw-p" hidden></div>' ); }
-function mxnw_ungesehen() { return 1; }
+function mxnw_ungesehen() { return 1; } function mxnw_funktionen_liste( $o = false, $n = "" ) { return array(); }
 
 require __DIR__ . '/../modules/103-entdecken.php';
 
@@ -110,17 +110,17 @@ pruefe( (int) MXFREI_STAND === $GLOBALS['um'][7]['mxfrei_stand'], 'Stand wird be
 // 3) Die eine Seite: Bühne zu (Startbild), Regale in fester Reihenfolge, jede Karte führt auf dieselbe Seite
 $h = ansicht( array() );
 pruefe( false !== strpos( $h, 'id="mxen-of" hidden' ) && false === strpos( $h, 'id="mxen-po" hidden' ), 'ohne Angebot: Bühne zeigt das Startbild' );
-$pos = array(); foreach ( array( 'mxen-sem', 'mxen-ges', 'mxen-med', 'mxen-neu' ) as $id ) { $pos[] = strpos( $h, 'id="' . $id . '"' ); }
-$sort = $pos; sort( $sort ); pruefe( ! in_array( false, $pos, true ) && $pos === $sort, 'Regale: Seminar, Geschenke von FLUX, Mediathek, Funktionen & Neues' );
-pruefe( false === strpos( $h, 'id="mxen-wei"' ), 'Weiter ansehen erst ab zwei begonnenen Dingen' );
-pruefe( 6 === substr_count( $h, $B . '&a=seminar&l=7' ) - 2, 'Seminar: sechs Lektionen direkt als Karten (plus Startbild)' );
+$pos = array(); foreach ( array( 'mxen-med', 'mxen-ges', 'mxen-neu' ) as $id ) { $pos[] = strpos( $h, 'id="' . $id . '"' ); }
+$sort = $pos; sort( $sort ); pruefe( ! in_array( false, $pos, true ) && $pos === $sort, 'Bereiche links: Mediathek (mit Seminar), Geschenke von FLUX, Funktionen' );
+pruefe( 1 === substr_count( $h, 'data-k="weiter"' ) && strpos( $h, 'id="mxen-med"' ) < strpos( $h, 'data-k="weiter"' ), 'Weiter ansehen steht einmal in der Mediathek' );
+pruefe( 1 === preg_match( '#href="' . preg_quote( $B, '#' ) . '&a=seminar&l=703"[^>]*data-k="seminar"#', $h ), 'Seminar: eine Kachel, sie führt in die nächste offene Lektion' );
 pruefe( false !== strpos( $h, '2 von 6 erledigt' ), 'Seminar: Fortschritt im Regal' );
 pruefe( false !== strpos( $h, 'href="' . $B . '&a=seminar&l=703"' ) && false !== strpos( $h, 'Lektion 3 von 6' ), 'Startbild führt direkt in die nächste offene Lektion' );
 foreach ( array( 'Light Reset', 'ChangeNow', 'Frage an FLUX', 'Tageskarte', 'Binaurale Beats', 'Awakening Kongress', 'Interviews', 'Funktionen' ) as $t ) { pruefe( false !== strpos( $h, $t ), "auf der Seite: $t" ); }
 pruefe( false === strpos( $h, 'Zoom Meetings' ), 'Mediathek-Bereich ohne Videos wird nicht gezeigt' );
-pruefe( 9 === substr_count( $h, $B . '&a=mediathek&l=8' ), 'Mediathek: alle neun Videos direkt als Karten' );
-pruefe( false !== strpos( $h, 'https://i.ytimg.com/vi/abcdefghi00/mqdefault.jpg' ) && false !== strpos( $h, 'https://i.ytimg.com/vi/ABCDEFGHIJ0/mqdefault.jpg' ), 'Vorschaubilder der Videos' );
-pruefe( false !== strpos( $h, 'img/entdecken/lightreset.svg' ) && false !== strpos( $h, 'img/entdecken/tageskarte.svg' ), 'eigene Bilder für die Geschenke' );
+foreach ( array( 'kongress' => '6 Videos', 'interviews' => '3 Videos', 'frequenzen' => 'Frequenzen' ) as $te => $su ) { pruefe( 1 === preg_match( '#data-k="mediathek" data-te="' . $te . '".*?<small>' . $su . '</small>#', $h ), "Mediathek: Kachel $te mit $su" ); }
+pruefe( 'https://i.ytimg.com/vi/abcdefghi00/mqdefault.jpg' === mxfrei_thumb( 701 ) && false !== strpos( mxfrei_thumb( 811 ), 'https://i.ytimg.com/vi/ABCDEFGHIJ' ), 'Vorschaubilder der Videos' );
+foreach ( array( 'lightreset', 'changenow', 'flux' ) as $k ) { pruefe( false !== strpos( $h, 'data-k="' . $k . '"' ), "Geschenke von FLUX: Kachel $k" ); }
 pruefe( false === strpos( $h, 't.example/p/' ) && false === strpos( $h, 't.example/mediathek/' ), 'kein Link auf eigene Kurs-, Lektions- oder Mediathek-Seiten' );
 pruefe( false === strpos( $h, 'uebersicht' ) && false === strpos( $h, '[KURS' ), 'keine Kursübersicht' );
 
@@ -167,7 +167,7 @@ unset( $GLOBALS['mxfrei_bc'] );
 // 9) Adresse mit Angebot (auch alte Links): dieselbe Seite, die Bühne ist schon geöffnet, und zwar direkt mit dem Inhalt
 $h = ansicht( array( 'a' => 'seminar' ) );
 pruefe( offen( $h ) && false !== strpos( $h, 'INHALT703' ) && false === strpos( $h, '[KURS' ), 'Seminar öffnet direkt die nächste offene Lektion, nicht die Kursübersicht' );
-pruefe( false !== strpos( $h, 'id="mxen-sem"' ) && false !== strpos( $h, 'id="mxen-med"' ), 'die Regale stehen weiter darunter (dieselbe Seite)' );
+pruefe( false !== strpos( $h, 'id="mxen-med"' ) && false !== strpos( $h, 'id="mxen-ges"' ) && false !== strpos( $h, 'class="mxen-nt an"' ), 'die Bereiche bleiben stehen, das Offene ist markiert (dieselbe Seite)' );
 pruefe( false !== strpos( $h, 'Lektion 3 von 6 · Was ist die Matrix' ), 'Kopfzeile der Bühne' );
 pruefe( false !== strpos( $h, 'data-b="1" href="' . $B . '&a=seminar&l=702">&larr; Vorherige' ) && false !== strpos( $h, 'data-b="1" href="' . $B . '&a=seminar&l=704">Nächste' ), 'Vorherige und Nächste bleiben auf der Bühne' );
 pruefe( false !== strpos( $h, 'data-done="703">&#10003; Erledigt, weiter' ), 'Erledigt-Knopf ohne Formular' );
@@ -193,23 +193,23 @@ $h = ansicht( array( 'a' => 'mediathek', 'teil' => 'kongress' ) );
 pruefe( false !== strpos( $h, 'INHALT803' ), 'Mediathek-Bereich öffnet das zuletzt gesehene Video' );
 $h = ansicht( array( 'a' => 'mediathek', 'teil' => 'frequenzen', 'kat' => 'theta' ) );
 pruefe( offen( $h ) && false !== strpos( $h, '[FREQUENZEN kat=theta]' ) && false !== strpos( $h, $B . '&a=mediathek&teil=frequenzen&kat=theta' ), 'Binaurale Beats auf der Bühne, Filter bleiben auf der Seite' );
-foreach ( array( array( 'a' => 'mediathek' ), array( 'a' => 'gibtsnicht' ), array( 'a' => 'mediathek', 'teil' => 'zoom' ) ) as $g ) { $h = ansicht( $g ); pruefe( ! offen( $h ) && false !== strpos( $h, 'id="mxen-sem"' ), 'nichts zu öffnen: Seite mit Startbild (' . implode( ',', $g ) . ')' ); }
+foreach ( array( array( 'a' => 'mediathek' ), array( 'a' => 'gibtsnicht' ), array( 'a' => 'mediathek', 'teil' => 'zoom' ) ) as $g ) { $h = ansicht( $g ); pruefe( ! offen( $h ) && false !== strpos( $h, 'id="mxen-med"' ), 'nichts zu öffnen: Seite mit Startbild (' . implode( ',', $g ) . ')' ); }
 
-// 10) Weiter ansehen: ab zwei begonnenen Dingen, das Neueste zuerst und im Startbild
+// 10) Weiter ansehen: das Neueste, als erste Kachel der Mediathek und im Startbild
 $z = $GLOBALS['um'][7]['mxfrei_zuletzt'];
 pruefe( isset( $z['seminar'], $z['med:kongress'], $z['med:interviews'] ) && 803 === $z['med:kongress']['l'], 'zuletzt Geöffnetes wird gemerkt' );
 $GLOBALS['um'][7]['mxfrei_zuletzt'] = array( 'med:kongress' => array( 'l' => 803, 't' => 300 ), 'seminar' => array( 'l' => 701, 't' => 200 ), 'med:zoom' => array( 'l' => 999, 't' => 400 ) );
 $h = ansicht( array() );
-pruefe( false !== strpos( $h, 'id="mxen-wei"' ) && strpos( $h, 'id="mxen-wei"' ) < strpos( $h, 'id="mxen-sem"' ), 'Regal Weiter ansehen steht ganz oben' );
+pruefe( 1 === preg_match( '#href="' . preg_quote( $B, '#' ) . '&a=mediathek&l=803"[^>]*data-k="weiter"#', $h ) && strpos( $h, 'data-k="weiter"' ) < strpos( $h, 'data-k="seminar"' ), 'Kachel Weiter ansehen steht oben und führt zum Neuesten' );
 pruefe( false !== strpos( $h, 'class="mxen-btn" data-b="1" href="' . $B . '&a=mediathek&l=803"' ), 'Startbild: das zuletzt Geöffnete' );
-pruefe( false !== strpos( $h, 'Awakening Kongress · Video 3 von 6' ), 'Zeile im Regal Weiter ansehen' );
+pruefe( false !== strpos( $h, 'Awakening Kongress · Video 3 von 6' ), 'Startbild nennt Bereich und Video' );
 
 // 11) Öffnen ohne Neuladen: Daten für die Bühne
 $j = json_von( function () { $_GET = array( 'ansicht' => 'entdecken', 'mxb' => '1', 'a' => 'seminar', 'l' => '704' ); foreach ( $GLOBALS['hooks']['template_redirect'] as $f ) { $f(); } } );
 pruefe( is_array( $j ) && 'seminar' === $j['b']['k'] && 'Der Beobachter' === $j['b']['t'] && false !== strpos( $j['b']['h'], 'INHALT704' ) && $B . '&a=seminar&l=704' === $j['b']['u'] && ! isset( $j['r'] ), 'Bühnen-Daten für eine Lektion' );
 pruefe( '#2b8a9a' === $j['b']['f'], 'die Bühne bekommt die Farbe des Regals' );
 $j = json_von( function () { $_GET = array( 'ansicht' => 'entdecken', 'mxb' => '1', 'mxr' => '1' ); foreach ( $GLOBALS['hooks']['template_redirect'] as $f ) { $f(); } } );
-pruefe( is_array( $j ) && null === $j['b'] && false !== strpos( $j['r'], 'id="mxen-sem"' ) && false !== strpos( $j['p'], 'mxen-btn' ), 'beim Schließen kommen Startbild und Regale frisch' );
+pruefe( is_array( $j ) && null === $j['b'] && false !== strpos( $j['r'], 'id="mxen-med"' ) && false !== strpos( $j['p'], 'mxen-btn' ), 'beim Schließen kommen Startbild und Regale frisch' );
 $j = json_von( function () { $_GET = array( 'ansicht' => 'woche', 'mxb' => '1' ); foreach ( $GLOBALS['hooks']['template_redirect'] as $f ) { $f(); } } );
 pruefe( null === $j, 'andere Ansichten liefern keine Bühnen-Daten' );
 
@@ -227,13 +227,14 @@ pruefe( empty( $j['success'] ), 'fremde Lektionen lassen sich hier nicht abhaken
 
 // 13) Vorschaubilder von Vimeo: beim Aufbau der Seite wird nie nachgefragt, das fehlende Bild kommt danach im Hintergrund und ist dann gemerkt
 $GLOBALS['netz'] = array(); unset( $GLOBALS['bildmeta'], $GLOBALS['mxfrei_offen'] );
+$GLOBALS['um'][7]['mxfrei_zuletzt'] = array( 'med:kongress' => array( 'l' => 806, 't' => 900 ) );
 $h = ansicht( array() );
-pruefe( array() === $GLOBALS['netz'] && 1 === substr_count( $h, 'data-bl="806"' ) && 1 === substr_count( $h, 'class="mxen-ci" data-bl=' ), 'Seite fragt nicht nach, merkt aber das fehlende Bild vor' );
+pruefe( array() === $GLOBALS['netz'] && 1 === substr_count( $h, 'data-bl="806"' ) && 1 === preg_match( '#class="mxen-pi"[^>]* data-bl="806"#', $h ) && false !== strpos( mxfrei_js(), '.mxen-pi[data-bl]' ), 'Seite fragt nicht nach, merkt aber das fehlende Bild vor' );
 $bi = $GLOBALS['hooks']['wp_ajax_mxfrei_bilder'][0];
 $j = json_von( function () use ( $bi ) { $_POST = array( 'ids' => '806,778,abc' ); $bi(); } );
 pruefe( ! empty( $j['success'] ) && array( 806 => 'https://i.vimeocdn.com/video/806_640' ) === $j['data'] && 1 === count( $GLOBALS['netz'] ), 'Bild wird im Hintergrund geholt, fremde Lektionen nicht' );
 unset( $GLOBALS['mxfrei_offen'] ); $h = ansicht( array() );
-pruefe( false === strpos( $h, 'class="mxen-ci" data-bl=' ) && false !== strpos( $h, 'https://i.vimeocdn.com/video/806_640' ) && 1 === count( $GLOBALS['netz'] ), 'danach ist das Bild gemerkt' );
+pruefe( false === strpos( $h, 'data-bl="806"' ) && false !== strpos( $h, 'https://i.vimeocdn.com/video/806_640' ) && 1 === count( $GLOBALS['netz'] ), 'danach ist das Bild gemerkt' );
 
 // 14) Liste für Atlas und Startseite: jeder Eintrag führt direkt auf die Entdecken-Seite
 $al = mxfrei_alle( 7 ); $u = array(); foreach ( $al as $x ) { $u[ strip_tags( $x[1] ) ] = $x[4]; }

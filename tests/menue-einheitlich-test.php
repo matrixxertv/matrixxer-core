@@ -2,7 +2,7 @@
 /**
  * Einheitliches Menü (modules/124-menue-einheitlich.php), ohne WordPress:
  *   php tests/menue-einheitlich-test.php             prüft Aufbau, Ziele, gesperrte Bereiche und die Verdrahtung mit den alten Leisten
- *   MXUM_SEITE=/tmp/menue.html php tests/menue-einheitlich-test.php   schreibt dazu eine Testseite (für Bildschirmfotos in Chrome; ?o=bc, atlas, tools, mp öffnet eine Karte)
+ *   MXUM_SEITE=/tmp/menue.html php tests/menue-einheitlich-test.php   schreibt dazu eine Testseite (für Bildschirmfotos in Chrome; ?o=atlas, tools, mp, mp2 öffnet eine Karte)
  */
 if ( PHP_SAPI !== 'cli' ) { exit; }
 error_reporting( E_ALL & ~E_DEPRECATED ); date_default_timezone_set( 'UTC' );
@@ -12,12 +12,13 @@ function add_filter( $n, $cb, $p = 10, $a = 1 ) { $GLOBALS['H'][ $n ][] = $cb; }
 function did_action( $n ) { return 1; } function is_user_logged_in() { return true; } function wp_doing_ajax() { return false; }
 function current_user_can( $c ) { return $GLOBALS['ADMIN']; } function sanitize_key( $s ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $s ) ); } function wp_unslash( $s ) { return $s; }
 function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8', false ); } function esc_attr( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8', false ); } function esc_url( $s ) { return (string) $s; }
+function esc_js( $s ) { return addslashes( (string) $s ); }
 function home_url( $p = '' ) { return 'https://x.test' . $p; }
 function mxco_url( $a = array() ) { return 'https://x.test/community/' . ( $a ? '?' . http_build_query( $a ) : '' ); }
 function mxco_is_page() { return true; } function mxco_tabs_liste() { return array( 'woche' => array( '52 Wochen', mxco_url( array( 'ansicht' => 'woche' ) ) ), 'atmen' => array( 'Relax', mxco_url( array( 'ansicht' => 'atmen' ) ) ) ); }
 function mxz_liste() { return array(); } function mxa_zk_zeilen( $u, $s = false ) { return '<div class="mxn-zs">ZAEHLER</div>'; } function mxa_zk_karte() { return '<div id="mxzk-ov" hidden>ZK</div>'; } function mxa_labor_sheet() { return '<div id="mxl-ov" hidden>LABOR</div>'; }
 function mxa_ist_app() { return false; } function mxa_start_url() { return 'https://x.test/app/'; }
-function mxdl_url() { return mxco_url( array( 'ansicht' => 'durchlauf' ) ); } function mxdl_plan( $u ) { return array( 'tot' => 19, 'ok' => 4, 'nein' => array( 1 ) ); } function mxht_items() { return array(); } function mxdl_ov_assets() { return '<script>/*mein-tag-fenster*/</script>'; }
+function mxdl_url() { return mxco_url( array( 'ansicht' => 'durchlauf' ) ); } function mxdl_plan( $u ) { return array( 'tot' => 19, 'ok' => 4, 'nein' => array( 1 ) ); } function mxht_abzeichen( $u ) { return '<em>14</em>'; } function mxht_items() { return array(); } function mxdl_ov_assets() { return '<script>/*mein-tag-fenster*/</script>'; }
 function mxqe_ok() { return true; } function mxqe_hier() { return true; }
 function mxfn_ziel( $k ) { return 'https://x.test/app/?mxfn=' . $k; } function mxfn_url() { return mxco_url( array( 'ansicht' => 'bereich' ) ); } function mxfv_kachel_link() { return mxco_url( array( 'finden' => 1 ) ); }
 function mxacd_url() { return mxco_url( array( 'ansicht' => 'academy' ) ); }
@@ -39,34 +40,36 @@ if ( isset( $argv[1] ) && 'fall' === $argv[1] ) {
 function fall( $ans, $admin = 1, $zugang = 1 ) { return (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __FILE__ ) . ' fall ' . escapeshellarg( $ans ) . " $admin $zugang" ); }
 
 $h = fall( 'woche' );
-preg_match( '/<nav class="mxum[^"]*".*?<\/nav>/s', $h, $m ); $nav = $m[0] ?? '';
-pruef( false !== strpos( $nav, '<b class="mxum-nm">BaseCamp</b>' ) && 8 === substr_count( $nav, 'class="mxum-i' ), 'acht Symbole in der Zeile' );
-$reihe = array( 'Zähler', 'Schnell', 'Mein Tag', 'BaseCamp', 'Labor', 'Talk', 'Tools', '<s>Mentor </s>Portal' ); $pos = -1; $ok = true;
-foreach ( $reihe as $n ) { $p = strpos( $nav, '<span>' . $n . '</span>' ); if ( false === $p || $p < $pos ) { $ok = false; } $pos = (int) $p; }
-pruef( $ok, 'Reihenfolge: Zähler, Schnell, Mein Tag, BaseCamp, Labor, Talk, Tools, Mentor Portal' );
+$leiste = function ( $h ) { return preg_match( '/<nav [^>]*class="mxum .*?<\/nav>/s', $h, $m ) ? $m[0] : ''; };
+$ringe = function ( $n ) { preg_match_all( '/class="mxum-i[^"]* on" aria-current="page".*?<span>([^<]*)<\/span>/s', $n, $m ); return implode( ',', $m[1] ); };
+$nav = $leiste( $h );
+pruef( false !== strpos( $nav, 'mxum-nl akt' ) && false !== strpos( $nav, '</span> BaseCamp</a>' ) && false !== strpos( $nav, 'Mentor Portal <span' ) && 9 === substr_count( $nav, 'class="mxum-i' ) && false !== strpos( $nav, '--mxn:9' ), 'neun Symbole in der Zeile, Schilder BaseCamp (aktiv) und Mentor Portal' );
+$reihe = array( 'Zähler', 'Schnell', 'Mein Tag', 'Labor', 'Relax', 'Atlas', 'Tools', 'Stargates', 'Seelenportal' );
+preg_match_all( '/<span>([^<]*)<\/span><\/(?:a|button)>/', $nav, $m ); pruef( $reihe === $m[1], 'Reihenfolge: ' . implode( ', ', $reihe ) . ' (ist: ' . implode( ', ', $m[1] ) . ')' );
+pruef( 7 === substr_count( $nav, 'mxum-g' ) && 2 === substr_count( $nav, 'mxum-i mxum-m' ), 'sieben goldene und zwei lila Symbole' );
 pruef( false !== strpos( $nav, 'data-mxzk="1"' ) && false !== strpos( $nav, 'data-mxqe="1"' ) && false !== strpos( $nav, 'data-labor="1"' ), 'Zähler, Blitz und Labor öffnen ihre bestehenden Karten' );
 pruef( false !== strpos( $nav, 'data-mxqe-n hidden' ), 'der Blitz zeigt die Zahl der offenen Schnelleinträge' );
-pruef( false !== strpos( $nav, '<em>14</em>' ), 'Mein Tag zeigt die offenen Aufgaben (19 - 4 - 1 = 14)' );
-pruef( false !== strpos( $nav, 'href="https://x.test/community/?ansicht=lesen"' ), 'Talk öffnet direkt' );
-pruef( 1 === substr_count( $nav, 'aria-current="page"' ) && preg_match( '/class="mxum-i on" aria-current="page" style="--c:#e58b7b"/', $nav ), 'auf der Seite 52 Wochen hat BaseCamp den Ring' );
-pruef( false !== strpos( $h, 'id="mxum-bc"' ) && false !== strpos( $h, 'id="mxum-atlas"' ) && false !== strpos( $h, 'id="mxum-tools"' ) && false !== strpos( $h, 'id="mxum-mp"' ), 'Karten BaseCamp, Atlas, Tools und Mentor Portal sind da' );
-preg_match( '/id="mxum-bc".*?<\/div><\/div><\/div>/s', $h, $m ); $bc = $m[0] ?? '';
-foreach ( array( 'Startseite', '52 Wochen', 'Relax', 'Atlas' ) as $n ) { pruef( false !== strpos( $bc, '<b>' . $n . '</b>' ), "BaseCamp-Karte: $n" ); }
-pruef( false !== strpos( $bc, 'data-mxum-open="atlas"' ), 'Atlas öffnet die zweite Karte' );
-preg_match( '/id="mxum-atlas".*?<\/div><\/div><\/div>/s', $h, $m ); $at = $m[0] ?? '';
-pruef( false !== strpos( $at, '<b>Academy</b>' ) && false !== strpos( $at, '<b>FLUX</b>' ) && false !== strpos( $at, 'data-mxum-open="bc"' ), 'Atlas: Academy und alles aus Entdecken, mit Weg zurück' );
+pruef( false !== strpos( $nav, '<em>14</em>' ), 'Mein Tag zeigt die Zahl der offenen Aufgaben' );
+pruef( false !== strpos( $nav, 'href="https://x.test/community/?ansicht=atmen"' ), 'Relax öffnet direkt' );
+foreach ( array( 'woche' => 'Atlas', 'lesen' => 'Atlas', 'atmen' => 'Relax', 'beobachter' => 'Labor', 'durchlauf' => 'Mein Tag', 'einstellungen' => 'Tools', 'transformation' => 'Stargates', 'wissen' => 'Seelenportal' ) as $ans => $wer ) { $ist = $ringe( $leiste( fall( $ans ) ) ); pruef( $wer === $ist, "Seite $ans: nur $wer ist markiert (ist: $ist)" ); }
+pruef( false === strpos( $h, 'id="mxum-bc"' ) && false !== strpos( $h, 'id="mxum-atlas"' ) && false !== strpos( $h, 'id="mxum-tools"' ) && false !== strpos( $h, 'id="mxum-mp"' ) && false !== strpos( $h, 'id="mxum-mp2"' ), 'Karten Atlas, Tools, Stargates und Seelenportal sind da, die alte BaseCamp-Karte nicht mehr' );
+$karte = function ( $h, $id ) { $i = strpos( $h, 'id="mxum-' . $id . '"' ); if ( false === $i ) { return ''; } $j = strpos( $h, 'class="mxum-ov', $i ); $k = strpos( $h, '<script', $i ); return substr( $h, $i, min( false === $j ? PHP_INT_MAX : $j, false === $k ? PHP_INT_MAX : $k ) - $i ); };
+$at = $karte( $h, 'atlas' );
+foreach ( array( '52 Wochen', 'Talk', 'Frage an FLUX', 'Academy' ) as $n ) { pruef( 1 === substr_count( $at, '<b>' . $n . '</b>' ), "Atlas: $n" ); }
+pruef( false !== strpos( $at, 'href="https://x.test/community/?ansicht=lesen"' ) && false === strpos( $at, '<b>FLUX</b>' ), 'Atlas: Talk führt direkt zum Austausch, FLUX steht nicht doppelt' );
 pruef( false !== strpos( $at, 'href="https://x.test/community/?ansicht=entdecken"' ), 'Atlas: Kacheln ohne eigenes Ziel führen zu Entdecken' );
 preg_match( '/id="mxum-tools".*?<\/div><\/div><\/div>/s', $h, $m ); $tl = $m[0] ?? '';
 foreach ( array( 'Meine Woche', 'Mein Fortschritt', 'Finden &amp; Verstehen', 'Konto &amp; Settings' ) as $n ) { pruef( false !== strpos( $tl, '<b>' . $n . '</b>' ), "Tools-Karte: $n" ); }
-preg_match( '/id="mxum-mp".*?<\/div><\/div><\/div>/s', $h, $m ); $mp = $m[0] ?? '';
-pruef( 10 === substr_count( $mp, 'class="mxum-t"' ) && false === strpos( $mp, 'mxum-t zu' ), 'Mentor Portal (mit Zugang): alle zehn Bereiche offen' );
-$h2 = fall( 'woche', 0, 0 ); preg_match( '/id="mxum-mp".*?<\/div><\/div><\/div>/s', $h2, $m ); $mp2 = $m[0] ?? '';
-pruef( 8 === substr_count( $mp2, 'mxum-t zu' ) && false === strpos( $mp2, '<b>Übersicht</b>' ), 'ohne Zugang: acht Bereiche gesperrt (Schloss), keine Übersicht' );
-pruef( false !== strpos( $mp2, 'Ab 2027 verfügbar' ) && false !== strpos( $mp2, 'href="https://x.test/produkt/nervensystem-beruhigen-ruhepol/"' ), 'ohne Zugang: „Ab 2027 verfügbar“, nur Ruhepol führt zur Produktseite' );
-$h3 = fall( 'transformation' ); preg_match( '/<nav class="mxum[^"]*".*?<\/nav>/s', $h3, $m );
-pruef( preg_match( '/class="mxum-i on" aria-current="page" style="--c:#a78bfa"/', $m[0] ?? '' ) && false !== strpos( $m[0], '<b class="mxum-nm">Mentor Portal</b>' ), 'im Mentor Portal hat das Mentor Portal den Ring und das Namensschild' );
+$mp = $karte( $h, 'mp' ); $se = $karte( $h, 'mp2' );
+pruef( false !== strpos( $mp, '<b>Wandel mit Alma</b>' ) && false !== strpos( $mp, '<b>Klartraum mit Luna</b>' ) && false !== strpos( $se, '<b>Matrixxer AI Mind</b>' ) && false !== strpos( $se, '<b>Deep Dive mit Alma</b>' ) && false === strpos( $mp . $se, '<b>Übersicht</b>' ) && false === strpos( $mp . $se, 'mxum-t zu' ), 'mit Zugang: Stargates und Seelenportal richtig verteilt und offen' );
+$h2 = fall( 'woche', 0, 0 ); $m2 = $karte( $h2, 'mp' ); $s2 = $karte( $h2, 'mp2' ); $z = function ( $x ) { return substr_count( $x, '<b>' ); };
+pruef( substr_count( $m2 . $s2, 'mxum-t zu' ) === substr_count( $m2 . $s2, 'Ab 2027 verfügbar' ) && substr_count( $m2 . $s2, 'mxum-t zu' ) >= 7 && false === strpos( $m2 . $s2, '<b>Übersicht</b>' ), 'ohne Zugang: alle Bereiche außer Ruhepol gesperrt (Schloss, „Ab 2027 verfügbar“), keine Übersicht' );
+pruef( false !== strpos( $s2, 'href="https://x.test/produkt/nervensystem-beruhigen-ruhepol/"' ) && false === strpos( $m2 . $s2, 'ansicht=transformation' ) && false === strpos( $m2 . $s2, 'ansicht=wissen' ), 'ohne Zugang: nur Ruhepol führt weiter, zur Produktseite' );
+pruef( false === strpos( $leiste( $h2 ), 'href="https://x.test/community/?ansicht=uebung"' ) && false !== strpos( $leiste( $h2 ), '<button type="button" class="mxum-nm mxum-nr" data-mxum-open="mp"' ), 'ohne Zugang: das Schild Mentor Portal öffnet nur die Karte' );
+$n3 = $leiste( fall( 'transformation' ) );
+pruef( false !== strpos( $n3, 'class="mxum mp mxum-pw"' ) && false !== strpos( $n3, 'mxum-nr akt' ) && false === strpos( $n3, 'mxum-nl akt' ), 'im Mentor Portal ist das Schild Mentor Portal aktiv' );
 pruef( false !== strpos( $h, 'class="mxsb-z"' ) && false !== strpos( $h, 'ZAEHLER' ) && false !== strpos( $h, 'id="mxzk-ov"' ) && false !== strpos( $h, 'id="mxl-ov"' ) && false !== strpos( $h, 'mein-tag-fenster' ), 'Zähler-Zeilen, Zähler-Karte, Labor-Karte und Mein-Tag-Fenster sind eingebunden' );
-pruef( 8 === substr_count( $h, 'class="mxum-i' ) && 1 === substr_count( $h, 'window.mxumInit=1' ), 'Skript einmal, keine doppelten Symbole' );
+pruef( 9 === substr_count( $h, 'class="mxum-i' ) && 1 === substr_count( $h, 'window.mxumInit=1' ), 'Skript einmal, keine doppelten Symbole' );
 $a = file_get_contents( __DIR__ . '/../modules/47-app.php' ); $z = file_get_contents( __DIR__ . '/../modules/48-zaehler.php' ); $k = file_get_contents( __DIR__ . '/../modules/124-menue-einheitlich.php' );
 pruef( false !== strpos( $a, "'uebersicht' !== \$aktiv && function_exists( 'mxum_aktiv' ) && mxum_aktiv()" ) && false !== strpos( $a, "function_exists( 'mxum_aktiv' ) && mxum_aktiv() ) { return ''; } // das einheitliche Menü ersetzt" ), 'alte Kreis-Reihe, Mentor-Portal-Leiste und schlanke Leiste sind dort abgeschaltet' );
 pruef( false !== strpos( $z, "'' !== \$a && function_exists( 'mxum_aktiv' ) && mxum_aktiv() ) { return \$h; }" ), 'die alte Zähler-Reihe auf Unterseiten ist abgeschaltet' );

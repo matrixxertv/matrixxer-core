@@ -66,7 +66,7 @@ $r = ruf( array( 'o' => 'neu', 'a' => 'rs', 'tx' => 'Schlüssel lag woanders', '
 $r = ruf( array( 'o' => 'erg', 'id' => $idR, 'tx' => 'Schlüssel lag woanders', 'w' => 'Gegenstand verschoben oder weg', 'wo' => 'Zuhause' ) ); $e = mxbo_alle( 1 ); $la = end( $e ); pruefe( $r['success'] && 'Gegenstand verschoben oder weg' === $la['w'] && 'r' === $la['ak'], 'Reality Switch ergänzt, Art bleibt' );
 
 // Lichtblick: sofort fertig, liegt im Zähler mit Notiz
-$r = ruf( array( 'o' => 'neu', 'a' => 'lb', 'tx' => 'Sonne am Morgen' ) ); $z = $wpdb->zeilen( 'wp_mxz_log' ); pruefe( $r['success'] && 1 === count( $z ) && 'dankbarkeit' === $z[0]['zaehler'] && 'Sonne am Morgen' === $z[0]['notiz'], 'Lichtblick liegt im Glas' );
+$r = ruf( array( 'o' => 'neu', 'a' => 'lb', 'tx' => 'Sonne am Morgen' ) ); $z = $wpdb->zeilen( 'wp_mxz_log' ); pruefe( $r['success'] && 1 === count( $z ) && 'lichtblick' === $z[0]['zaehler'] && 'Sonne am Morgen' === $z[0]['notiz'], 'Lichtblick liegt im Glas' );
 pruefe( ! finde( offen( $r ), $r['data']['id'] ) && finde( $r['data']['s']['h'], $r['data']['id'] ), 'Lichtblick ist gleich fertig und steht bei „Heute schon fertig“' );
 
 // Körper und Gefühl: Tagebuch im Logbuch
@@ -91,12 +91,16 @@ $k = ruf( array( 'o' => 'eup', 'g' => 'we', 'id' => $nid, 'k' => 'erk', 'tx' => 
 $k = ruf( array( 'o' => 'eup', 'g' => 'er', 'id' => $nid, 'tx' => 'falsche Karte' ) ); pruefe( ! $k['success'], 'Karte: Eintrag einer anderen Karte lässt sich nicht ändern' );
 $k = ruf( array( 'o' => 'edel', 'g' => 'we', 'id' => $nid ) ); pruefe( $k['success'] && 3 === count( $k['data']['l'] ), 'Karte: Eintrag löschen' );
 
-// Notiz: zuordnen (wird zum Trigger) oder ins Tagebuch
-$r = ruf( array( 'o' => 'neu', 'a' => 'notiz', 'tx' => 'Wieder dieses Ziehen bei Kritik' ) ); $idN = $r['data']['id']; pruefe( finde( offen( $r ), $idN ) && 3 === $r['data']['s']['nwe'], 'Notiz steht offen und zählt in keiner Karte' );
+// Notiz: liegt sofort im Tagebuch und ist fertig (seit 1.575.22); ältere, noch offene Notizen lassen sich weiter zuordnen
+$t0 = count( mxtb_eintraege()[ mxln_tag() ]['txl'] ?? array() ); $r = ruf( array( 'o' => 'neu', 'a' => 'notiz', 'tx' => 'Gedanke für das Tagebuch' ) ); $txl = mxtb_eintraege()[ mxln_tag() ]['txl'] ?? array(); $lt = end( $txl );
+pruefe( $r['success'] && $t0 + 1 === count( $txl ) && 'Gedanke für das Tagebuch' === $lt['tx'] && ! finde( offen( $r ), $r['data']['id'] ) && finde( $r['data']['s']['h'], $r['data']['id'] ) && 3 === $r['data']['s']['nwe'], 'Notiz liegt sofort im Tagebuch, ist fertig und zählt in keiner Karte' );
+$r = ruf( array( 'o' => 'weg', 'id' => $r['data']['id'] ) ); pruefe( $r['success'] && $t0 === count( mxtb_eintraege()[ mxln_tag() ]['txl'] ?? array() ), 'Löschen entfernt die Notiz auch aus dem Tagebuch' );
+function alte_notiz( $tx ) { $id = mxqe_kennung( 1 ); $l = mxqe_eigene( 1 ); $l[] = array( 'id' => $id, 'ts' => time(), 'k' => 'notiz', 'u' => '', 'tx' => $tx ); update_user_meta( 1, 'mxqe_e', $l ); mxqe_index_neu( 1, $id, 'notiz', $tx, $id, '', false ); return $id; }
+$idN = alte_notiz( 'Wieder dieses Ziehen bei Kritik' ); $r = ruf( array( 'o' => 'stand' ) ); pruefe( finde( offen( $r ), $idN ) && 3 === $r['data']['s']['nwe'], 'ältere Notiz steht offen und zählt in keiner Karte' );
 $r = ruf( array( 'o' => 'zu', 'id' => $idN, 'a' => 'trig', 'tx' => 'Wieder dieses Ziehen bei Kritik' ) ); $tg = mxtb_eintraege()[ gmdate( 'Y-m-d' ) ]['trig'] ?? array();
 pruefe( $r['success'] && 2 === count( $tg ) && ! finde( offen( $r ), $idN ) && finde( offen( $r ), $r['data']['id'] ), 'Notiz wird zum Trigger und bleibt zum Ergänzen offen' );
 $not = 0; foreach ( mxqe_eigene( 1 ) as $x ) { if ( 'notiz' === $x['k'] ) { $not++; } } pruefe( 0 === $not, 'die Notiz selbst ist weg' );
-$r = ruf( array( 'o' => 'neu', 'a' => 'notiz', 'tx' => 'Für später' ) ); $r = ruf( array( 'o' => 'zu', 'id' => $r['data']['id'], 'a' => 'tb', 'tx' => 'Für später' ) ); $txl = mxtb_eintraege()[ mxln_tag() ]['txl'] ?? array(); $lt = end( $txl );
+$r = ruf( array( 'o' => 'zu', 'id' => alte_notiz( 'Für später' ), 'a' => 'tb', 'tx' => 'Für später' ) ); $txl = mxtb_eintraege()[ mxln_tag() ]['txl'] ?? array(); $lt = end( $txl );
 pruefe( $r['success'] && 'Für später' === $lt['tx'], 'Notiz ins Tagebuch' );
 
 // Löschen entfernt auch im Bereich; im Bereich Gelöschtes verschwindet aus der Sammelstelle

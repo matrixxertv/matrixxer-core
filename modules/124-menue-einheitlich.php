@@ -54,7 +54,7 @@ function mxum_gruppe( $a ) {
 	if ( function_exists( 'mxp_ansichten' ) && in_array( $a, mxp_ansichten(), true ) ) { return 'mp'; }
 	$m = array(
 		'durchlauf' => 'tag', 'zaehler' => 'z',
-		'woche' => 'bc', 'programm' => 'bc', 'tagebuch' => 'bc', 'atmen' => 'bc', 'academy' => 'mp', // nur für Käufer, gehört zum Seelenportal
+		'woche' => 'bc', 'programm' => 'bc', 'tagebuch' => 'bc', 'atmen' => 'relax', 'academy' => 'mp', // nur für Käufer, gehört zum Seelenportal
 		 'entdecken' => 'bc', 'flux' => 'bc', 'mediathek' => 'bc', 'geschenke' => 'bc', 'reise' => 'bc', 'ruhepol' => 'bc',
 		'privat' => 'lab', 'beobachter' => 'lab', 'selbsterkenntnis' => 'lab', 'nachtlabor' => 'lab', 'matrix' => 'lab', 'medial' => 'lab', 'traum' => 'lab',
 		'lesen' => 'talk', 'austausch' => 'talk',
@@ -293,7 +293,7 @@ function mxum_html( $uid ) {
 		}
 		$zp .= '<a class="mxum-i mxum-g' . $ring( 'tag' ) . '" style="--c:#f0c862" href="' . esc_url( $ci ) . '"><i aria-hidden="true">&#9728;&#65039;' . $todo . '</i><span>Mein Tag</span></a>';
 		$zp .= '<button type="button" class="mxum-i mxum-g' . $ring( 'lab' ) . '" style="--c:#8cc96a" data-labor="1" aria-haspopup="dialog"><i aria-hidden="true">&#128300;</i><span>Labor</span></button>';
-		$zp .= '<a class="mxum-i mxum-g" style="--c:#f0c862" href="' . esc_url( function_exists( 'mxco_tabs_liste' ) && isset( mxco_tabs_liste()['atmen'][1] ) ? mxco_tabs_liste()['atmen'][1] : mxco_url( array( 'ansicht' => 'atmen' ) ) ) . '"><i aria-hidden="true">&#127788;</i><span>Relax</span></a>';
+		$zp .= '<a class="mxum-i mxum-g' . $ring( 'relax' ) . '" style="--c:#f0c862" href="' . esc_url( function_exists( 'mxco_tabs_liste' ) && isset( mxco_tabs_liste()['atmen'][1] ) ? mxco_tabs_liste()['atmen'][1] : mxco_url( array( 'ansicht' => 'atmen' ) ) ) . '"><i aria-hidden="true">&#127788;</i><span>Relax</span></a>';
 		$zp .= '<button type="button" class="mxum-i mxum-g' . ( in_array( $gr, array( 'bc', 'talk' ), true ) ? ' on" aria-current="page' : '' ) . '" style="--c:#e58b7b" data-mxum-open="atlas" aria-haspopup="dialog"><i aria-hidden="true">&#128506;&#65039;</i><span>Atlas</span></button>';
 		$zp .= '<button type="button" class="mxum-i mxum-g' . $ring( 'tools' ) . '" style="--c:#d98aa8" data-mxum-open="tools" aria-haspopup="dialog"><i aria-hidden="true">&#129520;</i><span>Tools</span></button>';
 		$zp .= '<button type="button" class="mxum-i mxum-m' . $ring( 'mp' ) . '" style="--c:#a78bfa" data-mxum-open="mp" aria-haspopup="dialog" title="Alma, Luna, Astralreisen, Dissoziation"><i class="mxum-sv" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.1 2.1"/><path d="M12 6.6l1.5 3.9 3.9 1.5-3.9 1.5-1.5 3.9-1.5-3.9-3.9-1.5 3.9-1.5z"/></svg></i><span>Stargates</span></button>';
@@ -301,7 +301,7 @@ function mxum_html( $uid ) {
 		$n += 7;
 		$zp = str_replace( 'class="mxum ' . ( $pw ? 'mp' : 'bc' ) . ' mxum-pw', 'style="--mxn:' . $n . '" class="mxum ' . ( $pw ? 'mp' : 'bc' ) . ' mxum-pw', $zp );
 		$zp .= '</nav>';
-		$zp .= '<script>(function(){var g="' . esc_js( $gr ) . '",c=g==="mp"?"m":(g==="bc"||g==="lab"||g==="talk"?"b":"");if(c)try{document.cookie="mxn_welt="+c+";path=/;max-age=31536000;SameSite=Lax"}catch(e){}})();</script>';
+		$zp .= '<script>(function(){var g="' . esc_js( $gr ) . '",c=g==="mp"?"m":(g==="bc"||g==="lab"||g==="talk"||g==="relax"?"b":"");if(c)try{document.cookie="mxn_welt="+c+";path=/;max-age=31536000;SameSite=Lax"}catch(e){}})();</script>';
 	}
 
 	// --- BaseCamp

@@ -10,7 +10,7 @@ $farben = array(); foreach ( $st as $d ) { $farben[] = $d[2]; } if ( count( arra
 $soll = array(
 	array( array( 'sid' => 'lb_tagebuch' ), 'Logbuch', 'sc' ), array( array( 'sid' => 'lb_ernaehrung' ), 'Logbuch', 'ko' ), array( array( 'sid' => 'lb_zyklus' ), 'Logbuch', 'ko' ),
 	array( array( 'sid' => 'lb_stimmung' ), 'Logbuch', 'an' ), array( array( 'sid' => 'dy_1' ), 'Daily', 'ue' ), array( array( 'sid' => 'as_wechsel' ), 'Beobachter', 'an' ),
-	array( array( 'sid' => 'nl_zeichen' ), 'Nachtlabor', 'na' ), array( array( 'sid' => 'zk_rc' ), 'Zähler', 'ue' ), array( array( 'sid' => 'wb_woche' ), '52 Wochen', 'ue' ),
+	array( array( 'sid' => 'nl_zeichen' ), 'Nachtlabor', 'na' ), array( array( 'sid' => 'zk_rc' ), 'Zähler', 'ue' ), array( array( 'sid' => 'wb_woche' ), '52 Wochen', 'sc' ),
 	array( array( 'sid' => 'g_wandel' ), 'Mentor Portal', 'be' ), array( array( 'sid' => 'g_satz' ), 'Mentor Portal', 'an' ), array( array( 'sid' => 'wb_flux' ), 'FLUX', 'be' ),
 	array( array( 'sid' => 'wb_lesen' ), 'Austausch & Beiträge', 'be' ), array( array( 'sid' => 'neu_x' ), 'Unbekannt', 'ue' ),
 );
