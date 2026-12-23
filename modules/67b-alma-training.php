@@ -81,7 +81,7 @@ add_action( 'wp_ajax_mxat_fb', function () {
 	$n = mb_substr( sanitize_textarea_field( wp_unslash( $_POST['n'] ?? '' ) ), 0, 500 );
 	if ( '' === $a ) { wp_send_json_error( 'Leer.' ); }
 	$l = mxat_fb_liste();
-	array_unshift( $l, array( 'id' => substr( md5( uniqid( '', true ) ), 0, 8 ), 't' => time(), 'b' => $b, 'a' => $a, 'n' => $n ) );
+	array_unshift( $l, array( 'id' => substr( md5( uniqid( '', true ) ), 0, 8 ), 't' => time(), 'u' => get_current_user_id(), 'b' => $b, 'a' => $a, 'n' => $n ) );
 	update_option( 'mxat_fb', array_slice( $l, 0, 150 ), false );
 	wp_send_json_success( 'ok' );
 } );
@@ -168,8 +168,8 @@ function mxat_admin_page() {
 		. '<button class="button button-primary button-large" style="width:100%;max-width:420px">Speichern</button></form>';
 	echo mxat_karte( '#5b34d1', '🦋 Wissen, Stil und Regeln', $f );
 
-	// Rückmeldungen
-	$l = mxat_fb_liste();
+	// Rückmeldungen (nur die eigenen, seit 1.994.0)
+	$l = array_filter( mxat_fb_liste(), function ( $e ) { return empty( $e['u'] ) || (int) $e['u'] === get_current_user_id(); } );
 	if ( ! $l ) {
 		$inh = '<p style="margin:0">Noch keine. Unter Almas Antworten (Wandel, als Admin eingeloggt) stehen 👍 und 👎. Hier erscheinen sie und lassen sich mit einem Tipp als Regel oder Stil-Beispiel übernehmen.</p>';
 	} else {

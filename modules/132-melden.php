@@ -23,10 +23,12 @@ add_action( 'init', function () {
 	register_post_type( 'mx_meldung', array( 'labels' => array( 'name' => 'Meldungen', 'singular_name' => 'Meldung' ), 'public' => false, 'show_ui' => false, 'supports' => array( 'title', 'editor' ) ) );
 } );
 
+// Meldungen eines Administrators enthalten eigene, private Gespräche: Nur er selbst sieht sie, auch andere Administratoren nicht (seit 1.994.0)
+function mxmd_verborgen( $id ) { $u = (int) get_post_meta( $id, 'mxmd_uid', true ); return $u > 0 && $u !== get_current_user_id() && user_can( $u, 'manage_options' ); }
 // Anzahl offener Meldungen (rote Zahl im Posteingang)
 function mxmd_offen() {
-	$q = new WP_Query( array( 'post_type' => 'mx_meldung', 'post_status' => 'publish', 'posts_per_page' => 1, 'fields' => 'ids', 'no_found_rows' => false, 'meta_query' => array( array( 'key' => 'mxmd_status', 'value' => 'offen' ) ) ) );
-	return (int) $q->found_posts;
+	$q = new WP_Query( array( 'post_type' => 'mx_meldung', 'post_status' => 'publish', 'posts_per_page' => 200, 'fields' => 'ids', 'no_found_rows' => true, 'meta_query' => array( array( 'key' => 'mxmd_status', 'value' => 'offen' ) ) ) );
+	return count( array_filter( (array) $q->posts, function ( $i ) { return ! mxmd_verborgen( $i ); } ) );
 }
 
 // Speichern (nur eingeloggte Mitglieder mit Zugang)
@@ -48,6 +50,7 @@ add_action( 'wp_ajax_mxmd_senden', function () {
 	if ( is_wp_error( $id ) || ! $id ) { wp_send_json_error( 'Das hat leider nicht geklappt. Bitte versuche es noch einmal.' ); }
 	foreach ( array( 'mxmd_status' => 'offen', 'mxmd_art' => $art, 'mxmd_bereich' => $bereich, 'mxmd_text' => $text, 'mxmd_frage' => $frage, 'mxmd_url' => $url, 'mxmd_uid' => $uid, 'mxmd_name' => $u ? $u->display_name : '' ) as $m => $v ) { update_post_meta( $id, $m, $v ); }
 	$an = function_exists( 'mxsp_empfaenger' ) ? mxsp_empfaenger() : get_option( 'admin_email' );
+	if ( $u && user_can( $uid, 'manage_options' ) ) { $an = $u->user_email; } // nicht ins gemeinsame Postfach
 	$body = "Neue Meldung aus dem Mentor Portal\n\nBereich: " . $bereich . "\nArt: " . mxmd_arten()[ $art ][0] . "\nVon: " . ( $u ? $u->display_name . ' (' . $u->user_email . ')' : '' ) . "\nSeite: " . $url . "\n\nSatz der Person:\n" . ( $text ?: '(keiner)' ) . "\n\nFrage davor:\n" . ( $frage ?: '(keine)' ) . "\n\nGemeldete Antwort:\n" . $antwort . "\n\nIm Admin: " . ( function_exists( 'mxap_url' ) ? mxap_url( array( 'bereich' => 'meldung', 'id' => $id ) ) : admin_url() ) . "\n";
 	wp_mail( $an, '[Matrixxer Meldung] ' . ( $bereich ?: 'Portal' ) . ': ' . mxmd_arten()[ $art ][0], $body );
 	wp_send_json_success( 'Danke, wir schauen uns das an.' );
@@ -142,6 +145,7 @@ setze();
 // Admin-App (Posteingang → Meldungen)
 function mxmd_admin_liste() {
 	$q = get_posts( array( 'post_type' => 'mx_meldung', 'post_status' => 'publish', 'numberposts' => 100, 'orderby' => 'date', 'order' => 'DESC' ) );
+	$q = array_filter( $q, function ( $p ) { return ! mxmd_verborgen( $p->ID ); } );
 	$o = array(); $f = array(); foreach ( $q as $p ) { if ( 'offen' === get_post_meta( $p->ID, 'mxmd_status', true ) ) { $o[] = $p; } else { $f[] = $p; } }
 	$h = '<div class="mxk-card"><h3>Meldungen aus dem Mentor Portal</h3><p class="mxk-small" style="margin:0">Offen: ' . count( $o ) . '. Hier melden Mitglieder falsche Aussagen und Fehler direkt an der KI-Antwort. Damit verbesserst du Alma, Luna, Cognitus und Matrixxer AI Mind.</p></div>';
 	if ( ! $q ) { return $h . '<p class="mxk-small">Noch keine Meldungen.</p>'; }
@@ -153,7 +157,7 @@ function mxmd_admin_liste() {
 	return $h;
 }
 function mxmd_admin_detail( $id, $n ) {
-	$p = get_post( $id ); if ( ! $p || 'mx_meldung' !== $p->post_type ) { return '<p>Nicht gefunden.</p>'; }
+	$p = get_post( $id ); if ( ! $p || 'mx_meldung' !== $p->post_type || mxmd_verborgen( $id ) ) { return '<p>Nicht gefunden.</p>'; }
 	$art = mxmd_arten(); $a = get_post_meta( $id, 'mxmd_art', true ); $fertig = 'offen' !== get_post_meta( $id, 'mxmd_status', true );
 	$url = (string) get_post_meta( $id, 'mxmd_url', true ); $notiz = (string) get_post_meta( $id, 'mxmd_notiz', true );
 	$h = '<div class="mxk-card"><p class="mxk-small">' . esc_html( (string) get_post_meta( $id, 'mxmd_bereich', true ) . ' · ' . ( $art[ $a ][0] ?? '' ) . ' · ' . get_post_meta( $id, 'mxmd_name', true ) . ' · ' . get_the_date( 'j. F Y', $p ) ) . ' <span class="mxap-b' . ( $fertig ? ' n' : '' ) . '">' . ( $fertig ? 'erledigt' : 'offen' ) . '</span></p>';
@@ -170,7 +174,7 @@ function mxmd_admin_detail( $id, $n ) {
 add_action( 'init', function () {
 	if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || empty( $_POST['mxap_fe'] ) || is_admin() || ! function_exists( 'mxap_ok' ) || ! mxap_ok() ) { return; }
 	$P = wp_unslash( $_POST ); $akt = sanitize_key( $P['akt'] ?? '' ); $id = (int) ( $P['id'] ?? 0 );
-	if ( ! in_array( $akt, array( 'mxmd', 'mxmddel' ), true ) || ! $id || 'mx_meldung' !== get_post_type( $id ) ) { return; }
+	if ( ! in_array( $akt, array( 'mxmd', 'mxmddel' ), true ) || ! $id || 'mx_meldung' !== get_post_type( $id ) || mxmd_verborgen( $id ) ) { return; }
 	if ( empty( $P['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( $P['_wpnonce'] ), 'mxap' ) ) { return; }
 	$uid = get_current_user_id();
 	if ( 'mxmddel' === $akt ) { wp_trash_post( $id ); mxap_melde( $uid, 'Meldung gelöscht.' ); wp_safe_redirect( mxap_url( array( 'bereich' => 'meldung' ) ) ); exit; }

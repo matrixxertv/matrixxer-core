@@ -41,6 +41,12 @@ pruefe( $alle && 2 === $mit, 'Verlauf geht in derselben Form zurück, mit den An
 pruefe( false === strpos( json_encode( mxdk_pub( $s ) ), '"j":' ), 'Die Seite bekommt nur Text' );
 $GLOBALS['KI'] = array( 'Nur Text?', 'wieder nur Text' ); list( $ok, $s2 ) = mxdk_runde( 1, $s, 'Hm' ); pruefe( $ok && 'trigger' === $s2['ph'] && 'Der Wütende' === $s2['daten']['aspekt'], 'Klappt auch das Nachlesen nicht, geht das Gespräch trotzdem weiter' );
 
+// Feinschliff 1.994.0
+$s1 = mxdk_system_k( $neu( 1 ), 1 ); pruefe( false !== strpos( $s1[1], 'Ich-Form der Person' ) && false !== strpos( $s1[1], 'aspekt_name' ) && isset( mxdk_felder_teil( 1 )['aspekt_name'], mxdk_felder_teil( 2 )['aspekt_name'], mxdk_felder_teil( 5 )['aspekt_name'] ), 'Ich-Form und eigener Name des Aspekts' );
+pruefe( false !== strpos( $s1[0], 'fragst du NICHT ab' ) && false !== strpos( $s1[0], 'nur dieses eine Mal' ), 'Tag und Auslöser werden nicht abgefragt, das Muster nur einmal zusammengefasst' );
+$dl = (string) file_get_contents( $R . '/modules/98-durchlauf.php' ); pruefe( false !== strpos( $dl, 'a==="fneu"){if(busy)return;FORTX[b.getAttribute("data-id")]=1;start(T)}' ), 'Neue Sitzung startet sofort' );
+$ml = (string) file_get_contents( $R . '/modules/132-melden.php' ); pruefe( 5 === substr_count( $ml, 'mxmd_verborgen(' ), 'Meldungen eines Administrators sieht nur er selbst' );
+
 // Vergessen
 $an = (string) file_get_contents( $R . '/modules/89-analyse.php' ); preg_match( '/function mxan_merken_ok.*?(?=\nadd_action)/s', $an, $m ); function delete_user_meta( $u, $k ) { unset( $GLOBALS['M'][ $k ] ); return true; } eval( $m[0] );
 $GLOBALS['M']['mxtf_gedaechtnis'] = 'x'; $GLOBALS['M']['mxkl_ged'] = 'y'; $GLOBALS['M']['mxtb_x'] = 'bleibt'; pruefe( mxan_merken_ok( 1 ), 'Notizen sind anfangs erlaubt' ); mxan_vergessen( 1 );

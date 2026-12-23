@@ -51,7 +51,7 @@ function mxpv_eintraege() {
 		usort( $l, function ( $a, $b ) { return (int) ( (bool) $b[2] ) - (int) ( (bool) $a[2] ); } ); $o[ $q ] = $l;
 	}
 	$l = get_option( 'mxat_fb', array() ); $l = is_array( $l ) ? $l : array(); $r = array();
-	foreach ( $l as $e ) { $t = trim( (string) ( $e['a'] ?? '' ) . "\n" . (string) ( $e['n'] ?? '' ) ); if ( '' !== $t ) { $r[] = array( (string) ( $e['id'] ?? '' ), $t, mxpv_verdacht( $t ) ); } }
+	foreach ( $l as $e ) { if ( ! empty( $e['u'] ) && (int) $e['u'] !== get_current_user_id() ) { continue; } /* Rückmeldungen zu eigenen Gesprächen sieht nur, wer sie gegeben hat */ $t = trim( (string) ( $e['a'] ?? '' ) . "\n" . (string) ( $e['n'] ?? '' ) ); if ( '' !== $t ) { $r[] = array( (string) ( $e['id'] ?? '' ), $t, mxpv_verdacht( $t ) ); } }
 	usort( $r, function ( $a, $b ) { return (int) ( (bool) $b[2] ) - (int) ( (bool) $a[2] ); } ); $o['fb'] = $r;
 	$g = array();
 	if ( function_exists( 'mxw_log_t' ) ) {
