@@ -237,7 +237,7 @@ add_action( 'admin_post_mxan_neu', function () {
 // ---- Alma und Luna: eigene Freigabe (Einstellungen), getrennt von der KI-Analyse ----
 function mxan_al_quellen() { $q = mxan_quellen(); unset( $q['alma'], $q['luna'] ); return $q; }
 function mxan_al_einst( $uid ) {
-	if ( user_can( (int) $uid, 'manage_options' ) ) { return array_keys( mxan_al_quellen() ); } // Administratorin (Testphase): Alma sieht alles, ohne Einschränkung
+	// Seit 1.990.0 gelten die gespeicherten Haken auch für Administratoren (vorher sah Alma dort immer alles, egal was abgewählt war)
 	$e = get_user_meta( $uid, 'mxan_al', true );
 	if ( is_array( $e ) && isset( $e['q'] ) ) { return array_values( array_intersect( array_keys( mxan_al_quellen() ), (array) $e['q'] ) ); }
 	return user_can( (int) $uid, 'manage_options' ) ? array_keys( mxan_al_quellen() ) : array();
@@ -276,7 +276,19 @@ add_action( 'admin_post_mxan_al', function () {
 	if ( ! mxan_ok() ) { wp_die( 'Kein Zugriff.' ); } check_admin_referer( 'mxan_al' ); $uid = get_current_user_id();
 	$post = isset( $_POST['q'] ) && is_array( $_POST['q'] ) ? array_map( 'sanitize_key', wp_unslash( $_POST['q'] ) ) : array(); $q = array();
 	foreach ( array_keys( mxan_al_quellen() ) as $k ) { if ( in_array( $k, $post, true ) ) { $q[] = $k; } }
-	update_user_meta( $uid, 'mxan_al', array( 'q' => $q, 'ts' => time() ) );
+	update_user_meta( $uid, 'mxan_al', array( 'q' => $q, 'ts' => time() ) ); update_user_meta( $uid, 'mxan_merken', empty( $_POST['merken'] ) ? '0' : '1' );
+	wp_safe_redirect( function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'ki', 's' => 'al', 'gespeichert' => 1 ) ) : admin_url() ); exit;
+} );
+// Dürfen Alma und Luna sich nach Gesprächen Notizen über die Person machen? Standard: ja, abwählbar (seit 1.990.0)
+function mxan_merken_ok( $uid = 0 ) { return '0' !== (string) get_user_meta( (int) ( $uid ?: get_current_user_id() ), 'mxan_merken', true ); }
+// Alma und Luna vergessen lassen: ihre Notizen löschen, alle Freigaben wegnehmen, keine neuen Notizen. Alles, was die Person selbst eingetragen hat, bleibt.
+function mxan_vergessen( $uid ) {
+	$uid = (int) $uid; if ( $uid < 1 ) { return; }
+	foreach ( array( 'mxtf_gedaechtnis', 'mxkl_ged' ) as $k ) { delete_user_meta( $uid, $k ); }
+	update_user_meta( $uid, 'mxan_al', array( 'q' => array(), 'ts' => time() ) ); update_user_meta( $uid, 'mxan_merken', '0' );
+}
+add_action( 'admin_post_mxan_vergessen', function () {
+	if ( ! mxan_ok() ) { wp_die( 'Kein Zugriff.' ); } check_admin_referer( 'mxan_vergessen' ); mxan_vergessen( get_current_user_id() );
 	wp_safe_redirect( function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'ki', 's' => 'al', 'gespeichert' => 1 ) ) : admin_url() ); exit;
 } );
 function mxan_al_html( $uid ) {
@@ -285,7 +297,10 @@ function mxan_al_html( $uid ) {
 	$h = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxan_al">' . wp_nonce_field( 'mxan_al', '_wpnonce', true, false );
 	$h .= '<div class="mxk-card"><h3 style="margin-top:0">🦋 Alma und 🌙 Luna: Was dürfen sie sehen?</h3><p class="mxk-small">Alma und Luna können deine Daten kennen, damit sie dich besser begleiten, zum Beispiel Zyklus und Stimmung zusammen sehen. Sie sehen <b>nur, was du hier anhakst</b>. Ohne Haken sehen sie nichts davon. Die Daten werden dafür an die KI (Claude) gesendet. Du kannst jeden Haken jederzeit wieder entfernen.</p><p class="mxk-small" style="margin-top:0"><a href="#" onclick="document.querySelectorAll(\'.mxan-al\').forEach(function(c){c.checked=true});return false">Alle anhaken</a> · <a href="#" onclick="document.querySelectorAll(\'.mxan-al\').forEach(function(c){c.checked=false});return false">Alle abwählen</a></p>';
 	foreach ( mxan_al_quellen() as $k => $x ) { $h .= '<label class="mxan-c"><input class="mxan-al" type="checkbox" name="q[]" value="' . esc_attr( $k ) . '"' . ( in_array( $k, $q, true ) ? ' checked' : '' ) . '><span><b>' . esc_html( $x[0] ) . '</b><small>' . esc_html( $x[1] ) . '</small></span></label>'; }
+	$h .= '<label class="mxan-c"><input type="checkbox" name="merken" value="1"' . ( mxan_merken_ok( $uid ) ? ' checked' : '' ) . '><span><b>📝 Notizen über mich</b><small>Alma und Luna schreiben sich nach Gesprächen das Wichtigste auf</small></span></label>';
 	$h .= '<button class="mxk-btn" style="margin-top:10px">Speichern</button>' . ( $adm ? '<p class="mxk-small">Für dich als Administratorin ist vorab alles angehakt, bis du hier einmal speicherst.</p>' : '' ) . '</div></form>';
+	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="if(!confirm(\'Notizen von Alma und Luna über dich löschen? Das lässt sich nicht rückgängig machen. Deine eigenen Einträge bleiben.\')){event.preventDefault();event.stopPropagation();return false}"><input type="hidden" name="action" value="mxan_vergessen">' . wp_nonce_field( 'mxan_vergessen', '_wpnonce', true, false )
+		. '<div class="mxk-card"><h3 style="margin-top:0">🧹 Alma und Luna sollen mich vergessen</h3><p class="mxk-small">Löscht ihre Notizen über dich, entfernt alle Haken oben und schaltet neue Notizen aus. Traumjournal, Logbuch, Glaubenssätze und Gespräche bleiben dir erhalten.</p><button class="mxk-btn mxk-btn2">Jetzt vergessen lassen</button></div></form>';
 	return $h;
 }
 add_action( 'admin_post_mxan_einst', function () {

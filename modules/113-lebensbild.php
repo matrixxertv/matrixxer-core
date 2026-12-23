@@ -20,7 +20,7 @@ function mxlb_quellen() {
 // KI-Bereiche, die ein Lebensbild bekommen: Schlüssel => array( Name, Quellen, die dieser Bereich NICHT bekommt, weil er sie schon selbst nutzt )
 function mxlb_ki() {
 	return array(
-		'durchlauf'    => array( 'Deep Dive', array( 'beobachter', 'durchlauf' ) ),
+		// Der Deep Dive bekommt seit 1.990.0 kein Lebensbild mehr: Er beginnt immer ohne frühere Einträge
 		'traumdeutung' => array( 'Traumdeutung', array( 'nachtjournal' ) ),
 		'astral' => array( 'Astralreisen mit Luna', array() ),
 	);
@@ -78,7 +78,7 @@ function mxlb_kontext( $uid, $fuer, $budget = 4500 ) {
 // ---- Einstellungen: was darf die KI aus anderen Bereichen sehen? ------------------------------------------------
 function mxlb_einst_html( $uid ) {
 	$q = mxlb_quellen(); $h = '<style>.mxlb-t{width:100%;border-collapse:collapse;margin:10px 0}.mxlb-t th,.mxlb-t td{padding:8px 6px;text-align:center;border-bottom:1px solid #e4def7;font-size:.92rem}.mxlb-t th:first-child,.mxlb-t td:first-child{text-align:left}.mxlb-t input{width:22px;height:22px;accent-color:#7c5cff}.mxlb-t .x{color:#b9b2d6}</style>'
-		. '<p style="margin:0 0 6px"><b>Dein Lebensbild</b></p><p class="mxk-small" style="margin:0 0 8px">Deep Dive und Traumdeutung können einen kurzen Auszug aus deinen anderen Bereichen lesen, damit sie Zusammenhänge zwischen deinen Tagen, Träumen, Gefühlen und deinem Stress erkennen. Du bestimmst, was sie sehen dürfen. Nur sehr kleine Auszüge der letzten Wochen werden mitgeschickt, nichts wird veröffentlicht oder geteilt.</p>'
+		. '<p style="margin:0 0 6px"><b>Dein Lebensbild</b></p><p class="mxk-small" style="margin:0 0 8px">Traumdeutung und Astralreisen können einen kurzen Auszug aus deinen anderen Bereichen lesen, damit sie Zusammenhänge zwischen deinen Tagen, Träumen, Gefühlen und deinem Stress erkennen. Du bestimmst, was sie sehen dürfen. Nur sehr kleine Auszüge der letzten Wochen werden mitgeschickt, nichts wird veröffentlicht oder geteilt.</p>'
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxlb_save">' . wp_nonce_field( 'mxlb_save', '_wpnonce', true, false )
 		. '<table class="mxlb-t"><tr><th></th>';
 	foreach ( mxlb_ki() as $k => $d ) { $h .= '<th>' . esc_html( $d[0] ) . '</th>'; }

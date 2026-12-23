@@ -1899,7 +1899,7 @@ function mxkt_uebung_aus( $text ) {
 	return array( $t, '💡 Neue Übung in deinem Lehrplan: ' . sanitize_text_field( $x[0] ) );
 }
 function mxkt_ged_update( $titel, $msgs ) {
-	if ( ! function_exists( 'mxw_claude' ) ) { return; }
+	if ( ! function_exists( 'mxw_claude' ) || ( function_exists( 'mxan_merken_ok' ) && ! mxan_merken_ok() ) ) { return; } // Notizen abgewählt
 	$tr = ''; foreach ( $msgs as $x ) { $tr .= ( 'u' === $x['r'] ? 'Schülerin' : 'Luna' ) . ': ' . $x['t'] . "\n"; } $tr = mb_substr( $tr, -10000 ); if ( strlen( $tr ) < 80 ) { return; }
 	$alt = (string) get_user_meta( get_current_user_id(), 'mxkl_ged', true );
 	$sys = 'Du führst das Gedächtnis eines Klartraumlehrers über seine Schülerin. Deutsch, kurze Stichpunkte, sachlich, mit Datum wo sinnvoll. Rubriken (nur ausfüllen, was bekannt ist): Traumgeschichte (früher und heute), Blockaden-Profil (körperlich, innerlich, Gewohnheiten), Traumzeichen und wiederkehrende Themen, Was wirkt, Was nicht wirkt, Ihre Sätze und Auslöser, Vereinbarungen und nächste Schritte, Offene Fragen. Ergänze und verdichte das bisherige Gedächtnis, lösche nichts Wichtiges, höchstens 5000 Zeichen.';

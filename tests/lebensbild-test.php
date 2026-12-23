@@ -10,7 +10,7 @@ $lb = file_get_contents( $d . 'modules/113-lebensbild.php' ); $td = file_get_con
 $es = file_get_contents( $d . 'modules/87-einstellungen.php' ); $po = file_get_contents( $d . 'modules/78-portal.php' ); $mo = file_get_contents( $d . 'modules.php' );
 p( false !== strpos( $lb, "function mxlb_kontext(" ), 'mxlb_kontext fehlt' );
 p( false !== strpos( $td, "mxlb_kontext( \$uid, 'traumdeutung' )" ), 'Traumdeutung nutzt das Lebensbild nicht' );
-p( false !== strpos( $dk, "mxlb_kontext( \$uid, 'durchlauf' )" ), 'Deep Dive nutzt das Lebensbild nicht' );
+p( false === strpos( $dk, 'mxlb_kontext(' ), 'Der Deep Dive darf kein Lebensbild bekommen' );
 p( false !== strpos( $es, "mxlb_einst_html( \$uid )" ), 'Einstellungen: Kachel Lebensbild fehlt' );
 p( false !== strpos( $mo, "113-lebensbild.php" ), 'Modul nicht in modules.php eingetragen' );
 p( false !== strpos( $td, "mxp_hat_zugang( 'traumdeutung' )" ), 'Traumdeutung ist nicht für Käufer geöffnet' );

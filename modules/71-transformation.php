@@ -339,6 +339,7 @@ function mxtf_transkript( $msgs ) {
 }
 function mxtf_gedaechtnis_update( $titel, $msgs ) {
 	if ( ! function_exists( 'mxw_claude' ) ) { return; }
+	if ( function_exists( 'mxan_merken_ok' ) && ! mxan_merken_ok() ) { if ( function_exists( 'mxwt_stand_update' ) ) { mxwt_stand_update(); } return; } // Notizen abgewählt
 	$tr = mxtf_transkript( $msgs ); if ( strlen( $tr ) < 80 ) { return; }
 	$alt = mxtf_gedaechtnis();
 	$tg = function_exists( 'mxwt_tage_text' ) ? mb_substr( trim( (string) mxwt_tage_text() ), 0, 2500 ) : '';
