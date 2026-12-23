@@ -30,7 +30,7 @@ function mxan_quellen() {
 		'vors' => array( '🌠 Intentionen für die Nacht', 'Deine Absichten vor dem Einschlafen', function_exists( 'mxtr_t' ) ),
 		'zeichen' => array( '🔮 Traumzeichen', 'Wiederkehrende Symbole aus deinen Träumen', function_exists( 'mxtr_t' ) ),
 		'nacht' => array( '🧪 Nachtlabor', 'An welchen Tagen du Übungen abgehakt hast', function_exists( 'mxnl_ticks' ) ),
-		'stimm' => array( '😊 Stimmung und Tageseindrücke', 'Smileys morgens, mittags, abends', function_exists( 'mxtg_daten' ) ),
+		'stimm' => array( '😊 Stimmung und Tageseindrücke', 'Smileys tagsüber und abends', function_exists( 'mxtg_daten' ) ),
 		'@logbuch' => array(),
 		'wochen' => array( '📅 52-Wochen-Journal', 'Deine Journal-Einträge im Wochenprogramm', function_exists( 'mxco_t' ) ),
 		'austausch' => array( '💬 Austausch und Antworten', 'Deine Beiträge und Antworten im BaseCamp', function_exists( 'mxax_t' ) || function_exists( 'mxco_t' ) ),
@@ -574,17 +574,22 @@ function mxan_css() {
 #mxan .mxan-warte .mxan-al{animation:mxanPuls 2.4s ease-in-out infinite}
 @keyframes mxanPuls{50%{box-shadow:0 0 40px rgba(255,214,120,.95)}}
 @media(prefers-reduced-motion:reduce){#mxan .mxan-warte .mxan-al{animation:none}}
-#mxan .mxan-qp{margin:0 0 16px}
+#mxan .mxan-rt{min-width:0}#mxan .mxan-rt.wahl .mxan-lese{display:none}
 #mxan .mxan-qk{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 10px}
 #mxan .mxan-qk b{flex:1 1 200px;color:#fff!important;font-size:1.05rem}
 #mxan .mxan-qs{color:#8fe0a0!important;font-size:.85rem}
 #mxan .mxan-qa{min-height:36px;margin:0;padding:6px 14px;border:1px solid #8a7440;border-radius:999px;background:transparent!important;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important;font-size:.85rem;font-weight:700;box-shadow:none;cursor:pointer}
-#mxan .mxan-qgs{columns:2;column-gap:10px}
-#mxan .mxan-qg{margin:0 0 10px;break-inside:avoid;border:1px solid #3a3050;border-radius:14px;background:#120d26}
-#mxan .mxan-qg>summary{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 14px;color:#fff;font-weight:700;list-style:none;cursor:pointer}
-#mxan .mxan-qg>summary::-webkit-details-marker{display:none}
-#mxan .mxan-qg>summary em{margin-left:auto;color:#ebd38f;font-size:.85rem;font-style:normal;font-weight:600}
-#mxan .mxan-qg>summary::after{content:"+";width:14px;color:#ebd38f;font-size:1.2rem;text-align:center}#mxan .mxan-qg[open]>summary::after{content:"−"}
+/* Auswahl: Gruppen fest links, Haken der gewählten Gruppe rechts. Alle Gruppen liegen übereinander in derselben Fläche, darum springt beim Wechseln nichts. Schmal: zum Aufklappen. */
+#mxan .mxan-qp{container-type:inline-size}
+#mxan .mxan-qgs{display:grid;gap:10px}
+#mxan .mxan-qg{border:1px solid #3a3050;border-radius:14px;background:#120d26}
+#mxan .mxan-qt{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin:0;padding:8px 14px;border:0;border-radius:14px;background:transparent!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:.95rem;font-weight:700;line-height:1.25;text-align:left;box-shadow:none;cursor:pointer}
+#mxan .mxan-qt em{flex:none;margin-left:auto;color:#ebd38f;-webkit-text-fill-color:#ebd38f;font-size:.82rem;font-style:normal;font-weight:600}
+#mxan .mxan-qt::after{content:"+";flex:none;width:14px;color:#ebd38f;-webkit-text-fill-color:#ebd38f;font-size:1.2rem;text-align:center}#mxan .mxan-qg.auf .mxan-qt::after{content:"−"}
+#mxan .mxan-qg:not(.auf) .mxan-qi{display:none}
+@container (min-width:600px){#mxan .mxan-qgs{grid-template-columns:256px minmax(0,1fr);grid-template-rows:repeat(var(--n),auto) 1fr;gap:8px 12px}#mxan .mxan-qg{display:contents}
+#mxan .mxan-qt{grid-column:1;padding:8px 10px;font-size:.9rem;border:1px solid #3a3050;background:#120d26!important}#mxan .mxan-qg.on .mxan-qt{border-color:#d9b95f;background:#2a2140!important}#mxan .mxan-qgs .mxan-qg .mxan-qt::after{content:"›"}
+#mxan .mxan-qgs .mxan-qg .mxan-qi{display:grid;grid-column:2;grid-row:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;padding:6px 0;border:1px solid #6b5a30;border-radius:14px;background:#120d26}#mxan .mxan-qg:not(.on) .mxan-qi{visibility:hidden}#mxan .mxan-qi .mxan-qz{padding:8px 12px;border:0;font-size:.9rem}}
 #mxan .mxan-qz{display:flex;align-items:flex-start;gap:10px;margin:0;padding:9px 14px;border-top:1px solid #2a2342;color:#fff;font-size:.95rem;font-weight:600;line-height:1.35;cursor:pointer}
 #mxan .mxan-lese{min-width:0;padding:16px;border-radius:16px;background:#e4dcf8;color:#241a52}
 #mxan .mxan-dk{display:flex;align-items:center;gap:8px;margin:0 0 12px}
@@ -619,7 +624,7 @@ function mxan_css() {
 #mxan .mxan-info .mxan-lese{padding:18px 20px}#mxan .mxan-info .breit{grid-column:1/-1}
 #mxan .mxan-info h3{margin:0 0 8px;color:#4f3a08!important;font-size:1.08rem}
 #mxan .mxan-info :is(p,li){margin:0 0 8px;color:#241a52!important}#mxan .mxan-info :is(ul,ol){margin:0;padding:0 0 0 20px}#mxan .mxan-info ul.mxan-vt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px;padding:0;list-style:none}
-@media(max-width:900px){#mxan :is(.mxan-nw,.mxan-split,.mxan-info,.mxan-info ul.mxan-vt){grid-template-columns:minmax(0,1fr)}#mxan .mxan-qgs{columns:1}#mxan .mxan-ls{height:auto;min-height:0}
+@media(max-width:900px){#mxan :is(.mxan-nw,.mxan-split,.mxan-info,.mxan-info ul.mxan-vt){grid-template-columns:minmax(0,1fr)}#mxan .mxan-ls{height:auto;min-height:0}
 #mxan .mxan-det{display:none}#mxan .mxan-split.zu .mxan-det{display:block;position:fixed;inset:0;z-index:2147481000;overflow:auto;padding:0 14px calc(env(safe-area-inset-bottom,0px) + 90px);border-radius:0;-webkit-overflow-scrolling:touch}
 #mxan .mxan-split.zu .mxan-dk{position:sticky;top:0;z-index:2;margin:0 -14px 12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:#e4dcf8;box-shadow:0 2px 10px rgba(36,26,82,.18)}#mxan .mxan-split.zu .mxan-x{display:inline-block}}
 @media(max-width:600px){#mxan .mxan-kopf{gap:12px;padding:12px 14px}#mxan .mxan-al{width:60px;height:60px}#mxan h2{font-size:1.2rem}#mxan .mxan-kopf p{font-size:.92rem;line-height:1.4}
@@ -644,14 +649,14 @@ function mxan_q_panel( $qs, $erl, $neu = array() ) {
 		}
 	}
 	$rest = array_diff( array_keys( $qs ), array_keys( $vergeben ) ); if ( $rest ) { $gr['➕ Weitere'] = $rest; }
-	$h = '<div class="mxan-qp" hidden><div class="mxan-qk"><b>Was darf Alma lesen?</b><span class="mxan-qs" aria-live="polite"></span><button type="button" class="mxan-qa" data-all="1">Alles</button><button type="button" class="mxan-qa" data-all="0">Nichts</button><button type="button" class="mxan-qa" data-qzu="1">Fertig</button></div><div class="mxan-qgs">';
-	foreach ( $gr as $t => $keys ) {
+	$h = '<div class="mxan-qp" hidden><div class="mxan-qk"><b>Was darf Alma lesen?</b><span class="mxan-qs" aria-live="polite"></span><button type="button" class="mxan-qa" data-all="1">Alles</button><button type="button" class="mxan-qa" data-all="0">Nichts</button><button type="button" class="mxan-qa" data-qzu="1">Fertig</button></div><div class="mxan-qgs" style="--n:' . count( $gr ) . '">';
+	$nr = 0; foreach ( $gr as $t => $keys ) {
 		$n = 0; $z = ''; $nn = 0;
 		foreach ( $keys as $k ) {
 			$on = ! empty( $erl[ $k ] ); $n += $on ? 1 : 0; $ist = in_array( $k, $neu, true ); $nn += $ist ? 1 : 0;
 			$z .= '<label class="mxan-qz"><input type="checkbox" class="mxan-qb" value="' . esc_attr( $k ) . '"' . ( $on ? ' checked' : '' ) . '><span>' . esc_html( str_replace( 'Logbuch: ', '', $qs[ $k ][0] ) ) . ( $ist ? '<span class="mxan-neu">NEU</span>' : '' ) . '<small>' . esc_html( $qs[ $k ][1] ) . '</small></span></label>';
 		}
-		$h .= '<details class="mxan-qg"><summary>' . esc_html( $t ) . ( $nn ? '<span class="mxan-neu">NEU</span>' : '' ) . '<em><span class="mxan-qgn">' . $n . '</span> von ' . count( $keys ) . '</em></summary>' . $z . '</details>';
+		$h .= '<div class="mxan-qg' . ( 0 === $nr++ ? ' on' : '' ) . '"><button type="button" class="mxan-qt" aria-expanded="false">' . esc_html( $t ) . ( $nn ? '<span class="mxan-neu">NEU</span>' : '' ) . '<em><span class="mxan-qgn">' . $n . '</span> von ' . count( $keys ) . '</em></button><div class="mxan-qi">' . $z . '</div></div>';
 	}
 	return $h . '</div></div>';
 }
@@ -717,18 +722,18 @@ function mxan_karte_html( $zurueck, $bud = false ) {
 	// Reiter 1: Analyse
 	$h .= '<div class="mxan-p on" data-p="neu"><p class="mxan-fe"' . ( '' === $fe || $laeuft ? ' hidden' : '' ) . ' role="alert">' . esc_html( $fe ) . '</p>'
 		. '<div class="mxan-warte"' . ( $laeuft ? '' : ' hidden' ) . ' aria-live="polite"><div class="mxan-al" aria-hidden="true"></div><p><b>Alma liest gerade deine Einträge und schreibt.</b><br>Das dauert etwa eine Minute. Du kannst in Ruhe weitermachen: Deine Analyse erscheint hier von selbst und wartet auf dich, auch wenn du die Seite schließt.</p></div>'
-		. '<div class="mxan-ruhe"' . ( $laeuft ? ' hidden' : '' ) . '>' . mxan_q_panel( $qs, $erl, $nn ) . '<div class="mxan-nw"><div class="mxan-start">';
+		. '<div class="mxan-ruhe"' . ( $laeuft ? ' hidden' : '' ) . '><div class="mxan-nw"><div class="mxan-start">';
 	$h .= '<div class="mxan-s"><b><i>1</i>Freigeben</b><p>Alma liest nur, was du ihr erlaubst.</p><div class="mxan-q0"' . ( $nq ? ' hidden' : '' ) . '><button type="button" class="mxan-gold" data-alles="1">Alles freigeben</button><p style="margin:8px 0">Intimität bleibt dabei aus, bis du sie selbst anhakst.</p></div>'
 		. '<p class="mxan-q1"' . ( $nq ? '' : ' hidden' ) . '>🔒 <b class="mxan-qn">' . (int) $nq . '</b> von ' . count( $qs ) . ' Bereichen freigegeben</p><button type="button" class="mxan-rand" data-chips="1">Einzeln auswählen</button>'
 		. ( $nn ? '<p class="mxan-hin">✨ ' . ( 1 === count( $nn ) ? 'Ein neuer Bereich' : count( $nn ) . ' neue Bereiche' ) . ' zum Freigeben, zum Beispiel ' . esc_html( trim( (string) preg_replace( '/^[^\p{L}]+(Logbuch: )?/u', '', $qs[ current( array_diff( $nn, array( 'lb_intim' ) ) ?: $nn ) ][0] ) ) ) . '.</p>' : '' ) . '</div>';
 	$h .= '<div class="mxan-s"><b><i>2</i>Starten</b><p class="mxan-erst"' . ( $nq ? ' hidden' : '' ) . '>Sobald etwas freigegeben ist, kannst du starten.</p><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxan_neu"><input type="hidden" name="zurueck" value="' . esc_url( $zurueck ) . '">' . wp_nonce_field( 'mxan_neu', '_wpnonce', true, false )
-		. '<button class="mxan-gold mxan-go"' . ( $nq ? '' : ' disabled' ) . '>' . ( $da || $hist ? '✨ Neue Analyse starten' : '✨ Analyse starten' ) . '</button></form><label class="mxan-pr"><input type="checkbox" class="mxan-prof"' . ( $profil ? ' checked' : '' ) . '><span>🪞 Mit kurzem Profil<small>Alma beschreibt dazu, wie du in deinen Einträgen wirkst</small></span></label></div></div>';
+		. '<button class="mxan-gold mxan-go"' . ( $nq ? '' : ' disabled' ) . '>' . ( $da || $hist ? '✨ Neue Analyse starten' : '✨ Analyse starten' ) . '</button></form><label class="mxan-pr"><input type="checkbox" class="mxan-prof"' . ( $profil ? ' checked' : '' ) . '><span>🪞 Mit kurzem Profil<small>Alma beschreibt dazu, wie du in deinen Einträgen wirkst</small></span></label></div></div><div class="mxan-rt">' . mxan_q_panel( $qs, $erl, $nn );
 	if ( $da ) { $h .= '<div class="mxan-lese mxan-akt"><div class="mxan-dk"><b>Deine Analyse vom ' . $dat( $d['ts'] ) . ( $neu ? '<span class="mxan-neu">NEU</span>' : '' ) . '</b></div>' . mxan_karten_html( $d['text'] ) . '</div>'; }
 	else {
 		$h .= '<div class="mxan-lese mxan-vor"><h3>' . ( $hist ? 'Deine früheren Analysen stehen unter „Vergangene“' : 'Das bekommst du von Alma' ) . '</h3><p>' . ( $hist ? 'Eine neue Analyse erscheint hier, sobald Alma sie geschrieben hat.' : 'Einen Text nur für dich, in Karten zum Aufklappen. Er bleibt hier stehen, bis du eine neue Analyse startest.' ) . '</p><ul>'
 			. '<li><b>✨ Das Wichtigste</b>in drei Sätzen</li><li><b>🎭 Aspekte und Glaubenssätze</b>wer sich zeigt und was dahintersteckt</li><li><b>🌙 Träume und Schlaf</b>was wiederkehrt</li><li><b>🌤 Stimmung und Alltag</b>was dich trägt und was dich zieht</li><li><b>🧩 Muster</b>wie alles zusammenhängt</li><li><b>🌱 Was gut läuft</b>deine Stärken</li><li><b>🎯 Woran du arbeiten könntest</b>höchstens drei Punkte</li><li><b>🗓 Die nächste Woche</b>kleine, machbare Vorschläge</li></ul></div>';
 	}
-	$h .= '</div></div></div>';
+	$h .= '</div></div></div></div>';
 	// Reiter 2: Vergangene, Liste links, Analyse rechts (am Handy als Karte)
 	$h .= '<div class="mxan-p" data-p="alt">';
 	$li = ''; $de = ''; $i = 0;
@@ -767,15 +772,17 @@ if(!window.mxanInit){
   var reiter=function(t){a(".mxan-tab").forEach(function(x){var o=x.getAttribute("data-t")===t;x.classList.toggle("on",o);x.setAttribute("aria-selected",o?"true":"false")});a(".mxan-p").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-p")===t)})};
   a(".mxan-tab").forEach(function(b){b.onclick=function(){reiter(b.getAttribute("data-t"))}});
   // Freigaben: jede Änderung wird gleich gespeichert; beim Starten geht die Auswahl vom Bildschirm noch einmal mit
-  var qp=q(".mxan-qp"),bs=a(".mxan-qb"),st=q(".mxan-qs"),go=q(".mxan-go"),prof=q(".mxan-prof"),ch=q("[data-chips]"),tm=0;
+  var qp=q(".mxan-qp"),bs=a(".mxan-qb"),st=q(".mxan-qs"),go=q(".mxan-go"),prof=q(".mxan-prof"),ch=q("[data-chips]"),tm=0,klein=function(){return matchMedia("(max-width:900px)").matches};
   var wahl=function(){var w=[["profil",prof&&prof.checked?"1":"0"]];bs.forEach(function(x){if(x.checked)w.push(["q[]",x.value])});return w};
   var stand=function(){var n=bs.filter(function(x){return x.checked}).length;q(".mxan-qn").textContent=n;q(".mxan-q0").hidden=n>0;q(".mxan-q1").hidden=!n;q(".mxan-erst").hidden=n>0;go.disabled=!n;a(".mxan-qg").forEach(function(g){g.querySelector(".mxan-qgn").textContent=g.querySelectorAll(".mxan-qb:checked").length});return n};
   var sichern=function(){clearTimeout(tm);stand();st.textContent="Speichert …";tm=setTimeout(function(){post("mxan_q",wahl()).then(function(j){st.textContent=j&&j.success?"Gespeichert ✓":"Nicht gespeichert"}).catch(function(){st.textContent="Nicht gespeichert"})},250)};
-  var panel=function(auf){qp.hidden=!auf;ch.textContent=auf?"Auswahl schließen":"Einzeln auswählen";if(auf)qp.scrollIntoView({block:"nearest",behavior:"smooth"})};
+  var panel=function(auf){qp.hidden=!auf;ch.textContent=auf?"Auswahl schließen":"Einzeln auswählen";qp.parentNode.classList.toggle("wahl",auf);if(auf){grAria()}if(auf&&klein())qp.scrollIntoView({block:"start",behavior:"smooth"})};
+  var gr=a(".mxan-qg"),grAria=function(){var nb=getComputedStyle(gr[0]).display==="contents";gr.forEach(function(g){g.firstChild.setAttribute("aria-expanded",g.classList.contains(nb?"on":"auf")?"true":"false")})};
+  gr.forEach(function(g){g.firstChild.onclick=function(){gr.forEach(function(x){x.classList.toggle("on",x===g)});g.classList.toggle("auf");grAria()}});
   var alle=function(o){bs.forEach(function(b){b.checked=o&&(b.value!=="lb_intim"||b.checked)});sichern()};
   bs.forEach(function(b){b.onchange=sichern});if(prof)prof.onchange=sichern;
   a(".mxan-qa[data-all]").forEach(function(b){b.onclick=function(){alle(b.getAttribute("data-all")==="1")}});
-  ch.onclick=function(){panel(qp.hidden)};q("[data-qzu]").onclick=function(){panel(false);q(".mxan-start").scrollIntoView({block:"nearest"})};q("[data-alles]").onclick=function(){alle(true)};
+  ch.onclick=function(){panel(qp.hidden)};q("[data-qzu]").onclick=function(){panel(false);q(".mxan-start").scrollIntoView({block:klein()?"center":"nearest"})};q("[data-alles]").onclick=function(){alle(true)};
   // Starten und warten, ohne die Seite zu verlassen
   var warte=q(".mxan-warte"),ruhe=q(".mxan-ruhe"),fe=q(".mxan-fe"),leer=0;
   var zeige=function(w,m){warte.hidden=!w;ruhe.hidden=w;fe.hidden=!m;if(m)fe.textContent=m};
@@ -793,7 +800,7 @@ if(!window.mxanInit){
     post("mxan_start",wahl()).then(function(j){if(j&&!j.success){leer=99;zeige(false,typeof j.data==="string"?j.data:"Das Starten hat nicht geklappt. Lade die Seite bitte neu.")}}).catch(function(){});setTimeout(frage,5000)});
   if(r.getAttribute("data-laeuft")==="1")setTimeout(frage,3000);
   // Vergangene: am Handy geht die Analyse als Karte auf, die Zurück-Taste schließt sie
-  var sp=q(".mxan-split"),klein=function(){return matchMedia("(max-width:900px)").matches};
+  var sp=q(".mxan-split");
   var zu=function(still){if(!sp||!sp.classList.contains("zu"))return;sp.classList.remove("zu");document.documentElement.style.overflow="";if(!still&&history.state&&history.state.mxan)history.back()};
   window.mxanZu=function(){zu(true)};
   a(".mxan-z").forEach(function(b){b.onclick=function(){a(".mxan-z").forEach(function(x){x.classList.toggle("on",x===b)});a(".mxan-dt").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-i")===b.getAttribute("data-i"))});
