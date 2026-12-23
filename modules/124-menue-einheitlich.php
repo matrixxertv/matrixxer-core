@@ -254,7 +254,7 @@ function mxum_html( $uid ) {
 	$mehr = array(
 		'Matrixxer AI Mind' => array( '💬 Stelle Fragen zu Matrix, Bewusstsein und Selbsterkenntnis', '📚 Antworten aus dem Matrixxer-Wissen', '🗂 Frühere Gespräche bleiben gespeichert' ),
 		'Academy' => array( '🎓 Die Wissensbibliothek mit festem Lehrplan', '🧭 Schritt für Schritt vom Einstieg zum Tiefgang', '📖 Jederzeit nachlesen, in deinem Tempo' ),
-		'Deep Dive mit Alma' => array( '🎭 Deine Aspekte und dein Ego erkennen', '🪜 Alma führt dich in 3 Schritten', '📝 Dein Protokoll bleibt gespeichert' ),
+		'Deep Dive mit Alma' => array( '🎭 Deine Aspekte und dein Ego erkennen', '🪜 Alma führt dich durch 5 Stationen', '📝 Dein Protokoll bleibt gespeichert' ),
 		'Traumdeutung mit Luna' => array( '🌙 Erzähl einen Traum, Luna deutet ihn mit dir', '🔎 Symbole und Muster über mehrere Träume', '🔗 Verbunden mit deinem Nachtjournal' ),
 		'Ruhepol' => array( '🌿 Das Nervensystem beruhigen', '🫁 Kurze Übungen für Stress und Anspannung', '😴 Hilft beim Runterkommen und Einschlafen' ),
 		'Analyse mit Alma' => array( '🔍 Muster erkennen, die dir im Alltag entgehen', '📈 Deine Entwicklung sehen', '🎯 Höchstens drei Punkte zum Dranbleiben, jede Auswertung bleibt gespeichert' ),

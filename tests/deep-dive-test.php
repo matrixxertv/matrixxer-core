@@ -93,7 +93,7 @@ foreach ( array( 'Der Wütende', '7', 'Ich werde laut und es kostet Nähe', 'vor
 $p = mxbn_profile( 1 )['Der Wütende'] ?? array();
 pruefe( 'abschluss' === $s['ph'] && ! empty( $s['bereit'] ) && 10 === count( array_filter( $s['msgs'], function ( $m ) { return 'a' === $m['r']; } ) ), 'Deep Dive 2: alle acht Phasen der Reihe nach bis zum Abschluss' );
 pruefe( 'Angst, schutzlos zu sein' === ( $p['angst'] ?? '' ) && 'Entschlossenheit' === ( $p['pol'] ?? '' ) && 'Klar für mich einstehen' === ( $p['poldient'] ?? '' ) && 'Er verteidigt meine Grenzen' === ( $p['will'] ?? '' ) && 'Nähe' === ( $p['kostet'] ?? '' ) && 2 === ( $p['stufe'] ?? -1 ), 'Deep Dive 2 steht im Profil des Aspekts: ' . json_encode( $p, JSON_UNESCAPED_UNICODE ) );
-$pub = mxdk_pub( $s ); pruefe( 2 === $pub['teil'] && 1 === $pub['fest']['p'] && 1 === $pub['fest']['gs'] && 0 === strpos( $pub['titel'], 'Deep Dive 2 · Der Wütende' ) && 'steuert mich 7 → 3' === mxdk_heil_text( $s ), 'Deep Dive 2: Anzeige (Titel, Profil gespeichert, ein Glaubenssatz)' );
+$pub = mxdk_pub( $s ); pruefe( 2 === $pub['teil'] && 1 === $pub['fest']['p'] && 1 === $pub['fest']['gs'] && 0 === strpos( $pub['titel'], 'Zwei Seiten · Der Wütende' ) && 'steuert mich 7 → 3' === mxdk_heil_text( $s ), 'Deep Dive 2: Anzeige (Titel, Profil gespeichert, ein Glaubenssatz)' );
 pruefe( 1 === count( mxbo_liste( 'mxbo_gs' ) ) && 'Der Wütende' === mxbo_liste( 'mxbo_gs' )[0]['w'], 'Deep Dive 2: beiläufiger Glaubenssatz ist notiert und dem Aspekt zugeordnet' );
 // eigene Angaben im Profil bleiben, die Stufe sinkt nie
 update_user_meta( 1, 'mxbn_p', array( 'Der Helfer' => array( 'stufe' => 3, 'will' => 'mein eigener Text' ) ) );
@@ -114,7 +114,7 @@ foreach ( array( '', 'Geld', 'Man muss hart arbeiten, die Reichen sind eh gierig
 $gl = mxbo_liste( 'mxbo_gs' ); $by = array(); foreach ( $gl as $x ) { $by[ $x['t'] ] = $x; }
 pruefe( 3 === count( $gl ) && 3 === count( $s['gs'] ) && 'abschluss' === $s['ph'] && ! empty( $s['bereit'] ), 'Deep Dive 3: drei Sätze, keiner doppelt, Abschluss erreicht' );
 pruefe( $by['Geld muss man sich hart verdienen']['ob'] === $by['Ich verdiene es nicht, viel zu haben']['id'] && $by['Reiche Menschen sind gierig']['ob'] === $by['Ich verdiene es nicht, viel zu haben']['id'] && 'Der Schüchterne' === $by['Ich verdiene es nicht, viel zu haben']['w'] && 'Eigener Wert' === $by['Ich verdiene es nicht, viel zu haben']['th'], 'Deep Dive 3: Untersätze hängen am Obersatz, Thema und Aspekt stimmen' );
-$pub = mxdk_pub( $s ); pruefe( 3 === $pub['teil'] && 3 === $pub['fest']['gs'] && 0 === strpos( $pub['titel'], 'Deep Dive 3 · Geld' ) && '3 Glaubenssätze' === mxdk_heil_text( $s ), 'Deep Dive 3: Anzeige' );
+$pub = mxdk_pub( $s ); pruefe( 3 === $pub['teil'] && 3 === $pub['fest']['gs'] && 0 === strpos( $pub['titel'], 'Glaubenssätze · Geld' ) && '3 Glaubenssätze' === mxdk_heil_text( $s ), 'Deep Dive 3: Anzeige' );
 $sys = $GLOBALS['KI_SYS'][ count( $GLOBALS['KI_SYS'] ) - 1 ]; pruefe( is_array( $sys ) && false !== strpos( $sys[1], 'In diesem Gespräch schon festgehaltene Glaubenssätze: 3' ) && false !== strpos( $sys[1], 'Geld muss man sich hart verdienen' ), 'Deep Dive 3: die KI sieht, was schon in der Liste steht' );
 
 // 6) Landkarte: Unterthemen, Fortschritt, Suchfragen, Start mit festem Unterthema

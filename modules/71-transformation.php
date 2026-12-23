@@ -514,7 +514,7 @@ function mxtf_gespraeche_html() {
 	$uid = get_current_user_id(); $nm = esc_html( mxtf_name() );
 	$kopf = '<h3>Meine Gespräche</h3><p class="mxk-small" style="margin:0 0 14px">Alle deine Gespräche mit ' . $nm . ', sortiert nach Bereich. Jedes Gespräch wird schon während du schreibst gespeichert.</p>'; $h = '';
 	$B = array( 'frei' => array( '💬', 'Freie Gespräche', 'Ohne Vorgabe mit ' . mxtf_name() . ' gesprochen' ), 'kurs' => array( '🧭', 'Meine Themen', 'Gespräche zu deinen Themen in fünf Phasen' ) );
-	$T = function_exists( 'mxal_arten' ) ? mxal_arten() : array(); foreach ( $T as $k => $a ) { $B[ $k ] = array( $a[0], $a[1], '' ); } $B['zukunft'] = array( '🔭', 'Zukunft', '' ); $B['deepdive'] = array( '🧭', 'Deep Dive mit ' . mxtf_name(), 'Geführte Gespräche in 3 Schritten' );
+	$T = function_exists( 'mxal_arten' ) ? mxal_arten() : array(); foreach ( $T as $k => $a ) { $B[ $k ] = array( $a[0], $a[1], '' ); } $B['zukunft'] = array( '🔭', 'Zukunft', '' ); $B['deepdive'] = array( '🧭', 'Deep Dive mit ' . mxtf_name(), 'Geführte Gespräche in 5 Stationen' );
 	$o = array();
 	$l = get_user_meta( $uid, 'mxtf_gespr', true );
 	foreach ( is_array( $l ) ? $l : array() as $x ) {
@@ -536,7 +536,7 @@ function mxtf_gespraeche_html() {
 			foreach ( (array) ( $sd['msgs'] ?? array() ) as $m ) { if ( ! empty( $m['t'] ) && in_array( $m['r'] ?? '', array( 'u', 'a' ), true ) ) { $ms[] = array( 'r' => $m['r'], 't' => (string) $m['t'] ); } }
 			if ( count( $ms ) < 1 ) { continue; }
 			$tx = mxdk_teile()[ function_exists( 'mxdk_teil' ) ? mxdk_teil( $sd ) : 1 ];
-			$o[] = array( 'b' => 'deepdive', 'ts' => (int) ( $sd['ts'] ?? 0 ), 'ti' => $tx[0] . ': ' . $tx[1], 'msgs' => $ms );
+			$o[] = array( 'b' => 'deepdive', 'ts' => (int) ( $sd['ts'] ?? 0 ), 'ti' => $tx[1], 'msgs' => $ms );
 		}
 	}
 	if ( ! $o ) { return '<div class="mxk-card">' . $kopf . '<p>Noch kein Gespräch. Sobald du mit ' . $nm . ' sprichst, erscheint es hier.</p></div>'; }
