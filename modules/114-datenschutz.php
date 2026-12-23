@@ -67,7 +67,7 @@ add_action( 'admin_post_mxds_export', function () {
 add_action( 'admin_post_mxds_mails_aus', function () {
 	if ( ! is_user_logged_in() ) { wp_die( 'Bitte melde dich an.' ); } check_admin_referer( 'mxds' ); $uid = get_current_user_id();
 	foreach ( array( 'mxse_mail_geschenk', 'mxse_mail_flux', 'mxse_antwort_mail' ) as $k ) { update_user_meta( $uid, $k, '0' ); }
-	foreach ( array( 'mxcx_mail', 'mxtr_mail', 'mxpm_mail' ) as $k ) { delete_user_meta( $uid, $k ); }
+	foreach ( array( 'mxcx_mail', 'mxtr_mail', 'mxpm_mail', 'mxkl_mail_h', 'mxkl_mail_ab' ) as $k ) { delete_user_meta( $uid, $k ); }
 	$u = get_userdata( $uid ); if ( $u && function_exists( 'mxe_t' ) ) { global $wpdb; $wpdb->suppress_errors( true ); $wpdb->delete( mxe_t(), array( 'email' => $u->user_email ) ); $wpdb->suppress_errors( false ); }
 	wp_safe_redirect( function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'mail', 'gespeichert' => 1 ) ) : home_url( '/' ) ); exit;
 } );

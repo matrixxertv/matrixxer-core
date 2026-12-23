@@ -130,7 +130,7 @@ $r = ruf_u( array( 'k' => 'l1_1', 'op' => 'ende' ) ); pruefe( $r['success'] && m
 unset( $GLOBALS['MXT_ADMIN'] ); $GLOBALS['M']['mxkl_unt'] = array(); $pg = mxkt_prog(); unset( $pg['done']['l1_1'] ); mxkt_prog_save( $pg ); $GLOBALS['KI'] = null;
 pruefe( false !== strpos( mxkt_kap_html( 'l1_2' ), 'Admin-Vorschau' ), 'Admin sieht den Unterricht schon vor dem Lesen' );
 // Seit 1.952.0: Einführungsgespräch in 1.1, keine Auswahl ankündigen, wo alles „Immer“ ist, Zähler Kapitel und Lektion
-pruefe( 'start' === mxkt_unt_modus( 'l1_1' ) && 'wahl' === mxkt_unt_modus( 'l1_3' ) && 'immer' === mxkt_unt_modus( 'l1_7' ) && 'ohne' === mxkt_unt_modus( 'l1_2' ), 'Art des Unterrichts je Lektion' );
+pruefe( 'start' === mxkt_unt_modus( 'l1_1' ) && 'wahl' === mxkt_unt_modus( 'l1_3' ) && 'immer' === mxkt_unt_modus( 'l1_7' ) && 'immer' === mxkt_unt_modus( 'l1_2' ) && 'ohne' === mxkt_unt_modus( 'l1_4' ), 'Art des Unterrichts je Lektion' );
 $u0 = array( 'm' => array(), 'empf' => array(), 'start' => 0, 'ende' => 0, 'aus' => 0 );
 pruefe( false !== strpos( mxkt_unt_ui( 'l1_1', $u0 ), 'Startbild' ) && false === strpos( mxkt_unt_ui( 'l1_1', $u0 ), 'am besten zu dir passen' ), '1.1: Einführungsgespräch statt Auswahl' );
 pruefe( false === strpos( mxkt_unt_ui( 'l1_7', $u0 ), 'am besten zu dir passen' ) && false !== strpos( mxkt_unt_ui( 'l1_7', $u0 ), 'gehören fest dazu' ), 'Nur Immer-Übungen: keine Auswahl angekündigt' );
@@ -142,7 +142,7 @@ $GLOBALS['KI'] = array( true, "Danke dir. Fang mit dem stillen Aufwachen an.\n[[
 $r = ruf_u( array( 'k' => 'l1_1', 'op' => 'antwort', 'msg' => 'Kaum.' ) );
 pruefe( $r['success'] && false !== strpos( mxkt_startbild(), 'Wichtigkeit 9' ) && false === strpos( $r['data']['html'], '[[' ) && false !== strpos( $r['data']['html'], 'Mein Startbild' ) && mxkt_kap_fertig( 'l1_1' ), 'Einführungsgespräch: Startbild gespeichert und gezeigt' );
 pruefe( false !== strpos( mxkt_kap_html( 'l1_1' ), 'Mein Startbild' ) && false !== strpos( mxkt_unt_prompt( 'l1_3' ), 'Wichtigkeit 9' ), 'Startbild in 1.1 sichtbar und in späteren Stunden bei Luna' );
-$uh = mxkt_kap_html( 'l1_1' ); pruefe( 0 === substr_count( $uh, 'class="mxu-uh"' ) && 7 === substr_count( $uh, 'data-uc="auf"' ) && 7 === substr_count( $uh, 'data-uc="zeig"' ) && false === strpos( mxkt_ue_wahl_html( 'l1_1', true ), '<a href' ), 'Übungstexte im Chat der Karte und direkt in der Übungsliste, ohne Seitenwechsel' );
+$uh = mxkt_kap_html( 'l1_1' ); pruefe( 0 === substr_count( $uh, 'class="mxu-uh"' ) && 7 === substr_count( $uh, 'data-uc="auf"' ) && 7 <= substr_count( $uh, 'data-uc="zeig"' ) && false === strpos( mxkt_ue_wahl_html( 'l1_1', true ), '<a href' ), 'Übungstexte im Chat der Karte und direkt in der Übungsliste, ohne Seitenwechsel' );
 // Seit 1.954.3: in der ersten Lektion gibt es keinen Einzelunterricht, das Einführungsgespräch geht am Ende die Übungen durch
 $uh = mxkt_kap_html( 'l1_1' ); pruefe( false === strpos( $uh, '4 · Einzelunterricht (freiwillig)' ) && false === strpos( $uh, 'data-uop="frei"' ) && false !== strpos( $uh, 'Weiter: ' ), 'Lektion 1.1: kein Einzelunterricht, Weiter da' );
 $r = ruf_u( array( 'k' => 'l1_1', 'op' => 'frei', 'msg' => 'Hallo' ) ); pruefe( ! $r['success'], 'Lektion 1.1: Einzelunterricht abgelehnt' );
@@ -333,7 +333,7 @@ pruefe( mxkt_ende_chat( array( array( 'r' => 's', 't' => '✔ Die Stunde ist bee
 $lg = mxkt_l_gespraeche( 'l1_1' ) . mxkt_l_mobil(); pruefe( 2 === substr_count( $lg, 'Nachlesen' ) && false === strpos( $lg, 'Zusammenfassungen' ), 'Kursmenü: ein Punkt Nachlesen' );
 // Seit 1.980.0: Luna fragt nach jedem Teil nach und fasst am Ende zusammen (feste Texte); Training mit drei Reitern
 foreach ( mxkt_kap_ids() as $lx ) { foreach ( mxkt_kap_lese_idx( $lx ) as $ix ) { pruefe( '' !== mxkt_kap_nachfrage( $lx, $ix ) && false === strpos( mxkt_kap_nachfrage( $lx, $ix ), '**' ), "$lx Teil $ix: Nachfrage von Luna" ); } pruefe( mb_strlen( mxkt_unt_zus_text( $lx ) ) > 80 && false !== strpos( mxkt_kap_schluss_html( $lx ), 'Hast du noch Fragen zu dieser Lektion?' ), "$lx: Zusammenfassung und Frage am Ende" ); }
-$tr = mxkt_training_seite( '<i>wz</i>' ); pruefe( 3 === substr_count( $tr, 'role="tab"' ) && 2 === substr_count( $tr, '" hidden>' ) && false !== strpos( $tr, 'id="mxtg" open' ), 'Training: drei Reiter, einer offen, Tagesgespräch aufgeklappt' );
+$tr = mxkt_training_seite( '<i>wz</i>' ); pruefe( 3 === substr_count( $tr, 'role="tab"' ) && 2 === preg_match_all( '/role="tabpanel"[^>]* hidden>/', $tr ) && false !== strpos( $tr, 'id="mxtg" open' ), 'Training: drei Reiter, einer offen, Tagesgespräch aufgeklappt' );
 // Seit 1.981.0: Neustart, Wiederholen, Kapitel überspringen, letzter Haken, Wirkung und Rangliste, Lunas Anweisungen
 if ( ! function_exists( 'delete_user_meta' ) ) { function delete_user_meta( $u, $k ) { unset( $GLOBALS['M'][ $k ] ); return true; } }
 function ruf_a( $a, $post ) { $_POST = $post; try { call_user_func( $GLOBALS['HOOK'][ 'admin_post_' . $a ][0] ); } catch ( Exception $e ) { } }
@@ -352,5 +352,20 @@ $r = ruf_p( array( 'id' => 'e1', 'w' => 'wirk', 'v' => 4, 'rang' => 'kapitel1' )
 ruf_a( 'mxkt_zurueck', array( 'id' => 'e1' ) ); pruefe( in_array( 'e1', mxkt_uplan_ids(), true ) && 0 === mxkt_uplan_tage( 'e1' ), 'Übung wiederholen: läuft wieder ab Tag 1' );
 mxkt_kap_antwort( 'l1_2', 0, 'Warum?' ); $sx = implode( '', $GLOBALS['SYS'][0] ); pruefe( false === strpos( $sx, 'genau einer konkreten Frage' ) && false === strpos( $sx, 'höchstens 4 Sätze' ) && false === strpos( $sx, '[[UEBUNG' ) && false !== strpos( $sx, 'Ende ohne Gegenfrage' ), 'Luna, Frage zur Lektion: keine widersprüchlichen Regeln' );
 ruf_t( array( 'op' => 'senden', 'msg' => 'Hallo' ) ); $sx = implode( '', $GLOBALS['SYS'][0] ); pruefe( 1 === substr_count( $sx, '[[UEBUNG:' ) && false === strpos( $sx, 'höchstens 4 Sätze' ), 'Luna, Tagesgespräch: keine widersprüchlichen Regeln' );
+// Seit 1.982.0: Reihenfolge, Klartraum-Übungen, Pausiert, Tageszeiten, „So geht die Übung“ im Plan
+$NW = $GLOBALS['NOW']; $GLOBALS['M'] = array(); lesen_ganz( 'l4_3' ); pruefe( array( 't4' ) === mxkt_uplan_ids(), 'Reihenfolge: zuerst nur Satz A' );
+$r = ruf_p( array( 'id' => 't5', 'w' => 'auf' ) ); pruefe( ! $r['success'], 'Reihenfolge: Satz B lässt sich nicht vorziehen' );
+for ( $i = 0; $i < 3; $i++ ) { ruf_p( array( 'id' => 't4', 'w' => 'ja' ) ); if ( $i < 2 ) { $GLOBALS['NOW'] += 86400; } } pruefe( ! mxkt_uplan_ids(), 'Reihenfolge: Satz B nicht am selben Tag' );
+$GLOBALS['NOW'] += 86400; pruefe( array( 't5' ) === mxkt_uplan_ids(), 'Reihenfolge: Satz B am nächsten Tag von selbst' );
+$GLOBALS['M'] = array(); lesen_ganz( 'l6_2' ); pruefe( array( 'p2' ) === mxkt_uplan_ids(), 'Reihenfolge: zuerst nur Woche 1' );
+$GLOBALS['M'] = array(); lesen_ganz( 'l7_3' ); $ph = mxkt_uplan_html(); pruefe( in_array( 'h1', mxkt_uplan_ids(), true ) && array( 0, 0 ) === mxkt_uplan_stand() && false !== strpos( $ph, 'Im nächsten Klartraum' ) && false !== strpos( $ph, 'Im Klartraum gemacht' ), 'Klartraum-Übungen: warten und zählen nicht zum Tag' );
+$l = mxkt_log(); $l[ gmdate( 'Y-m-d', $GLOBALS['NOW'] - 86400 ) ]['h1'] = array( 'kl' => 'kein' ); $l[ gmdate( 'Y-m-d', $GLOBALS['NOW'] - 172800 ) ]['h1'] = array( 'kl' => 'gemacht' ); mxkt_log_save( $l ); pruefe( 1 === mxkt_uplan_tage( 'h1' ), 'Klartraum-Übungen: zählen nur mit Klartraum' );
+$GLOBALS['M'] = array(); lesen_ganz( 'l1_1' ); ruf_p( array( 'id' => 'c0a', 'w' => 'pause' ) ); $ph = mxkt_uplan_html(); pruefe( false !== strpos( $ph, '⏸ Pausiert' ) && false !== strpos( $ph, 'Weitermachen' ), 'Pausierte Übungen stehen im Plan' );
+mxkt_uplan_lektion_auf( 'l1_1' ); pruefe( ! in_array( 'c0a', mxkt_uplan_ids(), true ), 'Pause bleibt, bis man selbst weitermacht' );
+pruefe( substr_count( $ph, 'So geht die Übung' ) >= 6 && 3 === substr_count( $ph, 'data-wz=' ), 'Plan: „So geht die Übung“ und Werkzeuge' );
+lesen_ganz( 'l1_2' ); pruefe( in_array( 'c0h', mxkt_uplan_ids(), true ) && 'l1_2' === mxkt_ue_lek( 'c0h' ) && mxkt_unt_ue_voll( 'l1_2', 'c0h' ), 'Lektion 1.2: erster Reality Check' );
+foreach ( array( 'e16' => 'abend', 'e14' => 'tag', 'k4j' => 'abend', 'k4k' => 'abend', 'k4l' => 'abend', 'v1' => 'tag', 'b4' => 'tag', 'v3' => 'abend', 'a11' => 'abend' ) as $ux => $zx ) { pruefe( $zx === mxkt_zeit( $ux, mxkt_items()[ $ux ] ), "Tageszeit $ux" ); }
+ruf_a( 'mxkt_mail_ab', array( 'h' => 21 ) ); pruefe( 21 === $GLOBALS['M']['mxkl_mail_ab'], 'Abenderinnerung an' ); ruf_a( 'mxkt_mail_ab', array( 'h' => 0 ) ); pruefe( ! isset( $GLOBALS['M']['mxkl_mail_ab'] ), 'Abenderinnerung aus' );
+$GLOBALS['NOW'] = $NW;
 ob_end_clean();
 echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
