@@ -174,6 +174,9 @@ function mxtb_gruppen_def() {
 				'Krankheit', 'Wetter' ) ),
 			'Innen und Gefühl' => array( '🌀', array( 'Einsamkeit', 'Angst', 'Scham', 'Schuld', 'Versagen', 'Kontrollverlust', 'Erinnerung an früher',
 				'Zukunftssorgen', 'Selbstzweifel', 'Perfektionismus', 'Eifersucht' ) ),
+			// seit 1.996.0: dieselben Orte wie im Beobachter bei „Wo“ (ohne Arbeit, Amt und Social Media, die stehen schon in ihren Kategorien)
+			'Orte und Situationen' => array( '📍', array( 'Zuhause', 'Bei anderen zu Hause', 'Unterwegs', 'Im Auto', 'Öffentliche Verkehrsmittel', 'Einkaufen', 'Restaurant / Café', 'Natur',
+				'Arzt / Klinik', 'Telefon', 'Veranstaltung', 'Menschenmenge', 'Urlaub / Reise', 'Im Bett', 'Beim Sport' ) ),
 			'Medien und Gesellschaft' => array( '📱', array( 'Social Media', 'Nachrichten', 'Politik', 'Gesellschaft', 'Werbung', 'Kommentare im Netz',
 				'Online-Vergleich' ) ),
 		),

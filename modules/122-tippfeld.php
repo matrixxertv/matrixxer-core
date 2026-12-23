@@ -264,7 +264,7 @@ function mxtp_recherche_lauf( $key ) {
 // ---------------------------------------------------------------------------
 // Admin (Posteingang, Reiter „Neue Wörter“): „Neu, bitte prüfen“
 // ---------------------------------------------------------------------------
-function mxtp_offen() { $o = array(); foreach ( mxtp_auto() as $art => $l ) { if ( ! isset( mxtp_arten()[ $art ] ) ) { continue; } foreach ( (array) $l as $n => $x ) { if ( 0 === (int) ( $x['ok'] ?? 0 ) && '' === (string) ( $x['gl'] ?? '' ) ) { $o[] = array( 'art' => (string) $art, 'n' => (string) $n ) + (array) $x; } } } usort( $o, function ( $a, $b ) { return (int) ( $b['ts'] ?? 0 ) <=> (int) ( $a['ts'] ?? 0 ); } ); return $o; }
+function mxtp_offen() { $o = array(); foreach ( mxtp_auto() as $art => $l ) { if ( ! isset( mxtp_arten()[ $art ] ) ) { continue; } $ix = mxtp_index( $art ); foreach ( (array) $l as $n => $x ) { if ( isset( $ix[ $n ] ) && 0 === (int) ( $x['ok'] ?? 0 ) ) { continue; } /* steht inzwischen in der festen Liste */ if ( 0 === (int) ( $x['ok'] ?? 0 ) && '' === (string) ( $x['gl'] ?? '' ) ) { $o[] = array( 'art' => (string) $art, 'n' => (string) $n ) + (array) $x; } } } usort( $o, function ( $a, $b ) { return (int) ( $b['ts'] ?? 0 ) <=> (int) ( $a['ts'] ?? 0 ); } ); return $o; }
 function mxtp_admin_html( $n ) {
 	$off = mxtp_offen(); if ( ! function_exists( 'mxap_form_kopf' ) ) { return ''; }
 	$h = '<details class="mxk-card" style="border:2px solid #b8860b;padding:0 14px" open><summary style="cursor:pointer;font-weight:800;font-size:16px;min-height:44px;display:flex;align-items:center;gap:8px;color:#8a6500">Neu, bitte prüfen <span class="mxap-b' . ( $off ? '' : ' n' ) . '">' . count( $off ) . '</span></summary>';
