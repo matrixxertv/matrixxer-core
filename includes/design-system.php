@@ -1365,25 +1365,6 @@ html body .mxfq.mxfq .mxcb-wkk>summary small{color:#4a4630!important}
 html body .mxfq.mxfq .mxcb-wkk>summary em{background:#f1e2b4!important;color:#2a1c00!important}
 html body .mxfq.mxfq .mxfq-a,html body .mxfq.mxfq .mxfq-a *{color:#1a1530!important}
 html body .mxfq.mxfq .mxcb-fl{color:#4a4630!important}
-/* 1.574.35 Traumdeutung: kein lila Rahmen, Luft am Rand, ruhige Ueberschriften, Eingaben und Analysen in Creme */
-/* 1.581.2 Traumdeutung: Mentor-Portal-Optik (dunkles Violett, Lila-Rand, helle Schrift), ueberall gleich lesbar */
-html body #mxtd.mxk-card{border:1.5px solid rgba(179,136,255,.75)!important;background:linear-gradient(180deg,#1b1048,#0e0a26)!important;box-shadow:0 0 22px rgba(150,100,255,.25)!important;margin:0!important;padding:18px!important;border-radius:20px!important;color:#fff!important}
-html body #mxtd h3{margin:0 0 6px!important;font-family:Georgia,"Times New Roman",serif!important;font-size:22px!important;font-weight:700!important;line-height:1.25!important;color:#fff!important}
-html body #mxtd h3 .mxk-small{font-family:inherit!important;font-size:12.5px!important;font-weight:700!important;color:#cfc6ff!important}
-html body #mxtd h4{margin:18px 0 8px!important;font-size:16px!important;font-weight:800!important;color:#f0c862!important}
-html body #mxtd .mxk-small,html body #mxtd p{color:#cfc6ff!important;font-size:14px!important;line-height:1.45!important}
-html body #mxtd textarea{background:#0e0a26!important;border:1px solid rgba(179,136,255,.6)!important;border-radius:14px!important;padding:12px 14px!important;color:#fff!important;font-size:16px!important;box-shadow:0 0 10px rgba(150,100,255,.2)!important}
-html body #mxtd textarea::placeholder{color:#a99fd6!important}
-html body #mxtd .mxtd-bs{gap:10px!important;margin:12px 0 4px!important}
-html body #mxtd .mxtd-bs .mxk-btn{border-radius:999px!important;background:linear-gradient(180deg,#f6dc8c,#dcb04a)!important;color:#2a1c00!important;border:0!important}
-html body #mxtd .mxtd-bs .mxk-btn.mxk-btn2{background:transparent!important;color:#fff!important;border:1px solid rgba(179,136,255,.7)!important}
-html body #mxtd .mxtd-u,html body .mxnn #mxtd .mxtd-u{background:linear-gradient(135deg,#7c4dff,#5b35d6)!important;border:0!important;color:#fff!important}
-html body #mxtd .mxtd-a,html body .mxnn #mxtd .mxtd-a{background:#1b1442!important;border:1px solid rgba(179,136,255,.4)!important;color:#fff!important}
-html body #mxtd .mxtd-i{color:#a99fd6!important}
-html body #mxtd details.mxtd-an{background:#120c2e!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important}
-html body #mxtd details.mxtd-an>summary,html body #mxtd details.mxtd-an>summary *{color:#fff!important;font-size:15px!important;font-weight:700!important;line-height:1.4!important}
-html body #mxtd details>summary{color:#f0c862!important}
-html body #mxtd a{color:#f0c862!important}
 /* 1.581.3 Knopf "Diesen Traum deuten": Lila (Mentor Portal), weisse Schrift, auch bei Maus drueber und Fokus gut lesbar */
 html body .mxnn .mxnn-gh.mxnn-dtbtn,html body .mxnn-sh .mxnn-gh.mxnn-dtbtn,html body .mxnn-dt .mxnn-gh.mxnn-dtbtn{background:linear-gradient(135deg,#7c4dff,#5b35d6)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;box-shadow:0 0 14px rgba(150,100,255,.35)!important}
 html body .mxnn .mxnn-gh.mxnn-dtbtn:is(:hover,:focus,:active),html body .mxnn-sh .mxnn-gh.mxnn-dtbtn:is(:hover,:focus,:active),html body .mxnn-dt .mxnn-gh.mxnn-dtbtn:is(:hover,:focus,:active){background:linear-gradient(135deg,#9468ff,#6a45ea)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#f0c862!important}
@@ -1670,20 +1651,6 @@ html.mxapp:not(.mxapp-web) body #mxfv-ov,html.mxapp:not(.mxapp-web) body .mxbn-s
 html.mxapp:not(.mxapp-web) body #mxfv-ov .mxfv-c{height:calc(100dvh - 66px - 5dvh)!important}
 html body .mxnn-sh .mxnn-sb.mxnn-sb{background:#f3effd!important}
 html body .mxnn-sh .mxnn-sb.mxnn-sb :is(p,small,.mxk-small,.mxnn-info):not(#mxtd *){color:#4a3a85!important;-webkit-text-fill-color:#4a3a85!important}
-html body #mxtd#mxtd.mxk-card{background:#f8f5ff!important;border:1px solid #cfc3f2!important;box-shadow:none!important;color:#2a1a5c!important}
-html body #mxtd#mxtd h3,html body #mxtd#mxtd h3 .mxk-small{color:#2a1a5c!important;-webkit-text-fill-color:#2a1a5c!important}
-html body #mxtd#mxtd h4,html body #mxtd#mxtd details>summary,html body #mxtd#mxtd a{color:#5b3fc4!important;-webkit-text-fill-color:#5b3fc4!important}
-html body #mxtd#mxtd .mxk-small,html body #mxtd#mxtd p{color:#4a3a85!important;-webkit-text-fill-color:#4a3a85!important}
-html body #mxtd#mxtd textarea{background:#fff!important;border:1px solid #cfc3f2!important;box-shadow:none!important;color:#2a1a5c!important;-webkit-text-fill-color:#2a1a5c!important}
-html body #mxtd#mxtd textarea::placeholder{color:#7a6fa8!important;-webkit-text-fill-color:#7a6fa8!important}
-html body #mxtd#mxtd .mxtd-bs .mxk-btn{background:#6d4fd0!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
-html body #mxtd#mxtd .mxtd-bs .mxk-btn.mxk-btn2{background:#ddd3f7!important;color:#2a1a5c!important;-webkit-text-fill-color:#2a1a5c!important;border:0!important}
-html body #mxtd#mxtd .mxtd-u,html body .mxnn #mxtd#mxtd .mxtd-u{background:#6d4fd0!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
-html body #mxtd#mxtd .mxtd-a,html body .mxnn #mxtd#mxtd .mxtd-a{background:#fff!important;border:0!important;color:#2a1a5c!important;-webkit-text-fill-color:#2a1a5c!important}
-html body #mxtd#mxtd .mxtd-i{color:#7a6fa8!important}
-html body #mxtd#mxtd details.mxtd-an{background:#fff!important;border:0!important;box-shadow:0 1px 0 #e4dcf8;color:#2a1a5c!important}
-html body #mxtd#mxtd details.mxtd-an>summary,html body #mxtd#mxtd details.mxtd-an>summary *{color:#2a1a5c!important;-webkit-text-fill-color:#2a1a5c!important;font-size:15px!important;font-weight:700!important}
-html body #mxtd#mxtd details.mxtd-an .mxk-small{color:#6a5fa0!important;-webkit-text-fill-color:#6a5fa0!important}
 html body .mxum-ov .mxum-sh .mxum-g .mxum-t .mxum-vl{display:grid;gap:6px;margin:10px 0 0;padding:0;list-style:none;text-align:left}
 html body .mxum-ov .mxum-sh .mxum-g .mxum-t .mxum-vl li{margin:0;padding:0;font-size:.8rem;font-weight:600;line-height:1.3;color:#ece6ff;-webkit-text-fill-color:#ece6ff}
 /* 1.592.0 Atmen: Wochenplan selbst ändern ordentlich (eine Zeile je Tageszeit, Tage aufklappbar, Speichern immer sichtbar) */

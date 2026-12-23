@@ -105,6 +105,7 @@ function setze(){
   if(!fertig(b))return;
   var nx=b.nextElementSibling;if(nx&&nx.classList&&nx.classList.contains('mxmd-b')&&nx.__b===b)return;
   if(b.__mxmd&&b.__mxmd.parentNode)return;
+  if(b.closest('.mxtd-an'))return;
   var k=document.createElement('button');k.type='button';k.className='mxmd-b';k.textContent='⚑ Falsch?';k.title='Etwas stimmt nicht? Hier melden';k.__b=b;
   k.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();oeffne(b,bereich(b,s))});
   b.__mxmd=k;

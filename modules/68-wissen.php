@@ -898,20 +898,22 @@ function mxw_erfahrung_regel() {
 		. "Zweifelt die Person, nimm es ernst und lade sie ein, es selbst zu erleben, ohne es kleiner zu machen. Bei akuter Not (Selbstgefährdung, medizinischer Notfall) bleibt die Fürsorge, wie sie sonst in diesem Gespräch geregelt ist.";
 }
 function mxw_claude( $system, $messages, $max = 1400, $tag = 'wissen' ) {
+	// Endung „:hilfe“ (seit 1.998.0): kleiner Hilfsaufruf eines Bereichs (z. B. Suchwörter finden). Kosten zählen zum Bereich, die langen Gesprächsregeln kommen nicht mit.
+	$hilfe = ':hilfe' === substr( (string) $tag, -6 ); if ( $hilfe ) { $tag = substr( (string) $tag, 0, -6 ); }
 	// Grundwissen über die Stimmen im Kopf in alle Gesprächs-Prompts (nicht in Hilfsaufrufe wie Suche, Essensplan, Tippfeld)
-	if ( in_array( $tag, array( 'durchlauf', 'aspekte', 'trigger', 'wandel', 'klartraum', 'wissen', 'flux', 'analyse', 'traumdeutung', 'stress', 'mxzt_system' ), true ) ) {
+	if ( ! $hilfe && in_array( $tag, array( 'durchlauf', 'aspekte', 'trigger', 'wandel', 'klartraum', 'wissen', 'flux', 'analyse', 'traumdeutung', 'stress', 'mxzt_system' ), true ) ) {
 		$sw = 'analyse' === $tag ? mxw_stimmen_wissen_text() : mxw_stimmen_wissen(); // die Analyse ist kein Gespräch: Wissen ja, Gesprächsführung nein
 		if ( is_string( $system ) ) { $system .= $sw; }
 		elseif ( is_array( $system ) && isset( $system[0] ) ) { if ( is_array( $system[0] ) ) { if ( ! empty( $system[0] ) ) { $system[0][0] = (string) $system[0][0] . $sw; } } else { $system[0] = (string) $system[0] . $sw; } }
 	}
 	// Stimme (seit 1.878.0): feste Regel in alle Gesprächs-Anweisungen (Alma, Luna, Cognitus, FLUX, Analyse, Traumdeutung ...): aus der Erfahrung von Nicki & Jonathan, klar, ohne Beleg-Hinweise
-	if ( ! in_array( (string) $tag, array( 'tippfeld', 'finden', 'admin', 'lebensmittel', '' ), true ) ) {
+	if ( ! $hilfe && ! in_array( (string) $tag, array( 'tippfeld', 'finden', 'admin', 'lebensmittel', '' ), true ) ) {
 		$er = mxw_erfahrung_regel();
 		if ( is_string( $system ) ) { $system .= $er; }
 		elseif ( is_array( $system ) && isset( $system[0] ) ) { if ( is_array( $system[0] ) ) { if ( ! empty( $system[0] ) ) { $system[0][0] = (string) $system[0][0] . $er; } } else { $system[0] = (string) $system[0] . $er; } }
 	}
 	// Privatsphäre (seit 1.758.0): feste Regel in alle Gesprächs-Anweisungen, nichts Privates von Nicki, Jonathan oder anderen weitergeben
-	if ( function_exists( 'mxpv_regel_fuer' ) ) {
+	if ( ! $hilfe && function_exists( 'mxpv_regel_fuer' ) ) {
 		$pv = mxpv_regel_fuer( $tag );
 		if ( '' !== $pv ) {
 			if ( is_string( $system ) ) { $system .= $pv; }

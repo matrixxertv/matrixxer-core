@@ -134,17 +134,17 @@ pruefe( 28 === count( $bb ) && 'n' === $bb[27]['c'] && 1 === $bb[27]['kl'] && 1 
 // Mittagsschlaf-Traum: Knopf in der Karte Tag, immer sichtbarer "+ Traum" auf Heute, Formular mit vorgewählter Zeit (alle Ansichten)
 $js = file_get_contents( dirname( __DIR__ ) . '/modules/107-nachtlabor-neu.php' );
 pruefe( false !== strpos( $js, 'Mittagsschlaf-Traum eintragen' ) && false !== strpos( $js, 'traumForm(null,"mittag")' ), 'Knopf Mittagsschlaf-Traum eintragen öffnet das Formular mit Mittagsschlaf' );
-pruefe( 1 === substr_count( $js, 'zb=btn("mxnn-pr mxnn-zn","")' ) && 1 === substr_count( $js, 'zb.appendChild(el("b","","Eintrag machen"))' ), 'Eintrag machen steht oben auf Heute (neue und bisherige Ansicht)' );
-pruefe( false === strpos( $js, 'band("Immer dabei"' ) && false !== strpos( $js, 'kachel(g1,fa[4],"💬","Meine Intention"' ) && false !== strpos( $js, 'kachel(g3,fa[4],"🌀","Hypnose"' ) && false !== strpos( $js, 'fk.appendChild(g3)' ) && false === strpos( $js, 'Mein Nacht-Kreis' ) && false === strpos( $js, 'Jetzt dran' ), 'Nachtlabor ohne Tageszeiten: Intention, Zeichen und Hypnose stehen in der Fokus-Karte, egal welcher Fokus' );
-pruefe( false !== strpos( $js, 'kachel(g1,fa[4],"🪜","Meine Stufen"' ) && false !== strpos( $js, 'NK==="stufen"' ) && false !== strpos( $js, 'nacht2();weg2()}' ) && false !== strpos( $js, 'if(!MG)P.appendChild(g);' ), 'Die Stufen des gewählten Fokus stehen im Fokus-Block, die vier Wege-Kacheln unten entfallen' );
+pruefe( 1 === substr_count( $js, 'zb.appendChild(el("b","","Eintrag machen"))' ) && 1 === preg_match( '/zb=btn\("mxnn-pr mxnn-zn[^"]*",""\)/', $js ), 'Eintrag machen steht oben auf Heute' );
+pruefe( false === strpos( $js, 'band("Immer dabei"' ) && 1 === preg_match( '/kachel\(g\d,fa\[4\],"💬","Meine Intention"/u', $js ) && 1 === preg_match( '/kachel\(g\d,fa\[4\],"🌀","Hypnose"/u', $js ) && false === strpos( $js, 'Mein Nacht-Kreis' ), 'Nachtlabor ohne Tageszeiten: Intention und Hypnose stehen in der Fokus-Karte, egal welcher Fokus' );
+pruefe( 1 === preg_match( '/kachel\(g\d,fa\[4\],"🪜","Meine Stufen"/u', $js ) && false !== strpos( $js, 'NK==="stufen"' ), 'Die Stufen des gewählten Fokus stehen im Fokus-Block' );
 pruefe( false !== strpos( $js, '.mxnn-k3{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}' ), 'Desktop: je Reihe drei gleich große Kacheln über die ganze Breite' );
 pruefe( 2 === substr_count( $js, 'wn=[neu?(w0||"nacht"):(d.wann||"nacht")]' ) && false !== strpos( $js, 'traumForm2(d,w0,a0)' ) && false !== strpos( $js, 'traumForm(null,"","astral_v")' ), 'Beide Formulare übernehmen die vorgewählte Zeit' );
 pruefe( 2 === substr_count( $js, 'mittag(b)' ), 'Karte Tag zeigt den Knopf in beiden Ansichten' );
 
 pruefe( 2 === substr_count( $js, '"02:30","03:00"' ), 'Bettzeit für den Wecker-Plan reicht bis 03:00 (beide Auswahlen im Nachtlabor)' );
 $fz = file_get_contents( dirname( __DIR__ ) . '/modules/112-fortschritt-zentral.php' ); pruefe( false !== strpos( $fz, "'02:30', '03:00'" ), 'Bettzeit im Fortschritt reicht bis 03:00' );
-pruefe( false !== strpos( $js, 'select",\"mxnn-sel"),AR=' ) || false !== strpos( $js, 'sa=el("select","mxnn-sel"),AR=' ), 'Art ist ein Auswahlfeld (spart Platz)' );
-pruefe( false !== strpos( $js, 'soon?"Bald verfügbar":"Frage dein Traumjournal"' ) && false !== strpos( $js, 'if(!breit()||!DEU)P.appendChild(deuKarte())' ), 'Deutung steht oben; ohne Admin-Zugang steht dort Bald verfügbar' );
+pruefe( false !== strpos( $js, '"Nach Art"' ) && false !== strpos( $js, '"Nach Datum"' ) && false !== strpos( $js, 'sap=el("div","mxnn-map")' ), 'Filter nach Datum und Art als zwei Knöpfe, Art mehrfach wählbar' );
+pruefe( false !== strpos( $js, 'soon?"Bald verfügbar":"Frage dein Traumjournal"' ) && false !== strpos( $js, 'P.appendChild(dk)}else lk0.appendChild(deuKarte())' ), 'Luna steht ganz oben; ohne Zugang zur Traumdeutung steht dort Bald verfügbar' );
 pruefe( false !== strpos( $js, 'bd.appendChild(el("p","mxnn-lb","Überschrift (freiwillig)"));bd.appendChild(ti);' ) && false === strpos( $js, 'mw.appendChild(ti)' ) && false !== strpos( $js, 'if(!neu||ti.value.trim())p.titel=ti.value.trim();' ), 'Überschrift steht sichtbar im Traum-Formular und wird immer mitgeschickt' );
 $mr = file_get_contents( __DIR__ . '/../modules/105-morgenrunde.php' );
 pruefe( false !== strpos( $mr, 'function mxmr_titel_setzen' ) && false !== strpos( $mr, 'Überschrift (freiwillig)' ) && false !== strpos( $mr, "'titel' => \$ti" ) && false !== strpos( $mr, 'titel:tt2' ), 'Morgenrunde: Überschrift beim Traum eintragen und speichern' );
@@ -152,7 +152,7 @@ $wi = mxnn_wege_aus( array( 'ia' => 7, 'iwt' => 3 ) ); pruefe( $wi['klar']['s'][
 $nl = file_get_contents( __DIR__ . '/../modules/80-nachtlabor.php' );
 pruefe( false !== strpos( $js, 'IN3.appendChild(ir)' ) && false === strpos( $js, 'mxnn-twh","✍️ Traum festhalten"' ) && false !== strpos( $js, '#mxnn-intro .mxnn-ir' ), 'Nachtlabor: die zwei Buttons sitzen in der Einführungskachel, ganz unten, außerhalb des Zuklapp-Teils' );
 pruefe( false !== strpos( $js, '.mxnn .mxnn-rs{margin-bottom:12px}' ), 'Nachtlabor: Abstand zwischen Fokus wählen und Mein Fokus' );
-pruefe( false !== strpos( $js, '"wk","📝","Wochenrückblick"' ) && false !== strpos( $js, 'wk:RWK' ) && false !== strpos( $js, 'id="mxnn-rb"' ) && false !== strpos( $js, 'zi.value="nn"' ), 'Nachtlabor: Wochenrückblick als Kachel im Überblick (Karte mit dem bestehenden Formular)' );
+pruefe( false !== strpos( $js, 'wk:RWK' ) && false !== strpos( $js, 'id="mxnn-rb"' ) && false !== strpos( $js, 'zi.value="nn"' ), 'Nachtlabor: Wochenrückblick öffnet als Karte mit dem bestehenden Formular' );
 pruefe( false !== strpos( $nl, "'nn' => 'rb'" ) && false !== strpos( $nl, "'nn' === sanitize_key" ), 'Wochenrückblick: nach dem Speichern zurück ins neue Nachtlabor, Karte wieder offen' );
 echo $fehler ? count( $fehler ) . " FEHLER:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Nachtlabor neu, $zahl Prüfungen)\n";
 exit( $fehler ? 1 : 0 );

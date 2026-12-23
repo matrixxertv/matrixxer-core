@@ -501,7 +501,7 @@ function mxfv_q_alma_archiv( $uid, $add ) {
 	foreach ( mxfv_liste_meta( $uid, 'mxtd_analysen' ) as $a ) {
 		if ( ! is_array( $a ) ) { continue; }
 		$ts = is_string( $a['ts'] ?? null ) ? (int) strtotime( $a['ts'] ) : (int) ( $a['ts'] ?? 0 );
-		$add( 'nl', 'Traumdeutung', $ts, '', trim( (string) ( $a['titel'] ?? '' ) . "\n" . (string) ( $a['frage'] ?? '' ) . "\n" . (string) ( $a['text'] ?? '' ) ), function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'nachtlabor' ) ) : '' );
+		$add( 'nl', 'Traumdeutung', $ts, '', trim( (string) ( $a['titel'] ?? '' ) . "\n" . (string) ( $a['frage'] ?? '' ) . "\n" . (string) ( $a['text'] ?? '' ) . "\n" . implode( "\n", array_map( function ( $x ) { return is_array( $x ) ? implode( "\n", array_map( 'strval', $x ) ) : ''; }, (array) ( $a['mehr'] ?? array() ) ) ) ), function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'nachtlabor' ) ) : '' );
 	}
 }
 /** Medialität: Übungen mit Notiz und Zielbild */

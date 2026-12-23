@@ -29,7 +29,8 @@ class MxFakeDb {
 	private function finde( $q ) { $f = $this->wo( $q ); $o = array(); foreach ( $this->rows as $r ) { $ok = true; foreach ( $f as $k => $v ) { if ( (string) ( $r[ $k ] ?? '' ) !== (string) $v ) { $ok = false; } } if ( $ok && false !== strpos( $q, "art IN ('astral','astral_v')" ) && ! in_array( $r['art'], array( 'astral', 'astral_v' ), true ) ) { $ok = false; } if ( $ok ) { $o[] = $r; } } return $o; }
 	public function get_row( $q ) { $o = $this->finde( $q ); return $o ? (object) $o[0] : null; }
 	public function get_var( $q ) { $this->letzte = $q; $o = $this->finde( $q ); if ( false !== strpos( $q, 'MAX(id)' ) ) { return $o ? max( array_column( $o, 'id' ) ) : null; } return count( $o ); }
-	public function get_results( $q ) { $this->letzte = $q; return array_map( function ( $r ) { return (object) $r; }, $this->finde( preg_replace( '/ ORDER BY.*$/', '', $q ) ) ); }
+	public function get_results( $q ) { if ( false !== strpos( $q, 'GROUP BY LEFT(tag,7)' ) ) { $o = array(); foreach ( $this->finde( preg_replace( '/ GROUP BY.*$/', '', $q ) ) as $r ) { $r = (array) $r; $k = substr( $r['tag'], 0, 7 ); $o[ $k ] = ( $o[ $k ] ?? 0 ) + 1; } return array_map( function ( $k, $c ) { return (object) array( 'm' => $k, 'c' => $c ); }, array_keys( $o ), $o ); }
+		$this->letzte = $q; return array_map( function ( $r ) { return (object) $r; }, $this->finde( preg_replace( '/ ORDER BY.*$/', '', $q ) ) ); }
 	public function get_col( $q ) { return array( 2026 ); }
 	public function insert( $t, $d ) { $d['id'] = ++$this->nr; $this->rows[ $d['id'] ] = $d; }
 	public function update( $t, $d, $w ) { $this->rows[ $w['id'] ] = $d + $this->rows[ $w['id'] ]; }

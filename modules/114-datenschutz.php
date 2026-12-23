@@ -12,6 +12,7 @@ function mxds_tabellen() {
 	foreach ( array( 'zugang', 'fortschritt' ) as $a ) { $add( 'Kurse: ' . $a, 'mxk_t', $a ); }
 	foreach ( array( 'eintrag', 'tb', 'vorsatz', 'seq' ) as $a ) { $add( 'Träume: ' . $a, 'mxtr_t', $a ); }
 	foreach ( array( 'eintrag', 'antwort' ) as $a ) { $add( '52-Wochen-Programm: ' . $a, 'mxco_t', $a ); }
+	$add( 'Traumdeutungen (ältere)', 'mxtd_t' );
 	$add( 'Zähler', 'mxz_t' );
 	foreach ( array( 'post', 'antw' ) as $a ) { $add( 'Austausch: ' . $a, 'mxax_t', $a ); }
 	$add( 'Likes', 'mxlk_t' );

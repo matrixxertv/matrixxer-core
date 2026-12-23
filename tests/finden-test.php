@@ -267,7 +267,7 @@ p( '' === mxfv_karte(), 'die Karte kommt nur einmal pro Seite' );
 p( false !== strpos( mxfv_kachel_link(), 'finden=1' ), 'Kachel-Link öffnet die Karte' );
 // Zuletzt gesucht wird in der Startansicht gezeigt
 $GLOBALS['M']['mxfv_zuletzt'] = array( 'Verlustangst', 'Mutter' ); $s = mxfv_such_html();
-p( false !== strpos( $s, 'Zuletzt gesucht' ) && false !== strpos( $s, 'data-q="Verlustangst"' ) && false !== strpos( $s, 'Zum Beispiel' ), 'Startansicht mit zuletzt gesucht und Beispielen' );
+p( false !== strpos( $s, 'Zuletzt gesucht' ) && false !== strpos( $s, 'data-q="Verlustangst"' ) && false === strpos( $s, 'Zum Beispiel' ), 'Startansicht mit zuletzt gesucht, ohne Beispiele' );
 
 echo $f ? "FEHLER:\n - " . implode( "\n - ", $f ) . "\n" : "ALLES OK ($z Prüfungen, Such-Logik Finden & Verstehen)\n";
 exit( $f ? 1 : 0 );

@@ -1123,15 +1123,14 @@ function mxkt_html() {
 // Nur mit Zugang zur Traumdeutung (Kauf des Mentor Portals), nichts davon ändert sich für Personen ohne diesen Zugang.
 function mxkt_deutung_html() {
 	if ( ! function_exists( 'mxtd_ok' ) || ! mxtd_ok() ) {
-		return '<div class="mxk-card"><h3 style="margin-top:0">🔮 Traumdeutung mit ' . esc_html( mxkt_name() ) . '</h3><p>Hier deutet ' . esc_html( mxkt_name() ) . ' deine Träume aus deinem Traumjournal. Dieser Teil ist für Mitglieder des Mentor Portals und öffnet bald.</p></div>';
+		return '<div class="mxk-card"><h3 style="margin-top:0">🔮 Traumdeutung mit ' . esc_html( mxkt_name() ) . '</h3><p>Hier deutet ' . esc_html( mxkt_name() ) . ' deine Träume aus deinem Traumjournal. Dieser Teil gehört zum Mentor Portal.</p></div>';
 	}
 	$uid = get_current_user_id();
-	$k = '<div class="mxk-card" style="margin:0 0 12px"><h3 style="margin:0 0 4px">🔮 Traumdeutung mit ' . esc_html( mxkt_name() ) . '</h3><p class="mxk-small" style="margin:0">' . esc_html( mxkt_name() ) . ' kennt dein Traumjournal, deine bisherigen Deutungen und deinen Unterricht. Wähle deine Träume aus und lass sie deuten, oder stelle eine Frage dazu.</p></div>';
 	if ( function_exists( 'mxnn_aktiv' ) && mxnn_aktiv() && function_exists( 'mxnn_html' ) ) {
-		$_GET['nn'] = 'traeume';
-		return $k . mxnn_html();
+		$_GET['nn'] = 'traeume'; $GLOBALS['mxnn_bei_luna'] = 1; // Einstieg mit Luna steht in der Ansicht selbst (seit 1.998.0)
+		return mxnn_html();
 	}
-	return $k . ( function_exists( 'mxtd_panel' ) ? mxtd_panel( $uid ) : '' );
+	return function_exists( 'mxtd_panel' ) ? mxtd_panel( $uid ) : '';
 }
 // Was Luna aus der Traumdeutung weiß: die zuletzt gespeicherten Analysen (Titel, Frage, Anfang der Deutung)
 function mxkt_deutung_wissen() {
@@ -1143,7 +1142,7 @@ function mxkt_deutung_wissen() {
 		$ts = strtotime( (string) ( $a['ts'] ?? '' ) );
 		$o .= '- ' . ( $ts ? wp_date( 'j.n.Y', $ts ) . ': ' : '' ) . (string) ( $a['titel'] ?? '' ) . ( ! empty( $a['frage'] ) ? ' (Frage: ' . mb_substr( (string) $a['frage'], 0, 160 ) . ')' : '' ) . "\n  Deutung: " . mb_substr( preg_replace( '/\s+/u', ' ', (string) ( $a['text'] ?? '' ) ), 0, 500 ) . "\n";
 	}
-	return "\nTRAUMDEUTUNG MIT LUNA: Du bist auch ihre Traumdeuterin. Sie kann ihre Träume im Reiter „Träume deuten“ von dir deuten lassen. Das sind ihre zuletzt gespeicherten Deutungen (du darfst dich darauf beziehen, erfinde aber nichts dazu):\n" . $o;
+	return "\nTRAUMDEUTUNG MIT LUNA: Du bist auch die Traumdeuterin von {{NAME}}: Im Reiter „Träume deuten“ deutest du Träume. Das sind die zuletzt gespeicherten Deutungen (du darfst dich darauf beziehen, erfinde aber nichts dazu):\n" . $o;
 }
 
 // Vorübergehende Sperre eines Kurses (1.862.0): Mitglieder sehen einen Hinweis, Admins kommen weiter durch. Aufheben: Option mxc_sperre_klartraum bzw. mxc_sperre_alma auf 0 setzen.
