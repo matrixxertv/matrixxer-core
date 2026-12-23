@@ -2,11 +2,11 @@
 /**
  * Matrixxer Core: Academy (?ansicht=academy). Eine fertige, feste Wissensbibliothek wie ein Kurs.
  * Bereiche mit nummerierten Lektionen, Fortschritt, "Lektion abgeschlossen" und Vorschlag für die nächste.
- * Die Texte stehen fest im Plugin (90a/90b/90c-academy-*.php) und werden nicht im Backend gepflegt.
+ * Die Texte stehen fest im Plugin (90a/90b/90c/90f-academy-*.php, je Bereich eine Datei) und werden nicht im Backend gepflegt.
  */
 defined( 'ABSPATH' ) || exit;
 
-foreach ( array( '90a-academy-traeume', '90b-academy-astral', '90c-academy-hypnagog', '90d-academy-erweitert', '90e-academy-erweitert2', '90f-academy-dissoziation', '90g-academy-praxis' ) as $mxacd_f ) { require_once __DIR__ . '/' . $mxacd_f . '.php'; }
+foreach ( array( '90a-academy-traeume', '90b-academy-astral', '90c-academy-hypnagog', '90f-academy-dissoziation' ) as $mxacd_f ) { require_once __DIR__ . '/' . $mxacd_f . '.php'; }
 
 function mxacd_sichtbar() { return is_user_logged_in() && ( ! function_exists( 'mxp_hat_zugang' ) || mxp_hat_zugang() ); } // seit 1.722.0 nur noch fuer Kaeufer des Mentor Portals (und Admin)
 // Lightversion: Wer keinen Mentor-Portal-Zugang hat, sieht nur eine Lektion pro Bereich
@@ -21,23 +21,33 @@ function mxacd_bereiche() {
 	$b = array();
 	foreach ( array( 'traeume', 'astral', 'hypnagog', 'dissoziation' ) as $k ) {
 		$f = 'mxacd_c_' . $k;
-		if ( function_exists( $f ) ) { $x = $f(); $x['slug'] = $k; if ( function_exists( 'mxacd_zusatz' ) && ( $zg = mxacd_zusatz( $k ) ) ) { $x['gruppen'][] = $zg; } if ( function_exists( 'mxacd_zusatz2' ) ) { foreach ( mxacd_zusatz2( $k ) as $zg ) { $x['gruppen'][] = $zg; } } if ( function_exists( 'mxacd_zusatz3' ) ) { foreach ( mxacd_zusatz3( $k ) as $zg ) { $x['gruppen'][] = $zg; } } $b[ $k ] = $x; }
-	}
-	// Zu kleine Abschnitte (1 bis 2 Lektionen) mit dem nächsten zusammenlegen, damit keine fast leeren Karten entstehen
-	$zl = array( 'traeume' => array( 'Einstieg', 'Grundkurs', 'Grundkurs' ), 'astral' => array( 'Grundlagen', 'Techniken', 'Grundlagen und Techniken' ) );
-	foreach ( $zl as $k => $m ) {
-		if ( ! isset( $b[ $k ] ) ) { continue; }
-		$neu = array(); $merk = null;
-		foreach ( $b[ $k ]['gruppen'] as $g ) {
-			if ( $m[0] === $g[0] ) { $merk = $g[1]; continue; }
-			if ( null !== $merk && $m[1] === $g[0] ) { $g = array( $m[2], array_merge( $merk, $g[1] ) ); $merk = null; }
-			$neu[] = $g;
-		}
-		if ( null !== $merk ) { array_unshift( $neu, array( $m[0], $merk ) ); }
-		$b[ $k ]['gruppen'] = $neu;
+		if ( function_exists( $f ) ) { $b[ $k ] = $f(); $b[ $k ]['slug'] = $k; }
 	}
 	if ( mxacd_licht() ) { foreach ( $b as $k => $x ) { $fl = mxacd_lektionen( $x ); if ( $fl ) { $l = $fl[0]; unset( $l['nr'], $l['g'] ); $b[ $k ]['gruppen'] = array( array( '', array( $l ) ) ); } } }
 	return $b;
+}
+// Zusammengelegte Lektionen (alt => neu): Abgehaktes und alte Links bleiben gültig
+function mxacd_alias() {
+	return array(
+		'traeume:erinnern' => 'traeume:g1',
+		'traeume:bodyfreeze' => 'traeume:erinnern10',
+		'traeume:checks' => 'traeume:g2',
+		'traeume:stabil' => 'traeume:halten',
+		'traeume:therapie' => 'traeume:angst',
+		'traeume:aktivpassiv' => 'traeume:passiv',
+		'traeume:dreamsharing' => 'traeume:teilen',
+		'astral:falsch' => 'traeume:tarnung',
+		'astral:wbtb' => 'astral:vorbereitung',
+		'astral:schwarzermann' => 'astral:starre',
+		'astral:aufnehmen' => 'astral:rueckkehr',
+		'astral:beweise' => 'astral:forschung',
+		'astral:mindmachine' => 'astral:kristalle',
+		'astral:ziele' => 'astral:andere',
+		'hypnagog:beobachten' => 'hypnagog:verlaengern',
+		'astral:pusteblume' => 'dissoziation:pusteblume',
+		'dissoziation:angst-praxis' => 'dissoziation:angst',
+		'dissoziation:innere-stille' => 'dissoziation:start',
+	);
 }
 // Alle Lektionen eines Bereichs flach, mit laufender Nummer
 function mxacd_lektionen( $b ) {
@@ -50,12 +60,16 @@ function mxacd_erledigt( $uid = 0 ) {
 	$uid = $uid ?: get_current_user_id(); $d = get_user_meta( $uid, 'mxacd_done', true ); $d = is_array( $d ) ? $d : array();
 	$alt = get_user_meta( $uid, 'mxnl_done', true );
 	if ( is_array( $alt ) ) { foreach ( $alt as $i ) { $i = (int) $i; if ( $i >= 1 && $i <= 8 ) { $d[] = 'traeume:g' . $i; } } }
+	$al = mxacd_alias(); foreach ( $d as $i => $k ) { if ( isset( $al[ $k ] ) ) { $d[ $i ] = $al[ $k ]; } }
 	return array_values( array_unique( $d ) );
 }
 function mxacd_setze( $uid, $b, $id, $an ) {
 	$k = $b . ':' . $id;
+	// Zurücknehmen: auch die früheren Einzel-Lektionen, die in dieser aufgegangen sind, sonst bliebe der Haken stehen
+	$vor = array_keys( mxacd_alias(), $k, true );
+	if ( ! $an && $vor ) { $d = get_user_meta( $uid, 'mxacd_done', true ); if ( is_array( $d ) && array_intersect( $d, $vor ) ) { update_user_meta( $uid, 'mxacd_done', array_values( array_diff( $d, $vor ) ) ); } }
 	// Seit 1.503.0: wann eine Lektion abgehakt wurde (user_meta mxacd_zeit), für „gelesen in 30 Tagen“ in Mein Fortschritt
-	$zt = get_user_meta( $uid, 'mxacd_zeit', true ); $zt = is_array( $zt ) ? $zt : array(); if ( $an ) { if ( ! isset( $zt[ $k ] ) ) { $zt[ $k ] = time(); } } else { unset( $zt[ $k ] ); } update_user_meta( $uid, 'mxacd_zeit', $zt );
+	$zt = get_user_meta( $uid, 'mxacd_zeit', true ); $zt = is_array( $zt ) ? $zt : array(); if ( $an ) { if ( ! isset( $zt[ $k ] ) ) { $zt[ $k ] = time(); } } else { unset( $zt[ $k ] ); foreach ( $vor as $v ) { unset( $zt[ $v ] ); } } update_user_meta( $uid, 'mxacd_zeit', $zt );
 	if ( 'traeume' === $b && preg_match( '/^g([1-8])$/', $id, $m ) ) {
 		$a = get_user_meta( $uid, 'mxnl_done', true ); $a = is_array( $a ) ? array_map( 'intval', $a ) : array(); $i = (int) $m[1];
 		$a = $an ? array_values( array_unique( array_merge( $a, array( $i ) ) ) ) : array_values( array_diff( $a, array( $i ) ) );
@@ -128,7 +142,7 @@ function mxacd_css() {
 	. '.mxac .mxac-ik{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0 0 12px;padding:0;border:0;background:transparent;color:#fff!important;text-align:left;cursor:pointer;box-shadow:none}.mxac .mxac-in.zu .mxac-ik{margin:0}.mxac .mxac-it{display:block;min-width:0;flex:1}.mxac .mxac-it .mxac-sub{margin:3px 0 0}.mxac .mxac-ie{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font-size:12.5px;font-weight:800}.mxac .mxac-ie i{font-style:normal;font-size:12px}.mxac .mxac-ib[hidden]{display:none}'
 	. '@media(max-width:700px){.mxac .mxac-ie span{display:none}.mxac .mxac-ie{width:36px;height:36px;padding:0;justify-content:center}.mxac .mxac-ie i{font-size:15px}}'
 	. '@media(min-width:980px){.mxac .mxac-ie{display:none!important}.mxac .mxac-ik{cursor:default}}'
-	. '.mxac .mxac-gg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 14px 12px}.mxac .mxac-gg>:last-child:nth-child(2n+1){grid-column:1/-1}.mxac button.mxac-gk{display:block;width:100%;margin:0;padding:10px 12px;border:3px solid var(--c)!important;border-radius:16px;background:color-mix(in srgb,var(--c) 7%,#fff)!important;color:#1d1740!important;text-align:left;cursor:pointer;box-shadow:none;position:relative;min-width:0}.mxac button.mxac-gk b{display:block;font-size:14.5px;font-weight:800;line-height:1.25;color:inherit;padding-right:18px}.mxac button.mxac-gk small{display:block;font-size:12px;color:#5d5878;margin-top:1px}.mxac button.mxac-gk .mxac-gb{display:block;height:6px;border-radius:99px;background:color-mix(in srgb,var(--c) 18%,#fff);margin:7px 0 3px;overflow:hidden}.mxac button.mxac-gk .mxac-gb i{display:block;height:100%;background:var(--c);border-radius:99px}.mxac button.mxac-gk em{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:#5d5878}.mxac button.mxac-gk:after{content:"▾";position:absolute;right:11px;top:9px;font-size:14px;color:var(--c)}.mxac button.mxac-gk.on,.mxac button.mxac-gk.on:hover,.mxac button.mxac-gk.on:focus{background:var(--c)!important;color:#fff!important}.mxac button.mxac-gk.on small,.mxac button.mxac-gk.on em,.mxac button.mxac-gk.on:after{color:#fff}.mxac button.mxac-gk.on .mxac-gb{background:rgba(255,255,255,.3)}.mxac button.mxac-gk.on .mxac-gb i{background:#fff}.mxac button.mxac-gk.on:after{content:"▴"}.mxac .mxac-p>.mxac-gpn{margin:0 14px 14px}.mxac .mxac-gpn>.mxac-gr{display:none}.mxac .mxac-gpn[hidden]{display:none}.mxac .mxac-gpn>details:first-of-type{margin-top:0}'
+	. '.mxac .mxac-gg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 14px 12px}.mxac .mxac-gg>:last-child:nth-child(2n+1){grid-column:1/-1}.mxac button.mxac-gk{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;margin:0;padding:10px 12px;border:3px solid var(--c)!important;border-radius:16px;background:color-mix(in srgb,var(--c) 7%,#fff)!important;color:#1d1740!important;text-align:left;cursor:pointer;box-shadow:none;position:relative;min-width:0}.mxac button.mxac-gk b{display:block;font-size:14.5px;font-weight:800;line-height:1.25;color:inherit;padding-right:18px}.mxac button.mxac-gk small{display:block;font-size:12px;color:#5d5878;margin-top:1px}.mxac button.mxac-gk .mxac-gb{display:block;height:6px;border-radius:99px;background:color-mix(in srgb,var(--c) 18%,#fff);margin:7px 0 3px;overflow:hidden}.mxac button.mxac-gk .mxac-gb i{display:block;height:100%;background:var(--c);border-radius:99px}.mxac button.mxac-gk em{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:#5d5878}.mxac button.mxac-gk:after{content:"▾";position:absolute;right:11px;top:9px;font-size:14px;color:var(--c)}.mxac button.mxac-gk.on,.mxac button.mxac-gk.on:hover,.mxac button.mxac-gk.on:focus{background:var(--c)!important;color:#fff!important}.mxac button.mxac-gk.on small,.mxac button.mxac-gk.on em,.mxac button.mxac-gk.on:after{color:#fff}.mxac button.mxac-gk.on .mxac-gb{background:rgba(255,255,255,.3)}.mxac button.mxac-gk.on .mxac-gb i{background:#fff}.mxac button.mxac-gk.on:after{content:"▴"}.mxac .mxac-p>.mxac-gpn{margin:0 14px 14px}.mxac .mxac-gpn>.mxac-gr{display:none}.mxac .mxac-gpn[hidden]{display:none}.mxac .mxac-gpn>details:first-of-type{margin-top:0}'
 	. '@media(min-width:700px){.mxac .mxac-gg{grid-template-columns:repeat(3,minmax(0,1fr))}.mxac .mxac-gg>:last-child:nth-child(2n+1){grid-column:auto}.mxac .mxac-gg>:last-child:nth-child(3n+1){grid-column:1/-1}}'
 	. '@media(min-width:980px){.mxac .mxac-p[hidden]{display:none!important}.mxac .mxac-p:has(>.mxac-gg){display:grid;grid-template-columns:300px minmax(0,1fr);column-gap:16px;align-items:start}.mxac .mxac-p:has(>.mxac-gg)>.mxac-ph{grid-column:1/-1}.mxac .mxac-p:has(>.mxac-gg)>.mxk-card{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:20px;align-items:center;margin:14px 14px 14px}.mxac .mxac-p:has(>.mxac-gg)>.mxk-card>p{grid-column:1;grid-row:1}.mxac .mxac-p:has(>.mxac-gg)>.mxk-card>.mxac-st{grid-column:1;grid-row:2;margin:6px 0 0}.mxac .mxac-p:has(>.mxac-gg)>.mxk-card>.mxac-w,.mxac .mxac-p:has(>.mxac-gg)>.mxk-card>.mxac-ach{grid-column:2;grid-row:1/span 2;margin:0;padding:14px 22px;white-space:nowrap}.mxac .mxac-p:has(>.mxac-gg)>.mxac-gg{grid-column:1;grid-row:3;grid-template-columns:minmax(0,1fr);gap:9px;margin:0 0 14px 14px;position:sticky;top:60px}.mxac .mxac-p:has(>.mxac-gg)>.mxac-gg>:last-child:nth-child(n){grid-column:auto}.mxac .mxac-p:has(>.mxac-gg) button.mxac-gk{padding:9px 12px}.mxac .mxac-p:has(>.mxac-gg) button.mxac-gk .mxac-gb{margin:6px 0 2px}.mxac .mxac-p:has(>.mxac-gg)>.mxac-gpn{grid-column:2;grid-row:3;margin:0 14px 14px 0}.mxac .mxac-p:has(>.mxac-gg)>.mxac-gpn>.mxac-gr{display:block;margin:0 0 10px;font-size:15px;letter-spacing:.04em}.mxac .mxac-gpn details.mxac-l>summary{padding:9px 14px}.mxac .mxac-gpn details>.mxac-art{max-width:78ch;padding:0 16px 16px}}'
 	. '@media(min-width:980px){.mxac-top{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:stretch}.mxac .mxac-g{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px;grid-auto-rows:1fr}.mxac a.mxac-pk .mxac-pi{min-height:110px}}'
@@ -171,6 +185,7 @@ JS;
 function mxacd_html( $uid ) {
 	$bs = mxacd_bereiche(); $er = mxacd_erledigt( $uid );
 	$bk = isset( $_GET['b'] ) ? sanitize_key( wp_unslash( $_GET['b'] ) ) : ''; $id = isset( $_GET['l'] ) ? sanitize_key( wp_unslash( $_GET['l'] ) ) : '';
+	$al = mxacd_alias(); if ( isset( $al[ $bk . ':' . $id ] ) ) { list( $bk, $id ) = explode( ':', $al[ $bk . ':' . $id ] ); } // alter Link auf eine zusammengelegte Lektion
 	if ( '' !== $bk && isset( $bs[ $bk ] ) && function_exists( 'mxcs_ans_log' ) ) { mxcs_ans_log( $uid, 'acd:' . $bk ); } // Statistik: Kurs angesehen
 	$ges = 0; $fer = 0; $g = '<div class="mxac-g" id="mxac-g">'; $pn = '';
 	foreach ( $bs as $b ) {
@@ -226,14 +241,7 @@ function mxacd_bereich_html( $b, $er, $offen = '' ) {
 	}
 	if ( $karten ) { $h .= '<div class="mxac-gg">' . $gk . '</div>'; }
 	$h .= $gp;
-	return $h . mxacd_achtung( $b );
-}
-function mxacd_achtung( $b ) {
-	return ''; // Sicherheitshinweise kommen gebündelt in einen eigenen Reiter (später); die Texte bleiben in den Bereichsdateien unter 'achtung'
-	if ( empty( $b['achtung'] ) ) { return ''; }
-	$h = '<div class="mxac-ach"><b>⚠️ Worauf du achten solltest</b>';
-	foreach ( (array) $b['achtung'] as $p ) { $h .= '<p>' . esc_html( $p ) . '</p>'; }
-	return $h . '</div>';
+	return $h;
 }
 
 // Kachel auf der Übersicht, auf dem Handy und in der App (nach dem Nachtlabor)

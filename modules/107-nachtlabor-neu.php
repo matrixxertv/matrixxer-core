@@ -407,7 +407,7 @@ function mxnn_techniken() {
 	);
 	$b = function_exists( 'mxacd_bereiche' ) ? (array) mxacd_bereiche() : array();
 	// Quellen: Bereich, Lektion, Gruppe. Techniken aus allen passenden Academy-Lektionen, damit es nur eine Quelle gibt.
-	$q = array( 'erinnern' => array( array( 'traeume', 'erinnern10', 'Traumerinnerung' ) ), 'klar' => array( array( 'traeume', 'techniken', 'Einleiten' ), array( 'traeume', 'checks', 'Im Alltag' ), array( 'traeume', 'halten', 'Stabilisieren' ) ),
+	$q = array( 'erinnern' => array( array( 'traeume', 'erinnern10', 'Traumerinnerung' ) ), 'klar' => array( array( 'traeume', 'techniken', 'Einleiten' ), array( 'traeume', 'g2', 'Im Alltag' ), array( 'traeume', 'halten', 'Stabilisieren' ) ),
 		'hypno' => array( array( 'hypnagog', 'techniken', 'Beim Einschlafen wach bleiben' ) ), 'astral' => array( array( 'astral', 'techniken', 'Austritt' ), array( 'astral', 'methoden', 'Weitere Wege' ), array( 'dissoziation', 'techniken', 'Einstieg: Loslassen' ) ) );
 	foreach ( $roh as $f => $l ) { foreach ( $l as $i => $t ) { $roh[ $f ][ $i ] = array( $t[0], $t[1], $t[2] ?? '', 'erinnern' === $f ? 'Beim Aufwachen und Einschlafen' : '' ); } }
 	foreach ( $q as $f => $quellen ) {
@@ -420,7 +420,7 @@ function mxnn_techniken() {
 }
 function mxnn_tech_links() {
 	if ( ! function_exists( 'mxacd_url' ) || ! function_exists( 'mxacd_sichtbar' ) || ! mxacd_sichtbar() ) { return array(); }
-	return array( 'erinnern' => mxacd_url( 'traeume', 'erinnern' ), 'klar' => mxacd_url( 'traeume', 'techniken' ), 'hypno' => mxacd_url( 'hypnagog', 'techniken' ), 'astral' => mxacd_url( 'astral', 'techniken' ) );
+	return array( 'erinnern' => mxacd_url( 'traeume', 'erinnern10' ), 'klar' => mxacd_url( 'traeume', 'techniken' ), 'hypno' => mxacd_url( 'hypnagog', 'techniken' ), 'astral' => mxacd_url( 'astral', 'techniken' ) );
 }
 // Solange noch niemand gewählt hat: erst erinnern lernen, ab 5 notierten Träumen Klartraum
 function mxnn_fokus_std( $uid, $er = null ) {
