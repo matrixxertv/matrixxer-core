@@ -754,9 +754,9 @@ function mxan_karte_html( $zurueck, $bud = false ) {
 		. '<div class="mxan-lese"><h3>👣 So geht’s</h3><ol><li><b>Freigeben:</b> Du wählst direkt auf der Seite aus, was Alma lesen darf.</li><li><b>Starten:</b> Ein Tipp auf den goldenen Knopf. Alma braucht etwa eine Minute.</li><li><b>Lesen:</b> „Das Wichtigste“ steht oben, die übrigen Karten klappst du auf.</li><li><b>Dranbleiben:</b> Eine neue Analyse kannst du jederzeit starten. Am meisten siehst du nach ein bis zwei Wochen mit neuen Einträgen.</li></ol></div>'
 		. '<div class="mxan-lese"><h3>🔒 Deine Daten</h3><p>Alma ist eine KI. Damit sie schreiben kann, werden genau die Bereiche, die du freigibst, an die KI Claude gesendet, sonst nichts. Gelesen werden Einträge der letzten 120 Tage, Träume auch ältere.</p><p>Andere Mitglieder sehen deine Analysen nicht. Du kannst jede Freigabe zurücknehmen und jede Analyse löschen.</p><p>Eine Analyse wird von deiner Gesprächszeit abgezogen.</p></div>'
 		. '<div class="mxan-lese breit"><h3>💡 Kurz erklärt</h3><p style="margin:0"><b>Aspekt</b> = ein innerer Anteil von dir, zum Beispiel der Ängstliche. <b>Glaubenssatz</b> = ein Satz, den du für wahr hältst. <b>Tragender Satz</b> = ein Satz, der dich stärkt. <b>Trigger</b> = etwas, das dich plötzlich heftig reagieren lässt.</p></div></div></div>';
-	return $h . ( $bud && function_exists( 'mxp_bud_balken' ) ? '<div class="mxan-bud">' . mxp_bud_balken( true ) . '</div>' : '' ) . '</div>' . mxan_js();
+	return $h . ( $bud && function_exists( 'mxp_bud_balken' ) ? '<div class="mxan-bud">' . mxp_bud_balken( true ) . '</div>' : '' ) . '</div>' . mxanl_js();
 }
-function mxan_js() {
+function mxanl_js() {
 	return '<script>' . <<<'JS'
 (function(){
 if(!window.mxanInit){
