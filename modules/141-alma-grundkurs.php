@@ -178,7 +178,7 @@ function mxagk_ue_felder( $schritte ) {
 }
 function mxagk_ue_id( $k, $schritte ) {
 	$s = array_values( (array) $schritte ); $h = substr( md5( (string) ( $s[0] ?? '' ) ), 0, 8 );
-	$alt = array( substr( md5( 'Schließe die Augen. Nimm wahr, was gerade im Kopf oder im Körper ist (Gedanke, Gefühl, Spannung).' ), 0, 8 ) => 'b5304e23' ); // Wortlaut des ersten Schritts wurde bereinigt, frühere Einträge bleiben
+	$alt = array( substr( md5( 'Schließe die Augen. Nimm wahr, was gerade im Kopf oder im Körper ist (Gedanke, Gefühl, Spannung).' ), 0, 8 ) => 'b5304e23', substr( md5( 'Welche zwei, drei Aspekte (Rollen) erkennst du bei dir am häufigsten? Nenn sie beim Namen, zum Beispiel der Ängstliche, der Fleißige oder der Kritische.' ), 0, 8 ) => 'f4eed8c0' ); // Wortlaut des ersten Schritts wurde bereinigt, frühere Einträge bleiben
 	return sanitize_key( $k ) . '_' . ( $alt[ $h ] ?? $h );
 }
 function mxagk_ue_alle() { $x = get_user_meta( get_current_user_id(), 'mxagk_ue', true ); return is_array( $x ) ? $x : array(); }

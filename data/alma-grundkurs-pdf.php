@@ -323,7 +323,7 @@ return array(
 				'ex',
 				'Übung',
 				array(
-					'Welche zwei, drei Aspekte (Rollen) erkennst du bei dir am häufigsten? Gib ihnen einen Namen, zum Beispiel der Pflichtbewusste, die Rebellin, der Zweifler.',
+					'Welche zwei, drei Aspekte (Rollen) erkennst du bei dir am häufigsten? Nenn sie beim Namen, zum Beispiel der Ängstliche, der Fleißige oder der Kritische.',
 					'Nimm einen davon: Wann übernimmt er das Steuer? Was bringt er dir in dem Moment, wie stehst du durch ihn da? Und wovor schützt er dich?',
 				),
 			),
@@ -453,7 +453,7 @@ return array(
 			array( 'p', 'Leitfrage: Wie alt ist das Kind, das gerade reagiert? Was braucht es?' ),
 			array(
 				'p',
-				'Das verletzte innere Kind ist ein Aspekt, der in einem bestimmten Alter stehen geblieben ist. Wenn er reagiert, fühlst du dich plötzlich klein. Er trägt die Gefühle von damals: nicht gesehen, nicht genug, ausgeliefert.',
+				'Das verletzte innere Kind ist ein innerer Anteil, der in einem bestimmten Alter stehen geblieben ist. Wenn er reagiert, fühlst du dich plötzlich klein. Er trägt die Gefühle von damals: nicht gesehen, nicht genug, ausgeliefert.',
 			),
 			array(
 				'ex',
