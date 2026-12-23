@@ -330,6 +330,64 @@ function mxdk_ausloeser( $txt ) {
 function mxdk_trig_ix( $e, $d, $sid ) { foreach ( (array) ( $e[ $d ]['trig'] ?? array() ) as $i => $t ) { if ( is_array( $t ) && ( $t['dl'] ?? '' ) === $sid ) { return $i; } } return -1; }
 function mxdk_idx( $l, $id ) { foreach ( $l as $i => $x ) { if ( is_array( $x ) && ( $x['id'] ?? '' ) === $id && '' !== $id ) { return $i; } } return -1; }
 
+// Entfernt alles, was genau dieses Gespräch angelegt hat (Einträge tragen seine Kennung in dl). Eigene Einträge der Person bleiben, dort fällt nur der Verweis weg.
+// Rückgabe: was entfernt wurde (bei $probe: was entfernt würde). „bleibt“ = schon vorher vorhandene Glaubenssätze, die das Gespräch nur verknüpft hat. (seit 1.996.4)
+function mxdk_restlos( $uid, $s, $probe = false ) {
+	$sid = (string) ( $s['id'] ?? '' ); $b = array( 'trigger' => array(), 'wechsel' => array(), 'saetze' => array(), 'bleibt' => array(), 'gespraeche' => array(), 'widerstaende' => array(), 'profil' => array(), 'verlauf' => 0, 'landkarte' => '' ); if ( '' === $sid ) { return $b; }
+	$tz = function ( $t ) { return mb_substr( trim( (string) $t ), 0, 120 ); };
+	// Trigger und der dazu angelegte Aspektwechsel
+	$aids = array();
+	if ( function_exists( 'mxtb_eintraege' ) ) {
+		$e = mxtb_eintraege(); $neu = false;
+		foreach ( $e as $tag => $x ) {
+			if ( ! is_array( $x ) || empty( $x['trig'] ) ) { continue; } $rest = array();
+			foreach ( (array) $x['trig'] as $t ) { if ( is_array( $t ) && ( $t['dl'] ?? '' ) === $sid ) { $b['trigger'][] = $tag . ' ' . $tz( $t['was'] ?? '' ); if ( ! empty( $t['aid'] ) ) { $aids[] = (string) $t['aid']; } $neu = true; } else { $rest[] = $t; } }
+			if ( count( $rest ) === count( (array) $x['trig'] ) ) { continue; }
+			if ( $rest ) { $x['trig'] = $rest; } else { unset( $x['trig'] ); }
+			$leer = ! array_filter( (array) ( $x['f'] ?? array() ) ) && empty( $x['st'] ) && empty( $x['en'] ) && '' === trim( (string) ( $x['tx'] ?? '' ) ) && ! array_diff( array_keys( $x ), array( 'st', 'en', 'tx', 'f', 'ts' ) );
+			if ( $leer ) { unset( $e[ $tag ] ); } else { $e[ $tag ] = $x; }
+		}
+		if ( $neu && ! $probe ) { mxtb_eintraege_save( $e ); }
+	}
+	if ( $aids && function_exists( 'mxbo_alle' ) ) {
+		$n = array(); foreach ( mxbo_alle( $uid ) as $x ) { if ( in_array( (string) ( $x['id'] ?? '' ), $aids, true ) && 0 === strpos( (string) ( $x['t'] ?? '' ), 'Aus Trigger: ' ) ) { $b['wechsel'][] = $tz( $x['w'] ?? '' ); } else { $n[] = $x; } }
+		if ( $b['wechsel'] && ! $probe ) { update_user_meta( $uid, 'mxbo_e', array_values( $n ) ); }
+	}
+	// Glaubenssätze: selbst angelegte weg, außer ein anderes Gespräch nutzt sie auch
+	$n = array(); $neu = false; $weg = array();
+	foreach ( mxbo_liste( 'mxbo_gs' ) as $x ) {
+		$andere = array_values( array_diff( array_map( 'strval', (array) ( $x['dls'] ?? array() ) ), array( $sid ) ) );
+		if ( ( $x['dl'] ?? '' ) === $sid && ! $andere ) { $b['saetze'][] = $tz( $x['t'] ?? '' ); $weg[] = (string) ( $x['id'] ?? '' ); $neu = true; continue; }
+		if ( ( $x['dl'] ?? '' ) === $sid || in_array( $sid, (array) ( $x['dls'] ?? array() ), true ) ) {
+			$b['bleibt'][] = $tz( $x['t'] ?? '' ); $neu = true; if ( ( $x['dl'] ?? '' ) === $sid ) { $x['dl'] = $andere[0]; }
+			$x['dls'] = $andere; $x['tl'] = array_values( array_filter( (array) ( $x['tl'] ?? array() ), function ( $y ) use ( $sid ) { return ! is_array( $y ) || ( $y['dl'] ?? '' ) !== $sid; } ) );
+		}
+		$n[] = $x;
+	}
+	foreach ( $n as $i => $x ) { if ( '' !== (string) ( $x['ob'] ?? '' ) && in_array( (string) $x['ob'], $weg, true ) ) { $n[ $i ]['ob'] = ''; $neu = true; } }
+	if ( $neu && ! $probe ) { update_user_meta( $uid, 'mxbo_gs', $n ); }
+	// Gespräche mit Aspekten und Widerstände
+	foreach ( array( 'mxbo_v' => array( 'gespraeche', 'w' ), 'mxbn_ws' => array( 'widerstaende', 'tx' ) ) as $mk => $z ) {
+		$l = get_user_meta( $uid, $mk, true ); $n = array(); foreach ( is_array( $l ) ? $l : array() as $x ) { if ( is_array( $x ) && ( $x['dl'] ?? '' ) === $sid ) { $b[ $z[0] ][] = $tz( $x[ $z[1] ] ?? '' ); } else { $n[] = $x; } }
+		if ( $b[ $z[0] ] && ! $probe ) { update_user_meta( $uid, $mk, array_values( $n ) ); }
+	}
+	// Heilungsverlauf und Nachprüfung
+	foreach ( array( 'mxdl_heil', 'mxnp_l' ) as $mk ) { $l = get_user_meta( $uid, $mk, true ); if ( is_array( $l ) && isset( $l[ $sid ] ) ) { $b['verlauf']++; unset( $l[ $sid ] ); if ( ! $probe ) { update_user_meta( $uid, $mk, $l ); } } }
+	// Profil des Aspekts: nur Felder, in denen noch wörtlich steht, was in diesem Gespräch festgehalten wurde
+	$d = (array) ( $s['daten'] ?? array() ); $asp = mxdk_aspekt_ok( (string) ( $d['aspekt'] ?? '' ) );
+	if ( '' !== $asp && function_exists( 'mxbn_profile' ) && function_exists( 'mxbn_ober' ) ) {
+		$w = array(); foreach ( array_merge( array( $d ), array_map( function ( $m ) { return (array) ( $m['j']['d'] ?? array() ); }, (array) ( $s['msgs'] ?? array() ) ) ) as $q ) { foreach ( $q as $k => $v ) { if ( preg_match( '/^(p_|a[123]$|w_angst)/', (string) $k ) && 'p_stufe' !== $k ) { $w[] = mb_substr( trim( (string) $v ), 0, 400 ); } } }
+		$p = mxbn_profile( $uid ); $ob = mxbn_ober( $asp, mxbn_map( $uid ) ); $x = is_array( $p[ $ob ] ?? null ) ? $p[ $ob ] : array(); $neu = false;
+		foreach ( array_keys( mxbn_felder() ) as $k ) { if ( '' !== trim( (string) ( $x[ $k ] ?? '' ) ) && in_array( trim( (string) $x[ $k ] ), $w, true ) ) { $b['profil'][] = $ob . ' · ' . $k; unset( $x[ $k ] ); $neu = true; } }
+		if ( $neu && ! $probe ) { if ( $x ) { $p[ $ob ] = $x; } else { unset( $p[ $ob ] ); } update_user_meta( $uid, 'mxbn_p', $p ); }
+	}
+	// Landkarte der Glaubenssätze: Stand des Unterthemas, wenn er noch genau aus diesem Gespräch stammt
+	if ( function_exists( 'mxgk_stand' ) && '' !== trim( (string) ( $d['g_unter'] ?? '' ) ) ) {
+		$a = mxgk_stand( $uid ); $k = mxgk_key( trim( (string) ( $d['g_thema'] ?? '' ) ), trim( (string) $d['g_unter'] ) );
+		if ( isset( $a[ $k ] ) && trim( (string) ( $a[ $k ]['sd'] ?? '' ) ) === trim( (string) ( $d['g_bereiche'] ?? '' ) ) ) { $b['landkarte'] = (string) $d['g_unter']; unset( $a[ $k ] ); if ( ! $probe ) { update_user_meta( $uid, 'mxgk_stand', $a ); } }
+	}
+	return $b;
+}
 // Schreibt nach jeder Runde alles Neue an die richtigen Stellen. Rückgabe: true, wenn etwas gespeichert wurde
 function mxdk_festhalten( $uid, &$s ) {
 	try {
@@ -938,6 +996,12 @@ add_action( 'wp_ajax_mxdl', function () {
 		$all[ $r[1]['id'] ] = $r[1]; mxdk_sichern( $uid, $all ); wp_send_json_success( mxdk_antwort( $all, $r[1]['id'], $r[2] ) );
 	}
 	if ( 'liste' === $do ) { wp_send_json_success( array( 'list' => mxdk_liste( $all ) ) ); }
+	if ( 'delalles' === $do ) { // Gespräch samt allem, was daraus entstanden ist; probe=1 zeigt nur, was betroffen wäre
+		$all = mxdk_holen( $uid, $all, $id ); if ( ! isset( $all[ $id ] ) ) { wp_send_json_error( 'Dieses Gespräch gibt es nicht mehr.' ); }
+		$probe = ! empty( $_POST['probe'] ); $b = mxdk_restlos( $uid, $all[ $id ], $probe );
+		if ( ! $probe ) { unset( $all[ $id ] ); mxdk_arch_loeschen( $uid, $id ); mxdk_sichern( $uid, $all ); }
+		wp_send_json_success( array( 'weg' => $b, 'list' => mxdk_liste( $all ) ) );
+	}
 	if ( 'del' === $do ) { unset( $all[ $id ] ); mxdk_arch_loeschen( $uid, $id ); mxdk_sichern( $uid, $all ); wp_send_json_success( array( 'cur' => null, 'list' => mxdk_liste( $all ) ) ); }
 	$all = mxdk_holen( $uid, $all, $id );
 	if ( ! isset( $all[ $id ] ) ) { wp_send_json_error( 'Dieses Gespräch finde ich nicht mehr.' ); }
