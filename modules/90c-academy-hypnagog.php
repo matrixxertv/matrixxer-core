@@ -35,7 +35,7 @@ function mxacd_c_hypnagog() {
 					array( 'Wellenreise durch den Körper', 'Lass deine Aufmerksamkeit in langsamen Wellen von den Füßen bis zum Kopf und zurück wandern.', 'Bei jeder Welle ein Stück mehr loslassen.' ),
 					array( 'Zählen in den Traum', 'Zähle langsam „Eins, ich träume. Zwei, ich träume …“, bis die Bilder kommen.', 'Wenn du dich verzählst, ist das gut.' ),
 					array( 'Dunkelheit als Raum', 'Stell dir die Schwärze hinter den Lidern als weiten Raum vor und lass dich hineinsinken.', 'Keine Gedanken über den Raum, nur dort sein.' ),
-					array( 'Mittagsschlaf', 'Ein kurzer Schlaf am Tag eignet sich gut zum Üben, weil du leichter wach bleibst. Setze dich dafür bequem hin und stelle einen Wecker.', 'Nicht mehr als 30 Minuten.' ),
+					array( 'Mittagsschlaf', 'Ein kurzer Schlaf am Tag eignet sich gut zum Üben, weil du leichter wach bleibst. Setze dich dafür bequem hin und stelle einen Wecker.', '30 bis 45 Minuten reichen.' ),
 				), 'ue' => 'Wähle eine Methode und probiere sie an drei Abenden. Notiere kurz, was du bemerkt hast.' ),
 				array( 'id' => 'tor', 't' => 'Das Tor zu Klartraum und Astralreise', 'p' => array(
 					'Klartraum und Astralreise beginnen oft im Halbschlaf. Wer hier bewusst bleibt, kann direkt in den Traum gleiten, ohne zwischendurch das Bewusstsein zu verlieren.',
@@ -57,7 +57,7 @@ function mxacd_c_hypnagog() {
 				), 'ue' => 'Stelle dir heute Abend eine Frage und lege einen Stift bereit. Notiere am Morgen, was du bemerkt hast.' ),
 				array( 'id' => 'morgen', 't' => 'Beim Aufwachen: Halbschlaf am Morgen', 'p' => array(
 					'Der Zustand beim Aufwachen ist besonders gut zum Üben. Der Schlafdruck ist niedrig, du bist ausgeruht, und der Übergang dauert oft länger.',
-					'Stelle einen Wecker, der dich etwas früher weckt, bleibe liegen und gehe mit einer Technik wieder in den Halbschlaf. Das ist die DEILD-Methode in einfach.',
+					'Stelle einen Wecker, der dich etwas früher weckt, bleibe liegen und gehe mit einer Technik wieder in den Halbschlaf. Das ist mit der DEILD-Methode verwandt, bei der du aus einem Traum aufwachst und still wieder hineingehst.',
 					'Bleibe völlig ruhig, öffne die Augen nicht und bewege dich nicht. Lass die Gedanken wieder in Bilder übergehen. Oft kommen jetzt die lebendigsten Zustände.',
 					'Das funktioniert vor allem am Wochenende, wenn du nach dem Üben weiterschlafen kannst.',
 				), 'ue' => 'Stelle am Wochenende den Wecker 90 Minuten früher als sonst, bleibe still und versuche, in den Halbschlaf zurückzukehren.' ),
@@ -67,10 +67,10 @@ function mxacd_c_hypnagog() {
 					'Schreib auf, was du erlebst, und halte es als Beobachtungsmaterial fest. Die Bedeutung zeigt sich mit der Zeit.',
 				) ),
 				array( 'id' => 'tagebuch', 't' => 'Dein Hypnagog-Tagebuch', 'p' => array(
-					'Wer aufschreibt, erkennt Muster. Im Traumjournal gibt es dafür den Reiter Hypnagog. Dort kannst du festhalten, was du im Halbschlaf erlebt hast.',
+					'Wer aufschreibt, erkennt Muster. Im Nachtlabor tippst du dafür auf „Eintrag machen“ und wählst „Hypnagog“. Dort hältst du fest, was du im Halbschlaf erlebt hast.',
 					'Schreibe auf: die Uhrzeit, die Technik, was du gesehen oder gespürt hast und wie lange du wach geblieben bist. Kurze Stichworte genügen.',
 					'Nach ein bis zwei Wochen siehst du, wann dir das Wachbleiben leichter fällt, welche Methode wirkt und welche Bilder wiederkehren. Das macht dein Üben gezielt.',
-				), 'ue' => 'Trage nach der nächsten Übung einen Eintrag im Traumjournal im Reiter Hypnagog ein.' ),
+				), 'ue' => 'Mach nach der nächsten Übung im Nachtlabor einen Eintrag mit der Auswahl „Hypnagog“.' ),
 			) ),
 		),
 	);

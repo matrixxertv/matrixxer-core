@@ -6,15 +6,15 @@ defined( 'ABSPATH' ) || exit;
 
 function mxacd_c_dissoziation() {
 	return array(
-		'icon' => '🧘', 'titel' => 'Spirituelle Dissoziation', 'sub' => 'Gedankenstille, Beobachter und die fünf Stufen', 'farbe' => '#a8641a',
-		'intro' => 'Das Denken anhalten, den Beobachter erreichen und Stufe für Stufe in erweiterte Bewusstseinszustände gehen: Hier lernst du die Technik, die wir für die Mastertechnik halten.',
+		'icon' => '🧘', 'titel' => 'Spirituelle Dissoziation', 'sub' => 'Gedankenstille, Beobachter und die fünf Tiefen', 'farbe' => '#a8641a',
+		'intro' => 'Das Denken anhalten, den Beobachter erreichen und Tiefe für Tiefe in erweiterte Bewusstseinszustände gehen: Hier lernst du die Technik, die wir für die Mastertechnik halten.',
 		'achtung' => array(),
 		'gruppen' => array(
 			array( 'Grundlagen', array(
 				array( 'id' => 'was', 't' => 'Was ist spirituelle Dissoziation?', 'p' => array(
 					'Normalerweise läuft in dir ein ununterbrochener Gedankenstrom: Ein Gedanke ruft den nächsten, alles wird bewertet und mit Erinnerungen verknüpft. Das ist Assoziation.',
 					'Dissoziation ist das Gegenteil: Du hältst das Denken, also Worte und innere Bilder, willentlich an. Es bleibt reine Wahrnehmung ohne Färbung durch Vorurteile, Glaubenssätze und Meinungen. Es geht um Sekunden bis Minuten, nicht um Stunden.',
-					'Der Philosoph Edmund Husserl nannte das reduktive Wahrnehmung: den Gedankenapparat samt allen Überzeugungen abschalten, um klar zu sehen, was ist. Genau das tust du hier.',
+					'Der Philosoph Edmund Husserl kannte einen verwandten Schritt und nannte ihn Epoché: alle mitgebrachten Überzeugungen einklammern, um klar zu sehen, was ist. Genau das tust du hier.',
 					'Wer einmal in der Dissoziation war, sieht die Welt danach nicht mehr wie vorher. Das ist keine Beschreibung von außen, das erlebst du selbst.',
 				), 'ue' => 'Beobachte heute zwei Minuten lang deine Gedanken, ohne einen davon weiterzuspinnen.' ),
 				array( 'id' => 'abgrenzung', 't' => 'Spirituell, konstruktiv und was die Psychologie daraus macht', 'p' => array(
@@ -24,7 +24,7 @@ function mxacd_c_dissoziation() {
 					'Der Unterschied zum klinischen Bild: Du entscheidest, wann du beginnst und wann du aufhörst.',
 				) ),
 				array( 'id' => 'warum', 't' => 'Warum die Mastertechnik?', 'p' => array(
-					'Gedanken kosten Energie. Etwa 60.000 Gedanken am Tag verbrauchen nach unserer Rechnung den größten Teil dessen, was dir täglich zur Verfügung steht. Wer das Denken anhält, spart diese Energie und kann sie lenken.',
+					'Gedanken kosten Energie. Tausende Gedanken am Tag verbrauchen aus unserer Erfahrung den größten Teil dessen, was dir täglich zur Verfügung steht. Wer das Denken anhält, spart diese Energie und kann sie lenken.',
 					'Diese Energie sammelt sich im Körper, vor allem im Solarplexus. Du kannst sie danach einsetzen: für Selbsterkenntnis, für Klarträume und Astralreisen, für deine Realität, für deine Ziele.',
 					'Dazu kommt die Zurücknahme: Du trittst aus dem Alltag heraus und siehst dein Leben, deine Rollen und dein Ego wie eine Seifenoper. Das löst Leichtigkeit aus, oft Lachen.',
 					'Darum ist Dissoziation für uns neben bewusstseinserweiternden Substanzen die stärkste Technik. Sie kostet nichts und du hast sie immer dabei.',
@@ -43,7 +43,7 @@ function mxacd_c_dissoziation() {
 					'Zuerst wird der Kopf leise, locker, manchmal komisch. Das Denken wird zähflüssig, du verlierst mitten im Satz den Faden. Der Alltag fühlt sich an wie ein Film mit Rollen und Kulissen, das Truman-Gefühl.',
 					'Dann kommen Kribbeln, Vibrieren, Druck im Hinterkopf und im Solarplexus, Weite im Blick. Menschen und Dinge wirken flacher und gestellt, als würden alle einen Text aufsagen.',
 					'Das ist die Wahrnehmung, die hinter die Assoziationen schaut. Du musst nicht entscheiden, was sie bedeutet. Wir selbst sehen darin die Matrix.',
-					'Und dann kommt irgendwann der Verstand und fühlt sich bedroht. Das ist der Kern, und dem widmen wir mit Angst und Widerstand einen eigenen Abschnitt.',
+					'Und dann kommt irgendwann der Verstand und fühlt sich bedroht. Das ist der Kern, und dafür gibt es die Lektion „Angst und Widerstand: der Anker“.',
 				) ),
 			) ),
 			array( 'Üben', array(
@@ -59,7 +59,7 @@ function mxacd_c_dissoziation() {
 					array( 'Stopp-Technik', 'Bei jedem Gedanken sagst du innerlich Stopp. Keinen Satz zu Ende denken.', 'Jedes Stopp ist ein Treffer.' ),
 					array( 'Später-Trick', 'Wenn dir ein wichtiger Gedanke kommt, sag dir: In zehn Minuten denke ich darüber nach, aber nicht jetzt.', 'So lässt du den Verstand los, ohne ihn zu bekämpfen.' ),
 					array( 'Wegblinzeln', 'Wenn ein Gedanke kommt, blinzelst du einmal bewusst und lässt ihn damit gehen. Hände auf die Brust, zwei Phasen zu je etwa drei Minuten: erst aktiv blinzeln, dann der Ruhe nachspüren.', 'Das Blinzeln ist ein körperlicher Anker und konditioniert sich mit der Zeit. Überall einsetzbar.' ),
-					array( 'Selbst von außen sehen', 'Beobachte dich im Gespräch, als würdest du dir zusehen: deine Stimme, deine Worte, dein Verhalten.', 'Das ist Stufe eins im Alltag.' ),
+					array( 'Selbst von außen sehen', 'Beobachte dich im Gespräch, als würdest du dir zusehen: deine Stimme, deine Worte, dein Verhalten.', 'Das ist Tiefe 1 im Alltag.' ),
 					array( 'Hundert Punkte', 'Stell dir etwa hundert kleine Punkte vor den Augen vor und lass den Blick wahllos von Punkt zu Punkt springen, drei bis fünf pro Sekunde, als würdest du etwas suchen.', 'Dabei nichts benennen und nichts denken.' ),
 					array( 'Blickfixierung', 'Fixiere einen kleinen Lichtpunkt, ohne nachzufixieren und mit möglichst wenig Blinzeln. Danach entsteht eine Glocke, die die Wahrnehmung dämpft.', 'Ohrstöpsel helfen, wenn Reize ablenken.' ),
 					array( 'Kopfmitte', 'Richte die Aufmerksamkeit in die Mitte des Kopfes und bleib dort, wenn Gedanken kommen und gehen.', 'Kribbeln dort zeigt, dass es arbeitet.' ),
@@ -103,13 +103,13 @@ function mxacd_c_dissoziation() {
 				array( 'id' => 'zeitleiter', 't' => 'Die Zeitleiter der reinen Zeit', 'p' => array(
 					'Aus unserer Erfahrung: Nach einer Minute beginnt der Speicher sich zu füllen. Nach zwei Minuten können Erinnerungen an frühere Inkarnationen auftauchen. Ab drei Minuten beginnt die Zurücknahme.',
 					'Nach zehn Minuten kommt ein Switch: Du rufst die Dissoziation danach in Sekunden ab. Ab elf Minuten kannst du alternative Realitäten betreten, ab fünfzehn dort bleiben.',
-					'Im Reiter Übungen des Kurses misst der Gedanken-Zähler deine Dichte und die längste Lücke. Auch wenn die Lücke noch kurz ist: Weniger Gedanken pro Minute ist Fortschritt.',
-				), 'ue' => 'Miss heute drei Minuten mit dem Gedanken-Zähler.' ),
+					'Miss auch, wie dicht deine Gedanken sind: Stell drei Minuten ein, mach bei jedem Gedanken einen Strich und merk dir die längste Lücke. Auch wenn sie noch kurz ist: Weniger Gedanken pro Minute ist Fortschritt.',
+				), 'ue' => 'Miss heute drei Minuten: Wie viele Striche werden es, und wie lang war die längste Lücke?' ),
 				array( 'id' => 'nichts-passiert', 't' => 'Was, wenn nichts passiert?', 'p' => array(
 					'Ständig Gedanken: kürzer starten, eine Minute, und Blinzeln oder Gegenstand nutzen. Verkrampft: zum Lassen wechseln. Müde: andere Tageszeit, Augen offen, aufrecht.',
 					'Wach oder weggedämmert? Stille ist klar und weit, Wörter sind scharf, wenn du sie rufst. Dämmern ist weich und verschwommen. Wach-Check: Kannst du danach sagen, was du gesehen und gehört hast?',
 					'Kopfkino: Lichtpunkt, Zielkreuz oder Gegenstand. Wer keine inneren Bilder sieht, nimmt die Wahrnehmungs-Übungen. Nach Wochen nichts spürbar: Zeichen prüfen, Technik wechseln, feste Uhrzeit, steigern.',
-				), 'ue' => 'Such dir heute die Technik aus, die zu deinem Denken passt (Technik-Finder im Kurs).' ),
+				), 'ue' => 'Such dir heute die Technik aus, die zu deinem Denken passt. Alle Techniken stehen in der Lektion „Die Übungen“.' ),
 				array( 'id' => 'pusteblume', 't' => 'Die Pusteblume-Technik', 'p' => array(
 					'Setz oder leg dich bequem hin, schließ die Augen und formuliere eine Absicht. Dein letzter Gedanke vor dem Beginn bleibt im Hintergrund.',
 					'Stell dir eine Wiese vor und finde eine Pusteblume. Denke nur noch an sie, immer wieder das Wort.',
@@ -119,7 +119,7 @@ function mxacd_c_dissoziation() {
 			) ),
 			array( 'Die fünf Tiefen', array(
 				array( 'id' => 'schritte', 't' => 'Überblick: fünf Tiefen der Dissoziation', 'p' => array(
-					'Je länger die reine Zeit, desto tiefer gehst du. Wir unterscheiden fünf Stufen. Sie müssen nicht in dieser Reihenfolge kommen, nicht alles tritt bei jedem auf, und manches kann einzeln oder früher erscheinen.',
+					'Je länger die reine Zeit, desto tiefer gehst du. Wir unterscheiden fünf Tiefen. Sie müssen nicht in dieser Reihenfolge kommen, nicht alles tritt bei jedem auf, und manches kann einzeln oder früher erscheinen.',
 					'Tiefe 1: Selbstbeobachtung, zähflüssiges Denken, Distanzgewinn, Profanität, leichtes Körperrucken, Panoramablick. Tiefe 2: Gedanken- und Sprachblockade, Selbsthinterfragung, Druck im Solarplexus, inneres Zittern, Bedrohungsempfinden, Gefühlsschwankungen, Angst bis Panik, Kältegefühl. Tiefe 3: Wahrnehmungsverschiebung, Depersonalisierung, Aspekte-Level, Beobachter, Wissensebene. Tiefe 4: Inkarnationsselbste, Ortswechsel, wahres Selbst, die Membran. Tiefe 5: Membranwahrnehmung und alles, was daraus folgt.',
 					'Dass wir die Phänomene vorher nennen, hat einen Grund: Du sollst wissen, was kommt, damit dich nichts überrascht und du dranbleibst. Und vertrau deinem höheren Selbst, dass es richtig ist, was passiert.',
 				) ),
@@ -133,7 +133,7 @@ function mxacd_c_dissoziation() {
 					'Jetzt kommt keine Idee und kein halber Satz mehr, du hast Leere im Kopf. Dann ist dir der Eintritt in die Dissoziation gelungen, und es geht darum, ihn zu halten.',
 					'Die Selbsthinterfragung wendet das Misstrauen, das du sonst auf andere projizierst, nach innen: Warum habe ich das getan, warum sage ich das? Es ist ein gesundes, klärendes Misstrauen.',
 					'Der Druck im Solarplexus steigt, ein inneres Vibrieren geht durch jede Zelle, es ruckt. Der Körper aktiviert die Mechanismen, die Energie speichern.',
-					'Dann das Bedrohungsempfinden, ein vages Gefühl, dass etwas nicht stimmt. Dazu Gefühlsschwankungen ohne äußeren Anlass, Sorgen, Angst, Panik, Zähneklappern und Kältegefühl. Das ist die Gegenwehr des Egos, und mit ihr beschäftigt sich ein eigener Abschnitt.',
+					'Dann das Bedrohungsempfinden, ein vages Gefühl, dass etwas nicht stimmt. Dazu Gefühlsschwankungen ohne äußeren Anlass, Sorgen, Angst, Panik, Zähneklappern und Kältegefühl. Das ist die Gegenwehr des Egos, und mit ihr beschäftigt sich die Lektion „Angst und Widerstand: der Anker“.',
 				) ),
 				array( 'id' => 'stufe3', 't' => 'Tiefe 3: Aspekte, Beobachter, Wissen', 'p' => array(
 					'Das Zittern, Rucken und die Gedankenblockade bleiben, die Energie wird mehr. Dann kippt das Bild für einen Bruchteil einer Sekunde zur Seite weg, als würde jemand mit der Kamera wackeln. Dein Fokus hat sich verschoben.',
@@ -148,7 +148,7 @@ function mxacd_c_dissoziation() {
 					'Hier erreichst du dein wahres Selbst und nimmst die Membran wahr, den Kokon um uns herum, das Ei, in dem wir alle sitzen.',
 				) ),
 				array( 'id' => 'stufe5', 't' => 'Tiefe 5: Aus der Matrixhülle heraus', 'p' => array(
-					'Diese Stufe hat von uns noch niemand erreicht, wir haben sie aber in der Dissoziation gesehen und kennen sie aus den Gesprächen darüber. Wir sprechen deshalb mit klarem Vorbehalt.',
+					'Diese Tiefe hat von uns noch niemand erreicht, wir haben sie aber in der Dissoziation gesehen und kennen sie aus den Gesprächen darüber. Wir sprechen deshalb mit klarem Vorbehalt.',
 					'Aus der Membran heraus kannst du Realitäten anwählen: andere Orte, Zeiten, Planeten. Genannt werden physische Gestaltwandlung, Regeneration, Unsterblichkeit, Teleportation, paranormale Fähigkeiten, Weltenwandern und Zeitsprünge.',
 					'Du wärst dort der, der die Realitäten wählt, wie ein Computer, der die Befehle gibt. Das ist die Richtung, in die wir arbeiten.',
 				) ),
@@ -157,7 +157,7 @@ function mxacd_c_dissoziation() {
 				array( 'id' => 'kulisse', 't' => 'Kulisse, Statisten und die Matrix', 'p' => array(
 					'In der Dissoziation wirkt die Umgebung wie eine Kulisse, die Häuser, die Straßen, und Menschen wie Statisten. Die Truman Show zeigt es: Alle spielen, und er merkt es erst, als ein Scheinwerfer vom Himmel fällt. Dieser Film bekommt eine neue Bedeutung, sobald du es erlebt hast.',
 					'Dein Verstand beginnt, die Realität zu hinterfragen, auch die physischen Sinne: Wo bin ich, wie bin ich hierhergekommen, ist das eine Illusion? Das ist keine Störung. Das ist die Bewusstseinserweiterung selbst.',
-					'Für uns ist die Welt eine Matrix. In der Gemeinschaft haben sich Begriffe eingebürgert, etwa Kulisse, Hosts und Sharer und Wächter. Die Technik funktioniert für dich unabhängig davon, ob du dieses Weltbild teilst.',
+					'Für uns ist die Welt eine Matrix. Dafür nutzen wir Begriffe wie Kulisse, Hosts, Sharer und Wächter. Die Technik funktioniert für dich unabhängig davon, ob du dieses Weltbild teilst.',
 				) ),
 				array( 'id' => 'panorama', 't' => 'Panoramablick und Weite', 'p' => array(
 					'Der Panoramablick ist das erste und leichteste Zeichen: Du nimmst Dinge samt Umgebung als Ganzes wahr, als würden Scheuklappen fallen. Er stellt sich oft nach etwa fünf bis dreißig Minuten ruhiger Übung ein.',
@@ -165,11 +165,11 @@ function mxacd_c_dissoziation() {
 				), 'ue' => 'Schau heute zwei Minuten mit weichem Blick auf eine Landschaft oder einen Baum.' ),
 				array( 'id' => 'wechsel', 't' => 'Wahrnehmungswechsel', 'p' => array(
 					'Mit Übung lösen sich Dinge räumlich aus der Szene, der Raum wirkt wie ein Hologramm, das Bild kippt weg oder die Umgebung verändert sich für Sekunden. Das sind kleine Realitätsverschiebungen, das Zeichen dafür, dass genug Energie gesammelt ist.',
-					'Du jagst ihnen nicht hinterher, aber du erkennst sie, wenn sie kommen: Sie zeigen, dass du auf Stufe drei zugehst.',
+					'Du jagst ihnen nicht hinterher, aber du erkennst sie, wenn sie kommen: Sie zeigen, dass du auf Tiefe 3 zugehst.',
 				) ),
 				array( 'id' => 'angst', 't' => 'Angst und Widerstand: der Anker', 'p' => array(
 					'Die Angst kommt, weil sich der Verstand bedroht fühlt. Er braucht Gedanken, um die Realität zu berechnen. Wenn keine mehr hereinkommen, ist sein Job in Gefahr, und er schlägt Alarm: Bedrohungsgefühl, Misstrauen, Panik, Kälte, Zittern, depressive Wellen ohne Anlass.',
-					'Das ist die Angst, die du aus der Aspektearbeit kennst, die Urangst, der Anker deines Egos. An ihr hält es sich fest, und genau dorthin musst du, um hindurchzugehen. Wer hier abbricht, kommt nie weiter, denn hinter der Angst liegen die Stufen drei bis fünf.',
+					'Das ist die Angst, die du aus der Aspektearbeit kennst, die Urangst, der Anker deines Egos. An ihr hält es sich fest, und genau dorthin musst du, um hindurchzugehen. Dahinter liegen die Tiefen 3 bis 5. Du gehst in deinem Tempo: Wird es zu viel, erde dich, nimm eine Auszeit und komm wieder. Das ist Steuerung, kein Scheitern.',
 					'Du kämpfst nicht gegen sie. Du benennst den Widerstand, du fühlst ihn ganz, du übernimmst die Verantwortung dafür, dass es dein Anteil ist, und du öffnest dein Herz. Dann verliert die Angst ihren Halt.',
 					'Beobachte sie wie Wetter, ohne dich mit ihr gleichzusetzen. Schreib auf, was du denkst. Je öfter du hindurchgehst, desto leiser wird sie.',
 				) ),

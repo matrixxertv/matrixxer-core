@@ -13,7 +13,7 @@ function mxacd_zusatz3( $slug ) {
 					'Lege dich bequem hin, die Beine ohne Kontakt, die Arme leicht angewinkelt. Verdunkle den Raum, Ohrstöpsel helfen. Optional spannst du Zehen bis Nacken nacheinander kräftig an und lässt wieder los.',
 					'Zähle mit geschlossenen Augen von 100 rückwärts und entspanne bei jeder Zahl einen Körperbereich. Dann lässt du den Körper los, bleibst wach und schaust auf die Dunkelheit hinter den Lidern.',
 					'Dort tauchen oft Lichtpunkte auf. Stell dir vor, sie sind ein Sternenfeld und du fliegst in einem Raumschiff hindurch. Möglichst wenig denken. Siehst du keine Punkte, nimm Farbfelder oder Muster und zoome heran.',
-					'Angst kann auftauchen.',
+					'Dabei kann Angst auftauchen, weil du deinen Körper für einen Moment vergisst. Atme ruhig weiter und schau auf die Sterne, dann zieht sie vorbei.',
 				), 'ue' => 'Probiere es zehn Minuten vor dem Einschlafen, ohne Erwartung. Nur schauen.' ),
 				array( 'id' => 'phasen', 't' => 'Drei Entwicklungsphasen des Astralreisens', 'p' => array(
 					'Viele erleben einen Weg in drei Phasen. Phase A: Du bist motiviert und klar, driftest aber leicht ins Träumen ab. Phase B: Du erlebst Symptome wie Vibrationen von selbst, hast aber Angst. Phase C: Du verbindest beides mit wachem Alltagsbewusstsein.',
@@ -28,32 +28,32 @@ function mxacd_zusatz3( $slug ) {
 				) ),
 				array( 'id' => 'wbtb', 't' => 'Die WBTB-Methode (zurück ins Bett)', 'p' => array(
 					'WBTB steht für Wake Back To Bed. Du schläfst früh ein, stehst nach etwa vier bis fünf Stunden auf, bleibst eine Weile wach und gehst dann zurück ins Bett.',
-					'Ein Beispiel aus der Praxis: schlafen um 23 Uhr, aufstehen gegen 3:30 Uhr, etwa eine Stunde wach bleiben, zurück ins Bett. Nach ungefähr 30 Minuten können leichte Vibrationen auftreten. Dann still liegen bleiben.',
+					'Ein Beispiel aus der Praxis: schlafen um 23 Uhr, aufstehen gegen 3:30 Uhr, etwa 30 Minuten wach bleiben, zurück ins Bett. Nach ungefähr 30 Minuten können leichte Vibrationen auftreten. Dann still liegen bleiben.',
 					'Große Bewegungen meiden, bei Instabilität nur beobachten statt eingreifen. Schmerz holt dich zurück, dann kurz warten und neu beginnen. Notiere Schlüsselwörter zu den Szenen.',
 					'Probiere es nicht an Tagen mit Fahrten oder wichtigen Terminen, nicht mehrere Nächte hintereinander, und lass es bei Schlafproblemen.',
 				) ),
 				array( 'id' => 'silberschnur', 't' => 'Silberschnur und plötzliches Aufwecken', 'p' => array(
-					'Die Silberschnur ist eine in vielen Überlieferungen beschriebene Verbindung zwischen Astral- und Körper. Viele spüren stattdessen einen Zug am Hinterkopf, der sie zurückholt.',
-					'Die Sorge, die Schnur könnte reißen oder man fände nicht zurück, ist durch nichts belegt. Wer aus der Erfahrung gerissen wird, erlebt meist einfach einen Schreck.',
+					'Die Silberschnur ist die Verbindung zwischen deinem Astralkörper und deinem physischen Körper. Viele sehen sie nicht, sondern spüren einen Zug am Hinterkopf, der sie zurückholt.',
+					'Sorge dich nicht, dass die Schnur reißen könnte oder du nicht zurückfindest. Aus unserer Erfahrung kommst du immer zurück. Wer aus der Erfahrung gerissen wird, erlebt meist einfach einen Schreck.',
 					'Sorge vorher dafür, dass du nicht gestört wirst: Telefon aus, Tür zu, Mitbewohner informieren. Vermeide es, selbst experimentell etwas zu durchtrennen.',
 					'Die eigentliche Hürde ist oft das Erinnern, nicht das Erleben. Trainiere deshalb deine Traumerinnerung.',
 				) ),
 				array( 'id' => 'erscheinung', 't' => 'Wie siehst du astral aus?', 'p' => array(
 					'Dein astrales Aussehen folgt oft deiner Gewohnheit: Kleidung, Selbstbild und wie zufrieden du mit deinem Körper bist. Es lässt sich bewusst gestalten.',
 					'Achte beim nächsten Mal darauf, wie du aussiehst, und frage dich, woher das kommt. Erkenne Einflüsse, klär Konflikte mit deinem physischen Körper und verändere gezielt.',
-					'Der Astralkörper wirkt oft körperähnlich und schwer. Feinere Körper wie Mentalkörper oder Aura gelten als formbarer.',
-					'Bei starker Unzufriedenheit mit dem eigenen Körper hilft professionelle Unterstützung mehr als jede Übung.',
+					'Der Astralkörper wirkt oft körperähnlich und schwer. Feinere Körper wie Mentalkörper oder Aura sind formbarer.',
+					'Je freundlicher du deinem physischen Körper begegnest, desto freier wird auch deine astrale Gestalt.',
 				) ),
 				array( 'id' => 'gesetze', 't' => 'Gesetze der Astralwelt', 'p' => array(
-					'Nach den Erfahrungen unserer Gemeinschaft wirkt die Astralwelt wie eine Projektion der eigenen Psyche: Wie innen, so außen.',
+					'Aus unserer Erfahrung wirkt die Astralwelt wie eine Projektion der eigenen Psyche: Wie innen, so außen.',
 					'Zu den Grundsätzen zählen: Gleiches zieht Gleiches an, die Wahrnehmung wird mitgestaltet, und der freie Wille gilt. Wer ängstlich ist, trifft eher auf Bedrohliches. Wer gelassen ist, erlebt anderes.',
-					'Das sind Deutungen, keine bewiesenen Gesetze. Lerne die Regeln durch eigenes Beobachten kennen, vor allem in deinen Träumen.',
+					'Lerne diese Gesetze durch eigenes Beobachten kennen, vor allem in deinen Träumen.',
 				) ),
 				array( 'id' => 'schwarzermann', 't' => 'Der schwarze Mann und die Schlafstarre', 'p' => array(
 					'Viele erleben nachts, dass sie nicht beweglich sind und eine dunkle Gestalt im Raum oder auf dem Körper spüren, dazu Druck auf der Brust und Angst. Das ist Schlafparalyse, ein bekannter Zustand zwischen Schlaf und Wachsein.',
 					'So löst du die Starre: Bewege zuerst eine Zehe oder einen Finger, dann einen Arm. Halte die Augen offen und setz dich auf. Rechne mit einem falschen Erwachen, du wachst dann einfach noch einmal auf.',
-					'Ein kleines Licht oder ein Lichtspalt vermittelt Sicherheit. Bewerte das Erlebnis nicht vorschnell als Angriff. Die Deutungen reichen von Wesen bis zu eigenen Anteilen. Bewiesen ist keine.',
-					'Wehre dich ruhig.',
+					'Ein kleines Licht oder ein Lichtspalt vermittelt Sicherheit. Bewerte das Erlebnis nicht vorschnell als Angriff. Oft begegnest du darin einem eigenen Anteil, manchmal einem Wesen.',
+					'In beiden Fällen gilt: Bleib ruhig, atme und sag klar Nein, wenn du es nicht möchtest.',
 				) ),
 				array( 'id' => 'aufnehmen', 't' => 'Erlebnisse festhalten', 'p' => array(
 					'Das meiste geht nach dem Aufwachen schnell verloren. Lege vor dem Einschlafen ein Aufnahmegerät oder Notizbuch griffbereit.',
@@ -62,7 +62,7 @@ function mxacd_zusatz3( $slug ) {
 					'Opfere dafür keinen Schlaf. Mit zwei Stunden Nachtruhe über längere Zeit kommst du nicht weit.',
 				) ),
 				array( 'id' => 'energie', 't' => 'Psychische Energie sammeln', 'p' => array(
-					'Nach den Erfahrungen unserer Gemeinschaft hilft ungebrochene Konzentration, Energie anzusammeln, die sich schubweise entlädt und Ziele wie eine Austrittserfahrung erleichtert.',
+					'Aus unserer Erfahrung sammelt ungebrochene Konzentration Energie an. Sie entlädt sich schubweise und erleichtert Ziele wie eine Austrittserfahrung.',
 					'Lege ein Ziel fest. Bleib dann länger still und konzentriert sitzen oder liegen, die Haltung ist zweitrangig. Wille, Geduld und Entschlossenheit zählen mehr als die Technik.',
 					'Hilfreich ist auch der Lebensstil: ausreichend Schlaf, wenig Alkohol, weniger belastende Kontakte.',
 					'Die Dissoziation ist die Mastertechnik dafür. Mehr dazu im Bereich Spirituelle Dissoziation.',
@@ -82,15 +82,14 @@ function mxacd_zusatz3( $slug ) {
 		'traeume' => array(
 			array( 'Aus der Praxis', array(
 				array( 'id' => 'spiegel', 't' => 'Die Spiegel-Technik', 'p' => array(
-					'Koppel die Übung an eine Gewohnheit: Jedes Mal, wenn du ins Bad gehst, stellst du dich vor denselben Spiegel, schaust dich an und sagst laut oder leise: Ich träume.',
-					'Im Traum wird der Spiegel dann zum Auslöser. Du erkennst ihn, stellst dich davor und bemerkst, dass du träumst. Neblige Bilder deuten manche als Zweifel, klare Absicht soll klarere Bilder bringen.',
+					'Kopple die Übung an eine Gewohnheit: Jedes Mal, wenn du ins Bad gehst, stellst du dich vor denselben Spiegel, schaust dich an und sagst laut oder leise: Ich träume.',
+					'Im Traum wird der Spiegel dann zum Auslöser. Du erkennst ihn, stellst dich davor und bemerkst, dass du träumst. Neblige Bilder sind oft ein Zeichen von Zweifel, eine klare Absicht bringt klarere Bilder.',
 					'Einmal üben reicht nicht, Wiederholung programmiert. Ein Fenster kann den Spiegel ersetzen.',
-					'Zukunftsblick zeigt sich zuerst in Ahnungen. Prüfe sie und halte sie fest, bevor du darauf baust.',
 				) ),
 				array( 'id' => 'kritik', 't' => 'Kritikfähigkeit im Traum trainieren', 'p' => array(
 					'Im Traum fehlt die kritische Prüfung, deshalb wirken absurde Szenen normal. Du trainierst sie im Wachen, damit sie im Traum anspringt.',
 					'Frag dich im Alltag immer wieder: Wo bin ich? Wie bin ich gekleidet? Wie sehen meine Hände aus? Von wo beobachte ich? Achte auf kleinste Abweichungen.',
-					'Ein Leser-Tipp: Bei Traumverdacht die Arme ausbreiten und laut sagen: Ich träume.',
+					'Unser Tipp: Breite bei Traumverdacht die Arme aus und sag laut: Ich träume.',
 					'Du kannst vertrauten Personen begegnen, die im Traum plötzlich misstrauisch wirken und dich aus der Klarheit holen wollen. Bleib ruhig und verrate nichts, dann verändern sich die Figuren weniger.',
 				) ),
 				array( 'id' => 'aktivpassiv', 't' => 'Aktive und passive Luzidität', 'p' => array(
@@ -101,7 +100,7 @@ function mxacd_zusatz3( $slug ) {
 				array( 'id' => 'tarnung', 't' => 'Falsches Erwachen und Tarnungsträume', 'p' => array(
 					'Beim falschen Erwachen träumst du, du wärst aufgewacht, oft im eigenen Schlafzimmer. Alles wirkt normal, bis du etwas prüfst.',
 					'Gegenmittel: Reality-Checks gleich nach dem Aufwachen und im Alltag regelmäßig, damit sie im Traum wiederkehren. Dazu gehören Hände, Schrift, Uhr oder Licht.',
-					'Manche deuten das Ego als Instanz, die den Traum tarnt, um dich im Normaltraum zu halten. Praktisch zählt: Misstraue dem Erwachen, bis du geprüft hast.',
+					'Aus unserer Erfahrung tarnt das Ego den Traum, um dich im Normaltraum zu halten. Darum: Misstraue dem Erwachen, bis du geprüft hast.',
 					'Traumzeichen helfen: Wiederkehrende Auffälligkeiten in deinen Träumen kannst du als Auslöser nutzen.',
 				) ),
 				array( 'id' => 'entstehung', 't' => 'Wie ein Klartraum entsteht: ein Beispiel', 'p' => array(
@@ -120,10 +119,10 @@ function mxacd_zusatz3( $slug ) {
 					'Langer Mittagsschlaf kann das abendliche Einschlafen stören.',
 				) ),
 				array( 'id' => 'gamma', 't' => 'Gamma-Töne und Technik', 'p' => array(
-					'Eine Göttinger Studie ließ 27 Personen im Traumschlaf mit schwacher Hirnstimulation bei etwa 40 Hertz Luzidität erleben. Das Bewusstsein im Traum hängt offenbar mit dieser Frequenz zusammen.',
+					'2014 untersuchte ein Team um Ursula Voss (Frankfurt) im Schlaflabor in Göttingen 27 Menschen, die noch nie einen Klartraum hatten. Mit einem schwachen Strom von 40 Hertz im Traumschlaf erlebten etwa zwei Drittel Klarträume. Das wache Bewusstsein im Traum hängt offenbar mit dieser Frequenz zusammen.',
 					'Manche probieren Gamma-Töne per Kopfhörer, leise, nach einigen Stunden Schlaf.',
-					'Ein Tipp aus der Gemeinschaft: Notiere dein Traumziel und wiederhole es beim Einschlafen.',
-					'Baue niemals selbst Elektroden. Hirnstimulation gehört nur unter fachliche Aufsicht. Halte Kopfhörer-Töne leise.',
+					'Unser Tipp: Notiere dein Traumziel und wiederhole es beim Einschlafen.',
+					'Baue niemals selbst Elektroden, Strom am Kopf gehört ins Labor. Für dich reichen Töne über Kopfhörer, leise eingestellt.',
 				) ),
 				array( 'id' => 'aufzeichnen', 't' => 'Träume aufzeichnen und Traumsprechen', 'p' => array(
 					'Du kannst nachts Audio aufnehmen, um Murmeln oder Sprechen im Schlaf festzuhalten. Starte die Aufnahme mit Verzögerung, etwa nach 30 Minuten, und höre sie morgens durch.',
@@ -131,14 +130,14 @@ function mxacd_zusatz3( $slug ) {
 					'Achte auf Datenschutz: Mitbewohner sollten zustimmen, und prüfe, was eine App hochlädt. Zerstückele deinen Schlaf nicht durch ständiges Aufwachen.',
 				) ),
 				array( 'id' => 'portal', 't' => 'Portale öffnen', 'p' => array(
-					'Schließe die Augen, schau in die Dunkelheit und wiederhole das Wort Mentor Portal. Nach fünf bis zehn Minuten zeigen sich oft Formen oder Muster, die du als Hinweise auf Orte nehmen kannst.',
+					'Schließe die Augen, schau in die Dunkelheit und wiederhole innerlich das Wort „Portal“. Nach fünf bis zehn Minuten zeigen sich oft Formen oder Muster, die du als Hinweise auf Orte nehmen kannst.',
 					'Halte das Bild zuerst mit geschlossenen, dann mit offenen Augen, bis es stabil ist. Geh nur hindurch, wenn es stabil bleibt.',
-					'Bei Unwohlsein beenden. Bei Realitätsverlust oder starker Angst hol Hilfe.',
+					'Wird es dir zu viel, öffne die Augen, spüre deine Füße auf dem Boden und beende die Übung. Du kannst jederzeit neu anfangen.',
 				) ),
 				array( 'id' => 'dreamsharing', 't' => 'Gemeinsames Träumen vorbereiten', 'p' => array(
 					'Verabredet euch vorab auf eine Traumrealität, etwa einen bestimmten Ort. Rechnet mit mehreren Versuchen und habt Geduld.',
 					'Schreibt nach dem Aufwachen sofort auf, was ihr erlebt habt, jeder für sich, bevor ihr sprecht. Vergleicht dann die Berichte, ohne Details vorzugeben. So bleibt jede Wahrnehmung deine eigene.',
-					'Manche gehen davon aus, dass viele Traumrealitäten bestehen, die erst aktiv werden, wenn man sie betritt. Beide müssen dann dieselbe wählen.',
+					'Aus unserer Erfahrung bestehen viele Traumrealitäten nebeneinander, und sie werden erst aktiv, wenn man sie betritt. Beide müssen dann dieselbe wählen.',
 				) ),
 			) ),
 		),

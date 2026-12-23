@@ -21,7 +21,7 @@ function mxacd_c_astral() {
 					'In der Praxis wird oft zwischen zwei Erfahrungsräumen unterschieden. Das erste ist die vierte Dimension: der Raum direkt um dich, dein Zimmer, dein Haus, bekannte Orte. Er fühlt sich fast wie die Wirklichkeit an, nur frei beweglich.',
 					'Die zweite ist die fünfte Dimension: freiere, oft symbolische Welten, Landschaften, Lichträume, Begegnungen. Hier wirken Gedanken und Gefühle sehr direkt.',
 					'Wer anfängt, erlebt meist zuerst nur kurze Schritte des Lösens: Körper wird schwer, es kribbelt, Geräusche klingen anders. Das ist der Weg. Jede Stufe ist ein Ergebnis.',
-					'Diese Einteilung ist eine Landkarte. Dein Erleben darf davon abweichen.',
+					'Nimm diese Einteilung als Landkarte. Den Weg gehst du selbst.',
 				) ),
 			) ),
 			array( 'Techniken', array(

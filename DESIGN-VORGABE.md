@@ -326,3 +326,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.814.5: Die ursprüngliche Mentor-Portal-Beschreibung wird noch einmal aus der Sicherung wiederhergestellt (danach wird der Schritt wieder entfernt).
 - 1.814.6: Wiederherstellungs-Schritt für die Mentor-Portal-Beschreibung wieder entfernt (hat funktioniert).
 - 1.997.0: Academy: gehört im Menü zum Seelenportal (Mentor Portal), auf der Besucherseite ebenso; Starten, Weiter und Links aus dem Nachtlabor springen direkt zur Lektion; Vorige/Nächste Lektion; Zurück-Taste geht einen Schritt zurück; Kapitelspalte bleibt am Desktop stehen; Technik-Kacheln, Übung und Knopf in Sand und Gold.
+- 1.997.1: Academy: 118 Textstellen überarbeitet (Sicht von Nicki & Jonathan, keine Beleg-Hinweise, richtige Wegweiser ins Nachtlabor, einheitliche Zahlen, Stufen heißen in der Dissoziation Tiefen, Studien nachgeprüft).
