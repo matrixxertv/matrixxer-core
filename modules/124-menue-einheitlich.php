@@ -45,7 +45,7 @@ function mxum_weiss() { return array( 'einstellungen', 'admin' ); }
 
 // Gehört die Seite zum „Seelenportal“ (Deep Dive, Matrixxer AI Mind, Traumdeutung, Ruhepol, Analyse)? Nur für den Punkt im Menü, nicht für die Farben.
 function mxum_ist_seelen( $a, $mp = '' ) {
-	if ( in_array( $a, array( 'analyse', 'wissen', 'ruhepol' ), true ) ) { return true; }
+	if ( in_array( $a, array( 'analyse', 'wissen', 'ruhepol', 'academy' ), true ) ) { return true; }
 	if ( 'uebung' === $a ) { return 'deepdive' === $mp; }
 	return 'klartraum' === $a && 'deutung' === ( isset( $_GET['v'] ) ? sanitize_key( wp_unslash( $_GET['v'] ) ) : '' );
 }
@@ -54,7 +54,8 @@ function mxum_gruppe( $a ) {
 	if ( function_exists( 'mxp_ansichten' ) && in_array( $a, mxp_ansichten(), true ) ) { return 'mp'; }
 	$m = array(
 		'durchlauf' => 'tag', 'zaehler' => 'z',
-		'woche' => 'bc', 'programm' => 'bc', 'tagebuch' => 'bc', 'atmen' => 'bc', 'academy' => 'bc', 'entdecken' => 'bc', 'flux' => 'bc', 'mediathek' => 'bc', 'geschenke' => 'bc', 'reise' => 'bc', 'ruhepol' => 'bc',
+		'woche' => 'bc', 'programm' => 'bc', 'tagebuch' => 'bc', 'atmen' => 'bc', 'academy' => 'mp', // nur für Käufer, gehört zum Seelenportal
+		 'entdecken' => 'bc', 'flux' => 'bc', 'mediathek' => 'bc', 'geschenke' => 'bc', 'reise' => 'bc', 'ruhepol' => 'bc',
 		'privat' => 'lab', 'beobachter' => 'lab', 'selbsterkenntnis' => 'lab', 'nachtlabor' => 'lab', 'matrix' => 'lab', 'medial' => 'lab', 'traum' => 'lab',
 		'lesen' => 'talk', 'austausch' => 'talk',
 		'bereich' => 'tools', 'einstellungen' => 'tools', 'admin' => 'tools', 'eigen' => 'tools',

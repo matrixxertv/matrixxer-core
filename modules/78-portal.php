@@ -32,7 +32,7 @@ function mxp_bz_ids() { $o = get_option( 'mxp_bz', array() ); return is_array( $
 function mxp_gesperrt_keys() { return array_values( array_diff( array_keys( mxp_bereiche() ), array( 'stress' ) ) ); } // alles ausser Ruhepol
 // FREIGABEN (seit 1.488.0): Nichts öffnet sich von selbst, kein Datum, kein Schalter. Offen für Käufer ist nur, was in dieser Liste steht.
 // Die Liste wird ausschließlich im Code geändert, und nur nach ausdrücklicher schriftlicher Freigabe durch Nicki.
-// Mögliche Einträge: 'portal' (Mentor Portal als Ganzes), 'wissen', 'wandel', 'klartraum', 'durchlauf', 'traumdeutung', 'analyse'. Die Academy gehört nicht zum Mentor Portal (frei im BaseCamp). Ruhepol ('stress') ist schon offen.
+// Mögliche Einträge: 'portal' (Mentor Portal als Ganzes), 'wissen', 'wandel', 'klartraum', 'durchlauf', 'traumdeutung', 'analyse'. Die Academy gehört seit 1.722.0 zum Mentor Portal (nur für Käufer). Ruhepol ('stress') ist schon offen.
 // 24.11.2026: Nicki hat schriftlich freigegeben: Wer das Mentor Portal kauft, bekommt sofort alle vorhandenen Bereiche.
 function mxp_freigaben() { return array( 'portal', 'wissen', 'wandel', 'klartraum', 'durchlauf', 'traumdeutung', 'analyse' ); }
 // ÖFFNET BALD (seit 1.762.0): Astralreisen mit Luna, Dissoziation und Erwachen (Cognitus) sind für alle Käufer wieder zu. Nur die Leitung kommt hinein.

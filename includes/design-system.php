@@ -514,6 +514,17 @@ html body .mxac.mxac details.mxac-l.ok{background:#dfe3cf!important}
 html body .mxac.mxac details.mxac-l>summary,html body .mxac.mxac details.mxac-l .mxac-lt{color:#1a1530!important}
 html body .mxac.mxac .mxac-n{background:#1a1530!important;color:#ebd38f!important}
 html body .mxac.mxac .mxac-w{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+/* Academy: Inhalt der Lektionen in Sand und Gold (statt Flieder, Mint und Grün) */
+html body .mxac.mxac .mxac-p>.mxk-card .mxac-st{color:#ebd38f!important}
+html body .mxac.mxac details.mxac-l>summary:after{color:#6b4e12!important}
+html body .mxac.mxac .mxac-tc{background:#f0eada!important;border:1px solid rgba(175,142,63,.45)!important;color:#1a1530!important}
+html body .mxac.mxac .mxac-tc h4{color:#1a1530!important}
+html body .mxac.mxac .mxac-tc .tp{color:#6b4e12!important}
+html body .mxac.mxac .mxac-ue{background:#f0eada!important;border:1px solid #af8e3f!important;border-left-width:5px!important;color:#1a1530!important}
+html body .mxac.mxac .mxac-ue b{color:#6b4e12!important}
+html body .mxac.mxac .mxac-fe button{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;border:1px solid #af8e3f!important;color:#2a1c00!important}
+html body .mxac.mxac .mxac-fe button.und{background:transparent!important;border:1px solid #6b4e12!important;color:#4a3300!important}
+html body .mxac.mxac .mxac-nv a{background:transparent!important;border:1px solid rgba(107,78,18,.55)!important;color:#4a3300!important}
 html body .mxac.mxac .mxac-ach{background:#e2dac6!important;border-color:rgba(175,142,63,.5)!important;color:#1a1530!important}
 html body .mxfn-ek.mxfn-ek,html body .mxfn-ek.mxfn-ek:hover,html body .mxfn-ek.mxfn-ek:focus{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;color:#f1ede4!important;box-shadow:0 0 8px rgba(222,200,146,.25)!important}
 html body .mxfn-ek.mxfn-ek .tx b,html body .mxfn-ek.mxfn-ek .kz{color:#ebd38f!important}
