@@ -112,8 +112,8 @@ function ruf_u( $post ) { $_POST = $post + array( '_ajax_nonce' => 'n' ); $GLOBA
 $GLOBALS['MXT_ADMIN'] = false; $GLOBALS['M']['mxkl_unt'] = array();
 $r = ruf_u( array( 'k' => 'l1_1', 'op' => 'start' ) ); pruefe( ! $r['success'], 'Unterricht erst nach dem Lesen' );
 mxkt_kap_gesehen_set( 'l1_1' ); $h = mxkt_kap_html( 'l1_1' );
-pruefe( false !== strpos( $h, 'Gelesen · Unterricht mit Luna freiwillig' ) && false === strpos( $h, '1 · Das Wichtigste der Lektion' ) && false !== strpos( $h, 'id="mxfr-q"' ) && false !== strpos( $h, 'Unterricht beginnen' ) && false === strpos( $h, 'Nein, danke' ) && false !== strpos( $h, 'In dieser Lektion hast du gesehen' ), 'Gelesen: Unterricht freiwillig, direkt das Gespräch, dazu Luna fragen' );
-pruefe( false !== strpos( $h, 'mxu-ar-immer' ) && false === strpos( $h, 'Weiter: ' ) && false !== strpos( $h, 'id="mxu-p-lt" hidden' ) && false !== strpos( $h, 'id="mxu-unt" open' ), 'Vor dem Unterricht: Einordnung, Unterricht offen, noch kein Weiter' );
+pruefe( false !== strpos( $h, 'Lektion gelesen · Unterricht mit Luna freiwillig' ) && false === strpos( $h, '1 · Das Wichtigste der Lektion' ) && false !== strpos( $h, 'id="mxfr-q"' ) && false !== strpos( $h, 'Unterricht beginnen' ) && false === strpos( $h, 'Nein, danke' ) && false !== strpos( $h, 'In dieser Lektion hast du gesehen' ), 'Gelesen: Unterricht freiwillig, direkt das Gespräch, dazu Luna fragen' );
+pruefe( false !== strpos( $h, 'mxu-ar-immer' ) && false !== strpos( $h, 'Weiter: ' ) && false !== strpos( $h, 'id="mxu-p-lt" hidden' ) && false !== strpos( $h, 'id="mxu-unt" open' ), 'Vor dem Unterricht: Einordnung, Unterricht offen, Weiter schon möglich (seit 1.981.0 zählt jede gelesene Lektion)' );
 $GLOBALS['KI'] = array( true, 'Wie wachst du morgens meistens auf?' ); $GLOBALS['SYS'] = null;
 $r = ruf_u( array( 'k' => 'l1_1', 'op' => 'start' ) ); pruefe( $r['success'] && false !== strpos( $r['data']['html'], 'Wie wachst du' ) && false !== strpos( $r['data']['ui'], 'Unterricht beenden' ), 'Unterricht beginnt mit Lunas Frage' );
 pruefe( false === strpos( (string) $GLOBALS['SYS'], 'DATENPAKET-DER-PERSON' ) && false !== strpos( (string) $GLOBALS['SYS'], 'e2p |' ), 'Unterricht: kleines Paket mit den Übungen' );
@@ -334,4 +334,23 @@ $lg = mxkt_l_gespraeche( 'l1_1' ) . mxkt_l_mobil(); pruefe( 2 === substr_count( 
 // Seit 1.980.0: Luna fragt nach jedem Teil nach und fasst am Ende zusammen (feste Texte); Training mit drei Reitern
 foreach ( mxkt_kap_ids() as $lx ) { foreach ( mxkt_kap_lese_idx( $lx ) as $ix ) { pruefe( '' !== mxkt_kap_nachfrage( $lx, $ix ) && false === strpos( mxkt_kap_nachfrage( $lx, $ix ), '**' ), "$lx Teil $ix: Nachfrage von Luna" ); } pruefe( mb_strlen( mxkt_unt_zus_text( $lx ) ) > 80 && false !== strpos( mxkt_kap_schluss_html( $lx ), 'Hast du noch Fragen zu dieser Lektion?' ), "$lx: Zusammenfassung und Frage am Ende" ); }
 $tr = mxkt_training_seite( '<i>wz</i>' ); pruefe( 3 === substr_count( $tr, 'role="tab"' ) && 2 === substr_count( $tr, '" hidden>' ) && false !== strpos( $tr, 'id="mxtg" open' ), 'Training: drei Reiter, einer offen, Tagesgespräch aufgeklappt' );
+// Seit 1.981.0: Neustart, Wiederholen, Kapitel überspringen, letzter Haken, Wirkung und Rangliste, Lunas Anweisungen
+if ( ! function_exists( 'delete_user_meta' ) ) { function delete_user_meta( $u, $k ) { unset( $GLOBALS['M'][ $k ] ); return true; } }
+function ruf_a( $a, $post ) { $_POST = $post; try { call_user_func( $GLOBALS['HOOK'][ 'admin_post_' . $a ][0] ); } catch ( Exception $e ) { } }
+function lesen_ganz( $k ) { for ( $i = 0; $i < 40; $i++ ) { $r = ruf( array( 'k' => $k, 'op' => 'weiter' ) ); if ( ! $r['success'] || ! empty( $r['data']['ende'] ) ) { break; } } return $i; }
+$GLOBALS['MXT_ADMIN'] = false; $_GET = array(); $GLOBALS['M'] = array(); $GLOBALS['KI'] = array( true, 'Gut.' ); ob_start();
+lesen_ganz( 'l1_1' ); ruf_a( 'mxkt_neustart', array( 'sicher' => 1 ) );
+pruefe( ! mxkt_prog()['done'] && ! mxkt_kap_gesehen( 'l1_1' ) && ! empty( $GLOBALS['M']['mxkl_sicherung'][0]['daten']['mxkl_kapok']['l1_1'] ), 'Neustart: Lesestand leer und gesichert' );
+pruefe( lesen_ganz( 'l1_1' ) > 1 && isset( mxkt_prog()['done']['l1_1'] ) && count( mxkt_uplan_ids() ) >= 7, 'Neustart: Lektion lässt sich neu lesen, zählt und füllt den Plan' );
+ruf_a( 'mxkt_zurueck', array( 'id' => 'l1_1' ) ); pruefe( ! mxkt_kap_gesehen( 'l1_1' ), 'Lektion wiederholen: wieder ungelesen' ); lesen_ganz( 'l1_1' ); pruefe( isset( mxkt_prog()['done']['l1_1'] ), 'Lektion wiederholen: zählt wieder' );
+ruf_a( 'mxkt_klasse_skip', array( 'modul' => 'kapitel2' ) ); $dx = mxkt_prog()['done']; pruefe( ! isset( $dx['e2p'] ) && ! isset( $dx['e1'] ) && ! isset( $dx['e10'] ) && ! isset( $dx['e18'] ) && ! isset( $dx['e19'] ) && isset( $dx['e2'], $dx['l2_1'] ), 'Kapitel 2 überspringen: Übungen aus Kapitel 1 bleiben' );
+$l = mxkt_log(); foreach ( array( 1, 2 ) as $i ) { $l[ gmdate( 'Y-m-d', $GLOBALS['NOW'] - $i * 86400 ) ]['e1'] = array( 'g' => 'ja' ); } mxkt_log_save( $l );
+$r = ruf_p( array( 'id' => 'e1', 'w' => 'ja' ) ); pruefe( isset( mxkt_prog()['done']['e1'] ) && false !== strpos( $r['data']['plan'], 'data-wirk="e1"' ) && false !== strpos( $r['data']['plan'], 'data-plan="weg" data-id="e1"' ), 'Letzter Haken: bleibt heute sichtbar, fragt nach der Wirkung' );
+$r = ruf_p( array( 'id' => 'e1', 'w' => 'weg' ) ); pruefe( $r['success'] && ! isset( mxkt_prog()['done']['e1'] ) && in_array( 'e1', mxkt_uplan_ids(), true ) && 2 === mxkt_uplan_tage( 'e1' ), 'Letzter Haken: lässt sich zurücknehmen' );
+ruf_p( array( 'id' => 'e1', 'w' => 'ja' ) ); $r = ruf_p( array( 'id' => 'e1', 'w' => 'wirk', 'v' => 9 ) ); pruefe( ! $r['success'], 'Wirkung: nur 1 bis 5' );
+$r = ruf_p( array( 'id' => 'e1', 'w' => 'wirk', 'v' => 4, 'rang' => 'kapitel1' ) ); pruefe( $r['success'] && 4 === mxkt_prog()['done']['e1']['w'] && false !== strpos( $r['data']['rang'], 'Wirkung 4 von 5' ), 'Wirkung: gespeichert und in der Rangliste' );
+ruf_a( 'mxkt_zurueck', array( 'id' => 'e1' ) ); pruefe( in_array( 'e1', mxkt_uplan_ids(), true ) && 0 === mxkt_uplan_tage( 'e1' ), 'Übung wiederholen: läuft wieder ab Tag 1' );
+mxkt_kap_antwort( 'l1_2', 0, 'Warum?' ); $sx = implode( '', $GLOBALS['SYS'][0] ); pruefe( false === strpos( $sx, 'genau einer konkreten Frage' ) && false === strpos( $sx, 'höchstens 4 Sätze' ) && false === strpos( $sx, '[[UEBUNG' ) && false !== strpos( $sx, 'Ende ohne Gegenfrage' ), 'Luna, Frage zur Lektion: keine widersprüchlichen Regeln' );
+ruf_t( array( 'op' => 'senden', 'msg' => 'Hallo' ) ); $sx = implode( '', $GLOBALS['SYS'][0] ); pruefe( 1 === substr_count( $sx, '[[UEBUNG:' ) && false === strpos( $sx, 'höchstens 4 Sätze' ), 'Luna, Tagesgespräch: keine widersprüchlichen Regeln' );
+ob_end_clean();
 echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
