@@ -433,14 +433,14 @@ function mxb_js( $dd = false ) {
 		. 'function load(p,push){p=qs(p)||"raum=heute";if(DDM&&!/(^|&)raum=/.test(p))p="raum=deepdive"+(p&&p!=="raum=heute"?"&"+p:"");var hp=p.replace(/&?(los=1|tm=[^&]*)/g,"")||"raum=heute";cur=hp;var my=++seq;if(/(^|&)raum=(deepdive|ddego|ddasp|ddws)/.test(hp)&&tcur!=="d"){tab("d")}mark();ER.classList.remove("offen");var mob0=R.classList.contains("mob");if(mob0){R.style.minHeight=R.offsetHeight+"px"}ST.innerHTML="<div class=\"mxb-lade\">Einen Moment …</div>";'
 		. 'if(push){try{history.pushState(null,"","#"+hp)}catch(e){}}'
 		. 'function mxbHoch(el){try{var y=el.getBoundingClientRect().top;var p=el.parentNode,sc=null;while(p&&p!==document.body&&p!==document.documentElement){var o=getComputedStyle(p).overflowY;if((o==="auto"||o==="scroll")&&p.scrollHeight>p.clientHeight+2){sc=p;break}p=p.parentNode}if(sc){sc.scrollTop+=y-sc.getBoundingClientRect().top-12}else{window.scrollTo(0,Math.max(0,(window.pageYOffset||document.documentElement.scrollTop||0)+y-70))}}catch(e){}}'
-		. 'post(p).then(function(j){if(my!==seq)return;if(j&&j.success){setHTML(ST,j.data.html||"");}else{ST.innerHTML="<div class=\"mxk-card\"><p>"+(j&&j.data?j.data:"Das hat leider nicht geklappt.")+"</p></div>"}if(R.classList.contains("mob")){W.classList.add("zu");setTimeout(function(){R.style.minHeight="";if(R.getBoundingClientRect().top<0){mxbHoch(R)}},50)}}).catch(function(){R.style.minHeight="";ST.innerHTML="<div class=\"mxk-card\"><p>Keine Verbindung. Bitte noch einmal.</p></div>"})}'
+		. 'post(p).then(function(j){if(my!==seq)return;if(j&&j.success){setHTML(ST,j.data.html||"");}else{ST.innerHTML="<div class=\"mxk-card\"><p>"+(j&&j.data?j.data:"Das hat leider nicht geklappt.")+"</p></div>"}if(R.classList.contains("mob")){W.classList.add("zu");if(WK)WK.setAttribute("aria-expanded","false");setTimeout(function(){R.style.minHeight="";if(R.getBoundingClientRect().top<0){mxbHoch(R)}},50)}}).catch(function(){R.style.minHeight="";ST.innerHTML="<div class=\"mxk-card\"><p>Keine Verbindung. Bitte noch einmal.</p></div>"})}'
 		. 'window.mxbNav=function(u,x){var p=u==null?cur:(String(u).indexOf("?")>-1?fromUrl(u):String(u));if(p===null||p===undefined)p=cur;if(x)p+="&"+x;load(p,u!=null||!!x);ernte()};'
 		. 'function fromUrl(u){try{var x=new URL(u,location.href);if(x.search.indexOf("ansicht=transformation")<0)return null;var hh=x.hash.replace(/^#/,"");return /(^|&)raum=/.test(hh)?qs(hh):qs(x.search)}catch(e){return null}}'
 		. 'R.addEventListener("click",function(e){var x=e.target.closest&&e.target.closest(".mxb-ex");if(x){ER.classList.remove("offen");return}var a=e.target.closest&&e.target.closest("a[href]");if(!a||!R.contains(a)||e.metaKey||e.ctrlKey||e.shiftKey||a.target==="_blank"||a.hasAttribute("data-voll"))return;var p=a.getAttribute("data-p")||fromUrl(a.href);if(p===null||p===undefined)return;e.preventDefault();load(p,true)});'
 		. 'R.addEventListener("submit",function(e){if(e.defaultPrevented)return;var f=e.target;if(!f||f.tagName!=="FORM"||!R.contains(f))return;var ac=f.getAttribute("action")||"";if(ac.indexOf("admin-post.php")<0)return;var act=f.querySelector("[name=action]");if(act&&/export|download/i.test(act.value))return;var eig=!!(act&&/^mxtf_eigen/.test(act.value));e.preventDefault();var fd=new FormData(f);if(e.submitter&&e.submitter.name){fd.append(e.submitter.name,e.submitter.value)}var inE=ER.contains(f),was=cur;'
 		. 'fetch(ac,{method:"POST",body:fd,credentials:"same-origin",redirect:"follow"}).then(function(r){var p=inE?null:fromUrl(r.url);ernte();if(eig)menu();if(inE){if(/^v=weg/.test(was))load(was,false);else mark()}else{load(p||was,true)}}).catch(function(){alert("Das hat leider nicht geklappt. Bitte noch einmal.")})});'
 		. 'var qi=R.querySelector(".mxb-q");if(qi){qi.addEventListener("input",function(){var t=qi.value.trim().toLowerCase();if(t){W.querySelectorAll(".mxb-grp").forEach(function(g){g.style.display=""})}else{tab(tcur)}W.querySelectorAll("a.mxb-i").forEach(function(a){a.style.display=!t||a.textContent.toLowerCase().indexOf(t)>-1?"":"none"});W.querySelectorAll("details.mxb-m").forEach(function(d){var any=false;d.querySelectorAll("a.mxb-i").forEach(function(a){if(a.style.display!=="none")any=true});d.style.display=any?"":"none";if(t&&any)d.open=true})})}'
-		. 'if(WK){WK.addEventListener("click",function(){W.classList.toggle("zu")})}'
+		. 'if(WK){WK.addEventListener("click",function(){W.classList.toggle("zu");WK.setAttribute("aria-expanded",W.classList.contains("zu")?"false":"true")})}'
 		. 'if(EK){EK.addEventListener("click",function(){ER.classList.toggle("offen")})}'
 		. 'tab(DDM?"d":"g");if(R.classList.contains("mob"))W.classList.add("zu");'
 		. 'window.addEventListener("popstate",function(){load(location.hash.replace(/^#/,""),false)});'
@@ -463,10 +463,12 @@ function mxb_seite_html( $dd = false ) {
 		. $p . '.mxb-ha a.mxb-hs{border:1px solid #d9b95f;background:#241a5a;color:#fff!important;-webkit-text-fill-color:#fff!important}' . $p . '.mxb-ha button.on{background:linear-gradient(135deg,#f6e2a0,#d9b95f);border-color:#f6e2a0;color:#241800!important;-webkit-text-fill-color:#241800!important}'
 		. $p . '.mxb-ha button{border:1px solid #d9b95f;background:#241a5a;color:#fff!important;-webkit-text-fill-color:#fff!important}' . $p . '.mxb-ha button.neu{background:linear-gradient(135deg,#e9cf86,#b88a2e);color:#241800!important;-webkit-text-fill-color:#241800!important}'
 		. $p . '.mxb-ha button.mxb-hgk .mxb-hgt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}' . $p . '.mxb-ha button.mxb-hgk .mxb-hgt small{font-size:.68rem;font-weight:700;color:#7dffb0!important;-webkit-text-fill-color:#7dffb0!important}' . $p . '.mxb-ha button.mxb-hgk.on .mxb-hgt small{color:#0d5b2e!important;-webkit-text-fill-color:#0d5b2e!important}'
-		. '.mxb-ha i.mxb-hi{font-style:normal}' . $p . '.mxb-ha .mxb-hlb,' . $p . '.mxb-ha .mxb-lk{display:contents}' . $p . '.mxb-ha .mxb-lk{display:none}@media(max-width:699px){' . $p . '{padding:10px 12px!important}' . $p . '.mxb-ha{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;align-items:stretch;gap:5px}' . $p . '.mxb-ha a,' . $p . '.mxb-ha button{flex-direction:column;gap:1px;padding:5px 1px 4px;min-width:0;min-height:48px;border-radius:12px;font-size:.7rem;line-height:1.1;white-space:nowrap;overflow:hidden}' . $p . '.mxb-ha i.mxb-hi{font-size:1.15rem;line-height:1}' . $p . '.mxb-ha .mxb-ld{display:none}' . $p . '.mxb-ha .mxb-lk{display:inline}' . $p . '.mxb-ha button.mxb-hgk .mxb-hgt{align-items:center;text-align:center}' . $p . '.mxb-ha button.mxb-hgk .mxb-hgt small{font-size:.58rem}}</style>';
+		. '.mxb-ha i.mxb-hi{font-style:normal}' . $p . '.mxb-ha .mxb-hlb,' . $p . '.mxb-ha .mxb-lk{display:contents}' . $p . '.mxb-ha .mxb-lk{display:none}@media(max-width:699px){' . $p . '{padding:10px 12px!important}' . $p . '.mxb-ha{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;align-items:stretch;gap:5px}' . $p . '.mxb-ha a,' . $p . '.mxb-ha button{flex-direction:column;gap:1px;padding:5px 1px 4px;min-width:0;min-height:48px;border-radius:12px;font-size:.7rem;line-height:1.1;white-space:nowrap;overflow:hidden}' . $p . '.mxb-ha i.mxb-hi{font-size:1.15rem;line-height:1}' . $p . '.mxb-ha .mxb-ld{display:none}' . $p . '.mxb-ha .mxb-lk{display:inline}' . $p . '.mxb-ha button.mxb-hgk .mxb-hgt{align-items:center;text-align:center}' . $p . '.mxb-ha button.mxb-hgk .mxb-hgt small{font-size:.58rem}}'
+		// Deep Dive am Handy: Hier gibt es oben keine Reiter, darum öffnet ein Knopf in der Kopfzeile das Menü (seit 1.980.1)
+		. str_replace( '.mxb-wrap ', '.mxb-wrap.ddp.mob ', $p ) . '.mxb-ha{display:flex!important;width:auto!important}' . str_replace( '.mxb-wrap ', '.mxb-wrap.ddp.mob ', $p ) . '.mxb-ha button.mxb-wk{display:inline-flex!important;flex-direction:row;min-height:44px;padding:8px 16px;border-radius:999px;font-size:.95rem}</style>';
 	return $css . $alma . mxb_css() . $hcss . '<div class="mxb-wrap' . ( $dd ? ' ddp' : '' ) . '" id="mxb-wrap">'
 		. '<div class="mxkt mxal mxb-kopf mxb-hd"><div class="mxb-hl"><small>Mentor Portal</small><h2>' . ( $dd ? '🧭 Deep Dive mit ' : '✨ Wandel mit ' ) . esc_html( mxtf_name() ) . '</h2></div>'
-		. '<div class="mxb-ha">' . ( $dd ? '' : '<a class="mxb-hs" data-voll="1" href="' . esc_url( mxtf_url() ) . '"><i class="mxb-hi">🏡</i><span class="mxb-hlb"><span class="mxb-ld">Start</span><span class="mxb-lk">Start</span></span></a><button type="button" data-t="k"><i class="mxb-hi">🧭</i><span class="mxb-hlb"><span class="mxb-ld">Meine Themen</span><span class="mxb-lk">Themen</span></span></button>' . ( function_exists( 'mxagk_ok' ) && mxagk_ok() ? '<button type="button" data-t="gk" class="mxb-hgk"><i class="mxb-hi">📚</i> <span class="mxb-hgt"><span>Grundkurs</span><small>Hier starten</small></span></button>' : '' ) . '<button type="button" data-t="g"><i class="mxb-hi">💬</i><span class="mxb-hlb"><span class="mxb-ld">Gespräche</span><span class="mxb-lk">Gespräche</span></span></button><button type="button" data-t="r"><i class="mxb-hi">🌿</i><span class="mxb-hlb"><span class="mxb-ld">Mein Raum</span><span class="mxb-lk">Raum</span></span></button><button type="button" data-t="m"><i class="mxb-hi">✨</i><span class="mxb-hlb"><span class="mxb-ld">Methoden</span><span class="mxb-lk">Methoden</span></span></button>' ) . '<button type="button" class="mxb-wk" style="display:none"><b>Dein Weg</b></button><button type="button" class="mxb-ek" style="display:none"><b>🌾 Ernte</b></button></div></div>'
+		. '<div class="mxb-ha">' . ( $dd ? '' : '<a class="mxb-hs" data-voll="1" href="' . esc_url( mxtf_url() ) . '"><i class="mxb-hi">🏡</i><span class="mxb-hlb"><span class="mxb-ld">Start</span><span class="mxb-lk">Start</span></span></a><button type="button" data-t="k"><i class="mxb-hi">🧭</i><span class="mxb-hlb"><span class="mxb-ld">Meine Themen</span><span class="mxb-lk">Themen</span></span></button>' . ( function_exists( 'mxagk_ok' ) && mxagk_ok() ? '<button type="button" data-t="gk" class="mxb-hgk"><i class="mxb-hi">📚</i> <span class="mxb-hgt"><span>Grundkurs</span><small>Hier starten</small></span></button>' : '' ) . '<button type="button" data-t="g"><i class="mxb-hi">💬</i><span class="mxb-hlb"><span class="mxb-ld">Gespräche</span><span class="mxb-lk">Gespräche</span></span></button><button type="button" data-t="r"><i class="mxb-hi">🌿</i><span class="mxb-hlb"><span class="mxb-ld">Mein Raum</span><span class="mxb-lk">Raum</span></span></button><button type="button" data-t="m"><i class="mxb-hi">✨</i><span class="mxb-hlb"><span class="mxb-ld">Methoden</span><span class="mxb-lk">Methoden</span></span></button>' ) . '<button type="button" class="mxb-wk" style="display:none"' . ( $dd ? ' aria-expanded="false"><b>☰ Menü</b>' : '><b>Dein Weg</b>' ) . '</button><button type="button" class="mxb-ek" style="display:none"><b>🌾 Ernte</b></button></div></div>'
 		. '<div class="mxb" id="mxb">'
 		. '<aside class="mxb-w" aria-label="Dein Weg"><div class="mxb-wi">' . ( $dd ? '<input type="search" class="mxb-q" placeholder="Im Weg suchen" aria-label="Im Weg suchen">' . mxb_weg_dd_html() : mxb_weg_html() ) . '</div></aside>'
 		. '<main class="mxkt mxal mxb-st" aria-live="polite"><div class="mxb-lade">Einen Moment …</div></main>'
@@ -513,6 +515,18 @@ function mxdkk_einstiege() {
 		'widerstand' => array( 'Ich spüre Widerstand oder eine Blockade', 'Du beginnst bei dem, wogegen du dich wehrst, und schaust dann, welcher Aspekt dahintersteckt.', array( 5, 4, 2, 3, 1 ) ),
 	);
 }
+// Bei jedem Einstieg ohne Auslöser ist die Station „Trigger verarbeiten“ freiwillig (seit 1.980.1 zählt sie dann auch nicht mehr als offen)
+function mxdkk_optional( $e ) { return in_array( $e, array( '', 'trigger' ), true ) ? array() : array( 1 ); }
+function mxdkk_lauf( $uid, $start ) { return substr( md5( 'k' . (int) $uid . '-' . (int) $start ), 0, 12 ); }
+// Gehört ein Gespräch zum laufenden Durchlauf? Seit dessen Beginn geführt oder mit seiner Kennung
+function mxdkk_dabei( $uid, $s, $m ) { return $m['start'] > 0 && ( (int) ( $s['ts'] ?? 0 ) >= $m['start'] || ( $s['lauf'] ?? '' ) === mxdkk_lauf( $uid, $m['start'] ) ); }
+// Für das Gespräch: Kennung, Beginn, Reihenfolge und Stand des Durchlaufs, hier mit den Nummern der Deep-Dive-Teile (Station 4 = Teil 5, Station 5 = Teil 6)
+function mxdkk_kd( $uid ) {
+	$m = mxdkk_meta( $uid ); if ( '' === $m['einstieg'] || ! $m['start'] ) { return null; }
+	$tl = function ( $i ) { return $i >= 4 ? $i + 1 : (int) $i; }; $d = array(); foreach ( array_keys( (array) mxdkk_stand( $uid )['done'] ) as $i ) { $d[ $tl( (int) $i ) ] = 1; }
+	$n = array(); foreach ( mxdkk_stationen() as $i => $x ) { $n[ $tl( $i ) ] = $x[1]; }
+	return array( 'lauf' => mxdkk_lauf( $uid, $m['start'] ), 'start' => $m['start'], 'order' => array_map( $tl, mxdkk_einstiege()[ $m['einstieg'] ][2] ), 'opt' => array_map( $tl, mxdkk_optional( $m['einstieg'] ) ), 'done' => (object) $d, 'namen' => (object) $n );
+}
 function mxdkk_meta( $uid ) {
 	$m = get_user_meta( $uid, 'mxdk_komplett', true ); if ( ! is_array( $m ) ) { $m = array(); }
 	$e = (string) ( $m['einstieg'] ?? '' ); if ( ! isset( mxdkk_einstiege()[ $e ] ) ) { $e = ''; }
@@ -523,7 +537,7 @@ function mxdkk_meta( $uid ) {
 function mxdkk_sitzungen( $uid ) {
 	$m = mxdkk_meta( $uid ); $o = array();
 	if ( ! function_exists( 'mxdk_laden' ) || ! $m['start'] ) { return $o; }
-	foreach ( mxdk_laden( $uid ) as $s ) { if ( is_array( $s ) && empty( $s['kein'] ) && ! empty( $s['fertig'] ) && (int) ( $s['ts'] ?? 0 ) >= $m['start'] ) { $o[] = $s; } }
+	foreach ( mxdk_laden( $uid ) as $s ) { if ( is_array( $s ) && empty( $s['kein'] ) && ! empty( $s['fertig'] ) && mxdkk_dabei( $uid, $s, $m ) ) { $o[] = $s; } }
 	usort( $o, function ( $a, $b ) { return (int) ( $a['ts'] ?? 0 ) - (int) ( $b['ts'] ?? 0 ); } );
 	return $o;
 }
@@ -541,7 +555,7 @@ function mxdkk_archiv( $uid ) { $a = get_user_meta( $uid, 'mxdk_komplett_archiv'
 function mxdkk_fertig( $uid ) {
 	$st = mxdkk_stand( $uid ); $o = (array) $st['order']; $d = (array) $st['done'];
 	if ( ! $o ) { return false; }
-	foreach ( $o as $i ) { if ( empty( $d[ $i ] ) ) { return false; } }
+	foreach ( array_diff( $o, mxdkk_optional( $st['einstieg'] ) ) as $i ) { if ( empty( $d[ $i ] ) ) { return false; } }
 	return true;
 }
 function mxdkk_ablegen( $uid ) {
@@ -623,14 +637,14 @@ function mxdkk_stand( $uid ) {
 	if ( function_exists( 'mxdk_laden' ) ) {
 		foreach ( mxdk_laden( $uid ) as $s ) {
 			if ( ! is_array( $s ) || ! empty( $s['kein'] ) || empty( $s['fertig'] ) ) { continue; }
-			if ( (int) ( $s['ts'] ?? 0 ) < $m['start'] ) { continue; }
+			if ( ! mxdkk_dabei( $uid, $s, $m ) ) { continue; }
 			$t = (int) ( $s['teil'] ?? 1 ); if ( $t >= 1 && $t <= 3 ) { $done[ $t ] = true; } elseif ( 5 === $t ) { $done[4] = true; } elseif ( 6 === $t ) { $done[5] = true; }
 		}
 	}
 	foreach ( $m['hand'] as $n ) { if ( in_array( $n, array( 4, 5 ), true ) ) { $done[ $n ] = true; } }
 	$ei = mxdkk_einstiege(); $ord = '' !== $m['einstieg'] ? $ei[ $m['einstieg'] ][2] : array();
 	$ab = $m['abschluss']; $bl = mxdkk_belastung( $uid );
-	return array( 'einstieg' => $m['einstieg'], 'order' => $ord, 'done' => (object) $done, 'n' => count( mxdkk_sitzungen( $uid ) ), 'adm' => current_user_can( 'manage_options' ), 'bel' => $bl, 'fertig' => ( $ord && ! array_diff( $ord, array_keys( $done ) ) ), 'abs' => ! empty( $ab['text'] ) ? array( 'text' => (string) $ab['text'], 'ts' => (int) ( $ab['ts'] ?? 0 ) ) : null );
+	return array( 'einstieg' => $m['einstieg'], 'order' => $ord, 'done' => (object) $done, 'n' => count( mxdkk_sitzungen( $uid ) ), 'adm' => current_user_can( 'manage_options' ), 'bel' => $bl, 'opt' => mxdkk_optional( $m['einstieg'] ), 'fertig' => ( $ord && ! array_diff( $ord, array_keys( $done ), mxdkk_optional( $m['einstieg'] ) ) ), 'abs' => ! empty( $ab['text'] ) ? array( 'text' => (string) $ab['text'], 'ts' => (int) ( $ab['ts'] ?? 0 ) ) : null );
 }
 add_action( 'wp_ajax_mxdkk', function () {
 	check_ajax_referer( 'mxb', 'n' );
@@ -638,7 +652,8 @@ add_action( 'wp_ajax_mxdkk', function () {
 	$uid = get_current_user_id(); $m = mxdkk_meta( $uid ); $do = sanitize_key( wp_unslash( $_POST['do'] ?? '' ) ); $abg = null;
 	if ( 'einstieg' === $do ) {
 		$e = sanitize_key( wp_unslash( $_POST['e'] ?? '' ) );
-		if ( isset( mxdkk_einstiege()[ $e ] ) ) { update_user_meta( $uid, 'mxdk_komplett', array( 'einstieg' => $e, 'start' => time(), 'hand' => array() ) ); }
+		// Läuft schon ein Durchlauf, ändert der Wechsel nur die Reihenfolge: Erledigtes bleibt erledigt (seit 1.980.1)
+		if ( isset( mxdkk_einstiege()[ $e ] ) ) { update_user_meta( $uid, 'mxdk_komplett', '' !== $m['einstieg'] && $m['start'] ? array( 'einstieg' => $e, 'start' => $m['start'], 'hand' => $m['hand'], 'abschluss' => $m['abschluss'] ) : array( 'einstieg' => $e, 'start' => time(), 'hand' => array() ) ); }
 	} elseif ( 'hand' === $do ) {
 		$st = (int) ( $_POST['st'] ?? 0 ); $an = ! empty( $_POST['an'] ); $h = $m['hand'];
 		if ( in_array( $st, array( 4, 5 ), true ) ) { $h = array_values( array_diff( $h, array( $st ) ) ); if ( $an ) { $h[] = $st; } update_user_meta( $uid, 'mxdk_komplett', array( 'einstieg' => $m['einstieg'], 'start' => $m['start'], 'hand' => $h, 'abschluss' => $m['abschluss'] ) ); }
@@ -653,7 +668,7 @@ add_action( 'wp_ajax_mxdkk', function () {
 		update_user_meta( $uid, 'mxdk_komplett', array( 'einstieg' => $m['einstieg'], 'start' => $m['start'], 'hand' => $m['hand'], 'abschluss' => array( 'text' => $txt, 'ts' => time() ) ) );
 		if ( mxdkk_fertig( $uid ) ) { $abg = mxdkk_ablegen( $uid ); } // fertiger Durchlauf wird mit dem Abschluss abgelegt
 	} elseif ( 'beenden' === $do ) {
-		if ( mxdkk_fertig( $uid ) ) { $abg = mxdkk_ablegen( $uid ); }
+		if ( mxdkk_fertig( $uid ) || (array) mxdkk_stand( $uid )['done'] ) { $abg = mxdkk_ablegen( $uid ); } // auch ein halber Durchlauf darf abgelegt werden, danach beginnt die Seite frisch
 	} elseif ( 'neu' === $do ) {
 		update_user_meta( $uid, 'mxdk_komplett', array( 'einstieg' => $m['einstieg'], 'start' => time(), 'hand' => array() ) );
 	}
@@ -707,11 +722,11 @@ function abschluss(){var c=document.getElementById("ddk-ab"),b=document.getEleme
  var k=el("button","ddk-abbtn",S.abs&&S.abs.text?"Neu schreiben lassen":"Abschluss mit Alma schreiben");k.type="button";k.disabled=!S.n;k.onclick=function(){k.disabled=true;k.textContent="Alma schreibt …";ax({do:"abschluss"})};b.appendChild(k);
  if(S.adm){var t=el("p","");t.style.marginTop="14px";t.style.fontSize=".85rem";var t1=el("button","ddk-nw","Nur Admin: Testdaten einfügen"),t2=el("button","ddk-nw","Test zurücksetzen");t1.type=t2.type="button";t2.style.marginLeft="14px";t1.onclick=function(){if(!S.einstieg){alert("Wähle oben zuerst einen Einstieg.");return}ax({do:"testdaten"})};t2.onclick=function(){if(confirm("Alle Testgespräche, den Abschluss und die Häkchen entfernen? Echte Gespräche bleiben."))ax({do:"testweg"})};t.appendChild(t1);t.appendChild(t2);b.appendChild(t)}}
 var o=el("option","","Bitte wählen …");o.value="";s.appendChild(o);for(var k in EI){var p=el("option","",EI[k].n);p.value=k;s.appendChild(p)}
-function draw(){abschluss();s.value=S.einstieg||"";var ex=document.getElementById("ddk-ex");ex.textContent=S.einstieg?EI[S.einstieg].d:"Wähle aus, womit du heute beginnen möchtest. Danach siehst du deine Stationen in der passenden Reihenfolge.";var w=document.getElementById("ddk-w");if(!S.einstieg){w.style.display="none";return}w.style.display="";var l=document.getElementById("ddk-l");l.innerHTML="";var n=0,nx=0,ord=S.order||[];ord.forEach(function(i){if(S.done&&S.done[i])n++;else if(!nx)nx=i});
-document.getElementById("ddk-fz").textContent=n+" von "+ord.length+" Stationen erledigt";document.getElementById("ddk-nw").style.display=S.fertig?"":"none";document.getElementById("ddk-bi").style.width=Math.round(n*100/ord.length)+"%";
-ord.forEach(function(i,ix){var d=ST[i],ok=!!(S.done&&S.done[i]),r=el("div","ddk-r"+(ok?" ok":"")+(i===nx?" nx":"")),a=el("div","ddk-n",ok?"✓":d.i),m=el("div"),b=el("b","",(ix+1)+" · "+d.t);m.appendChild(b);m.appendChild(el("small","",d.d+(i===1&&S.einstieg!=="trigger"?" Optional: nur, wenn dir ein Anlass einfällt.":"")));var ac=el("div","ddk-a"),g=el("a","",ok?"Noch einmal öffnen":(i===nx?"Jetzt starten":"Öffnen"));g.href=d.u;g.setAttribute("data-p",d.p);ac.appendChild(g);if(i>=4){var h=el("button","hk",ok?"Haken entfernen":"Als erledigt markieren");h.type="button";h.onclick=function(){ax({do:"hand",st:i,an:ok?"":"1"})};ac.appendChild(h)}r.appendChild(a);r.appendChild(m);r.appendChild(ac);l.appendChild(r)})}
+function draw(){abschluss();s.value=S.einstieg||"";var ex=document.getElementById("ddk-ex");ex.textContent=S.einstieg?EI[S.einstieg].d:"Wähle aus, womit du heute beginnen möchtest. Danach siehst du deine Stationen in der passenden Reihenfolge.";var w=document.getElementById("ddk-w");if(!S.einstieg){w.style.display="none";return}w.style.display="";var l=document.getElementById("ddk-l");l.innerHTML="";var n=0,nx=0,ord=S.order||[],opt=S.opt||[],ges=ord.length-opt.length,irg=false;ord.forEach(function(i){var o=opt.indexOf(i)>-1;if(S.done&&S.done[i]){irg=true;if(!o)n++}else if(!nx&&!o)nx=i});
+document.getElementById("ddk-fz").textContent=n+" von "+ges+" Stationen erledigt";document.getElementById("ddk-nw").style.display=S.fertig||irg?"":"none";document.getElementById("ddk-bi").style.width=Math.round(n*100/ges)+"%";
+ord.forEach(function(i,ix){var d=ST[i],ok=!!(S.done&&S.done[i]),r=el("div","ddk-r"+(ok?" ok":"")+(i===nx?" nx":"")),a=el("div","ddk-n",ok?"✓":d.i),m=el("div"),b=el("b","",(ix+1)+" · "+d.t);m.appendChild(b);m.appendChild(el("small","",d.d+(opt.indexOf(i)>-1?" Freiwillig: nur, wenn dir ein Anlass einfällt.":"")));var ac=el("div","ddk-a"),g=el("a","",ok?"Noch einmal öffnen":(i===nx?"Jetzt starten":"Öffnen"));g.href=d.u;g.setAttribute("data-p",d.p);ac.appendChild(g);if(i>=4){var h=el("button","hk",ok?"Haken entfernen":"Als erledigt markieren");h.type="button";h.onclick=function(){ax({do:"hand",st:i,an:ok?"":"1"})};ac.appendChild(h)}r.appendChild(a);r.appendChild(m);r.appendChild(ac);l.appendChild(r)})}
 s.onchange=function(){if(s.value)ax({do:"einstieg",e:s.value})};
-document.getElementById("ddk-nw").onclick=function(){if(confirm("Durchlauf beenden? Er wird unter Meine Deep Dives abgelegt, alles Festgehaltene bleibt in deinen Bereichen gespeichert. Danach beginnt diese Seite frisch."))ax({do:"beenden"})};
+document.getElementById("ddk-nw").onclick=function(){if(confirm((S.fertig?"":"Es sind noch nicht alle Stationen erledigt. ")+"Durchlauf beenden? Er wird unter Meine Deep Dives abgelegt, alles Festgehaltene bleibt in deinen Bereichen gespeichert. Danach beginnt diese Seite frisch."))ax({do:"beenden"})};
 draw()})();</script>';
 	return ( function_exists( 'mxp_dd_css' ) ? mxp_dd_css() : '' ) . $css . $html . $js;
 }

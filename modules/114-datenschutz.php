@@ -30,6 +30,7 @@ function mxds_sammeln( $uid ) {
 	global $wpdb; $uid = (int) $uid; $u = get_userdata( $uid ); if ( ! $u ) { return array(); }
 	$d = array( 'erstellt' => gmdate( 'c' ), 'konto' => array( 'name' => $u->display_name, 'email' => $u->user_email, 'registriert' => $u->user_registered ), 'einstellungen_und_eintraege' => array(), 'tabellen' => array() );
 	foreach ( mxds_meta_keys( $uid ) as $k ) { $d['einstellungen_und_eintraege'][ $k ] = get_user_meta( $uid, $k, true ); }
+	if ( function_exists( 'mxdk_laden_alle' ) ) { $d['einstellungen_und_eintraege']['mxdl_chats'] = mxdk_laden_alle( $uid ); }
 	$wpdb->suppress_errors( true );
 	foreach ( mxds_tabellen() as $n => $tab ) {
 		$z = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$tab}` WHERE user_id=%d", $uid ), ARRAY_A );
@@ -45,6 +46,7 @@ function mxds_sammeln( $uid ) {
 function mxds_loeschen( $uid ) {
 	global $wpdb; $uid = (int) $uid; if ( $uid < 1 ) { return; }
 	$wpdb->suppress_errors( true );
+	if ( function_exists( 'mxdk_arch_loeschen' ) ) { mxdk_arch_loeschen( $uid ); } // ältere Deep Dives liegen einzeln in der Ablage
 	foreach ( mxds_tabellen() as $tab ) { $wpdb->query( $wpdb->prepare( "DELETE FROM `{$tab}` WHERE user_id=%d", $uid ) ); }
 	$wpdb->query( $wpdb->prepare( 'DELETE FROM `' . mxds_buddy_t() . '` WHERE von=%d OR an=%d', $uid, $uid ) ); // Fehler (Tabelle fehlt) sind hier unterdrückt
 	$u = get_userdata( $uid ); // Einführungs-Mails (7 Tage) laufen über die E-Mail-Adresse

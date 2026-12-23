@@ -410,7 +410,7 @@ function mxfv_q_alma( $uid, $add ) {
 	}
 	foreach ( mxfv_liste_meta( $uid, 'mxtf_sess' ) as $sk => $s ) { $tx = mxfv_flach( $s ); if ( $tx ) { $add( 'al', 'Wandel-Sitzung', mxfv_ts_aus( $s ), '', implode( "\n", array_slice( $tx, 0, 80 ) ), is_string( $sk ) && '' !== $u && function_exists( 'mxtf_url_sitzung' ) ? mxtf_url_sitzung( $sk ) : $u ); } }
 	$du = function_exists( 'mxdl_url' ) ? mxdl_url() : '';
-	foreach ( mxfv_liste_meta( $uid, 'mxdl_chats' ) as $s ) { $tx = mxfv_flach( $s ); if ( $tx ) { $add( 'al', 'Durchlauf-Gespräch', mxfv_ts_aus( $s ), '', implode( "\n", array_slice( $tx, 0, 80 ) ), $du ); } }
+	foreach ( function_exists( 'mxdk_laden_alle' ) ? mxdk_laden_alle( $uid ) : mxfv_liste_meta( $uid, 'mxdl_chats' ) as $s ) { $tx = mxfv_flach( $s ); if ( $tx ) { $add( 'al', 'Durchlauf-Gespräch', mxfv_ts_aus( $s ), '', implode( "\n", array_slice( $tx, 0, 80 ) ), $du ); } }
 	foreach ( mxfv_liste_meta( $uid, 'mxdl_heil' ) as $s ) { $tx = mxfv_flach( $s ); if ( $tx ) { $add( 'al', 'Durchlauf', mxfv_ts_aus( $s ), '', implode( "\n", $tx ), $du ); } }
 }
 function mxfv_q_beobachter( $uid, $add ) {

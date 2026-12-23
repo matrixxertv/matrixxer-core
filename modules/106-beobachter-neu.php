@@ -111,7 +111,7 @@ function mxbn_tr_liste( $uid ) {
 function mxbn_gross( $w ) { return preg_replace_callback( '/(^|\s)(\p{Ll})/u', function ( $m ) { return $m[1] . mb_strtoupper( $m[2] ); }, trim( (string) $w ) ); } // „Der nüchterne“ und „Der Nüchterne“ sind derselbe eigene Aspekt
 function mxbn_ober( $w, $map ) { $w = trim( (string) $w ); if ( '' === $w ) { return ''; } if ( mxbn_ist_beob( $w ) ) { return 'Beobachter'; } $o = function_exists( 'mxbo_ober' ) ? (string) mxbo_ober( $w, $map ) : $w; return $o === $w ? mxbn_gross( $w ) : $o; }
 function mxbn_profile( $uid ) { $p = get_user_meta( $uid, 'mxbn_p', true ); return is_array( $p ) ? $p : array(); }
-function mxbn_felder() { return array( 'angst' => 'Die Angst dahinter', 'will' => 'Wofür er dient: der Vorteil für dein Ego', 'pol' => 'Der Gegenpol', 'poldient' => 'Wofür der Gegenpol dient', 'stimme' => 'Stimme und Haltung', 'kostet' => 'Was er mich kostet', 'braucht' => 'Was er braucht' ); }
+function mxbn_felder() { return array( 'angst' => 'Die Angst dahinter', 'will' => 'Wofür er dient: der Vorteil für dein Ego', 'pol' => 'Der Gegenpol', 'poldient' => 'Wofür der Gegenpol dient', 'stimme' => 'Stimme und Haltung', 'kostet' => 'Was er mich kostet', 'braucht' => 'Was er braucht', 'signal' => 'Mein Frühsignal', 'rat' => 'Sein Rat an mich', 'satz' => 'Mein Satz für beide Seiten', 'wahl' => 'Meine freie Entscheidung' ); } // die letzten vier kommen aus dem Deep Dive (Die zwei Seiten, seit 1.980.1)
 // Die vier Felder des Wegs (stehen im Profil über dem Steckbrief und im Blatt „Die zwei Seiten“, jedes mit Überschrift): Schlüssel => Frage im leeren Feld
 function mxbn_weg_felder() { return array( 'angst' => 'Welche Angst tarnt er?', 'will' => 'Warum nutzt du ihn? Welchen Vorteil hat dein Ego davon?', 'pol' => 'Die andere Seite der Münze: seine Stärke', 'poldient' => 'Was bringt dir diese Stärke?' ); }
 // Vorschläge je Standard-Aspekt: die Angst, die er tarnt, wofür er dient (welchen Vorteil das Ego davon hat, warum man ihn gerade nutzt), sein Gegenpol (die Stärke derselben Münze) und wofür der Gegenpol dient.
@@ -257,7 +257,7 @@ function mxbn_profil_zeilen( $uid, $max = 16 ) {
 	foreach ( mxbn_profile( $uid ) as $n => $x ) {
 		if ( ! is_array( $x ) ) { continue; } $t = array();
 		if ( isset( $x['stufe'] ) && isset( $st[ (int) $x['stufe'] ] ) ) { $t[] = 'Stufe ' . $st[ (int) $x['stufe'] ]; }
-		foreach ( array( 'angst' => 'Angst dahinter', 'will' => 'Vorteil für das Ego', 'pol' => 'Gegenpol', 'poldient' => 'Gegenpol dient dazu' ) as $k => $l ) { $v = trim( (string) ( $x[ $k ] ?? '' ) ); if ( '' !== $v ) { $t[] = $l . ': ' . mb_substr( preg_replace( '/\s+/u', ' ', $v ), 0, 160 ); } }
+		foreach ( array( 'angst' => 'Angst dahinter', 'will' => 'Vorteil für das Ego', 'pol' => 'Gegenpol', 'poldient' => 'Gegenpol dient dazu', 'signal' => 'Frühsignal', 'satz' => 'Satz für beide Seiten' ) as $k => $l ) { $v = trim( (string) ( $x[ $k ] ?? '' ) ); if ( '' !== $v ) { $t[] = $l . ': ' . mb_substr( preg_replace( '/\s+/u', ' ', $v ), 0, 160 ); } }
 		if ( $t ) { $o[] = '- ' . $n . ' | ' . implode( ' | ', $t ); }
 	}
 	return array_slice( $o, -1 * max( 1, (int) $max ) );
@@ -1174,7 +1174,7 @@ var farbe=function(ob){if(beob(ob))return GRUEN;var i=(C.std||[]).indexOf(ob);if
    if(wann.length){bd.appendChild(el("p","mxbn-lb","Wann taucht er auf?"));bd.appendChild(el("p","mxbn-pz",wann.join(" · ")))}
    if(p.unter&&p.unter.length){bd.appendChild(el("p","mxbn-lb","Deine Namen für ihn"));bd.appendChild(el("p","mxbn-pz",p.unter.join(", ")))}
    var fe={},wf=C.wegf||{},wk=el("div","mxbn-wegk"),fld=function(k,zu,ph){var t=el("textarea","mxbn-ta");t.rows=2;t.style.minHeight="64px";t.style.marginBottom="8px";t.maxLength=400;t.placeholder=ph||C.felder[k];t.value=(p.f||{})[k]||"";fe[k]=t;zu.appendChild(t)};
-   var vo=(C.vor||{})[name]||null;Object.keys(wf).forEach(function(k){if(!C.felder[k])return;wk.appendChild(el("p","mxbn-lb",C.felder[k]));fld(k,wk,vo&&vo[k]?"Vorschlag: "+vo[k]:wf[k])});if(wk.firstChild){if(C.slim)bd.insertBefore(wk,zl);else bd.appendChild(wk)}
+   var vo=(C.vor||{})[name]||null;Object.keys(wf).forEach(function(k){if(!C.felder[k])return;wk.appendChild(el("p","mxbn-lb",C.felder[k]));fld(k,wk,vo&&vo[k]?"Vorschlag: "+vo[k]:wf[k])});if(C.slim)["signal","rat","satz","wahl"].forEach(function(k){if(C.felder[k]&&(p.f||{})[k]){wk.appendChild(el("p","mxbn-lb",C.felder[k]));fld(k,wk)}});if(wk.firstChild){if(C.slim)bd.insertBefore(wk,zl);else bd.appendChild(wk)}
    if(!C.slim)bd.appendChild(el("p","mxbn-lb","Steckbrief (freiwillig)"));
    if(!C.slim)Object.keys(C.felder||{}).forEach(function(k){if(!wf[k])fld(k,bd)});
    var sb=btn("mxbn-pr","Speichern");sb.style.width="100%";sb.onclick=function(){var q={o:"psave",name:name};Object.keys(fe).forEach(function(k){q[k]=fe[k].value.trim()});sb.disabled=true;sav(q,function(f){sb.disabled=false;if(f)return;var pf=C.pf||{},x={},voll=false;Object.keys(wf).forEach(function(k){x[k]=q[k]||"";if(x[k])voll=true});if(voll)pf[name]=x;else delete pf[name];C.pf=pf})};if(C.slim)bd.insertBefore(sb,zl);else bd.appendChild(sb);

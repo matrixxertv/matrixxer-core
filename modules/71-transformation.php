@@ -391,7 +391,7 @@ function mxtf_liest_mit_html( $k ) {
 	if ( function_exists( 'mxwt_tage' ) ) { $n = count( mxwt_tage() ); if ( $n ) { $zahl['tage'] = $n . ' Tage festgehalten'; } }
 	$ar = get_user_meta( $uid, 'mxtf_arch', true ); if ( is_array( $ar ) && $ar ) { $zahl['alma'] = count( $ar ) . ' gespeicherte Gespräche'; }
 	if ( function_exists( 'mxbo_t_alle' ) ) { $t = mxbo_t_alle(); if ( is_countable( $t ) && count( $t ) ) { $zahl['trig'] = count( $t ) . ' Einträge'; } }
-	if ( function_exists( 'mxdk_laden' ) ) { $t = mxdk_laden( $uid ); if ( is_countable( $t ) && count( $t ) ) { $zahl['dl'] = count( $t ) . ' Gespräche'; } }
+	if ( function_exists( 'mxdk_laden' ) ) { $t = mxdk_laden( $uid ); if ( function_exists( 'mxdk_arch' ) ) { $t += mxdk_arch( $uid ); } if ( is_countable( $t ) && count( $t ) ) { $zahl['dl'] = count( $t ) . ' Gespräche'; } }
 	$li = '';
 	foreach ( $alle as $key => $x ) {
 		if ( ! in_array( $key, $ok, true ) ) { continue; }
@@ -531,7 +531,7 @@ function mxtf_gespraeche_html() {
 	}
 	// Seit 1.688.0: Deep Dives mit Alma als eigener Bereich, direkt aus dem Protokoll
 	if ( function_exists( 'mxdk_laden' ) && function_exists( 'mxdk_teile' ) ) {
-		foreach ( mxdk_laden( $uid ) as $sd ) {
+		foreach ( function_exists( 'mxdk_laden_alle' ) ? mxdk_laden_alle( $uid ) : mxdk_laden( $uid ) as $sd ) {
 			if ( ! is_array( $sd ) || ! empty( $sd['kein'] ) ) { continue; } $ms = array();
 			foreach ( (array) ( $sd['msgs'] ?? array() ) as $m ) { if ( ! empty( $m['t'] ) && in_array( $m['r'] ?? '', array( 'u', 'a' ), true ) ) { $ms[] = array( 'r' => $m['r'], 't' => (string) $m['t'] ); } }
 			if ( count( $ms ) < 1 ) { continue; }
