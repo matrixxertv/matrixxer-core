@@ -112,10 +112,15 @@ function mxtp_liste_sauber( $art, $roh, $max = 25 ) {
 }
 // Dasselbe für ein einzelnes Wort ('' = nichts)
 function mxtp_eins_sauber( $art, $roh ) { $l = mxtp_liste_sauber( $art, array( $roh ), 1 ); return $l ? $l[0] : ''; }
+// Ganzer Satz statt eines Gefühls („Morgens traurig später richtig gut“)? Solche Einträge bleiben bei der Person, kommen aber nicht in die Prüfliste und nicht zur KI (seit 1.989.0). Gleiche Regel im Skript: satz()
+function mxtp_satz( $art, $w ) {
+	if ( 'gf' !== $art ) { return false; } $l = preg_split( '/\s+/u', trim( (string) $w ), -1, PREG_SPLIT_NO_EMPTY ); $n = count( (array) $l );
+	return $n >= 5 || ( $n >= 3 && 1 === preg_match( '/(^|\s)(morgens|vormittags|mittags|nachmittags|abends|nachts|tagsüber|später|danach|dann|zuerst|anfangs)(\s|$)/iu', (string) $w ) );
+}
 // Unbekannte Wörter in die Prüfliste legen (noch ohne Kategorie)
 function mxtp_merken( $art, $woerter ) {
 	$a = mxtp_auto(); $da = false;
-	foreach ( (array) $woerter as $w ) { $n = mxtp_norm( $w ); if ( '' === $n || isset( $a[ $art ][ $n ] ) ) { continue; } $a[ $art ][ $n ] = array( 'w' => (string) $w, 'g' => '', 'a' => '', 'gl' => '', 'ok' => 0, 'ki' => 0, 'ts' => time(), 'u' => function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0 ); $da = true; }
+	foreach ( (array) $woerter as $w ) { $n = mxtp_norm( $w ); if ( '' === $n || isset( $a[ $art ][ $n ] ) || mxtp_satz( $art, $w ) ) { continue; } $a[ $art ][ $n ] = array( 'w' => (string) $w, 'g' => '', 'a' => '', 'gl' => '', 'ok' => 0, 'ki' => 0, 'ts' => time(), 'u' => function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0 ); $da = true; }
 	if ( $da ) { mxtp_auto_save( $a ); }
 }
 // Wort -> Hauptaspekt für die neuen Gefühle (für mxgf_zuordnung) und Wort -> Kategorie (für die Gruppen im Logbuch)
@@ -157,7 +162,7 @@ function mxtp_ki( $art, $wort ) {
 }
 // Nachschlagen und, wenn nötig und erlaubt, per KI einsortieren. Rückgabe wie mxtp_finden.
 function mxtp_einordnen( $art, $roh, $mit_ki = true ) {
-	$f = mxtp_finden( $art, $roh ); if ( ! $f || $f['bek'] ) { return $f; }
+	$f = mxtp_finden( $art, $roh ); if ( ! $f || $f['bek'] || mxtp_satz( $art, $f['w'] ) ) { return $f; }
 	$uid = get_current_user_id(); $n = mxtp_norm( $f['w'] ); $r = $mit_ki && mxtp_ki_frei( $uid ) ? mxtp_ki( $art, $f['w'] ) : null;
 	$a = mxtp_auto(); $alt = (array) ( $a[ $art ][ $n ] ?? array() );
 	$a[ $art ][ $n ] = array( 'w' => $f['w'], 'g' => $r ? $r['g'] : '', 'a' => $r ? $r['a'] : '', 'gl' => $r ? $r['gl'] : '', 'ok' => $r && '' !== $r['gl'] ? 1 : 0, 'ki' => $r ? 1 : 0, 'ts' => (int) ( $alt['ts'] ?? time() ), 'u' => (int) ( $alt['u'] ?? $uid ) );
@@ -344,6 +349,7 @@ function mxtp_css() {
 .mxtp .mxtp-v{display:inline-block!important;width:auto!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:40px!important;padding:4px 14px!important;border:2px solid #cdbfff!important;border-radius:999px!important;background:#fff!important;color:#14112b!important;font-size:14.5px!important;font-weight:700!important}
 .mxtp-st{margin:0;font-size:13.5px;color:#3b3660}
 .mxtp-st.f{color:#a3271f;font-weight:700}
+.mxtp-hw{margin:0!important;padding:9px 12px;border-radius:10px;border:1px solid #b8923f;background:#f6e9c4!important;font-size:14px;line-height:1.4;font-weight:600;color:#1a1530!important;-webkit-text-fill-color:#1a1530}.mxtp-hw:empty,.mxtp-hw[hidden]{display:none}
 .mxtp-aus{display:flex;flex-direction:column;gap:6px}
 .mxtp-e{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 4px 4px 12px;border-radius:12px;background:#fff;border:1px solid #cdbfff;color:#14112b;box-sizing:border-box;max-width:100%}
 .mxtp-e>span{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.25}
@@ -373,10 +379,12 @@ var gross=function(s){s=String(s||"").replace(/[:~,;|=+<>"\\]+/g," ").replace(/\
 var idx=function(art){if(IDX[art])return IDX[art];var o={l:[],m:{}};(A[art]||[]).forEach(function(g){(g[1]||[]).forEach(function(w){var n=norm(w);if(!n||o.m[n])return;o.m[n]={w:w,g:g[0],a:art==="gf"?(Z[w]||""):""};o.l.push([n,w])})});IDX[art]=o;return o};
 var hole=function(art,txt,nk,cb){var f=new FormData();f.append("action","mxtp");f.append("n",D.n||"");f.append("art",art);f.append("t",txt);if(nk)f.append("nk","1");
  fetch(D.u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){cb(j&&j.success&&j.data?(j.data.l||[]):null)}).catch(function(){cb(null)})};
+var TZ=/(^|\s)(morgens|vormittags|mittags|nachmittags|abends|nachts|tagsüber|später|danach|dann|zuerst|anfangs)(\s|$)/i;
+var satz=function(art,s){if(art!=="gf")return false;s=String(s||"").trim();var n=s.split(/\s+/).length;return n>=5||(n>=3&&TZ.test(s))};
 /* o: art (Art der Wörter), sel (gewählt: Liste, bei ein:1 ein Wort), chg(Wert, cb(fehler)) speichert, ein = nur ein Wort, max = Höchstzahl, ph = eigener Platzhalter */
 window.mxTipp=function(bd,o){
  var art=A[o.art]?o.art:"gf",ein=!!o.ein,max=o.max||25,I=idx(art),sel=ein?(o.sel?[String(o.sel)]:[]):(o.sel||[]).map(String),gut=sel.slice(),laeuft=0,wartet=null,nach=0;
- var w=el("div","mxtp"),zl=el("div","mxtp-z"),inp=el("input","mxtp-in"),add=el("button","mxtp-add","Eintragen"),vs=el("div","mxtp-vs"),st=el("p","mxtp-st"),aus=el("div","mxtp-aus");
+ var w=el("div","mxtp"),zl=el("div","mxtp-z"),inp=el("input","mxtp-in"),add=el("button","mxtp-add","Eintragen"),vs=el("div","mxtp-vs"),st=el("p","mxtp-st"),hw=el("p","mxtp-hw"),aus=el("div","mxtp-aus");
  inp.type="text";inp.maxLength=120;inp.autocomplete="off";inp.setAttribute("autocapitalize","sentences");inp.setAttribute("enterkeyhint","done");inp.placeholder=o.tph||(D.ph||{})[art]||"Eintippen …";inp.setAttribute("aria-label",inp.placeholder);add.type="button";st.setAttribute("aria-live","polite");
  var info=function(q){var h=I.m[norm(q)];if(h&&h.w===q)return h;return INFO[art+"|"+q]||null};
  var sag=function(t,f){st.textContent=t||"";st.classList.toggle("f",!!f)};
@@ -384,7 +392,7 @@ window.mxTipp=function(bd,o){
  var sende=function(){var v=wert(),merk=sel.slice();if(laeuft){wartet=1;return}laeuft=1;
   o.chg(v,function(er){laeuft=0;if(er){sel=gut.slice();wartet=null;zeige();return}gut=merk;if(wartet){wartet=null;sende()}})};
  var zeige=function(){aus.innerHTML="";sel.forEach(function(q){var r=el("div","mxtp-e"),sp=el("span",""),x=el("button","mxtp-x","✕"),i=info(q),t=[];sp.appendChild(el("b","",q));
-   if(i){if(i.g)t.push(i.g);if(art==="gf"&&i.a)t.push("Hauptaspekt: "+i.a)}else if(i===null&&nach===2)t.push("Wird noch einsortiert");
+   if(i){if(i.g)t.push(i.g);if(art==="gf"&&i.a)t.push("Hauptaspekt: "+i.a)}else if(i===null&&nach===2&&!satz(art,q))t.push("Wird noch einsortiert");
    if(t.length)sp.appendChild(el("small","",t.join(" · ")));x.type="button";x.setAttribute("aria-label",q+" entfernen");
    x.onclick=function(){var k=sel.indexOf(q);if(k<0)return;sel.splice(k,1);zeige();sende()};r.appendChild(sp);r.appendChild(x);aus.appendChild(r)});
   if(!nach){var un=sel.filter(function(q){return !info(q)});if(un.length){nach=1;hole(art,un.join(","),1,function(l){nach=2;(l||[]).forEach(function(r){if(r.g||r.a)INFO[art+"|"+r.r]={w:r.r,g:r.g,a:r.a}});zeige()})}else nach=2}if(typeof ws==="function")ws()};
@@ -395,9 +403,10 @@ window.mxTipp=function(bd,o){
   a.concat(b).slice(0,4).forEach(function(q2){var v=el("button","mxtp-v",q2);v.type="button";v.onmousedown=function(e){e.preventDefault()};
    v.onclick=function(){teile[teile.length-1]=q2;inp.value=teile.join(",");los(1);try{inp.focus()}catch(e){}};vs.appendChild(v)})};
  /* enter = 0: das Feld wurde verlassen (oft, weil gerade ein Knopf wie „Speichern“ getippt wird). Die Auswahl gilt sofort, gezeichnet wird einen Moment später, damit sich unter dem Finger nichts verschiebt. */
- var los=function(enter){var roh=inp.value.split(/[,;\n]+/).map(gross).filter(Boolean),teile=[],rest="",mal=enter?function(f){f()}:function(f){setTimeout(f,260)};roh.forEach(function(t,i){var f=i===roh.length-1?fertigTeil(t,enter):t;if(f===null)rest=t;else teile.push(f)});inp.value=rest;mal(function(){vs.innerHTML=""});if(!teile.length)return;mal(function(){sag("")});
+ var los=function(enter){var roh=inp.value.split(/[,;\n]+/).map(gross).filter(Boolean),teile=[],rest="",mal=enter?function(f){f()}:function(f){setTimeout(f,260)};roh.forEach(function(t,i){var f=i===roh.length-1?fertigTeil(t,enter):t;if(f===null)rest=t;else teile.push(f)});inp.value=rest;mal(function(){vs.innerHTML=""});if(!teile.length)return;
+  var sz=teile.filter(function(p){return !I.m[norm(p)]&&satz(art,p)});mal(function(){hw.hidden=!sz.length;hw.textContent=sz.length?"Bitte einzelne Gefühle eintragen."+(sz.some(function(p){return TZ.test(p)})?" War es tagsüber anders als abends? Dann trag beides getrennt ein.":""):""});mal(function(){sag("")});
   var offen=[],neu=0,voll=0;
-  teile.forEach(function(p){var h=I.m[norm(p)],q=h?h.w:p;if(!h&&!INFO[art+"|"+p])offen.push(p);if(ein){if(sel[0]!==q){sel=[q];neu++}return}if(sel.indexOf(q)>-1)return;if(sel.length>=max){voll=1;return}sel.push(q);neu++});
+  teile.forEach(function(p){var h=I.m[norm(p)],q=h?h.w:p;if(!h&&!INFO[art+"|"+p]&&sz.indexOf(p)<0)offen.push(p);if(ein){if(sel[0]!==q){sel=[q];neu++}return}if(sel.indexOf(q)>-1)return;if(sel.length>=max){voll=1;return}sel.push(q);neu++});
   if(voll)mal(function(){sag("Mehr als "+max+" gehen hier nicht.",1)});
   mal(zeige);if(!neu)return;sende();
   if(!offen.length)return;mal(function(){sag("Wird einsortiert …")});
@@ -418,7 +427,7 @@ window.mxTipp=function(bd,o){
   sk.onchange=function(){ws();try{sw.focus()}catch(e){}};
   sw.onchange=function(){var q=sw.value;if(!q)return;if(ein)sel=[q];else{if(sel.length>=max){sag("Mehr als "+max+" gehen hier nicht.",1);sw.value="";return}sel.push(q)}sag("");zeige();sende()};
   ws();rz.appendChild(sk);rz.appendChild(sw);ll.appendChild(lk);ll.appendChild(rz)}
- zl.appendChild(inp);zl.appendChild(add);w.appendChild(zl);w.appendChild(vs);w.appendChild(st);w.appendChild(aus);if(ll)w.appendChild(ll);bd.appendChild(w);zeige();
+ zl.appendChild(inp);zl.appendChild(add);w.appendChild(zl);w.appendChild(vs);w.appendChild(st);w.appendChild(hw);w.appendChild(aus);if(ll)w.appendChild(ll);bd.appendChild(w);zeige();
  return {el:w,wert:wert,setze:function(v){sel=ein?(v?[String(v)]:[]):(v||[]).map(String);gut=sel.slice();zeige()},fertig:function(){if(inp.value.trim().length>1)los(0);return wert()}};
 };
 var auto=function(){[].forEach.call(document.querySelectorAll(".mxtp-auto:not([data-an])"),function(c){var nm=c.getAttribute("data-name")||"",jn=c.getAttribute("data-join");if(nm.indexOf("__")>-1||(c.closest&&c.closest("template")))return;c.setAttribute("data-an","1");

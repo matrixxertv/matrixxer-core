@@ -577,6 +577,29 @@ function mxtg_ch_quellen() {
 	);
 	return $q;
 }
+// So macht man bei einer Challenge mit, je Quelle ein passender Satz (seit 1.989.0). Bei den Zählern steht der Satz in der Challenge-Karte selbst.
+function mxtg_ch_mitmachen( $k ) {
+	$t = array(
+		'traum'      => 'Trag deinen Traum in Mein Tag oder im Nachtlabor ein. Jeder erinnerte Traum zählt.',
+		'klartraum'  => 'Trag deinen Traum im Nachtlabor ein und wähle als Art „Klartraum“. Jeder Klartraum zählt.',
+		'astral'     => 'Trag dein Erlebnis im Nachtlabor ein und wähle als Art „Astralreise“. Jede Astralreise zählt.',
+		'talk'       => 'Schreib im Talk einen Beitrag oder antworte jemandem. Beides zählt.',
+		'aspekt'     => 'Trag unter Selbsterkenntnis ein, welcher Aspekt gerade am Steuer ist. Das zählt einmal am Tag.',
+		'rswitch'    => 'Trag unter Matrix & Realität einen Reality Switch ein. Das zählt einmal am Tag.',
+		'satz'       => 'Sag dir deinen tragenden Satz und tippe ihn in Mein Tag oder in der Zähler-Karte an. Das zählt einmal am Tag.',
+		'intention'  => 'Setz in Mein Tag oder im Nachtlabor deine Intention für die Nacht. Jede gesetzte Intention zählt.',
+		'checkin'    => 'Trag in Mein Tag oder im Logbuch bei „Wie geht es mir?“ deine Stimmung oder Energie ein. Das zählt einmal am Tag.',
+		'tageskarte' => 'Deck auf der Startseite deine Tageskarte auf. Das zählt einmal am Tag.',
+		'startaspekt' => 'Leg deinen Startaspekt in Mein Tag oder unter Selbsterkenntnis fest. Das zählt einmal am Tag.',
+		'selbstarbeit' => 'Trag unter Selbsterkenntnis einen Glaubenssatz, einen Widerstand oder einen Trigger ein. Das zählt einmal am Tag.',
+		'lichtblick' => 'Schreib in Mein Tag oder im Logbuch einen Lichtblick auf. Jeder Lichtblick zählt.',
+		'medial'     => 'Mach unter Medialität eine Übung und halte sie fest. Das zählt einmal am Tag.',
+		'flux'       => 'Stell auf der Startseite deine Frage an FLUX. Jede Frage zählt.',
+		'wochen52'   => 'Schreib deinen Eintrag im 52-Wochen-Programm, dort oder in Mein Tag. Jeder Eintrag zählt.',
+		'logbuch'    => 'Trag etwas in dein Logbuch ein. Das zählt einmal am Tag.',
+	);
+	return $t[ $k ] ?? '';
+}
 function mxtg_ch_quelle( $k ) { $q = mxtg_ch_quellen(); return $q[ $k ] ?? null; }
 // Ereignisse für Challenge-Quellen aus gespeicherten Daten ableiten (Tageskarte, Startaspekt, Selbstarbeit, Check-in)
 function mxtg_ch_meta_hook( $mid, $uid, $key, $val ) {

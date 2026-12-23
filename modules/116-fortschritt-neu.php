@@ -1565,21 +1565,31 @@ function mxfn_challenge_stand( $uid ) {
 	static $cc = array(); if ( array_key_exists( $uid, $cc ) ) { return $cc[ $uid ]; }
 	if ( ! function_exists( 'mxtg_ch_aktuell' ) || ! function_exists( 'mxtg_ch_stand' ) ) { return $cc[ $uid ] = null; }
 	$c = mxtg_ch_aktuell(); $s = $c ? mxtg_ch_stand( $c, $uid ) : null; if ( ! $c || ! $s ) { return $cc[ $uid ] = null; }
-	$zl = function_exists( 'mxz_liste' ) ? (array) mxz_liste() : array(); $zc = (array) ( $zl[ $c['z'] ] ?? array() );
-	return $cc[ $uid ] = array( 'c' => $c, 's' => $s, 'rest' => max( 0, mxfn_tage_zwischen( mxfn_heute(), (string) $c['ende'] ) ), 'zname' => trim( (string) ( $zc['icon'] ?? '' ) . ' ' . (string) ( $zc['titel'] ?? $c['z'] ) ), 'min' => 'minuten' === ( $zc['art'] ?? '' ) );
+	$zl = function_exists( 'mxz_liste' ) ? (array) mxz_liste() : array(); $zc = (array) ( $zl[ $c['z'] ] ?? array() ); $q = function_exists( 'mxtg_ch_quelle' ) ? mxtg_ch_quelle( (string) $c['z'] ) : null; if ( $q ) { $zc = array( 'icon' => (string) $q['icon'], 'titel' => (string) $q['name'] ); }
+	return $cc[ $uid ] = array( 'c' => $c, 's' => $s, 'rest' => max( 0, mxfn_tage_zwischen( mxfn_heute(), (string) $c['ende'] ) ), 'zname' => trim( (string) ( $zc['icon'] ?? '' ) . ' ' . (string) ( $zc['titel'] ?? $c['z'] ) ), 'min' => 'minuten' === ( $zc['art'] ?? '' ), 'q' => $q );
 }
 function mxfn_k_challenge( $uid ) {
 	$x = mxfn_challenge_stand( $uid );
 	if ( ! $x ) { $h = function_exists( 'mxtg_ch_kachel_html' ) ? (string) mxtg_ch_kachel_html( $uid ) : ''; return '' !== trim( $h ) ? '<div class="mxfn-alt">' . $h . '</div>' : mxfn_leer( 'Gerade läuft keine Wochenchallenge.' ); }
 	$c = $x['c']; $s = $x['s']; $rest = $x['rest']; $ein = (string) ( $c['einheit'] ?? '' ); $heute = mxfn_heute();
-	$satz = 'Diese Woche: „' . $c['titel'] . '“. Gemeinsam habt ihr ' . mxfn_zahl( $s['summe'] ) . ' von ' . mxfn_zahl( $c['ziel'] ) . ' ' . $ein . ' geschafft' . ( $s['pct'] >= 100 ? ', das Ziel ist erreicht' : '' ) . '.';
+	$satz = 'Diese Woche: „' . $c['titel'] . '“' . ( $s['pct'] >= 100 ? '. Das Ziel ist erreicht!' : '' );
 	$z = array( array( '🤝', (int) $s['pct'] . ' %', 'vom gemeinsamen Ziel' ), array( '🙋', mxfn_zahl( $s['mein'] ), 'dein Anteil' ), array( '⏳', $rest > 0 ? (string) $rest : '0', $rest > 0 ? ( 1 === $rest ? 'Tag noch' : 'Tage noch' ) : 'heute ist der letzte Tag' ) );
-	$u = '<div class="mxfn-fort"><b>' . mxfn_zahl( $s['summe'] ) . ' von ' . mxfn_zahl( $c['ziel'] ) . ' ' . esc_html( $ein ) . '</b><i><u style="width:' . (int) $s['pct'] . '%"></u></i></div>'
+	// Goldene Kachel mit dem gemeinsamen Stand (seit 1.989.0): Farben direkt am Element, damit sie in jeder Ansicht gleich bleiben
+	$dk = 'color:#1a1530!important;-webkit-text-fill-color:#1a1530!important;';
+	$u = '<div class="mxfn-chg" style="margin:0 0 12px!important;padding:14px 16px 16px!important;border-radius:16px!important;border:1px solid #b8923f!important;background:linear-gradient(180deg,#f0dc9e,#d1ab56)!important;text-align:center!important">'
+		. '<span style="display:block!important;font-size:14px!important;font-weight:700!important;' . $dk . '">Gemeinsam geschafft</span>'
+		. '<b style="display:block!important;margin:2px 0 10px!important;font-size:26px!important;line-height:1.2!important;font-weight:800!important;' . $dk . '">' . mxfn_zahl( $s['summe'] ) . ' von ' . mxfn_zahl( $c['ziel'] ) . ' ' . esc_html( $ein ) . '</b>'
+		. '<i style="display:block!important;height:14px!important;border-radius:99px!important;overflow:hidden!important;background:rgba(26,21,48,.18)!important"><u style="display:block!important;height:100%!important;border-radius:99px!important;text-decoration:none!important;background:#1a1530!important;width:' . (int) $s['pct'] . '%"></u></i></div>'
 		. '<p class="mxfn-h">Läuft von Montag bis Sonntag: ' . esc_html( function_exists( 'mxtg_ch_zeitraum' ) ? mxtg_ch_zeitraum( $c ) : '' ) . '</p>'
-		. '<p class="mxfn-tipp">💡 So machst du mit: ' . ( $x['min'] ? 'Jede Minute bei „' . esc_html( $x['zname'] ) . '“ zählt automatisch für die Challenge.' : 'Tippe den Zähler „' . esc_html( $x['zname'] ) . '“ an, in der Zähler-Karte oder in Mein Tag. Jedes Mal zählt automatisch für die Challenge.' ) . '</p>';
+		. '<p class="mxfn-tipp">💡 So machst du mit: ' . ( $x['q'] && function_exists( 'mxtg_ch_mitmachen' ) && '' !== mxtg_ch_mitmachen( (string) $c['z'] ) ? esc_html( mxtg_ch_mitmachen( (string) $c['z'] ) ) : ( $x['min'] ? 'Jede Minute bei „' . esc_html( $x['zname'] ) . '“ zählt automatisch für die Challenge.' : 'Tippe den Zähler „' . esc_html( $x['zname'] ) . '“ an, in der Zähler-Karte oder in Mein Tag. Jedes Mal zählt automatisch für die Challenge.' ) ) . '</p>';
 	// Dein Anteil je Tag und der Vergleich mit den 4 Wochen davor
-	if ( function_exists( 'mxz_summen' ) ) {
-		$v28 = mxfn_plus( (string) $c['start'], -28 ); $m = (array) mxz_summen( $uid, (string) $c['z'], 'a', $v28 ); $sa = array(); $wn = array( 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So' ); $vs = 0;
+	if ( $x['q'] || function_exists( 'mxz_summen' ) ) {
+		$v28 = mxfn_plus( (string) $c['start'], -28 ); $sa = array(); $m = array();
+		if ( $x['q'] ) { // Quelle ohne Zähler (Startaspekt, Träume …): dieselbe Zählung wie oben bei „dein Anteil“, Tag für Tag
+			for ( $i = 0; $i < 7; $i++ ) { $d = mxfn_plus( (string) $c['start'], $i ); if ( $d <= $heute ) { $m[ $d ] = (int) $x['q']['n']( (int) $uid, $d, $d ); } }
+			$m[ $v28 ] = (int) $x['q']['n']( (int) $uid, $v28, mxfn_plus( (string) $c['start'], -1 ) );
+		} else { $m = (array) mxz_summen( $uid, (string) $c['z'], 'a', $v28 ); }
+		 $wn = array( 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So' ); $vs = 0;
 		for ( $i = 0; $i < 7; $i++ ) { $sa[] = array( $wn[ $i ], (int) ( $m[ mxfn_plus( (string) $c['start'], $i ) ] ?? 0 ) ); } foreach ( $m as $d => $n ) { if ( (string) $d < (string) $c['start'] ) { $vs += (int) $n; } }
 		$sl = mxfn_saeulen( $sa );
 		$u .= mxfn_s( 'Dein Anteil je Tag', '' !== $sl ? str_replace( 'class="mxfn-sa e"', 'class="mxfn-sa e z7 an"', $sl ) : '<p class="mxfn-h">Du hast in dieser Woche noch nicht mitgezählt.</p>' );

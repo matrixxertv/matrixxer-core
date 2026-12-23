@@ -280,8 +280,9 @@ function mxcs_daten() {
 	$add( 'Selbsterkenntnis', 'Trigger', $lg['trig'] );
 	$add( 'Selbsterkenntnis', 'Aspektarbeit (Rad der Aspekte)', $se_aar );
 	$add( 'Selbsterkenntnis', 'Glaubenssätze', $se_gla );
-	// Beobachter: irgendetwas genutzt oder eingetragen
-	$add( 'Beobachter', 'Beobachter: etwas genutzt oder eingetragen', $ver( array( $se_asp, $se_wid, $se_sta, $lg['trig'], $se_aar, $se_gla, mxcs_meta( 'mxbo_e', 'mxcs_ts_feld', $nein ), mxcs_meta( 'mxbo_v', 'mxcs_ts_feld', $nein ) ) ) );
+	$add( 'Selbsterkenntnis', 'Gespräch mit einem Aspekt', mxcs_meta( 'mxbo_v', 'mxcs_ts_feld', $nein ) );
+	// Matrix & Realität (seit 1.989.0 statt der Sammelzeile „Beobachter“, die alles aus Selbsterkenntnis noch einmal enthielt): alles aus dem Beobachter außer Aspektwechseln
+	$add( 'Matrix & Realität', 'Reality Switch oder Traumzeichen eingetragen', mxcs_meta( 'mxbo_e', 'mxcs_ts_feld', function ( $k, $x ) { return is_array( $x ) && 'a' !== ( $x['k'] ?? '' ); } ) );
 
 	// Medialität (seit 1.516.3): Übungen aus modules/117-medialitaet.php (Meta 'mxme_e'), insgesamt, je Bild-Karte und nach Art
 	if ( function_exists( 'mxme_daten' ) ) {
@@ -385,7 +386,7 @@ function mxcs_daten() {
 
 function mxcs_farben() {
 	return array(
-		'52-Wochen-Programm' => array( '#2f6fd1', '#e8f0fc' ), 'Beobachter' => array( '#5b4b9a', '#ece9f6' ), 'Logbuch' => array( '#b8891c', '#fbf3df' ),
+		'52-Wochen-Programm' => array( '#2f6fd1', '#e8f0fc' ), 'Matrix & Realität' => array( '#5b4b9a', '#ece9f6' ), 'Logbuch' => array( '#b8891c', '#fbf3df' ),
 		'Nachtlabor' => array( '#26307a', '#e6e8f7' ), 'Medialität' => array( '#0f8a6a', '#e0f5ee' ), 'Schnelleintrag' => array( '#b8860b', '#fdf6df' ), 'Relax' => array( '#1f8fb5', '#e3f4fa' ), 'Austausch und FLUX' => array( '#1a7f37', '#e4f4e8' ),
 		'KI-Analyse und Nutzung' => array( '#d9710f', '#fdeedd' ), 'Klartraum mit Luna' => array( '#3b2a8a', '#ece6f9' ), 'Grundkurs mit Alma' => array( '#8a5a1f', '#f8eedf' ), 'Zähler' => array( '#55677a', '#eaeef2' ), 'Academy' => array( '#6a4c93', '#efe9f6' ), 'Weitere Bereiche' => array( '#55677a', '#eaeef2' ), 'Selbsterkenntnis' => array( '#b0603a', '#f8ebe4' ), 'Kostenlose Angebote' => array( '#a14f8c', '#f8e9f3' ), 'Blog' => array( '#b4234a', '#fde8ee' ), 'Mentor Portal' => array( '#0f766e', '#e3f4f2' ),
 	);
@@ -409,7 +410,7 @@ function mxcs_bereich_html( $bn, $zeilen, $f ) {
 }
 // Eine lange Tabelle: je Bereich eine farbige Überschrift, darunter die Zeilen (Personen, in Klammern die Nutzungen)
 function mxcs_tabelle_html( $bereiche, $f, $ohne = array() ) {
-	$reihe = array( 'Academy', 'Relax', 'Nachtlabor', 'Logbuch', 'Beobachter', 'Selbsterkenntnis', 'Medialität', 'Weitere Bereiche' );
+	$reihe = array( 'Relax', 'Nachtlabor', 'Logbuch', 'Selbsterkenntnis', 'Matrix & Realität', 'Medialität', 'Weitere Bereiche' );
 	$namen = array_merge( array_intersect( $reihe, array_keys( $bereiche ) ), array_diff( array_keys( $bereiche ), $reihe ) );
 	$h = '<div style="max-width:900px;border:1px solid #dcdcde;border-radius:14px;overflow:hidden;background:#fff;margin:0 0 12px"><table style="width:100%;border-collapse:collapse">'
 		. '<thead><tr style="background:#14112b"><th style="text-align:left;padding:9px 14px;font-size:13px;color:#fff">Was (Personen, Nutzungen)</th><th style="padding:9px 4px;font-size:12px;width:56px;color:#fff">7 Tage</th><th style="padding:9px 4px;font-size:12px;width:56px;color:#fff">30 Tage</th><th style="padding:9px 4px;font-size:12px;width:62px;color:#fff">gesamt</th></tr></thead><tbody>';
@@ -454,7 +455,7 @@ function mxcs_html( $d, $neu_url ) {
 		foreach ( $top as $i => $t ) { $h .= '<tr style="border-top:1px solid #f6eee6"><td style="padding:9px 14px;font-size:14px;color:#14112b"><b>' . ( $i + 1 ) . '.</b> ' . esc_html( $t[0] ) . ' <small style="color:#6b6585">· ' . esc_html( $t[1] ) . '</small></td><td style="text-align:center;padding:7px 4px;font-size:15px;font-weight:700;color:#14112b">' . (int) $t[2] . '</td><td style="text-align:center;padding:7px 4px;font-size:14px;color:#14112b">' . (int) $t[3] . '</td><td style="text-align:center;padding:7px 4px;font-size:14px;color:#14112b">' . (int) $t[4] . '</td></tr>'; }
 		$h .= '</tbody></table></details>';
 	}
-	$f = mxcs_farben(); $h .= mxcs_tabelle_html( $d['bereiche'], $f, array( 'Mentor Portal', 'Klartraum mit Luna', 'Grundkurs mit Alma' ) ); // Mentor Portal steht im eigenen Reiter
+	$f = mxcs_farben(); $h .= mxcs_tabelle_html( $d['bereiche'], $f, array( 'Academy', 'Mentor Portal', 'Klartraum mit Luna', 'Grundkurs mit Alma' ) ); // Mentor Portal steht im eigenen Reiter
 	return $h;
 }
 
@@ -501,7 +502,7 @@ function mxcs_mentor_html( $d, $neu_url ) {
 	foreach ( $k as $x ) { $h .= '<div style="flex:1 1 150px;background:#fff;border:1px solid #dcdcde;border-radius:12px;padding:12px 14px"><b style="display:block;font-size:26px;color:#0f766e">' . esc_html( number_format_i18n( $x[0] ) ) . '</b><span style="font-size:13px;color:#50575e">' . esc_html( $x[1] ) . '</span></div>'; }
 	$h .= '</div>';
 	$f = mxcs_farben();
-	foreach ( array( 'Mentor Portal', 'Klartraum mit Luna', 'Grundkurs mit Alma' ) as $bn ) { if ( ! empty( $d['bereiche'][ $bn ] ) ) { $h .= mxcs_bereich_html( $bn, $d['bereiche'][ $bn ], $f ); } }
+	foreach ( array( 'Mentor Portal', 'Academy', 'Klartraum mit Luna', 'Grundkurs mit Alma' ) as $bn ) { if ( ! empty( $d['bereiche'][ $bn ] ) ) { $h .= mxcs_bereich_html( $bn, $d['bereiche'][ $bn ], $f ); } }
 	return $h;
 }
 function mxcs_daten_cache( $neu = false ) {
