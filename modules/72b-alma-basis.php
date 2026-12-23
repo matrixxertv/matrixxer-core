@@ -1,8 +1,8 @@
 <?php
 /* Matrixxer Core – Modul: Alma Basis (seit 1.635.0)
    1. Das Wissen aus dem Reiter „Wissen“ bei Selbsterkenntnis (Aspekte, Stimmen im Kopf, Glaubenssätze, Trigger) ist Almas feste Basis im Prompt.
-   2. Fundament-Sitzungen (Typ lehre) und Prüfstein-Sitzungen (Typ pruef) mit Zahlen vom Anfang.
-   3. Nachprüfung gelöster Themen nach 2 und nach 6 Wochen.
+   2. Fundament-Sitzungen (Typ lehre).
+   3. Alma fragt bei integrierten Themen nach 2 und nach 6 Wochen noch einmal nach.
    4. Neue Start-Übersicht „Die zwei Ufer“ und die Beweis-Ansicht (Zahlen, Messgröße, Belege).
    Funktionspräfix mxab_. Braucht Transformation: Mein Weg. */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -47,7 +47,7 @@ add_filter( 'mxam_prompt', function ( $t, $b = 'alma', $kurz = false ) {
 }, 20, 3 );
 
 // ---------------------------------------------------------------------------
-// 2. Fundament-Sitzungen (lehre) und Prüfstein (pruef)
+// 2. Fundament-Sitzungen (lehre)
 // ---------------------------------------------------------------------------
 function mxab_lehre_alle() {
 	static $d = null; if ( null !== $d ) { return $d; }
@@ -93,7 +93,7 @@ function mxab_lehre_alle() {
 			'Du hast das Programm durchlaufen. Das heißt nicht, dass nichts mehr kommt, sondern dass du jetzt weißt, was du tun kannst, wenn etwas kommt: spüren, den Aspekt erkennen, den Satz prüfen, lösen, neu verankern und aus dem Beobachter heraus wählen. Ab jetzt wird aus dem Programm eine Gewohnheit.',
 			'Schau zurück auf den Anfang: Was war damals dein Wunsch, und was davon ist heute wahr?',
 			'Welche drei Einsichten, Sätze oder Gewohnheiten trägst du aus diesem Weg mit? Und was ist noch offen?',
-			'Dein Rhythmus ab jetzt: Welche kleine Routine hältst du bei (zum Beispiel Trigger eintragen, einmal pro Woche einen Prüfstein, einmal im Monat ein Thema wiederholen)? Und willst du als Nächstes im Beobachter weitermachen oder im Deep Dive tiefer in deine Aspekte gehen?',
+			'Dein Rhythmus ab jetzt: Welche kleine Routine hältst du bei (zum Beispiel Trigger eintragen, einmal im Monat ein Thema wiederholen)? Und willst du als Nächstes im Beobachter weitermachen oder im Deep Dive tiefer in deine Aspekte gehen?',
 			'Abschluss des Programms. Vergleiche mit ihren Startzahlen und ihrem Wunsch vom Anfang, ehrlich und mit Belegen. Baue die Brücke zum Beobachter (täglich Aspekte erkennen) und zum Deep Dive (tiefer in Aspekte und Urangst), und führe sie mit Fragen, nicht mit Behauptungen, zur Frage, woher die Angst hinter den Aspekten kommt.' ),
 	);
 	foreach ( $d as $k => $x ) { $d[ $k ][1] .= $ref; }
@@ -131,22 +131,9 @@ function mxab_zahlen_frage() {
 	$l = array(); foreach ( mxab_bereiche() as $b ) { $l[] = $b[0]; }
 	return implode( ', ', $l );
 }
-function mxab_pruef_schritte( $s ) {
-	$k = (string) ( $s['id'] ?? '' ); $st = mxab_start(); $alt = '';
-	if ( ! empty( $st['w'] ) ) { $z = array(); foreach ( mxab_bereiche() as $key => $b ) { if ( isset( $st['w'][ $key ] ) ) { $z[] = $b[0] . ' ' . $st['w'][ $key ]; } } $alt = "\n\nAm Anfang hast du so geantwortet: " . implode( ', ', $z ) . '.'; }
-	return array(
-		array( 'q0', 'Ankommen', "Nimm drei langsame Atemzüge, lang ausatmen. Wie geht es dir gerade, 1 (sehr schlecht) bis 10 (sehr gut)?", '' ),
-		array( 'q1', 'Die Zahlen von damals', "Das ist dein Prüfstein: Wir messen, wo du jetzt stehst, nicht wo du stehen solltest. Gib dir für jeden Bereich eine Zahl von 1 (sehr belastet) bis 10 (ganz in Ordnung): " . mxab_zahlen_frage() . '.' . $alt, '' ),
-		array( 'q2', 'Was hat sich verändert?', "Schau auf die Zahlen: Was ist besser geworden, was gleich geblieben, was schlechter? Beschreib es in deinen Worten.", 'sit' ),
-		array( 'q3', 'Beweise aus dem Alltag', "Woran siehst du es im Alltag? Nenn zwei, drei konkrete Situationen, in denen du anders reagiert hast als früher (kürzer gegrübelt, Nein gesagt, ruhig geblieben, schneller bemerkt).", 'gef' ),
-		array( 'q4', 'Was braucht noch Aufmerksamkeit?', "Wo hat sich wenig bewegt? Welches Thema oder welcher Aspekt will als Nächstes angeschaut werden?", 'tun' ),
-		array( 'q5', 'Abschluss', "Wie geht es dir jetzt, 1 bis 10? Was nimmst du aus diesem Prüfstein mit?", '' ),
-	);
-}
-function mxab_pruef_titel( $id ) { return array( 'pruef-1' => 'Prüfstein 1: Wo stehe ich nach zwei Wochen?', 'pruef-2' => 'Prüfstein 2: Zwischenbilanz', 'pruef-3' => 'Prüfstein 3: Endbilanz' )[ $id ] ?? 'Prüfstein'; }
 
 // ---------------------------------------------------------------------------
-// 3. Zahlen: Startwert, Prüfsteine, Nachprüfung
+// 3. Zahlen: Startwert, Nachfragen nach zwei und sechs Wochen
 // ---------------------------------------------------------------------------
 function mxab_zahlen_parse( $text ) {
 	$w = array(); $t = (string) $text;
@@ -168,19 +155,15 @@ function mxab_start() {
 	}
 	return array();
 }
+// Frühere Zwischenwerte (aus der Zeit vor 1.986.0) bleiben erhalten und werden weiter angezeigt
 function mxab_letzte() { $z = mxab_z(); $p = ! empty( $z['pruef'] ) ? $z['pruef'] : array(); return $p ? end( $p ) : array(); }
 function mxab_nach_ende( &$p, $id, $s, $z, $ja ) {
 	$typ = (string) ( $s['typ'] ?? '' );
-	if ( 'ankommen' === $typ || 'pruef' === $typ ) {
-		$w = mxab_zahlen_parse( (string) ( $z['ans']['ankommen' === $typ ? 'a1' : 'q1'] ?? '' ) );
-		if ( count( $w ) >= 2 ) {
-			$m = mxab_z();
-			if ( 'ankommen' === $typ ) { $m['start'] = array( 'ts' => time(), 'w' => $w ); }
-			else { $m['pruef'] = array_values( array_filter( (array) ( $m['pruef'] ?? array() ), function ( $x ) use ( $id ) { return ( $x['id'] ?? '' ) !== $id; } ) ); $m['pruef'][] = array( 'id' => $id, 'ts' => time(), 'w' => $w ); }
-			update_user_meta( get_current_user_id(), 'mxab_z', $m );
-		}
+	if ( 'ankommen' === $typ ) {
+		$w = mxab_zahlen_parse( (string) ( $z['ans']['a1'] ?? '' ) );
+		if ( count( $w ) >= 2 ) { $m = mxab_z(); $m['start'] = array( 'ts' => time(), 'w' => $w ); update_user_meta( get_current_user_id(), 'mxab_z', $m ); }
 	}
-	// Nachprüfung: Ein gelöstes Thema kommt nach zwei und nach weiteren vier Wochen zur kurzen Kontrolle zurück
+	// Bei einem integrierten Thema fragt Alma nach zwei und nach weiteren vier Wochen noch einmal nach
 	unset( $p['np'][ $id ] );
 	if ( $ja && 'sitzung' === $typ ) {
 		$k = (int) ( $p['npk'][ $id ] ?? 0 );
@@ -234,10 +217,10 @@ function mxab_beweis_html() {
 	$h = mxab_css();
 	if ( function_exists( 'mxwt_stand_karte' ) && function_exists( 'mxen_karte_html' ) ) { $h .= ( function_exists( 'mxwt_css' ) ? mxwt_css() : '' ) . mxen_karte_html( '#8a5a2b', '📍 Wo ich stehe', mxwt_stand_karte() ); } // seit 1.683.0 hier statt in der Übersicht
 	// Bereiche
-	$h .= '<div class="mxab-c"><h3>Meine Bereiche: Start und jetzt</h3><p class="mxab-k">1 (sehr belastet) bis 10 (ganz in Ordnung). Höher ist besser.</p>';
+	$h .= '<div class="mxab-c"><h3>Meine Bereiche: mein Ausgangspunkt</h3><p class="mxab-k">1 (sehr belastet) bis 10 (ganz in Ordnung). Höher ist besser.</p>';
 	if ( empty( $st['w'] ) ) { $h .= '<p>Noch kein Ausgangswert. Er entsteht im Grundkurs, Kapitel 1 „Ankommen: Wo stehe ich?“.</p>'; }
 	else {
-		$h .= '<table class="mxab-tab"><tr><th>Bereich</th><th>Start</th>'; foreach ( $pr as $i => $x ) { $h .= '<th>P' . ( $i + 1 ) . '</th>'; } $h .= '</tr>';
+		$h .= '<table class="mxab-tab"><tr><th>Bereich</th><th>Start</th>'; foreach ( $pr as $i => $x ) { $h .= '<th>' . ( ! empty( $x['ts'] ) ? esc_html( wp_date( 'j.n.', (int) $x['ts'] ) ) : 'Später' ) . '</th>'; } $h .= '</tr>';
 		foreach ( mxab_bereiche() as $k => $b ) {
 			if ( ! isset( $st['w'][ $k ] ) && ! array_filter( array_column( $pr, 'w' ), function ( $w ) use ( $k ) { return isset( $w[ $k ] ); } ) ) { continue; }
 			$h .= '<tr><td>' . esc_html( $b[0] ) . '</td><td>' . ( isset( $st['w'][ $k ] ) ? (int) $st['w'][ $k ] : '–' ) . '</td>';
@@ -245,17 +228,16 @@ function mxab_beweis_html() {
 			$h .= '</tr>';
 		}
 		$h .= '</table>';
-		if ( ! $pr ) { $h .= '<p class="mxab-k" style="margin-top:8px">Weitere Werte kommen mit den Prüfsteinen im Grundkurs dazu.</p>'; }
 	}
 	$h .= '</div>';
 	// Themen vorher und nachher (seit 1.974.0: Belastung 0 bis 10, weniger ist besser)
 	$v = ''; $vo = 0; $na = 0; $nz = 0;
 	foreach ( (array) $p['done'] as $id => $d ) { if ( ! isset( $d['bv'], $d['bn'], $alle[ $id ] ) || 'positiv' === $alle[ $id ]['typ'] ) { continue; } $nz++; $vo += (int) $d['bv']; $na += (int) $d['bn']; $v .= '<li>' . esc_html( $alle[ $id ]['titel'] ) . ': ' . (int) $d['bv'] . ' → ' . (int) $d['bn'] . '</li>'; }
 	$h .= '<div class="mxab-c"><h3>Meine Themen: vorher und nachher</h3>' . ( $nz ? '<p class="mxab-k">Durchschnitt: ' . esc_html( str_replace( '.', ',', (string) round( $vo / $nz, 1 ) ) . ' → ' . str_replace( '.', ',', (string) round( $na / $nz, 1 ) ) ) . ' (wie stark es dich belastet, 0 bis 10, weniger ist leichter)</p><ul style="margin:0;padding-left:18px">' . $v . '</ul>' : '<p>Sobald du ein Thema durchgegangen bist, siehst du hier, wie stark es dich vorher und nachher belastet hat.</p>' ) . '</div>';
-	// Gelöst und Nachprüfung
+	// Integriert und Almas Nachfragen
 	$gel = 0; foreach ( (array) $p['done'] as $id => $d ) { if ( ! empty( $d['geloest'] ) && in_array( $alle[ $id ]['typ'] ?? '', array( 'sitzung', 'positiv' ), true ) ) { $gel++; } }
 	$np = array(); foreach ( (array) ( $p['np'] ?? array() ) as $id => $due ) { if ( isset( $alle[ $id ] ) ) { $np[] = esc_html( $alle[ $id ]['titel'] ) . ' (ab ' . esc_html( wp_date( 'j.n.', (int) $due ) ) . ')'; } }
-	$h .= '<div class="mxab-c"><h3>Gelöst und wieder geprüft</h3><p>' . (int) $gel . ( 1 === (int) $gel ? ' Thema' : ' Themen' ) . ' hast du als integriert abgeschlossen. Nach zwei und nach sechs Wochen kommt jedes Thema kurz zur Kontrolle zurück, denn erst im Alltag zeigt sich, ob es wirklich weg ist.</p>' . ( $np ? '<p class="mxab-k">Kommt zur Kontrolle: ' . implode( ', ', $np ) . '</p>' : '' ) . '</div>';
+	$h .= '<div class="mxab-c"><h3>Integrierte Themen</h3><p>' . (int) $gel . ( 1 === (int) $gel ? ' Thema' : ' Themen' ) . ' hast du als integriert abgeschlossen. Nach zwei und nach sechs Wochen fragt Alma noch einmal nach, wie es dir damit im Alltag geht.</p>' . ( $np ? '<p class="mxab-k">Alma fragt nach: ' . implode( ', ', $np ) . '</p>' : '' ) . '</div>';
 	// Messgröße
 	$ms = get_user_meta( get_current_user_id(), 'mxab_m', true ); $ms = is_array( $ms ) ? $ms : array(); $ap = esc_url( admin_url( 'admin-post.php' ) );
 	$h .= '<div class="mxab-c"><h3>Meine Messgröße im Alltag</h3>';

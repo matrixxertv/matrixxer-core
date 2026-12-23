@@ -87,5 +87,11 @@ foreach ( array( false, true ) as $w ) { foreach ( mxth_neu_schluessel( $w ) as 
 pruefe( in_array( 'mxtf_sess', mxth_neu_schluessel(), true ) && ! in_array( 'mxen_d', mxth_neu_schluessel(), true ) && in_array( 'mxen_d', mxth_neu_schluessel( true ), true ), 'Sätze und Stärken nur mit Haken' );
 $GLOBALS['MXT_ADMIN'] = false; pruefe( '' === mxth_neu_html(), 'Neuanfang nur für die Leitung sichtbar' );
 
+// Seit 1.986.0: eine Phase zählt erst, wenn darin etwas geschrieben wurde; Hilfe in akuter Gefahr
+$sg = array( array( 'r' => 's', 't' => 'Phase 1' ), array( 'r' => 'q', 't' => 'Frage' ) );
+pruefe( ! mxtf_s_geschrieben( array( 'msgs' => $sg ) ), 'Phase ohne eigenes Wort lässt sich nicht abschließen' );
+$sg[] = array( 'r' => 'u', 't' => 'Ja' ); $sg[] = array( 'r' => 'a', 't' => 'Gut' ); pruefe( mxtf_s_geschrieben( array( 'msgs' => $sg ) ), 'Mit einem Satz geht es weiter' );
+$sg[] = array( 'r' => 's', 't' => 'Phase 2' ); $sg[] = array( 'r' => 'q', 't' => 'Frage' ); pruefe( ! mxtf_s_geschrieben( array( 'msgs' => $sg ) ), 'Jede neue Phase braucht wieder ein eigenes Wort' );
+
 if ( $fehler ) { echo 'FEHLER (' . count( $fehler ) . " von $zahl):\n - " . implode( "\n - ", $fehler ) . "\n"; exit( 1 ); }
 echo "ALLES OK (Alma Themen, $zahl Prüfungen)\n";

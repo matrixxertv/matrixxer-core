@@ -54,8 +54,7 @@ pruefe( 2 === count( mxab_zahlen_parse( "Selbstwert 3\nKindheit 5\nhallo" ) ), '
 $p = array( 'done' => array(), 'wdh' => array(), 'task' => array(), 'neu' => array() );
 mxab_nach_ende( $p, 'ankommen', array( 'id' => 'ankommen', 'typ' => 'ankommen' ), array( 'ans' => array( 'a1' => 'Selbstwert 4, Kindheit 6, Geld 5' ) ), true );
 $s = mxab_start(); pruefe( 4 === ( $s['w']['selbstwert'] ?? 0 ), 'Startwert gespeichert' );
-mxab_nach_ende( $p, 'pruef-1', array( 'id' => 'pruef-1', 'typ' => 'pruef' ), array( 'ans' => array( 'q1' => 'Selbstwert 6, Kindheit 7, Geld 6' ) ), true );
-$l = mxab_letzte(); pruefe( 6 === ( $l['w']['selbstwert'] ?? 0 ), 'Prüfstein gespeichert' );
+pruefe( ! function_exists( 'mxab_pruef_schritte' ) && array() === mxab_letzte(), 'Prüfsteine sind weg' );
 mxab_nach_ende( $p, 'vergleichen', $alle['vergleichen'], array( 'ans' => array() ), true );
 pruefe( isset( $p['np']['vergleichen'] ) && $p['np']['vergleichen'] - $GLOBALS['MXT_NOW'] === 14 * DAY_IN_SECONDS, 'Gelöstes Thema kommt nach 14 Tagen zur Nachprüfung' );
 mxab_nach_ende( $p, 'vergleichen', $alle['vergleichen'], array( 'ans' => array() ), true );

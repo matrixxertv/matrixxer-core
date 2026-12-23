@@ -22,19 +22,19 @@ foreach ( mxagk_teil1() as $k ) { $t( ! empty( $d[ $k ]['kern'] ) && false !== s
 // Geführte Lektion (Alma): Schritte, Zustände, Abläufe
 if ( ! function_exists( 'sanitize_textarea_field' ) ) { function sanitize_textarea_field( $s ) { return trim( strip_tags( (string) $s ) ); } }
 $vt = mxagk_vt_lesen( 'm1' );
-$t( 3 === count( $vt['teile'] ) && 3 === count( $vt['teile'][0]['abschnitte'] ) && 2 === count( $vt['teile'][1]['abschnitte'] ) && 6 === count( $vt['teile'][2]['abschnitte'] ) && 1 === $vt['teile'][2]['ueb'], 'Modul 1: 2 Theorie-Teile (3 + 2 Abschnitte, mit Kernaussage und Vertiefung), 1 Übungs-Teil mit 6 Übungen und Werkzeugen' );
+$t( 3 === count( $vt['teile'] ) && 6 === count( $vt['teile'][2]['abschnitte'] ) && 'u' === $vt['teile'][2]['abschnitte'][0]['art'], 'Modul 1: zwei Teile Lehrtext, ein Teil mit 6 Übungen und Werkzeugen' );
 $o = mxagk_html( 'm1' ); $t( false !== strpos( $o, 'Los geht’s' ) && false !== strpos( $o, 'Lehrtext nachlesen' ) && false === strpos( $o, 'KI-Prompts' ), 'Startansicht, Nachlesen, keine Prompts im Lehrtext' );
 $GLOBALS['MXT_META'] = array();
 $lauf = function ( $a, $post ) { $_POST = $post; try { foreach ( $GLOBALS['MXT_HOOKS'][ 'wp_ajax_' . $a ] as $cb ) { $cb(); } } catch ( MxtStop $e ) { return $e->payload; } return null; };
-$r = $lauf( 'mxagk_vt', array( 'k' => 'm1', 'op' => 'weiter' ) ); $t( ! empty( $r['success'] ) && false !== strpos( $r['data']['html'], esc_html( trim( explode( "\n\n", $vt['teile'][0]['abschnitte'][0]['text'] )[0] ) ) ) && 1 === (int) $GLOBALS['MXT_META'][1]['mxagk_vt']['m1']['a'], 'Alma trägt den ersten Abschnitt vor (Text unverändert)' );
-$r = $lauf( 'mxagk_vt', array( 'k' => 'm1', 'op' => 'keine' ) ); $t( empty( $r['success'] ), 'Keine Fragenrunde mitten im Teil' );
-$GLOBALS['MXT_META'] = array(); $n = count( $vt['teile'][0]['abschnitte'] ); for ( $q = 0; $q < $n; $q++ ) { $r = $lauf( 'mxagk_vt', array( 'k' => 'm1', 'op' => 'weiter' ) ); }
-$t( 1 === (int) $GLOBALS['MXT_META'][1]['mxagk_vt']['m1']['fr'] && false !== strpos( $r['data']['html'], 'Fragenrunde' ), 'Nach dem letzten Abschnitt kommt die Fragenrunde' );
-if ( ! function_exists( 'mxw_claude' ) ) { function mxw_claude( $s, $m, $x = 0, $t = '' ) { return array( true, 'Das ist eine Antwort.' ); } }
+$r = $lauf( 'mxagk_vt', array( 'k' => 'm1', 'op' => 'keine' ) ); $t( empty( $r['success'] ), 'Vor dem ersten Teil geht es nicht weiter' );
+$r = $lauf( 'mxagk_vt', array( 'k' => 'm1', 'op' => 'weiter' ) ); $gz = true; foreach ( $vt['teile'][0]['abschnitte'] as $x ) { foreach ( explode( "\n\n", $x['text'] ) as $pp ) { if ( false === strpos( $r['data']['html'], esc_html( preg_replace( '/^(• |\d+\. |Kernaussage: )/u', '', trim( $pp ) ) ) ) ) { $gz = false; } } }
+$t( ! empty( $r['success'] ) && $gz && ! empty( $GLOBALS['MXT_META'][1]['mxagk_vt']['m1']['fr'] ) && false !== strpos( $r['data']['ui'], 'Weiter zu Teil 2' ) && false !== strpos( $r['data']['ui'], 'agk-q' ), 'Ein Klick zeigt den ganzen Teil unverändert, mit Fragefeld und Weiter' );
+if ( ! function_exists( 'mxw_claude' ) ) { function mxw_claude( $s, $m, $x = 0, $t = '' ) { $GLOBALS['MXT_SYS'] = $s; return array( true, 'Das ist eine Antwort.' ); } }
 $r = $lauf( 'mxagk_vt', array( 'k' => 'm1', 'op' => 'frage', 'msg' => 'Was heißt das?' ) ); $t( ! empty( $r['success'] ) && 1 === count( $GLOBALS['MXT_META'][1]['mxagk_vtqa']['m1'] ), 'Frage wird beantwortet und gespeichert' );
-$r = $lauf( 'mxagk_vt', array( 'k' => 'm1', 'op' => 'keine' ) ); $t( 1 === (int) $GLOBALS['MXT_META'][1]['mxagk_vt']['m1']['t'] && 0 === (int) $GLOBALS['MXT_META'][1]['mxagk_vt']['m1']['fr'], 'Keine Fragen: weiter zum nächsten Teil' );
-foreach ( array( 2, 6 ) as $anz ) { for ( $q = 0; $q < $anz; $q++ ) { $lauf( 'mxagk_vt', array( 'k' => 'm1', 'op' => 'weiter' ) ); } $r = $lauf( 'mxagk_vt', array( 'k' => 'm1', 'op' => 'keine' ) ); }
-$t( ! empty( $r['data']['ende'] ) && ! empty( $GLOBALS['MXT_META'][1]['mxagk_vt']['m1']['done'] ), 'Lektion lässt sich abschließen' );
+$r = $lauf( 'mxagk_vt', array( 'k' => 'm1', 'op' => 'keine' ) ); $t( 1 === (int) $GLOBALS['MXT_META'][1]['mxagk_vt']['m1']['t'] && false !== strpos( $r['data']['html'], 'Teil 2 von 3' ) && false === strpos( $r['data']['html'], 'letzte Teil' ), 'Weiter zeigt sofort den nächsten Teil' );
+$t( false !== strpos( mxagk_html( 'm1' ), 'Teil 2 von 3' ), 'Nach dem Neuladen steht der angefangene Teil wieder da' );
+$r = $lauf( 'mxagk_vt', array( 'k' => 'm1', 'op' => 'keine' ) ); $t( false !== strpos( $r['data']['html'], 'Und nun der letzte Teil' ) && false !== strpos( $r['data']['html'], 'agk-ue-box' ) && false !== strpos( $r['data']['ui'], 'Lektion abschließen' ), 'Letzter Teil: Übungen mit Formular, Knopf zum Abschließen' );
+$r = $lauf( 'mxagk_vt', array( 'k' => 'm1', 'op' => 'keine' ) ); $t( ! empty( $r['data']['ende'] ) && ! empty( $GLOBALS['MXT_META'][1]['mxagk_vt']['m1']['done'] ), 'Lektion lässt sich abschließen' );
 $o = mxagk_html( 'm1' ); $t( false !== strpos( $o, 'Lektion abgeschlossen' ) && 6 === substr_count( $o, 'class="agk-ul"' ), 'Abschlusskarte mit 6 Übungen und Werkzeugen' );
 $lauf( 'mxagk_vt', array( 'k' => 'm1', 'op' => 'neu' ) ); $t( 0 === (int) $GLOBALS['MXT_META'][1]['mxagk_vt']['m1']['t'] && empty( $GLOBALS['MXT_META'][1]['mxagk_vt']['m1']['done'] ), 'Noch einmal durchgehen setzt zurück' );
 $t( false !== strpos( mxagk_html( 'm1' ), 'Lehrtext nachlesen' ), 'Lehrtext nachlesen bleibt nach dem ersten Durchgang sichtbar (auch nach Noch einmal durchgehen)' );
@@ -52,10 +52,31 @@ $GLOBALS['MXT_META'] = array(); $gesehen();
 foreach ( mxagk_player() as $kk ) { $n = count( mxagk_vt_lesen( $kk )['teile'] ); $t( $n > 0, "Lektion $kk hat Teile ($n)" ); $o = mxagk_html( $kk ); $t( false !== strpos( $o, 'Los geht’s' ), "Lektion $kk: Startansicht" ); }
 $t( count( mxagk_vt_lesen( 'e1' )['teile'] ) > 0 && count( mxagk_vt_lesen( 'ego' )['teile'] ) > 0 && ! in_array( 'anhang', mxagk_player(), true ), 'Einstieg, Teil I bis III als Lektion, Anhang zum Lesen' );
 $t( false === strpos( mxagk_html( 'm1' ), 'KI-Fragen' ) && false !== strpos( mxagk_wissen(), 'Persönliche Fragen' ), 'KI-Fragen nicht sichtbar, aber bei Alma' );
-$m3 = array_map( function ( $x ) { return $x[1]; }, mxagk_les_schritte( 'm3' ) ); $t( in_array( 'Auch die anderen sind Schöpfer – Mitleid und Anerkennung', $m3, true ), 'Modul 3 enthält den Abschnitt Mitleid und Anerkennung' );
+$m3 = array(); foreach ( mxagk_vt_lesen( 'm3' )['teile'] as $x ) { foreach ( $x['abschnitte'] as $y ) { $m3[] = $y['h']; } }; $t( in_array( 'Auch die anderen sind Schöpfer – Mitleid und Anerkennung', $m3, true ), 'Modul 3 enthält den Abschnitt Mitleid und Anerkennung' );
 $t( false !== strpos( mxagk_html( 'm5' ), 'Auch die anderen sind Schöpfer' ) && false === strpos( mxagk_wissen(), 'ärztlich' ), 'Hinweis in Modul 5 vorhanden' );
 $t( false !== strpos( mxagk_wissen(), 'Mitleid' ), 'Wissens-KI kennt den Mitleid-Abschnitt' );
-$o = mxagk_html( 'uebungen' ); $t( false !== strpos( $o, 'id="agk-t3u"' ) && 3 === substr_count( $o, 'class="agk-t3p"' ) && 3 === preg_match_all( '/<button type="button"[^>]*data-g=/', $o ) && substr_count( $o, 'class="agk-ueb"' ) >= 20 && substr_count( $o, '<details class="agk-d"' ) >= 80 && false !== strpos( $o, 'Modul 1 · ' ) && false !== strpos( $o, 'Lektion 8.1' ) && false === strpos( $o, 'So ist Teil III aufgebaut' ), 'Übungsübersicht: Kacheln Teil 1, 2, 3, darunter die Übungen' );
+$o = mxagk_html( 'uebungen' ); $t( false !== strpos( $o, 'id="agk-t3u"' ) && 3 === substr_count( $o, 'class="agk-t3p"' ) && 3 === preg_match_all( '/<button type="button"[^>]*data-g=/', $o ) && substr_count( $o, 'class="agk-ueb"' ) >= 18 && substr_count( $o, '<details class="agk-d"' ) >= 75 && false !== strpos( $o, 'Modul 1 · ' ) && false !== strpos( $o, 'Übung: Das verletzte innere Kind' ) && false === strpos( $o, 'So ist Teil III aufgebaut' ), 'Übungsübersicht: Kacheln Teil 1, 2, 3, darunter die Übungen' );
+// Aufbau aller Lektionen (seit 1.986.0)
+$ges = 0; $redaktion = '';
+foreach ( mxagk_player() as $kk ) {
+	$te = mxagk_vt_lesen( $kk )['teile']; if ( ! in_array( $kk, mxagk_freiwillig(), true ) ) { $ges += count( $te ); }
+	foreach ( $te as $i => $x ) {
+		$t( '' !== $x['titel'], "Teil $kk/$i hat einen Titel" ); $ue = '';
+		foreach ( $x['abschnitte'] as $y ) { $redaktion .= $y['h'] . "\n" . $y['text'] . "\n"; if ( 'u' === $y['art'] ) { $t( ! preg_match( '/^(Übung|Übung: |Jetzt üben|Übung: Übung.*)$/u', $y['h'] ), "Übung in $kk/$i hat einen Namen: " . $y['h'] ); $ue = $y['h']; } }
+	}
+}
+$t( $ges <= 100, "Höchstens 100 Teile im ganzen Kurs ($ges)" );
+$t( ! preg_match( '/\[(Button|Link|Reflexion)|Ende Modul|Ende der vertieften|wie zuvor|Prüfstein/u', $redaktion ), 'Keine Redaktionsnotizen im Lehrtext' );
+$e3 = mxagk_vt_lesen( 'e3' )['teile']; $t( 6 === count( $e3 ) && 'Übung: Eifersucht und Neid' === array_values( array_filter( $e3[2]['abschnitte'], function ( $x ) { return 'u' === $x['art']; } ) )[0]['h'], 'Kapitel 3: jede Lektion ist ein Teil und bleibt mit ihrer Übung zusammen' );
+$e1 = mxagk_vt_lesen( 'e1' )['teile']; $fo = array(); foreach ( $e1 as $x ) { foreach ( $x['abschnitte'] as $y ) { if ( 'f' === $y['art'] ) { $fo[] = mb_substr( $y['h'], 0, 9 ); } elseif ( 'az' === $y['art'] ) { $fo[] = 'Schritt 2'; } } } $t( array( 'Schritt 1', 'Schritt 2', 'Schritt 3', 'Schritt 4', 'Schritt 5' ) === $fo, 'Kapitel 1: Schritte in der richtigen Reihenfolge' );
+$GLOBALS['MXT_META'] = array(); $r = $lauf( 'mxagk_vt', array( 'k' => 'e1', 'op' => 'weiter' ) ); $t( false !== strpos( $r['data']['html'], 'Hier eintragen' ), 'Kapitel 1: eintragen geht gleich im Unterricht' );
+$r = $lauf( 'mxagk_vt', array( 'k' => 'e1', 'op' => 'keine' ) ); $t( false !== strpos( $r['data']['html'], 'agk-az-row' ), 'Kapitel 1: Ausgangszahlen stehen im Unterricht' );
+$GLOBALS['MXT_META'][1]['mxagk_vt'] = array( 'e3' => array( 't' => 2, 'a' => 1, 'fr' => 0, 'done' => 0 ) ); $t( array( 't' => 2, 'fr' => 1, 'done' => 0 ) === mxagk_vt_stand( 'e3' ), 'Alter Stand wird anteilig übernommen' );
+$t( 'e3_' . substr( md5( 'x' ), 0, 8 ) === mxagk_ue_id( 'e3', array( 'x' ) ) && 'alma5_b5304e23' === mxagk_ue_id( 'alma5', array_values( array_filter( mxagk_vt_lesen( 'alma5' )['teile'][0]['abschnitte'], function ( $x ) { return 'u' === $x['art']; } ) )[0]['s'] ), 'Frühere Einträge bleiben bei ihrer Übung' );
+$GLOBALS['MXT_META'] = array(); $GLOBALS['MXT_ADMIN'] = false; $t( 'e1' === mxagk_naechste() && ! mxagk_begonnen() && 'Hier starten' === mxagk_kurzstand(), 'Neu: Hier starten' );
+$GLOBALS['MXT_META'][1]['mxagk_vtok'] = array_fill_keys( array_diff( mxagk_player(), array( 'alma5', 'trauma' ) ), 1 ); $t( 'trauma' === mxagk_naechste() && mxagk_frei( 'trauma' ) && mxagk_frei( 'alma5' ), 'Die Alma-Lektionen sind freiwillig und sperren nichts' );
+$GLOBALS['MXT_META'][1]['mxagk_vtok']['trauma'] = 1; $GLOBALS['MXT_META'][1]['mxagk_vt']['trauma'] = array( 't' => 0, 'fr' => 0, 'done' => 5, 'v' => 2 ); $o = mxagk_html( 'trauma' ); $t( '' === mxagk_naechste() && 'Geschafft ✓' === mxagk_kurzstand() && false !== strpos( $o, 'data-p="v=pfad"' ) && false === strpos( $o, 'Weiter: Anhang' ), 'Nach der letzten Lektion geht es zu Meine Themen' );
+$GLOBALS['MXT_ADMIN'] = true;
 // Freischaltung der Reihe nach
 $GLOBALS['MXT_ADMIN'] = false; $GLOBALS['MXT_META'] = array();
 $mn = mxagk_menu_html(); $t( false !== strpos( $mn, 'data-p="v=grundkurs&amp;gk=e1"' ) && false === strpos( $mn, 'data-p="v=grundkurs&amp;gk=e2"' ) && false !== strpos( $mn, 'mxb-lock' ) && false === strpos( $mn, 'data-p="v=grundkurs&amp;gk=m1"' ), 'Freischaltung: nur Kapitel 1 offen, der Rest mit Schloss' );
@@ -67,23 +88,23 @@ $mn = mxagk_menu_html(); $t( false !== strpos( $mn, 'data-p="v=grundkurs&amp;gk=
 $o = mxagk_html( 'uebungen' ); $t( false === strpos( $o, 'Schritt 1 – Ankommen' ) && false === strpos( $o, 'Kapitel 2 · ' ), 'Übungen erscheinen erst nach Abschluss; Schritt 1 – Ankommen nie' );
 $GLOBALS['MXT_META'][1]['mxagk_vtok'] = array( 'e1' => 1, 'e2' => 1 );
 $o = mxagk_html( 'uebungen' ); $t( false !== strpos( $o, 'Kapitel 2 · ' ) && false === strpos( $o, 'Kapitel 3 · ' ) && false === strpos( $o, 'Modul 1 · ' ), 'Nach Kapitel 2 erscheinen genau dessen Übungen' );
-$GLOBALS['MXT_META'][1]['mxagk_vtok'] = array( 'e1' => 1, 'e2' => 1, 'e3' => 1, 'e4' => 1, 'e5' => 1, 'm1' => 1 );
-$mn = mxagk_menu_html(); $t( false !== strpos( $mn, 'data-p="v=grundkurs&amp;gk=m2"' ) && false === strpos( $mn, 'data-p="v=grundkurs&amp;gk=m3"' ), 'Nach Kapitel 5 öffnet sich Modul 1, nach Modul 1 Modul 2' );
+$GLOBALS['MXT_META'][1]['mxagk_vtok'] = array( 'e1' => 1, 'e2' => 1, 'e3' => 1, 'e4' => 1, 'm1' => 1 );
+$mn = mxagk_menu_html(); $t( false !== strpos( $mn, 'data-p="v=grundkurs&amp;gk=m2"' ) && false === strpos( $mn, 'data-p="v=grundkurs&amp;gk=m3"' ), 'Nach Kapitel 4 öffnet sich Modul 1, nach Modul 1 Modul 2' );
 $GLOBALS['MXT_ADMIN'] = true; $GLOBALS['MXT_META'] = array(); $gesehen();
 $mn = mxagk_menu_html(); $t( false === strpos( $mn, 'mxb-lock' ), 'Administratoren sehen alles offen' );
 // Häkchen und Fortschritt
 $GLOBALS['MXT_ADMIN'] = false; $GLOBALS['MXT_META'] = array();
-$mn = mxagk_menu_html(); $t( false !== strpos( $mn, '0 von 5' ) && false === strpos( $mn, 'mxb-ok' ), 'Menü ohne Abschluss: 0 von 5, kein Häkchen' );
+$mn = mxagk_menu_html(); $t( false !== strpos( $mn, '0 von 4' ) && false === strpos( $mn, 'mxb-ok' ), 'Menü ohne Abschluss: 0 von 4, kein Häkchen' );
 $GLOBALS['MXT_META'][1]['mxagk_vtok'] = array( 'e1' => 1, 'e2' => 1 );
-$mn = mxagk_menu_html(); $t( false !== strpos( $mn, '2 von 5' ) && 2 === substr_count( $mn, 'mxb-ok' ) && false !== strpos( $mn, '<i>✓</i>' ), 'Nach zwei Kapiteln: zwei Häkchen, 2 von 5' );
+$mn = mxagk_menu_html(); $t( false !== strpos( $mn, '2 von 4' ) && 2 === substr_count( $mn, 'mxb-ok' ) && false !== strpos( $mn, '<i>✓</i>' ), 'Nach zwei Kapiteln: zwei Häkchen, 2 von 4' );
 $GLOBALS['MXT_META'][1]['mxagk_vtok'] = array_fill_keys( mxagk_einstieg(), 1 );
-$mn = mxagk_menu_html(); $t( false !== strpos( $mn, '5 von 5' ) && false !== strpos( $mn, 'mxb-gkd' ), 'Teil 1 komplett: grün markiert' );
-$o = mxagk_html( 'einfuehrung' ); $t( false !== strpos( $o, 'agk-fin' ) && false !== strpos( $o, '5 von 5' ), 'Übersichtsseite: Häkchen und Fortschritt' );
+$mn = mxagk_menu_html(); $t( false !== strpos( $mn, '4 von 4' ) && false !== strpos( $mn, 'mxb-gkd' ), 'Teil 1 komplett: grün markiert' );
+$o = mxagk_html( 'einfuehrung' ); $t( false !== strpos( $o, 'agk-fin' ) && false !== strpos( $o, '4 von 4' ), 'Übersichtsseite: Häkchen und Fortschritt' );
 $GLOBALS['MXT_ADMIN'] = true; $GLOBALS['MXT_META'] = array(); $gesehen();
 $o = mxagk_html( 'anhang' ); $t( 2 === substr_count( $o, '<button type="button" class="on" data-m=' ) + substr_count( $o, '<button type="button" data-m=' ) && 2 === substr_count( $o, 'class="agk-vpane"' ) && 1 === substr_count( $o, 'class="agk-vpane" data-m="rt" style="display:none"' ) && 24 === substr_count( $o, 'data-f="top"' ), 'Anhang: zwei Reiter Aspekt-Inventur und Rollen-Tagebuch, nur einer offen' );
 // Lebenslinie-Formular (Kapitel 4, Übung 1)
 $GLOBALS['MXT_ADMIN'] = false; $GLOBALS['MXT_META'] = array();
-$t( false === strpos( mxagk_html( 'e4' ), 'agk-ll-add' ), 'Lebenslinie-Formular erst nach Abschluss der Lektion' );
+$t( false === strpos( mxagk_html( 'e4' ), 'agk-ll-add' ), 'Übersicht: Lebenslinie-Formular erscheint, sobald die Übung dran ist' );
 $GLOBALS['MXT_META'][1]['mxagk_vtok'] = array( 'e1' => 1, 'e2' => 1, 'e3' => 1, 'e4' => 1 );
 $o = mxagk_html( 'e4' ); $t( false !== strpos( $o, 'agk-ll-add' ) && false !== strpos( $o, 'Gewichtung (0 bis 10)' ) && false === strpos( $o, 'Gewicht (0' ), 'Lebenslinie-Formular nach Abschluss in der Lektion' );
 $o = mxagk_html( 'uebungen' ); $t( false !== strpos( $o, 'agk-ll-add' ), 'Lebenslinie-Formular auch in der Übungsübersicht' );
@@ -101,20 +122,11 @@ $lauf( 'mxagk_ll', array( 'op' => 'sel', 'w' => 'ein', 'v' => '1' ) ); $lauf( 'm
 $o = mxagk_html( 'e4' ); $t( false !== strpos( $o, 'value="Umzug"' ) && false !== strpos( $o, '{"ein":"1","an":"2"}' ), 'Lebenslinie: Stand wird beim Laden wiederhergestellt' );
 $lauf( 'mxagk_ll', array( 'op' => 'del', 'id' => '1' ) ); $t( ! isset( $GLOBALS['MXT_META'][1]['mxagk_ll']['e'][1] ) && '' === $GLOBALS['MXT_META'][1]['mxagk_ll']['ein'], 'Lebenslinie: Eintrag entfernen löscht auch die Auswahl' );
 $GLOBALS['MXT_ADMIN'] = true; $GLOBALS['MXT_META'] = array(); $gesehen();
-// Prüfstein-Formular (Kapitel 5) und Einklappen
-$GLOBALS['MXT_ADMIN'] = false; $GLOBALS['MXT_META'] = array();
-$t( false === strpos( mxagk_html( 'e5' ), 'agk-ps-row' ), 'Prüfstein-Formular erst nach Abschluss der Lektion' );
-$GLOBALS['MXT_META'][1]['mxagk_vtok'] = array( 'e1' => 1, 'e2' => 1, 'e3' => 1, 'e4' => 1, 'e5' => 1 );
-$o = mxagk_html( 'e5' ); $t( false !== strpos( $o, 'agk-ps-row' ) && false !== strpos( $o, '<details class="agk-fm"' ) && false === strpos( $o, '<details class="agk-fm" open' ) && false !== strpos( $o, 'Übung als Formular zum Eintragen' ), 'Prüfstein-Formular eingeklappt mit Kachel-Text' );
+// Einklappen, keine Prüfsteine mehr
+$GLOBALS['MXT_ADMIN'] = false; $GLOBALS['MXT_META'] = array(); $GLOBALS['MXT_META'][1]['mxagk_vtok'] = array( 'e1' => 1, 'e2' => 1, 'e3' => 1, 'e4' => 1 );
 $o = mxagk_html( 'e4' ); $t( false !== strpos( $o, '<details class="agk-fm"' ) && false !== strpos( $o, 'Meine Lebenslinie' ), 'Lebenslinie ist eingeklappt' );
-$t( false !== strpos( mxagk_html( 'uebungen' ), 'agk-ps-row' ), 'Prüfstein-Formular auch in der Übungsübersicht' );
-$GLOBALS['MXT_ADMIN'] = true;
-$lauf( 'mxagk_ps', array( 'k' => 'selbstwert', 'f' => 'a', 'v' => '4' ) ); $lauf( 'mxagk_ps', array( 'k' => 'selbstwert', 'f' => 'j', 'v' => '15' ) ); $lauf( 'mxagk_ps', array( 'k' => 'selbstwert', 'f' => 'b', 'v' => 'Am Montag' ) );
-$z = $GLOBALS['MXT_META'][1]['mxagk_ps']['z']['selbstwert']; $t( '4' === $z['a'] && '10' === $z['j'] && 'Am Montag' === $z['b'], 'Prüfstein: Zahlen (1–10 begrenzt) und Beleg gespeichert' );
-$lauf( 'mxagk_ps', array( 'k' => 'o', 'f' => 't', 'v' => 'Ich sehe es früher' ) ); $t( 'Ich sehe es früher' === $GLOBALS['MXT_META'][1]['mxagk_ps']['t']['o'], 'Prüfstein: Textfeld gespeichert' );
-$r = $lauf( 'mxagk_ps', array( 'k' => 'zzz', 'f' => 'a', 'v' => '3' ) ); $t( empty( $r['success'] ), 'Prüfstein: unbekannter Bereich abgelehnt' );
-$r = $lauf( 'mxagk_ps', array( 'k' => 'selbstwert', 'f' => 'x', 'v' => '3' ) ); $t( empty( $r['success'] ), 'Prüfstein: unbekanntes Feld abgelehnt' );
-$GLOBALS['MXT_META'] = array(); $gesehen();
+$GLOBALS['MXT_ADMIN'] = true; $GLOBALS['MXT_META'] = array(); $gesehen();
+$alles = mxagk_wissen(); foreach ( mxagk_reihenfolge() as $k ) { $alles .= mxagk_html( $k ); } $t( ! isset( $d['e5'] ) && false === stripos( $alles, 'prüfstein' ) && 0 === count( array_filter( array_keys( $GLOBALS['MXT_HOOKS'] ), function ( $x ) { return false !== strpos( $x, 'mxagk_ps' ); } ) ), 'Prüfsteine sind überall weg' );
 // Eintragen in jeder Übung (allgemeines Formular mit Datum und Verlauf)
 $GLOBALS['MXT_ADMIN'] = true; $GLOBALS['MXT_META'] = array();
 $fe = mxagk_ue_felder( array( 'Schließ kurz die Augen.', 'Wo spürst du etwas? Beschreib es in einfachen Worten.', 'Wie stark ist es, 0 bis 10?', 'Atme drei Mal ein und aus.', 'Der Identifikation. Das Ego wählt aus.' ) );
@@ -126,41 +138,27 @@ $sc = array( 'Beschreib, wo du es spürst.', 'Wie stark ist es, 0 bis 10?' ); $i
 $fj = function ( $n, $tx ) { return json_encode( array( array( 'i' => 1, 'l' => 'Beschreib', 't' => $tx, 'n' => '' ), array( 'i' => 2, 'l' => 'Wie stark', 't' => '', 'n' => (string) $n ) ) ); };
 $r = $lauf( 'mxagk_ue', array( 'op' => 'add', 'id' => $id, 'd' => gmdate( 'Y-m-d' ), 'f' => $fj( 7, 'Enge in der Brust' ) ) ); $t( ! empty( $r['success'] ) && false !== strpos( $r['data']['html'], 'Enge in der Brust' ), 'Übung: Eintrag mit Datum speichern' );
 $r = $lauf( 'mxagk_ue', array( 'op' => 'add', 'id' => $id, 'd' => gmdate( 'Y-m-d' ), 'f' => $fj( 15, 'Weniger' ) ) ); $t( false !== strpos( $r['data']['html'], 'Verlauf deiner Zahlen' ) && false !== strpos( $r['data']['html'], 'Veränderung seit dem ersten Eintrag: Schritt 2: +3' ), 'Übung: Verlauf und Veränderung, Zahl auf 0 bis 10 begrenzt' );
-$r = $lauf( 'mxagk_ue', array( 'op' => 'add', 'id' => $id, 'd' => '1999-01-01', 'f' => $fj( 5, 'Alt' ) ) ); $t( false === strpos( $r['data']['html'], '01.01.1999' ), 'Übung: unmögliches Datum wird durch heute ersetzt' );
+foreach ( array( '1999-01-01', gmdate( 'Y-m-d', time() + 5 * 86400 ), '2026-02-31', '' ) as $dd ) { $r = $lauf( 'mxagk_ue', array( 'op' => 'add', 'id' => $id, 'd' => $dd, 'f' => $fj( 5, 'Alt' ) ) ); $t( empty( $r['success'] ) && false !== strpos( (string) $r['data'], 'Datum' ), "Übung: unmögliches Datum ($dd) gibt einen Hinweis, statt still ersetzt zu werden" ); }
+$vm = gmdate( 'Y-m-d', time() - 90 * 86400 ); $r = $lauf( 'mxagk_ue', array( 'op' => 'add', 'id' => $id, 'd' => $vm, 'f' => $fj( 5, 'Nachgetragen' ) ) ); $t( ! empty( $r['success'] ) && false !== strpos( $r['data']['html'], mxagk_ue_datum( $vm ) ), 'Übung: Nachtragen für früher geht' );
 $r = $lauf( 'mxagk_ue', array( 'op' => 'add', 'id' => $id, 'd' => gmdate( 'Y-m-d' ), 'f' => json_encode( array( array( 'i' => 1, 'l' => 'x', 't' => '', 'n' => '' ) ) ) ) ); $t( empty( $r['success'] ), 'Übung: leerer Eintrag wird abgelehnt' );
 $r = $lauf( 'mxagk_ue', array( 'op' => 'add', 'id' => '../zzz', 'd' => gmdate( 'Y-m-d' ), 'f' => $fj( 1, 'x' ) ) ); $t( empty( $r['success'] ), 'Übung: ungültige Kennung abgelehnt' );
 $n0 = count( $GLOBALS['MXT_META'][1]['mxagk_ue'][ $id ] ); $lauf( 'mxagk_ue', array( 'op' => 'del', 'id' => $id, 'eid' => '1' ) ); $t( count( $GLOBALS['MXT_META'][1]['mxagk_ue'][ $id ] ) === $n0 - 1, 'Übung: Eintrag entfernen' );
 preg_match_all( '#<script>(.*?)</script>#s', mxagk_ue_skript(), $mm ); file_put_contents( $argv[1] . '/ue.js', implode( "\n", $mm[1] ) ); $t( false !== strpos( $o, 'agk-ue-d' ) && false !== strpos( mxagk_ue_skript(), 'mxagkUe' ), 'Übung: Formular mit Datumsfeld, Skript einmal pro Seite' );
 $GLOBALS['MXT_META'] = array(); $gesehen();
-// Kapitel 1: Ausgangszahlen als Formular; Prüfstein mit Datum und Verlauf
+// Kapitel 1: Ausgangszahlen als Formular
 $GLOBALS['MXT_ADMIN'] = true; $GLOBALS['MXT_META'] = array(); $gesehen();
 $o = mxagk_html( 'e1' ); $t( false !== strpos( $o, 'agk-az-row' ) && false !== strpos( $o, 'Meine Ausgangszahlen' ) && false !== strpos( $o, '<details class="agk-fm"' ), 'Kapitel 1: Formular für die Ausgangszahlen (eingeklappt)' );
 $t( 6 === substr_count( $o, 'agk-az-row' ) - substr_count( $o, '.agk-az-row' ), 'Kapitel 1: sechs Bereiche' );
 $r = $lauf( 'mxagk_az', array( 'k' => 'selbstwert', 'v' => '4' ) ); $lauf( 'mxagk_az', array( 'k' => 'beziehung', 'v' => '15' ) );
 $m = $GLOBALS['MXT_META'][1]['mxab_z']['start']; $t( ! empty( $r['success'] ) && 4 === $m['w']['selbstwert'] && 10 === $m['w']['beziehung'] && $m['ts'] > 0, 'Ausgangszahlen werden gespeichert (1–10 begrenzt, mit Zeitpunkt)' );
 $r = $lauf( 'mxagk_az', array( 'k' => 'zzz', 'v' => '3' ) ); $t( empty( $r['success'] ), 'Ausgangszahlen: unbekannter Bereich abgelehnt' );
-$o = mxagk_html( 'e5' ); $t( preg_match( '/data-k="selbstwert".*?data-f="a"[^>]*value="4"/s', $o ) === 1, 'Prüfstein: Ausgangszahl kommt aus Kapitel 1' );
-$lauf( 'mxagk_ps', array( 'k' => 'selbstwert', 'f' => 'a', 'v' => '7' ) ); $lauf( 'mxagk_az', array( 'k' => 'selbstwert', 'v' => '3' ) );
-$t( ! isset( $GLOBALS['MXT_META'][1]['mxagk_ps']['z']['selbstwert']['a'] ) && 3 === $GLOBALS['MXT_META'][1]['mxab_z']['start']['w']['selbstwert'], 'Geänderte Ausgangszahl aus Kapitel 1 ersetzt die alte im Prüfstein' );
 $lauf( 'mxagk_az', array( 'k' => 'beziehung', 'v' => '' ) ); $t( ! isset( $GLOBALS['MXT_META'][1]['mxab_z']['start']['w']['beziehung'] ), 'Ausgangszahl lässt sich wieder leeren' );
-$lauf( 'mxagk_ps', array( 'k' => 'selbstwert', 'f' => 'j', 'v' => '6' ) ); $lauf( 'mxagk_ps', array( 'k' => 'o', 'f' => 't', 'v' => 'Ich sehe es früher' ) );
-$zj = json_encode( array( 'selbstwert' => array( 'a' => '3', 'j' => '6', 'b' => 'Am Montag ruhig geblieben' ), 'geld' => array( 'a' => '', 'j' => '', 'b' => '' ) ) ); $tj = json_encode( array( 'o' => 'Ich sehe es früher', 'u' => '' ) );
-$r = $lauf( 'mxagk_psh', array( 'op' => 'add', 'd' => gmdate( 'Y-m-d' ), 'z' => $zj, 't' => $tj ) );
-$a = $GLOBALS['MXT_META'][1]['mxagk_ps']; $t( ! empty( $r['success'] ) && 1 === count( $a['h'] ) && '6' === $a['h'][0]['z']['selbstwert']['j'] && ! isset( $a['h'][0]['z']['geld'] ) && 'Ich sehe es früher' === $a['h'][0]['t']['o'], 'Prüfstein: Eintrag mit Datum gespeichert (leere Bereiche weggelassen)' );
-$t( ! isset( $a['z']['selbstwert']['j'] ) && empty( $a['t'] ), 'Prüfstein: Felder beginnen nach dem Speichern neu' );
-$t( false !== strpos( $r['data']['html'], 'Prüfstein-Eintrag' ) && false !== strpos( $r['data']['html'], '+3' ), 'Prüfstein: Verlauf zeigt Veränderung zur Ausgangszahl (3 → 6 = +3)' );
-$zj2 = json_encode( array( 'selbstwert' => array( 'a' => '3', 'j' => '9', 'b' => '' ) ) ); $r = $lauf( 'mxagk_psh', array( 'op' => 'add', 'd' => '1999-01-01', 'z' => $zj2, 't' => '{}' ) );
-$t( 2 === count( $GLOBALS['MXT_META'][1]['mxagk_ps']['h'] ) && false === strpos( $r['data']['html'], '01.01.1999' ) && false !== strpos( $r['data']['html'], '+6' ), 'Prüfstein: zweiter Eintrag, Verlauf mit zwei Spalten, unmögliches Datum ersetzt' );
-$r = $lauf( 'mxagk_psh', array( 'op' => 'add', 'd' => gmdate( 'Y-m-d' ), 'z' => '{}', 't' => '{}' ) ); $t( empty( $r['success'] ), 'Prüfstein: leerer Eintrag abgelehnt' );
-$r = $lauf( 'mxagk_psh', array( 'op' => 'blub' ) ); $t( empty( $r['success'] ), 'Prüfstein: unbekannte Aktion abgelehnt' );
-$eid = $GLOBALS['MXT_META'][1]['mxagk_ps']['h'][0]['id']; $lauf( 'mxagk_psh', array( 'op' => 'del', 'eid' => (string) $eid ) ); $t( 1 === count( $GLOBALS['MXT_META'][1]['mxagk_ps']['h'] ), 'Prüfstein: Eintrag entfernen' );
-$o = mxagk_html( 'e5' ); $t( false !== strpos( $o, 'agk-ps-add' ) && false !== strpos( $o, 'Mein Verlauf' ), 'Prüfstein-Formular: Knopf „Als Eintrag mit Datum speichern“ und Verlauf' );
-foreach ( array( 'ps' => $o, 'az' => mxagk_az_html() ) as $nm => $ht ) { preg_match_all( '#<script>(.*?)</script>#s', $ht, $mm ); file_put_contents( $argv[1] . '/' . $nm . '.js', implode( "\n", $mm[1] ) ); }
+foreach ( array( 'az' => mxagk_az_html() ) as $nm => $ht ) { preg_match_all( '#<script>(.*?)</script>#s', $ht, $mm ); file_put_contents( $argv[1] . '/' . $nm . '.js', implode( "\n", $mm[1] ) ); }
 $GLOBALS['MXT_META'] = array(); $gesehen();
 // Meine Themen: für alle offen, Empfehlung bis Teil 1 und 2 geschafft sind
 $GLOBALS['MXT_ADMIN'] = false; $GLOBALS['MXT_META'] = array();
 $t( ! function_exists( 'mxagk_themen_gesperrt' ), 'Themen: keine Sperre mehr' );
-$t( array( 0, 13 ) === array_map( 'intval', array_slice( mxagk_themen_stand(), 0, 2 ) ), 'Themen: Teil 1 und 2 sind 13 Lektionen' );
+$t( array( 0, 12 ) === array_map( 'intval', array_slice( mxagk_themen_stand(), 0, 2 ) ), 'Themen: Teil 1 und 2 sind 12 Lektionen' );
 $GLOBALS['MXT_META'][1]['mxagk_vtok'] = array_fill_keys( array_merge( mxagk_einstieg(), mxagk_teil1() ), 1 ); $x = mxagk_themen_stand();
 $t( ! mxagk_abgeschlossen() && (int) $x[0] === (int) $x[1], 'Themen: nach Teil 1 und 2 ist die Empfehlung erfüllt' ); $GLOBALS['MXT_META'] = array();
 // Grundkurs für alle mit Zugang zum Mentor Portal

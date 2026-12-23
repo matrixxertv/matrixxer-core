@@ -113,7 +113,7 @@ function mxth_stand( $id, $p = null, $sess = null ) {
 	if ( empty( $p['done'][ $id ]['geloest'] ) ) { return 'arbeit'; }
 	return isset( $p['np'][ $id ] ) && (int) $p['np'][ $id ] <= current_time( 'timestamp' ) ? 'pruefen' : 'integriert';
 }
-function mxth_stand_name( $s ) { return array( 'offen' => array( '○', 'offen' ), 'arbeit' => array( '◐', 'in Arbeit' ), 'pruefen' => array( '🔁', 'integriert, kurz nachprüfen' ), 'integriert' => array( '●', 'integriert' ), 'gesammelt' => array( '📝', 'festgehalten' ) )[ $s ] ?? array( '○', 'offen' ); }
+function mxth_stand_name( $s ) { return array( 'offen' => array( '○', 'offen' ), 'arbeit' => array( '◐', 'in Arbeit' ), 'pruefen' => array( '🔁', 'integriert, Alma fragt kurz nach' ), 'integriert' => array( '●', 'integriert' ), 'gesammelt' => array( '📝', 'festgehalten' ) )[ $s ] ?? array( '○', 'offen' ); }
 // Alle begonnenen Themen, neueste zuerst: array( id => array( stand, ts, sitzung ) )
 function mxth_meine() {
 	$p = mxtf_prog(); $se = mxtf_sess(); $o = array();
@@ -262,7 +262,7 @@ function mxth_empfehlung_offen() { if ( ! function_exists( 'mxagk_themen_stand' 
 function mxth_empfehlung_html() {
 	if ( ! mxth_empfehlung_offen() ) { return ''; } $x = mxagk_themen_stand();
 	return '<div class="mxk-card"><h3 style="margin-top:0">⭐ Mach bitte zuerst den Grundkurs</h3><p style="margin:0 0 6px"><b>Unsere dringende Empfehlung: zumindest Teil 1 und Teil 2.</b> Sie sind das Fundament, auf dem alle Themen aufbauen. Ohne sie kratzt du leicht nur an der Oberfläche.</p><p style="margin:0 0 12px">Drückt gerade etwas Akutes, kannst du hier trotzdem sofort beginnen.</p>'
-		. '<p style="margin:0"><a class="mxk-btn" href="' . esc_url( mxtf_url( array( 'v' => 'grundkurs', 'gk' => 'einfuehrung' ) ) ) . '">Zum Grundkurs</a> <span class="mxk-small" style="margin-left:8px">' . (int) $x[0] . ' von ' . (int) $x[1] . ' Lektionen geschafft</span></p></div>';
+		. '<p style="margin:0"><a class="mxk-btn" href="' . esc_url( mxtf_url( array( 'v' => 'grundkurs', 'gk' => mxagk_begonnen() && '' !== mxagk_naechste() ? mxagk_naechste() : 'einfuehrung' ) ) ) . '">Zum Grundkurs</a> <span class="mxk-small" style="margin-left:8px">' . (int) $x[0] . ' von ' . (int) $x[1] . ' Lektionen geschafft</span></p></div>';
 }
 function mxth_eigen_leiste( $id ) { // eigenes Thema umbenennen oder löschen
 	$e = mxtf_eigene(); if ( ! isset( $e[ $id ] ) ) { return ''; }

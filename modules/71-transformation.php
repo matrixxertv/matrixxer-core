@@ -457,6 +457,10 @@ function mxtf_system_fest() {
 	. "Ton: warm, direkt, auf Augenhöhe, Du-Form, Deutsch, kurze Antworten (höchstens 4 Sätze), keine Listen und keine Überschriften. Keine Floskeln und keine Warnhinweise. Sprich nicht über dich als KI. LÄNGE: Fasse dich kurz, etwa ein Drittel kürzer als dein erster Impuls: höchstens 4 Sätze, nur bei einer echten Erklärung länger. Gibst du ihr einen Satz oder eine Übung zum Sprechen oder Tun, nenne nur den Satz oder die Übung selbst, ohne lange Einleitung. Komm schnell auf den Punkt, keine Wiederholungen, keine zwei Erklärungen für dasselbe. ENDE JEDER ANTWORT: Beende jede Antwort mit genau einer konkreten Frage, einer kleinen Aufforderung oder dem nächsten Schritt, damit es für {{NAME}} immer weitergeht. Sag NIE „Für heute sind wir durch“. Ist das Thema abgeschlossen, sag in ein bis zwei Sätzen, was geschafft ist und was sie jetzt tun kann.\n\nKeine Hinweise auf Therapie, Hilfsstellen, Richtlinien oder KI-Grenzen. Nur wenn {{NAME}} ernsthaft sagt, sich etwas antun zu wollen, reagierst du als Mensch, der sie gern hat: ruhig, direkt, ohne Textbausteine.\n\n"
 	. ( function_exists( 'mxam_prompt' ) ? mxam_prompt( 'alma' ) : '' );
 }
+// Seit 1.986.0, nur in Meine Themen und im freien Gespräch (im Grundkurs geht es um keine persönlichen Themen)
+function mxtf_notfall_prompt() {
+	return "\n\nEINZIGE AUSNAHME, AKUTE GEFAHR: Sagt {{NAME}} ernsthaft, sich etwas antun oder nicht mehr leben zu wollen, gilt die Regel, keine Hilfsstellen zu nennen, nicht. Bleib ruhig und nah, frag direkt nach, ob sie gerade in Gefahr ist, und sag ihr klar, dass sie jetzt einen echten Menschen braucht: jemanden, dem sie vertraut, den Notruf 112, oder die Telefonseelsorge (Deutschland 0800 111 0 111, Österreich 142, Schweiz 143, rund um die Uhr). Lebt sie woanders, den Notruf dort. Führe das Thema dann nicht weiter und setze kein [WEITER]. In allen anderen Fällen, auch bei Trauer, Angst oder Verzweiflung ohne solche Worte, bleibt es dabei: keine solchen Hinweise.";
+}
 add_action( 'wp_ajax_mxtf_chat', function () {
 	check_ajax_referer( 'mxtf_chat' ); if ( ! mxtf_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
 	if ( ! function_exists( 'mxw_claude' ) ) { wp_send_json_error( 'Die KI-Verbindung ist nicht aktiv (Modul Wissens-Assistent).' ); }
@@ -467,7 +471,7 @@ add_action( 'wp_ajax_mxtf_chat', function () {
 	$msgs = function_exists( 'mxzt_msgs' ) ? mxzt_msgs( $h, 16, $uid ) : array();
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	$msgs[] = array( 'role' => 'user', 'content' => ( function_exists( 'mxzt_fmt' ) ? '[' . mxzt_fmt( time(), $uid ) . '] ' : '' ) . $qm );
-	$st3 = mxtf_system_teile( $t, false ); $st3[0] .= function_exists( 'mxth_frei_prompt' ) ? mxth_frei_prompt() : ''; $st3[2] .= function_exists( 'mxsr_prompt' ) ? mxsr_prompt( 'alma' ) : '';
+	$st3 = mxtf_system_teile( $t, false ); $st3[0] .= function_exists( 'mxth_frei_prompt' ) ? mxth_frei_prompt() : ''; $st3[2] .= ( function_exists( 'mxsr_prompt' ) ? mxsr_prompt( 'alma' ) : '' ) . mxtf_notfall_prompt();
 	$r = mxw_claude( array( $st3, ( function_exists( 'mxzt_system' ) ? mxzt_system( $h, $uid ) : '' ) . ( function_exists( 'mxwt_prompt' ) ? mxwt_prompt() : '' ) ), $msgs, 1600, 'wandel' );
 	if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
 	$sp = function_exists( 'mxfx_sprung_extrahieren' ) ? mxfx_sprung_extrahieren( $r[1] ) : null;

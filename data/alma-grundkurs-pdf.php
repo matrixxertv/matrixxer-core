@@ -1,6 +1,6 @@
 <?php
-/* Matrixxer Core – Daten: Grundkurs 1:1 aus dem Master-PDF (Stand 16.12.2026): Einstiegskapitel 1–5, Teil III (Kapitel 6–8, Ego, Lektionen, Alma-Lektionen, Vertiefungen, Widerstände, Traumaspekte), Begriffsverzeichnis.
-   'bl' = Blöcke (h Überschrift, p Absatz, ul Liste, ex Übung, q Kernaussage, tab Tabelle). 'ki' = persönliche Fragen für Alma, werden den Nutzern NICHT als Liste gezeigt.
+/* Matrixxer Core – Daten: Grundkurs 1:1 aus dem Master-PDF (Stand 16.12.2026): Einstiegskapitel 1–4, Teil III (Kapitel 5–7, Ego, Lektionen, Alma-Lektionen, Vertiefungen, Widerstände, Traumaspekte), Begriffsverzeichnis.
+   'bl' = Blöcke (h Überschrift, p Absatz, ul Liste, ex Übung, q Kernaussage, tab Tabelle, l Beginn einer Lektion mit Namen, ol nummerierte Aufzählung (keine Übung), f Frage zum Eintragen, az Formular Ausgangszahlen). 'ki' = persönliche Fragen für Alma, werden den Nutzern NICHT als Liste gezeigt.
    'vert' (m1–m8) = Vertiefung am Ende der Theorie, 'kim' = KI-Fragen der Module (nur für Alma). */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -12,35 +12,31 @@ return array(
 		'icon' => '🌱',
 		'unter' => '',
 		'bl' => array(
-			array( 'h', 'Wo stehe ich?' ),
+			array( 'l', 'Wo stehe ich?' ),
 			array( 'p', 'Der Anfang des Wegs: ehrlich hinsehen, ohne etwas zu verändern.' ),
 			array( 'h', 'Worum es geht' ),
 			array(
 				'p',
-				'Bevor du etwas veränderst, brauchst du einen Ausgangspunkt. Ankommen heißt, den Ort zu benennen, an dem du heute stehst: wie es dir geht, was dich hierhergebracht hat und wo es sich eng oder schwer anfühlt. Du musst nichts lösen und nichts verbessern. Allein das ehrliche Hinsehen verändert schon etwas, weil das, was du siehst, nicht mehr im Hintergrund steuert. Die Zahlen, die du heute aufschreibst, sind kein Urteil über dich. Sie sind deine Messlatte. Nach zwei Wochen, nach der Zwischenbilanz und am Ende des Wegs misst du dich daran und siehst schwarz auf weiß, was sich bewegt hat.',
+				'Bevor du etwas veränderst, brauchst du einen Ausgangspunkt. Ankommen heißt, den Ort zu benennen, an dem du heute stehst: wie es dir geht, was dich hierhergebracht hat und wo es sich eng oder schwer anfühlt. Du musst nichts lösen und nichts verbessern. Allein das ehrliche Hinsehen verändert schon etwas, weil das, was du siehst, nicht mehr im Hintergrund steuert. Die Zahlen, die du heute aufschreibst, sind kein Urteil über dich. Sie halten nur fest, wo du gerade stehst.',
 			),
 			array(
-				'ex',
+				'f',
 				'Schritt 1 – Ankommen',
 				array( 'Nimm drei langsame Atemzüge und atme lang aus.', 'Erzähl in deinen eigenen Worten: Was ist los? Wie geht es dir, und was hat dich hierhergebracht?' ),
 			),
-			array( 'h', 'Schritt 2 – Wo stehe ich?' ),
+			array( 'l', 'Schritt 2 – Meine Zahlen' ),
 			array( 'p', 'Gib dir selbst für jeden Bereich eine Zahl von 1 (sehr belastet) bis 10 (ganz in Ordnung):' ),
 			array(
 				'ul',
 				array( 'Selbstwert', 'Beziehungen und Grenzen', 'Loslassen und Verlustangst', 'Ängste und Zukunft', 'Kindheit und Familie', 'Geld und Arbeit' ),
 			),
-			array( 'p', 'Du kannst die Zahlen einfach hintereinander schreiben, zum Beispiel: Selbstwert 4, Beziehungen 6 und so weiter. Das sind deine Ausgangszahlen.' ),
-			array( 'h', 'Schritt 3 – Mein Wunsch' ),
-			array( 'p', 'Wenn du in einem Jahr zurückschaust und alles gut gelaufen ist: Wie lebst du dann, wie fühlst du dich, was ist anders? Beschreibe es so genau, dass du es fühlen kannst.' ),
-			array( 'h', 'Schritt 4 – Kleine Übung bis zum nächsten Mal' ),
-			array(
-				'p',
-				'Such dir eine kleine Übung für die Zeit bis zur nächsten Sitzung aus, die sich für dich machbar anfühlt. Zum Beispiel: dreimal am Tag drei bewusste Atemzüge, oder abends zwei Sätze aufschreiben, wie der Tag war.',
-			),
-			array( 'h', 'Schritt 5 – Abschluss' ),
-			array( 'p', 'Wie geht es dir jetzt, 1 bis 10? Du hast den schwersten Schritt schon gemacht, nämlich hinzusehen.' ),
-			array( 'q', 'Wer seinen Ausgangspunkt kennt, kann den Weg messen. Ankommen heißt, ehrlich zu sehen, wo du stehst, ohne es zu bewerten.' ),
+			array( 'p', 'Nimm die erste Zahl, die dir einfällt, und trag sie gleich hier ein. Das sind deine Ausgangszahlen.' ),
+			array( 'az' ),
+			array( 'l', 'Mein Wunsch und der erste Schritt' ),
+			array( 'f', 'Schritt 3 – Mein Wunsch', array( 'Wenn du in einem Jahr zurückschaust und alles gut gelaufen ist: Wie lebst du dann, wie fühlst du dich, was ist anders? Beschreibe es so genau, dass du es fühlen kannst.' ) ),
+			array( 'f', 'Schritt 4 – Kleine Übung bis zum nächsten Mal', array( 'Such dir eine kleine Übung für die Zeit bis zum nächsten Mal aus, die sich für dich machbar anfühlt. Zum Beispiel: dreimal am Tag drei bewusste Atemzüge, oder abends zwei Sätze aufschreiben, wie der Tag war.' ) ),
+			array( 'f', 'Schritt 5 – Abschluss', array( 'Wie geht es dir jetzt, 1 bis 10? Du hast den schwersten Schritt schon gemacht, nämlich hinzusehen.' ) ),
+			array( 'q', 'Ankommen heißt, ehrlich zu sehen, wo du stehst, ohne es zu bewerten.' ),
 		),
 		'ki' => array(  ),
 	),
@@ -54,6 +50,7 @@ return array(
 				'p',
 				'Das Fundament besteht aus drei Lektionen. Du lernst, deinen Körper als Messgerät zu nutzen, baust dir einen inneren Anker und lernst den Beobachter kurz kennen, weil du ihn in den folgenden Übungen brauchst. In dieser Phase wird nichts gelöst. Es geht darum, wahrzunehmen und eine sichere Basis zu bauen.',
 			),
+			array( 'l', 'Den Körper spüren' ),
 			array( 'h', 'Worum es geht' ),
 			array(
 				'p',
@@ -72,6 +69,7 @@ return array(
 			array( 'h', 'Alltagsübung bis zur nächsten Lektion' ),
 			array( 'p', 'Stell dir dreimal am Tag einen Timer, atme dreimal tief aus und frag dich: Wo spüre ich gerade etwas, und was? Ein Satz genügt.' ),
 			array( 'p', 'Beobachterfrage: Was spüre ich gerade, ohne es zu bewerten?' ),
+			array( 'l', 'Dein innerer Anker' ),
 			array( 'h', 'Worum es geht' ),
 			array(
 				'p',
@@ -89,10 +87,11 @@ return array(
 				),
 			),
 			array( 'q', 'Das Fundament besteht aus drei Fähigkeiten: spüren, was da ist, erkennen, wer gerade am Steuer ist, und einen Anker haben, der trägt.' ),
+			array( 'l', 'Der Beobachter in Kürze' ),
 			array( 'h', 'Worum es geht' ),
 			array(
 				'p',
-				'Der Beobachter ist der Teil in dir, der zusieht, ohne zu bewerten. Er identifiziert sich nicht mit dem, was gerade läuft: nicht mit der Wut, nicht mit der Angst, nicht mit dem Gedanken. Er bemerkt nur: „Aha, da ist Wut.“ Mehr brauchst du am Anfang nicht zu wissen. Wie er genau arbeitet und wie du ihn trainierst, lernst du in Teil III.',
+				'Der Beobachter ist der Teil in dir, der zusieht, ohne zu bewerten. Er identifiziert sich nicht mit dem, was gerade läuft: nicht mit der Wut, nicht mit der Angst, nicht mit dem Gedanken. Er bemerkt nur: „Aha, da ist Wut.“ Mehr brauchst du am Anfang nicht zu wissen. Wie er genau arbeitet und wie du ihn trainierst, lernst du in Teil 3.',
 			),
 			array(
 				'ex',
@@ -259,32 +258,6 @@ return array(
 		),
 		'ki' => array(  ),
 	),
-	'e5' => array(
-		'titel' => 'Kapitel 5 – Prüfstein 1: Wo stehe ich nach zwei Wochen?',
-		'kurz' => 'Prüfstein 1',
-		'icon' => '🧪',
-		'unter' => '',
-		'bl' => array(
-			array( 'h', 'Worum es geht' ),
-			array(
-				'p',
-				'Ein Prüfstein misst, er löst nichts. Du vergleichst die neuen Zahlen ehrlich mit deinen Ausgangszahlen aus Kapitel 1 und benennst konkrete Veränderungen mit Beleg aus dem Alltag. Was ist leichter geworden? Wo hast du eine Reaktion bemerkt, die du früher nicht gesehen hättest? Wurde ein Bereich nicht besser, fragst du ohne Druck, woran es liegen könnte, ob mehr Zeit, mehr Fühlen oder ein anderer Zugang nötig ist. Nicht jedes Thema bewegt sich in zwei Wochen, und das ist kein Misserfolg. Später folgen die Zwischenbilanz (Prüfstein 2) und die Endbilanz (Prüfstein 3).',
-			),
-			array(
-				'ex',
-				'Übung',
-				array(
-					'Gib dir für jeden der sechs Bereiche wieder eine Zahl von 1 bis 10: Selbstwert, Beziehungen und Grenzen, Loslassen und Verlustangst, Ängste und Zukunft, Kindheit und Familie, Geld und Arbeit.',
-					'Vergleiche mit den Ausgangszahlen. Schreib neben jede Zahl einen Beleg: Wann ist dir das aufgefallen?',
-					'Frag: Welche Übung hat am meisten bewegt? Welche lasse ich weg, welche vertiefe ich?',
-					'Was bemerkst du am Beobachter: Siehst du Aspekte früher als zu Beginn?',
-					'Setze eine Absicht für die nächsten zwei Wochen.',
-				),
-			),
-			array( 'p', 'Beobachterfrage: Was ist anders, und woran merke ich es im Alltag?' ),
-		),
-		'ki' => array(  ),
-	),
 	't3intro' => array(
 		'titel' => 'Teil 3 – So arbeitest du in Teil 3',
 		'kurz' => 'So arbeitest du in Teil 3',
@@ -301,13 +274,13 @@ return array(
 				'Brücke: Warum jetzt die Aspekte? Die acht Module haben dich ankommen lassen: Du kennst dein Spüren, deine Gefühle und das Schöpfersein. Jetzt geht es darum, wer in dir eigentlich reagiert. Die Aspekte sind die Antwort. Wer sie kennt, versteht seine Muster und kann sie steuern.',
 			),
 			array(
-				'ex',
-				'So ist Teil III aufgebaut. Arbeite in dieser Reihenfolge:',
+				'ol',
+				'So ist Teil 3 aufgebaut:',
 				array(
-					'Einstieg in die Aspekte (Kapitel 6–8): das Modell und der Beobachter, die Stimmen im Kopf mit Glaubenssätzen und Triggern, die inneren Anteile des Egos',
+					'Einstieg in die Aspekte (Kapitel 5–7): das Modell und der Beobachter, die Stimmen im Kopf mit Glaubenssätzen und Triggern, die inneren Anteile des Egos',
 					'Das Ego: ausführliche Grundlagen in acht Bausteinen (Theorie)',
 					'Die sieben Lektionen: Lektion 0 „Wer ist der Beobachter?“ zieht sich durch alles; Lektion 2 Inventur, 3 Alltagsbeobachtung, 4 Aspekt-Wechsel (Praxis)',
-					'Praxis-Variante mit Alma: dieselben Inhalte in fünf kompakten Lektionen mit Alma als Begleiterin',
+					'Die fünf Alma-Lektionen: dieselben Inhalte kompakt, freiwillig zum Auffrischen',
 					'Vertiefungen: Wer denkt?, die 12 Hauptaspekte im Detail, Gedanken als Programme, Sind Aspekte bewusst?, Beobachter-Qualität, die Widerstände und die Traumaspekte',
 					'Anhang: Vorlagen und Begriffsverzeichnis',
 				),
@@ -331,11 +304,12 @@ return array(
 		'ki' => array(  ),
 	),
 	'e6' => array(
-		'titel' => 'Kapitel 6 – Das Modell und der Beobachter',
+		'titel' => 'Kapitel 5 – Das Modell und der Beobachter',
 		'kurz' => 'Modell und Beobachter',
 		'icon' => '🔆',
 		'unter' => '',
 		'bl' => array(
+			array( 'l', 'Das Modell der Aspekte' ),
 			array( 'h', 'Worum es geht' ),
 			array(
 				'p',
@@ -343,7 +317,7 @@ return array(
 			),
 			array(
 				'p',
-				'Jeder Aspekt hat einen Vorteil für dich, hinter jedem steckt eine Angst, und jeder hat zwei Seiten wie eine Münze: Die Wut gibt Energie, schreckt aber ab. Ihr Gegenpol, die Entschlossenheit, ist ihre Stärke. Diese Seite nennen wir die integrierte Seite. Beim Wütenden Aspekt heißt sie Der Entschlossene. Der Name ist nur eine Hilfe zum Rufen. Es bleibt derselbe Aspekt. Ziel ist nicht, Aspekte wegzumachen, sondern sie zu erkennen und bewusst zu wählen. Die 12 Hauptaspekte stehen in Teil III mit allen Einzelheiten.',
+				'Jeder Aspekt hat einen Vorteil für dich, hinter jedem steckt eine Angst, und jeder hat zwei Seiten wie eine Münze: Die Wut gibt Energie, schreckt aber ab. Ihr Gegenpol, die Entschlossenheit, ist ihre Stärke. Diese Seite nennen wir die integrierte Seite. Beim Wütenden Aspekt heißt sie Der Entschlossene. Der Name ist nur eine Hilfe zum Rufen. Es bleibt derselbe Aspekt. Ziel ist nicht, Aspekte wegzumachen, sondern sie zu erkennen und bewusst zu wählen. Die 12 Hauptaspekte stehen in der Vertiefung „Die 12 Hauptaspekte“ mit allen Einzelheiten.',
 			),
 			array(
 				'ex',
@@ -356,6 +330,7 @@ return array(
 			array( 'h', 'Alltagsübung bis zur nächsten Lektion' ),
 			array( 'p', 'Frag dich dreimal am Tag: Wer ist gerade am Steuer? Du musst nichts ändern, nur den Aspekt benennen.' ),
 			array( 'p', 'Beobachterfrage: Wer von meinen Rollen spricht oder handelt gerade?' ),
+			array( 'l', 'Der Beobachter' ),
 			array( 'h', 'Worum es geht' ),
 			array(
 				'p',
@@ -384,16 +359,17 @@ return array(
 		'ki' => array(  ),
 	),
 	'e7' => array(
-		'titel' => 'Kapitel 7 – Stimmen im Kopf, Glaubenssätze und Trigger',
+		'titel' => 'Kapitel 6 – Stimmen im Kopf, Glaubenssätze und Trigger',
 		'kurz' => 'Stimmen, Glaubenssätze, Trigger',
 		'icon' => '💭',
 		'unter' => '',
 		'bl' => array(
+			array( 'l', 'Die Stimmen im Kopf' ),
 			array( 'h', 'Worum es geht' ),
 			array( 'p', 'Du hörst den ganzen Tag Stimmen im Kopf: „Du schaffst das nicht“, „Reiß dich zusammen“, „Was denken die anderen?“. Diese Lektion führt in fünf Schritten durch sie, ohne Eile.' ),
 			array(
 				'ex',
-				'Schritte',
+				'Übung: In fünf Schritten durch deine Stimmen',
 				array(
 					'Die Stimmen kennenlernen. Schau sie dir zuerst nur an, ohne sie zu bewerten. Was sagt die Stimme genau? Wann taucht sie auf? Wie fühlt sich dein Körper dabei an? Jede Stimme gehört zu einem Aspekt, und jeder Glaubenssatz ist ein Satz, den eine dieser Stimmen immer wieder sagt.',
 					'Woher kommen sie? Frag dich bei jeder Stimme: Seit wann kenne ich diesen Satz? Von wem habe ich ihn zum ersten Mal gehört? Meistens reicht er weit zurück, in die Kindheit, in Schule, Familie, Kultur. Oft klingt die Stimme dein ganzes Leben lang gleich. Das ist ein wichtiger Hinweis.',
@@ -402,7 +378,7 @@ return array(
 					'Zurück ins Herz. Nimm nichts Programmiertes oder Eingegebenes mehr als wahr an. Wenn eine Stimme laut wird, erkenne sie und gehe mit deiner Aufmerksamkeit ins Herz. Fühle nur dein Herz. Es ist still.',
 				),
 			),
-			array( 'p', 'Wie Gedanken als Programme zusammengesetzt werden und wer sie wählt, steht ausführlich in Teil III im Kapitel „Gedanken als Programme“.' ),
+			array( 'p', 'Wie Gedanken als Programme zusammengesetzt werden und wer sie wählt, steht ausführlich in der Vertiefung „Gedanken als Programme“.' ),
 			array(
 				'ex',
 				'Übung',
@@ -414,6 +390,7 @@ return array(
 				),
 			),
 			array( 'p', 'Beobachterfrage: Wer spricht da gerade, und seit wann kenne ich diesen Satz?' ),
+			array( 'l', 'Glaubenssätze' ),
 			array( 'h', 'Worum es geht' ),
 			array(
 				'p',
@@ -437,6 +414,7 @@ return array(
 				'p',
 				'Glaubenssätze umformulieren: Ein Glaubenssatz lässt sich nicht wegdrücken, das Ego wehrt sich gegen alles, was es abschaffen soll. Besser ist, den Satz zu sehen, den Aspekt dahinter zu erkennen und einen neuen Satz anzubieten, den du glauben kannst: aufschreiben (wörtlich), zuordnen (Welcher Aspekt sagt das? Was will er schützen?), prüfen (Stimmt der Satz immer oder nur in der alten Situation?), neu formulieren (aus „Geld ist schwer zu verdienen“ wird „Ich finde Wege, Geld leicht zu verdienen“; der neue Satz muss sich glaubhaft anfühlen, sonst sagt der Aspekt sofort Nein) und üben (den neuen Satz sagen, wenn der Aspekt wieder spricht).',
 			),
+			array( 'l', 'Trigger' ),
 			array(
 				'p',
 				'Was ist ein Trigger? Ein Trigger ist ein Auslöser: eine Situation, ein Satz, ein Blick, ein Tonfall oder eine Erinnerung, die in Sekunden eine starke innere Reaktion auslöst. Es kann Ärger sein, Angst, Rückzug, Rechtfertigung oder Scham. Die Reaktion ist meistens viel größer, als die Situation es erklärt. Das Ego hat früh gelernt, Verletzungen zu vermeiden. Wenn etwas im Heute an eine alte Wunde erinnert, etwa abgelehnt zu werden, die Kontrolle zu verlieren oder nicht gut genug zu sein, schaltet es auf sein altes Schutzprogramm: angreifen, fliehen, erstarren oder sich anpassen. Dabei übernimmt blitzschnell ein bestimmter Aspekt das Steuer, noch bevor du es bemerkst. Die Reaktion gehört dann zur alten Situation und nicht zu der von heute.',
@@ -462,16 +440,16 @@ return array(
 		'ki' => array(  ),
 	),
 	'e8' => array(
-		'titel' => 'Kapitel 8 – Ego und innere Anteile',
+		'titel' => 'Kapitel 7 – Ego und innere Anteile',
 		'kurz' => 'Ego und innere Anteile',
 		'icon' => '🎭',
 		'unter' => '',
 		'bl' => array(
 			array(
 				'p',
-				'In diesem Kapitel lernst du die inneren Anteile kennen, die das Ego bilden: das verletzte Kind, den Beschützer, den Antreiber, den Rebellen, den Helfer, den Schatten, den Stolz, das spirituelle Ego und weitere. Es sind Ausprägungen der 12 Hauptaspekte, die in Teil III beschrieben werden. Noch eine Klarstellung: Die Anteile entstehen nicht dadurch, dass das Ego sie aktiv aussucht. Im Alltag löst meist eine automatische Reaktion den passenden Aspekt aus, und das Ego identifiziert sich mit ihm. Wer das sieht, kann Abstand nehmen. Jede Lektion hat dieselbe Form: Leitfrage, Erklärung, Übung, Zuordnung zum Hauptaspekt.',
+				'In diesem Kapitel lernst du die inneren Anteile kennen, die das Ego bilden: das verletzte Kind, den Beschützer, den Antreiber, den Rebellen, den Helfer, den Schatten, den Stolz, das spirituelle Ego und weitere. Es sind Ausprägungen der 12 Hauptaspekte, die in der Vertiefung „Die 12 Hauptaspekte“ beschrieben werden. Noch eine Klarstellung: Die Anteile entstehen nicht dadurch, dass das Ego sie aktiv aussucht. Im Alltag löst meist eine automatische Reaktion den passenden Aspekt aus, und das Ego identifiziert sich mit ihm. Wer das sieht, kann Abstand nehmen. Jede Lektion hat dieselbe Form: Leitfrage, Erklärung, Übung, Zuordnung zum Hauptaspekt.',
 			),
-			array( 'h', 'Lektion 8.1 – Das verletzte innere Kind' ),
+			array( 'h', 'Lektion 7.1 – Das verletzte innere Kind' ),
 			array( 'p', 'Leitfrage: Wie alt ist das Kind, das gerade reagiert? Was braucht es?' ),
 			array(
 				'p',
@@ -488,7 +466,7 @@ return array(
 				),
 			),
 			array( 'p', 'Hauptaspekt: Selbstmitleidiger Aspekt (Nr. 3), in der Kehrseite Selbstmitgefühl; bei Scham auch Tollpatschiger / Unsicherer Aspekt (Nr. 8).' ),
-			array( 'h', 'Lektion 8.2 – Der Beschützer und Kontrolleur' ),
+			array( 'h', 'Lektion 7.2 – Der Beschützer und Kontrolleur' ),
 			array( 'p', 'Leitfrage: Wovor beschützt dieser Teil mich? Wie macht er das?' ),
 			array( 'p', 'Der Beschützer oder Kontrolleur hat dich früh vor Verletzung bewahrt. Heute hält er dich oft zu klein oder zu verschlossen. Er sichert ab, hält fest und vermeidet Neues.' ),
 			array(
@@ -502,7 +480,7 @@ return array(
 				),
 			),
 			array( 'p', 'Hauptaspekt: Ängstlicher Aspekt (Nr. 1), seine Kehrseite ist Wachsamkeit und Schutz.' ),
-			array( 'h', 'Lektion 8.3 – Der Antreiber' ),
+			array( 'h', 'Lektion 7.3 – Der Antreiber' ),
 			array( 'p', 'Leitfrage: Was muss ich unbedingt leisten, damit ich okay bin?' ),
 			array( 'p', 'Der Antreiber sagt: Streng dich an, sei schneller, sei besser. Er verspricht Anerkennung und liefert Erschöpfung.' ),
 			array(
@@ -511,7 +489,7 @@ return array(
 				array( 'Welche Sätze treiben dich an („Du musst noch …“)?', 'Spüre den Druck im Körper. Wo sitzt er?', 'Frag: Wofür tue ich das gerade, und wann ist es genug?', 'Lege heute bewusst einen Feierabend fest und halte ihn.' ),
 			),
 			array( 'p', 'Hauptaspekt: Fleißiger / Leistungs-Aspekt (Nr. 6).' ),
-			array( 'h', 'Lektion 8.4 – Der Rebell' ),
+			array( 'h', 'Lektion 7.4 – Der Rebell' ),
 			array( 'p', 'Leitfrage: Wogegen wehre ich mich, und was will ich dadurch beweisen?' ),
 			array( 'p', 'Der Rebell wehrt sich gegen Regeln und Erwartungen. Er hat Kraft, zahlt aber oft mit Konflikten.' ),
 			array(
@@ -525,7 +503,7 @@ return array(
 				),
 			),
 			array( 'p', 'Hauptaspekt: Wütender Aspekt (Nr. 2), in der Kehrseite Wille und klare Grenze.' ),
-			array( 'h', 'Lektion 8.5 – Der Retter und Helfer' ),
+			array( 'h', 'Lektion 7.5 – Der Retter und Helfer' ),
 			array( 'p', 'Leitfrage: Wann helfe ich, obwohl ich eigentlich nicht kann oder will?' ),
 			array(
 				'p',
@@ -542,7 +520,7 @@ return array(
 				),
 			),
 			array( 'p', 'Hauptaspekt: Liebevoller Aspekt (Nr. 5).' ),
-			array( 'h', 'Lektion 8.6 – Schattenanteile' ),
+			array( 'h', 'Lektion 7.6 – Schattenanteile' ),
 			array( 'p', 'Leitfrage: Was kann ich an anderen nicht ertragen, und was hat das mit mir zu tun?' ),
 			array( 'p', 'Schattenanteile sind Seiten, die wir ablehnen und im Außen bekämpfen. Was uns an anderen stark stört, trägt oft ein Stück von uns.' ),
 			array(
@@ -556,7 +534,7 @@ return array(
 				),
 			),
 			array( 'p', 'Hauptaspekt: Kritischer / Urteils-Aspekt (Nr. 12).' ),
-			array( 'h', 'Lektion 8.7 – Stolz und Ego-Identifikation' ),
+			array( 'h', 'Lektion 7.7 – Stolz und Ego-Identifikation' ),
 			array( 'p', 'Leitfrage: Womit identifiziere ich mich (Rolle, Leistung, Titel), und was wäre ich ohne das?' ),
 			array( 'p', 'Stolz schützt vor Verletzbarkeit. Wer sich mit seinem Bild identifiziert, verteidigt es, statt zu leben.' ),
 			array(
@@ -570,7 +548,7 @@ return array(
 				),
 			),
 			array( 'p', 'Hauptaspekt: Eitler / Selbstwert-Aspekt (Nr. 11).' ),
-			array( 'h', 'Lektion 8.8 – Das spirituelle Ego' ),
+			array( 'h', 'Lektion 7.8 – Das spirituelle Ego' ),
 			array( 'p', 'Leitfrage: Wo benutze ich Spiritualität, um etwas nicht fühlen zu müssen?' ),
 			array( 'p', 'Auch das Ego kann spirituell werden: Es sammelt Erfahrungen, Wissen und Titel, um sich besonders zu fühlen. Das anzuschauen ist ein Zeichen von Reife.' ),
 			array(
@@ -584,7 +562,7 @@ return array(
 				),
 			),
 			array( 'p', 'Hauptaspekte: Eitler / Selbstwert-Aspekt (Nr. 11), Intellektueller Aspekt (Nr. 10).' ),
-			array( 'h', 'Lektion 8.9 – Mich für besser oder besonders halten' ),
+			array( 'h', 'Lektion 7.9 – Mich für besser oder besonders halten' ),
 			array( 'p', 'Leitfrage: Wo halte ich mich für klüger, weiter oder bewusster als andere, und was schützt mich davor, mich gewöhnlich zu fühlen?' ),
 			array(
 				'p',
@@ -601,7 +579,7 @@ return array(
 				),
 			),
 			array( 'p', 'Hauptaspekte: Eitler / Selbstwert-Aspekt (Nr. 11), Kritischer / Urteils-Aspekt (Nr. 12).' ),
-			array( 'h', 'Lektion 8.10 – Selbstüberschätzung' ),
+			array( 'h', 'Lektion 7.10 – Selbstüberschätzung' ),
 			array( 'p', 'Leitfrage: Wo glaube ich, mehr zu wissen oder zu können, als ich wirklich kann, und was passiert, wenn es auffliegt?' ),
 			array(
 				'p',
@@ -618,7 +596,7 @@ return array(
 				),
 			),
 			array( 'p', 'Hauptaspekte: Eitler / Selbstwert-Aspekt (Nr. 11); die Kehrseite liegt im Tollpatschigen / Unsicheren Aspekt (Nr. 8): Lernbereitschaft und Anfängergeist.' ),
-			array( 'h', 'Lektion 8.11 – Egoismus und Ich zuerst' ),
+			array( 'h', 'Lektion 7.11 – Egoismus und Ich zuerst' ),
 			array( 'p', 'Leitfrage: Wo stelle ich mich an die erste Stelle, wo nehme ich mehr, als ich gebe, und wo ist das auch gesund?' ),
 			array(
 				'p',
@@ -635,7 +613,7 @@ return array(
 				),
 			),
 			array( 'p', 'Hauptaspekte: Wütender Aspekt (Nr. 2), Selbstmitleidiger Aspekt (Nr. 3), Ängstlicher Aspekt (Nr. 1).' ),
-			array( 'h', 'Lektion 8.12 – Narzisstische Anteile' ),
+			array( 'h', 'Lektion 7.12 – Narzisstische Anteile' ),
 			array( 'p', 'Leitfrage: Wo brauche ich Bewunderung oder Bestätigung, wie reagiere ich auf Kritik, und wo fällt mir Einfühlen schwer?' ),
 			array(
 				'p',
@@ -679,8 +657,8 @@ return array(
 			array( 'h', 'Ego-Baustein 2: Aufbau und Struktur des Egos' ),
 			array( 'p', 'Die Struktur des Egos ist einfach und gleichzeitig wirkungsvoll. Es besteht aus drei grundlegenden Elementen:' ),
 			array(
-				'ex',
-				'Schritte',
+				'ol',
+				'',
 				array(
 					'Den verfügbaren Aspekten (in der Regel 12 Teilaspekte). Diese sind die Bausteine. Sie sind flexibel und können an- und ausgeschaltet werden.',
 					'Der Auswahl der Lieblingsaspekte (meist 2–3). Das Ego wählt eine kleine Anzahl aus und macht sie zum Zentrum des Selbstbildes. Diese Auswahl ist nicht zufällig. Sie entsteht aus frühen Prägungen, Wiederholungen und dem, was in der Kindheit und Jugend als überlebenswichtig oder belohnend erlebt wurde.',
@@ -763,8 +741,7 @@ return array(
 				'p',
 				'Die Matrix unterstützt diesen Prozess. Sie belohnt Konsistenz und Kontinuität. Ein stabiles Selbstbild macht die Navigation leichter. Deshalb wird die Identifikation mit den Lieblingsaspekten im Laufe der Jahre immer fester. Der Beobachter ist in dieser Phase meist nicht aktiv. Die Entstehung des Egos läuft weitgehend unbewusst.',
 			),
-			array( 'q', 'Das Ego entsteht durch Prägung und Wiederholung. Die Lieblingsaspekte werden früh' ),
-			array( 'p', 'ausgewählt und durch Identifikation verfestigt.' ),
+			array( 'q', 'Das Ego entsteht durch Prägung und Wiederholung. Die Lieblingsaspekte werden früh ausgewählt und durch Identifikation verfestigt.' ),
 			array( 'h', 'Ego-Baustein 7: Ego und Realitätsschöpfung' ),
 			array(
 				'p',
@@ -798,6 +775,9 @@ return array(
 		'icon' => '📚',
 		'unter' => 'Jede Lektion hat vertiefte Theorie, Übungen und Reflexion. Lektion 0 läuft durch das ganze Modul.',
 		'bl' => array(
+			array( 'l', 'Lektion 0: Wer ist der Beobachter?' ),
+			array( 'h', 'In dieser Lektion' ),
+			array( 'p', 'Du erkennst den Beobachter als den stillen Zeugen, der nicht selbst ein Aspekt ist. Diese Lektion läuft durch das gesamte Modul und wird immer wieder aktiviert.' ),
 			array( 'h', 'Theorie' ),
 			array(
 				'p',
@@ -820,10 +800,6 @@ return array(
 				'Diese Lektion läuft durch das gesamte Modul. Jede weitere Lektion baut darauf auf, dass du den Beobachter immer wieder aktivierst. Ohne diesen Abstand bleibt alles Theorie. Mit diesem Abstand wird die Steuerung der Aspekte möglich.',
 			),
 			array( 'q', 'Du bist nicht der Aspekt, der gerade denkt oder fühlt. Du bist derjenige, der beobachtet. Der Beobachter denkt nicht – er sieht und kann wählen.' ),
-			array( 'h', 'In dieser Lektion' ),
-			array( 'p', 'Du erkennst den Beobachter als den stillen Zeugen, der nicht selbst ein Aspekt ist. Diese Lektion läuft durch das gesamte Modul und wird immer wieder aktiviert.' ),
-			array( 'h', 'Reflexion' ),
-			array( 'p', 'Was hast du beobachtet?' ),
 			array( 'h', 'Die aktivierenden Fragen' ),
 			array(
 				'ul',
@@ -846,6 +822,8 @@ return array(
 				),
 			),
 			array( 'p', 'Wie du merkst, dass es wirkt: Du bemerkst früher, dass ein Gedanke läuft. Der Satz „Ich bin wütend“ wird zu „Wut ist da“. Zwischen Auslöser und Reaktion entsteht eine kleine Pause.' ),
+			array( 'f', 'Reflexion', array( 'Was hast du beobachtet? Schreib es kurz auf.' ) ),
+			array( 'l', 'Lektion 1: Das Ego als Hybrid aus Aspekten' ),
 			array( 'h', 'Theorie' ),
 			array(
 				'p',
@@ -877,7 +855,7 @@ return array(
 				'Jetzt üben',
 				array( 'Denke an eine Situation, in der du „typisch du“ warst.', 'Welcher Aspekt war aktiv?', 'Stelle die Beobachter-Frage.', 'Bleib 2 Minuten bei dem Abstand.' ),
 			),
-			array( 'h', 'Lektion 2: Aspekt-Inventur' ),
+			array( 'l', 'Lektion 2: Aspekt-Inventur' ),
 			array(
 				'p',
 				'Es geht nicht darum, eine starre Liste von 12 Aspekten auswendig zu lernen. Es geht darum, die Aspekte zu erkennen, die bei dir im Alltag tatsächlich aktiv sind. Die meisten Menschen haben 2–4 Lieblingsaspekte, mit denen sie sich stark identifizieren. Diese bilden das Selbstbild. Daneben gibt es weitere Aspekte, die situativ aktiv werden. Die Inventur macht die Identifikation sichtbar. Wenn du die 2–4 Aspekte aufschreibst, mit denen du dich am stärksten identifizierst, siehst du, woraus dein aktuelles Ego hauptsächlich besteht. Die belastende Seite zeigt, wie der Aspekt automatisch läuft und Energie zieht. Die Kehrseite zeigt, was möglich wird, wenn du ihn bewusst steuerst.',
@@ -894,7 +872,7 @@ return array(
 				),
 			),
 			array( 'q', 'Erkenne zuerst die 2–4 Lieblingsaspekte, mit denen du dich identifizierst. Die anderen folgen später.' ),
-			array( 'h', 'Lektion 3: Alltagsbeobachtung' ),
+			array( 'l', 'Lektion 3: Alltagsbeobachtung' ),
 			array(
 				'p',
 				'Aspekte zeigen sich nicht nur in großen Situationen, sondern in wiederkehrenden kleinen Reaktionen, Gedankenmustern und Rollen. Wenn du 1–2 Situationen pro Tag notierst und den Aspekt etikettierst, wird das Muster sichtbar. Die Beobachter-Frage „Wer beobachtet das gerade?“ verhindert, dass du wieder mit dem Aspekt verschmilzt, während du ihn beobachtest. Du beobachtest nur und bewertest nicht.',
@@ -919,7 +897,7 @@ return array(
 				),
 			),
 			array( 'q', 'Wer den Aspekt im Alltag benennen kann, steckt nicht mehr mittendrin.' ),
-			array( 'h', 'Lektion 4: Bewusster Aspekt-Wechsel' ),
+			array( 'l', 'Lektion 4: Bewusster Aspekt-Wechsel' ),
 			array(
 				'p',
 				'Sobald du einen Aspekt erkannt hast und Distanz da ist, kannst du ihn an- oder abwählen. Das ist der Übergang von automatischer zu bewusster Steuerung. Im Alltag wählt meist eine automatische Reaktion den Aspekt. Mit Distanz wählst du. Anfangs ist der Wechsel noch langsam. Mit Übung wird er schneller. Du merkst, dass du nicht dem Aspekt ausgeliefert bist. Inventur, Beobachtung und Wechsel bauen aufeinander auf. Sie machen die 12 Hauptaspekte nicht zu einer Theorie, sondern zu etwas, das du in deinem eigenen Leben erkennst und steuerst.',
@@ -940,6 +918,7 @@ return array(
 				'p',
 				'Wähle einen Aspekt, der dich oft belastet. Übe eine Woche lang, in jeder passenden Situation seine Kehrseite bewusst anzuwählen (z. B. beim Wütenden Aspekt: klare Grenze und Zielstrebigkeit statt Ausbruch).',
 			),
+			array( 'l', 'Lektion 5: Aspekte als Alltags-Charaktere und Rollen' ),
 			array( 'h', 'Theorie' ),
 			array(
 				'p',
@@ -962,8 +941,9 @@ return array(
 			array( 'p', 'Rollen-Tagebuch (7 Tage): Notiere täglich, welchen Charakter du hauptsächlich gespielt hast und ob du ihn bewusst gewählt hast.' ),
 			array(
 				'p',
-				'Bewusster Rollenwechsel: Wähle morgens einen Charakter und spiele ihn bewusst für einen definierten Zeitraum. Integration: Am Ende der Woche – welche Rolle hat Energie gespart, welche gezogen? [Reflexion + Logbuch]',
+				'Bewusster Rollenwechsel: Wähle morgens einen Charakter und spiele ihn bewusst für einen definierten Zeitraum. Integration: Am Ende der Woche – welche Rolle hat Energie gespart, welche gezogen?',
 			),
+			array( 'l', 'Lektion 6: Distanz und bewusste Steuerung' ),
 			array( 'h', 'Theorie' ),
 			array(
 				'p',
@@ -984,10 +964,12 @@ return array(
 			array( 'q', 'Distanz durch den Beobachter ist die Voraussetzung für bewusste Steuerung. Der Aspekt-Stopp ist die praktische Technik, um diese Distanz im Alltag herzustellen.' ),
 			array(
 				'ex',
-				'Übung: Aspekt-Stopp',
+				'Übung: Aspekt-Stopp im Alltag',
 				array( 'Aspekt etikettieren („Das ist der …“).', '3 bewusste Atemzüge.', 'Frage: „Wer beobachtet das?“', 'Zurück zum Beobachter.', 'Entscheiden: weiterlaufen lassen oder abwählen.' ),
 			),
-			array( 'p', 'Wiederhole 5–10 Mal am Tag. [Reflexion: Wie hat sich die Energie verändert?]' ),
+			array( 'p', 'Wiederhole 5–10 Mal am Tag.' ),
+			array( 'f', 'Reflexion', array( 'Wie hat sich die Energie verändert? Beschreib es kurz.' ) ),
+			array( 'l', 'Lektion 7: Vertiefung des Beobachters und Integration' ),
 			array( 'h', 'Theorie' ),
 			array(
 				'p',
@@ -1001,9 +983,7 @@ return array(
 				'p',
 				'Am Ende des Moduls steht die klare Unterscheidung: Die Aspekte sind Werkzeuge. Sie werden benutzt – oder sie benutzen dich, wenn du nicht hinschaust. Der Beobachter ist derjenige, der die Wahl hat. Diese Unterscheidung ist keine Theorie mehr. Sie ist erfahrbar geworden.',
 			),
-			array( 'q', 'Kernaussage des Moduls: Die Aspekte sind Werkzeuge. Sie werden benutzt – oder sie benutzen dich, wenn du nicht hinschaust. Der Beobachter ist derjenige, der die Wahl hat.' ),
-			array( 'p', 'Abschluss-Übung und Reflexion wie zuvor.' ),
-			array( 'p', 'Ende der vertieften Theorie-Lektionen Modul 9.' ),
+			array( 'q', 'Die Aspekte sind Werkzeuge. Sie werden benutzt – oder sie benutzen dich, wenn du nicht hinschaust. Der Beobachter ist derjenige, der die Wahl hat.' ),
 		),
 		'ki' => array(
 			'AI-Prompt (optional): „Du bist mein stiller Spiegel. Stelle mir nacheinander nur diese Fragen und warte auf meine Antwort: Wer denkt gerade? Sind diese Gedanken real? Woher kommen sie? Bin ich der Denker oder der Beobachter? Halte mich konsequent im Beobachter-Modus. Gib keine Erklärungen, nur die nächste Frage.“',
@@ -1015,8 +995,9 @@ return array(
 		'titel' => 'Die fünf Alma-Lektionen',
 		'kurz' => 'Die fünf Alma-Lektionen',
 		'icon' => '🦋',
-		'unter' => 'Dieselben Inhalte wie in den sieben Lektionen, kompakt in fünf Lektionen mit „Jetzt üben“, Reflexion und optionaler Begleitung durch Alma. Die Nummerierung gilt nur für diese fünf (Alma-Lektion 1 bis 5).',
+		'unter' => 'Freiwillig, zum Auffrischen: dieselben Inhalte wie in den sieben Lektionen, kompakt in fünf Lektionen mit Übung und Reflexion.',
 		'bl' => array(
+			array( 'l', 'Alma-Lektion 1: Der Beobachter' ),
 			array( 'h', 'In dieser Lektion' ),
 			array(
 				'p',
@@ -1044,13 +1025,14 @@ return array(
 				'ex',
 				'Jetzt üben',
 				array(
-					'Schließe die Augen. Nimm wahr, was gerade im Kopf oder im Körper ist (Gedanke, Gefühl, Spannung). 2. Stelle innerlich die Frage: „Wer beobachtet das gerade?“',
-					'Bleib 60–90 Sekunden bei der Frage. Nicht antworten – nur beobachten, was passiert, wenn du sie stellst. 4. Wiederhole die Frage 2–3 Mal, wenn der Aspekt wieder übernimmt.',
+					'Schließe die Augen. Nimm wahr, was gerade im Kopf oder im Körper ist (Gedanke, Gefühl, Spannung).',
+					'Stelle innerlich die Frage: „Wer beobachtet das gerade?“',
+					'Bleib 60–90 Sekunden bei der Frage. Nicht antworten – nur beobachten, was passiert, wenn du sie stellst.',
+					'Wiederhole die Frage 2–3 Mal, wenn der Aspekt wieder übernimmt.',
 				),
 			),
-			array( 'h', 'Reflexion' ),
-			array( 'p', 'Was hat sich verändert, als du die Frage gestellt hast?' ),
-			array( 'p', 'Optional: Eintrag im Logbuch mit dem Kontext „Beobachter-Frage“.' ),
+			array( 'f', 'Reflexion', array( 'Was hat sich verändert, als du die Frage gestellt hast? Beschreib es kurz.' ) ),
+			array( 'l', 'Alma-Lektion 2: Das Ego ist eine Auswahl' ),
 			array( 'h', 'In dieser Lektion' ),
 			array( 'p', 'Du verstehst, was das Alltags-Ego wirklich ist: ein Hybrid-Konstrukt aus wenigen ausgewählten Aspekten. Die Aspekte selbst sind flexibler als das Ego.' ),
 			array( 'h', 'Theorie' ),
@@ -1077,8 +1059,8 @@ return array(
 					'Bleib 2 Minuten bei dem Abstand.',
 				),
 			),
-			array( 'h', 'Reflexion' ),
-			array( 'p', 'Welchen Aspekt hast du erkannt? Was ändert sich, wenn du ihn als Werkzeug siehst statt als „mich“?' ),
+			array( 'f', 'Reflexion', array( 'Welchen Aspekt hast du erkannt? Was ändert sich, wenn du ihn als Werkzeug siehst statt als „mich“?' ) ),
+			array( 'l', 'Alma-Lektion 3: Die zwei Seiten der 12 Aspekte' ),
 			array( 'h', 'In dieser Lektion' ),
 			array( 'p', 'Du lernst die Grundstruktur der 12 Aspekte kennen: die drei Gruppen, die belastende Seite und die Kehrseite jedes Aspekts.' ),
 			array( 'h', 'Theorie' ),
@@ -1103,9 +1085,8 @@ return array(
 					'Stelle die Beobachter-Frage und bleib 90 Sekunden bei dem Aspekt, ohne mit ihm zu verschmelzen.',
 				),
 			),
-			array( 'h', 'Reflexion + Logbuch' ),
-			array( 'p', 'Welchen Aspekt hast du gewählt? Belastende Seite / mögliche Kehrseite:' ),
-			array( 'p', '[Link] „Aspekt im Logbuch / Check-in festhalten“' ),
+			array( 'f', 'Reflexion', array( 'Welchen Aspekt hast du gewählt? Beschreib seine belastende Seite und seine mögliche Kehrseite.' ) ),
+			array( 'l', 'Alma-Lektion 4: Beobachter-Qualität' ),
 			array( 'h', 'In dieser Lektion' ),
 			array( 'p', 'Du trainierst die Fähigkeit, einen Aspekt von außen zu sehen, ohne mit ihm zu verschmelzen. Das ist die zentrale Fähigkeit des Beobachters.' ),
 			array( 'h', 'Theorie' ),
@@ -1124,11 +1105,11 @@ return array(
 			array( 'q', 'Beobachter-Qualität ist trainierbar. Je öfter du den Aspekt etikettierst und die Frage stellst, desto größer wird der Abstand.' ),
 			array(
 				'ex',
-				'Jetzt üben – Etikettieren',
+				'Übung: Etikettieren',
 				array( 'Warte, bis ein Gedanke oder eine Reaktion auftaucht.', 'Etikettiere sofort: „Das ist der [Aspekt-Name].“', 'Stelle die Frage: „Wer beobachtet das?“', 'Kehre zurück in den stillen Zeugen. Wiederhole 3–5 Mal.' ),
 			),
-			array( 'h', 'Reflexion' ),
-			array( 'p', 'Wie leicht oder schwer war das Etikettieren? Hat sich der Abstand vergrößert?' ),
+			array( 'f', 'Reflexion', array( 'Wie leicht oder schwer war das Etikettieren? Hat sich der Abstand vergrößert?' ) ),
+			array( 'l', 'Alma-Lektion 5: Wer denkt? Wer wählt?' ),
 			array( 'h', 'In dieser Lektion' ),
 			array( 'p', 'Du klärst die grundlegende Frage: Haben Aspekte ein eigenes Bewusstsein? Wer denkt wirklich? Wer wählt?' ),
 			array( 'h', 'Theorie' ),
@@ -1141,18 +1122,13 @@ return array(
 				'Die Aspekte werden angewählt – im Alltag meist vom unbewussten Ego, bei ausreichender Distanz vom Beobachter. Du bist nicht die Aspekte und nicht ihre Gedanken. Du bist derjenige, der sie beobachtet und benutzt.',
 			),
 			array( 'p', 'Die Frage „Wer denkt?“ führt direkt zum Beobachter. Sobald du sie stellst und hinschaust, siehst du, dass das Denken im Aspekt stattfindet und du der Zeuge bist.' ),
-			array( 'q', 'Kernaussage des Aspekte-Moduls: Die Aspekte sind Werkzeuge. Sie werden benutzt – oder sie' ),
-			array( 'p', 'benutzen dich, wenn du nicht hinschaust. Der Beobachter ist derjenige, der die Wahl hat.' ),
+			array( 'q', 'Die Aspekte sind Werkzeuge. Sie werden benutzt – oder sie benutzen dich, wenn du nicht hinschaust. Der Beobachter ist derjenige, der die Wahl hat.' ),
 			array(
 				'ex',
 				'Jetzt üben',
 				array( 'Lass einen Gedanken kommen.', 'Frage: „Wer denkt diesen Gedanken?“', 'Beobachte, ohne zu antworten. Bleib 2 Minuten bei der Frage.', 'Frage danach: „Wer wählt, ob dieser Aspekt weiterläuft?“' ),
 			),
-			array( 'h', 'Reflexion + Abschluss' ),
-			array( 'p', 'Was hast du erkannt, als du gefragt hast „Wer denkt?“?' ),
-			array( 'p', 'Optional: Logbuch-Eintrag „Wer denkt / Wer wählt“.' ),
-			array( 'p', '[Button: Lektion als erledigt markieren] – aktiv nach Reflexion.' ),
-			array( 'p', 'Ende Modul 9 – Alle Lektionen vollständig ausgearbeitet.' ),
+			array( 'f', 'Reflexion', array( 'Was hast du erkannt, als du gefragt hast „Wer denkt?“? Beschreib es kurz.' ) ),
 		),
 		'ki' => array(
 			'Prompt: „Ich habe gerade die Beobachter-Frage gestellt. Hier ist, was passiert ist: [Reflexion]. Hilf mir, den Abstand zum Aspekt zu halten, ohne zu analysieren.“',
@@ -1165,7 +1141,7 @@ return array(
 		'icon' => '🔎',
 		'unter' => 'Ab hier vertiefst du einzelne Themen. Du kannst sie in beliebiger Reihenfolge lesen, am besten nach den Lektionen.',
 		'bl' => array(
-			array( 'h', 'Theorie' ),
+			array( 'h', 'Wer denkt? Woher kommen die Gedanken?' ),
 			array(
 				'p',
 				'Das Alltags-Ego setzt sich aus Persönlichkeitsaspekten zusammen. Der Beobachter ist derjenige, der diese Aspekte anschaut. Er ist nicht selbst ein Aspekt. Gedanken entstehen nicht im Beobachter. Der Beobachter denkt nicht.',
@@ -1191,13 +1167,14 @@ return array(
 				'Bin ich der Denker oder der Beobachter? Du bist der Beobachter. Der Denker ist der Aspekt. Die Verwechslung entsteht nur durch fehlende Distanz. Mit Distanz wird klar: Ich sehe den Gedanken. Ich bin nicht der Gedanke und nicht derjenige, der ihn erzeugt.',
 			),
 			array( 'q', 'Der Beobachter denkt nicht. Gedanken entstehen in den Aspekten. Es gibt keinen aktiven Denker außerhalb der Aspekte. Du bist der Zeuge, nicht der Denker.' ),
-			array( 'h', 'Theorie' ),
+			array( 'h', 'Gibt es einen Denker? Wer wählt?' ),
 			array( 'p', 'Die Frage „Wer denkt?“ ist die direkteste Möglichkeit, den Beobachter zu aktivieren und die Identifikation zu lösen. Wenn du sie stellst und wirklich hinschaust, siehst du zwei Dinge klar:' ),
 			array(
-				'ex',
-				'Schritte',
+				'ol',
+				'',
 				array(
-					'Der Gedanke entsteht nicht in dir (dem Beobachter). Er entsteht in dem Aspekt, der gerade aktiv ist. 2. Es gibt keinen separaten Denker, der die Gedanken erzeugt. Der Aspekt selbst ist der Ort, an dem die Gedanken erscheinen. Der Aspekt denkt nicht „bewusst“. Er spult ab, was zu ihm gehört.',
+					'Der Gedanke entsteht nicht in dir (dem Beobachter). Er entsteht in dem Aspekt, der gerade aktiv ist.',
+					'Es gibt keinen separaten Denker, der die Gedanken erzeugt. Der Aspekt selbst ist der Ort, an dem die Gedanken erscheinen. Der Aspekt denkt nicht „bewusst“. Er spult ab, was zu ihm gehört.',
 				),
 			),
 			array(
@@ -1213,9 +1190,6 @@ return array(
 				'Die Integration besteht darin, dass du immer wieder die Frage stellst – nicht um eine intellektuelle Antwort zu bekommen, sondern um den Abstand zu erzeugen und zu halten. Mit der Zeit wird klar: Gedanken kommen aus Aspekten. Aspekte werden angewählt. Der Beobachter sieht und kann wählen. Es gibt keinen Denker jenseits davon.',
 			),
 			array( 'q', 'Gedanken kommen aus Aspekten. Aspekte werden angewählt. Der Beobachter denkt nicht und ist nicht der Denker. Er ist derjenige, der sieht und wählen kann.' ),
-			array( 'p', 'Abschluss-Übung und Reflexion wie zuvor.' ),
-			array( 'p', 'Diese beiden Lektionen enthalten die klare Beantwortung der Fragen „Wer denkt?“, „Woher kommen Gedanken?“ und „Gibt es einen aktiven Denker?“.' ),
-			array( 'p', 'Die übrigen Lektionen (1–6) bleiben in der vorherigen Struktur und können mit diesen Klarstellungen kombiniert werden.' ),
 		),
 		'ki' => array(  ),
 	),
@@ -1593,84 +1567,84 @@ return array(
 			array(
 				'ul',
 				array(
-					'Alltagsübung: Achte eine Woche lang darauf, wann dieser Aspekt am Steuer ist (typische Gefühle: Angst, Unruhe, Besorgnis, Anspannung). Sage dir jedes Mal: „Das ist der Aspekt Ängstlicher Aspekt.“ Atme dreimal, stelle die Kernfrage „Wer beobachtet das?“ und wähle dann bewusst seine Kehrseite an: Wachsamkeit, Schutz, Vorsicht als Stärke, Gewissheit: Er ist sicher, dass das Gefürchtete möglich ist.',
+					'Alltagsübung: Achte eine Woche lang darauf, wann dieser Aspekt am Steuer ist (typische Gefühle: Angst, Unruhe, Besorgnis, Anspannung). Sage dir jedes Mal: „Das ist der Ängstliche Aspekt.“ Atme dreimal, stelle die Kernfrage „Wer beobachtet das?“ und wähle dann bewusst seine Kehrseite an: Wachsamkeit, Schutz, Vorsicht als Stärke, Gewissheit: Er ist sicher, dass das Gefürchtete möglich ist.',
 				),
 			),
 			array( 'h', 'Nr. 2 · Wütender Aspekt' ),
 			array(
 				'ul',
 				array(
-					'Alltagsübung: Achte eine Woche lang darauf, wann dieser Aspekt am Steuer ist (typische Gefühle: Wut, Ärger, Frustration, Gereiztheit). Sage dir jedes Mal: „Das ist der Aspekt Wütender Aspekt.“ Atme dreimal, stelle die Kernfrage „Wer beobachtet das?“ und wähle dann bewusst seine Kehrseite an: Wille, Durchsetzungskraft, klare Grenze; Gewissheit: Er ist sicher, dass eine Grenze verletzt oder Unrecht geschehen ist.',
+					'Alltagsübung: Achte eine Woche lang darauf, wann dieser Aspekt am Steuer ist (typische Gefühle: Wut, Ärger, Frustration, Gereiztheit). Sage dir jedes Mal: „Das ist der Wütende Aspekt.“ Atme dreimal, stelle die Kernfrage „Wer beobachtet das?“ und wähle dann bewusst seine Kehrseite an: Wille, Durchsetzungskraft, klare Grenze; Gewissheit: Er ist sicher, dass eine Grenze verletzt oder Unrecht geschehen ist.',
 				),
 			),
 			array( 'h', 'Nr. 3 · Selbstmitleidiger Aspekt' ),
 			array(
 				'ul',
 				array(
-					'Alltagsübung: Achte eine Woche lang darauf, wann dieser Aspekt am Steuer ist (typische Gefühle: Selbstmitleid, Opfergefühl, Enttäuschung). Sage dir jedes Mal: „Das ist der Aspekt Selbstmitleidiger Aspekt.“ Atme dreimal, stelle die Kernfrage „Wer beobachtet das?“ und wähle dann bewusst seine Kehrseite an: Gesundes Selbstmitgefühl, Fürsorge für sich selbst; Gewissheit: Er ist sicher, dass er ohnmächtig ist. Sein Vorteil: Er nimmt den eigenen Schmerz und Mangel wahr und bekommt Zuwendung.',
+					'Alltagsübung: Achte eine Woche lang darauf, wann dieser Aspekt am Steuer ist (typische Gefühle: Selbstmitleid, Opfergefühl, Enttäuschung). Sage dir jedes Mal: „Das ist der Selbstmitleidige Aspekt.“ Atme dreimal, stelle die Kernfrage „Wer beobachtet das?“ und wähle dann bewusst seine Kehrseite an: Gesundes Selbstmitgefühl, Fürsorge für sich selbst; Gewissheit: Er ist sicher, dass er ohnmächtig ist. Sein Vorteil: Er nimmt den eigenen Schmerz und Mangel wahr und bekommt Zuwendung.',
 				),
 			),
 			array( 'h', 'Nr. 4 · Depressiver Aspekt' ),
 			array(
 				'ul',
 				array(
-					'Alltagsübung: Achte eine Woche lang darauf, wann dieser Aspekt am Steuer ist (typische Gefühle: Schwere, Leere, Hoffnungslosigkeit, Traurigkeit). Sage dir jedes Mal: „Das ist der Aspekt Depressiver Aspekt.“ Atme dreimal, stelle die Kernfrage „Wer beobachtet das?“ und wähle dann bewusst seine Kehrseite an: Tiefe, Ruhe, Wahrhaftigkeit, innere Stille; Gewissheit: Er ist sicher, dass alles sinnlos ist. Sein Vorteil: Er durchschaut Oberflächliches und Leeres, deshalb Tiefe und Wahrhaftigkeit.',
+					'Alltagsübung: Achte eine Woche lang darauf, wann dieser Aspekt am Steuer ist (typische Gefühle: Schwere, Leere, Hoffnungslosigkeit, Traurigkeit). Sage dir jedes Mal: „Das ist der Depressive Aspekt.“ Atme dreimal, stelle die Kernfrage „Wer beobachtet das?“ und wähle dann bewusst seine Kehrseite an: Tiefe, Ruhe, Wahrhaftigkeit, innere Stille; Gewissheit: Er ist sicher, dass alles sinnlos ist. Sein Vorteil: Er durchschaut Oberflächliches und Leeres, deshalb Tiefe und Wahrhaftigkeit.',
 				),
 			),
 			array( 'h', 'Nr. 5 · Liebevoller Aspekt' ),
 			array(
 				'ul',
 				array(
-					'Alltagsübung: Achte eine Woche lang darauf, wann dieser Aspekt am Steuer ist (typische Gefühle: Wärme, Verbundenheit, Mitgefühl, Offenheit). Sage dir jedes Mal: „Das ist der Aspekt Liebevoller Aspekt.“ Atme dreimal, stelle die Kernfrage „Wer beobachtet das?“ und wähle dann bewusst seine Kehrseite an: Wärme, Verbindung, Mitgefühl (bereits positiv); Gewissheit: Er ist sicher, dass Verbundenheit das Wichtigste ist. Sein Vorteil: Zugehörigkeit und Vertrauen.',
+					'Alltagsübung: Achte eine Woche lang darauf, wann dieser Aspekt am Steuer ist (typische Gefühle: Wärme, Verbundenheit, Mitgefühl, Offenheit). Sage dir jedes Mal: „Das ist der Liebevolle Aspekt.“ Atme dreimal, stelle die Kernfrage „Wer beobachtet das?“ und wähle dann bewusst seine Kehrseite an: Wärme, Verbindung, Mitgefühl (bereits positiv); Gewissheit: Er ist sicher, dass Verbundenheit das Wichtigste ist. Sein Vorteil: Zugehörigkeit und Vertrauen.',
 				),
 			),
 			array( 'h', 'Nr. 6 · Fleißiger / Leistungs-Aspekt' ),
 			array(
 				'ul',
 				array(
-					'Alltagsübung: Achte eine Woche lang darauf, wann dieser Aspekt am Steuer ist (typische Gefühle: Antrieb, Druck, Unruhe („noch nicht genug“)). Sage dir jedes Mal: „Das ist der Aspekt Fleißiger / Leistungs-Aspekt.“ Atme dreimal, stelle die Kernfrage „Wer beobachtet das?“ und wähle dann bewusst seine Kehrseite an: Durchhaltevermögen, Umsetzungskraft, Fokus; Gewissheit: Er ist sicher, dass Wert durch Leistung entsteht und dass durch Arbeit alles erreichbar ist. Sein Vorteil: Wirksamkeit und Sicherheit durch Vorbereitung.',
+					'Alltagsübung: Achte eine Woche lang darauf, wann dieser Aspekt am Steuer ist (typische Gefühle: Antrieb, Druck, Unruhe („noch nicht genug“)). Sage dir jedes Mal: „Das ist der Fleißige / Leistungs-Aspekt.“ Atme dreimal, stelle die Kernfrage „Wer beobachtet das?“ und wähle dann bewusst seine Kehrseite an: Durchhaltevermögen, Umsetzungskraft, Fokus; Gewissheit: Er ist sicher, dass Wert durch Leistung entsteht und dass durch Arbeit alles erreichbar ist. Sein Vorteil: Wirksamkeit und Sicherheit durch Vorbereitung.',
 				),
 			),
 			array( 'h', 'Nr. 7 · Fauler / Vermeidender Aspekt' ),
 			array(
 				'ul',
 				array(
-					'Alltagsübung: Achte eine Woche lang darauf, wann dieser Aspekt am Steuer ist (typische Gefühle: Trägheit, Widerwillen, Erschöpfung). Sage dir jedes Mal: „Das ist der Aspekt Fauler / Vermeidender Aspekt.“ Atme dreimal, stelle die Kernfrage „Wer beobachtet das?“ und wähle dann bewusst seine Kehrseite an: Erholung, Grenzen setzen, Energie sparen; Gewissheit: Er ist sicher, dass sich Anstrengung nicht lohnt. Sein Vorteil: Effizienz, er erkennt, was gar nicht nötig ist, und zeigt Überforderung früh.',
+					'Alltagsübung: Achte eine Woche lang darauf, wann dieser Aspekt am Steuer ist (typische Gefühle: Trägheit, Widerwillen, Erschöpfung). Sage dir jedes Mal: „Das ist der Faule / Vermeidende Aspekt.“ Atme dreimal, stelle die Kernfrage „Wer beobachtet das?“ und wähle dann bewusst seine Kehrseite an: Erholung, Grenzen setzen, Energie sparen; Gewissheit: Er ist sicher, dass sich Anstrengung nicht lohnt. Sein Vorteil: Effizienz, er erkennt, was gar nicht nötig ist, und zeigt Überforderung früh.',
 				),
 			),
 			array( 'h', 'Nr. 8 · Tollpatschiger / Unsicherer Aspekt' ),
 			array(
 				'ul',
 				array(
-					'Alltagsübung: Achte eine Woche lang darauf, wann dieser Aspekt am Steuer ist (typische Gefühle: Unsicherheit, Scham, Verlegenheit). Sage dir jedes Mal: „Das ist der Aspekt Tollpatschiger / Unsicherer Aspekt.“ Atme dreimal, stelle die Kernfrage „Wer beobachtet das?“ und wähle dann bewusst seine Kehrseite an: Lernbereitschaft, Demut, Offenheit für Fehler; Gewissheit: Er ist sicher, nicht gut genug zu sein. Sein Vorteil: Harmlosigkeit, niemand fühlt sich bedroht, er wird unterschätzt und bekommt Hilfe; dazu Lernbereitschaft und Demut.',
+					'Alltagsübung: Achte eine Woche lang darauf, wann dieser Aspekt am Steuer ist (typische Gefühle: Unsicherheit, Scham, Verlegenheit). Sage dir jedes Mal: „Das ist der Tollpatschige / Unsichere Aspekt.“ Atme dreimal, stelle die Kernfrage „Wer beobachtet das?“ und wähle dann bewusst seine Kehrseite an: Lernbereitschaft, Demut, Offenheit für Fehler; Gewissheit: Er ist sicher, nicht gut genug zu sein. Sein Vorteil: Harmlosigkeit, niemand fühlt sich bedroht, er wird unterschätzt und bekommt Hilfe; dazu Lernbereitschaft und Demut.',
 				),
 			),
 			array( 'h', 'Nr. 9 · Spielerischer / Leichter Aspekt' ),
 			array(
 				'ul',
 				array(
-					'Alltagsübung: Achte eine Woche lang darauf, wann dieser Aspekt am Steuer ist (typische Gefühle: Freude, Leichtigkeit, Neugier). Sage dir jedes Mal: „Das ist der Aspekt Spielerischer / Leichter Aspekt.“ Atme dreimal, stelle die Kernfrage „Wer beobachtet das?“ und wähle dann bewusst seine Kehrseite an: Freude, Flexibilität, Kreativität; Gewissheit: Er ist sicher, dass alles gut ausgeht oder nur ein Spiel ist. Sein Vorteil: Vertrauen, Mut zu Neuem und Unbeschwertheit.',
+					'Alltagsübung: Achte eine Woche lang darauf, wann dieser Aspekt am Steuer ist (typische Gefühle: Freude, Leichtigkeit, Neugier). Sage dir jedes Mal: „Das ist der Spielerische / Leichte Aspekt.“ Atme dreimal, stelle die Kernfrage „Wer beobachtet das?“ und wähle dann bewusst seine Kehrseite an: Freude, Flexibilität, Kreativität; Gewissheit: Er ist sicher, dass alles gut ausgeht oder nur ein Spiel ist. Sein Vorteil: Vertrauen, Mut zu Neuem und Unbeschwertheit.',
 				),
 			),
 			array( 'h', 'Nr. 10 · Intellektueller Aspekt' ),
 			array(
 				'ul',
 				array(
-					'Alltagsübung: Achte eine Woche lang darauf, wann dieser Aspekt am Steuer ist (typische Gefühle: Distanz, Klarheit oder Überforderung). Sage dir jedes Mal: „Das ist der Aspekt Intellektueller Aspekt.“ Atme dreimal, stelle die Kernfrage „Wer beobachtet das?“ und wähle dann bewusst seine Kehrseite an: Klarheit, Struktur, Erkenntnis; Gewissheit: Er ist sicher, dass Verstehen Sicherheit gibt. Sein Vorteil: Überblick und Distanz, sie schützen vor Überwältigung.',
+					'Alltagsübung: Achte eine Woche lang darauf, wann dieser Aspekt am Steuer ist (typische Gefühle: Distanz, Klarheit oder Überforderung). Sage dir jedes Mal: „Das ist der Intellektuelle Aspekt.“ Atme dreimal, stelle die Kernfrage „Wer beobachtet das?“ und wähle dann bewusst seine Kehrseite an: Klarheit, Struktur, Erkenntnis; Gewissheit: Er ist sicher, dass Verstehen Sicherheit gibt. Sein Vorteil: Überblick und Distanz, sie schützen vor Überwältigung.',
 				),
 			),
 			array( 'h', 'Nr. 11 · Eitler / Selbstwert-Aspekt' ),
 			array(
 				'ul',
 				array(
-					'Alltagsübung: Achte eine Woche lang darauf, wann dieser Aspekt am Steuer ist (typische Gefühle: Stolz, Unsicherheit, Bedürfnis nach Anerkennung). Sage dir jedes Mal: „Das ist der Aspekt Eitler / Selbstwert-Aspekt.“ Atme dreimal, stelle die Kernfrage „Wer beobachtet das?“ und wähle dann bewusst seine Kehrseite an: Selbstachtung, Ausstrahlung, innere Würde; Gewissheit: Er ist sicher, dass Wert über Wirkung entsteht. Sein Vorteil: Er kennt die eigene Wirkung, und Sichtbarkeit öffnet Türen.',
+					'Alltagsübung: Achte eine Woche lang darauf, wann dieser Aspekt am Steuer ist (typische Gefühle: Stolz, Unsicherheit, Bedürfnis nach Anerkennung). Sage dir jedes Mal: „Das ist der Eitle / Selbstwert-Aspekt.“ Atme dreimal, stelle die Kernfrage „Wer beobachtet das?“ und wähle dann bewusst seine Kehrseite an: Selbstachtung, Ausstrahlung, innere Würde; Gewissheit: Er ist sicher, dass Wert über Wirkung entsteht. Sein Vorteil: Er kennt die eigene Wirkung, und Sichtbarkeit öffnet Türen.',
 				),
 			),
 			array( 'h', 'Nr. 12 · Kritischer / Urteils-Aspekt' ),
 			array(
 				'ul',
 				array(
-					'Alltagsübung: Achte eine Woche lang darauf, wann dieser Aspekt am Steuer ist (typische Gefühle: Überlegenheit oder Unzufriedenheit). Sage dir jedes Mal: „Das ist der Aspekt Kritischer / Urteils-Aspekt.“ Atme dreimal, stelle die Kernfrage „Wer beobachtet das?“ und wähle dann bewusst seine Kehrseite an: Unterscheidungsvermögen, Klarheit, Verbesserung; Gewissheit: Er ist sicher, dass es besser ginge. Sein Vorteil: Er erkennt Fehler und Täuschung wirklich und schützt dadurch vor Betrug.',
+					'Alltagsübung: Achte eine Woche lang darauf, wann dieser Aspekt am Steuer ist (typische Gefühle: Überlegenheit oder Unzufriedenheit). Sage dir jedes Mal: „Das ist der Kritische / Urteils-Aspekt.“ Atme dreimal, stelle die Kernfrage „Wer beobachtet das?“ und wähle dann bewusst seine Kehrseite an: Unterscheidungsvermögen, Klarheit, Verbesserung; Gewissheit: Er ist sicher, dass es besser ginge. Sein Vorteil: Er erkennt Fehler und Täuschung wirklich und schützt dadurch vor Betrug.',
 				),
 			),
 		),
@@ -1757,8 +1731,8 @@ return array(
 			array( 'h', 'Woher kommt ein Gedanke? Zwei Wege' ),
 			array( 'p', 'Die Stimmen und Gedanken in deinem Kopf kommen auf genau zwei Wegen:' ),
 			array(
-				'ex',
-				'Schritte',
+				'ol',
+				'',
 				array(
 					'Programmiert von dir selbst. Das sind die Sätze, die du durch Eltern, Schule, Kindheit und Leben angenommen und als Teil von dir selbst gehalten hast. Du hast sie so oft gehört und wiederholt, dass du sie selbst weiterprogrammiert hast.',
 					'Von außen eingegeben. Das sind Eingaben von Archonten (Voladores), negativen Wesen, die dem Menschen Gedanken eingeben und sich von seiner Energie ernähren. Das betrifft vor allem Angst: Jeder Mensch hat solche Wesen, meist die gleichen ein Leben lang. Daher kommen so viele negative Gedanken.',
@@ -1865,7 +1839,7 @@ return array(
 					array( 'Kehrseite nicht zugänglich', 'Kehrseite kann angewählt werden' ),
 				),
 			),
-			array( 'q', 'Kernsatz: Wenn der Aspekt denkt, bist du im Aspekt. Wenn der Beobachter beobachtet, bist du derjenige, der den Aspekt benutzt oder nicht benutzt.' ),
+			array( 'q', 'Wenn der Aspekt denkt, bist du im Aspekt. Wenn der Beobachter beobachtet, bist du derjenige, der den Aspekt benutzt oder nicht benutzt.' ),
 			array( 'h', 'Wie sich das im Alltag zeigt' ),
 			array(
 				'p',
@@ -2022,7 +1996,7 @@ return array(
 			array( 'p', 'Halte fest, wogegen sich etwas in dir wehrt. Du beantwortest vier Dinge:' ),
 			array(
 				'ex',
-				'Schritte',
+				'Übung: Widerstand erkennen und festhalten',
 				array(
 					'Wogegen wehrt sich etwas? Gegen ein Gefühl (dann wählst du ein Wort aus der Gefühle-Liste), einen Gedanken, eine Situation, einen Menschen, eine Aufgabe oder deinen Körper. Dazu schreibst du in eigenen Worten, worum es geht.',
 					'Wie weichst du aus? Wähle die Form, die am besten passt (siehe unten).',
@@ -2122,8 +2096,8 @@ return array(
 				'Sie sind keine festen Bestandteile des Alltags-Egos. Das Ego wählt im normalen Alltag meist nur 2–3 der 12 Hauptaspekte als Lieblingsaspekte aus. Die Traumaspekte werden in der Regel nicht in dieses stabile Selbstbild aufgenommen. Sie bleiben im Hintergrund und kommen nur dann nach vorne, wenn alte Verletzungen oder starke Bedrohungen getriggert werden.',
 			),
 			array(
-				'ex',
-				'Wann sie aktiv werden',
+				'ol',
+				'Wann sie aktiv werden:',
 				array(
 					'Alte Verletzungen werden berührt. Etwas im Hier und Jetzt erinnert an eine frühere Wunde (Ablehnung, Kontrollverlust, Scham, Überwältigung, Verrat usw.). Der Trigger muss nicht groß sein. Oft reicht ein Tonfall, ein Blick, eine bestimmte Situation oder ein Gefühl der Hilflosigkeit.',
 					'Starke aktuelle Bedrohungen. Situationen, die sich existenziell oder massiv bedrohlich anfühlen (echte Gefahr, starke Überforderung, massiver Kontrollverlust). In solchen Momenten können Traumaspekte einspringen, weil die normalen Aspekte nicht ausreichen.',

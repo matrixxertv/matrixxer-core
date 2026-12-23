@@ -17,7 +17,6 @@ function mxtf_modul_bauen( $m, $i ) {
 		foreach ( $mod[2] as $slug ) {
 			if ( function_exists( 'mxab_lehre' ) && mxab_lehre( $slug ) ) { $ld = mxab_lehre( $slug ); $ses[] = array( 'id' => $slug, 'typ' => 'lehre', 'titel' => $ld[0], 'fokus' => mxab_lehre_fokus( $slug ), 'nr' => ++$i ); continue; }
 			if ( function_exists( 'mxsw_thema' ) && ( $sw = mxsw_thema( $slug ) ) ) { $ses[] = array( 'id' => $slug, 'typ' => 'sitzung', 'titel' => $sw['titel'], 'impuls' => $sw['impuls'], 'erkl' => $sw['erkl'], 'fokus' => $sw['fokus'], 'schwer' => 'lebenslinie' === $slug ? 0 : 1, 'optional' => 'lebenslinie' === $slug ? 0 : 1, 'nr' => ++$i ); continue; }
-			if ( 0 === strpos( $slug, 'pruef-' ) ) { $ses[] = array( 'id' => $slug, 'typ' => 'pruef', 'titel' => function_exists( 'mxab_pruef_titel' ) ? mxab_pruef_titel( $slug ) : 'Prüfstein', 'fokus' => 'Prüfstein: Es wird gemessen, nicht gelöst. Vergleiche die neuen Zahlen ehrlich mit den Startzahlen, benenne konkrete Veränderungen mit Beleg aus dem Alltag. Wurde ein Bereich nicht besser, frage nach dem Warum und schlage das passende Thema vor. Kein Schönreden, kein Drama.', 'nr' => ++$i ); continue; }
 			$typ = in_array( $slug, array( 'ankommen' ), true ) ? 'ankommen' : ( in_array( $slug, array( 'staerken', 'andere-version', 'tragende' ), true ) ? 'werkzeug' : ( 'switch' === $slug ? 'link' : ( in_array( $slug, array( 'versorgt', 'hoeheres-selbst', 'richtige-zeit', 'fuelle', 'richtig-sein', 'geborgen', 'geliebt' ), true ) ? 'positiv' : 'sitzung' ) ) );
 			if ( in_array( $typ, array( 'link', 'werkzeug' ), true ) ) {
 				$t = array( 'staerken' => array( 'Meine Stärken sammeln', 'Alma fragt dich nach Belegen dafür, was du kannst, und hält sie für dich fest.', 'staerken' ), 'andere-version' => array( 'Meine andere Version beschreiben', 'Du beschreibst die Version von dir, bei der Selbstwert gelöst ist, so genau, dass du sie fühlen kannst. Alma fragt dich danach und hält alles fest.', 'andere-version' ), 'tragende' => array( 'Meine tragenden Sätze sammeln', 'Sammle die Sätze, die du schon in dir trägst und die dich halten, zum Beispiel: Ich bin immer versorgt. Alma hält sie für dich fest.', 'tragende' ), 'switch' => array( 'Der Switch: in meine andere Version wechseln', 'Du übst den Wechsel: Atem, Körper, Satz und Bild. Mach ihn ein paar Mal und halte fest, wie es sich anfühlt.', 'andere-version' ) )[ $slug ];
@@ -42,7 +41,7 @@ function mxtf_programm_alt() {
 	);
 	return $q = mxtf_modul_bauen( $m, 100 );
 }
-// Seit 1.974.0 kein Kurs mehr, sondern eine Themenauswahl (Oberthema => Unterthemen), ohne Reihenfolge, Prüfsteine und Kurs-Abschluss. Ablauf und Seite: modules/72g-alma-themen.php
+// Seit 1.974.0 kein Kurs mehr, sondern eine Themenauswahl (Oberthema => Unterthemen), ohne Reihenfolge und Kurs-Abschluss. Ablauf und Seite: modules/72g-alma-themen.php
 function mxtf_programm() {
 	static $p = null; if ( null !== $p ) { return $p; }
 	$m = array(
@@ -138,7 +137,6 @@ function mxtf_schritte_roh( $s, $wdh = false, $alt = array() ) {
 	if ( 'lebenslinie' === $s['id'] && function_exists( 'mxsw_lebenslinie_schritte' ) ) { return mxsw_lebenslinie_schritte(); }
 	if ( ! empty( $s['schwer'] ) && ! function_exists( 'mxth_schritte' ) && function_exists( 'mxsw_schritte' ) ) { $ws = mxsw_schritte( $s, $wdh ); if ( $ws ) { return $ws; } }
 	if ( 'lehre' === ( $s['typ'] ?? '' ) && function_exists( 'mxab_lehre_schritte' ) ) { $ls = mxab_lehre_schritte( $s ); if ( $ls ) { return $ls; } }
-	if ( 'pruef' === ( $s['typ'] ?? '' ) && function_exists( 'mxab_pruef_schritte' ) ) { return mxab_pruef_schritte( $s ); }
 	if ( function_exists( 'mxth_schritte' ) && mxth_ist( $s ) && 'lebenslinie' !== $s['id'] ) { return mxth_schritte( $s, $wdh, $alt ); } // seit 1.974.0: fünf Phasen für jedes Thema
 	$T = $s['titel'];
 	if ( 'positiv' === ( $s['typ'] ?? '' ) && ! $wdh ) {
@@ -412,7 +410,7 @@ function mxtf_sitzung_html( $id ) {
 		. mxtf_msgs_html( $seg[ $ns - 1 ], true );
 	$h .= '</div>' . ( function_exists( 'mxav_modus_html' ) ? mxav_modus_html( $id, (string) $st[ $ak ][0], $z ) : '' ) . '<div class="mxtf-in"><textarea id="mxtf-msg" placeholder="Schreib, was da ist …" maxlength="3000"></textarea><button type="button" class="mxk-btn" id="mxtf-send">Senden</button></div>'
 		. '<p style="margin-top:12px">' . $pause . '<button type="button" class="mxk-btn mxk-btn2" id="mxtf-weiter" style="display:' . ( $letzt ? 'none' : 'block' ) . ';width:100%;max-width:520px;margin:8px auto;text-align:center">Phase abschließen</button>'
-		. '<span id="mxtf-ende" style="' . ( $letzt ? '' : 'display:none' ) . '"><span class="mxk-small">' . ( $wz ? 'Hast du alles gesagt, was du festhalten möchtest?' : ( 'positiv' === $s['typ'] ? 'Fühlt sich der Satz fest und wahr an?' : ( 'lehre' === $s['typ'] ? 'Ist dir das klar geworden?' : ( 'pruef' === $s['typ'] ? 'Hast du deine Zahlen und Beweise festgehalten?' : 'Kann es jetzt da sein, ohne dich zu steuern?' ) ) ) ) . '</span> <button type="button" class="mxk-btn" data-g="ja">' . ( $wz ? 'Fertig, festhalten' : ( 'positiv' === $s['typ'] ? 'Ja, fest' : ( 'lehre' === $s['typ'] ? 'Ja, klar' : ( 'pruef' === $s['typ'] ? 'Abschließen' : 'Ja, es darf da sein' ) ) ) ) . '</button>' . ( $wz || 'pruef' === $s['typ'] ? '' : ' <button type="button" class="mxk-btn mxk-btn2" data-g="nein">' . ( 'positiv' === $s['typ'] ? 'Noch üben' : ( 'lehre' === $s['typ'] ? 'Noch einmal' : 'Noch eine Runde' ) ) . '</button>' ) . '</span></p><p class="mxk-small" style="margin-top:6px">Dein Gespräch bleibt gespeichert. Du kannst jederzeit genau hier weitermachen.</p></div>';
+		. '<span id="mxtf-ende" style="' . ( $letzt ? '' : 'display:none' ) . '"><span class="mxk-small">' . ( $wz ? 'Hast du alles gesagt, was du festhalten möchtest?' : ( 'positiv' === $s['typ'] ? 'Fühlt sich der Satz fest und wahr an?' : ( 'lehre' === $s['typ'] ? 'Ist dir das klar geworden?' : 'Kann es jetzt da sein, ohne dich zu steuern?' ) ) ) . '</span> <button type="button" class="mxk-btn" data-g="ja">' . ( $wz ? 'Fertig, festhalten' : ( 'positiv' === $s['typ'] ? 'Ja, fest' : ( 'lehre' === $s['typ'] ? 'Ja, klar' : 'Ja, es darf da sein' ) ) ) . '</button>' . ( $wz ? '' : ' <button type="button" class="mxk-btn mxk-btn2" data-g="nein">' . ( 'positiv' === $s['typ'] ? 'Noch üben' : ( 'lehre' === $s['typ'] ? 'Noch einmal' : 'Noch eine Runde' ) ) . '</button>' ) . '</span></p><p class="mxk-small" style="margin-top:6px">Dein Gespräch bleibt gespeichert. Du kannst jederzeit genau hier weitermachen.</p></div>';
 	$h .= '<script>(function(){var B=document.getElementById("mxtf-chat"),I=document.getElementById("mxtf-msg"),S=document.getElementById("mxtf-send"),W=document.getElementById("mxtf-weiter"),E=document.getElementById("mxtf-ende"),busy=false,ID=' . wp_json_encode( $id ) . ',U=' . wp_json_encode( $ajax ) . ',N=' . wp_json_encode( $n ) . ';'
 		. 'function add(c,t){var r=document.createElement("div");r.className="mxtf-row "+c;if(c==="a"){var a=document.createElement("span");a.className="mxtf-av mxtf-alma";a.textContent="🦋";r.appendChild(a)}var d=document.createElement("div");d.className="mxtf-m "+c;d.textContent=t;r.appendChild(d);B.appendChild(r);B.scrollTop=B.scrollHeight;return d}'
 		. 'function typ(){var d=add("a","");d.classList.add("typ");d.innerHTML="<i></i><i></i><i></i>";return d}'
@@ -428,6 +426,9 @@ function mxtf_sitzung_html( $id ) {
 }
 
 function mxtf_s_pruefen() { check_ajax_referer( 'mxtf_chat' ); if ( ! mxtf_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); } $id = sanitize_key( $_POST['s'] ?? '' ); $alle = mxtf_sitzungen(); $all = mxtf_sess(); if ( ! isset( $alle[ $id ], $all[ $id ] ) ) { wp_send_json_error( 'Dieses Gespräch wurde nicht gefunden. Bitte lade die Seite neu.' ); } if ( empty( $all[ $id ]['v5'] ) ) { wp_send_json_error( 'Der Ablauf wurde erneuert. Bitte lade die Seite einmal neu.' ); } return array( $id, $alle[ $id ], $all ); }
+// Seit 1.986.0: Eine Phase zählt erst, wenn du in ihr selbst etwas geschrieben hast (sonst wäre ein Thema mit ein paar Klicks „integriert“)
+function mxtf_s_geschrieben( $z ) { foreach ( array_reverse( (array) ( $z['msgs'] ?? array() ) ) as $m ) { if ( 'u' === ( $m['r'] ?? '' ) ) { return true; } if ( 's' === ( $m['r'] ?? '' ) ) { return false; } } return false; }
+function mxtf_s_erst_schreiben( $z ) { if ( ! mxtf_s_geschrieben( $z ) ) { wp_send_json_error( 'Schreib Alma zuerst kurz, was da ist. Ein Satz genügt.' ); } }
 function mxtf_zahl_aus( $t ) { return preg_match( '/\b(10|[1-9])\b/', $t, $m ) ? (int) $m[1] : 0; }
 
 add_action( 'wp_ajax_mxtf_s_senden', function () {
@@ -457,6 +458,7 @@ add_action( 'wp_ajax_mxtf_s_senden', function () {
 	$plan = array(); foreach ( $st as $k => $x ) { $plan[] = ( $k + 1 ) . '. ' . $x[1] . ( $k === $i ? '  <-- JETZT' : '' ); }
 	if ( ! $wz ) { $sys .= "\n\nDER GANZE PLAN DIESER SITZUNG (Schritte, durch die du sie führst):\n" . implode( "\n", $plan ) . "\nWICHTIGE REGELN: (1) Erkläre die Sitzung nie für beendet und sage nie „für heute sind wir durch“ oder Ähnliches, solange nicht der letzte Schritt (" . count( $st ) . ") dran ist. Es kommen noch Schritte, wenn der aktuelle nicht der letzte ist. (2) Fragt sie nach, was die Frage meint, erkläre die Frage in eigenen Worten mit einem kurzen Beispiel und behaupte nicht, sie habe sie schon beantwortet. (3) Wenn sie etwas, das zu diesem Schritt passt, früher in diesem Gespräch schon gesagt hat, zitiere es wörtlich („Du hattest gesagt: …“) und frage, ob sie es so übernehmen oder ändern möchte. Nur wenn sie das bestätigt oder ändert, ist der Schritt erledigt ([WEITER]). (4) Behaupte nie, etwas sei gesagt worden, wenn es nicht wörtlich im Gespräch steht. (5) Bitte sie nie, „später\" weiterzumachen, solange sie noch in der Sitzung ist: der Schritt wird über den Knopf „Phase abschließen“ beendet, danach startet sie den nächsten Schritt selbst."; }
 	$sys .= "\nWEITER NUR OHNE FRAGE: Setze [WEITER] nie in einer Antwort, die mit einer Frage an {{NAME}} endet. Stellst du eine Frage, warte auf ihre Antwort und lass [WEITER] weg. [WEITER] steht nur, wenn der Schritt wirklich erledigt ist und keine Frage mehr offen ist.";
+	$sys .= mxtf_notfall_prompt();
 	$r = function_exists( 'mxw_claude' ) ? mxw_claude( array( array( $st3[0], $st3[1], $st3[2] . $sys ), $zt ), $msgs, 1600, 'wandel' ) : array( false, '' ); $weiter = false;
 	if ( ! $r[0] ) { $reply = 'Ich bin gerade nicht erreichbar, aber deine Antwort ist gespeichert. Du kannst die Phase abschließen.'; $weiter = true; }
 	else { $reply = trim( str_replace( '[ABHAKEN]', '', $r[1] ) ); if ( function_exists( 'mxth_zahl' ) && null !== ( $bz = mxth_zahl( $reply ) ) ) { if ( 0 === $i ) { if ( ! isset( $z['bv'] ) ) { $z['bv'] = $bz; } } elseif ( $i >= count( $st ) - 1 ) { $z['bn'] = $bz; } } if ( false !== strpos( $reply, '[WEITER]' ) ) { $weiter = true; $reply = trim( str_replace( '[WEITER]', '', $reply ) ); } }
@@ -482,6 +484,7 @@ add_action( 'wp_ajax_mxtf_s_fertig', function () {
 	list( $id, $s, $all ) = mxtf_s_pruefen(); $z = $all[ $id ]; $p = mxtf_prog();
 	$st = mxtf_schritte( $s, $z['wdh'], array_merge( array( 'neu' => $p['neu'][ $id ] ?? '', 'task' => $p['task'][ $id ] ?? '' ), mxtf_satz_alt( $z ) ) );
 	if ( $z['step'] >= count( $st ) - 1 ) { wp_send_json_error( 'Das war die letzte Phase.' ); }
+	mxtf_s_erst_schreiben( $z );
 	$z['zw'] = 1; $z['n'] = count( $st ); $all[ $id ] = $z; mxtf_sess_save( $all );
 	wp_send_json_success( 1 );
 } );
@@ -533,6 +536,7 @@ function mxtf_ende_antwort( $url, $titel_kopie, $msgs_kopie ) {
 }
 add_action( 'wp_ajax_mxtf_s_ende', function () {
 	list( $id, $s, $all ) = mxtf_s_pruefen(); $z = $all[ $id ]; $p = mxtf_prog(); $ja = 'ja' === sanitize_key( $_POST['g'] ?? '' );
+	if ( $ja ) { mxtf_s_erst_schreiben( $z ); }
 	if ( 'werkzeug' === $s['typ'] ) { mxth_werkzeug_ende( $id, $s, $z ); }
 	$st = mxtf_schritte( $s, $z['wdh'], array() ); $f = array();
 	foreach ( $st as $step ) { if ( '' !== $step[3] && ! empty( $z['ans'][ $step[0] ] ) ) { $f[ $step[3] ] = trim( ( $f[ $step[3] ] ?? '' ) . "\n" . $z['ans'][ $step[0] ] ); } }
