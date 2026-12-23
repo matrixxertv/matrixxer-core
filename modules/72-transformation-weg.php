@@ -217,7 +217,7 @@ function mxtf_kurs_start() { return function_exists( 'mxth_html' ) ? mxth_html()
 function mxtf_balken( $pr ) { return '<div style="height:8px;border-radius:99px;background:#e6e0fa;overflow:hidden;margin:4px 0 8px"><div style="height:100%;width:' . (int) max( 0, min( 100, $pr ) ) . '%;background:linear-gradient(90deg,#8a63ff,#5b34d1)"></div></div>'; }
 // Kopf eines Themas: Oberthema, Unterthema, darunter die fünf Phasen
 function mxtf_orientierung( $s, $wdh, $ak = 0, $nn = 0, $zw = false ) {
-	return ( function_exists( 'mxth_css' ) ? mxth_css() : '' ) . '<div class="mxtf-ok"><span class="mxtf-av mxtf-alma" aria-hidden="true">🦋</span><span><b>' . esc_html( mxtf_name() ) . '</b> · ' . esc_html( mxth_rein( $s['modul'] ) ) . '</span></div><h3 class="mxtf-ut">' . esc_html( $s['titel'] ) . ( $wdh ? ' <small style="font-size:.6em;font-weight:600;color:#5a567a">· noch eine Runde</small>' : '' ) . '</h3>' . ( $nn > 0 ? mxth_leiste( $ak, $zw ) : '' );
+	return ( function_exists( 'mxth_css' ) ? mxth_css() : '' ) . '<div class="mxtf-ok"><span class="mxtf-av mxtf-alma" aria-hidden="true">🦋</span><span><b>' . esc_html( mxtf_name() ) . '</b> · ' . esc_html( mxth_rein( $s['modul'] ) ) . '</span></div><h3 class="mxtf-ut">' . esc_html( $s['titel'] ) . ( $wdh ? ' <small style="font-size:.6em;font-weight:600;color:#5a567a">· noch eine Runde</small>' : '' ) . '</h3>' . ( $nn > 0 ? mxth_leiste( $ak, $zw, (string) $s['id'] ) : '' );
 }
 
 // ---------------------------------------------------------------------------

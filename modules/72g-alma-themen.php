@@ -133,12 +133,12 @@ function mxth_zahlen() { $n = array( 'arbeit' => 0, 'integriert' => 0 ); foreach
 // ---------------------------------------------------------------------------
 // Die fünf Phasen: array( Schlüssel, Name, Frage, Feld im Eintrag )
 // ---------------------------------------------------------------------------
-function mxth_phasen_namen() { return array( 'Ankommen', 'Verstehen', 'Auflösen', 'Verankern', 'Rückblick' ); }
+function mxth_phasen_namen( $id = '' ) { return array( 'Ankommen', 'Verstehen', mxth_trauer( $id ) ? 'Raum geben' : 'Auflösen', 'Verankern', 'Rückblick' ); }
 // Trauer wird nicht „aufgelöst“: Bei diesen Themen bekommt sie Raum (seit 1.987.0)
 function mxth_trauer( $id ) { return in_array( (string) $id, array( 'verlust-tod', 'geburt-frueh', 'trauer' ), true ); }
 function mxth_schritte( $s, $wdh = false, $alt = array() ) {
 	if ( 'werkzeug' === ( $s['typ'] ?? '' ) ) { return array( array( 'wz', 'Gespräch', ( mxtf_zahl( $s['id'] ) ? 'Schön, dass du wieder da bist. Was schon in deiner Liste steht, habe ich im Blick.' : 'Schön, dass du da bist. Ich frage dich ein bisschen aus und halte alles für dich fest.' ) . "\n\n" . mxth_werkzeug_frage( $s ), '' ) ); }
-	$T = (string) $s['titel']; $N = mxth_phasen_namen(); $imp = trim( (string) ( $s['impuls'] ?? '' ) ); $erkl = trim( (string) ( $s['erkl'] ?? '' ) );
+	$T = (string) $s['titel']; $N = mxth_phasen_namen( $s['id'] ?? '' ); $imp = trim( (string) ( $s['impuls'] ?? '' ) ); $erkl = trim( (string) ( $s['erkl'] ?? '' ) );
 	$sw = function_exists( 'mxsw_thema' ) && ! empty( $s['schwer'] ) ? mxsw_thema( (string) $s['id'] ) : null; $panik = 'panik-erstarrung' === (string) $s['id'];
 	$atem = 'Nimm drei langsame Atemzüge, lang ausatmen.'; $tr = mxth_trauer( $s['id'] ?? '' );
 	if ( 'positiv' === ( $s['typ'] ?? '' ) ) {
@@ -178,7 +178,7 @@ function mxth_prompt( $step, $s, $z ) {
 	$sw = function_exists( 'mxsw_thema' ) && ! empty( $s['schwer'] ) ? mxsw_thema( (string) $s['id'] ) : null; $schwer = function_exists( 'mxsw_ist_schwer' ) && mxsw_ist_schwer( (string) $s['id'] ); $panik = 'panik-erstarrung' === (string) $s['id'];
 	$dos = "\nDOSIERUNG BEI DIESEM SCHWEREN THEMA: Frage, bevor es in die Tiefe geht, einmal nach ihrem Platz (0 bis 10: innen eng und dicht bis ruhig und klar). Ab 6 geht es weiter. Bei 4 oder 5 kurz erden (lang ausatmen, Füße in den Boden, drei Dinge sehen) und behutsamer weitermachen. Bei 3 oder weniger heute nur stabilisieren (sicherer Ort, Anker) und ihr sagen, dass sie jederzeit hierher zurückkommen kann. Arbeite in kleinen Dosen von ein bis zwei Minuten, pendle zwischen dem Schweren und dem sicheren Ort, lass Szenen nur von außen ansehen und frage nie nach Details. Jede Dosis endet im Sicheren. Zeigt sich Überflutung (Zittern, Wegtreten, Leere, sehr kurze Antworten), verlangsame sofort und hol sie ins Hier und Jetzt.";
 	$zahl = "\nZAHL FESTHALTEN: Sobald {{NAME}} in dieser Phase die Zahl von 0 bis 10 nennt, schreibe ganz am Ende in eine eigene Zeile [ZAHL:n], mit ihrer Zahl statt n. Nur mit einer Zahl, die sie selbst zu dieser Frage genannt hat, nie mit einer Zeitangabe oder dem Platz. Fehlt sie, frage einmal kurz nach.";
-	$o = "\n\nTHEMEN-GESPRÄCH: Das ist kein Kurs und kein Programm. {{NAME}} hat sich dieses Thema selbst ausgesucht. Es gibt fünf Phasen (Ankommen, Verstehen, Auflösen, Verankern, Rückblick). Innerhalb einer Phase führst du ein echtes Gespräch in ihrem Tempo, eine Frage nach der anderen, kein Abfragen. Sag nie „Sitzung“, „Lektion“ oder „Kurs“, nenne es Thema oder Gespräch.";
+	$o = "\n\nTHEMEN-GESPRÄCH: Das ist kein Kurs und kein Programm. {{NAME}} hat sich dieses Thema selbst ausgesucht. Es gibt fünf Phasen (" . implode( ', ', mxth_phasen_namen( $s['id'] ?? '' ) ) . "). Innerhalb einer Phase führst du ein echtes Gespräch in ihrem Tempo, eine Frage nach der anderen, kein Abfragen. Sag nie „Sitzung“, „Lektion“ oder „Kurs“, nenne es Thema oder Gespräch.";
 	if ( 'ph1' === $k ) {
 		$o .= "\nPHASE ANKOMMEN: Sie soll da sein und kurz sagen, was los ist. Kläre, wie sich das Thema bei ihr heute zeigt und was sie sich davon wünscht. Zwei bis drei Austausche genügen, noch nichts auflösen und nicht nach der Herkunft fragen." . $zahl;
 		if ( $sw && ! $panik ) { $o .= "\nHALT ZUERST: Baue mit ihr einen sicheren Ort und einen Anker (Geste, Wort oder Bild) auf, bevor ihr weitergeht. Hilfsfrage: " . $sw['ress']; }
@@ -188,8 +188,8 @@ function mxth_prompt( $step, $s, $z ) {
 		if ( $sw && ! $panik ) { $o .= "\nHilfsfrage für den Satz: " . $sw['schluss']; }
 		if ( $schwer && ! $panik ) { $o .= $dos; }
 	} elseif ( 'ph3' === $k || 'pp3' === $k ) {
-		$o .= "\nPHASE AUFLÖSEN: Wähle aus deinem Werkzeugkasten EINE Methode, die zu dem passt, was sie gesagt hat: Sitzt es im Körper, nimm eine Körpermethode. Hängt es an einer Szene oder einem Alter, arbeite mit dem Anteil oder der Szene. Gehört der Satz jemand anderem, gib ihn zurück. Hält ein Schwur, ein Gewinn oder ein Band es fest, löse das. Sag in einem Satz, was ihr jetzt macht und warum es passt, dann leite an. Frage danach, was sich verändert hat, auch mit der Zahl 0 bis 10. Trägt eine Methode nicht (die Zahl bewegt sich nicht, sie kommt nicht hinein oder mag sie nicht), wechsle ohne Aufhebens zu einer anderen Art von Methode. Ein bis drei Methoden pro Gespräch, nie mehrere gleichzeitig und keine Liste zum Aussuchen. [WEITER] erst, wenn es spürbar leichter ist, sie es halten kann oder nach drei Methoden klar ist, was heute noch offen bleibt. Das ist dann auch in Ordnung.";
-		if ( mxth_trauer( $s['id'] ?? '' ) ) { $o .= "\nHIER GEHT ES UM TRAUER: Die Phase heißt zwar Auflösen, aber die Trauer wird nicht aufgelöst, sie bekommt Raum. Sprich nie von Auflösen, Loswerden oder Abschließen. Ziel ist, dass sie es halten kann und die Liebe bleiben darf. Geht es ihr nicht um einen Verlust, sondern um die eigene Geburt oder frühe Zeit, gib ebenso dem Raum, was da ist."; }
+		$o .= "\nPHASE " . ( mxth_trauer( $s['id'] ?? '' ) ? 'RAUM GEBEN' : 'AUFLÖSEN' ) . ": Wähle aus deinem Werkzeugkasten EINE Methode, die zu dem passt, was sie gesagt hat: Sitzt es im Körper, nimm eine Körpermethode. Hängt es an einer Szene oder einem Alter, arbeite mit dem Anteil oder der Szene. Gehört der Satz jemand anderem, gib ihn zurück. Hält ein Schwur, ein Gewinn oder ein Band es fest, löse das. Sag in einem Satz, was ihr jetzt macht und warum es passt, dann leite an. Frage danach, was sich verändert hat, auch mit der Zahl 0 bis 10. Trägt eine Methode nicht (die Zahl bewegt sich nicht, sie kommt nicht hinein oder mag sie nicht), wechsle ohne Aufhebens zu einer anderen Art von Methode. Ein bis drei Methoden pro Gespräch, nie mehrere gleichzeitig und keine Liste zum Aussuchen. [WEITER] erst, wenn es spürbar leichter ist, sie es halten kann oder nach drei Methoden klar ist, was heute noch offen bleibt. Das ist dann auch in Ordnung.";
+		if ( mxth_trauer( $s['id'] ?? '' ) ) { $o .= "\nHIER GEHT ES UM TRAUER: Hier wird nichts aufgelöst, die Trauer bekommt Raum. Sprich nie von Auflösen, Loswerden oder Abschließen. Ziel ist, dass sie es halten kann und die Liebe bleiben darf. Geht es ihr nicht um einen Verlust, sondern um die eigene Geburt oder frühe Zeit, gib ebenso dem Raum, was da ist."; }
 		if ( $sw && ! $panik ) { $o .= "\nFür die Begegnung mit dem Teil von damals: " . $sw['teil']; }
 		if ( $panik ) { $o .= "\nNUR KÖRPERMETHODEN: Orientierung im Raum, kleine Bewegungen (Finger, Hände, Kopf, Füße), Ausatmen mit Ton, Pendeln zu einer neutralen Stelle. Keine Szenen, keine Geschichte, immer winzige Schritte."; }
 		if ( 'ph3' === $k && $schwer ) { $o .= $dos; }
@@ -214,8 +214,8 @@ function mxth_faden_felder( $f, $faden, $pos = false ) {
 	foreach ( $k as $a => $b ) { $v = trim( (string) ( $faden[ $a ] ?? '' ), " \t\n\r\"“”„" ); if ( '' !== $v ) { $f[ $b ] = $v; } }
 	return $f;
 }
-function mxth_leiste( $ak, $zw = false ) {
-	$h = '<div class="mxth-ph">'; foreach ( mxth_phasen_namen() as $i => $n ) { $ok = $i < $ak || ( $i === $ak && $zw ); $h .= '<div class="' . ( $ok ? 'ok' : ( $i === $ak ? 'on' : '' ) ) . '"><i>' . ( $ok ? '✓' : ( $i + 1 ) ) . '</i><span>' . esc_html( $n ) . '</span></div>'; }
+function mxth_leiste( $ak, $zw = false, $id = '' ) {
+	$h = '<div class="mxth-ph">'; foreach ( mxth_phasen_namen( $id ) as $i => $n ) { $ok = $i < $ak || ( $i === $ak && $zw ); $h .= '<div class="' . ( $ok ? 'ok' : ( $i === $ak ? 'on' : '' ) ) . '"><i>' . ( $ok ? '✓' : ( $i + 1 ) ) . '</i><span>' . esc_html( $n ) . '</span></div>'; }
 	return $h . '</div>';
 }
 
@@ -248,7 +248,7 @@ function mxth_html() {
 	$l = '';
 	foreach ( mxth_meine() as $id => $x ) {
 		$n = mxth_stand_name( $x[0] ); $d = $p['done'][ $id ] ?? array(); $z = $se[ $id ] ?? null;
-		$sub = $n[1]; if ( is_array( $z ) && mxth_begonnen( $z ) && 'werkzeug' !== $x[2]['typ'] ) { $sub .= ' · Phase ' . esc_html( mxth_phasen_namen()[ min( 4, (int) $z['step'] ) ] ); } $sub .= $x[1] ? ' · ' . wp_date( 'j.n.Y', $x[1] ) : '';
+		$sub = $n[1]; if ( is_array( $z ) && mxth_begonnen( $z ) && 'werkzeug' !== $x[2]['typ'] ) { $sub .= ' · Phase ' . esc_html( mxth_phasen_namen( $id )[ min( 4, (int) $z['step'] ) ] ); } $sub .= $x[1] ? ' · ' . wp_date( 'j.n.Y', $x[1] ) : '';
 		$zl = isset( $d['bv'], $d['bn'] ) ? '<em title="vorher und nachher, 0 bis 10">' . (int) $d['bv'] . ' → ' . (int) $d['bn'] . '</em>' : '<em></em>';
 		$l .= '<li><a class="mxth-z" href="' . esc_url( mxtf_url_sitzung( $id ) ) . '"><i aria-hidden="true">' . $n[0] . '</i><span><b>' . esc_html( $x[2]['titel'] ) . '</b><small>' . esc_html( $sub ) . '</small></span>' . $zl . '</a></li>';
 	}

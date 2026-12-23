@@ -20,7 +20,7 @@ foreach ( $pr as $m ) { pruefe( isset( $alle[ 'ober-' . $m['id'] ] ) && mxtf_the
 // Fünf Phasen für jedes Thema, auch in der Wiederholung und bei schweren Themen
 foreach ( $alle as $id => $s ) {
 	if ( ! mxth_ist( $s ) || 'werkzeug' === $s['typ'] ) { continue; }
-	foreach ( array( false, true ) as $w ) { $st = mxtf_schritte( $s, $w, array( 'neu' => 'X' ) ); if ( 5 !== count( $st ) || array_column( $st, 1 ) !== mxth_phasen_namen() ) { pruefe( false, "Fünf Phasen: $id" ); } }
+	foreach ( array( false, true ) as $w ) { $st = mxtf_schritte( $s, $w, array( 'neu' => 'X' ) ); if ( 5 !== count( $st ) || array_column( $st, 1 ) !== mxth_phasen_namen( $s['id'] ) ) { pruefe( false, "Fünf Phasen: $id" ); } }
 	foreach ( mxtf_schritte( $s, false, array() ) as $x ) { if ( '' === trim( $x[2] ) || '' === mxth_prompt( $x, $s, array() ) || preg_match( '/Sitzung|Lektion/u', $x[2] ) ) { pruefe( false, "Frage und Auftrag je Phase: $id " . $x[0] ); } }
 }
 $v = $alle['vergleichen']; $st = mxtf_schritte( $v, false, array() );
@@ -103,5 +103,6 @@ $ov = $tx( 'ober-vertrauen' ); pruefe( 'positiv' === $al['ober-vertrauen']['typ'
 foreach ( $al as $k => $s ) { if ( ! in_array( $s['typ'], array( 'sitzung', 'positiv' ), true ) ) { continue; } $x = mxtf_schritte( $s, false, array() )[0][2]; pruefe( false === strpos( $x, 'Was davon' ) && false === strpos( $x, 'Alma findet' ) && false === strpos( $x, '?.' ) && ! preg_match( '/Frage zum Einstieg: „[^“]*…/u', $x ), "Einstieg passt: $k" ); }
 foreach ( mxtf_programm() as $m ) { $ids = array_column( $m['sitzungen'], 'id' ); if ( in_array( 'ueber-welt', $ids, true ) ) { pruefe( 'glauben' === $m['id'], 'Über die Welt steht bei den Sätzen' ); } }
 
+pruefe( false !== strpos( mxth_leiste( 2, false, 'trauer' ), 'Raum geben' ) && false === strpos( mxth_leiste( 2, false, 'trauer' ), 'Auflösen' ) && false !== strpos( mxth_leiste( 2, false, 'wut' ), 'Auflösen' ), 'Trauer: Phase heißt Raum geben, sonst Auflösen' );
 if ( $fehler ) { echo 'FEHLER (' . count( $fehler ) . " von $zahl):\n - " . implode( "\n - ", $fehler ) . "\n"; exit( 1 ); }
 echo "ALLES OK (Alma Themen, $zahl Prüfungen)\n";
