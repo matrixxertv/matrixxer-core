@@ -215,7 +215,7 @@ function mxkt_kap_fragen_panel( $id ) {
 function mxkt_kap_css() {
 	return '<style>.mxkap-m p{margin:0 0 .7em}.mxkap-m p:last-child{margin:0}.mxkap-ui{margin-top:12px}.mxkap-ui textarea{width:100%;box-sizing:border-box;min-height:70px;margin:0 0 8px}.mxkap-bt{display:flex;gap:8px;flex-wrap:wrap}.mxkap-bt .mxk-btn{flex:1 1 200px;text-align:center}.mxkap-pr{margin:0 0 6px;font-size:.85rem;opacity:.8}.mxkap-d summary{cursor:pointer;font-weight:700}.mxkap-lt h4{margin:14px 0 4px}.mxkap-lt h5{margin:10px 0 2px;font-size:.95rem}.mxkap-lt p,.mxkap-qa p{margin:0 0 .6em}.mxkap-qa{padding:8px 0;border-top:1px solid rgba(128,128,128,.3)}.mxkap-qa small{opacity:.7}.mxkap-adm{font-weight:400;font-size:.8rem;opacity:.75;margin-left:6px}.mxkap-afr{font-style:italic;opacity:.85}.mxkap-nl,.mxkap-nl *{color:#241a4a!important;-webkit-text-fill-color:#241a4a!important}.mxkap-nl{font-size:.95rem;line-height:1.5}.mxkap-nl h4{font-size:1.05rem}.mxkap-nlq{margin:16px 0 6px}.mxkap-zt{margin:0 0 12px}.mxkap-zt b{display:block;margin:0 0 2px}.mxkap-zt p{margin:0 0 3px}.mxkap-zt small{display:block;opacity:.75;font-size:.82rem;line-height:1.4}.mxkap-zus summary~.mxkap-zt:first-of-type{margin-top:10px}.mxkap-zin{margin:4px 0 10px;padding:12px 14px;border-radius:14px;background:#f6f2ff;border:1px solid #d9d0f5}.mxkap-zin h4{margin:0 0 8px}.mxkap-ltd{margin:6px 0 4px}.mxkap-ltd>summary{cursor:pointer;font-weight:700;padding:6px 0}.mxkt-nlk{margin:14px 0 4px;font-weight:800;font-size:.95rem}</style>';
 }
-// ===== Lektionsseite mit vier Kacheln und Unterricht mit Luna (seit 1.951.0) =====
+// ===== Lektionsseite mit drei Kacheln (Training steht oben im Menü, seit 1.984.0) und Unterricht mit Luna (seit 1.951.0) =====
 // Teile mit Übungsanleitungen gehören nicht mehr zum Vorlesen, sie stehen unter „Übungen“ (nichts gelöscht)
 function mxkt_kap_uebteil( $titel ) { return (bool) preg_match( '/^Teil \d+:\s*(?:(?:Die|Vier)\s+)?Übung(?:en)?\b/u', (string) $titel ); }
 function mxkt_kap_lese_idx( $id ) { $o = array(); foreach ( mxkt_kap_lesen( $id )['teile'] as $i => $t ) { if ( ! mxkt_kap_uebteil( $t['titel'] ) ) { $o[] = $i; } } return $o; }
@@ -349,7 +349,7 @@ function mxkt_unt_blase_html( $html, $h = '' ) {
 function mxkt_unt_schluss( $k ) {
 	$im = array_intersect( mxkt_ue_der_lektion( $k ), mxkt_uplan_ids() );
 	return ( $im ? ( 1 === count( $im ) ? 'Eine Übung dieser Lektion steht jetzt in deinem Übungsplan. Wie sie läuft, besprechen wir' : count( $im ) . ' Übungen dieser Lektion stehen jetzt in deinem Übungsplan. Wie sie laufen, besprechen wir' ) : 'Damit ist der Unterricht zu dieser Lektion fertig. Was dich weiter beschäftigt, besprechen wir' )
-		. ' im Tagesgespräch, oben unter der Kachel „Training“.';
+		. ' im Tagesgespräch, oben im Menü unter „Training“.';
 }
 function mxkt_unt_ui( $k, $u ) {
 	if ( $u['ende'] ) { return mxkt_bubble( 'a', mxkt_unt_schluss( $k ) ); } // seit 1.955.0: das Tagesgespräch ersetzt den freien Einzelunterricht
@@ -548,9 +548,11 @@ function mxkt_unt_css() {
 		// seit 1.977.1: Zwischenüberschriften im Unterricht dunkel, die Karte ist hell (die Lese-Karte ist dunkel und bleibt golden)
 		. 'html body .mxkt #mxu-chat,html body .mxkt #mxfr-chat,html body .mxkt #mxtg-chat{min-height:0}html body .mxkt #mxu-chat:empty,html body .mxuc [hidden]{display:none!important}'
 		. 'html body .mxkt #mxu-chat .mxtf-step{color:#5a3f0c!important;-webkit-text-fill-color:#5a3f0c!important;opacity:1!important}'
-		. '.mxu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 10px}'
+		. '.mxu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 10px}'
 		. 'button.mxu-t{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;width:100%;min-height:74px;margin:0!important;padding:12px 14px!important;text-align:left;cursor:pointer;font:inherit;line-height:1.25}'
 		. 'button.mxu-t span{display:block;line-height:1.3}'
+		// seit 1.984.0: am Handy drei schmale Zeilen, Titel links, Hinweis rechts
+		. '@media(max-width:600px){.mxu-grid{grid-template-columns:minmax(0,1fr);gap:8px}html body .mxkt .mxu-grid button.mxu-t{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:9px 14px!important}html body .mxkt .mxu-grid button.mxu-t .mxu-td{text-align:right}html body .mxkt .mxu-grid button.mxu-t .mxu-tt{white-space:nowrap}html body .mxkt a.mxu-wo{flex:1 1 100%;text-align:center}}'
 		// seit 1.951.1: dunkles Glas mit leuchtend weißer Schrift, egal welche Kartenfarbe die Seite setzt
 		. '.mxu-grid button.mxk-card.mxu-t,.mxkt .mxu-grid button.mxk-card.mxu-t{background:linear-gradient(180deg,#1f1745,#0e0a25)!important;border:1px solid #b8932f!important;border-top:4px solid #d9b95f!important;border-radius:16px!important;color:#fff!important;-webkit-text-fill-color:#fff!important}'
 		. '.mxu-grid button.mxu-t b,.mxu-grid button.mxu-t small,.mxkt .mxu-grid button.mxu-t b,.mxkt .mxu-grid button.mxu-t small{color:#fff!important;-webkit-text-fill-color:#fff!important}'
@@ -642,7 +644,8 @@ function mxkt_kap_html( $k ) {
 	$li = mxkt_kap_lese_idx( $k ); $pos = array_search( $st['t'], $li, true );
 	$status = $fertig ? '✅ Lektion gelesen' . ( $u['ende'] ? ' · Unterricht beendet' : ' · Unterricht mit ' . $nm . ' freiwillig' ) : ( $gelesen ? '📖 Gelesen · Unterricht mit ' . $nm . ' freiwillig' : ( $begonnen ? ( false !== $pos ? '📖 Du liest gerade Teil ' . ( $pos + 1 ) . ' von ' . count( $li ) : '📖 Gelesen · Unterricht mit ' . $nm . ' freiwillig' ) : 'Neue Lektion' ) );
 	$kf = 'color:#3b2a6a!important;-webkit-text-fill-color:#3b2a6a!important;opacity:1!important'; // seit 1.977.1: Farbe direkt am Text, die Kopfkarte ist hell
-	$h = mxkt_kap_css() . mxkt_unt_css() . '<div class="mxk-card mxu-kopf"><p class="mxu-st" style="' . $kf . '">' . esc_html( $status ) . '</p><div class="mxtf-kopf"><span class="mxtf-av mxtf-luna" aria-hidden="true">🌙</span><div><b>' . esc_html( $nm ) . '</b><small>' . esc_html( $it['titel'] ) . '</small></div></div><p class="mxk-small" style="margin:0;' . $kf . '">' . esc_html( $it['text'] ) . '</p></div>';
+	$h = mxkt_kap_css() . mxkt_unt_css() . '<div class="mxk-card mxu-kopf" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px"><p class="mxu-st" style="margin:0;flex:1 1 180px;' . $kf . '">' . esc_html( $status ) . '</p>'
+		. ( ( $nx = $fertig ? mxkt_kap_naechste( $k ) : null ) ? '<a class="mxk-btn mxu-wo" style="margin:0;padding:9px 16px" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $nx['id'] ) ) ) . '" title="' . esc_attr( $nx['titel'] ) . '">Weiter: ' . esc_html( preg_match( '/^\d+\.\d+/', (string) $nx['titel'], $nm2 ) ? 'Lektion ' . $nm2[0] : ( 'auswertung' === $nx['typ'] ? 'Auswertung' : $nx['titel'] ) ) . ' ›</a>' : '' ) . '</div>'; // seit 1.984.0: Titel steht nur noch oben, „Weiter“ gleich hier
 	if ( ! $n ) { return $h . '<div class="mxk-card"><p>Der Lehrtext dieser Lektion ist noch nicht verfügbar.</p></div>'; }
 	$ue = array_values( array_filter( mxkt_ue_der_lektion( $k ), function ( $x ) use ( $items ) { return isset( $items[ $x ] ); } ) ); $zf = $gelesen || $adm; $zs = mxkt_sonder_ids( $k );
 	$auf = isset( $_GET['u'] ) || ( $gelesen && ! $fertig ) ? '' : ( $fertig ? '' : 'lt' );
@@ -651,7 +654,6 @@ function mxkt_kap_html( $k ) {
 		'lt'  => array( '📖', 'Lehrtext', $gelesen ? 'Die ganze Lektion nachlesen' : ( $begonnen ? 'Hier liest du weiter' : 'Hier beginnt die Lektion' ) ),
 		'zus' => array( '📝', 'Zusammenfassung', $zf ? 'Das Wichtigste kurz' : 'Steht hier nach dem Lesen' ),
 		'ue'  => array( '🏋', 'Übungen', ( $ue ? ( 1 === count( $ue ) ? 'Eine Übung zu dieser Lektion' : count( $ue ) . ' Übungen zu dieser Lektion' ) : ( $zs ? '' : 'Keine eigenen Übungen' ) ) . ( $zs ? ( $ue ? ' · ' : '' ) . count( $zs ) . ' von ' . $nm : '' ) ),
-		'tr'  => array( '☀️', 'Training', 'Übungsplan und Tagesgespräch' ),
 	);
 	// seit 1.952.1: Farben stehen direkt an den Kacheln, so kann keine andere Regel der Seite die Schrift dunkel färben
 	$ws = 'color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;';
@@ -660,16 +662,14 @@ function mxkt_kap_html( $k ) {
 	// Lehrtext: vorlesen, solange die Lektion läuft, danach ganz nachlesen
 	if ( $gelesen ) { $lt = mxkt_hell( '<div class="mxkap-lt">' . mxkt_kap_lehrtext( $k, $st ) . '</div>' . mxkt_zuklappen_knopf() ); }
 	else { $lt = mxkt_kap_lesekarte( $k, $st, $begonnen ) . ( $adm ? mxkt_hell( '<details class="mxkap-d"><summary>📖 Ganzer Lehrtext <small class="mxkap-adm">Admin</small></summary><div class="mxkap-lt">' . mxkt_kap_lehrtext( $k, $st ) . '</div>' . mxkt_zuklappen_knopf() . '</details>' ) : '' ); }
-	$zus = mxkt_hell( $zf ? '<div class="mxkap-zus">' . mxkt_kap_zus_inhalt( $k ) . '</div>' . mxkt_zuklappen_knopf() : '<p style="margin:0">Die Zusammenfassung steht hier, sobald du die Lektion gelesen hast.</p>' );
+	$zus = mxkt_hell( '<p style="margin:0 0 10px"><b>Darum geht es:</b> ' . esc_html( $it['text'] ) . '</p>' . ( $zf ? '<div class="mxkap-zus">' . mxkt_kap_zus_inhalt( $k ) . '</div>' . mxkt_zuklappen_knopf() : '<p style="margin:0">Die Zusammenfassung steht hier, sobald du die Lektion gelesen hast.</p>' ) );
 	$uh = mxkt_hell( $ue || $zs ? mxkt_unt_ue_html( $k ) . mxkt_zuklappen_knopf() : '<p style="margin:0">Zu dieser Lektion gehören keine eigenen Übungen. Deine laufenden Übungen findest du im Training.</p>' );
-	$tr = mxkt_uplan_block(); // seit 1.955.0: Plan und Tagesgespräch direkt hier, ohne Seitenwechsel
-	foreach ( array( 'lt' => $lt, 'zus' => $zus, 'ue' => $uh, 'tr' => $tr ) as $p => $inh ) { $h .= '<div class="mxu-pan" id="mxu-p-' . $p . '"' . ( $auf === $p ? '' : ' hidden' ) . '>' . $inh . '</div>'; }
+	foreach ( array( 'lt' => $lt, 'zus' => $zus, 'ue' => $uh ) as $p => $inh ) { $h .= '<div class="mxu-pan" id="mxu-p-' . $p . '"' . ( $auf === $p ? '' : ' hidden' ) . '>' . $inh . '</div>'; }
 	if ( $gelesen ) { $h .= mxkt_ue_wahl_html( $k, isset( $_GET['u'] ) && '' === mxkt_ue_offen( $k ) ); } // seit 1.978.0: Übungen selbst in den Plan nehmen
 	if ( $gelesen ) { $h .= mxkt_frage_html( $k ); } // beim Lesen fragt Luna direkt im Vortrag nach
 	$h .= mxkt_unt_html( $k, isset( $_GET['u'] ) || ( $gelesen && ! $u['ende'] && ! $u['start'] && ! mxkt_unt_alt_fertig( $k ) ) || ( $u['start'] && ! $u['ende'] ) );
-	$nx = $fertig ? mxkt_kap_naechste( $k ) : null;
 	if ( $nx ) { $h .= '<a class="mxk-btn mxu-weiter" href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $nx['id'] ) ) ) . '">Weiter: ' . esc_html( $nx['titel'] ) . ' ›</a>'; }
-	return $h . mxkt_kacheln_js() . mxkt_unt_js( $k ) . mxkt_zuklappen_js() . mxkt_uc_js();
+	return $h . mxkt_kacheln_js() . mxkt_unt_js( $k ) . mxkt_zuklappen_js() . mxkt_uplan_js() . mxkt_uc_js();
 }
 
 add_action( 'wp_ajax_mxkt_kap', function () {
@@ -1058,10 +1058,10 @@ function mxkt_uplan_js() {
 // Plan und Tagesgespräch zusammen (Training und Kachel „Training“ in der Lektion)
 function mxkt_uplan_box() { return '<div class="mxpl-box" style="background:#f3ead6!important;border:1px solid #d9b95f!important;border-radius:16px!important;padding:14px 16px!important;margin:0 0 10px!important;box-shadow:0 0 12px rgba(217,185,95,.25)!important;opacity:1!important;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important">' . mxkt_uplan_html() . '</div>'; }
 function mxkt_uplan_block() { return mxkt_uplan_box() . mxkt_tagg_html() . mxkt_uplan_js() . mxkt_uc_js(); }
-// Seit 1.980.0: Training mit drei Reitern, ohne Seitenwechsel. Mit ?t=… oder nach dem Speichern öffnet sich „Training & Werkzeuge“.
+// Seit 1.980.0: Training mit drei Reitern, ohne Seitenwechsel. Mit ?t=… oder nach dem Speichern öffnet sich „Werkzeuge“ (so heißt der Reiter seit 1.984.0).
 function mxkt_training_seite( $werkzeuge ) {
 	$an = isset( $_GET['t'] ) || isset( $_GET['m'] ) ? 'wz' : 'plan'; if ( in_array( $_GET['t'] ?? '', array( 'plan', 'gespraech' ), true ) ) { $an = 'plan' === $_GET['t'] ? 'plan' : 'tg'; }
-	$tabs = array( 'plan' => array( '📋', 'Übungsplan' ), 'tg' => array( '💬', 'Tagesgespräch' ), 'wz' => array( '🧰', 'Training & Werkzeuge' ) );
+	$tabs = array( 'plan' => array( '📋', 'Übungsplan' ), 'tg' => array( '💬', 'Tagesgespräch' ), 'wz' => array( '🧰', 'Werkzeuge' ) );
 	$teil = array( 'plan' => mxkt_uplan_box(), 'tg' => str_replace( '<details class="mxk-card mxu-unt" id="mxtg">', '<details class="mxk-card mxu-unt" id="mxtg" open>', mxkt_tagg_html() ), 'wz' => $werkzeuge );
 	$q = 'html body .mxkt.mxkt.mxkt.mxkt ';
 	$h = mxkt_kap_css() . mxkt_unt_css() . '<style>' . $q . '.mxtr-tab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}'

@@ -60,7 +60,7 @@ pruefe( false !== strpos( mxkt_kap_minuten( 'l1_1' ), 'Minuten' ), 'Minutenangab
 $GLOBALS['M']['mxkl_prog']['done'] = array(); $GLOBALS['M']['mxkl_kap'] = array(); $GLOBALS['M']['mxkl_chat'] = array(); $GLOBALS['M']['mxkl_unt'] = array();
 $id = 'l2_1'; $GLOBALS['KI'] = null; $d = mxkt_kap_lesen( $id );
 $h = mxkt_kap_html( $id ); pruefe( false !== strpos( $h, 'Los geht' ), 'Start zeigt „Los geht’s“' );
-pruefe( false !== strpos( $h, 'data-p="lt"' ) && false !== strpos( $h, 'data-p="zus"' ) && false !== strpos( $h, 'data-p="ue"' ) && false !== strpos( $h, 'data-p="tr"' ), 'Lektion: vier Kacheln Lehrtext, Zusammenfassung, Übungen, Training' );
+pruefe( false !== strpos( $h, 'data-p="lt"' ) && false !== strpos( $h, 'data-p="zus"' ) && false !== strpos( $h, 'data-p="ue"' ) && false === strpos( $h, 'data-p="tr"' ), 'Lektion: drei Kacheln Lehrtext, Zusammenfassung, Übungen' );
 pruefe( false !== strpos( $h, 'id="mxu-p-lt">' ) && false !== strpos( $h, 'id="mxu-p-zus" hidden' ), 'Neue Lektion: nur der Lehrtext ist offen' );
 $GLOBALS['MXT_ADMIN'] = false; $h = mxkt_kap_html( $id ); pruefe( false !== strpos( $h, 'Beginnt, sobald du die Lektion gelesen hast' ) && false === strpos( $h, 'Weiter: ' ), 'Nutzer: Unterricht erst nach dem Lesen, noch kein Weiter' ); unset( $GLOBALS['MXT_ADMIN'] );
 $r = ruf( array( 'k' => $id, 'op' => 'frage', 'msg' => 'x' ) ); pruefe( ! $r['success'], 'Keine Fragenrunden mehr' );
@@ -74,7 +74,7 @@ $nach = mxkt_kap_nachlesen( $id, mxkt_kap_stand( $id ) ); $dl = end( $d['teile']
 foreach ( array( 'l11_5', 'l9_4', 'l2_8' ) as $ax ) { $GLOBALS['M']['mxkl_kap'] = $GLOBALS['M']['mxkl_kap'] ?? array(); $an = mxkt_kap_nachlesen( $ax, mxkt_kap_stand( $ax ) ); pruefe( '' !== $an && false !== strpos( $an, esc_html( mxkt_kap_lesen( $ax )['teile'][0]['titel'] ) ), "Admin: $ax ohne Durchgang lesbar" ); pruefe( '' !== mxkt_admin_lehrtext( $ax ), "Admin: Lehrtext auf der Startkarte von $ax" ); }
 $GLOBALS['MXT_ADMIN'] = false; pruefe( '' === mxkt_admin_lehrtext( 'l11_5' ), 'Nutzer: kein Lehrtext auf der Startkarte' ); unset( $GLOBALS['MXT_ADMIN'] );
 $lp = mxkt_lehrplan_tab_html(); pruefe( false !== strpos( $lp, 'k=l11_5' ), 'Admin: Lehrplan verlinkt die Lektionen' );
-$GLOBALS['MXT_ADMIN'] = false; pruefe( false === strpos( mxkt_lehrplan_tab_html(), 'k=l11_5' ), 'Nutzer: Lehrplan ohne Links' ); unset( $GLOBALS['MXT_ADMIN'] );
+$GLOBALS['MXT_ADMIN'] = false; pruefe( false !== strpos( mxkt_lehrplan_tab_html(), 'k=l11_5' ), 'Nutzer: Lehrplan mit Links' ); unset( $GLOBALS['MXT_ADMIN'] );
 pruefe( ! mxkt_kap_fertig( $id ), 'Noch nicht abgeschlossen' );
 $d1 = count( $d['teile'][1]['abschnitte'] ); $r = ruf( array( 'k' => $id, 'op' => 'weiter' ) );
 pruefe( ! mxkt_kap_fertig( $id ) && 2 === mxkt_kap_stand( $id )['t'] && false !== strpos( $r['data']['ui'], 'Lektion abschließen' ), 'Alles gelesen: Knopf zum Abschließen, ohne eigene Übungen' );
@@ -149,7 +149,7 @@ $r = ruf_u( array( 'k' => 'l1_1', 'op' => 'frei', 'msg' => 'Hallo' ) ); pruefe( 
 pruefe( false !== strpos( mxkt_unt_ablauf( 'l1_1' ), 'noch einmal mit ihr durch' ) && false !== strpos( mxkt_unt_ablauf( 'l1_1' ), 'ob sie noch Fragen zu den Übungen hat' ), 'Einführungsgespräch: Übungen am Ende noch einmal durchgehen, dann Startbild' );
 // Seit 1.953.0: freiwilliger Einzelunterricht nach dem Unterricht (ab der zweiten Lektion), mit dem Datenpaket der Person; Weiter hängt nicht daran
 mxkt_kap_gesehen_set( 'l1_3' ); $u3 = mxkt_unt( 'l1_3' ); $u3['start'] = time(); $u3['ende'] = time(); mxkt_unt_save( 'l1_3', $u3 ); $pg = mxkt_prog(); $pg['done']['l1_3'] = array( 'ts' => time(), 'score' => null, 'res' => '' ); mxkt_prog_save( $pg );
-$uh = mxkt_kap_html( 'l1_3' ); pruefe( false === strpos( $uh, '4 · Einzelunterricht (freiwillig)' ) && false === strpos( $uh, 'data-uop="frei"' ) && false !== strpos( $uh, 'mxpl-box' ) && false !== strpos( $uh, 'Weiter: ' ), 'Nach dem Unterricht: Übungsplan statt Einzelunterricht, Weiter da' );
+$uh = mxkt_kap_html( 'l1_3' ); pruefe( false === strpos( $uh, '4 · Einzelunterricht (freiwillig)' ) && false === strpos( $uh, 'data-uop="frei"' ) && false !== strpos( $uh, 'id="mxpl-wahl"' ) && 2 === substr_count( $uh, '>Weiter: ' ), 'Nach dem Unterricht: Übungen statt Einzelunterricht, Weiter da' );
 $GLOBALS['KI'] = array( true, 'Wie schön, erzähl mir mehr davon. [[X]]' ); $GLOBALS['SYS'] = null;
 $r = ruf_u( array( 'k' => 'l1_3', 'op' => 'frei', 'msg' => 'Ich hatte heute Nacht einen seltsamen Traum.' ) );
 pruefe( $r['success'] && false !== strpos( $r['data']['html'], 'erzähl mir mehr' ) && false === strpos( $r['data']['html'], '[[' ) && 2 === count( mxkt_unt( 'l1_3' )['f'] ) && false !== strpos( json_encode( $GLOBALS['SYS'] ), 'DATENPAKET-DER-PERSON' ), 'Früherer Einzelunterricht: Antwort mit Traumtagebuch und Co. (Server bleibt)' );
@@ -270,7 +270,7 @@ $r = ruf_p( array( 'id' => $id, 'w' => 'ja' ) ); pruefe( $r['success'] && isset(
 $r = ruf_p( array( 'id' => 'gibtsnicht', 'w' => 'ja' ) ); pruefe( ! $r['success'], 'Übungsplan: unbekannte Übung abgelehnt' );
 $frei = ''; foreach ( mxkt_ue_der_lektion( 'l1_3' ) as $x ) { if ( ! in_array( $x, mxkt_uplan_ids(), true ) && ! isset( mxkt_prog()['done'][ $x ] ) ) { $frei = $x; break; } }
 $r = ruf_p( array( 'id' => $frei, 'w' => 'auf', 'neu' => '1' ) ); pruefe( '' !== $frei && $r['success'] && in_array( $frei, mxkt_uplan_ids(), true ), 'Übungsplan: Übung aus der Lektion dazunehmen' );
-$kh = mxkt_kap_html( 'l1_3' ); pruefe( false !== strpos( $kh, 'mxpl-box' ) && false !== strpos( $kh, 'Tagesgespräch mit' ) && false === strpos( $kh, 'Übung starten</a>' ), 'Lektionsseite: Plan und Tagesgespräch auf derselben Seite, kein Sprung zur Übungsseite' );
+$kh = mxkt_kap_html( 'l1_3' ); pruefe( false === strpos( $kh, 'class="mxk-card mxpl-box' ) && false === strpos( $kh, 'id="mxtg"' ) && false !== strpos( $kh, 'window.mxktPlan' ) && false === strpos( $kh, 'Übung starten</a>' ), 'Lektionsseite: Plan steht im Training, abhaken geht weiter hier, kein Sprung zur Übungsseite' );
 $tp = mxkt_tagg_prompt(); pruefe( false !== strpos( $tp, 'TAGESGESPRÄCH' ) && false !== strpos( $tp, mxkt_ue_name( $frei ) ) && false !== strpos( $tp, 'ÄNGSTE UND SORGEN' ) && false !== strpos( $tp, '[[PAUSE: id]]' ), 'Tagesgespräch: kennt den Plan, Regeln zu Ängsten, Plan ändern nach Rückfrage' );
 list( $t1, $i1 ) = mxkt_tagg_planaktion( 'Gut, ich pausiere sie. [[PAUSE: ' . $frei . ']]' ); pruefe( ! in_array( $frei, mxkt_uplan_ids(), true ) && false === strpos( $t1, '[[' ) && false !== strpos( $i1, 'Pausiert' ), 'Tagesgespräch: [[PAUSE]] nimmt die Übung aus dem Plan' );
 list( $t2, $i2 ) = mxkt_tagg_planaktion( 'Dann wieder rein. [[START: ' . $frei . ']]' ); pruefe( in_array( $frei, mxkt_uplan_ids(), true ) && false !== strpos( $i2, 'Neu in deinem Plan' ), 'Tagesgespräch: [[START]] nimmt sie wieder auf' );
@@ -367,5 +367,10 @@ lesen_ganz( 'l1_2' ); pruefe( in_array( 'c0h', mxkt_uplan_ids(), true ) && 'l1_2
 foreach ( array( 'e16' => 'abend', 'e14' => 'tag', 'k4j' => 'abend', 'k4k' => 'abend', 'k4l' => 'abend', 'v1' => 'tag', 'b4' => 'tag', 'v3' => 'abend', 'a11' => 'abend' ) as $ux => $zx ) { pruefe( $zx === mxkt_zeit( $ux, mxkt_items()[ $ux ] ), "Tageszeit $ux" ); }
 ruf_a( 'mxkt_mail_ab', array( 'h' => 21 ) ); pruefe( 21 === $GLOBALS['M']['mxkl_mail_ab'], 'Abenderinnerung an' ); ruf_a( 'mxkt_mail_ab', array( 'h' => 0 ) ); pruefe( ! isset( $GLOBALS['M']['mxkl_mail_ab'] ), 'Abenderinnerung aus' );
 $GLOBALS['NOW'] = $NW;
+// Seit 1.984.0: Titel nur einmal, Lehrplan für alle anklickbar, vier Startkacheln, „Werkzeuge“
+$GLOBALS['M'] = array(); lesen_ganz( 'l1_2' ); $_GET = array( 'v' => 'gespraech', 'k' => 'l1_2' ); $hx = mxkt_html_roh(); $rx = substr( $hx, strpos( $hx, 'class="mxlg-r"' ) );
+pruefe( 1 === substr_count( $rx, '1.2 Was ist ein Klartraum?' ) && false !== strpos( $rx, 'Weiter: Lektion 1.3' ) && false !== strpos( $rx, 'Darum geht es:' ), 'Lektionsseite: Titel einmal, Weiter oben, Beschreibung bei der Zusammenfassung' );
+$lp = mxkt_lehrplan_tab_html(); foreach ( mxkt_kap_ids() as $lx ) { pruefe( 1 === preg_match( '/<li><b><a href="[^"]*k=' . $lx . '"/', $lp ), "Lehrplan: $lx anklickbar" ); }
+$_GET = array(); pruefe( 4 === substr_count( mxkt_html_roh(), '<a class="mxor-s ' ), 'Startseite: vier Kacheln' ); $tr = mxkt_training_seite( '' ); pruefe( false !== strpos( $tr, '<span>Werkzeuge</span>' ) && false === strpos( $tr, 'Training &amp; Werkzeuge' ), 'Training: Reiter heißt Werkzeuge' );
 ob_end_clean();
 echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
