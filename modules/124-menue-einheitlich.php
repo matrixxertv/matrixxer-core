@@ -276,9 +276,7 @@ function mxum_html( $uid ) {
 	$gm = mxum_ist_seelen( $a, isset( $_GET['mp'] ) ? sanitize_key( wp_unslash( $_GET['mp'] ) ) : '' ) ? 'mp2' : $gr;
 	$ring = function ( $k ) use ( $gm ) { return $k === $gm ? ' on" aria-current="page' : ''; };
 	$todo = ''; $ci = function_exists( 'mxdl_url' ) ? mxdl_url() : mxco_url( array( 'ansicht' => 'zaehler' ) );
-	if ( function_exists( 'mxdl_plan' ) && function_exists( 'mxht_items' ) ) {
-		try { $pl = mxdl_plan( $uid ); $n = max( 0, (int) $pl['tot'] - (int) $pl['ok'] - count( (array) $pl['nein'] ) ); $todo = $n > 0 ? '<em>' . $n . '</em>' : '<em class="ok">&#10003;</em>'; } catch ( \Throwable $e ) { $todo = ''; }
-	}
+	if ( function_exists( 'mxht_abzeichen' ) ) { $todo = mxht_abzeichen( $uid ); }
 
 	// --- Menü im Mentor Portal: die Portale stehen direkt in der Zeile (seit 1.574.16); die Welt merkt sich das Cookie mxn_welt
 	$zp = '';

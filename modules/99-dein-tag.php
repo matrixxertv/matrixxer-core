@@ -665,6 +665,7 @@ var U=R.getAttribute("data-u"),N=R.getAttribute("data-n"),S=R.getAttribute("data
  function sub(t,x){var s=t.querySelector("small");if(s)s.textContent=x}
  function zaehl(){var a=tiles(),o=a.filter(function(t){return t.classList.contains("ok")}).length,n=R.querySelector(".mxdd-n"),b=R.querySelector(".mxdd-bar i"),ze=(window.mxci&&window.mxci.zahlE)||[0,0];
  if(n)n.textContent=(o+ze[0])+" von "+(a.length+ze[1])+" erledigt";if(b)b.style.width=Math.round(100*o/Math.max(a.length,1))+"%";
+ var of=Math.max(0,a.length+ze[1]-o-ze[0]);[].forEach.call(document.querySelectorAll("[data-mxtz]"),function(m){m.textContent=of||"✓";m.classList.toggle("ok",!of)});
  R.querySelectorAll(".mxdd-g").forEach(function(g){var l=[].slice.call(g.querySelectorAll(".mxdd-k")),k=l.filter(function(t){return t.classList.contains("ok")}).length,s=g.querySelector("h5 small");if(s)s.textContent=k+" von "+l.length});
  try{document.dispatchEvent(new CustomEvent("mxsn:neu"))}catch(sx){}
  a.forEach(function(t){t.classList.remove("jz")});

@@ -10,6 +10,12 @@ const tr = t => 'tr_' + crypto.createHash( 'md5' ).update( t ).digest( 'hex' ).s
 	const gleich = async name => {
 		const s = await json( '/?seite=zahl' ); await p.goto( B + '/?seite=tag' ); await p.waitForTimeout( 150 );
 		const seite = await p.evaluate( () => { const R = document.getElementById( 'mxdd' ); if ( ! R || ! R.querySelector( '.mxdd-n' ) ) { return null; } const k = [ ...R.querySelectorAll( '.mxdd-k' ) ], e = ( window.mxci && window.mxci.zahlE ) || [ 0, 0 ]; return { js: [ k.filter( x => x.classList.contains( 'ok' ) ).length + e[0], k.length + e[1] ], text: R.querySelector( '.mxdd-n' ).textContent, k: k.map( x => x.getAttribute( 'data-ti' ) ), z: [ ...R.querySelectorAll( '.mxci-r' ) ].map( x => x.getAttribute( 'data-k' ) ) }; } );
+		if ( seite ) { // Abzeichen im Menü: vom Server und nach dem Zählen im Browser gleich den offenen Punkten
+			const abz = await p.evaluate( () => { const e = document.querySelector( '#abz em' ); return [ document.getElementById( 'abz' ).getAttribute( 'data-php' ), e.textContent, e.classList.contains( 'ok' ) ]; } ), o = s.start[1] - s.start[0], w = o ? String( o ) : '✓';
+			ok( name + ': Abzeichen im Menü', abz[0].replace( '&#10003;', '✓' ) === w && abz[1] === w && abz[2] === ! o, JSON.stringify( { abz, w } ) );
+			const live = await p.evaluate( () => { const h = document.querySelector( '#mxdd .mxdd-n' ), k = document.querySelector( '#mxdd .mxdd-k:not(.ok)' ); if ( ! k ) { return null; } const v = document.querySelector( '#abz em' ).textContent; k.classList.add( 'ok' ); document.dispatchEvent( new CustomEvent( 'mxci:zahl' ) ); const n = document.querySelector( '#abz em' ).textContent; return [ +v - 1, '✓' === n ? 0 : +n ]; } );
+			ok( name + ': Abzeichen geht beim Abhaken mit', ! live || live[0] === live[1], JSON.stringify( live ) );
+		}
 		await p.goto( B + '/?seite=einst' ); const liste = await p.evaluate( () => [ document.querySelector( '.mxht-lz' ).textContent, document.querySelector( '.st' ).textContent, document.querySelectorAll( '.mxht-ein input:checked:not([data-z="0"])' ).length ] );
 		const n = s.start[1]; ok( name + ': Startseite = Mein Tag = Meine Liste', !! seite && s.start[0] === seite.js[0] && n === seite.js[1] && n === s.liste && n === liste[2] && liste[0] === n + ( 1 === n ? ' Punkt' : ' Punkte' ) + ' ausgewählt' && liste[1] === liste[0], JSON.stringify( { start: s.start, seite, liste, s: s.liste } ) );
 		if ( process.env.V ) { console.log( name, s.start, seite && seite.text, liste[0] ); } return s;

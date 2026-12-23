@@ -173,8 +173,8 @@ add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
 		// Am Computer als Kreise wie in der Übersicht; dazu Mentor Portal und ToDo (offene Aufgaben von heute aus „Tag durchgehen“)
 		$zus = array();
 		if ( is_user_logged_in() && function_exists( 'mxp_url' ) && ! isset( $t['portal'] ) ) { $zus['portal'] = array( 'Mentor Portal', mxp_url() ); }
-		$todo = -1;
-		if ( is_user_logged_in() && function_exists( 'mxdl_plan' ) && function_exists( 'mxdl_url' ) && function_exists( 'mxht_items' ) ) { $pl = mxdl_plan( get_current_user_id() ); $todo = max( 0, (int) $pl['tot'] - (int) $pl['ok'] - count( $pl['nein'] ) ); $zus['todo'] = array( 'ToDo', mxdl_url() ); }
+		$todo = '';
+		if ( is_user_logged_in() && function_exists( 'mxdl_url' ) && function_exists( 'mxht_abzeichen' ) ) { $todo = mxht_abzeichen( get_current_user_id() ); $zus['todo'] = array( 'ToDo', mxdl_url() ); }
 		if ( is_user_logged_in() && function_exists( 'mxst_sichtbar' ) && mxst_sichtbar() ) { $zus['ruhepol'] = array( 'Ruhepol', function_exists( 'mxst_voll' ) && mxst_voll() && function_exists( 'mxst_url' ) ? mxst_url() : home_url( '/produkt/nervensystem-beruhigen-ruhepol/' ) ); }
 		$ic['lernen'] = '🎓'; $ic['todo'] = '☑️'; $ic['ruhepol'] = '🧘'; $ic['labor'] = '🔬'; $roh = $t + $zus; $alle = array();
 		// Beobachter, Nachtlabor und Logbuch sind jetzt ein einziger Knopf „Labor“
@@ -193,7 +193,7 @@ add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
 		foreach ( $hinten as $k ) { if ( isset( $roh[ $k ] ) ) { $alle[ $k ] = $roh[ $k ]; } }
 		$o = str_replace( '--mxn:' . max( 1, count( $t ) ), '--mxn:' . max( 1, count( $alle ) ), $o );
 		foreach ( $alle as $k => $x ) {
-			$bd = 'todo' === $k ? ( $todo > 0 ? '<em>' . (int) $todo . '</em>' : '<em class="ok">✓</em>' ) : '';
+			$bd = 'todo' === $k ? $todo : '';
 			if ( 'portal' === $k && ! current_user_can( 'manage_options' ) && ! ( function_exists( 'mxp_ok' ) && mxp_ok() ) ) { $o .= '<a class="k-portal k-zu" aria-disabled="true" tabindex="-1" style="pointer-events:none;opacity:.45;cursor:default"><i>🔒</i><span>Mentor<br>Portal</span></a>'; continue; } // geschlossen, bis gekauft (seit 1.553.4 öffnet der Kauf die Kachel)
 			$o .= '<a class="k-' . esc_attr( $k ) . ( $k === $aktiv ? ' is-on' : '' ) . '" href="' . esc_url( $x[1] ) . '"' . ( 'portal' === $k ? ' data-mportal="1"' : '' ) . ( 'labor' === $k ? ' data-labor="1"' : '' ) . ( 'lernen' === $k ? ' data-lern="1"' : '' ) . ( $k === $aktiv ? ' aria-current="page"' : '' ) . '><i>' . ( $ic[ $k ] ?? '✦' ) . $bd . '</i><span>' . ( 'portal' === $k ? 'Mentor<br>Portal' : esc_html( $kn[ $k ] ?? $x[0] ) ) . '</span></a>';
 		}
