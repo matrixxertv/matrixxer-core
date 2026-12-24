@@ -1,7 +1,7 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 /**
- * Dissoziation, Reiter Übungen (1.748.0): der Katalog. Alle Übungen des Kurses (Stufe 1 bis 9) stehen hier noch einmal einzeln,
+ * Dissoziation, Reiter Übungen (1.748.0): der Katalog. Alle Übungen des Kurses stehen hier noch einmal einzeln,
  * dazu die Techniken aus der Academy und die neuen Wege (Gegenstand fokussieren, Weiter Blick, Mischpult und mehr).
  * Jeder Eintrag: id, Gruppe, Titel, Kurzbeschreibung, Schritte, Tipp, Timer (Minuten oder Phasen), Stufe im Kurs (0 = nur hier), Neu-Marke, Tags für den Technik-Finder.
  */

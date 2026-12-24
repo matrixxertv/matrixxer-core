@@ -222,7 +222,7 @@ function mxdu_css() {
 		. '.mxdu-sc .mxdu-glas{height:14px;border-radius:99px;background:#fff;border:1px solid #bcc9f5;overflow:hidden;margin:6px 0}.mxdu-sc .mxdu-glas i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8aa0d8,#d9b95f)}.mxdu-zl{font-size:.92rem}.mxdu-lt{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px}.mxdu-lt li{display:flex;gap:8px;padding:5px 10px;border-radius:10px;background:#fff;border:1px solid #bcc9f5;font-size:.92rem}.mxdu-lt li.ok{border-color:#7fb98a;background:#eaf6ec}.mxdu-lt li span{flex:none;width:1.2em;text-align:center}'
 		. '.mxdu-az{padding:8px 12px;margin:0 0 8px;border-radius:12px;background:#fff7e0;border:1px solid #d9b95f;font-weight:700}.mxdu-zl2{margin:8px 0 0}.mxdu-zl2 div{display:flex;gap:10px;padding:3px 0;font-size:.9rem}.mxdu-zl2 b{flex:none;width:6.5em;color:#2b3a86}'
 		. '.mxdu-ov{position:fixed;inset:0;z-index:99999;background:rgba(5,3,15,.92);display:flex;align-items:center;justify-content:center;padding:14px}.mxdu-ov[hidden]{display:none}.mxdu-ov .box{width:min(560px,100%);max-height:94vh;overflow:auto;padding:22px 20px;border-radius:22px;background:#0b0818;border:1.5px solid #7fb98a;color:#fff;text-align:center}.mxdu-ov h3{margin:0 0 6px;color:#9fe0ad}.mxdu-ov .sch{font-size:1.5rem;font-weight:800;margin:14px 0}.mxdu-ov .tx{font-size:1.05rem;line-height:1.5;color:#e8edff}.mxdu-ov .bt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}'
-		. '@media(max-width:760px){.mxdz-p[data-p=lp] .mxdz-l{flex-direction:column;overflow:visible}.mxdz-p[data-p=lp] .mxdz-2>div:last-child{display:none}.mxdz-p[data-p=lp].dt .mxdz-2>div:last-child{display:block}.mxdz-p[data-p=lp].dt .mxdz-l{display:none}.mxdz-p[data-p=lp].dt .mxdu-back{display:inline-block;margin:0 0 10px}.mxdz-p[data-p=ue] .mxdz-l{flex-direction:column;overflow:visible}.mxdz-p[data-p=ue] .mxdz-l button{flex:1 1 auto}.mxdz-p[data-p=ue] .mxdz-2>div:last-child{display:none}.mxdz-p[data-p=ue].dt .mxdz-2>div:last-child{display:block}.mxdz-p[data-p=ue].dt .mxdz-l{display:none}.mxdz-p[data-p=ue] .mxdu-back{display:none}.mxdz-p[data-p=ue].dt .mxdu-back{display:inline-block;margin:0 0 10px}.mxdu-zb{padding:7px 10px;font-size:.8rem}}'
+		. '@media(max-width:760px){.mxdz-p[data-p=ue] .mxdz-l{flex-direction:column;overflow:visible}.mxdz-p[data-p=ue] .mxdz-l button{flex:1 1 auto}.mxdz-p[data-p=ue] .mxdz-2>div:last-child{display:none}.mxdz-p[data-p=ue].dt .mxdz-2>div:last-child{display:block}.mxdz-p[data-p=ue].dt .mxdz-l{display:none}.mxdz-p[data-p=ue] .mxdu-back{display:none}.mxdz-p[data-p=ue].dt .mxdu-back{display:inline-block;margin:0 0 10px}.mxdu-zb{padding:7px 10px;font-size:.8rem}}'
 		. '.mxdu-back{display:none}@media(min-width:761px){.mxdu-l{position:sticky;top:8px}}</style>';
 }
 function mxdu_panel_html() {
@@ -242,8 +242,8 @@ function mxdu_zeitleiter_html() {
 	return $h . '</div></div>';
 }
 function mxdu_script() {
-	$c = array(); foreach ( mxdu_katalog() as $e ) { $c[ $e['id'] ] = array( 'm' => $e['m'], 'ph' => $e['ph'], 's' => $e['stufe'], 'tool' => $e['tool'], 'tags' => $e['tags'] ); }
-	$tt = mxdu_t(); $d = array( 'aj' => admin_url( 'admin-ajax.php' ), 'n' => wp_create_nonce( 'mxdu' ), 'c' => $c, 't' => mxdu_pub( $tt ), 'v' => mxdu_view( $tt ), 'start0' => mxdu_start(), 'zeich' => array_map( function ( $z ) { return $z[1]; }, mxdu_zeichen() ) );
+	$c = array(); foreach ( mxdu_katalog() as $e ) { $c[ $e['id'] ] = array( 'm' => $e['m'], 'ph' => $e['ph'] ); }
+	$tt = mxdu_t(); $d = array( 'aj' => admin_url( 'admin-ajax.php' ), 'n' => wp_create_nonce( 'mxdu' ), 'c' => $c, 't' => mxdu_pub( $tt ), 'v' => mxdu_view( $tt ), 'start0' => mxdu_start() );
 	$ov = '<div class="mxdu-ov" id="mxdu-ov" hidden><div class="box"><h3>Zurückholen</h3><div class="sch" data-ov="sch"></div><div class="tx" data-ov="tx"></div><div class="bt" data-ov="bt"></div></div></div>';
 	return $ov . '<script>' . str_replace( '__D__', wp_json_encode( $d ), mxdu_js() ) . '</script>';
 }
@@ -330,10 +330,6 @@ if(i<S.length){s.textContent=(i+1)+" von "+S.length+": "+S[i][0];var tx=S[i][1];
 else{s.textContent="Du bist zurück.";t.textContent="Bleib noch einen Moment sitzen. Wenn es heftig war, nimm dir eine Auszeit von der Dissoziation.";[["1 Tag",1],["2 Tage",2],["3 Tage",3]].forEach(function(a){var x=el("button","mxdz-b s","Auszeit: "+a[0]);x.type="button";x.onclick=function(){save({act:"az",tage:a[1]},function(){OV.hidden=true})};b.appendChild(x)});var c=el("button","mxdz-b","Fertig");c.type="button";c.onclick=function(){OV.hidden=true};b.appendChild(c);var cg=el("button","mxdz-b s","Mit Cognitus sprechen");cg.type="button";cg.onclick=function(){OV.hidden=true;var bb=q('.mxdz-t [data-t="sp"]');if(bb)bb.click()};b.appendChild(cg)}}
 show()}
 $$("[data-zur]").forEach(function(b){b.addEventListener("click",zur)});
-/* Lehrplan: Kapitel und Lektionen */
-(function(){var L=q("[data-p=lp]");if(!L)return;var tb=q('.mxdz-t [data-t="lp"]');if(tb)tb.addEventListener("click",function(){L.classList.remove("dt")});
-$$("[data-lp]",L).forEach(function(b){b.addEventListener("click",function(){$$("[data-lp]",L).forEach(function(x){x.classList.toggle("an",x===b)});$$("[data-lpd]",L).forEach(function(d){d.classList.toggle("an",d.dataset.lpd===b.dataset.lp)});if(mob()){L.classList.add("dt");R.scrollIntoView({block:"start"})}})});
-$$("[data-lpback]",L).forEach(function(b){b.addEventListener("click",function(){L.classList.remove("dt");R.scrollIntoView({block:"start"})})})})();
 /* Anzeige aus den Daten */
 function render(){var v=D.v,t=D.t,i;
 $$("[data-v=glas]").forEach(function(e){e.textContent=v.glas});$$("[data-v=best]").forEach(function(e){e.textContent=v.best});$$("[data-v=n]").forEach(function(e){e.textContent=v.n});
@@ -348,7 +344,7 @@ var gr=q('[data-gs="res"]');if(gr)gr.textContent=v.gs?"Heute haben "+v.gs+(v.gs=
 var fr=q('[data-fl="res"]');if(fr){if(t.fl&&t.fl.woche===v.woche){fr.textContent="Diese Woche: "+TG[t.fl.tag]+". Du kannst erst nächste Woche neu wählen."}else{fr.textContent="Diese Woche hast du noch keinen Tag gewählt."}}
 var ar=q('[data-a="res"]');if(ar&&v.abbest!==null&&!ar.textContent)ar.textContent="Dein Bestwert: "+v.abbest+" Sekunden ("+v.abn+" Messungen).";
 var sp=W("startpunkt");if(sp&&t.st&&t.st.typ){q('[data-sp="typ"]',sp).value=t.st.typ;q('[data-sp="zeit"]',sp).value=t.st.zeit}
-var em=(t.st&&t.st.emp)||[];$$("[data-ue]").forEach(function(b){var id=b.dataset.ue,e=b.querySelector("em"),sm=b.querySelector("small");var isE=em.indexOf(id)>=0;e.textContent=isE?"★":"•";e.className=isE?"emp":"";var n=t.ue[id];if(n){sm.textContent="✓ "+n+"×";sm.className=""}else if(sm.dataset.uc&&D.c[id]&&D.c[id].neu){}})
+var em=(t.st&&t.st.emp)||[];$$("[data-ue]").forEach(function(b){var id=b.dataset.ue,e=b.querySelector("em"),sm=b.querySelector("small");var isE=em.indexOf(id)>=0;e.textContent=isE?"★":"•";e.className=isE?"emp":"";var n=t.ue[id];if(n){sm.textContent="✓ "+n+"×";sm.className=""}})
 var rp=q('[data-sp="res"]',sp||R);if(sp&&rp&&t.st&&t.st.typ&&rp.hidden&&em.length){rp.hidden=false;rp.textContent="Für dich empfohlen (mit ★ markiert): "+em.map(function(id){var b=q('[data-ue="'+id+'"] .t');return b?b.textContent:id}).join(", ")+". Dein Einstieg: Stufe "+t.st.start+"."}}
 render();
 })();
@@ -363,16 +359,4 @@ function mxdu_zusatz() {
 		5 => 'Klappt das Wegblinzeln nicht, probiere Wort-Sättigung, Phat oder den Gegenstand (Reiter Übungen).',
 		8 => 'Alternative ohne Lichtpunkt: einen Gegenstand fokussieren, zum Beispiel eine Tasse auf dem Tisch oder einen Vorhang, fünf bis zehn Minuten extrem genau ansehen (Reiter Übungen).',
 	);
-}
-/** Reiter Lehrplan, unter den Stufen: schlichte Liste aller Kapitel und Lektionen der Academy, ohne Infokarten und ohne Links */
-function mxdu_lehrplan_html() {
-	if ( ! function_exists( 'mxacd_c_dissoziation' ) ) { return ''; }
-	$c = mxacd_c_dissoziation(); if ( empty( $c['gruppen'] ) || ! is_array( $c['gruppen'] ) ) { return ''; }
-	$h = '<div class="mxdz-c mxdu-lp"><h3>Alle Kapitel und Lektionen</h3>';
-	foreach ( $c['gruppen'] as $g ) {
-		$h .= '<h4>' . esc_html( $g[0] ) . '</h4><ol>';
-		foreach ( $g[1] as $l ) { $h .= '<li>' . esc_html( $l['t'] ) . '</li>'; }
-		$h .= '</ol>';
-	}
-	return $h . '<style>.mxdu-lp{margin-top:14px}.mxdu-lp h4{margin:12px 0 4px}.mxdu-lp ol{margin:0 0 0 20px;padding:0}.mxdu-lp li{margin:0 0 3px}</style></div>';
 }
