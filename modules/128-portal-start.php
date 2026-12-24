@@ -129,7 +129,7 @@ function mxps_html() {
 		}
 		$hb .= '</div>';
 		$hb .= $ft . $bt( 'b' );
-		$h .= $hb;
+		$h .= preg_replace( '/(id="|url\(#)(mxp[a-z0-9]+)/', '$1$2h', $hb ); // eigene Kennungen für die Handy-Fassung: sonst holt sich der Browser die Farben aus der ausgeblendeten Desktop-Fassung und die Tore bleiben farblos
 	}
 	return $h . '<script>(function(){if(window.mxpsJs)return;window.mxpsJs=1;var t;document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-mxps-zu]"):null;if(!b)return;e.preventDefault();var h=b.closest(".mxps").querySelector(".mxps-h");if(!h)return;h.textContent=b.getAttribute("data-mxps-msg")||"Ab 2027 verfügbar";h.classList.add("an");clearTimeout(t);t=setTimeout(function(){h.classList.remove("an")},2600)})})();</script>';
 }

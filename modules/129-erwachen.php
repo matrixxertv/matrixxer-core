@@ -124,14 +124,6 @@ function mxew_stufen_kern() {
 }
 /** Seit 1.778.0: vier Vorlektionen vor dem bisherigen Weg. Die bisherigen Stufen 1 bis 15 sind jetzt Stufe 5 bis 19, ihr Inhalt blieb unverändert. */
 define( 'MXEW_VORL', 4 );
-function mxew_vorlektionen() {
-	return array(
-		1 => array( 'Was Erwachen hier bedeutet', 'Erwachen heißt nicht, etwas Neues zu erreichen. Es heißt, zu bemerken, was du ohnehin die ganze Zeit tust: denken, reagieren, Rollen spielen. Der Weg besteht aus kleinen Beobachtungen, nicht aus Glauben. Du musst nichts annehmen, du prüfst alles selbst in der Übung. Anfangs wirkt es lauter im Kopf, weil du zum ersten Mal hörst, wie viel läuft. Das ist Fortschritt, kein Rückschritt.', 'Lies im Start die Kacheln „So läuft es“ und „Die wichtigsten Wörter“. Such dir drei Wörter aus, die du noch nicht kannst, und frag Cognitus, was sie bedeuten. Dazu eine Minute: Schau dich im Raum um und sag innerlich nur „Ich sehe …“ für fünf Dinge.', 'Was erwartest du dir von diesem Weg, in einem Satz?' ),
-		2 => array( 'Gedanken bemerken', 'Du hast den ganzen Tag Gedanken, meist ohne es zu merken, wie Musik im Hintergrund. Heute machst du nur eines: bemerken, dass gerade gedacht wird. Mehr nicht. Du musst nichts ändern, nichts stoppen und nichts richtig machen.', 'Stell einen Timer auf eine Minute und setz dich still hin. Sobald du bemerkst, dass du gedacht hast, sag innerlich „Gedanke“ und mach einfach weiter. Drei Mal reichen. Merkst du es erst nach einer halben Minute, ist das genau richtig, denn das Bemerken ist die Übung.', 'Welchen Gedanken hast du in der Minute bemerkt?' ),
-		3 => array( 'Die Lücke', 'Zwischen zwei Gedanken liegt eine kleine Lücke, meist nur Sekunden. Du findest sie, sobald du dich nicht mehr in jedem Gedanken verlierst. In dieser Lücke ist nichts falsch, und du bist trotzdem da. Sie ist der erste Eindruck von dem, was später beim Beobachten wichtig wird.', 'Sag innerlich „jetzt“ und zähl die Sekunden, bis der nächste Gedanke kommt. Wiederhole es fünf Mal und schreib die längste Zeit auf. Es ist gleich, ob es zwei oder zwanzig Sekunden sind.', 'Wie lang war deine längste Lücke?' ),
-		4 => array( 'Der Körper reagiert', 'Jeder Gedanke bringt eine kleine Reaktion im Körper mit, oft Enge in Brust, Bauch oder Hals. Bevor du Gedanken beobachtest, lernst du, diese Stelle zu finden. Sie ist deine Landkarte für alles Weitere.', 'Denk an etwas leicht Unangenehmes, zum Beispiel eine offene Aufgabe (nichts Schweres). Wo im Körper spürst du eine Reaktion? Leg eine Hand dorthin, atme ruhig und spür nur, ohne etwas zu verändern. 30 Sekunden. Danach Füße spüren und die Hände bewegen.', 'Wo im Körper hast du die Reaktion gespürt?' ),
-	);
-}
 function mxew_stufen_basis() {
 	$o = array();
 	foreach ( mxew_stufen_kern() as $i => $x ) { $o[ $i + MXEW_VORL ] = $x; }

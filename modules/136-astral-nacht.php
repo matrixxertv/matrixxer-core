@@ -399,7 +399,6 @@ function mxan_gew_stat() {
 
 // ---- Panels (serverseitig, werden nach jedem Speichern neu geladen) ----------------------------------------------------
 function mxan_e( $s ) { return esc_html( (string) $s ); }
-function mxan_nav( $ziel, $txt, $cls = 's' ) { return '<button type="button" class="mxas-b ' . $cls . '" data-nav="' . esc_attr( $ziel ) . '">' . mxan_e( $txt ) . '</button>'; }
 function mxan_stufen_opts( $sel = 0 ) { $o = ''; foreach ( mxas_stufen() as $k => $v ) { $o .= '<option value="' . (int) $k . '"' . ( (int) $sel === (int) $k ? ' selected' : '' ) . '>' . mxan_e( $k . ' · ' . $v ) . '</option>'; } return $o; }
 function mxan_panel_rahmen( $tab, $menue ) {
 	$h = '<select class="mxas-sel mxan-sel" data-nxsel="' . esc_attr( $tab ) . '" aria-label="Bereich wählen">'; foreach ( $menue as $id => $x ) { $h .= '<option value="' . esc_attr( $id ) . '">' . mxan_e( $x[0] ) . '</option>'; } $h .= '</select><div class="mxas-2"><div class="mxas-l mxan-l">';

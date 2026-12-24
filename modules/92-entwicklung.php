@@ -183,12 +183,6 @@ function mxen_text_html( $v ) {
 function mxen_karte_html( $farbe, $titel, $body, $rechts = '', $id = '' ) {
 	return '<div class="mxk-card mxen-c" style="--c:' . esc_attr( $farbe ) . '"' . ( '' !== $id ? ' id="' . esc_attr( $id ) . '"' : '' ) . '><div class="mxen-ch"><span>' . esc_html( $titel ) . '</span>' . ( '' !== $rechts ? '<small>' . esc_html( $rechts ) . '</small>' : '' ) . '</div><div class="mxen-cb">' . $body . '</div></div>';
 }
-// Eine Reihe Reiter (wie im Nachtlabor)
-function mxen_nav( $T, $aktiv ) {
-	$h = '<nav class="mxen-nav" aria-label="Meine Entwicklung">';
-	foreach ( $T as $k => $x ) { $h .= '<a class="' . ( $k === $aktiv ? 'on' : '' ) . '" href="' . esc_url( mxen_u( array( 'v' => 'weg', 'wt' => $k ) ) ) . '"><span class="e">' . $x[0] . '</span><span>' . esc_html( $x[1] ) . '</span></a>'; }
-	return $h . '</nav>';
-}
 // Textfeld eines Punktes mit Stand und Speichern
 function mxen_edit_form( $pk, $rows = 6 ) {
 	$P = mxen_punkte(); $x = $P[ $pk ]; $a = mxen_aktuell( $pk ); $n = count( mxen_daten()[ $pk ] ?? array() );
@@ -400,14 +394,6 @@ function mxen_top5_html() {
 		. '<script>(function(){var f=document.getElementById("' . $id . '");if(!f)return;function u(){var c=f.querySelectorAll("input[type=checkbox]"),n=0;[].forEach.call(c,function(x){if(x.checked)n++});[].forEach.call(c,function(x){x.disabled=!x.checked&&n>=5})}f.addEventListener("change",u);u()})();</script></details>';
 	return $h;
 }
-// Die vier Punkte (Zukunft, andere Version, tragende Sätze, Stärken) in einem Rahmen, „Mit Alma durchgehen“ als gemeinsame Fußzeile
-function mxen_ziel_duo( $extra = '' ) {
-	$P = mxen_punkte(); $f = array( 'zukunft' => '#0e7490', 'version' => '#c2417d', 'tragsatz' => '#4b2fd0', 'staerken' => '#2563eb' ); $k = '';
-	foreach ( $f as $pk => $c ) { $k .= mxen_karte_html( $c, $P[ $pk ][0] . ' ' . $P[ $pk ][1], mxen_edit_form( $pk, 6 ) ); }
-	return '<div class="mxen-grp"><div class="mxen-gh">🌱 Mein Weg</div><div class="mxen-gs">Diese vier Punkte gehst du mit ' . esc_html( mxtf_name() ) . ' durch.</div>' . $extra . '<div class="mxen-duo">' . $k . '</div>'
-		. '<div class="mxen-ga"><span>🤝 ' . esc_html( mxtf_name() ) . ' geht diese vier Punkte mit dir durch und hält fest, was sich verändert hat.</span>' . mxtf_form( 'mxen_start', array( 'm' => '' ), 'Mit ' . mxtf_name() . ' durchgehen', 'mxk-btn' ) . '</div></div>';
-}
-function mxen_ziel_html() { return mxen_ziel_duo(); }
 // Reiter „Sätze & Stärken“: Vorschläge, tragende Sätze, Stärken, Alt → Neu
 function mxen_saetze_html() {
 	$P = mxen_punkte();
@@ -797,47 +783,6 @@ function mxen_zahlen( $paare = null ) {
 
 // Glaubensstärke: wie stark glaubst du den alten und den neuen Satz (0 bis 10), mit Verlauf
 function mxen_gs() { $d = get_user_meta( get_current_user_id(), 'mxen_gs', true ); return is_array( $d ) ? $d : array(); }
-function mxen_gs_key( $p ) { return substr( md5( mxen_norm( '' !== $p['neu'] ? $p['neu'] : $p['alt'] ) ), 0, 10 ); }
-// Messungen eines Paars; stammt der alte Satz aus dem Beobachter (1 bis 5), dient das als erster Wert (mal 2)
-function mxen_gs_roh( $p, &$key = null ) {
-	$d = mxen_gs(); $key = mxen_gs_key( $p ); $r = $d[ $key ] ?? array();
-	if ( ! $r && '' !== $p['neu'] ) { foreach ( $d as $k2 => $rows ) { $nt = is_array( $rows ) ? (string) ( $rows[0]['nt'] ?? '' ) : ''; if ( '' !== $nt && mxen_pa_gleich( $nt, $p['neu'] ) ) { $r = $rows; $key = $k2; break; } } } // Text hat sich beim Zusammenführen leicht geändert
-	return is_array( $r ) ? array_values( $r ) : array();
-}
-function mxen_gs_serie( $p ) {
-	$r = mxen_gs_roh( $p ); $hat = false;
-	foreach ( $r as $x ) { if ( null !== ( $x['a'] ?? null ) ) { $hat = true; } }
-	if ( ! $hat && ! empty( $p['sb'] ) && '' !== $p['alt'] ) { array_unshift( $r, array( 'ts' => (int) $p['ts'], 'a' => (int) $p['sb'], 'n' => null ) ); }
-	return $r;
-}
-function mxen_gs_werte( $r, $f ) { $w = array(); foreach ( $r as $x ) { if ( null !== ( $x[ $f ] ?? null ) ) { $w[] = (int) $x[ $f ]; } } return $w; }
-function mxen_gs_svg( $r ) {
-	$n = count( $r ); $x = function ( $i ) use ( $n ) { return $n > 1 ? 18 + $i * ( 214 / ( $n - 1 ) ) : 125; }; $y = function ( $v ) { return 84 - $v * 7.4; };
-	$s = '<svg viewBox="0 0 250 100" class="mxen-sv" role="img" aria-label="Verlauf der Glaubensstärke">';
-	foreach ( array( 0, 5, 10 ) as $g ) { $s .= '<line x1="14" x2="244" y1="' . round( $y( $g ), 1 ) . '" y2="' . round( $y( $g ), 1 ) . '" stroke="#d9d2f3" stroke-width="1"/><text x="0" y="' . round( $y( $g ) + 3, 1 ) . '" font-size="8" fill="#8a85a8">' . $g . '</text>'; }
-	foreach ( array( 'a' => '#c0504d', 'n' => '#2ea06e' ) as $f => $c ) {
-		$pt = array(); $dots = '';
-		foreach ( $r as $i => $row ) { if ( null === ( $row[ $f ] ?? null ) ) { continue; } $px = round( $x( $i ), 1 ); $py = round( $y( (int) $row[ $f ] ), 1 ); $pt[] = $px . ',' . $py; $dots .= '<circle cx="' . $px . '" cy="' . $py . '" r="3.5" fill="' . $c . '"/>'; }
-		if ( count( $pt ) > 1 ) { $s .= '<polyline fill="none" stroke="' . $c . '" stroke-width="2.2" points="' . implode( ' ', $pt ) . '"/>'; }
-		$s .= $dots;
-	}
-	$s .= '<text x="18" y="98" font-size="8" fill="#8a85a8">' . esc_html( wp_date( 'j.n.', (int) $r[0]['ts'] ) ) . '</text><text x="232" y="98" font-size="8" text-anchor="end" fill="#8a85a8">' . esc_html( wp_date( 'j.n.', (int) $r[ $n - 1 ]['ts'] ) ) . '</text>';
-	return $s . '</svg><p class="mxk-small" style="margin:0 0 6px"><span style="color:#c0504d">●</span> alter Satz &nbsp; <span style="color:#2ea06e">●</span> neuer Satz</p>';
-}
-function mxen_gs_html( $p ) {
-	if ( '' === ( $p['neu'] ?? '' ) ) { return ''; }
-	$r = mxen_gs_serie( $p ); $wa = mxen_gs_werte( $r, 'a' ); $wn = mxen_gs_werte( $r, 'n' );
-	$fm = function ( $w ) { if ( ! $w ) { return '–'; } return count( $w ) > 1 ? $w[0] . ' → ' . end( $w ) : (string) $w[0]; };
-	$sum = ( '' !== $p['alt'] ? 'Alt ' . $fm( $wa ) . ' · ' : '' ) . 'Neu ' . $fm( $wn );
-	$sel = function ( $name, $cur ) { $o = '<option value="">–</option>'; for ( $i = 0; $i <= 10; $i++ ) { $o .= '<option value="' . $i . '"' . ( '' !== $cur && (int) $cur === $i ? ' selected' : '' ) . '>' . $i . '</option>'; } return '<select name="' . $name . '">' . $o . '</select>'; };
-	$h = '<details class="mxen-gs"><summary>📈 Glaubensstärke <span>' . ( $r ? esc_html( $sum ) : 'noch nicht gemessen' ) . '</span></summary>';
-	if ( count( $r ) > 1 ) { $h .= mxen_gs_svg( $r ); }
-	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxen_gs"><input type="hidden" name="k" value="' . esc_attr( mxen_gs_key( $p ) ) . '"><input type="hidden" name="nt" value="' . esc_attr( $p['neu'] ) . '">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false )
-		. '<p class="mxk-small" style="margin:6px 0 0">Wie stark glaubst du den Satz heute? 0 = gar nicht, 10 = ganz fest.</p><div class="mxen-gf">'
-		. ( '' !== $p['alt'] ? '<label>Alter Satz' . $sel( 'a', $wa ? end( $wa ) : '' ) . '</label>' : '' ) . '<label>Neuer Satz' . $sel( 'n', $wn ? end( $wn ) : '' ) . '</label>'
-		. '<button class="mxk-btn">Festhalten</button></div></form></details>';
-	return $h;
-}
 add_action( 'admin_post_mxen_gs', function () {
 	mxtf_post_ok(); $k = preg_replace( '/[^a-f0-9]/', '', (string) ( $_POST['k'] ?? '' ) );
 	$f = function ( $n ) { $v = isset( $_POST[ $n ] ) ? trim( (string) wp_unslash( $_POST[ $n ] ) ) : ''; return '' === $v || ! is_numeric( $v ) ? null : max( 0, min( 10, (int) $v ) ); };
@@ -850,20 +795,6 @@ add_action( 'admin_post_mxen_gs', function () {
 	}
 	mxtf_back( array( 'v' => 'weg', 'wt' => 'saetze', 'tm' => 'ok' ) );
 } );
-// Fazit für die Übersicht: Text und Zahl der Paare, die wieder einen Check brauchen
-function mxen_gs_fazit( $paare = null ) {
-	$paare = ( null === $paare ? mxen_paare_sammeln() : $paare )[0]; $da = array(); $dn = array(); $gemessen = 0; $faellig = 0; $grenze = time() - 14 * DAY_IN_SECONDS;
-	foreach ( $paare as $p ) {
-		if ( '' === $p['neu'] ) { continue; }
-		$r = mxen_gs_serie( $p ); $wa = mxen_gs_werte( $r, 'a' ); $wn = mxen_gs_werte( $r, 'n' );
-		if ( count( $wa ) > 1 ) { $da[] = end( $wa ) - $wa[0]; } if ( count( $wn ) > 1 ) { $dn[] = end( $wn ) - $wn[0]; }
-		$st = mxen_gs_roh( $p );
-		if ( $st ) { $gemessen++; $l = end( $st ); if ( (int) ( $l['ts'] ?? 0 ) < $grenze ) { $faellig++; } }
-	}
-	$vz = function ( $a ) { $m = round( array_sum( $a ) / count( $a ), 1 ); return ( $m > 0 ? '+' : '' ) . str_replace( '.', ',', (string) $m ); };
-	$t = array(); if ( $da ) { $t[] = 'alte Sätze Ø ' . $vz( $da ); } if ( $dn ) { $t[] = 'neue Sätze Ø ' . $vz( $dn ); }
-	return array( 'text' => $t ? implode( ' · ', $t ) . ' Punkte seit der ersten Messung' : '', 'gemessen' => $gemessen, 'faellig' => $faellig, 'paare' => count( $paare ) );
-}
 
 // Muster bei Triggern und Rückfällen (Wochentage aus den Einträgen, dazu eine Auswertung von Alma auf Knopfdruck)
 function mxen_muster_eintraege() {

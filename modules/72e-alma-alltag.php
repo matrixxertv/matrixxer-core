@@ -219,13 +219,6 @@ function mxfa_nacht_add( $uid, $tag, $satz, $anker, $ruhe ) {
 	update_user_meta( $uid, 'mxfa_nacht', array_slice( $l, -120 ) );
 	return true;
 }
-// Zahl der Nächte in Folge bis einschließlich heute (oder gestern, wenn heute noch offen ist)
-function mxfa_nacht_serie( $l, $heute ) {
-	$d = array_flip( array_column( $l, 'd' ) ); $t = strtotime( $heute . ' 12:00:00 UTC' ); if ( ! $t ) { return 0; }
-	if ( ! isset( $d[ gmdate( 'Y-m-d', $t ) ] ) ) { $t -= 86400; } $n = 0;
-	while ( isset( $d[ gmdate( 'Y-m-d', $t ) ] ) ) { $n++; $t -= 86400; }
-	return $n;
-}
 function mxfa_nacht_html() {
 	$l = mxfa_nacht_get(); $letzte = $l ? end( $l ) : array(); $satz = (string) ( $letzte['s'] ?? '' ); $anker = (string) ( $letzte['a'] ?? '' );
 	if ( '' === $satz && function_exists( 'mxen_aktuell' ) ) { $a = mxen_aktuell( 'tragsatz' ); if ( $a ) { $satz = trim( strtok( str_replace( "\r", '', (string) $a['t'] ), "\n" ) ); } }
@@ -290,18 +283,6 @@ function mxfa_audio_erzeugen( $uid, $anker, $satz, $wd ) {
 	$z['n']++; update_user_meta( $uid, 'mxfa_audio_n', $z );
 	update_user_meta( $uid, 'mxfa_audio', array( 'text' => mb_substr( trim( (string) $r[1] ), 0, 4000 ), 'anker' => $anker, 'satz' => $satz, 'wd' => $wd, 't' => time() ) );
 	return array( true, '' );
-}
-function mxfa_audio_js() {
-	static $da = false; if ( $da ) { return ''; } $da = true;
-	return '<script>(function(){if(window.mxauInit)return;window.mxauInit=1;var run=0;'
-		. 'function stop(){run++;try{speechSynthesis.cancel()}catch(e){}}'
-		. 'window.addEventListener("pagehide",stop);'
-		. 'function voice(){var v=speechSynthesis.getVoices()||[];for(var i=0;i<v.length;i++){if(/^de/i.test(v[i].lang))return v[i]}return null}'
-		. 'document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("[data-mxau]");if(!b)return;var box=b.closest(".mxfa-au");if(!box)return;'
-		. 'if(b.getAttribute("data-mxau")==="stop"){stop();return}'
-		. 'if(!window.speechSynthesis){alert("Dein Gerät kann leider nicht vorlesen.");return}stop();var my=run,P=[];try{P=JSON.parse(box.getAttribute("data-text"))}catch(e){}var r=parseFloat((box.querySelector(".mxfa-tempo")||{}).value)||0.95,i=0;'
-		. 'function next(){if(my!==run||i>=P.length)return;var u=new SpeechSynthesisUtterance(P[i++]);u.lang="de-DE";u.rate=r;var v=voice();if(v)u.voice=v;u.onend=function(){setTimeout(next,1800)};u.onerror=function(){};speechSynthesis.speak(u)}next()});'
-		. '})();</script>';
 }
 
 // Kurze Statuszeilen der Kacheln (Nachtschicht wird im Browser mit der Gerätezeit nachgezogen)

@@ -673,22 +673,6 @@ function mxp_css() {
 	. '@media(max-width:520px){.mxp-z{font-size:13.5px;gap:4px}.mxp-mini{gap:4px}.mxp-mini a{font-size:10.5px;padding:8px 1px;border-radius:12px;letter-spacing:-.2px}.mxp-mini a i{font-size:19px}}'
 	. '</style>';
 }
-function mxp_mini( $aktiv ) {
-	$akt = function_exists( 'mxu_aktive_reihen' ) ? mxu_aktive_reihen() : array();
-	$reihe = isset( $_GET['reihe'] ) ? sanitize_key( wp_unslash( $_GET['reihe'] ) ) : '';
-	if ( 'uebung' === $aktiv ) { $aktiv = in_array( $reihe, array( 'astral', 'dissoziation' ), true ) ? $reihe : ( 'luzid' === $reihe ? 'klartraum' : '' ); }
-	$t = array(
-		'wissen' => array( '🧠', 'Matrixxer AI Mind', mxp_url( 'wissen' ) ),
-		'transformation' => array( '🦋', 'Wandel', mxp_url( 'transformation' ) ),
-		'klartraum' => array( '🌙', 'Klartraum', mxp_url( 'klartraum' ) ),
-		'astral' => array( '🌌', 'Astral', isset( $akt['astral'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : mxp_url( 'uebung' ) ),
-		'dissoziation' => array( '🧘', 'Dissoziation', isset( $akt['dissoziation'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) : mxp_url( 'uebung' ) ),
-	);
-	$o = mxp_css() . '<nav class="mxp-mini" aria-label="Mentor Portal">';
-	$kz = array( 'wissen' => 'wissen', 'transformation' => 'wandel', 'klartraum' => 'klartraum' );
-	foreach ( $t as $k => $x ) { if ( isset( $kz[ $k ] ) && ! mxp_hat_zugang( $kz[ $k ] ) ) { continue; } $o .= '<a class="' . ( $k === $aktiv ? 'is-on' : '' ) . '" href="' . esc_url( $x[2] ) . '"' . ( $k === $aktiv ? ' aria-current="page"' : '' ) . '><i>' . $x[0] . '</i>' . esc_html( $x[1] ) . '</a>'; }
-	return $o . '</nav>';
-}
 
 // Die Portale (seit 1.530.0): sechs individuelle Tore (Wandel, Deep Dive mit Ego & Aspekte, AI Mind, Klartraum, Astralreisen, Dissoziation mit Matrix & Realität) und drei Kacheln (Meine Analyse, Traumdeutung, Ruhepol).
 // Die Tor-Bilder 'matrix' und 'ego' bleiben für später im Code.
@@ -928,8 +912,6 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	if ( 'klartraum' === $ans && ! in_array( sanitize_key( wp_unslash( $_GET['v'] ?? '' ) ), array( '', 'start' ), true ) ) { return $x; }
 	return mxp_intro_html( $map[ $ans ] ) . $x;
 }, 60, 3 );
-// Deep Dive wohnt seit 1.689.0 in „Wandel mit Alma“ (Reiter Deep Dive)
-function mxp_dd_in_alma() { return false; } // Deep Dive ist ein eigenes Portal
 function mxp_teil_url( $p, $teil = '' ) {
 	$a = 'dissoziation' === $p ? array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) : array( 'ansicht' => 'uebung', 'mp' => 'deepdive' );
 	if ( '' !== $teil ) { $a['teil'] = $teil; } elseif ( 'deepdive' === $p ) { $a['tab'] = 'durchlauf'; } // die Gesprächs-Ansicht liest ?tab=durchlauf
@@ -1441,3 +1423,26 @@ add_filter( 'mxco_tabs', function ( $t ) {
 	unset( $t['uebung'], $t['portal'] );
 	return $t;
 }, 1001 );
+
+// Gespräche im Mentor Portal (alle Begleiter): Schreibt die KI etwas **fett**, wird daraus echte Fettschrift statt Sternchen.
+// Und bei Alma verdeckt das feste Eingabefeld die neueste Antwort nicht mehr: Die Seite rückt so weit nach, dass sie ganz zu sehen ist.
+add_action( 'wp_footer', function () {
+	if ( ! function_exists( 'mxco_is_page' ) || ! mxco_is_page() || ! mxp_ok() ) { return; }
+	$a = sanitize_key( wp_unslash( $_GET['ansicht'] ?? '' ) ); if ( ! in_array( $a, mxp_ansichten(), true ) ) { return; }
+	?>
+<script>(function(){
+var W=document.querySelector(".entry-content")||document.body,Z=0;
+function fett(n){
+	if(n.nodeType===1){if(/^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT)$/.test(n.tagName))return;var t=document.createTreeWalker(n,4),l=[],x;while((x=t.nextNode()))l.push(x);l.forEach(fett);return}
+	if(n.nodeType!==3||n.data.indexOf("**")<0||!n.parentElement||n.parentElement.closest("script,style,textarea,.u"))return;
+	var p=n.data.split(/\*\*([^*]+?)\*\*/);if(p.length<3)return;
+	var f=document.createDocumentFragment();p.forEach(function(s,i){if(!s)return;if(i%2){var b=document.createElement("b");b.textContent=s;f.appendChild(b)}else f.appendChild(document.createTextNode(s))});
+	n.parentNode.replaceChild(f,n)}
+function frei(){var c=document.getElementById("mxtf-chat"),i=document.querySelector(".mxtf-in");if(!c||!i||!c.offsetParent||!c.querySelector(".mxtf-m.u"))return;
+	var m=c.querySelectorAll(".mxtf-m"),l=m[m.length-1];if(!l)return;
+	var d=Math.min(l.getBoundingClientRect().bottom,c.getBoundingClientRect().bottom)+8-i.getBoundingClientRect().top;if(d>0)window.scrollBy(0,d)}
+fett(W);setTimeout(frei,300);
+new MutationObserver(function(L){var c=false;L.forEach(function(r){if(r.type==="characterData")fett(r.target);else r.addedNodes.forEach(function(n){fett(n);if(n.nodeType===1&&((n.closest&&n.closest("#mxtf-chat"))||(n.querySelector&&n.querySelector("#mxtf-chat"))))c=true})});if(c){clearTimeout(Z);Z=setTimeout(frei,80)}}).observe(W,{childList:true,subtree:true,characterData:true});
+})();</script>
+	<?php
+}, 60 );

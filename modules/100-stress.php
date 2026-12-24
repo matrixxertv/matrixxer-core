@@ -572,70 +572,7 @@ function mxst_waehle( $p, $w, $d, $blk, $max, &$benutzt, $nicht = array(), $art 
 	return $best;
 }
 
-function mxst_waehle_bereich( $p, $w, $d, $area, $max, &$benutzt, $nicht, &$alle ) {
-	$best = '';
-	$bs = -999;
-	foreach ( mxsb_bib() as $id => $x ) {
-		if ( ( $x[10]['b'] ?? '' ) !== $area || in_array( $id, $nicht, true ) || $x[6] > $w || $x[3] > $max || ! mxst_erlaubt( $id, $x, $p ) ) {
-			continue;
-		}
-		$s = 1;
-		foreach ( $x[5] as $t ) {
-			if ( isset( $p['tags'][ $t ] ) ) {
-				$s += 2;
-			}
-		}
-		if ( $x[6] === $w ) {
-			$s += 0.5;
-		}
-		$s -= 2.5 * (int) ( $benutzt[ $id ] ?? 0 ) + 0.6 * (int) ( $alle[ $id ] ?? 0 );
-		$s += ( crc32( $id . '|' . $w . '|' . $d ) % 90 ) / 100;
-		if ( $s > $bs ) {
-			$bs = $s;
-			$best = $id;
-		}
-	}
-	if ( '' !== $best ) {
-		$benutzt[ $best ] = (int) ( $benutzt[ $best ] ?? 0 ) + 1;
-		$alle[ $best ] = (int) ( $alle[ $best ] ?? 0 ) + 1;
-	}
 
-	return $best;
-}
-
-function mxst_waehle_n( $p, $w, $d, $max, &$benutzt, $nicht, &$alle ) {
-	$best = '';
-	$bs = -999;
-	foreach ( mxsb_bib() as $id => $x ) {
-		if ( 'n' !== $x[0] || in_array( $id, $nicht, true ) || $x[6] > $w || $x[3] > $max || ! mxst_erlaubt( $id, $x, $p ) ) {
-			continue;
-		}
-		$s = 1;
-		foreach ( $x[5] as $t ) {
-			if ( isset( $p['tags'][ $t ] ) ) {
-				$s += 1.6;
-			}
-		}
-		if ( 't' === $p['umfeld'] ) {
-			$s += 0;
-		}
-		if ( 'buero' === $p['umfeld'] ) {
-			$s += $x[9] ? 1.2 : -1.5;
-		}
-		$s -= 2.2 * (int) ( $benutzt[ $id ] ?? 0 ) + 0.5 * (int) ( $alle[ $id ] ?? 0 );
-		$s += ( crc32( 'n' . $id . '|' . $w . '|' . $d ) % 90 ) / 100;
-		if ( $s > $bs ) {
-			$bs = $s;
-			$best = $id;
-		}
-	}
-	if ( '' !== $best ) {
-		$benutzt[ $best ] = (int) ( $benutzt[ $best ] ?? 0 ) + 1;
-		$alle[ $best ] = (int) ( $alle[ $best ] ?? 0 ) + 1;
-	}
-
-	return $best;
-}
 
 // Eine Übung aus einem Lebensbereich (Partnerschaft, Beruf, Geld …): kurz, passend zu den Antworten, lange nicht dran
 function mxst_waehle_lebensbereich( $p, $w, $d, $ar, &$benutzt, $letzt, $nicht ) {
@@ -692,25 +629,6 @@ function mxst_waehle_saeule( $p, $w, $d, $s, $ziel, &$benutzt, $letzt, $nicht ) 
 	return $best;
 }
 
-function mxst_waehle_h( $p, $w, $d, $blk, &$benutzt ) {
-	$best = '';
-	$bs = -999;
-	foreach ( mxsb_bib() as $id => $x ) {
-		if ( 'h' !== $x[0] || $x[6] > $w || ! in_array( $blk, $x[4], true ) ) {
-			continue;
-		}
-		$s = mxst_punkte( $id, $x, $p, $w, $blk, $benutzt ) + ( crc32( $id . '|' . $w . '|' . $d ) % 90 ) / 100;
-		if ( $s > $bs ) {
-			$bs = $s;
-			$best = $id;
-		}
-	}
-	if ( '' !== $best ) {
-		$benutzt[ $best ] = (int) ( $benutzt[ $best ] ?? 0 ) + 1;
-	}
-
-	return $best;
-}
 
 // ---------------------------------------------------------------------------
 // Zeitbudget: Wunschzeit der Person, mit Toleranz (Ziel = 15 % mehr, Obergrenze = 10 Minuten mehr, bei kleinen Zeiten höchstens doppelt). Atemübungen zählen mit,
@@ -2244,16 +2162,6 @@ function mxst_wz_html( $d ) {
 	return '<div class="mxst-card mxst-kp mxst-bib" data-p="nv" hidden><div class="mxst-kh" style="background:linear-gradient(135deg,#5b34d1,#8b6cf0)">🧰 Werkzeugkasten · ' . (int) $zahl . ' Übungen</div><div style="margin-top:12px">' . $h . '</div></div>';
 }
 
-function mxst_titel( $id, $bw ) {
-	$bib = mxsb_bib();
-	if ( 0 === strpos( $id, 'pm:' ) ) {
-		$m = substr( $id, 3 );
-
-		return isset( $bib[ $m ] ) ? '⚡ ' . preg_replace( '/^Powermove( im Sitzen)?: /', '', $bib[ $m ][1] ) . ': ' . mxsb_pm_vorgabe( $m, $bw ) : '';
-	}
-
-	return isset( $bib[ $id ] ) ? $bib[ $id ][1] : '';
-}
 
 function mxst_kurz_titel( $id, $bw ) {
 	$bib = mxsb_bib();

@@ -744,12 +744,6 @@ function mxkt_css() {
 		. '</style>';
 }
 
-function mxkt_unt_nav( $v ) {
-	$t = array( 'plan' => '🏫 Mein Kurs', 'uebungen' => '🏋 Übungen', 'notizen' => '📌 Erkenntnisse und Sätze', 'lehrer' => '🧑‍🏫 ' . mxkt_name() );
-	$h = '<style>.mxkt-unav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:10px;border-radius:20px;background:linear-gradient(135deg,#2a1670,#5b34d1);box-shadow:0 4px 14px rgba(43,22,112,.35)}.mxkt .mxkt-unav a{flex:1 1 auto;text-align:center;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff!important;font-weight:800;font-size:15px;text-decoration:none!important}.mxkt .mxkt-unav a.on{background:linear-gradient(135deg,#e9cf86,#d4b46a);color:#2a1670!important;border-color:transparent}</style><nav class="mxkt-unav" aria-label="Mein Unterricht">';
-	foreach ( $t as $k => $l ) { $h .= '<a class="' . ( $k === $v ? 'on' : '' ) . '" href="' . esc_url( mxkt_url( array( 'v' => $k ) ) ) . '">' . esc_html( $l ) . '</a>'; }
-	return $h . '</nav>';
-}
 
 // Seit 1.608.0: ein fester Reiter-Kopf (Start, Mit Luna sprechen, Übungen, Mein Unterricht, Nachtlabor). Ein Klick tauscht nur den Inhalt darunter aus, die Seite lädt nicht neu und man bleibt im Luna-Bereich.
 function mxkt_reiter( $v ) {
@@ -1151,16 +1145,6 @@ function mxkt_deutung_wissen() {
 	return "\nTRAUMDEUTUNG MIT LUNA: Du bist auch die Traumdeuterin von {{NAME}}: Im Reiter „Träume deuten“ deutest du Träume. Das sind die zuletzt gespeicherten Deutungen (du darfst dich darauf beziehen, erfinde aber nichts dazu):\n" . $o;
 }
 
-// Vorübergehende Sperre eines Kurses (1.862.0): Mitglieder sehen einen Hinweis, Admins kommen weiter durch. Aufheben: Option mxc_sperre_klartraum bzw. mxc_sperre_alma auf 0 setzen.
-function mxc_sperre_aktiv( $was ) { return '0' !== (string) get_option( 'mxc_sperre_' . $was, '1' ); }
-function mxc_sperre_html( $name ) {
-	return '<style>.mxc-sp{background:#fbf7ec;color:#1b1530;border:1px solid #af8e3f;border-radius:16px;padding:22px 24px;margin:0 0 14px;text-align:center;box-sizing:border-box}.mxc-sp b{display:block;font-size:1.15rem;margin:6px 0 8px;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}.mxc-sp p{margin:0;font-size:1rem;line-height:1.45;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}</style>'
-		. '<div class="mxc-sp"><span style="font-size:2rem">🛠️</span><b>' . esc_html( $name ) . ' wird gerade überarbeitet</b><p>Der Bereich ist innerhalb von 1 bis 3 Tagen wieder erreichbar.</p></div>';
-}
-function mxc_sperre_pruefen( $was, $name ) { // gibt den Hinweis zurück, wenn gesperrt (nicht für Admins), sonst ''
-	if ( ! mxc_sperre_aktiv( $was ) || current_user_can( 'manage_options' ) ) { return ''; }
-	return mxc_sperre_html( $name );
-}
 function mxkt_html_roh() {
 	$h = mxkt_css() . ( function_exists( 'mxtf_css' ) ? mxtf_css() : '' ) . '<div class="mxkt">';
 	$v = isset( $_GET['v'] ) ? sanitize_key( wp_unslash( $_GET['v'] ) ) : '';
@@ -1317,32 +1301,6 @@ function mxkt_stufe_html( $it ) {
 	return ( function_exists( 'mxtf_sitzung_css' ) ? mxtf_sitzung_css() : '' ) . '<div class="mxlg-kopf"><span class="mxtf-av mxtf-luna" aria-hidden="true">🌙</span><div><small>' . esc_html( 'training' === $it['typ'] ? mxkt_ue_kopf( $it['id'] ) : mxkt_name() . ' · ' . ( $plan[ $it['modul'] ]['titel'] ?? '' ) ) . '</small><b>' . esc_html( $it['titel'] ) . '</b></div></div>' . mxkt_l_zahlen( $k );
 }
 
-// Kacheln: Festgehalten, Nachlesen (frühere Stunden), Alle Schritte (der Lehrplan)
-function mxkt_kacheln( $aktuell ) {
-	if ( ! function_exists( 'mxtf_leiste' ) ) { return ''; }
-	$items = mxkt_items(); $p = mxkt_prog(); $plan = mxkt_plan(); $ty = mxkt_notiz_typen(); $n = mxkt_notizen();
-	$fest = '';
-	foreach ( array_slice( $n, 0, 12 ) as $x ) { $fest .= '<div class="mxtf-bz"><small>' . esc_html( ( $ty[ $x['typ'] ][0] ?? '' ) . ' ' . ( $ty[ $x['typ'] ][1] ?? '' ) . ' · ' . wp_date( 'j.n.', strtotime( $x['ts'] . ' 12:00' ) ) ) . '</small><p>' . esc_html( $x['t'] ) . '</p></div>'; }
-	if ( '' === $fest ) { $fest = '<p class="mxk-small" style="margin:10px 0 0">Noch nichts festgehalten. Sobald im Gespräch etwas Wichtiges entsteht, steht es hier.</p>'; }
-	$nl = ''; $nn = 0; $kcss = false;
-	foreach ( array_reverse( mxkt_chats(), true ) as $key => $c ) {
-		if ( $key === $aktuell || ! isset( $items[ $key ] ) || ! is_array( $c ) || count( $c ) < 2 ) { continue; } $nn++; if ( $nn > 12 ) { continue; }
-		$kap = function_exists( 'mxkt_kap_ist' ) && mxkt_kap_ist( $key ) ? mxkt_kap_nachlesen_inhalt( $key ) : '';
-		$nl .= '<details class="mxtf-b"><summary>' . ( isset( $p['done'][ $key ] ) ? '✔ ' : '' ) . esc_html( $items[ $key ]['titel'] ) . '</summary><div style="padding:0 14px 14px">';
-		if ( '' !== $kap ) { $nl .= ( $kcss ? '' : mxkt_kap_css() ) . $kap; $kcss = true; }
-		else { $nl .= '<div class="mxtf-chat" style="max-height:none">'; foreach ( $c as $m ) { $nl .= mxkt_bubble( $m['r'], $m['t'] ); } $nl .= '</div>'; }
-		$nl .= ( function_exists( 'mxkt_zuklappen_knopf' ) ? '<style>.mxkt-zuk{display:block;width:100%;margin:12px 0 2px;padding:10px;border:1px solid #c4b8ec;border-radius:12px;background:#ece6f9;color:#3b2a8a!important;-webkit-text-fill-color:#3b2a8a!important;font-weight:700;cursor:pointer}</style>' . mxkt_zuklappen_knopf() : '' ) . '</div></details>';
-	}
-	if ( '' !== $nl && function_exists( 'mxkt_zuklappen_js' ) ) { $nl .= mxkt_zuklappen_js(); }
-	if ( '' === $nl ) { $nl = '<p class="mxk-small" style="margin:10px 0 0">Noch kein früheres Gespräch. Danach kannst du hier jedes Gespräch einzeln nachlesen.</p>'; }
-	$al = '';
-	foreach ( $plan as $mid => $m ) {
-		$al .= '<p class="mxk-small" style="margin:10px 0 2px"><b>' . esc_html( $m['titel'] ) . '</b></p>'; $j = 0;
-		foreach ( $items as $id => $x ) { if ( $x['modul'] !== $mid ) { continue; } $j++; $ok = isset( $p['done'][ $id ] ); $on = $id === $aktuell;
-			$al .= '<div class="mxtf-sl' . ( $ok ? ' ok' : ( $on ? ' on' : '' ) ) . '"><span>' . ( $ok ? '✔' : ( $on ? '▶' : '○' ) ) . '</span><b>' . $j . '</b><em>' . esc_html( $x['titel'] ) . '</em></div>'; }
-	}
-	return mxtf_leiste( array( array( 'f', '📝', 'Festgehalten', count( $n ) ), array( 'n', '💬', 'Nachlesen', $nn ), array( 'a', '📋', 'Alle Schritte', count( $items ) ) ), array( 'f' => $fest, 'n' => $nl, 'a' => $al ) );
-}
 
 // Roter Faden: kurze Zusammenfassung der laufenden Stunde (aus dem Gespräch)
 function mxkt_faden_inner( $it, $f ) {
@@ -1645,7 +1603,7 @@ function mxkt_plan_html() {
 		if ( $fert < $alle ) { $z .= '<div class="mxlu-ak"><span>Du kennst dieses Kapitel schon?</span>' . mxkt_form( 'mxkt_klasse_skip', array( 'modul' => $mid ), 'Dieses Kapitel überspringen', 'mxk-btn mxk-btn2 mxco-sm' ) . '</div>'; }
 		$inn .= mxkt_l_panel( '🏫', $m['titel'], $fert . ' von ' . $alle, $z, (bool) ( $akt && $akt['modul'] === $mid ) );
 	}
-	$h = mxkt_l_zahlen( array( array( 'Lektionen', $fe . ' von ' . $ges, $ges ? 100 * $fe / $ges : 0 ), array( 'Kapitel', $kf . ' von ' . $kl, $kl ? 100 * $kf / $kl : 0 ), array( 'Jetzt dran', $akt ? mb_substr( (string) $akt['titel'], 0, 22 ) : 'Geschafft' ) ) ) . $inn;
+	$h = mxkt_l_zahlen( array( array( 'Lektionen', $fe . ' von ' . $ges, $ges ? 100 * $fe / $ges : 0 ), array( 'Kapitel', $kf . ' von ' . $kl, $kl ? 100 * $kf / $kl : 0 ), array( 'Jetzt dran', $akt ? (string) $akt['titel'] : 'Geschafft' ) ) ) . $inn;
 	$nu = mxkt_neu();
 	$h .= mxkt_l_panel( '🔄', 'Kurs ganz neu beginnen', '', '<p class="mxlu-k">' . ( '' !== $nu ? 'Neustart seit ' . esc_html( wp_date( 'j.n.Y', strtotime( $nu . ' 12:00' ) ) ) . '. ' : '' ) . 'Der Unterricht fängt wieder bei Schritt 1 an. ' . esc_html( $nm ) . ' weiß dann nichts mehr über dich und sieht nur Träume ab dem Neustart. Dein bisheriger Stand (Gespräche, Fortschritt, Check-ins, Erkenntnisse) wird vorher gesichert und nicht gelöscht, Traumjournal und Einträge bleiben unverändert.</p>'
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxkt_neustart">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false ) . '<label class="mxlu-ck"><input type="checkbox" name="sicher" value="1"> <span>Ja, ich will den Kurs ganz neu beginnen.</span></label><button class="mxk-btn mxk-btn2">Kurs neu beginnen</button></form>' );
@@ -2309,16 +2267,6 @@ function mxkt_serie() {
 	$letzter = $ks ? end( $ks ) : ''; $ohne = '' === $letzter ? 0 : (int) floor( ( strtotime( $heute . ' 12:00' ) - strtotime( $letzter . ' 12:00' ) ) / DAY_IN_SECONDS );
 	return array( 'serie' => $s, 'best' => max( $best, $s ), 'ohne' => $ohne, 'heute' => isset( $d[ $heute ] ), 'hat' => (bool) $d );
 }
-// Letzte 8 Wochen (je 7 Tage rückwärts ab heute): Tage mit erinnertem Traum und Klarträume
-function mxkt_kurve() {
-	$tr = mxkt_traeume( 70 ); $heute = strtotime( current_time( 'Y-m-d' ) . ' 12:00' ); $o = array();
-	for ( $w = 7; $w >= 0; $w-- ) {
-		$e = 0; $k = 0; $pz = 0;
-		for ( $i = 0; $i < 7; $i++ ) { $t = wp_date( 'Y-m-d', $heute - ( $w * 7 + $i ) * DAY_IN_SECONDS ); if ( isset( $tr[ $t ] ) ) { if ( 'nichts' !== $tr[ $t ]['art'] ) { $e++; } if ( 'klar' === $tr[ $t ]['art'] ) { $k++; } if ( 'praeluzid' === $tr[ $t ]['art'] ) { $pz++; } } }
-		$o[] = array( 'e' => $e, 'k' => $k, 'p' => $pz, 'von' => wp_date( 'j.n.', $heute - ( $w * 7 + 6 ) * DAY_IN_SECONDS ) );
-	}
-	return $o;
-}
 add_action( 'admin_post_mxkt_mini', function () {
 	mxkt_post_ok(); $p = mxkt_prog(); $t = current_time( 'Y-m-d' ); $m = (array) ( $p['mini'] ?? array() ); if ( ! in_array( $t, $m, true ) ) { $m[] = $t; } $p['mini'] = array_slice( $m, -120 ); mxkt_prog_save( $p );
 	mxkt_zurueck( array( 'v' => 'heute', 't' => 'tag', 'm' => 'mini' ) );
@@ -2485,18 +2433,6 @@ add_action( 'admin_post_mxkt_tag_ab', function () {
 	$zt = sanitize_key( $_POST['t'] ?? '' ); mxkt_zurueck( array( 'v' => 'heute', 't' => in_array( $zt, array( 'tag', 'abend' ), true ) ? $zt : 'tag', 'm' => 'tagok' ) );
 } );
 
-// Serien-Karte (hell, passend zu den Heute-Flächen)
-function mxkt_serie_karte() {
-	$s = mxkt_serie(); if ( ! $s['hat'] ) { return ''; }
-	$k = mxkt_kurve(); $mx = 1; $kl = 0; foreach ( $k as $x ) { $mx = max( $mx, $x['e'] ); $kl += $x['k']; }
-	$b = ''; foreach ( $k as $x ) { $b .= '<i style="height:' . max( 4, (int) round( 38 * $x['e'] / $mx ) ) . 'px" title="' . esc_attr( 'Woche ab ' . $x['von'] . ': ' . $x['e'] . ' von 7 Tagen erinnert, ' . $x['k'] . ' Klartraum' ) . '"></i>'; }
-	$h = '<div class="mxhz-se"><div class="mxhz-sk"><span aria-hidden="true">🔥</span><div><b>' . (int) $s['serie'] . ( 1 === (int) $s['serie'] ? ' Tag' : ' Tage' ) . ' in Folge</b><small>Rekord ' . (int) $s['best'] . ' · ' . ( $s['heute'] ? 'heute dabei ✓' : 'heute noch offen' ) . '</small></div></div><div class="mxhz-kv" aria-label="Deine letzten 8 Wochen">' . $b . '</div><small class="mxhz-kn">Letzte 8 Wochen: Balken = Tage mit erinnertem Traum (' . (int) $kl . ' Klarträume gesamt)</small>';
-	if ( ! $s['heute'] ) {
-		$lang = $s['ohne'] >= 5;
-		$h .= '<div class="mxhz-mi"><b>' . ( $lang ? 'Schön, dass du wieder da bist.' : 'Heute nur eine Minute reicht.' ) . '</b><span>' . ( $lang ? 'Kein Druck, du fängst nicht von vorn an. Mach heute nur das: ' : 'Wenn heute wenig Zeit ist, mach nur das: ' ) . 'Beim Aufwachen 60 Sekunden still bleiben und ein Wort aufschreiben, und abends den Satz einmal sagen. Das zählt als Tag.</span>' . mxkt_form( 'mxkt_mini', array(), 'Ich habe meine Minute gemacht', 'mxnm-b zwei' ) . '</div>';
-	}
-	return $h . '</div>';
-}
 
 // ---- Dein Tag in 4 Schritten (seit 1.863.0): einheitliche Rahmen, Übungen nach Tageszeit ----
 function mxkt_sec( $ic, $t, $inner ) { return '<section class="mk2-sec"><div class="mk2-sh"><span class="mk2-sn">' . $ic . '</span><h4>' . esc_html( $t ) . '</h4></div>' . $inner . '</section>'; }
@@ -2731,7 +2667,6 @@ function mxkt_heute_stand() {
 	foreach ( mxkt_aktive() as $id => $it ) { $g++; if ( isset( $lg[ $id ] ) && is_array( $lg[ $id ] ) && 'nein' !== ( $lg[ $id ]['g'] ?? '' ) ) { $f++; } }
 	return array( $f, $g );
 }
-function mxkt_zusatz_zeile() { $n = 0; foreach ( mxkt_items() as $it ) { if ( 'training' === $it['typ'] && ! empty( $it['eigen'] ) ) { $n++; } } return $n ? $n . ( 1 === $n ? ' Übung' : ' Übungen' ) : 'Noch keine'; }
 
 // Stile für Heute (laufen nach den Flieder-Stilen, deshalb die lange Kette)
 function mxkt_heute_css() {
@@ -2961,11 +2896,6 @@ function mxkt_mond_html() {
 }
 
 // ---- Schritt 5c (1.651.0): Sperrbildschirm „Träume ich?“ als Bild zum Speichern (wird im Browser gezeichnet) ----
-function mxkt_lock_html() {
-	return '<div class="mxhz-ton"><b>📱 Sperrbildschirm „Träume ich?“</b><p class="mxnm-k">Jedes Mal, wenn du aufs Handy schaust, ein Reality Check. Bild erstellen und als Hintergrund setzen.</p>'
-		. '<select id="mxnm-ls" aria-label="Stil"><option value="nacht">Nachthimmel mit Gold</option><option value="gold">Dunkel mit warmem Gold</option><option value="klar">Tiefblau mit hellem Licht</option></select>'
-		. '<button type="button" class="mxnm-b zwei" id="mxnm-lk">⬇ Bild erstellen</button></div>';
-}
 
 // Luna fragt mit der KI tiefer nach (eine Frage pro Klick, höchstens 10 am Tag)
 add_action( 'wp_ajax_mxkt_tiefer', function () {

@@ -261,11 +261,6 @@ function mxagk_uebung( $titel, $schritte, $offen = false, $k = '' ) {
 	foreach ( (array) $schritte as $s ) { $h .= '<li>' . esc_html( $s ) . '</li>'; }
 	return $h . '</ol>' . mxagk_uebung_form( $k, $schritte ) . '</div></details>';
 }
-function mxagk_prompts( $titel, $liste ) {
-	$h = '<details class="agk-d"><summary>' . esc_html( $titel ) . '</summary><div>';
-	foreach ( (array) $liste as $s ) { $h .= '<div class="agk-pr">' . esc_html( $s ) . '</div>'; }
-	return $h . '</div></details>';
-}
 function mxagk_tabelle( $kopf, $zeilen ) {
 	$h = '<div class="agk-tab"><table><thead><tr>';
 	foreach ( $kopf as $c ) { $h .= '<th>' . esc_html( $c ) . '</th>'; }

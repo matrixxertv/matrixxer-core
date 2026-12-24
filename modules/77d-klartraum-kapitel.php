@@ -44,7 +44,6 @@ function mxkt_kap_lesen( $id ) {
 	if ( ! isset( $c[ $id ] ) ) { $f = mxkt_kap_dir( $id ) . $id . '.txt'; $c[ $id ] = is_readable( $f ) ? mxkt_kap_parse( (string) file_get_contents( $f ) ) : array( 'titel' => '', 'teile' => array() ); }
 	return $c[ $id ];
 }
-function mxkt_kap_woerter( $id ) { $n = 0; foreach ( mxkt_kap_lesen( $id )['teile'] as $t ) { foreach ( $t['abschnitte'] as $a ) { $n += str_word_count( preg_replace( '/[^\p{L}\p{N}\s]/u', '', $a['text'] ) . ' ', 0 ) ?: count( preg_split( '/\s+/u', trim( $a['text'] ) ) ); } } return $n; }
 function mxkt_kap_minuten( $id ) {
 	$w = 0; foreach ( mxkt_kap_lesen( $id )['teile'] as $t ) { foreach ( $t['abschnitte'] as $a ) { $w += count( preg_split( '/\s+/u', trim( $a['text'] ) ) ); } }
 	$lo = max( 5, (int) ( 5 * ceil( $w / 130 / 5 ) ) ); $hi = (int) ( 5 * ceil( $lo * 1.6 / 5 ) );
@@ -63,15 +62,6 @@ function mxkt_kap_qa( $id ) { $s = get_user_meta( get_current_user_id(), 'mxkl_k
 function mxkt_kap_qa_add( $id, $teil, $q, $a ) { $s = get_user_meta( get_current_user_id(), 'mxkl_kapqa', true ); $s = is_array( $s ) ? $s : array(); $l = isset( $s[ $id ] ) && is_array( $s[ $id ] ) ? $s[ $id ] : array(); $l[] = array( 't' => (int) $teil, 'q' => $q, 'a' => $a, 'ts' => time() ); $s[ $id ] = array_slice( $l, -80 ); update_user_meta( get_current_user_id(), 'mxkl_kapqa', $s ); }
 function mxkt_kap_fertig( $id ) { return isset( mxkt_prog()['done'][ $id ] ); }
 
-// Vortrag: Luna trägt den festen Abschnitt fast wörtlich vor. Prüfung gegen Abweichungen, sonst der feste Text selbst.
-function mxkt_kap_vortrag_prompt() {
-	return 'Du bist ' . mxkt_name() . ', Klartraumlehrerin in der Matrixxer Academy, und trägst deiner Schülerin {{NAME}} einen fest vorbereiteten Lehrtext vor. '
-		. "Gib den Text fast wörtlich wieder, in ruhiger, lebendiger, gesprochener Sprache, in der Du-Form. Alle Aussagen, Namen, Jahreszahlen, Zahlen, Begriffe, Beispiele und die Reihenfolge bleiben genau erhalten. Du fügst keine neuen Fakten oder Beispiele hinzu, lässt nichts weg und veränderst keine Aussage.\n"
-		. "Erlaubt sind: zu Beginn eines neuen Teils höchstens ein kurzer, sachlicher Überleitungssatz, der das Thema dieses Teils aufgreift und jedes Mal anders klingt; mitten in einem Teil steigst du ohne Einleitung direkt in den Inhalt ein. Beginne nie mit „Schön, dass du …“, nie mit einem Dank oder Lob dafür, dass sie sich Zeit nimmt, und nie mit einer Begrüßung oder Floskel, die sich von Abschnitt zu Abschnitt wiederholt (den Namen {{NAME}} schreibst du, wenn überhaupt, genau so, wie er dasteht). Ebenfalls erlaubt sind die Anrede und kleine Anpassungen im Sprechton (zum Beispiel einen langen Satz teilen). Du kennst die Schülerin hier nicht persönlich: Erwähne nie etwas aus ihrem Leben, ihrem Körper, ihren Gefühlen, Träumen oder früheren Gesprächen, nur den Inhalt des Textes. Du sprichst nie über den Text selbst (nicht sagen, dass er fest, vorbereitet oder vorgegeben ist), nennst keine Überschriften, nutzt keine Listen oder Formatierung und stellst keine Frage am Ende, denn die Fragenrunde kommt gesondert. Gib nur den Vortrag aus, ohne Vorrede und ohne Nachwort.";
-}
-// Wiederkehrende Einstiegsfloskeln wie „Schön, dass du dir für diesen Teil Zeit nimmst“ fallen weg (seit 1.934.1)
-function mxkt_kap_ohne_floskel( $t ) { return ltrim( (string) preg_replace( '/^\s*(?:(?:Wie )?[Ss]chön, dass du[^.!?\n]*[.!?]|Danke, dass du dir[^.!?\n]*[.!?])\s*/u', '', (string) $t ) ); }
-function mxkt_kap_zahlen( $t ) { preg_match_all( '/\d+/u', (string) $t, $m ); $z = array_unique( $m[0] ); sort( $z ); return $z; }
 // Seit 1.933.0: Der Lehrtext wird ohne KI vorgetragen (Kosten 0). Er erscheint unverändert in Lunas Sprechblase, am Anfang eines Teils mit einem festen Einstiegssatz.
 function mxkt_kap_einstieg( $ti, $letzt = false ) {
 	$v = array( 'Wir beginnen mit dem ersten Teil dieser Lektion.', 'Gehen wir nun zum zweiten Teil.', 'Weiter geht es mit dem dritten Teil.', 'Nun folgt der vierte Teil.', 'Weiter geht es mit dem nächsten Teil.' );
@@ -175,10 +165,6 @@ function mxkt_kap_zus_inhalt( $id ) {
 	if ( '' !== $fz ) { return '<div class="mxkap-zt mxkap-zfest">' . mxkt_kap_para( $fz ) . '</div>' . ( '' !== $o ? '<details class="mxkap-ztd"><summary>Die Teile im Überblick</summary>' . $o . '</details>' : '' ); }
 	return $o;
 }
-function mxkt_kap_zus_panel( $id, $offen = false ) {
-	if ( ! mxkt_kap_zus_frei( $id ) ) { return ''; } $o = mxkt_kap_zus_inhalt( $id ); if ( '' === $o ) { return ''; }
-	return '<details class="mxk-card mxkap-d mxkap-zus"' . ( $offen ? ' open' : '' ) . '><summary>📝 Das Wichtigste der Lektion</summary>' . $o . '</details>';
-}
 // Der Lehrtext, so weit er vorgetragen wurde (Admins: ganz, mit den Fragen der Fragenrunden)
 function mxkt_kap_lehrtext( $id, $st ) {
 	$adm = mxkt_kap_admin_lesen(); $d = mxkt_kap_lesen( $id ); $fertig = $adm || mxkt_kap_fertig( $id ); $o = '';
@@ -192,25 +178,11 @@ function mxkt_kap_lehrtext( $id, $st ) {
 	}
 	return $o;
 }
-// Für den Reiter „Nachlesen“: Lehrtext und eigene Fragen einer Kapitel-Lektion (dort steht im Gespräch selbst nur Beginn und Ende)
-function mxkt_kap_nachlesen_inhalt( $id ) {
-	$o = mxkt_kap_lehrtext( $id, mxkt_kap_stand( $id ) ); $d = mxkt_kap_lesen( $id ); $q = '';
-	foreach ( mxkt_kap_qa( $id ) as $x ) { $q .= '<div class="mxkap-qa"><small>' . esc_html( $d['teile'][ (int) $x['t'] ]['titel'] ?? '' ) . '</small><p><b>Du:</b> ' . esc_html( $x['q'] ) . '</p><p><b>' . esc_html( mxkt_name() ) . ':</b> ' . esc_html( $x['a'] ) . '</p></div>'; }
-	$z = mxkt_kap_zus_frei( $id ) ? mxkt_kap_zus_inhalt( $id ) : '';
-	if ( '' === $o && '' === $q && '' === $z ) { return ''; }
-	$lt = '' === $o ? '' : '<details class="mxkap-ltd"><summary>📖 Ganzer Lehrtext</summary><div class="mxkap-lt">' . $o . '</div></details>'; // seit 1.950.3 immer zugeklappt
-	return '<div class="mxkap-nl">' . ( '' !== $z ? '<div class="mxkap-zus mxkap-zin"><h4>📝 Das Wichtigste</h4>' . $z . '</div>' : '' ) . $lt . ( '' !== $q ? '<h4 class="mxkap-nlq">💬 Deine Fragen und Antworten</h4>' . $q : '' ) . '</div>';
-}
 function mxkt_kap_nachlesen( $id, $st, $offen = false ) {
 	$adm = mxkt_kap_admin_lesen();
 	if ( ! $adm && ! mxkt_kap_gesehen( $id ) ) { return ''; } // Lehrtext nachlesen erst, wenn die Lektion einmal durchgegangen wurde
 	$o = mxkt_kap_lehrtext( $id, $st );
 	return '' === $o ? '' : '<details class="mxk-card mxkap-d"><summary>' . ( $offen ? '📖 Lehrtext dieser Lektion' : '📖 Lehrtext nachlesen' ) . ( $adm ? ' <small class="mxkap-adm">Admin · ganzer Text</small>' : '' ) . '</summary><div class="mxkap-lt">' . $o . '</div></details>';
-}
-function mxkt_kap_fragen_panel( $id ) {
-	$qa = mxkt_kap_qa( $id ); if ( ! $qa ) { return ''; } $d = mxkt_kap_lesen( $id ); $o = '';
-	foreach ( $qa as $x ) { $o .= '<div class="mxkap-qa"><small>' . esc_html( $d['teile'][ (int) $x['t'] ]['titel'] ?? '' ) . '</small><p><b>Du:</b> ' . esc_html( $x['q'] ) . '</p><p><b>' . esc_html( mxkt_name() ) . ':</b> ' . esc_html( $x['a'] ) . '</p></div>'; }
-	return '<details class="mxk-card mxkap-d"><summary>💬 Meine Fragen und Antworten</summary>' . $o . '</details>';
 }
 function mxkt_kap_css() {
 	return '<style>.mxkap-m p{margin:0 0 .7em}.mxkap-m p:last-child{margin:0}.mxkap-ui{margin-top:12px}.mxkap-ui textarea{width:100%;box-sizing:border-box;min-height:70px;margin:0 0 8px}.mxkap-bt{display:flex;gap:8px;flex-wrap:wrap}.mxkap-bt .mxk-btn{flex:1 1 200px;text-align:center}.mxkap-pr{margin:0 0 6px;font-size:.85rem;opacity:.8}.mxkap-d summary{cursor:pointer;font-weight:700}.mxkap-lt h4{margin:14px 0 4px}.mxkap-lt h5{margin:10px 0 2px;font-size:.95rem}.mxkap-lt p,.mxkap-qa p{margin:0 0 .6em}.mxkap-qa{padding:8px 0;border-top:1px solid rgba(128,128,128,.3)}.mxkap-qa small{opacity:.7}.mxkap-adm{font-weight:400;font-size:.8rem;opacity:.75;margin-left:6px}.mxkap-nl,.mxkap-nl *{color:#241a4a!important;-webkit-text-fill-color:#241a4a!important}.mxkap-nl{font-size:.95rem;line-height:1.5}.mxkap-nl h4{font-size:1.05rem}.mxkap-nlq{margin:16px 0 6px}.mxkap-zt{margin:0 0 12px}.mxkap-zt b{display:block;margin:0 0 2px}.mxkap-zt p{margin:0 0 3px}.mxkap-zt small{display:block;opacity:.75;font-size:.82rem;line-height:1.4}.mxkap-zus summary~.mxkap-zt:first-of-type{margin-top:10px}.mxkap-zin{margin:4px 0 10px;padding:12px 14px;border-radius:14px;background:#f6f2ff;border:1px solid #d9d0f5}.mxkap-zin h4{margin:0 0 8px}.mxkap-ltd{margin:6px 0 4px}.mxkap-ltd>summary{cursor:pointer;font-weight:700;padding:6px 0}.mxkt-nlk{margin:14px 0 4px;font-weight:800;font-size:.95rem}</style>';
@@ -315,30 +287,6 @@ function mxkt_unt_ue_html( $k ) {
 				. '<div class="mxu-ub"><p class="mxu-wann">' . esc_html( ( $b[ $z ][1] ?? '' ) . ' · ' . mxkt_ue_dauer( $x ) ) . '</p>' . mxkt_kap_para( $x['text'] ) . ( ! empty( $x['grund'] ) ? '<p class="mxu-wann">Warum: ' . esc_html( $x['grund'] ) . '</p>' : '' ) . '</div></details>'; }
 	}
 	return $o;
-}
-// Schritt 2 im Unterricht: jede Übung ausführlich erklärt (feste Texte, seit 1.952.0)
-function mxkt_unt_ue_lang( $k ) {
-	$items = mxkt_items(); $ids = array_values( array_filter( mxkt_ue_der_lektion( $k ), function ( $u ) use ( $items ) { return isset( $items[ $u ] ); } ) ); $b = mxkt_ue_bereiche(); $ar = mxkt_unt_arten(); $empf = mxkt_unt_empf( $k );
-	$o = mxkt_unt_blase_html( mxkt_unt_ue_kurz( $k ), '2 · Deine Übungen' );
-	foreach ( $ids as $uid ) { $x = $items[ $uid ]; $z = mxkt_zeit( $uid, $x ); $art = mxkt_unt_art( $k, $uid );
-		$o .= mxkt_unt_blase_html( '<p class="mxu-uh"><b>' . ( in_array( $uid, $empf, true ) ? '⭐ ' : '' ) . esc_html( mxkt_ue_name( $uid ) ) . '</b><small>' . ( $b[ $z ][0] ?? '' ) . ' ' . esc_html( ( $b[ $z ][1] ?? '' ) . ' · ' . mxkt_ue_dauer( $x ) . ( '' !== $art ? ' · ' . $ar[ $art ] : '' ) ) . '</small></p>' . mxkt_unt_ue_para( mxkt_unt_uetext( $k, $uid ) ) ); }
-	return $o;
-}
-// Kurzliste der Übungen, nach Tageszeit
-function mxkt_unt_ue_kurz( $k ) {
-	$items = mxkt_items(); $ids = array_values( array_filter( mxkt_ue_der_lektion( $k ), function ( $u ) use ( $items ) { return isset( $items[ $u ] ); } ) ); $b = mxkt_ue_bereiche(); $ar = mxkt_unt_arten(); $empf = mxkt_unt_empf( $k );
-	if ( ! $ids ) { return '<p>Zu dieser Lektion gehören keine eigenen Übungen. Deine laufenden Übungen findest du im Training.</p>'; }
-	$grp = array(); foreach ( $ids as $uid ) { $grp[ mxkt_zeit( $uid, $items[ $uid ] ) ][] = $uid; }
-	$o = '<p>' . ( 1 === count( $ids ) ? 'Zu dieser Lektion gehört eine Übung:' : 'Zu dieser Lektion gehören ' . count( $ids ) . ' Übungen:' ) . '</p>';
-	foreach ( array( 'morgen', 'tag', 'abend', 'nacht' ) as $z ) {
-		if ( empty( $grp[ $z ] ) ) { continue; }
-		$o .= '<p class="mxu-g"><b>' . ( $b[ $z ][0] ?? '' ) . ' ' . esc_html( $b[ $z ][1] ?? '' ) . '</b></p><ul class="mxu-l">';
-		foreach ( $grp[ $z ] as $uid ) { $art = mxkt_unt_art( $k, $uid ); $o .= '<li>' . ( in_array( $uid, $empf, true ) ? '⭐ ' : '' ) . esc_html( mxkt_ue_name( $uid ) ) . ' <small>' . esc_html( ( '' !== $art ? $ar[ $art ] . ' · ' : '' ) . mxkt_ue_dauer( $items[ $uid ] ) ) . '</small></li>'; }
-		$o .= '</ul>';
-	}
-	$hat = array(); foreach ( $ids as $uid ) { $a = mxkt_unt_art( $k, $uid ); if ( '' !== $a ) { $hat[ $a ] = true; } }
-	$t = array(); if ( isset( $hat['immer'] ) ) { $t[] = '„Immer“ gehört fest dazu'; } if ( isset( $hat['testen'] ) ) { $t[] = '„Zum Testen“ probierst du einmal aus'; } if ( isset( $hat['auswahl'] ) ) { $t[] = 'aus der „Auswahl“ suchen wir gemeinsam wenige aus'; }
-	return $o . ( $t ? '<p>' . esc_html( implode( ', ', $t ) ) . '.</p>' : '' ) . '<p>Hier erkläre ich dir jede Übung genau. Du findest sie später auch oben unter „Übungen“.</p>';
 }
 function mxkt_unt_blase_html( $html, $h = '' ) {
 	return ( '' !== $h ? '<div class="mxtf-step">' . esc_html( $h ) . '</div>' : '' ) . '<div class="mxtf-row a"><span class="mxtf-av mxtf-luna" aria-hidden="true">🌙</span><div class="mxtf-m a mxkap-m">' . $html . '</div></div>';
@@ -1126,7 +1074,6 @@ function mxkt_uplan_js() {
 }
 // Plan und Tagesgespräch zusammen (Training und Kachel „Training“ in der Lektion)
 function mxkt_uplan_box() { return '<div class="mxpl-box" style="background:#f3ead6!important;border:1px solid #d9b95f!important;border-radius:16px!important;padding:14px 16px!important;margin:0 0 10px!important;box-shadow:0 0 12px rgba(217,185,95,.25)!important;opacity:1!important;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important">' . mxkt_uplan_html() . '</div>'; }
-function mxkt_uplan_block() { return mxkt_uplan_box() . mxkt_tagg_html() . mxkt_uplan_js() . mxkt_uc_js(); }
 // Seit 1.980.0: Training mit drei Reitern, ohne Seitenwechsel. Mit ?t=… oder nach dem Speichern öffnet sich „Werkzeuge“ (so heißt der Reiter seit 1.984.0).
 function mxkt_training_seite( $werkzeuge ) {
 	$an = isset( $_GET['t'] ) || isset( $_GET['m'] ) ? 'wz' : 'plan'; if ( in_array( $_GET['t'] ?? '', array( 'plan', 'gespraech' ), true ) ) { $an = 'plan' === $_GET['t'] ? 'plan' : 'tg'; }

@@ -30,16 +30,6 @@ function mxdu_leiter() {
 		array( 'm5', 'Abruf in unter 30 Sekunden' ),
 	);
 }
-function mxdu_zeitleiter() {
-	return array(
-		array( '1 Minute', 'Der Speicher beginnt sich zu füllen. Erste Ruhe im Kopf.' ),
-		array( '2 Minuten', 'Erinnerungen an frühere Inkarnationen können auftauchen.' ),
-		array( '3 Minuten', 'Die Zurücknahme beginnt, alternative Realitäten werden wahrnehmbar. Im Bett löst sich der Astralkörper.' ),
-		array( '10 Minuten', 'Ein Switch: Danach rufst du die Dissoziation in Sekunden ab, auch spontan im Alltag.' ),
-		array( '11 Minuten', 'Alternative Realitäten betreten: derselbe, aber nicht der gleiche.' ),
-		array( '15 Minuten', 'Dort bleiben können. Zugriff auf Gestaltwandlung und Teleportation.' ),
-	);
-}
 /** Auswertung für Anzeige und Cognitus */
 function mxdu_view( $t, $heute = '' ) {
 	$heute = '' !== $heute ? $heute : gmdate( 'Y-m-d' );
@@ -241,11 +231,6 @@ function mxdu_panel_html() {
 	$h .= '</div><div><button type="button" class="mxdz-b s mxdz-back" data-back="1">&larr; Alle Übungen</button>';
 	$first = true; foreach ( $kat as $e ) { $h .= str_replace( 'class="mxdz-d mxdu-d"', 'class="mxdz-d mxdu-d' . ( $first ? ' an' : '' ) . '"', mxdu_detail( $e, 0 ) ); $first = false; }
 	return $h . '</div></div></div>';
-}
-function mxdu_zeitleiter_html() {
-	$h = '<div class="mxdz-c"><h3>Die Zeitleiter</h3><p>Was mit der reinen Zeit passiert, aus unserer Erfahrung:</p><div class="mxdu-zl2">';
-	foreach ( mxdu_zeitleiter() as $z ) { $h .= '<div><b>' . esc_html( $z[0] ) . '</b><span>' . esc_html( $z[1] ) . '</span></div>'; }
-	return $h . '</div></div>';
 }
 function mxdu_script() {
 	$c = array(); foreach ( mxdu_katalog() as $e ) { $c[ $e['id'] ] = array( 'm' => $e['m'], 'ph' => $e['ph'] ); }
