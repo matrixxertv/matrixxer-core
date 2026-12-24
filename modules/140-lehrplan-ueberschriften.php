@@ -26,7 +26,7 @@ function mxlp_daten() {
 		$s = mxew_stufen(); $t = function ( $a ) use ( $s ) { $l = array(); foreach ( $a as $i ) { if ( isset( $s[ $i ] ) ) { $l[] = (string) $s[ $i ][0]; } } return $l; };
 		$o['erwachen'] = array(); $kn = 0;
 		foreach ( mxew_ordnung() as $ki => $k ) { $o['erwachen'][] = array( 0 === $ki ? 'Startwoche (7 Tage)' : 'Kapitel ' . ( ++$kn ) . ': ' . $k[0], $t( $k[1] ) ); }
-		$o['erwachen'][] = array( 'Runde 4: Meisterrunde (öffnet nach Abschluss aller Kapitel und Runden)', array() );
+		$o['erwachen'][] = array( 'Runde 4: Meisterrunde (öffnet nach Teil 3 der Rekapitulation)', array() );
 	}
 	return $o;
 }

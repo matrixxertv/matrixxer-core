@@ -174,7 +174,7 @@ pruefe( $ok && mxew_nr( 41 ) === mxew_nr( 18 ) + 1 && mxew_nr( 19 ) === mxew_nr(
 $st = mxew_stufen(); $h = mxew_html();
 pruefe( isset( $st[45], $st[46] ) && '' === $st[45][2] && '' === $st[46][2] && mxew_nr( 45 ) === mxew_nr( 26 ) + 1, 'Weiterführend: zwei Lesestufen ohne Übung am Schluss' );
 $seg = substr( $h, strpos( $h, 'data-d="45"' ), strpos( $h, 'data-d="46"' ) - strpos( $h, 'data-d="45"' ) ); pruefe( false !== strpos( $h, 'nur zum Lesen' ) && false === strpos( $seg, 'Deine Übung' ) && false === strpos( $seg, 'Heute geübt' ) && false !== strpos( $seg, 'data-rc="r45_1"' ), 'Lesestufen zeigen keine Übung und keine Praxis-Tage' );
-pruefe( false !== strpos( $st[46][1], 'kein Versprechen' ) && false === stripos( $st[46][1], 'ärztlich' ), 'Körper-Idee als Sichtweise, kein Versprechen' );
+pruefe( false === strpos( $st[46][1], 'kein Versprechen' ) && false !== strpos( $st[46][1], 'Im Alltag versorgst du deinen Körper weiter gut' ) && false === stripos( $st[46][1], 'ärztlich' ), 'Körper-Idee als Sichtweise, kein Versprechen' );
 // Seit 1.789.0: Runde 2 und 3 pro Stufe, sichtbar und gesperrt
 $rn = mxew_runden(); $ok = true; foreach ( range( 5, 10 ) as $i ) { foreach ( array( 2, 3 ) as $k ) { if ( ! isset( $rn[ $i ][ $k ] ) || 4 !== count( $rn[ $i ][ $k ] ) || '' === $rn[ $i ][ $k ][3] ) { $ok = false; } } }
 pruefe( $ok, 'Stufen 5 bis 10 haben Runde 2 und 3 mit Titel, Hinweis, Text und Übung' );
@@ -244,7 +244,7 @@ $GLOBALS['MXT_ADMIN'] = false;
 
 // Meisterrunde (Runde 4) als gesperrter Eintrag sichtbar (1.797.0)
 $GLOBALS['MXT_ADMIN'] = false; $h = mxew_html();
-pruefe( false !== strpos( $h, 'data-w="m4"' ) && false !== strpos( $h, 'data-d="m4"' ) && false !== strpos( $h, 'Öffnet nach Abschluss aller Kapitel mit allen Runden' ) && false !== strpos( $h, 'Warum erst dann?' ), 'Meisterrunde im Kurs sichtbar mit Hinweis und Begründung' );
+pruefe( false !== strpos( $h, 'data-w="m4"' ) && false !== strpos( $h, 'data-d="m4"' ) && false !== strpos( $h, 'die ersten drei Teile der Rekapitulation geschafft' ) && false !== strpos( $h, 'Warum erst dann?' ), 'Meisterrunde im Kurs sichtbar mit Hinweis und Begründung' );
 pruefe( false === strpos( $h, 'class="mxew-av" data-auf' ), 'Admin-Ansehen-Knopf hat nicht die Avatar-Klasse' );
 
 // Kurs-Menü als Baum: Kapitel, Lektion, Runden, mit grünem Haken (1.798.0)
@@ -414,6 +414,26 @@ $r = ew( 'chat', array( 'k' => 'w1', 'msg' => 'Hallo', 'date' => '2026-12-12' ) 
 $r = ew( 'save', array( 'i' => 61, 'act' => 'zaehl', 'date' => '2026-12-12', 'dl' => 1 ) ); pruefe( $r && ! $r['success'], 'Ohne Bestätigung kein Speichern' );
 $GLOBALS['MXT_ADMIN'] = true; $h = mxew_html(); pruefe( false !== strpos( $h, 'data-tabs="1" style="display:none"' ), 'Reiter versteckt bis zur Bestätigung' );
 $r = ew( 'bereit', array() ); pruefe( $r && $r['success'], 'Bestätigung speichern' ); $h = mxew_html(); pruefe( false === strpos( $h, 'data-tabs="1" style="display:none"' ) && false === strpos( $h, 'data-bereit="1"' ), 'Nach Bestätigung Reiter sichtbar, Knopf weg' );
+// Ablauf seit 1.1004.0: Weitermachen führt nie auf eine gesperrte Stufe, Praxis-Tage bleiben gezählt, Lesestufen zuletzt
+$svm = $GLOBALS['MXT_META'][1]; $GLOBALS['MXT_ADMIN'] = false; update_user_meta( 1, 'mxew_bereit', 1 ); update_user_meta( 1, 'mxew_tage', array() ); update_user_meta( 1, 'mxew_k', array() ); update_user_meta( 1, 'mxew_w0', array() ); update_user_meta( 1, 'mxew_s', array() );
+$ok = true; $weg = array(); $schritte = 0; $w0d = array(); foreach ( range( 1, 7 ) as $q ) { $w0d[ $q ] = '2026-01-0' . $q; }
+pruefe( 20 === mxew_ziel()['id'], 'Ziel am Anfang: Startwoche' );
+update_user_meta( 1, 'mxew_w0', $w0d ); update_user_meta( 1, 'mxew_s', array( 20 => array( 'r' => 1, 'd' => array() ) ) );
+pruefe( ! mxew_stufe_frei( 45 ) && 7 === count( mxew_praxistage() ), 'Nach der Startwoche: Lesestufen zu, sieben Praxis-Tage gezählt' );
+while ( 'm4' !== mxew_ziel()['art'] && $schritte++ < 200 ) {
+	$z = mxew_ziel(); if ( ! mxew_stufe_frei( $z['id'] ) || mxew_stufe_frei( 45 ) ) { $ok = false; break; }
+	if ( 'kap' === $z['art'] ) { $K = mxew_get( 'mxew_k' ); $K[ mxew_kap_von( $z['id'] ) ] = array( 'ok' => 1 ); update_user_meta( 1, 'mxew_k', $K ); continue; }
+	$S = mxew_get( 'mxew_s' ); $S[ $z['id'] ] = array( 'r' => (int) ( $S[ $z['id'] ]['r'] ?? 0 ) + 1, 'd' => array() ); update_user_meta( 1, 'mxew_s', $S );
+}
+pruefe( $ok && 'm4' === mxew_ziel()['art'] && 101 === $schritte - 0 && mxew_stufe_frei( 45 ) && mxew_meister_frei(), 'Ganzer Weg: jedes Ziel ist offen, am Ende Meisterrunde und Lesestufen (' . $schritte . ' Schritte)' );
+$sum = 7; foreach ( mxew_ordnung() as $kn => $k ) { if ( mxew_kap_pflicht( $kn ) ) { foreach ( $k[1] as $i ) { for ( $q = 1; $q <= mxew_soll_runden( $i ); $q++ ) { $sum += mxew_tage_soll( $i, $q ); } } } }
+pruefe( $sum > 640 && $sum < 720 && false !== strpos( mxew_hart_html(), 'fast zwei Jahre' ), 'Dauer auf der Startseite passt zu den Praxis-Tagen (' . $sum . ')' );
+$tg = array_map( function ( $n ) { return sprintf( '2026-02-%02d', $n ); }, range( 1, 7 ) ); update_user_meta( 1, 'mxew_s', array( 20 => array( 'r' => 1, 'd' => array() ), 5 => array( 'r' => 0, 'd' => $tg ) ) );
+$r = ew( 'save', array( 'i' => 5, 'act' => 'runde' ) ); pruefe( $r && $r['success'] && 14 === count( mxew_praxistage() ) && 14 === count( $r['data']['stand']['tage'] ) && 5 === $r['data']['stand']['ziel']['id'], 'Praxis-Tage bleiben nach dem Rundenabschluss erhalten' );
+$GLOBALS['MXT_ANTWORTEN'] = array( 'A.' ); update_user_meta( 1, 'mxew_s', array( 20 => array( 'r' => 1, 'd' => array() ), 5 => array( 'r' => 0, 'd' => array( '2026-02-01', '2026-02-02' ) ) ) ); ew( 'chat', array( 'msg' => 'Hallo', 'k' => 'r5_1', 'date' => gmdate( 'Y-m-d' ) ) ); $sys = (string) end( $GLOBALS['MXT_SYSTEM'] );
+pruefe( false !== strpos( $sys, 'Praxis-Tag 3 von 7' ) && false !== strpos( $sys, 'öffnen streng nacheinander' ) && false === strpos( $sys, 'viel Unruhe oder Ärger Stufe' ), 'Cognitus kennt den Praxis-Tag und empfiehlt keine gesperrte Stufe' );
+$h = mxew_html(); pruefe( false === strpos( $h, 'Freien Gespräch' ) && false === strpos( $h, 'nach dem Neuladen' ) && false === strpos( $h, 'Rekapitulation, Runde' ), 'Keine veralteten Hinweise im Kurs' );
+$GLOBALS['MXT_META'][1] = $svm;
 $GLOBALS['MXT_ADMIN'] = $sv_adm;
 // Altlasten: keine Design-Regeln für Klassen, die es im Kurs nicht mehr gibt; die alte Balken-Regel hatte das Textfeld der Meisterprobe zugedeckt
 $css = ''; preg_match_all( '~<style>(.*?)</style>~s', mxew_html(), $cm ); $css = implode( '', $cm[1] );
