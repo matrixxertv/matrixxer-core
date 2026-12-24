@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 function mxlb_quellen() {
 	return array(
 		'logbuch'      => array( 'Logbuch', '📓' ),
-		'nachtjournal' => array( 'Nachtjournal', '🌙' ),
+		'nachtjournal' => array( 'Nachtlabor', '🌙' ),
 		'beobachter'   => array( 'Beobachter', '👁' ),
 		'durchlauf'    => array( 'Deep Dive', '🧭' ),
 		'ruhepol'      => array( 'Ruhepol', '🌿' ),

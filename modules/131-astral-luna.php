@@ -405,7 +405,7 @@ function mxas_html() {
 	$nx = '' !== $akt ? $items[ $akt ]['titel'] : '';
 	$h .= '<div class="mxas-p an" data-p="start"><div class="mxas-c"><h3>Eine Astralreise erleben</h3><p>Luna führt dich in 8 Klassen vom sicheren Zurückkommen über Entspannung, Gedankenstille und Vibration bis zur geführten Reise live. Jede Klasse hat Lektionen, Trainings mit Check-in und am Ende echte Reisen.</p><p><b>Jede Stufe des Lösens zählt: schwer, Wärme, Vibration, Schweben, Teilaustritt, Austritt, Reise.</b></p>'
 		. '<div class="mxas-st"><div><b data-stat="erl">0</b><span>Schritte erledigt</span></div><div><b data-stat="chk">0</b><span>Check-ins</span></div><div><b data-stat="rei">0</b><span>Reisen protokolliert</span></div></div>'
-		. ( '' !== $nx ? '<button type="button" class="mxas-b" data-go="plan:' . esc_attr( $akt ) . '">Weitermachen: ' . esc_html( $nx ) . '</button>' : '' )
+		. ( '' !== $nx ? '<button type="button" class="mxas-b" data-go="plan:' . esc_attr( $akt ) . '">' . ( empty( $p['done'] ) && ! $chat ? 'Beginnen' : 'Weitermachen' ) . ': ' . esc_html( $nx ) . '</button>' : '' )
 		. '<button type="button" class="mxas-b s" data-go="reise:">Reise live starten</button><button type="button" class="mxas-b s" data-go="luna:f">Mit Luna sprechen</button></div></div>';
 	// Lehrplan
 	$h .= '<div class="mxas-p" data-p="plan">' . ( function_exists( 'mxlp_liste_html' ) ? mxlp_liste_html( 'astral' ) : '' ) . '<select class="mxas-sel" id="mxas-sel" aria-label="Lehrplan">';

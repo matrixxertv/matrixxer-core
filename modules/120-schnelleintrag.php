@@ -70,7 +70,7 @@ function mxqe_wahl() {
 		'traum' => array( array( 'traum|nacht', 'Traum (Nacht)', '' ), array( 'klar|nacht', 'Klartraum', 'Du wusstest im Traum, dass du träumst.' ), array( 'traum|mittag', 'Traum (Mittagsschlaf)', '' ) ),
 		'hyp'   => array( array( 'hypno|hyp', 'Hypnagoger Zustand', 'Bilder, Klänge oder Körpergefühle an der Schwelle zum Schlaf.' ), array( 'astral|nacht', 'Astralreise', 'Du hast deinen Körper verlassen.' ), array( 'astral_v|nacht', 'Astral-Übung', 'Du hast den Austritt geübt.' ) ),
 		'rs'    => $rs,
-		'erf'   => array( array( 'lo', 'Logbuch', 'Alltag, Körper und Gefühle' ), array( 'nl', 'Nachtjournal', 'Träume, Klarträume, Astralreisen' ), array( 'se', 'Selbsterkenntnis', 'Aspekte, Trigger, Glaubenssätze' ), array( 'we', 'Medialität', 'Hellsinne, Telepathie, Telekinese' ), array( 'ma', 'Matrix & Realität', 'Reality Switch und Traumzeichen' ) ),
+		'erf'   => array( array( 'lo', 'Logbuch', 'Alltag, Körper und Gefühle' ), array( 'nl', 'Nachtlabor', 'Träume, Klarträume, Astralreisen' ), array( 'se', 'Selbsterkenntnis', 'Aspekte, Trigger, Glaubenssätze' ), array( 'we', 'Medialität', 'Hellsinne, Telepathie, Telekinese' ), array( 'ma', 'Matrix & Realität', 'Reality Switch und Traumzeichen' ) ),
 		'wahr'  => array( array( '', 'Art wählen (freiwillig)', '' ), array( 'Zirbeldrüsenflash', 'Zirbeldrüsenflash', 'Ein kurzer Lichtblitz oder Druck im Kopf, oft mit einem plötzlichen Wissen.' ), array( 'Etwas gesehen', 'Etwas gesehen', '' ), array( 'Etwas gehört', 'Etwas gehört', '' ), array( 'Etwas gespürt', 'Etwas gespürt', '' ), array( 'Vorahnung', 'Vorahnung', '' ), array( 'Anderes', 'Anderes', '' ) ),
 	);
 }
