@@ -530,10 +530,10 @@ function mxan_reise_html() {
 }
 function mxan_nacht_css() { return <<<'CSS'
 <style>
-.mxan-r{min-width:0}.mxan-pane{display:none}.mxan-pane.an{display:block}.mxan-l button.an{border-color:#d9b95f;box-shadow:0 0 14px rgba(217,185,95,.3)}
-.mxan-box h3{margin:0 0 8px}.mxan-box h4{margin:14px 0 6px;color:#2b3a86;font-size:1rem}.mxan-box ul.mxan-wd{margin:6px 0 10px;padding-left:20px}.mxan-box ul.mxan-wd li{margin:3px 0;line-height:1.45}.mxan-box ol.mxan-tr{margin:6px 0 10px;padding-left:22px;line-height:1.55}
+.mxan-r{min-width:0}.mxan-pane{display:none}.mxan-pane.an{display:block}
+.mxan-box h4{margin:14px 0 6px;color:#2b3a86;font-size:1rem}.mxan-box ul.mxan-wd{margin:6px 0 10px;padding-left:20px}.mxan-box ul.mxan-wd li{margin:3px 0;line-height:1.45}.mxan-box ol.mxan-tr{margin:6px 0 10px;padding-left:22px;line-height:1.55}
 .mxan-ck{display:flex!important;gap:8px;align-items:flex-start;margin:6px 0!important;font-weight:600!important;font-size:.92rem!important;color:#1a1740!important}.mxan-ck input{width:20px!important;height:20px!important;flex:none;margin:2px 0 0!important}
-.mxan-cks{margin:4px 0 8px}.mxan-ok{margin:8px 0 0;font-weight:700;color:#2b3a86;white-space:pre-wrap}.mxan-k{font-size:.85rem;color:#3b4fa0;margin:10px 0 0}.mxan-n{color:#3b4fa0}.mxan-st{display:flex;flex-wrap:wrap;gap:6px}
+.mxan-cks{margin:4px 0 8px}.mxan-ok{font-weight:700;color:#2b3a86;white-space:pre-wrap}.mxan-k{font-size:.85rem;color:#3b4fa0}.mxan-n{color:#3b4fa0}.mxan-st{display:flex;flex-wrap:wrap;gap:6px}
 .mxan-erg{margin:8px 0;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #bcc9f5;line-height:1.5}.mxan-gz{display:block;font-size:1.15rem;font-weight:800;color:#2b3a86;margin:2px 0}
 .mxan-sz{margin:10px 0;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #bcc9f5}.mxan-hist{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.mxan-hist span{padding:4px 9px;border-radius:99px;background:#fff;border:1px solid #bcc9f5;font-size:.82rem}
 .mxan-kv{display:flex;align-items:flex-end;gap:3px;height:90px;margin:6px 0 10px;padding:6px;border-radius:12px;background:#fff;border:1px solid #bcc9f5}.mxan-kv i{flex:1;min-height:0;border-radius:3px 3px 0 0;background:transparent}.mxan-kv i.on{background:#d9b95f}.mxan-kv i.ak{background:#8aa0d8}
@@ -542,7 +542,6 @@ function mxan_nacht_css() { return <<<'CSS'
 .mxan-play{position:fixed;inset:0;z-index:2147483000;background:#000;color:#7d7d7d;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}.mxan-play.ganz{background:#9c1410}.mxan-play.ganz *{color:#3a0504}
 .mxan-play .t{max-width:560px;font-size:1.05rem;line-height:1.6;min-height:5em}.mxan-play .c{margin:16px 0;font-size:2.2rem;font-weight:800;letter-spacing:.04em;color:#444}.mxan-play .z{font-size:.8rem;color:#444;margin:0 0 6px}
 .mxan-play button{margin:6px;padding:12px 18px;border-radius:12px;border:1px solid #333;background:#0d0d0d;color:#777;font:inherit;font-weight:700}.mxan-play.ganz button{background:#7d0f0c;border-color:#5a0907}.mxan-play .f{display:none;max-width:420px;width:100%;margin-top:14px;background:#0d0d0d;border:1px solid #333;border-radius:14px;padding:14px;color:#aaa}.mxan-play .f select,.mxan-play .f input{width:100%;margin:8px 0;padding:10px;border-radius:10px;border:1px solid #444;background:#000;color:#ccc;font:inherit}
-@media(max-width:760px){.mxas-t button{flex:1 1 22%}.mxan-l{display:none}}
 </style>
 CSS;
 }

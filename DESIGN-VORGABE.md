@@ -329,3 +329,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.997.1: Academy: 118 Textstellen überarbeitet (Sicht von Nicki & Jonathan, keine Beleg-Hinweise, richtige Wegweiser ins Nachtlabor, einheitliche Zahlen, Stufen heißen in der Dissoziation Tiefen, Studien nachgeprüft).
 - 1.997.2: Academy: Kapitelspalte bleibt am Desktop auch im Website-Rahmen stehen.
 - 1.999.0: Academy: neue Gliederung mit klaren Kapitelnamen, 18 doppelte Lektionen zusammengelegt (151 -> 133), Abgehaktes und alte Links bleiben gültig (mxacd_alias); Texte liegen jetzt in vier Dateien (90a, 90b, 90c, 90f), 90d/90e/90g entfallen. Cognitus: Husserl und Gedankenzahl korrigiert.
+- 1.1006.1: Astralreisen mit Luna: wirkungslose Design-Angaben entfernt (478 -> 461, gemessen auf 7 Breiten in allen Reitern), keine sichtbare Änderung.
