@@ -1093,7 +1093,7 @@ add_action( 'wp_ajax_mxbo_tsave', function () {
 	}
 	wp_send_json_success( array( 'html' => mxbo_t_liste_html( $uid ), 'aus' => mxbo_t_aus_html( $uid ) ) );
 } );
-// Einen Trigger löschen (Kennung „Tag|id“), mitsamt dem Aspektwechsel, der dazu angelegt wurde. Seit 1.1008.0 auch aus der neuen Ansicht (106).
+// Einen Trigger löschen (Kennung „Tag|id“), mitsamt dem Aspektwechsel, der dazu angelegt wurde. Seit 1.1009.0 auch aus der neuen Ansicht (106).
 function mxbo_t_loeschen( $uid, $tid ) {
 	$p = explode( '|', (string) $tid ); $d = preg_replace( '/[^0-9-]/', '', $p[0] ?? '' ); $id = preg_replace( '/[^a-f0-9]/', '', $p[1] ?? '' ); $e = mxtb_eintraege(); $weg = false;
 	if ( '' === $id || empty( $e[ $d ]['trig'] ) || ! is_array( $e[ $d ]['trig'] ) ) { return false; }

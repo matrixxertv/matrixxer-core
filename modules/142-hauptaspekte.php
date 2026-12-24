@@ -44,8 +44,6 @@ function mxha_int_zu( $w ) {
 function mxha_ist_int( $w ) { return '' !== mxha_int_zu( $w ); }
 // Sauberer Name einer integrierten Seite (so, wie er in den Daten steht), sonst ''
 function mxha_int_sauber( $w ) { $a = mxha_int_zu( $w ); return '' === $a ? '' : mxha_int_name( $a ); }
-// Darf $w als Wahl gespeichert werden? Einer der 12 Aspekte oder eine ihrer integrierten Seiten
-function mxha_wahl_ok( $w ) { $w = (string) $w; return in_array( $w, mxha_namen(), true ) || '' !== mxha_int_sauber( $w ); }
 // Alle Wahlmöglichkeiten in fester Reihenfolge, je Aspekt direkt danach seine integrierte Seite (für Dropdowns):
 // array( w => gespeicherter Name, a => Aspekt, i => 1 bei integrierter Seite, l => Beschriftung, e => kurze Erklärung, nr, gr )
 function mxha_wahl_liste() {

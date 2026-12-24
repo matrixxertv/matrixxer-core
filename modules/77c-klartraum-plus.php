@@ -32,15 +32,6 @@ function mxkt2_meldung() { return ''; } // die Meldungen zeigt Heute oben an (ü
 // ---------------------------------------------------------------------------
 function mxkt2_sofort_laeuft() { $p = mxkt_prog(); $it = mxkt_items(); foreach ( mxkt2_sofort_ids() as $id ) { if ( isset( $it[ $id ] ) && ! isset( $p['done'][ $id ] ) && ! in_array( $id, (array) ( $p['aktiv'] ?? array() ), true ) && ( mxkt_aktuell()['id'] ?? '' ) !== $id ) { return false; } } return true; }
 function mxkt2_punkte( $n, $ziel ) { $o = ''; for ( $i = 0; $i < max( $ziel, $n ); $i++ ) { $o .= $i < $n ? '●' : '○'; } return $o; }
-function mxkt2_sofort_html( $kompakt = false ) {
-	$n = mxkt2_woche( '_sofort' ); $heute = ! empty( mxkt_log()[ mxkt2_heute() ]['_sofort'] ); $lauft = mxkt2_sofort_laeuft();
-	$h = '<div class="mk2-k"><b>🚀 Dein Sofort-Pfad</b><span class="mxnm-k">Die wirksamste Technik wartet nicht auf ein späteres Kapitel: <b>2 Nächte pro Woche</b> Wecker nach 5 bis 6 Stunden, 15 Minuten wach, dann MILD („Beim nächsten Traum erkenne ich, dass ich träume“). Morgens kurz die Erinnerung festhalten.</span>'
-		. ( '' !== mxkt_ton_url() ? '<span class="mxnm-k">🎧 <b>Unsere Empfehlung:</b> die Klarheits-Nachtspur, täglich 5 Minuten als Anker und in den Probenächten leise im zweiten Fenster. <a href="' . esc_url( mxkt_heute_url( 'spur' ) ) . '" style="color:inherit">Zur Nachtspur</a> · <a href="' . esc_url( mxkt_heute_url( 'beats' ) ) . '" style="color:inherit">Binaurale Beats</a></span>' : '' )
-		. '<span class="mk2-pt" aria-label="' . (int) $n . ' von 2 Nächten">' . esc_html( mxkt2_punkte( $n, 2 ) ) . ' ' . (int) $n . ' von 2 Nächten in den letzten 7 Tagen</span>';
-	if ( ! $lauft ) { $h .= mxkt2_form( 'mxkt2_sofort_start', array( 't' => 'abend' ), 'Sofort-Pfad starten', 'mxnm-b' ); }
-	$pg = mxkt2_prognose_zeile(); if ( '' !== $pg ) { $h .= $pg; }
-	return $h . '</div>';
-}
 add_action( 'admin_post_mxkt2_sofort_start', function () {
 	mxkt_post_ok(); $p = mxkt_prog(); $it = mxkt_items(); $l = (array) ( $p['aktiv'] ?? array() );
 	foreach ( mxkt2_sofort_ids() as $id ) { if ( isset( $it[ $id ] ) && ! isset( $p['done'][ $id ] ) && ( mxkt_aktuell()['id'] ?? '' ) !== $id && ! in_array( $id, $l, true ) ) { $l[] = $id; } }
@@ -49,9 +40,6 @@ add_action( 'admin_post_mxkt2_sofort_start', function () {
 add_action( 'admin_post_mxkt2_sofort_plan', function () {
 	mxkt_post_ok(); $l = mxkt_log(); $d = mxkt2_heute(); mxkt2_setzen( '_sofort', empty( $l[ $d ]['_sofort'] ) ? 1 : null ); mxkt2_zurueck( 'abend', 'planok' );
 } );
-function mxkt2_start_zeile() {
-	$n = mxkt2_woche( '_sofort' ); return '<p class="mxor-se">🚀 Sofort-Pfad: ' . (int) $n . ' von 2 Nächten diese Woche · <a href="' . esc_url( mxkt_heute_url( 'abend' ) ) . '" style="color:inherit">Heute Nacht planen</a></p>';
-}
 
 // ---------------------------------------------------------------------------
 // 2. Aufwach-Anker: nach jedem Aufwachen erst ein Check, dann still bleiben (falsche Erwachen sind oft der Türöffner)
@@ -156,7 +144,6 @@ if(!window.speechSynthesis)V.style.display="none"})();</script>';
 // ---------------------------------------------------------------------------
 function mxkt2_prog_laden() { $m = get_user_meta( get_current_user_id(), 'mxkl2_prog', true ); $m = is_array( $m ) ? $m : array(); $m['done'] = array_values( (array) ( $m['done'] ?? array() ) ); return $m; }
 function mxkt2_prog_speichern( $m ) { update_user_meta( get_current_user_id(), 'mxkl2_prog', $m ); }
-function mxkt2_prog_orte() { return array( 'Ein großer Bahnhof mit vielen Gleisen', 'Eine endlose Bibliothek', 'Ein Schiff auf ruhiger See', 'Ein Markt in einer fremden Stadt', 'Ein Hochhaus mit vielen Stockwerken', 'Ein Garten mit Glashäusern' ); }
 function mxkt2_prog_veraend() {
 	return array( 'Die Wanduhr tickt, und du bemerkst erst nach einer Weile, dass sich der Sekundenzeiger langsam rückwärts dreht.', 'Die Uhr über der Tür hat plötzlich dreizehn Zahlen, und alle Zeiger laufen rückwärts.', 'Mehrere Gäste sitzen ganz still da und starren dich an, ohne ein einziges Mal zu blinzeln.', 'Als du dich umdrehst, hat sich ein Gast verändert: Er sitzt steif und glatt da, ohne Gesicht, wie eine Schaufensterpuppe.', 'Eine Tasse löst sich von deinem Tablett und schwebt langsam nach oben, als ließe die Schwerkraft nach.', 'Der Tee in deiner Kanne fließt als dünner Strahl aufwärts bis zur Decke.', 'Die Schrift auf der Speisekarte verändert sich, während du sie liest, und alle Gäste sind jetzt Puppen, die sich leise zu dir drehen.', 'Du gehst fast schwebend, und die Fenster zeigen plötzlich ein stilles Meer statt der Straße.' );
 }

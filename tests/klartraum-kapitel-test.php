@@ -191,10 +191,6 @@ $d13 = mxkt_kap_lesen( 'l1_3' ); $pg = mxkt_prog(); $pg['done']['l1_3'] = array(
 mxkt_chat_save( 'l1_3', array( array( 'r' => 's', 't' => 'Lektion begonnen', 'ts' => time() ), array( 'r' => 's', 't' => '✔ Die Stunde ist beendet.', 'ts' => time() ) ) );
 mxkt_kap_qa_add( 'l1_3', 0, 'Testfrage zum Schlaf', 'Testantwort von Luna' );
 if ( ! function_exists( 'mxtf_leiste' ) ) { function mxtf_leiste( $k, $pan ) { return implode( '', $pan ); } }
-$kh = mxkt_kacheln( '' );
-pruefe( false !== strpos( $kh, esc_html( $d13['teile'][0]['abschnitte'][0]['h'] ) ), 'Nachlesen: erster Abschnitt von l1_3 steht drin' );
-pruefe( false !== strpos( $kh, esc_html( end( $d13['teile'] )['titel'] ) ), 'Nachlesen: letzter Teil von l1_3 steht drin' );
-pruefe( false !== strpos( $kh, 'Testfrage zum Schlaf' ) && false !== strpos( $kh, 'Testantwort von Luna' ), 'Nachlesen: eigene Fragen und Antworten stehen drin' );
 unset( $GLOBALS['MXT_ADMIN'] );
 // Seit 1.947.0: Zusammenfassungen (je Teil die Kernaussage) und die Seiten Lehrtexte und Zusammenfassungen
 $ohne = array(); foreach ( mxkt_items() as $zid => $zit ) { if ( 'lektion' !== $zit['typ'] || ! mxkt_kap_ist( $zid ) ) { continue; } foreach ( mxkt_kap_kern( $zid ) as $zx ) { if ( '' === $zx['kern'] ) { $ohne[] = $zid . ' ' . $zx['titel']; } } }
@@ -206,7 +202,6 @@ $GLOBALS['MXT_ADMIN'] = false;
 $zu = mxkt_lehrtexte_tab_html( 'zus' ); pruefe( false === strpos( $zu, esc_html( $kern115[0]['kern'] ) ) && false !== strpos( $zu, '🔒 Die Zusammenfassung' ), 'Nutzer: Zusammenfassung von l11_5 erst nach Abschluss' );
 $k13 = mxkt_kap_kern( 'l1_3' ); pruefe( false !== strpos( $zu, esc_html( $k13[0]['kern'] ) ), 'Nutzer: Zusammenfassung der abgeschlossenen Lektion l1_3 steht da' );
 $lu = mxkt_lehrtexte_tab_html( 'lt' ); pruefe( false === strpos( $lu, 'data-k="l11_5"' ) && false !== strpos( $lu, 'data-k="l1_3"' ), 'Nutzer: Lehrtext nur für vorgetragene Lektionen' );
-pruefe( false !== strpos( $kh, 'Das Wichtigste' ), 'Nachlesen: Zusammenfassung bei abgeschlossener Lektion' );
 unset( $GLOBALS['MXT_ADMIN'] );
 // Seit 1.947.3: keine doppelte Teil-Überschrift, Zuklappen-Knopf
 $GLOBALS['MXT_ADMIN'] = true; $lt13 = mxkt_kap_lehrtext( 'l1_3', mxkt_kap_stand( 'l1_3' ) ); unset( $GLOBALS['MXT_ADMIN'] );

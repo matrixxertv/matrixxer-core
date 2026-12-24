@@ -63,8 +63,8 @@ add_action( 'wp_footer', function () {
 	$cfg = array( 'aj' => admin_url( 'admin-ajax.php' ), 'n' => wp_create_nonce( 'mxmd' ), 'arten' => $arten );
 	?>
 <style id="mxmd-css">
-.mxmd-b{display:inline-flex;align-items:center;gap:4px;margin:3px 0 7px;padding:3px 9px;border:1px solid rgba(201,162,75,.55);border-radius:999px;background:rgba(201,162,75,.12);color:#c9a24b;font-family:inherit;font-weight:600;font-size:12px;line-height:1.3;cursor:pointer;opacity:.75;-webkit-text-fill-color:currentColor}
-.mxmd-b:hover,.mxmd-b:focus{opacity:1;background:rgba(201,162,75,.22)}
+.mxmd-b{display:inline-flex;align-items:center;gap:4px;margin:3px 0 7px;padding:3px 9px;flex:none;width:max-content;max-width:100%;min-height:28px;border:1px solid #8a6a1c;border-radius:999px;background:#fff6dc;color:#5a4208;font-family:inherit;font-size:12px;font-weight:600;line-height:1.3;cursor:pointer;-webkit-text-fill-color:currentColor}
+.mxmd-b:hover,.mxmd-b:focus{background:#ffe9b0;color:#5a4208}
 .mxmd-ov{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(8,6,20,.72)}
 .mxmd-k{width:min(520px,100%);max-height:92vh;overflow:auto;background:#fbf6e8;color:#1c1a2e;border:1px solid #c9a24b;border-radius:18px;padding:20px 20px 16px;box-shadow:0 10px 40px rgba(0,0,0,.5);font-size:15px;line-height:1.5;-webkit-text-fill-color:#1c1a2e}
 .mxmd-k h3{margin:0 0 4px;font-size:1.15rem;color:#1c1a2e!important;-webkit-text-fill-color:#1c1a2e!important}

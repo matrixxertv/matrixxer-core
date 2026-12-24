@@ -178,38 +178,20 @@ function mxab_css() {
 	static $g = false; if ( $g ) { return ''; } $g = true;
 	$t = '#241a4a'; $m = '#5d5290';
 	return '<style>'
-		. '.mxab-hero{background:linear-gradient(160deg,#0f0b1f,#1d1440);border:1px solid #d9b95f;border-radius:18px;padding:18px 16px;margin:0 0 12px;color:#e8e1f7}'
-		. '.mxab-hero small{display:block;color:#cfc3f5;letter-spacing:.04em}.mxab-hero h3{margin:2px 0 4px;font-size:1.3rem;color:#ebd38f}.mxab-hero p{margin:0 0 6px;color:#e8e1f7}'
-		. '.mxab-br{position:relative;height:10px;border-radius:99px;background:#3a2f66;margin:20px 0 8px}.mxab-br i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#b8932f,#ebd38f)}.mxab-br b{position:absolute;top:-6px;width:22px;height:22px;border-radius:50%;background:#ebd38f;border:3px solid #0f0b1f;margin-left:-11px}'
-		. '.mxab-uf{display:flex;justify-content:space-between;gap:10px;font-size:.8rem;color:#cfc3f5}.mxab-hero .mxk-btn{display:block;text-align:center;margin-top:12px}.mxab-satz{margin:10px 0 0!important;font-style:italic;color:#ebd38f!important}'
+		. ''
+		. ''
+		. ''
+		. ''
 		. '.mxab-c{background:#ece6f9;border:1px solid #c4b8ec;border-top:4px solid #d9b95f;border-radius:16px;padding:14px 16px;margin:0 0 12px;color:' . $t . '}.mxab-c h3{margin:0 0 4px;font-size:1.05rem;color:' . $t . '}.mxab-c p,.mxab-c li,.mxab-c td,.mxab-c th,.mxab-c label{color:' . $t . '}.mxab-c .mxab-k{font-size:.82rem;color:' . $m . ';margin:0 0 8px}'
-		. '.mxab-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mxab-g.z2{grid-template-columns:repeat(2,1fr)}'
+		. ''
 		. '.mxab-t{display:block;background:#f8f5fe;border:1px solid #c4b8ec;border-radius:14px;padding:10px 8px;text-align:center;color:' . $t . '!important;text-decoration:none!important;line-height:1.25}.mxab-t b{display:block;font-size:.95rem;color:' . $t . '}.mxab-t small{display:block;font-size:.75rem;color:' . $m . ';margin-top:2px}.mxab-t em{display:block;font-style:normal;font-weight:800;font-size:1.15rem;color:#4a3a8a;margin:2px 0}'
-		. '.mxab-t.on{border-color:#d9b95f;background:#fff8e4}.mxab-bar{height:6px;border-radius:99px;background:#d8cff2;overflow:hidden;margin-top:6px}.mxab-bar u{display:block;height:100%;background:linear-gradient(90deg,#8a63ff,#5b34d1)}'
-		. '.mxab-cols{display:block}@media(min-width:900px){.mxab-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.mxab-g.z3d{grid-template-columns:repeat(3,1fr)}}'
+		. '.mxab-t.on{border-color:#d9b95f;background:#fff8e4}'
+		. '@media(min-width:900px){}'
 		. '.mxab-tab{width:100%;border-collapse:collapse;font-size:.9rem}.mxab-tab th,.mxab-tab td{padding:6px 4px;border-bottom:1px solid #d8cff2;text-align:center}.mxab-tab th:first-child,.mxab-tab td:first-child{text-align:left}'
 		. '.mxab-f input,.mxab-f select{width:100%;margin:0 0 8px;padding:10px;border-radius:12px;border:1px solid #b7a9e3;background:#fff;color:' . $t . '}.mxab-f .mxk-btn{width:100%}'
 		. '</style>';
 }
-function mxab_tage_seit_start() {
-	$p = function_exists( 'mxtf_prog' ) ? mxtf_prog() : array(); $ts = (int) ( $p['done']['ankommen']['ts'] ?? 0 );
-	return $ts ? (int) floor( ( current_time( 'timestamp' ) - $ts ) / DAY_IN_SECONDS ) : -1;
-}
-function mxab_bruecke_prozent() {
-	$st = mxab_start(); $l = mxab_letzte();
-	if ( ! empty( $st['w'] ) && ! empty( $l['w'] ) ) {
-		$s = 0; $n = 0; foreach ( $l['w'] as $k => $v ) { if ( isset( $st['w'][ $k ] ) ) { $s += max( 0, min( 1, ( $v - $st['w'][ $k ] ) / max( 1, 10 - $st['w'][ $k ] ) ) ); $n++; } }
-		if ( $n ) { return (int) round( 100 * $s / $n ); }
-	}
-	$alle = mxtf_sitzungen(); $p = mxtf_prog(); $f = 0; foreach ( $alle as $id => $x ) { if ( isset( $p['done'][ $id ] ) && ! isset( $p['wdh'][ $id ] ) ) { $f++; } }
-	return $alle ? (int) round( 100 * $f / count( $alle ) ) : 0;
-}
 function mxab_mittel( $w ) { return $w ? round( array_sum( $w ) / count( $w ), 1 ) : 0; }
-function mxab_satz_der_woche() {
-	$p = mxtf_prog(); $best = 0; $satz = '';
-	foreach ( (array) $p['neu'] as $id => $s ) { $ts = (int) ( $p['done'][ $id ]['ts'] ?? 0 ); if ( '' !== trim( (string) $s ) && $ts >= $best ) { $best = $ts; $satz = trim( (string) $s ); } }
-	return $satz;
-}
 function mxab_start_html() { return function_exists( 'mxth_html' ) ? mxth_html() : ''; } // seit 1.974.0 Themenauswahl statt Kurs-Übersicht
 function mxab_beweis_html() {
 	if ( ! function_exists( 'mxtf_sitzungen' ) ) { return ''; }
@@ -277,77 +259,7 @@ add_action( 'admin_post_mxab_m_weg', function () {
 // ---------------------------------------------------------------------------
 // Alle Gespräche mit Alma an einem Ort (seit 1.638.0): freie Gespräche, abgeschlossene und laufende Sitzungen
 // ---------------------------------------------------------------------------
-function mxab_gespraeche_items( $max = 80, $nur_frei = false ) {
-	$uid = get_current_user_id(); $roh = array(); $nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma';
-	$meta = function ( $k ) use ( $uid ) { $d = get_user_meta( $uid, $k, true ); return is_array( $d ) ? $d : array(); };
-	$hat_u = function ( $msgs ) { foreach ( (array) $msgs as $m ) { if ( 'u' === ( $m['r'] ?? '' ) ) { return true; } } return false; };
-	$erste = function ( $msgs ) { foreach ( (array) $msgs as $m ) { if ( 'u' === ( $m['r'] ?? '' ) ) { return trim( mb_strimwidth( preg_replace( '/\s+/u', ' ', (string) ( $m['t'] ?? '' ) ), 0, 52, ' …' ) ); } } return ''; };
-	foreach ( $meta( 'mxtf_gespr' ) as $x ) { if ( ! empty( $x['msgs'] ) && $hat_u( $x['msgs'] ) ) { $roh[] = array( 'ts' => (int) ( $x['ts'] ?? 0 ), 't' => $erste( $x['msgs'] ) ?: 'Freies Gespräch', 's' => 'Frei gesprochen mit ' . $nm, 'm' => $x['msgs'] ); } }
-	foreach ( $nur_frei ? array() : $meta( 'mxtf_chats' ) as $runden ) {
-		if ( isset( $runden['msgs'] ) ) { $runden = array( $runden ); }
-		foreach ( (array) $runden as $x ) { if ( ! empty( $x['msgs'] ) ) { $roh[] = array( 'ts' => (int) ( $x['ts'] ?? 0 ), 't' => (string) ( $x['t'] ?? 'Thema' ), 's' => 'Mein Thema', 'm' => $x['msgs'] ); } }
-	}
-	foreach ( $nur_frei ? array() : $meta( 'mxtf_arch' ) as $x ) {
-		if ( empty( $x['msgs'] ) ) { continue; } $dopp = false;
-		foreach ( $roh as $r ) { if ( $r['t'] === (string) ( $x['t'] ?? '' ) && abs( $r['ts'] - (int) ( $x['ts'] ?? 0 ) ) < 300 ) { $dopp = true; break; } }
-		if ( ! $dopp ) { $roh[] = array( 'ts' => (int) ( $x['ts'] ?? 0 ), 't' => (string) ( $x['t'] ?? 'Thema' ), 's' => 'Mein Thema', 'm' => $x['msgs'] ); }
-	}
-	$sitz = function_exists( 'mxtf_sitzungen' ) ? mxtf_sitzungen() : array();
-	foreach ( $nur_frei ? array() : $meta( 'mxtf_sess' ) as $id => $z ) {
-		if ( empty( $z['msgs'] ) || ! $hat_u( $z['msgs'] ) ) { continue; }
-		$ts = 0; foreach ( $z['msgs'] as $m ) { $ts = max( $ts, (int) ( $m['ts'] ?? 0 ) ); }
-		$roh[] = array( 'ts' => $ts ?: time(), 't' => ( $sitz[ $id ]['titel'] ?? (string) $id ), 's' => 'Thema in Arbeit', 'm' => $z['msgs'] );
-	}
-	usort( $roh, function ( $a, $b ) { return $b['ts'] <=> $a['ts']; } );
-	$o = array();
-	foreach ( array_slice( $roh, 0, $max ) as $r ) {
-		$b = '<div class="mxtf-chat" style="max-height:none">';
-		foreach ( (array) $r['m'] as $m ) {
-			$t = (string) ( $m['t'] ?? '' ); if ( '' === $t ) { continue; }
-			$b .= 's' === ( $m['r'] ?? '' ) ? '<p class="mxk-small" style="text-align:center;margin:4px 0">' . esc_html( $t ) . '</p>' : mxtf_bubble( 'u' === ( $m['r'] ?? '' ) ? 'u' : 'a', $t );
-		}
-		$b .= '</div>';
-		$o[] = array( 't' => ( $r['ts'] ? wp_date( 'j.n.', $r['ts'] ) . ' · ' : '' ) . $r['t'], 's' => $r['s'] . ( $r['ts'] ? ', ' . wp_date( 'H:i', $r['ts'] ) . ' Uhr' : '' ), 'g' => ( $nur_frei ? 'Freie Gespräche · ' : '' ) . ( $r['ts'] ? wp_date( 'F Y', $r['ts'] ) : 'Früher' ), 'h' => '<h4 style="margin:0 0 8px">' . esc_html( $r['t'] ) . '</h4>' . $b );
-	}
-	return $o;
-}
 
-// Seit 1.639.0: der Kurs wie im Lehrplan. Links Module und Sitzungen, rechts die ganze Sitzung mit allen Runden, Datum und Lektion.
-function mxab_sitzungen_items() {
-	if ( ! function_exists( 'mxtf_programm' ) ) { return array(); }
-	$uid = get_current_user_id(); $nm = function_exists( 'mxtf_name' ) ? mxtf_name() : 'Alma'; $p = mxtf_prog();
-	$lauf = get_user_meta( $uid, 'mxtf_sess', true ); $lauf = is_array( $lauf ) ? $lauf : array();
-	$prog = mxtf_programm(); $ges = 0; foreach ( $prog as $m ) { $ges += count( $m['sitzungen'] ); }
-	$chat = function ( $msgs ) {
-		$b = '<div class="mxtf-chat" style="max-height:none">';
-		foreach ( (array) $msgs as $m ) {
-			$t = (string) ( $m['t'] ?? '' ); if ( '' === $t ) { continue; }
-			$b .= 's' === ( $m['r'] ?? '' ) ? '<div class="mxtf-step">' . esc_html( $t ) . '</div>' : mxtf_bubble( 'u' === ( $m['r'] ?? '' ) ? 'u' : 'a', $t );
-		}
-		return $b . '</div>';
-	};
-	$o = array(); $mn = 0;
-	foreach ( $prog as $m ) {
-		$mn++; $gt = $mn . '. ' . preg_replace( '/^[^\p{L}\p{N}]+/u', '', (string) $m['titel'] );
-		foreach ( $m['sitzungen'] as $s ) {
-			$id = $s['id']; $d = $p['done'][ $id ] ?? array(); $runden = mxtf_chat_liste( $id, $s['titel'] ); $l = isset( $lauf[ $id ]['msgs'] ) ? $lauf[ $id ]['msgs'] : array();
-			$hatl = false; foreach ( (array) $l as $x ) { if ( 'u' === ( $x['r'] ?? '' ) ) { $hatl = true; } }
-			$n = count( $runden ) + ( $hatl ? 1 : 0 ); $ts = $d['ts'] ?? 0; if ( $runden ) { $e = end( $runden ); $ts = max( (int) $ts, (int) $e['ts'] ); }
-			$st = $hatl ? '💬 läuft' : ( $d ? ( ! empty( $d['skip'] ) ? '✓ übersprungen' : '✅ geschafft' ) : ( $n ? '💬 begonnen' : '⚪ noch nicht gemacht' ) );
-			$sub = $st . ( $n ? ' · ' . $n . ( 1 === $n ? ' Runde' : ' Runden' ) : '' ) . ( $ts ? ' · zuletzt ' . wp_date( 'j.n.Y', (int) $ts ) : '' );
-			$h = '<p class="mxk-small" style="margin:0 0 2px">' . esc_html( $m['titel'] ) . '</p><h4 style="margin:0 0 4px">' . esc_html( $s['titel'] ) . '</h4>'
-				. '<p class="mxk-small" style="margin:0 0 10px">' . esc_html( $sub ) . ( ! empty( $d['n'] ) ? ' · ' . (int) $d['n'] . 'x gemacht' : '' ) . ( isset( $d['vor'], $d['nach'] ) && ( $d['vor'] || $d['nach'] ) ? ' · Gefühl vorher ' . (int) $d['vor'] . ', nachher ' . (int) $d['nach'] : '' ) . '</p>';
-			if ( ! $n ) { $h .= '<p>Dieses Thema hast du noch nicht begonnen. Du findest es unter „Meine Themen“.</p>'; }
-			if ( $hatl ) { $h .= '<h5 style="margin:10px 0 6px">Läuft gerade (noch nicht abgeschlossen)</h5>' . $chat( $l ); }
-			$k = count( $runden );
-			foreach ( array_reverse( $runden, true ) as $i => $x ) {
-				$h .= '<h5 style="margin:14px 0 6px">' . ( $k > 1 ? 'Runde ' . ( $i + 1 ) . ' von ' . $k . ' · ' : '' ) . esc_html( wp_date( 'j. F Y, H:i', (int) $x['ts'] ) ) . ' Uhr</h5>' . $chat( $x['msgs'] );
-			}
-			$o[] = array( 't' => $s['titel'], 's' => $sub, 'g' => $gt, 'h' => $h );
-		}
-	}
-	return $o;
-}
 
 // Seit 1.642.0: eigene Abläufe für Aspekt-Sitzungen und für Ego-Muster
 function mxab_aspekt_ids() { return array( 'inneres-kind', 'beschuetzer', 'antreiber', 'rebell', 'helfer', 'schatten' ); }

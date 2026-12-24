@@ -1,5 +1,5 @@
 <?php
-// Prüfung BaseCamp (1.1008.0): Fehler, die schon einmal da waren, dürfen nicht zurückkommen
+// Prüfung BaseCamp (1.1009.0): Fehler, die schon einmal da waren, dürfen nicht zurückkommen
 $R = dirname( __DIR__ ); $f = 0; $n = 0;
 function pb( $ok, $t ) { global $f, $n; $n++; if ( ! $ok ) { $f++; echo "FEHLER: $t\n"; } }
 $alles = array_merge( glob( $R . '/modules/*.php' ), glob( $R . '/includes/*.php' ) ); $kurz = array();

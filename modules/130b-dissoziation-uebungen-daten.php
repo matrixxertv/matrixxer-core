@@ -1,7 +1,7 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 /**
- * Dissoziation, Reiter Übungen (1.748.0): der Katalog. Alle Übungen des Kurses (Stufe 1 bis 9) stehen hier noch einmal einzeln,
+ * Dissoziation, Reiter Übungen (1.748.0): der Katalog. Alle Übungen des Kurses stehen hier noch einmal einzeln,
  * dazu die Techniken aus der Academy und die neuen Wege (Gegenstand fokussieren, Weiter Blick, Mischpult und mehr).
  * Jeder Eintrag: id, Gruppe, Titel, Kurzbeschreibung, Schritte, Tipp, Timer (Minuten oder Phasen), Stufe im Kurs (0 = nur hier), Neu-Marke, Tags für den Technik-Finder.
  */
@@ -42,7 +42,7 @@ function mxdu_katalog() {
 			array( 'Such dir ein Gespräch aus, im Alltag oder am Tisch.', 'Hör dir beim Sprechen zu: Stimme, Worte, Tempo. Ist das meine Stimme?', 'Sitzt du mit zwei Personen am Tisch, die sich unterhalten, bist du schon in der Beobachterposition. Bemerke das kurze Stocken im Gedankenfluss.' ),
 			'Wenn du dich im Gedankenstrom erwischst, ist das schon der Beobachter.', array( 'stufe' => 2, 'tags' => array( 'wort' ) ) ),
 		mxdu_e( 'kopflos', 'beob', 'Der Kopflos-Blick', 'Eine kleine Übung nach Douglas Harding: Du erkennst in Sekunden, dass du von dort, wo du schaust, kein Gesicht siehst.',
-			array( 'Zeig mit dem Finger auf einen Gegenstand im Raum, dann auf die Wand, dann auf deine Füße.', 'Dreh den Finger langsam zu dir. Zeig auf das, was du von hier aus siehst: dein Gesicht.', 'Schau genau hin, was dort ist. Nur Raum, Farben, der Raum um dich, ohne Kopf. Bleib zwei Minuten dabei.' ),
+			array( 'Zeig mit dem Finger auf einen Gegenstand im Raum, dann auf die Wand, dann auf deine Füße.', 'Dreh den Finger langsam um und zeig auf die Stelle, an der andere dein Gesicht sehen.', 'Schau genau hin: Was siehst du selbst dort? Kein Gesicht, nur Raum, Farben und das, was vor dir liegt. Bleib zwei Minuten dabei.' ),
 			'Mach es mit offenen Augen und lass den Blick weich. Es wirkt jedes Mal anders.', array( 'neu' => 1, 'm' => array( 2, 5 ), 'tags' => array( 'bild', 'koerper' ) ) ),
 		mxdu_e( 'teilen', 'beob', 'Aufmerksamkeit teilen', 'Selbsterinnern nach Gurdjieff: Eine Hälfte der Aufmerksamkeit ist außen, die andere bemerkt dich.',
 			array( 'Spür die Hand oder den Fuß, mit halber Aufmerksamkeit.', 'Mit der anderen Hälfte nimmst du wahr, was vor dir ist: Raum, Licht, Geräusche.', 'Halte beide Richtungen gleichzeitig, sitzend oder gehend, fünf Minuten.' ),
@@ -56,7 +56,7 @@ function mxdu_katalog() {
 
 		// Gedanken anhalten
 		mxdu_e( 'stopp', 'gedank', 'Stopp-Übung', 'Jeden Gedanken stoppen, bevor er sich fortsetzt. Kein Satz wird zu Ende gedacht.',
-			array( 'Eine Woche nur beobachten, ohne dich zu verfangen.', 'Dann dreimal täglich fünf Minuten, jeden Tag eine Minute mehr, bis etwa 20 Minuten.', 'Bei jedem Gedanken innerlich STOPP, schon beim ersten Wort, mit der Zeit noch davor.', 'Kommt ein hartnäckiger Aspekt: „Ich nehme dich ernst, aber erst nach der Übung.“' ),
+			array( 'Zwei Tage nur beobachten, ohne dich zu verfangen.', 'Ab dem dritten Tag dreimal täglich fünf Minuten, jeden Tag eine Minute mehr, bis etwa 20 Minuten.', 'Bei jedem Gedanken innerlich STOPP, schon beim ersten Wort, mit der Zeit noch davor.', 'Kommt ein hartnäckiger Aspekt: „Ich nehme dich ernst, aber erst nach der Übung.“' ),
 			'Alles, was du denken willst, kannst du später noch denken. Wird es zäh, wechsle zu „Vom Stoppen zum Lassen“.', array( 'stufe' => 3, 'm' => array( 5, 10, 20 ), 'tags' => array( 'wort' ) ) ),
 		mxdu_e( 'ohrwurm', 'gedank', 'Ohrwurm abstellen', 'Ein kleiner Test für das Stoppen: Du stoppst auch Melodien.',
 			array( 'Stell dir einen Kassettenrekorder vor.', 'Drück innerlich die Stopptaste, sobald die Melodie läuft.', 'Wiederhole es bei jedem Ohrwurm.' ),
@@ -97,7 +97,7 @@ function mxdu_katalog() {
 			array( 'Stell einen Timer auf eine Minute.', 'Denk kein einziges Wort und kein Bild. Bei jedem Wort beginnst du von vorn.', 'Dann drei Minuten.', 'Schon ein bis drei Minuten reine Zeit sind ein Erfolg.' ),
 			'Misst du mit dem Gedanken-Zähler, siehst du auch Fortschritt, bevor die erste reine Minute klappt.', array( 'stufe' => 4, 'm' => array( 1, 3 ), 'tags' => array( 'wort', 'bild', 'koerper' ) ) ),
 		mxdu_e( 'gong', 'zeit', 'Die Gong-Übung', 'Hilft gegen das Vergessen: Ein Gong im Abstand erinnert dich, dass du gerade dissoziierst.',
-			array( 'Stell die Stille-Sitzung auf zehn Minuten.', 'Der Gong erinnert dich an den Anfang und das Ende.', 'In der Zeit dazwischen bleibst du in der Stille.' ),
+			array( 'Stell die Stille-Sitzung auf zehn Minuten.', 'Wähl bei „Gong dazwischen“ den Abstand, zum Beispiel alle 2 Minuten.', 'Bei jedem Gong merkst du: Ich dissoziiere gerade. War ein Gedanke da, lass ihn los und bleib in der Stille.' ),
 			'Im Alltag kannst du einen Wecker als Gong nehmen.', array( 'stufe' => 4, 'tool' => 'sitzung', 'tags' => array( 'wort', 'bild', 'koerper' ) ) ),
 		mxdu_e( 'blinzeln', 'zeit', 'Dissoziatives Blinzeln', 'Eine unserer wirksamsten Techniken: Beim Blinzeln ist der Gedanke weg.',
 			array( 'Augen schließen, Hände gefaltet auf der Brust.', 'Phase 1 (3 Minuten): jeden Gedanken und jedes Bild sofort wegblinzeln.', 'Phase 2 (3 Minuten): nicht mehr eingreifen und der Ruhe nachspüren.', 'Abwechseln, insgesamt etwa 20 Minuten. Der Timer wechselt die Phasen mit einem Gong.' ),
@@ -116,7 +116,7 @@ function mxdu_katalog() {
 			'Ohrstöpsel helfen, wenn Reize ablenken. Auf Wunsch eine Frequenz aus der Mediathek.', array( 'stufe' => 8, 'm' => array( 5, 10 ), 'tags' => array( 'bild' ) ) ),
 		mxdu_e( 'bilder', 'blick', 'Bilder anhalten: das Zielkreuz', 'Damit nicht nur die Worte, sondern auch die inneren Bilder still werden.',
 			array( 'Schließ die Augen.', 'Stell dir vor, du schwebst 30 Meter vor dem Haus auf Höhe deines Raumes.', 'Du siehst dich von hinten sitzen und richtest ein Zielkreuz auf deinen Rücken.', 'Die Imagination gerät ins Stocken.' ),
-			'Siehst du innerlich keine Bilder, nimm den Gegenstand oder den Weiten Blick statt dessen.', array( 'stufe' => 8, 'm' => array( 5 ), 'tags' => array( 'bild' ) ) ),
+			'Siehst du innerlich keine Bilder, nimm stattdessen den Gegenstand oder den Weiten Blick.', array( 'stufe' => 8, 'm' => array( 5 ), 'tags' => array( 'bild' ) ) ),
 		mxdu_e( 'cafe', 'blick', 'Augen bewegen im Café', 'Eine Alltagsform: Die Augen und Ohren beschäftigen, bis der Verstand loslässt.',
 			array( 'Bewege die Augen schnell hin und her, überall hin, ohne etwas zu fixieren.', 'Beschäftige zusätzlich die Ohren: Geräusche als Ganzes.', 'Bemerke den Moment, in dem die Gedanken stocken.' ),
 			'Das Café ist ein optimaler Raum zum Üben: Alle Sinne sind belegt. Kleine, schnelle Bewegungen genügen.', array( 'stufe' => 8, 'm' => array( 3, 5, 10 ), 'tags' => array( 'bild', 'koerper' ) ) ),
@@ -157,20 +157,20 @@ function mxdu_katalog() {
 			array( 'Setz dich vor eine einfache Fläche, eine Wand oder den Himmel.', 'Fixiere mit starrem Blick einen Punkt, ohne zu blinzeln, 20 bis 30 Sekunden.', 'Achte auf die Ränder deines Gesichtsfeldes: Sie werden grau und lösen sich auf.' ),
 			'Du erlebst, dass das Bild gebaut wird. Das ist ein Hinweis auf die Simulation.', array( 'neu' => 1, 'm' => array( 1 ), 'tags' => array( 'bild' ) ) ),
 		mxdu_e( 'gummihand', 'tiefe', 'Die Gummihand', 'Du erlebst, dass das Gefühl für „mein Körper“ gebaut wird.',
-			array( 'Leg die linke Hand hinter eine Wand oder ein Buch, sodass du sie nicht siehst.', 'Leg eine Gummihand oder einen gefüllten Handschuh sichtbar daneben.', 'Streichle beide Hände mit zwei Pinseln im gleichen Rhythmus, fünf Minuten lang.', 'Achte darauf, wann die falsche Hand zu deiner wird.' ),
+			array( 'Leg die linke Hand hinter eine Wand oder ein Buch, sodass du sie nicht siehst.', 'Leg eine Gummihand oder einen gefüllten Handschuh sichtbar daneben.', 'Lass eine zweite Person beide Hände mit zwei Pinseln an der gleichen Stelle und im gleichen Rhythmus streicheln, fünf Minuten lang. Du schaust nur auf die falsche Hand.', 'Achte darauf, wann die falsche Hand zu deiner wird.' ),
 			'Schlägt jemand danach auf die Gummihand, zuckst du oft zusammen. So stark ist die Illusion.', array( 'neu' => 1, 'm' => array( 5 ), 'tags' => array( 'koerper' ) ) ),
 		mxdu_e( 'spiegel', 'tiefe', 'Das fremde Gesicht im Spiegel', 'Nach dem Forscher Giovanni Caputo: Im schwachen Licht verändert sich das Gesicht, bei vielen auch das Ich-Gefühl.',
 			array( 'Schwaches Licht, eine kleine Lampe seitlich hinter dir. Der Spiegel eine Armlänge entfernt.', 'Schau zehn Minuten ruhig in dein Gesicht, ohne zu fixieren.', 'Du siehst das Gesicht fließen, ältere oder fremde Gesichter. Bleib Beobachter.', 'Danach unbedingt zurückholen: Licht an, Füße spüren, Datum und Ort sagen.' ),
 			'Das passt zu der Wahrnehmung „fremdes Spiegelbild“: Das Gesicht gehört dir nicht.', array( 'neu' => 1, 'm' => array( 10 ), 'zur' => 1, 'tags' => array( 'bild' ) ) ),
 		mxdu_e( 'ganzfeld', 'tiefe', 'Das Ganzfeld', 'Ein gleichmäßiges Sehfeld mit gleichmäßigem Rauschen: Nach 10 bis 20 Minuten entsteht ein Zustand wie die Glocke.',
-			array( 'Schneide zwei Tischtennisbälle in der Mitte durch und leg die Hälften über die geschlossenen Augen.', 'Eine rote Lampe beleuchtet sie gleichmäßig. Dazu weißes Rauschen über Kopfhörer.', 'Lass den Blick weich. Das Bild wird gleichförmig, dann entstehen Bilder oder Weite.', 'Danach zurückholen.' ),
+			array( 'Schneide zwei Tischtennisbälle in der Mitte durch und leg die Hälften über die Augen. Die Augen bleiben darunter offen.', 'Eine rote Lampe beleuchtet sie gleichmäßig. Dazu weißes Rauschen über Kopfhörer.', 'Lass den Blick weich. Das Bild wird gleichförmig, dann entstehen Bilder oder Weite.', 'Danach zurückholen.' ),
 			'Das Sehfeld wird nicht mehr „gebaut“. Der Verstand lässt oft los.', array( 'neu' => 1, 'm' => array( 15, 20 ), 'zur' => 1, 'tags' => array( 'bild', 'koerper' ) ) ),
 		mxdu_e( 'pendeln', 'tiefe', 'Pendeln und Dosieren', 'Wenn es heftig wird: Du gehst nicht mit einem Schlag in die Angst, sondern pendelst in kleinen Dosen.',
 			array( 'Such dir einen sicheren Anker: einen Ort, eine Berührung, einen Gegenstand.', 'Geh einen Atemzug lang auf die Angst zu, spür sie, benenne sie.', 'Geh zurück zum Anker, spür den Boden. Dann wieder ein Stück vor.', 'Wiederhole das, bis die Angst kleiner wird. Ab 7 auf dem Angst-Regler erden.' ),
 			'So gehst du hindurch, ohne in die Überflutung zu kommen.', array( 'neu' => 1, 'm' => array( 5 ), 'tags' => array( 'koerper' ) ) ),
 
 		// Messen und Hilfe (Werkzeuge)
-		mxdu_e( 'startpunkt', 'messen', 'Dein Startpunkt', 'Zwei Fragen: Wie denkst du, und wie lange hältst du ohne Wort durch? Daraus ergeben sich der Einstieg und die Techniken, die zu dir passen.',
+		mxdu_e( 'startpunkt', 'messen', 'Dein Startpunkt', 'Zwei Fragen: Wie denkst du, und wie lange hältst du ohne Wort durch? Daraus ergeben sich die Stufen, die gleich für dich offen sind, und die Techniken, die zu dir passen.',
 			array(), '', array( 'tool' => 'startpunkt' ) ),
 		mxdu_e( 'zaehler', 'messen', 'Gedanken-Zähler', 'Du tippst bei jedem Wort oder Bild. So siehst du Fortschritt, schon bevor die erste reine Minute klappt.',
 			array(), '', array( 'tool' => 'zaehler' ) ),
@@ -210,7 +210,7 @@ function mxdu_empfehlung( $typ, $zeit ) {
 function mxdu_zeichen() {
 	return array(
 		array( 1, 'selbst', 'Selbstbeobachtung, fremde Stimme', 'Du siehst dir zu, deine eigene Stimme kann fremd klingen. Das Alltags-Ich lockert sich.' ),
-		array( 1, 'zaeh', 'Zähflüssiges Denken', 'Du verlierst im Gespräch den Faden oder springst abrupt das Thema. Der Verstand wird langsamer.' ),
+		array( 1, 'zaeh', 'Zähflüssiges Denken', 'Du verlierst im Gespräch den Faden oder wechselst abrupt das Thema. Der Verstand wird langsamer.' ),
 		array( 1, 'distanz', 'Distanz', 'Du identifizierst dich weniger mit Rolle und Problemen. Nach 10 bis 20 Minuten wäre dir egal, wenn die Welt unterginge.' ),
 		array( 1, 'profan', 'Alles wirkt gestellt', 'Menschen sagen einen Text auf, alles ist wie ein Film. Oft Lachen. Das ist die Zurücknahme.' ),
 		array( 1, 'gaensehaut', 'Gänsehaut von innen, Vibrieren', 'Energie wird gespeichert. Es zeigt, dass es arbeitet.' ),
@@ -234,7 +234,7 @@ function mxdu_zeichen() {
 }
 function mxdu_fehler() {
 	return array(
-		array( 'Ständig Gedanken, nichts wird still', 'Zu lang oder zu hart gestartet.', 'Misch mit dem Gedanken-Zähler eine Minute. Wechsle von Stopp zu Blinzeln oder Gegenstand. Zähle Gedichte statt Stille.' ),
+		array( 'Ständig Gedanken, nichts wird still', 'Zu lang oder zu hart gestartet.', 'Miss mit dem Gedanken-Zähler eine Minute. Wechsle von Stopp zu Blinzeln oder Gegenstand. Zähle deine Gedanken, statt Stille zu erzwingen.' ),
 		array( 'Es verkrampft, Druck in Stirn und Kiefer', 'Du stoppst mit Gewalt. Das bringt die Gedanken stärker zurück.', 'Wechsle zu „Vom Stoppen zum Lassen“, zum Weiten Blick oder zum Mischpult. Lass die Hände offen.' ),
 		array( 'Müde, schläfrig', 'Echte Müdigkeit oder die Tarnung des Verstandes.', 'Üben mit offenen Augen, aufrecht, bei Licht, zu einer anderen Tageszeit. Wach-Check: Kannst du danach sagen, was du gesehen und gehört hast?' ),
 		array( 'Wach oder nur weggedämmert?', 'Beides fühlt sich still an.', 'Stille ist klar und weit, Wörter sind scharf, wenn du sie rufst. Dämmern ist weich und verschwommen, du verlierst den Faden.' ),

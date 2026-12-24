@@ -732,24 +732,18 @@ function mxkt_form( $aktion, $felder, $knopf, $cls = 'mxk-btn' ) {
 
 function mxkt_css() {
 	return '<style>.mxkt,.mxkt label,.mxkt summary,.mxkt p,.mxkt li{text-align:left!important}'
-		. '.mxkt .mxkt-kopf{background:linear-gradient(135deg,#1a1048,#3b1f8f 60%,#6a3fe0);border-radius:20px;padding:18px 20px;margin:0 0 14px}.mxkt .mxkt-kopf,.mxkt .mxkt-kopf *{color:#fff!important}.mxkt .mxkt-kopf small{opacity:.85}'
-		. '.mxkt .mxkt-bar{height:10px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;margin:10px 0 4px}.mxkt .mxkt-bar i{display:block;height:100%;background:#f3d27a}'
-		. '.mxkt .mxkt-hub{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}@media(max-width:560px){.mxkt .mxkt-hub{grid-template-columns:1fr}}.mxkt .mxkt-hub a{display:block;padding:14px;border-radius:16px;background:#120c2e;color:#fff!important;text-decoration:none!important;font-weight:700}.mxkt .mxkt-hub a small{display:block;font-weight:400;color:#cfc8ff;margin-top:3px}'
+		. ''
+		. ''
+		. '@media(max-width:560px){}'
 		. '.mxkt .mxkt-akt{border:2px solid #7c4dff}.mxkt .mxkt-tag{display:inline-block;padding:3px 10px;border-radius:999px;background:#efe9ff;color:#4b2fd0;font-size:13px;font-weight:700;margin:0 6px 6px 0}'
 		. '.mxkt .mxkt-ch{display:flex;flex-wrap:wrap;gap:8px}.mxkt .mxkt-ch label{position:relative;cursor:pointer;margin:0}.mxkt .mxkt-ch input{position:absolute;opacity:0;pointer-events:none}.mxkt .mxkt-ch span{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid #b9a6f5;background:#fff;color:#14112b;font-size:15px;min-width:44px;text-align:center}.mxkt .mxkt-ch input:checked+span{background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;border-color:#7c4dff;font-weight:700}'
 		. '.mxkt label.mxkt-l{display:block;font-weight:700;margin:14px 0 6px}.mxkt textarea,.mxkt input[type=number],.mxkt input[type=text],.mxkt input[type=date]{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid #b9a6f5;padding:10px 12px;font:inherit;background:#fff;color:#14112b}.mxkt input[type=number],.mxkt input[type=date]{width:auto;max-width:200px}.mxkt textarea{min-height:70px}'
 		. '.mxkt details.mxkt-m{border-radius:16px;border:1px solid #d9d2f5;background:#faf8ff;color:#14112b;margin:10px 0;padding:0 16px}.mxkt details.mxkt-m[open]{padding-bottom:12px}.mxkt details.mxkt-m>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:14px 0;font-weight:800;font-size:16.5px}.mxkt details.mxkt-m>summary::-webkit-details-marker{display:none}.mxkt details.mxkt-m>summary::after{content:"\25BE";margin-left:auto;transition:transform .2s}.mxkt details.mxkt-m[open]>summary::after{transform:rotate(180deg)}'
-		. '.mxkt .mxkt-it{display:flex;gap:10px;padding:9px 0;border-top:1px solid #e6e0fa}.mxkt .mxkt-it:first-of-type{border-top:0}.mxkt .mxkt-it a{color:#14112b!important;font-weight:700;text-decoration:none!important}.mxkt .mxkt-it small{display:block;color:#5a567a;font-weight:400}'
+		. ''
 		. '.mxkt .mxkt-rang{margin:6px 0;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #d9d2f5}.mxkt .mxkt-rang b{color:#4b2fd0}'
 		. '</style>';
 }
 
-function mxkt_unt_nav( $v ) {
-	$t = array( 'plan' => '🏫 Mein Kurs', 'uebungen' => '🏋 Übungen', 'notizen' => '📌 Erkenntnisse und Sätze', 'lehrer' => '🧑‍🏫 ' . mxkt_name() );
-	$h = '<style>.mxkt-unav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:10px;border-radius:20px;background:linear-gradient(135deg,#2a1670,#5b34d1);box-shadow:0 4px 14px rgba(43,22,112,.35)}.mxkt .mxkt-unav a{flex:1 1 auto;text-align:center;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff!important;font-weight:800;font-size:15px;text-decoration:none!important}.mxkt .mxkt-unav a.on{background:linear-gradient(135deg,#e9cf86,#d4b46a);color:#2a1670!important;border-color:transparent}</style><nav class="mxkt-unav" aria-label="Mein Unterricht">';
-	foreach ( $t as $k => $l ) { $h .= '<a class="' . ( $k === $v ? 'on' : '' ) . '" href="' . esc_url( mxkt_url( array( 'v' => $k ) ) ) . '">' . esc_html( $l ) . '</a>'; }
-	return $h . '</nav>';
-}
 
 // Seit 1.608.0: ein fester Reiter-Kopf (Start, Mit Luna sprechen, Übungen, Mein Unterricht, Nachtlabor). Ein Klick tauscht nur den Inhalt darunter aus, die Seite lädt nicht neu und man bleibt im Luna-Bereich.
 function mxkt_reiter( $v ) {
@@ -816,7 +810,7 @@ function mxkt_dock( $v ) {
 	return $h . '</nav>';
 }
 function mxkt_reiter_css_js() {
-	$c = '<style>html body .mxkt.mxkt.mxkt.mxkt{background:#0b0818!important;border:1px solid #8a7440!important;border-radius:22px!important;padding:16px!important;box-shadow:none!important;box-sizing:border-box}.mxkt .mxkt-gr{margin:0 0 12px}.mxkt .mxkt-gr small{display:block;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important;font-size:13px;margin:0 0 2px}.mxkt .mxkt-gr h2{margin:0;font-size:1.6rem;line-height:1.2;color:#fff!important;-webkit-text-fill-color:#fff!important}.mxkt .mxkt-rt{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px;padding:0;border:0;background:transparent}.mxkt .mxkt-rt a{flex:0 0 auto;display:inline-flex;align-items:center;min-height:0;padding:9px 18px;border-radius:999px;border:1px solid #6b5a30;background:transparent;color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:600;font-size:.95rem;line-height:1.2;text-decoration:none!important}.mxkt .mxkt-rt a.on{background:#d9b95f;border-color:#d9b95f;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important;font-weight:700}.mxkt.mxkt-lade{opacity:.55;pointer-events:none}html body .mxkt.mxkt.mxkt >h2:not(.x),html body .mxkt.mxkt.mxkt >h3,html body .mxkt.mxkt.mxkt >h4,html body .mxkt.mxkt.mxkt >p,html body .mxkt.mxkt.mxkt >small{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}html body .mxkt.mxkt.mxkt .mxkt-gr h2{color:#fff!important;-webkit-text-fill-color:#fff!important}html body .mxkt.mxkt.mxkt .mxkt-kopf{background:transparent!important;border:1px solid #6b5a30!important;box-shadow:none!important}html body .mxkt.mxkt.mxkt .mxkt-kopf,html body .mxkt.mxkt.mxkt .mxkt-kopf *{color:#f3ead2!important;-webkit-text-fill-color:#f3ead2!important}html body .mxkt.mxkt.mxkt .mxkt-bar{background:#3a3050!important}html body .mxkt.mxkt.mxkt .mxkt-bar i{background:#d9b95f!important}html body .mxkt.mxkt.mxkt .mxk-card,html body .mxkt.mxkt.mxkt details.mxkt-m{background:#e4dcf8!important;border:1px solid #e4dcf8!important;border-radius:16px!important;color:#241a52!important}html body .mxkt.mxkt.mxkt .mxk-card *:not(a):not(.mxk-btn):not(button),html body .mxkt.mxkt.mxkt details.mxkt-m *:not(a):not(.mxk-btn):not(button){color:#241a52!important;-webkit-text-fill-color:#241a52!important}html body .mxkt.mxkt.mxkt .mxk-card h3,html body .mxkt.mxkt.mxkt details.mxkt-m>summary{color:#6a4f10!important;-webkit-text-fill-color:#6a4f10!important}html body .mxkt.mxkt.mxkt .mxk-card .mxk-small,html body .mxkt.mxkt.mxkt .mxk-card small,html body .mxkt.mxkt.mxkt details.mxkt-m small{color:#5d5290!important;-webkit-text-fill-color:#5d5290!important}html body .mxkt.mxkt.mxkt .mxk-card a:not(.mxk-btn),html body .mxkt.mxkt.mxkt details.mxkt-m a:not(.mxk-btn){color:#6a4f10!important;-webkit-text-fill-color:#6a4f10!important;text-decoration:underline!important}html body .mxkt.mxkt.mxkt .mxkt-akt{border:2px solid #b8932f!important}html body .mxkt.mxkt.mxkt .mxk-btn,html body .mxkt.mxkt.mxkt a.mxk-btn,html body .mxkt.mxkt.mxkt button.mxk-btn{background:#d9b95f!important;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important;border:1px solid #b8932f!important;text-decoration:none!important;font-weight:800!important}html body .mxkt.mxkt.mxkt .mxk-btn.mxk-btn2{background:transparent!important;color:#241a52!important;-webkit-text-fill-color:#241a52!important;border:1px solid #6a4f10!important}html body .mxkt.mxkt.mxkt textarea,html body .mxkt.mxkt.mxkt input[type=text],html body .mxkt.mxkt.mxkt input[type=number],html body .mxkt.mxkt.mxkt input[type=date]{background:#f6f2ff!important;border:1px solid #b8a9e6!important;color:#241a52!important}html body .mxkt.mxkt.mxkt .mxkt-ch span{border-color:#b8a9e6!important;background:#f6f2ff!important;color:#241a52!important}html body .mxkt.mxkt.mxkt .mxkt-tag{background:#d9cff5!important;color:#241a52!important}html body .mxkt.mxkt.mxkt .mxkt-it{border-top-color:#cdc1ee!important}html body .mxkt.mxkt.mxkt .mxkt-rang{background:#f6f2ff!important;border-color:#b8a9e6!important}@media(max-width:700px){html body .mxkt.mxkt.mxkt.mxkt{padding:12px!important;border-radius:18px!important}.mxkt .mxkt-gr h2{font-size:1.35rem}.mxkt .mxkt-rt{gap:8px}.mxkt .mxkt-rt a{padding:9px 14px;font-size:.88rem}}</style>';
+	$c = '<style>html body .mxkt.mxkt.mxkt.mxkt{background:#0b0818!important;border:1px solid #8a7440!important;border-radius:22px!important;padding:16px!important;box-shadow:none!important;box-sizing:border-box}.mxkt .mxkt-gr{margin:0 0 12px}.mxkt .mxkt-gr small{display:block;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important;font-size:13px;margin:0 0 2px}.mxkt .mxkt-gr h2{margin:0;font-size:1.6rem;line-height:1.2;color:#fff!important;-webkit-text-fill-color:#fff!important}.mxkt .mxkt-rt{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px;padding:0;border:0;background:transparent}.mxkt .mxkt-rt a{flex:0 0 auto;display:inline-flex;align-items:center;min-height:0;padding:9px 18px;border-radius:999px;border:1px solid #6b5a30;background:transparent;color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:600;font-size:.95rem;line-height:1.2;text-decoration:none!important}.mxkt .mxkt-rt a.on{background:#d9b95f;border-color:#d9b95f;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important;font-weight:700}.mxkt.mxkt-lade{opacity:.55;pointer-events:none}html body .mxkt.mxkt.mxkt >h2:not(.x),html body .mxkt.mxkt.mxkt >h3,html body .mxkt.mxkt.mxkt >h4,html body .mxkt.mxkt.mxkt >p,html body .mxkt.mxkt.mxkt >small{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}html body .mxkt.mxkt.mxkt .mxkt-gr h2{color:#fff!important;-webkit-text-fill-color:#fff!important}html body .mxkt.mxkt.mxkt .mxk-card,html body .mxkt.mxkt.mxkt details.mxkt-m{background:#e4dcf8!important;border:1px solid #e4dcf8!important;border-radius:16px!important;color:#241a52!important}html body .mxkt.mxkt.mxkt .mxk-card *:not(a):not(.mxk-btn):not(button),html body .mxkt.mxkt.mxkt details.mxkt-m *:not(a):not(.mxk-btn):not(button){color:#241a52!important;-webkit-text-fill-color:#241a52!important}html body .mxkt.mxkt.mxkt .mxk-card h3,html body .mxkt.mxkt.mxkt details.mxkt-m>summary{color:#6a4f10!important;-webkit-text-fill-color:#6a4f10!important}html body .mxkt.mxkt.mxkt .mxk-card .mxk-small,html body .mxkt.mxkt.mxkt .mxk-card small,html body .mxkt.mxkt.mxkt details.mxkt-m small{color:#5d5290!important;-webkit-text-fill-color:#5d5290!important}html body .mxkt.mxkt.mxkt .mxk-card a:not(.mxk-btn),html body .mxkt.mxkt.mxkt details.mxkt-m a:not(.mxk-btn){color:#6a4f10!important;-webkit-text-fill-color:#6a4f10!important;text-decoration:underline!important}html body .mxkt.mxkt.mxkt .mxkt-akt{border:2px solid #b8932f!important}html body .mxkt.mxkt.mxkt .mxk-btn,html body .mxkt.mxkt.mxkt a.mxk-btn,html body .mxkt.mxkt.mxkt button.mxk-btn{background:#d9b95f!important;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important;border:1px solid #b8932f!important;text-decoration:none!important;font-weight:800!important}html body .mxkt.mxkt.mxkt .mxk-btn.mxk-btn2{background:transparent!important;color:#241a52!important;-webkit-text-fill-color:#241a52!important;border:1px solid #6a4f10!important}html body .mxkt.mxkt.mxkt textarea,html body .mxkt.mxkt.mxkt input[type=text],html body .mxkt.mxkt.mxkt input[type=number],html body .mxkt.mxkt.mxkt input[type=date]{background:#f6f2ff!important;border:1px solid #b8a9e6!important;color:#241a52!important}html body .mxkt.mxkt.mxkt .mxkt-ch span{border-color:#b8a9e6!important;background:#f6f2ff!important;color:#241a52!important}html body .mxkt.mxkt.mxkt .mxkt-tag{background:#d9cff5!important;color:#241a52!important}html body .mxkt.mxkt.mxkt .mxkt-rang{background:#f6f2ff!important;border-color:#b8a9e6!important}@media(max-width:700px){html body .mxkt.mxkt.mxkt.mxkt{padding:12px!important;border-radius:18px!important}.mxkt .mxkt-gr h2{font-size:1.35rem}.mxkt .mxkt-rt{gap:8px}.mxkt .mxkt-rt a{padding:9px 14px;font-size:.88rem}}</style>';
 	$j = '<script>(function(){if(window.mxktNav)return;window.mxktNav=1;var busy=false;
 function wurzel(){return document.querySelector(".mxkt")}
 function tausche(t,url,push){var d=new DOMParser().parseFromString(t,"text/html"),n=d.querySelector(".mxkt"),R=wurzel();if(!n||!R){location.href=url;return}
@@ -892,7 +886,7 @@ function mxkt_flieder_css() {
 		$q . '.mxnm-ns button.on{background:rgba(217,185,95,.14)!important}' . $q . '.mxnm-ns button.fertig i{background:#ebd38f!important;border-color:#ebd38f!important;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}' . $q . '.mxnm-ns button.on i{background:#d9b95f;color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}' . $q . '.mxnm-ns button.on b{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}',
 		/* Immer verfügbar: Kacheln */
 		$q . '.mxnm-nx{display:flex;flex-direction:column;gap:6px}' . $q . '.mxnm-nx button{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:9px 12px;border-radius:14px;border:1px solid #6b5a30!important;background:#120c2e!important;text-align:left;cursor:pointer;box-shadow:none;min-height:0}' . $q . '.mxnm-nx button u{flex:none;text-decoration:none;font-size:1.15rem;line-height:1}' . $q . '.mxnm-nx button span{display:block}' . $q . '.mxnm-nx button b{display:block;font-size:.92rem;color:#fff!important;-webkit-text-fill-color:#fff!important}' . $q . '.mxnm-nx button small{display:block;font-size:.76rem;color:#cdbf94!important;-webkit-text-fill-color:#cdbf94!important}' . $q . '.mxnm-nx button.on{background:#d9b95f!important;border-color:#d9b95f!important}' . $q . '.mxnm-nx button.on b,' . $q . '.mxnm-nx button.on small{color:#1a1405!important;-webkit-text-fill-color:#1a1405!important}',
-		$q . '.mxnm-tb.mxnm-sp{grid-template-columns:repeat(3,minmax(0,1fr))!important;margin:-4px 0 12px!important}' . $q . '.mxnm-tb.mxnm-sp button{min-height:0!important;padding:8px 12px!important;flex-direction:row!important;align-items:center!important;flex-wrap:wrap;gap:2px 8px!important;font-size:.9rem!important;border-radius:12px!important}' . $q . '.mxnm-tb.mxnm-sp button small{font-size:.74rem!important}',
+		$q . '' . $q . '.mxnm-tb.mxnm-sp button{min-height:0!important;padding:8px 12px!important;flex-direction:row!important;align-items:center!important;flex-wrap:wrap;gap:2px 8px!important;font-size:.9rem!important;border-radius:12px!important}' . $q . '.mxnm-tb.mxnm-sp button small{font-size:.74rem!important}',
 		$q . '.mxnm-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 28px;align-items:start}' . $q . '.mxnm-2 h3{margin-top:0!important}' . $q . '.mxnm-p.on .mxnm-gr{font-size:1.25rem!important;margin:8px 0!important}',
 		$q . '.mxnm-tr{display:grid;grid-template-columns:1fr 1fr;gap:8px}' . $q . '.mxnm-tr .mxnm-b{min-height:48px!important;font-size:1rem!important;margin-top:6px!important}' . $q . '.mxnm-cd{font-size:2.4rem!important;margin:6px 0!important;font-variant-numeric:tabular-nums}',
 		$q . '.mxnm-p textarea{min-height:130px!important;font-size:1rem!important}' . $q . '.mxnm-p textarea.mxnm-kurz{min-height:84px!important}' . $q . '.mxnm-p .mxnm-b{min-height:48px!important;font-size:1rem!important}' . $q . '.mxnm-p select{font-size:1rem!important;padding:10px 12px!important}' . $q . '.mxnm-z{padding:7px 0!important;font-size:.95rem!important}',
@@ -1151,16 +1145,6 @@ function mxkt_deutung_wissen() {
 	return "\nTRAUMDEUTUNG MIT LUNA: Du bist auch die Traumdeuterin von {{NAME}}: Im Reiter „Träume deuten“ deutest du Träume. Das sind die zuletzt gespeicherten Deutungen (du darfst dich darauf beziehen, erfinde aber nichts dazu):\n" . $o;
 }
 
-// Vorübergehende Sperre eines Kurses (1.862.0): Mitglieder sehen einen Hinweis, Admins kommen weiter durch. Aufheben: Option mxc_sperre_klartraum bzw. mxc_sperre_alma auf 0 setzen.
-function mxc_sperre_aktiv( $was ) { return '0' !== (string) get_option( 'mxc_sperre_' . $was, '1' ); }
-function mxc_sperre_html( $name ) {
-	return '<style>.mxc-sp{background:#fbf7ec;color:#1b1530;border:1px solid #af8e3f;border-radius:16px;padding:22px 24px;margin:0 0 14px;text-align:center;box-sizing:border-box}.mxc-sp b{display:block;font-size:1.15rem;margin:6px 0 8px;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}.mxc-sp p{margin:0;font-size:1rem;line-height:1.45;color:#1b1530!important;-webkit-text-fill-color:#1b1530!important}</style>'
-		. '<div class="mxc-sp"><span style="font-size:2rem">🛠️</span><b>' . esc_html( $name ) . ' wird gerade überarbeitet</b><p>Der Bereich ist innerhalb von 1 bis 3 Tagen wieder erreichbar.</p></div>';
-}
-function mxc_sperre_pruefen( $was, $name ) { // gibt den Hinweis zurück, wenn gesperrt (nicht für Admins), sonst ''
-	if ( ! mxc_sperre_aktiv( $was ) || current_user_can( 'manage_options' ) ) { return ''; }
-	return mxc_sperre_html( $name );
-}
 function mxkt_html_roh() {
 	$h = mxkt_css() . ( function_exists( 'mxtf_css' ) ? mxtf_css() : '' ) . '<div class="mxkt">';
 	$v = isset( $_GET['v'] ) ? sanitize_key( wp_unslash( $_GET['v'] ) ) : '';
@@ -1317,32 +1301,6 @@ function mxkt_stufe_html( $it ) {
 	return ( function_exists( 'mxtf_sitzung_css' ) ? mxtf_sitzung_css() : '' ) . '<div class="mxlg-kopf"><span class="mxtf-av mxtf-luna" aria-hidden="true">🌙</span><div><small>' . esc_html( 'training' === $it['typ'] ? mxkt_ue_kopf( $it['id'] ) : mxkt_name() . ' · ' . ( $plan[ $it['modul'] ]['titel'] ?? '' ) ) . '</small><b>' . esc_html( $it['titel'] ) . '</b></div></div>' . mxkt_l_zahlen( $k );
 }
 
-// Kacheln: Festgehalten, Nachlesen (frühere Stunden), Alle Schritte (der Lehrplan)
-function mxkt_kacheln( $aktuell ) {
-	if ( ! function_exists( 'mxtf_leiste' ) ) { return ''; }
-	$items = mxkt_items(); $p = mxkt_prog(); $plan = mxkt_plan(); $ty = mxkt_notiz_typen(); $n = mxkt_notizen();
-	$fest = '';
-	foreach ( array_slice( $n, 0, 12 ) as $x ) { $fest .= '<div class="mxtf-bz"><small>' . esc_html( ( $ty[ $x['typ'] ][0] ?? '' ) . ' ' . ( $ty[ $x['typ'] ][1] ?? '' ) . ' · ' . wp_date( 'j.n.', strtotime( $x['ts'] . ' 12:00' ) ) ) . '</small><p>' . esc_html( $x['t'] ) . '</p></div>'; }
-	if ( '' === $fest ) { $fest = '<p class="mxk-small" style="margin:10px 0 0">Noch nichts festgehalten. Sobald im Gespräch etwas Wichtiges entsteht, steht es hier.</p>'; }
-	$nl = ''; $nn = 0; $kcss = false;
-	foreach ( array_reverse( mxkt_chats(), true ) as $key => $c ) {
-		if ( $key === $aktuell || ! isset( $items[ $key ] ) || ! is_array( $c ) || count( $c ) < 2 ) { continue; } $nn++; if ( $nn > 12 ) { continue; }
-		$kap = function_exists( 'mxkt_kap_ist' ) && mxkt_kap_ist( $key ) ? mxkt_kap_nachlesen_inhalt( $key ) : '';
-		$nl .= '<details class="mxtf-b"><summary>' . ( isset( $p['done'][ $key ] ) ? '✔ ' : '' ) . esc_html( $items[ $key ]['titel'] ) . '</summary><div style="padding:0 14px 14px">';
-		if ( '' !== $kap ) { $nl .= ( $kcss ? '' : mxkt_kap_css() ) . $kap; $kcss = true; }
-		else { $nl .= '<div class="mxtf-chat" style="max-height:none">'; foreach ( $c as $m ) { $nl .= mxkt_bubble( $m['r'], $m['t'] ); } $nl .= '</div>'; }
-		$nl .= ( function_exists( 'mxkt_zuklappen_knopf' ) ? '<style>.mxkt-zuk{display:block;width:100%;margin:12px 0 2px;padding:10px;border:1px solid #c4b8ec;border-radius:12px;background:#ece6f9;color:#3b2a8a!important;-webkit-text-fill-color:#3b2a8a!important;font-weight:700;cursor:pointer}</style>' . mxkt_zuklappen_knopf() : '' ) . '</div></details>';
-	}
-	if ( '' !== $nl && function_exists( 'mxkt_zuklappen_js' ) ) { $nl .= mxkt_zuklappen_js(); }
-	if ( '' === $nl ) { $nl = '<p class="mxk-small" style="margin:10px 0 0">Noch kein früheres Gespräch. Danach kannst du hier jedes Gespräch einzeln nachlesen.</p>'; }
-	$al = '';
-	foreach ( $plan as $mid => $m ) {
-		$al .= '<p class="mxk-small" style="margin:10px 0 2px"><b>' . esc_html( $m['titel'] ) . '</b></p>'; $j = 0;
-		foreach ( $items as $id => $x ) { if ( $x['modul'] !== $mid ) { continue; } $j++; $ok = isset( $p['done'][ $id ] ); $on = $id === $aktuell;
-			$al .= '<div class="mxtf-sl' . ( $ok ? ' ok' : ( $on ? ' on' : '' ) ) . '"><span>' . ( $ok ? '✔' : ( $on ? '▶' : '○' ) ) . '</span><b>' . $j . '</b><em>' . esc_html( $x['titel'] ) . '</em></div>'; }
-	}
-	return mxtf_leiste( array( array( 'f', '📝', 'Festgehalten', count( $n ) ), array( 'n', '💬', 'Nachlesen', $nn ), array( 'a', '📋', 'Alle Schritte', count( $items ) ) ), array( 'f' => $fest, 'n' => $nl, 'a' => $al ) );
-}
 
 // Roter Faden: kurze Zusammenfassung der laufenden Stunde (aus dem Gespräch)
 function mxkt_faden_inner( $it, $f ) {
@@ -1645,7 +1603,7 @@ function mxkt_plan_html() {
 		if ( $fert < $alle ) { $z .= '<div class="mxlu-ak"><span>Du kennst dieses Kapitel schon?</span>' . mxkt_form( 'mxkt_klasse_skip', array( 'modul' => $mid ), 'Dieses Kapitel überspringen', 'mxk-btn mxk-btn2 mxco-sm' ) . '</div>'; }
 		$inn .= mxkt_l_panel( '🏫', $m['titel'], $fert . ' von ' . $alle, $z, (bool) ( $akt && $akt['modul'] === $mid ) );
 	}
-	$h = mxkt_l_zahlen( array( array( 'Lektionen', $fe . ' von ' . $ges, $ges ? 100 * $fe / $ges : 0 ), array( 'Kapitel', $kf . ' von ' . $kl, $kl ? 100 * $kf / $kl : 0 ), array( 'Jetzt dran', $akt ? mb_substr( (string) $akt['titel'], 0, 22 ) : 'Geschafft' ) ) ) . $inn;
+	$h = mxkt_l_zahlen( array( array( 'Lektionen', $fe . ' von ' . $ges, $ges ? 100 * $fe / $ges : 0 ), array( 'Kapitel', $kf . ' von ' . $kl, $kl ? 100 * $kf / $kl : 0 ), array( 'Jetzt dran', $akt ? (string) $akt['titel'] : 'Geschafft' ) ) ) . $inn;
 	$nu = mxkt_neu();
 	$h .= mxkt_l_panel( '🔄', 'Kurs ganz neu beginnen', '', '<p class="mxlu-k">' . ( '' !== $nu ? 'Neustart seit ' . esc_html( wp_date( 'j.n.Y', strtotime( $nu . ' 12:00' ) ) ) . '. ' : '' ) . 'Der Unterricht fängt wieder bei Schritt 1 an. ' . esc_html( $nm ) . ' weiß dann nichts mehr über dich und sieht nur Träume ab dem Neustart. Dein bisheriger Stand (Gespräche, Fortschritt, Check-ins, Erkenntnisse) wird vorher gesichert und nicht gelöscht, Traumjournal und Einträge bleiben unverändert.</p>'
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxkt_neustart">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false ) . '<label class="mxlu-ck"><input type="checkbox" name="sicher" value="1"> <span>Ja, ich will den Kurs ganz neu beginnen.</span></label><button class="mxk-btn mxk-btn2">Kurs neu beginnen</button></form>' );
@@ -2160,8 +2118,8 @@ function mxkt_nacht_css() {
 		. '.mxnm .mxnm-p{display:none}.mxnm .mxnm-p.on{display:block}.mxnm.mxnm-ohnejs .mxnm-p{display:block;margin-bottom:18px}'
 		. '.mxnm select,.mxnm textarea,.mxnm input[type=time]{width:100%;font:inherit;font-size:20px;border-radius:14px;border:1px solid #6b5a30;background:#0c0e16;color:#f3e3b0;padding:12px 14px}.mxnm textarea{min-height:220px;line-height:1.5}'
 		. '.mxnm .mxnm-b{display:block;width:100%;min-height:58px;margin:10px 0 0;font-size:19px;font-weight:700;border-radius:16px;border:1px solid #d4b45a;background:#2a2412;color:#f6e6b4;cursor:pointer;text-align:center}.mxnm .mxnm-b.zwei{background:#0c0e16;border-color:#6b5a30}'
-		. '.mxnm .mxnm-gr{font-size:26px;line-height:1.45;margin:14px 0;font-weight:600;color:#f6e6b4!important;-webkit-text-fill-color:#f6e6b4!important}.mxnm .mxnm-z{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #2c2616;font-size:19px}.mxnm .mxnm-z b{white-space:nowrap}.mxnm .mxnm-kt{margin:16px 0;padding:14px;border-radius:16px;border:1px solid #6b5a30;background:#0a0c14}.mxnm .mxnm-kt>b{display:block;font-size:19px;color:#f6e6b4!important;-webkit-text-fill-color:#f6e6b4!important;margin-bottom:6px}.mxnm .mxnm-kt>span{display:block;margin-bottom:6px}.mxnm .mxnm-ad{margin-top:18px;padding-top:10px;border-top:1px solid #2c2616}.mxnm .mxnm-ad summary{cursor:pointer;font-size:16px;padding:8px 0}html body .mxkt .mxnm .mxnm-kt form,html body .mxkt .mxnm .mxnm-ad form{display:block!important;margin:0!important}html body .mxkt .mxnm .mxnm-z form{display:inline-block!important;width:auto!important}'
-		. '.mxnm .mxnm-sch{min-height:150px;font-size:28px;line-height:1.45;padding:10px 2px;color:#f6e6b4!important;-webkit-text-fill-color:#f6e6b4!important}.mxnm .mxnm-cd{font-size:44px;font-weight:800;text-align:center;margin:10px 0;color:#f6e6b4!important;-webkit-text-fill-color:#f6e6b4!important}'
+		. '.mxnm .mxnm-gr{font-size:26px;line-height:1.45;margin:14px 0;font-weight:600;color:#f6e6b4!important;-webkit-text-fill-color:#f6e6b4!important}.mxnm .mxnm-z{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #2c2616;font-size:19px}.mxnm .mxnm-z b{white-space:nowrap}.mxnm .mxnm-kt{margin:16px 0;padding:14px;border-radius:16px;border:1px solid #6b5a30;background:#0a0c14}.mxnm .mxnm-kt>b{display:block;font-size:19px;color:#f6e6b4!important;-webkit-text-fill-color:#f6e6b4!important;margin-bottom:6px}.mxnm .mxnm-kt>span{display:block;margin-bottom:6px}html body .mxkt .mxnm .mxnm-kt form{display:block!important;margin:0!important}html body .mxkt .mxnm .mxnm-z form{display:inline-block!important;width:auto!important}'
+		. '.mxnm .mxnm-cd{font-size:44px;font-weight:800;text-align:center;margin:10px 0;color:#f6e6b4!important;-webkit-text-fill-color:#f6e6b4!important}'
 		. '.mxnm .mxnm-tk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}@media(max-width:600px){.mxnm .mxnm-tk{grid-template-columns:1fr}}.mxnm .mxnm-tk button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;min-height:64px;font-size:17px;border-radius:14px;border:1px solid #6b5a30;background:#0c0e16;color:#e8d9ae;cursor:pointer}.mxnm .mxnm-tk button small{font-size:13px;opacity:.8;font-weight:400}.mxnm .mxnm-tk button.on{background:#2a2412;border-color:#d4b45a}.mxnm .mxnm-st{list-style:none;margin:0;padding:0}.mxnm .mxnm-st>li{margin:0 0 12px;padding:14px;border:1px solid #6b5a30;border-radius:16px;background:#0a0c14}.mxnm .mxnm-st>li>b{display:block;font-size:19px;color:#f6e6b4!important;-webkit-text-fill-color:#f6e6b4!important;margin-bottom:4px}.mxnm .mxnm-st>li>span{display:block;font-size:15px;opacity:.85}.mxnm .mxnm-sl{list-style:none;margin:10px 0;padding:0}.mxnm .mxnm-sl li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid #2c2616;font-size:22px;line-height:1.4;cursor:pointer}.mxnm .mxnm-sl li span{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid #d4b45a;text-align:center;font-size:16px;line-height:28px}.mxnm .mxnm-sl li.ok{opacity:.45;text-decoration:line-through}'
 		. 'html body .mxkt.mxkt .mxnm.mxnm select,html body .mxkt.mxkt .mxnm.mxnm textarea,html body .mxkt.mxkt .mxnm.mxnm input[type=text],html body .mxkt.mxkt .mxnm.mxnm input[type=url],html body .mxkt.mxkt .mxnm.mxnm input[type=time],html body .mxkt.mxkt .mxnm.mxnm input[type=date],html body .mxkt.mxkt .mxnm.mxnm input:not([type=file]):not([type=checkbox]):not([type=hidden]){background:#0c0e16!important;color:#f3e3b0!important;-webkit-text-fill-color:#f3e3b0!important;border:1px solid #6b5a30!important;caret-color:#ebd38f}html body .mxkt .mxnm select option{background:#0c0e16;color:#f3e3b0}html body .mxkt .mxnm input::placeholder,html body .mxkt .mxnm textarea::placeholder{color:#a99a6a!important;-webkit-text-fill-color:#a99a6a!important;opacity:1}html body .mxkt .mxnm input[type=file]{color:#e8d9ae!important;-webkit-text-fill-color:#e8d9ae!important;background:transparent!important;border:0!important}html body .mxkt .mxnm input[type=file]::file-selector-button{background:#2a2412;color:#f6e6b4;border:1px solid #d4b45a;border-radius:10px;padding:8px 12px}</style>';
 }
@@ -2308,16 +2266,6 @@ function mxkt_serie() {
 	foreach ( $ks as $k ) { $lauf = ( '' !== $vor && wp_date( 'Y-m-d', strtotime( $vor . ' 12:00' ) + DAY_IN_SECONDS ) === $k ) ? $lauf + 1 : 1; $best = max( $best, $lauf ); $vor = $k; }
 	$letzter = $ks ? end( $ks ) : ''; $ohne = '' === $letzter ? 0 : (int) floor( ( strtotime( $heute . ' 12:00' ) - strtotime( $letzter . ' 12:00' ) ) / DAY_IN_SECONDS );
 	return array( 'serie' => $s, 'best' => max( $best, $s ), 'ohne' => $ohne, 'heute' => isset( $d[ $heute ] ), 'hat' => (bool) $d );
-}
-// Letzte 8 Wochen (je 7 Tage rückwärts ab heute): Tage mit erinnertem Traum und Klarträume
-function mxkt_kurve() {
-	$tr = mxkt_traeume( 70 ); $heute = strtotime( current_time( 'Y-m-d' ) . ' 12:00' ); $o = array();
-	for ( $w = 7; $w >= 0; $w-- ) {
-		$e = 0; $k = 0; $pz = 0;
-		for ( $i = 0; $i < 7; $i++ ) { $t = wp_date( 'Y-m-d', $heute - ( $w * 7 + $i ) * DAY_IN_SECONDS ); if ( isset( $tr[ $t ] ) ) { if ( 'nichts' !== $tr[ $t ]['art'] ) { $e++; } if ( 'klar' === $tr[ $t ]['art'] ) { $k++; } if ( 'praeluzid' === $tr[ $t ]['art'] ) { $pz++; } } }
-		$o[] = array( 'e' => $e, 'k' => $k, 'p' => $pz, 'von' => wp_date( 'j.n.', $heute - ( $w * 7 + 6 ) * DAY_IN_SECONDS ) );
-	}
-	return $o;
 }
 add_action( 'admin_post_mxkt_mini', function () {
 	mxkt_post_ok(); $p = mxkt_prog(); $t = current_time( 'Y-m-d' ); $m = (array) ( $p['mini'] ?? array() ); if ( ! in_array( $t, $m, true ) ) { $m[] = $t; } $p['mini'] = array_slice( $m, -120 ); mxkt_prog_save( $p );
@@ -2485,18 +2433,6 @@ add_action( 'admin_post_mxkt_tag_ab', function () {
 	$zt = sanitize_key( $_POST['t'] ?? '' ); mxkt_zurueck( array( 'v' => 'heute', 't' => in_array( $zt, array( 'tag', 'abend' ), true ) ? $zt : 'tag', 'm' => 'tagok' ) );
 } );
 
-// Serien-Karte (hell, passend zu den Heute-Flächen)
-function mxkt_serie_karte() {
-	$s = mxkt_serie(); if ( ! $s['hat'] ) { return ''; }
-	$k = mxkt_kurve(); $mx = 1; $kl = 0; foreach ( $k as $x ) { $mx = max( $mx, $x['e'] ); $kl += $x['k']; }
-	$b = ''; foreach ( $k as $x ) { $b .= '<i style="height:' . max( 4, (int) round( 38 * $x['e'] / $mx ) ) . 'px" title="' . esc_attr( 'Woche ab ' . $x['von'] . ': ' . $x['e'] . ' von 7 Tagen erinnert, ' . $x['k'] . ' Klartraum' ) . '"></i>'; }
-	$h = '<div class="mxhz-se"><div class="mxhz-sk"><span aria-hidden="true">🔥</span><div><b>' . (int) $s['serie'] . ( 1 === (int) $s['serie'] ? ' Tag' : ' Tage' ) . ' in Folge</b><small>Rekord ' . (int) $s['best'] . ' · ' . ( $s['heute'] ? 'heute dabei ✓' : 'heute noch offen' ) . '</small></div></div><div class="mxhz-kv" aria-label="Deine letzten 8 Wochen">' . $b . '</div><small class="mxhz-kn">Letzte 8 Wochen: Balken = Tage mit erinnertem Traum (' . (int) $kl . ' Klarträume gesamt)</small>';
-	if ( ! $s['heute'] ) {
-		$lang = $s['ohne'] >= 5;
-		$h .= '<div class="mxhz-mi"><b>' . ( $lang ? 'Schön, dass du wieder da bist.' : 'Heute nur eine Minute reicht.' ) . '</b><span>' . ( $lang ? 'Kein Druck, du fängst nicht von vorn an. Mach heute nur das: ' : 'Wenn heute wenig Zeit ist, mach nur das: ' ) . 'Beim Aufwachen 60 Sekunden still bleiben und ein Wort aufschreiben, und abends den Satz einmal sagen. Das zählt als Tag.</span>' . mxkt_form( 'mxkt_mini', array(), 'Ich habe meine Minute gemacht', 'mxnm-b zwei' ) . '</div>';
-	}
-	return $h . '</div>';
-}
 
 // ---- Dein Tag in 4 Schritten (seit 1.863.0): einheitliche Rahmen, Übungen nach Tageszeit ----
 function mxkt_sec( $ic, $t, $inner ) { return '<section class="mk2-sec"><div class="mk2-sh"><span class="mk2-sn">' . $ic . '</span><h4>' . esc_html( $t ) . '</h4></div>' . $inner . '</section>'; }
@@ -2731,7 +2667,6 @@ function mxkt_heute_stand() {
 	foreach ( mxkt_aktive() as $id => $it ) { $g++; if ( isset( $lg[ $id ] ) && is_array( $lg[ $id ] ) && 'nein' !== ( $lg[ $id ]['g'] ?? '' ) ) { $f++; } }
 	return array( $f, $g );
 }
-function mxkt_zusatz_zeile() { $n = 0; foreach ( mxkt_items() as $it ) { if ( 'training' === $it['typ'] && ! empty( $it['eigen'] ) ) { $n++; } } return $n ? $n . ( 1 === $n ? ' Übung' : ' Übungen' ) : 'Noch keine'; }
 
 // Stile für Heute (laufen nach den Flieder-Stilen, deshalb die lange Kette)
 function mxkt_heute_css() {
@@ -2961,11 +2896,6 @@ function mxkt_mond_html() {
 }
 
 // ---- Schritt 5c (1.651.0): Sperrbildschirm „Träume ich?“ als Bild zum Speichern (wird im Browser gezeichnet) ----
-function mxkt_lock_html() {
-	return '<div class="mxhz-ton"><b>📱 Sperrbildschirm „Träume ich?“</b><p class="mxnm-k">Jedes Mal, wenn du aufs Handy schaust, ein Reality Check. Bild erstellen und als Hintergrund setzen.</p>'
-		. '<select id="mxnm-ls" aria-label="Stil"><option value="nacht">Nachthimmel mit Gold</option><option value="gold">Dunkel mit warmem Gold</option><option value="klar">Tiefblau mit hellem Licht</option></select>'
-		. '<button type="button" class="mxnm-b zwei" id="mxnm-lk">⬇ Bild erstellen</button></div>';
-}
 
 // Luna fragt mit der KI tiefer nach (eine Frage pro Klick, höchstens 10 am Tag)
 add_action( 'wp_ajax_mxkt_tiefer', function () {

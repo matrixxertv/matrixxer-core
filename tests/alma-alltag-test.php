@@ -23,10 +23,6 @@ $r=mxfa_radar_aus($lg,array('Streit mit Chef im Meeting','Kritik vom Chef','Meet
 c(count($r)>=2,'Radar findet Muster'); c(false!==strpos(implode(' ',$r),'abends'),'Radar Tageszeit'); c(false!==strpos(implode(' ',$r),'Chef'),'Radar Wort'); c(false!==strpos(implode(' ',$r),'Meeting'),'Radar Wort 2');
 c(array()===mxfa_radar_aus(array(),array('einmal nur')),'Radar leer bei wenig Daten');
 // Nachtschicht
-c(0===mxfa_nacht_serie(array(),'2026-12-09'),'Serie leer');
-c(3===mxfa_nacht_serie(array(array('d'=>'2026-12-07'),array('d'=>'2026-12-08'),array('d'=>'2026-12-09')),'2026-12-09'),'Serie drei');
-c(2===mxfa_nacht_serie(array(array('d'=>'2026-12-07'),array('d'=>'2026-12-08')),'2026-12-09'),'Serie bis gestern');
-c(1===mxfa_nacht_serie(array(array('d'=>'2026-12-05'),array('d'=>'2026-12-09')),'2026-12-09'),'Serie unterbrochen');
 // Audio
 $pr=mxfa_audio_prompt('Anna','Hand auf dem Herzen','Anna ist sicher','Wenn ich wütend werde, dann atme ich dreimal aus');
 c(false!==strpos($pr,'Hand auf dem Herzen')&&false!==strpos($pr,'Anna ist sicher')&&false!==strpos($pr,'dreimal aus'),'Audio-Prompt enthält Eingaben');

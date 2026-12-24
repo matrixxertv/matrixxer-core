@@ -673,22 +673,6 @@ function mxp_css() {
 	. '@media(max-width:520px){.mxp-z{font-size:13.5px;gap:4px}.mxp-mini{gap:4px}.mxp-mini a{font-size:10.5px;padding:8px 1px;border-radius:12px;letter-spacing:-.2px}.mxp-mini a i{font-size:19px}}'
 	. '</style>';
 }
-function mxp_mini( $aktiv ) {
-	$akt = function_exists( 'mxu_aktive_reihen' ) ? mxu_aktive_reihen() : array();
-	$reihe = isset( $_GET['reihe'] ) ? sanitize_key( wp_unslash( $_GET['reihe'] ) ) : '';
-	if ( 'uebung' === $aktiv ) { $aktiv = in_array( $reihe, array( 'astral', 'dissoziation' ), true ) ? $reihe : ( 'luzid' === $reihe ? 'klartraum' : '' ); }
-	$t = array(
-		'wissen' => array( '🧠', 'Matrixxer AI Mind', mxp_url( 'wissen' ) ),
-		'transformation' => array( '🦋', 'Wandel', mxp_url( 'transformation' ) ),
-		'klartraum' => array( '🌙', 'Klartraum', mxp_url( 'klartraum' ) ),
-		'astral' => array( '🌌', 'Astral', isset( $akt['astral'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : mxp_url( 'uebung' ) ),
-		'dissoziation' => array( '🧘', 'Dissoziation', isset( $akt['dissoziation'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) : mxp_url( 'uebung' ) ),
-	);
-	$o = mxp_css() . '<nav class="mxp-mini" aria-label="Mentor Portal">';
-	$kz = array( 'wissen' => 'wissen', 'transformation' => 'wandel', 'klartraum' => 'klartraum' );
-	foreach ( $t as $k => $x ) { if ( isset( $kz[ $k ] ) && ! mxp_hat_zugang( $kz[ $k ] ) ) { continue; } $o .= '<a class="' . ( $k === $aktiv ? 'is-on' : '' ) . '" href="' . esc_url( $x[2] ) . '"' . ( $k === $aktiv ? ' aria-current="page"' : '' ) . '><i>' . $x[0] . '</i>' . esc_html( $x[1] ) . '</a>'; }
-	return $o . '</nav>';
-}
 
 // Die Portale (seit 1.530.0): sechs individuelle Tore (Wandel, Deep Dive mit Ego & Aspekte, AI Mind, Klartraum, Astralreisen, Dissoziation mit Matrix & Realität) und drei Kacheln (Meine Analyse, Traumdeutung, Ruhepol).
 // Die Tor-Bilder 'matrix' und 'ego' bleiben für später im Code.
@@ -911,7 +895,7 @@ function mxp_intro_html( $key ) {
 		if ( ! empty( $s[2] ) && function_exists( 'mxtf_url' ) ) { $pq = array(); parse_str( $s[2], $pq ); $st .= '<li class="mxin-go"' . $fc . '><a data-p="' . esc_attr( $s[2] ) . '" href="' . esc_url( function_exists( 'mxb_dd_url' ) && 0 === strpos( $s[2], 'raum=' ) && 0 !== strpos( $s[2], 'raum=heute' ) ? mxb_dd_url( $pq ) : mxtf_url( $pq ) ) . '"><b>' . esc_html( $s[0] ) . '&nbsp;›</b><span>' . esc_html( $s[1] ) . '</span></a></li>'; }
 		else { $st .= '<li' . $fc . '><b>' . esc_html( $s[0] ) . '</b><span>' . esc_html( $s[1] ) . '</span></li>'; }
 	}
-	return '<style>.mxin{box-sizing:border-box;margin:0 0 14px;padding:16px 18px;border-radius:18px;background:linear-gradient(180deg,#171030,#0b0818);border:1px solid #8a7440;box-shadow:0 0 18px rgba(217,185,95,.12);color:#f1ecff;text-align:left}.mxin *{box-sizing:border-box}.mxin small{display:block;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#ebd38f}.mxin h3{margin:3px 0 8px;font-size:1.2rem;color:#fff;-webkit-text-fill-color:#fff}.mxin p{margin:0 0 7px;font-size:.95rem;line-height:1.5;color:#e6dfff;-webkit-text-fill-color:#e6dfff}.mxin p b{color:#ebd38f;-webkit-text-fill-color:#ebd38f}.mxin ol{list-style:none;margin:10px 0 8px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.mxin ol.mxin-4{grid-template-columns:repeat(2,minmax(0,1fr))}.mxin ol{margin:14px 0 12px;gap:12px}.mxin details.mxin-dt{margin:12px 0 0}.mxin details.mxin-dt summary{padding:10px 14px;border-radius:12px;border:1px solid #8a7440;background:rgba(217,185,95,.1);color:#ebd38f;-webkit-text-fill-color:#ebd38f;font-weight:700;cursor:pointer}.mxin details.mxin-dt div.mxin-id{margin:10px 0 0}.mxin div.mxin-id{margin:0 0 12px}.mxin li{--c:#d9b95f;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--c);border-top:5px solid var(--c);box-shadow:0 0 12px rgba(0,0,0,.25)}.mxin li b{display:block;margin:0 0 4px;font-size:.95rem;color:var(--c);-webkit-text-fill-color:var(--c)}.mxin li span{display:block;font-size:.86rem;line-height:1.4;color:#e6dfff;-webkit-text-fill-color:#e6dfff}.mxin div.mxin-id>b{display:block;margin:0 0 6px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:#ebd38f;-webkit-text-fill-color:#ebd38f}.mxin div.mxin-id{padding:12px 14px;border-radius:12px;background:rgba(217,185,95,.1);border-left:3px solid #d9b95f;font-size:1rem}.mxin li.mxin-go a{display:block;padding:12px 14px;border-radius:12px;text-decoration:none;color:inherit}.mxin li.mxin-go{padding:0}.mxin li.mxin-go a:hover{background:rgba(255,255,255,.07)}.mxin .mxin-b{margin:6px 0 0;font-size:.85rem;color:#cfc6f3;-webkit-text-fill-color:#cfc6f3}@media(max-width:700px){.mxin ol{grid-template-columns:1fr}.mxin ol.mxin-6{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mxin ol.mxin-6 b{font-size:.88rem;overflow-wrap:break-word;hyphens:manual}}</style>'
+	return '<style>.mxin{box-sizing:border-box;margin:0 0 14px;padding:16px 18px;border-radius:18px;background:linear-gradient(180deg,#171030,#0b0818);border:1px solid #8a7440;box-shadow:0 0 18px rgba(217,185,95,.12);color:#f1ecff;text-align:left}.mxin *{box-sizing:border-box}.mxin small{display:block;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#ebd38f}.mxin h3{margin:3px 0 8px;font-size:1.2rem;color:#fff;-webkit-text-fill-color:#fff}.mxin p{margin:0 0 7px;font-size:.95rem;line-height:1.5;color:#e6dfff;-webkit-text-fill-color:#e6dfff}.mxin p b{color:#ebd38f;-webkit-text-fill-color:#ebd38f}.mxin ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));}.mxin ol.mxin-4{grid-template-columns:repeat(2,minmax(0,1fr))}.mxin ol{margin:14px 0 12px;gap:12px}.mxin details.mxin-dt{margin:12px 0 0}.mxin details.mxin-dt summary{padding:10px 14px;border-radius:12px;border:1px solid #8a7440;background:rgba(217,185,95,.1);color:#ebd38f;-webkit-text-fill-color:#ebd38f;font-weight:700;cursor:pointer}.mxin details.mxin-dt div.mxin-id{margin:10px 0 0}.mxin div.mxin-id{margin:0 0 12px}.mxin li{--c:#d9b95f;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--c);border-top:5px solid var(--c);box-shadow:0 0 12px rgba(0,0,0,.25)}.mxin li b{display:block;margin:0 0 4px;font-size:.95rem;color:var(--c);-webkit-text-fill-color:var(--c)}.mxin li span{display:block;font-size:.86rem;line-height:1.4;color:#e6dfff;-webkit-text-fill-color:#e6dfff}.mxin div.mxin-id>b{display:block;margin:0 0 6px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:#ebd38f;-webkit-text-fill-color:#ebd38f}.mxin div.mxin-id{padding:12px 14px;border-radius:12px;background:rgba(217,185,95,.1);border-left:3px solid #d9b95f;font-size:1rem}.mxin li.mxin-go a{display:block;padding:12px 14px;border-radius:12px;text-decoration:none;color:inherit}.mxin li.mxin-go{padding:0}.mxin li.mxin-go a:hover{background:rgba(255,255,255,.07)}.mxin .mxin-b{margin:6px 0 0;font-size:.85rem;color:#cfc6f3;-webkit-text-fill-color:#cfc6f3}@media(max-width:700px){.mxin ol{grid-template-columns:1fr}.mxin ol.mxin-6{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mxin ol.mxin-6 b{font-size:.88rem;overflow-wrap:break-word;hyphens:manual}}</style>'
 		. mxp_intro_gesicht_css() . '<div class="mxin' . ( $zu ? ' mxin-zu' : '' ) . ( in_array( $key, array( 'alma', 'luna', 'deepdive', 'dissoziation', 'dissokurs', 'astralkurs' ), true ) ? ' mxin-' . ( 'deepdive' === $key ? 'alma' : ( in_array( $key, array( 'dissoziation', 'dissokurs' ), true ) ? 'cognitus' : ( 'astralkurs' === $key ? 'luna' : $key ) ) ) : '' ) . '" role="note">' . ( in_array( $key, array( 'alma', 'luna', 'deepdive', 'dissoziation', 'dissokurs', 'astralkurs' ), true ) ? '<div class="mxin-face" aria-hidden="true"></div>' : '' ) . '<small>🧭 Worum geht es hier?</small><h3>' . esc_html( $x[0] ) . '</h3>' . ( $tg ? '<p class="mxin-kurz">' . esc_html( (string) ( preg_split( '/(?<=[.!?])\s+/u', (string) $x[1], 2 )[0] ?? '' ) ) . '</p>' . mxp_intro_knopf( $key, $zu ) : '' )
 		. ( ! empty( $x[5] ) && 'deepdive' !== $key ? '<div class="mxin-id"><b>Die Idee dahinter</b><p>' . implode( '</p><p>', array_map( 'esc_html', explode( '\n\n', $x[5] ) ) ) . '</p></div>' : '' ) . '<p><b>Was ist das?</b> ' . esc_html( $x[1] ) . '</p>' . ( empty( $x[5] ) ? '<p><b>Wofür ist es gut?</b> ' . esc_html( $x[2] ) . '</p>' : '' ) . '<ol class="' . ( count( $x[3] ) === 4 ? 'mxin-4 ' : ( count( $x[3] ) === 6 ? 'mxin-6 ' : '' ) ) . ( false !== strpos( $st, 'mxin-go' ) ? 'mxin-hatgo' : '' ) . '">' . $st . '</ol>'
 		. ( '' !== $x[4] ? '<p class="mxin-b"><b>Kurz erklärt:</b> ' . esc_html( $x[4] ) . '</p>' : '' )
@@ -928,8 +912,6 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	if ( 'klartraum' === $ans && ! in_array( sanitize_key( wp_unslash( $_GET['v'] ?? '' ) ), array( '', 'start' ), true ) ) { return $x; }
 	return mxp_intro_html( $map[ $ans ] ) . $x;
 }, 60, 3 );
-// Deep Dive wohnt seit 1.689.0 in „Wandel mit Alma“ (Reiter Deep Dive)
-function mxp_dd_in_alma() { return false; } // Deep Dive ist ein eigenes Portal
 function mxp_teil_url( $p, $teil = '' ) {
 	$a = 'dissoziation' === $p ? array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) : array( 'ansicht' => 'uebung', 'mp' => 'deepdive' );
 	if ( '' !== $teil ) { $a['teil'] = $teil; } elseif ( 'deepdive' === $p ) { $a['tab'] = 'durchlauf'; } // die Gesprächs-Ansicht liest ?tab=durchlauf
@@ -1169,7 +1151,7 @@ html body.mxp-dd-seite.mxp-dd-seite.mxp-dd-seite .mxbn.mxbn.mxbn.mxbn.mxbn.mxbn 
 html body.mxp-dd-seite.mxp-dd-seite.mxp-dd-seite .mxbn.mxbn.mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane.mxbn-pane .mxbn-vbk .mxbn-bar{background:#2d2466!important}
 html body.mxp-dd-seite.mxp-dd-seite.mxp-dd-seite .mxbn.mxbn.mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane.mxbn-pane .mxbn-vbk .mxbn-bar *{background:#8f7fe0!important}
 html body.mxp-dd-seite.mxp-dd-seite.mxp-dd-seite .mxbn.mxbn.mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane.mxbn-pane .mxbn-vbk .mxbn-bar i.bo{background:transparent!important}
-html body.mxp-dd-seite.mxp-dd-seite.mxp-dd-seite .mxbn.mxbn.mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane.mxbn-pane .mxbn-vbk .mxbn-bbt{color:#cdbcff!important;-webkit-text-fill-color:#cdbcff!important}
+
 html body.mxp-dd-seite.mxp-dd-seite.mxp-dd-seite .mxbn.mxbn.mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane.mxbn-pane .mxbn-bbl{background:#2d2466!important}
 html body.mxp-dd-seite.mxp-dd-seite.mxp-dd-seite .mxbn.mxbn.mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane.mxbn-pane .mxbn-bbl i.on{background:#fff!important;box-shadow:none!important}
 html body.mxp-dd-seite.mxp-dd-seite.mxp-dd-seite .mxbn.mxbn.mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane.mxbn-pane :is(.mxbn-vbk,.mxbn-sq) .mxbn-sel,html body.mxp-dd-seite.mxp-dd-seite.mxp-dd-seite .mxbn.mxbn.mxbn.mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane.mxbn-pane :is(.mxbn-vbk,.mxbn-sq) .mxbn-sel *{background:#120e2b!important;border-color:#5a4cc0!important;color:#f1ecff!important;-webkit-text-fill-color:#f1ecff!important;box-shadow:none!important}
@@ -1339,7 +1321,7 @@ function mxp_bald_html( $reihe, $x ) {
 	$adm = ! mxp_bald( $astral ? 'astral' : ( $sv ? 'erwachen' : 'dissoziation' ) ); $echt_adm = current_user_can( 'manage_options' ) && $adm; // seit 1.762.0 wieder zu: nur die Leitung (vorher seit 1.731.0 auch Mitglieder) // 1.705.0 „Sich selbst verlernen“ mit Cognitus (Gespräch) ist ein eigener Bereich neben dem Kurs Dissoziation
 	if ( $sv && $adm && function_exists( 'mxew_html' ) ) { return mxew_html(); } // 1.706.0 Erwachen mit Cognitus (Untertitel Sich selbst verlernen): eigener Bereich mit Reitern
 	if ( $astral && $adm && empty( $_GET['alt'] ) && function_exists( 'mxas_html' ) ) { return mxp_intro_html( 'astralkurs' ) . mxas_html(); } // seit 1.744.0 ohne Link zur bisherigen Seite // 1.714.0 Astralreisen mit Luna
-	if ( ! $astral && ! $sv && $adm && empty( $_GET['alt'] ) && function_exists( 'mxdz_html' ) ) { return mxp_intro_html( 'dissokurs' ) . mxdz_html(); } // 1.713.0 geführter Kurs Dissoziation mit Cognitus statt der drei Kacheln
+	if ( ! $astral && ! $sv && $adm && empty( $_GET['alt'] ) && function_exists( 'mxdz_html' ) ) { return mxdz_html(); } // 1.713.0 geführter Kurs Dissoziation mit Cognitus statt der drei Kacheln
 	$titel = $astral ? 'Astralreisen' : ( $sv ? 'Erwachen mit Cognitus' : 'Dissoziation' );
 	$ico = $astral ? '🚀' : ( $sv ? '🪞' : '🌀' );
 	$k = array(
@@ -1441,3 +1423,26 @@ add_filter( 'mxco_tabs', function ( $t ) {
 	unset( $t['uebung'], $t['portal'] );
 	return $t;
 }, 1001 );
+
+// Gespräche im Mentor Portal (alle Begleiter): Schreibt die KI etwas **fett**, wird daraus echte Fettschrift statt Sternchen.
+// Und bei Alma verdeckt das feste Eingabefeld die neueste Antwort nicht mehr: Die Seite rückt so weit nach, dass sie ganz zu sehen ist.
+add_action( 'wp_footer', function () {
+	if ( ! function_exists( 'mxco_is_page' ) || ! mxco_is_page() || ! mxp_ok() ) { return; }
+	$a = sanitize_key( wp_unslash( $_GET['ansicht'] ?? '' ) ); if ( ! in_array( $a, mxp_ansichten(), true ) ) { return; }
+	?>
+<script>(function(){
+var W=document.querySelector(".entry-content")||document.body,Z=0;
+function fett(n){
+	if(n.nodeType===1){if(/^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT)$/.test(n.tagName))return;var t=document.createTreeWalker(n,4),l=[],x;while((x=t.nextNode()))l.push(x);l.forEach(fett);return}
+	if(n.nodeType!==3||n.data.indexOf("**")<0||!n.parentElement||n.parentElement.closest("script,style,textarea,.u"))return;
+	var p=n.data.split(/\*\*([^*]+?)\*\*/);if(p.length<3)return;
+	var f=document.createDocumentFragment();p.forEach(function(s,i){if(!s)return;if(i%2){var b=document.createElement("b");b.textContent=s;f.appendChild(b)}else f.appendChild(document.createTextNode(s))});
+	n.parentNode.replaceChild(f,n)}
+function frei(){var c=document.getElementById("mxtf-chat"),i=document.querySelector(".mxtf-in");if(!c||!i||!c.offsetParent||!c.querySelector(".mxtf-m.u"))return;
+	var m=c.querySelectorAll(".mxtf-m"),l=m[m.length-1];if(!l)return;
+	var d=Math.min(l.getBoundingClientRect().bottom,c.getBoundingClientRect().bottom)+8-i.getBoundingClientRect().top;if(d>0)window.scrollBy(0,d)}
+fett(W);setTimeout(frei,300);
+new MutationObserver(function(L){var c=false;L.forEach(function(r){if(r.type==="characterData")fett(r.target);else r.addedNodes.forEach(function(n){fett(n);if(n.nodeType===1&&((n.closest&&n.closest("#mxtf-chat"))||(n.querySelector&&n.querySelector("#mxtf-chat"))))c=true})});if(c){clearTimeout(Z);Z=setTimeout(frei,80)}}).observe(W,{childList:true,subtree:true,characterData:true});
+})();</script>
+	<?php
+}, 60 );

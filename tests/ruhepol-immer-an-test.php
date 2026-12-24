@@ -8,9 +8,11 @@ require __DIR__ . '/bootstrap.php';
 $R = dirname( __DIR__ ); $f = 0;
 function pr( $ok, $t ) { global $f; echo ( $ok ? 'ok: ' : 'FEHLER: ' ) . $t . "\n"; if ( ! $ok ) { $f++; } }
 $c = file_get_contents( $R . '/matrixxer-core.php' );
-preg_match( '/^function mxc_is_on\(.*?^\}/ms', $c, $m ); eval( $m[0] );
-$GLOBALS['MXT_OPT']['mxc_state'] = array( 'stress' => 0, 'talk' => 0 );
+preg_match( '/^function mxc_portal_module\(.*?^\}/ms', $c, $m ); eval( $m[0] ); preg_match( '/^function mxc_is_on\(.*?^\}/ms', $c, $m ); eval( $m[0] );
+$GLOBALS['MXT_OPT']['mxc_state'] = array( 'stress' => 0, 'talk' => 0, 'transformation' => 0, 'durchlauf-ki' => 0, 'wissen' => 0, 'portal' => 0 );
 pr( true === mxc_is_on( array( 'slug' => 'stress', 'on' => 1 ) ), 'Ruhepol ist an, auch wenn es einmal abgeschaltet wurde' );
+foreach ( array( 'transformation', 'durchlauf-ki', 'wissen', 'portal' ) as $ps ) { pr( true === mxc_is_on( array( 'slug' => $ps, 'on' => 1 ) ), 'Mentor Portal bleibt an: ' . $ps ); }
+$ms = array_column( array_filter( require $R . '/modules.php', 'is_array' ), 'slug' ); pr( ! array_diff( mxc_portal_module(), $ms ), 'alle geschützten Bereiche gibt es wirklich' );
 pr( false === mxc_is_on( array( 'slug' => 'talk', 'on' => 1 ) ), 'andere abgeschaltete Module bleiben aus' );
 pr( false !== strpos( file_get_contents( $R . '/modules/78-portal.php' ), "mxp_bz_ids()['stress'] ?? 0 ) ) { \$ziel = function_exists( 'mxst_url' ) ? mxst_url()" ), 'Öffnen führt direkt in Ruhepol' );
 
