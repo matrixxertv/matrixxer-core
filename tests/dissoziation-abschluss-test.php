@@ -32,7 +32,7 @@ pruefe( false !== strpos( $h, 'Du lernst, Gedanken zu stoppen' ) && false !== st
 
 // Begrüßung und Lehrplan-Reiter (seit 1.745.0)
 pruefe( false !== strpos( $h, 'Heute dran: Stufe 1 von 15' ) && false !== strpos( $h, 'So läuft es ab: vier Schritte' ), 'Begrüßung nennt Stufe, Inhalt und Ablauf' );
-pruefe( false !== strpos( $h, '>Lehrplan</button>' ) && false !== strpos( $h, 'data-back="1"' ) && false !== strpos( $h, 'data-ws="1"' ), 'Lehrplan-Reiter mit Status und Zurück zur Übersicht' );
+pruefe( false !== strpos( $h, 'data-t="weg">Kurs</button>' ) && false === strpos( $h, 'data-t="sp"' ) && false !== strpos( $h, 'data-back="1"' ) && false !== strpos( $h, 'data-ws="1"' ), 'Reiter Kurs mit Status und Zurück zur Übersicht' );
 pruefe( false === strpos( $h, 'data-go="sp:f"' ) && false === strpos( $h, 'frei etwas fragen' ), 'Kein Weg mehr ins entfernte freie Gespräch' );
 
 // Schritt 1 -> 2 -> 3 -> 4 (Abschlussfrage) -> Ende

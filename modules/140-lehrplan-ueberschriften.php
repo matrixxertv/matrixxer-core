@@ -3,7 +3,7 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 /**
  * Knopf „📋 Lehrplan“ in der Kopfzeile von Klartraum mit Luna, Astralreisen mit Luna und Erwachen mit Cognitus.
- * Er öffnet eine Karte mit allen Kapiteln und Lektionen, nur die Überschriften. Dissoziation hat die Liste schon im Reiter „Lehrplan“.
+ * Er öffnet eine Karte mit allen Kapiteln und Lektionen, nur die Überschriften. Dissoziation hat die Liste schon im Reiter „Kurs“.
  * Die Daten kommen aus den Bereichen selbst, es steht nichts doppelt im Code.
  */
 function mxlp_daten() {

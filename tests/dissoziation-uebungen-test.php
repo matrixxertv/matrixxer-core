@@ -26,7 +26,7 @@ pruefe( false !== strpos( $h, 'data-p="ue"' ), 'Panel Übungen vorhanden' );
 pruefe( false !== strpos( $h, 'data-zur="1"' ), 'Zurückholen-Knopf vorhanden' );
 $fehlt = 0; $anz = 0; foreach ( mxlp_daten()['dissoziation'] as $c ) { foreach ( array_merge( array( $c[0] ), $c[1] ) as $l ) { $anz++; if ( false === strpos( $h, esc_html( $l ) ) ) { $fehlt++; } } }
 pruefe( 1 === substr_count( $h, 'Lehrplan kompakt' ) && $anz > 20 && 0 === $fehlt, 'Lehrplan kompakt: alle Kapitel und Lektionen (' . $fehlt . ' von ' . $anz . ' fehlen)' );
-pruefe( false !== strpos( $h, 'data-t="weg">Lehrplan' ) && false === strpos( $h, 'data-p="lp"' ), 'Lehrplan-Reiter ohne Extra-Panel' );
+pruefe( false !== strpos( $h, 'data-t="weg">Kurs' ) && false === strpos( $h, 'data-p="lp"' ), 'Lehrplan-Reiter ohne Extra-Panel' );
 pruefe( false === strpos( $h, 'bisherigen Übungsreihe' ), 'Kein Link zur bisherigen Übungsreihe' );
 foreach ( mxdz_stufen() as $i => $x ) { pruefe( false !== strpos( $h, 'data-ue="' ) , 'Liste' ); break; }
 pruefe( false !== strpos( mxdz_stufen()[8][2], 'Gegenstand' ), 'Stufe 8 nennt den Gegenstand' );

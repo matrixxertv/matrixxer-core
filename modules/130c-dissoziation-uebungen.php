@@ -150,7 +150,7 @@ function mxdu_chips( $e ) {
 function mxdu_kopf() { return '<button type="button" class="mxdu-zb" data-zur="1">&#10226; Zurückholen</button>'; }
 function mxdu_tab() { return '<button type="button" data-t="ue">Übungen</button>'; }
 function mxdu_start_html() {
-	$h = '<div class="mxdz-c mxdu-sc"><div class="mxdu-az" data-az hidden></div><h3>Dein Vorrat an reiner Zeit</h3><p>Jede reine Minute füllt das Glas. Der Gedanken-Zähler zeigt dir, wie es wächst, auch bevor die erste ganze Minute klappt.</p>'
+	$h = '<div class="mxdz-c mxdu-sc"><p>Jede reine Minute füllt das Glas. Der Gedanken-Zähler zeigt dir, wie es wächst, auch bevor die erste ganze Minute klappt.</p>'
 		. '<div class="mxdu-glas"><i data-v="glasbar"></i></div><p class="mxdu-zl"><b data-v="glas">0</b> Minuten reine Zeit gesammelt · beste Lücke <b data-v="best">0</b> s · <b data-v="n">0</b> Messungen</p><ul class="mxdu-lt">';
 	foreach ( mxdu_leiter() as $l ) { $h .= '<li data-lt="' . esc_attr( $l[0] ) . '"><span>○</span>' . esc_html( $l[1] ) . '</li>'; }
 	$h .= '</ul><button type="button" class="mxdz-b" data-ugo="zaehler">Gedanken-Zähler starten</button><button type="button" class="mxdz-b s" data-ugo="sitzung">Stille-Sitzung</button><button type="button" class="mxdz-b s" data-ugo="startpunkt">Dein Startpunkt</button></div>';
@@ -164,7 +164,7 @@ function mxdu_detail( $e, $stufen ) {
 	if ( $e['m'] || $e['ph'] ) { $h .= '<div class="mxdu-tm" data-tm="' . esc_attr( $e['id'] ) . '"></div>'; }
 	$h .= '<div class="mxdu-act"><button type="button" class="mxdz-b" data-uli="' . esc_attr( $e['id'] ) . '">Als geübt eintragen</button>';
 	if ( $e['zur'] ) { $h .= '<button type="button" class="mxdz-b s" data-zur="1">Zurückholen starten</button>'; }
-	if ( $e['stufe'] > 0 ) { $h .= '<button type="button" class="mxdz-b s" data-go="weg:' . (int) $e['stufe'] . '">Zu Stufe ' . (int) $e['stufe'] . ' im Lehrplan</button>'; }
+	if ( $e['stufe'] > 0 ) { $h .= '<button type="button" class="mxdz-b s" data-go="weg:' . (int) $e['stufe'] . '">Zu Stufe ' . (int) $e['stufe'] . ' im Kurs</button>'; }
 	$h .= ( $e['stufe'] > 0 ? '<button type="button" class="mxdz-b s" data-go="sp:' . (int) $e['stufe'] . '">Die Runde mit Cognitus starten</button>' : '<button type="button" class="mxdz-b s" data-go="sp:n">Mit Cognitus sprechen</button>' ) . '</div><p class="mxdu-hn" data-uldone="' . esc_attr( $e['id'] ) . '"></p></div></div>';
 	return $h;
 }
@@ -209,7 +209,7 @@ function mxdu_tool_html( $tool ) {
 }
 function mxdu_css() {
 	return '<style>'
-		. '.mxdz-k{flex-wrap:wrap}.mxdu-zb{margin-left:auto;padding:9px 14px;border-radius:12px;border:1px solid #7fb98a;background:#0f2a1a;color:#cfe9d4;font:inherit;font-weight:800;font-size:.9rem;cursor:pointer}'
+		. '.mxdu-zb{flex:none;margin-left:auto;padding:9px 14px;border-radius:12px;border:1px solid #7fb98a;background:#0f2a1a;color:#cfe9d4;font:inherit;font-weight:800;font-size:.9rem;cursor:pointer}'
 		. '.mxdu-gl{margin:8px 2px 2px;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#bcc9f5}.mxdu-l{max-height:78vh;overflow:auto}.mxdu-l button em.emp{background:#d9b95f;border-color:#d9b95f;color:#1a1405}.mxdu-l button small.neu{color:#d9b95f;font-weight:800}'
 		. '.mxdu-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px!important}.mxdu-chips span{padding:2px 10px;border-radius:99px;background:#fff;border:1px solid #bcc9f5;color:#3b4fa0;font-size:.78rem;font-weight:700}.mxdu-chips span.n{background:#d9b95f;border-color:#d9b95f;color:#1a1405}'
 		. '.mxdu-d .ub ol{margin:4px 0 0 18px;padding:0}.mxdu-d .ub li{margin:0 0 5px;line-height:1.45}.mxdu-tipp{margin:8px 0!important;font-size:.92rem}.mxdu-hn{font-size:.85rem;color:#3b4fa0;margin:6px 0 0!important}'
@@ -222,19 +222,23 @@ function mxdu_css() {
 		. '.mxdu-ar{display:flex;align-items:center;gap:12px;margin:8px 0}.mxdu-ar input{flex:1;height:34px}.mxdu-ar b{font-size:2rem;color:#2b3a86;min-width:2ch;text-align:center}.mxdu-zone{padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #bcc9f5;font-weight:700}.mxdu-zone.g{border-color:#7fb98a}.mxdu-zone.o{border-color:#d9b95f}.mxdu-zone.r{border-color:#c0504d}'
 		. '.mxdu-fe{padding:10px 12px;margin:0 0 8px;border-radius:12px;background:#fff;border:1px solid #bcc9f5}.mxdu-fe b{display:block;color:#2b3a86}.mxdu-fe span{display:block;margin-top:3px;line-height:1.45}.mxdu-fe i{font-style:normal;font-weight:700;color:#3b4fa0}'
 		. '.mxdu-sc .mxdu-glas{height:14px;border-radius:99px;background:#fff;border:1px solid #bcc9f5;overflow:hidden;margin:6px 0}.mxdu-sc .mxdu-glas i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8aa0d8,#d9b95f)}.mxdu-zl{font-size:.92rem}.mxdu-lt{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px}.mxdu-lt li{display:flex;gap:8px;padding:5px 10px;border-radius:10px;background:#fff;border:1px solid #bcc9f5;font-size:.92rem}.mxdu-lt li.ok{border-color:#7fb98a;background:#eaf6ec}.mxdu-lt li span{flex:none;width:1.2em;text-align:center}'
-		. '.mxdu-az{padding:8px 12px;margin:0 0 8px;border-radius:12px;background:#fff7e0;border:1px solid #d9b95f;font-weight:700}.mxdu-zl2{margin:8px 0 0}.mxdu-zl2 div{display:flex;gap:10px;padding:3px 0;font-size:.9rem}.mxdu-zl2 b{flex:none;width:6.5em;color:#2b3a86}'
+		. '.mxdu-az{padding:8px 12px;margin:0 0 8px;border-radius:12px;background:#fff7e0;color:#1a1405;border:1px solid #d9b95f;font-weight:700}.mxdu-zl2{margin:8px 0 0}.mxdu-zl2 div{display:flex;gap:10px;padding:3px 0;font-size:.9rem}.mxdu-zl2 b{flex:none;width:6.5em;color:#2b3a86}'
 		. '.mxdu-ov{position:fixed;inset:0;z-index:99999;background:rgba(5,3,15,.92);display:flex;align-items:center;justify-content:center;padding:14px}.mxdu-ov[hidden]{display:none}.mxdu-ov .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:#e8edff;font:inherit;font-size:1.2rem;cursor:pointer}.mxdu-ov .box{position:relative;width:min(560px,100%);max-height:94vh;overflow:auto;padding:22px 20px;border-radius:22px;background:#0b0818;border:1.5px solid #7fb98a;color:#fff;text-align:center}.mxdu-ov h3{margin:0 0 6px;color:#9fe0ad}.mxdu-ov .sch{font-size:1.5rem;font-weight:800;margin:14px 0}.mxdu-ov .tx{font-size:1.05rem;line-height:1.5;color:#e8edff}.mxdu-ov .bt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}'
-		. '@media(max-width:760px){.mxdz-p[data-p=ue] .mxdz-l{flex-direction:column;overflow:visible}.mxdz-p[data-p=ue] .mxdz-l button{flex:1 1 auto}.mxdz-p[data-p=ue] .mxdz-2>div:last-child{display:none}.mxdz-p[data-p=ue].dt .mxdz-2>div:last-child{display:block}.mxdz-p[data-p=ue].dt .mxdz-l{display:none}.mxdz-p[data-p=ue] .mxdu-back{display:none}.mxdz-p[data-p=ue].dt .mxdu-back{display:inline-block;margin:0 0 10px}.mxdu-zb{padding:7px 10px;font-size:.8rem}}'
-		. '.mxdu-back{display:none}@media(min-width:761px){.mxdu-l{position:sticky;top:8px}}</style>';
+		. '@media(max-width:760px){.mxdu-zb{padding:7px 10px;font-size:.8rem}}'
+		. '.mxdu-fi{display:flex;flex-direction:column;gap:4px;color:#d9d2f2;font-size:.85rem;font-weight:700}.mxdu-fi select{padding:10px;border-radius:10px;border:1px solid #8aa0d8;background:#120c2e;color:#fff;font:inherit;font-size:16px}@media(min-width:761px){.mxdu-l{position:sticky;top:8px}}</style>';
 }
 function mxdu_panel_html() {
 	$g = mxdu_gruppen(); $kat = mxdu_katalog(); $h = mxdu_css() . '<div class="mxdz-p" data-p="ue"><div class="mxdz-2"><div class="mxdz-l mxdu-l" data-ul="1">';
-	$cur = '';
+	// Seit 1.1005.0: Bereich per Auswahl, Werkzeuge zuerst
+	$ord = array_merge( array( 'messen' ), array_diff( array_keys( $g ), array( 'messen' ) ) ); $sort = array(); $op = '';
+	foreach ( $ord as $k ) { $z = 0; foreach ( $kat as $e ) { if ( $e['g'] === $k ) { $sort[] = $e; $z++; } } $op .= '<option value="' . esc_attr( $k ) . '">' . esc_html( ( 'messen' === $k ? 'Werkzeuge' : $g[ $k ] ) . ' (' . $z . ')' ) . '</option>'; }
+	$kat = $sort; $cur = '';
+	$h .= '<label class="mxdu-fi">Bereich<select data-uf="1">' . $op . '<option value="emp" hidden>★ Für dich empfohlen</option><option value="alle">Alle zeigen (' . count( $kat ) . ')</option></select></label>';
 	foreach ( $kat as $e ) {
-		if ( $e['g'] !== $cur ) { $cur = $e['g']; $h .= '<div class="mxdu-gl">' . esc_html( $g[ $cur ] ) . '</div>'; }
-		$h .= '<button type="button" data-ue="' . esc_attr( $e['id'] ) . '"><em>&bull;</em><span class="t">' . esc_html( $e['t'] ) . '</span><small data-uc="' . esc_attr( $e['id'] ) . '"' . ( $e['neu'] ? ' class="neu">Neu' : '>' ) . '</small></button>';
+		if ( $e['g'] !== $cur ) { $cur = $e['g']; $h .= '<div class="mxdu-gl" hidden>' . esc_html( $g[ $cur ] ) . '</div>'; }
+		$h .= '<button type="button" data-ue="' . esc_attr( $e['id'] ) . '" data-ug="' . esc_attr( $e['g'] ) . '"' . ( 'messen' === $e['g'] ? '' : ' hidden' ) . '><em>&bull;</em><span class="t">' . esc_html( $e['t'] ) . '</span><small data-uc="' . esc_attr( $e['id'] ) . '"' . ( $e['neu'] ? ' class="neu">Neu' : '>' ) . '</small></button>';
 	}
-	$h .= '</div><div><button type="button" class="mxdz-b s mxdu-back" data-uback="1">&larr; Alle Übungen</button>';
+	$h .= '</div><div><button type="button" class="mxdz-b s mxdz-back" data-back="1">&larr; Alle Übungen</button>';
 	$first = true; foreach ( $kat as $e ) { $h .= str_replace( 'class="mxdz-d mxdu-d"', 'class="mxdz-d mxdu-d' . ( $first ? ' an' : '' ) . '"', mxdu_detail( $e, 0 ) ); $first = false; }
 	return $h . '</div></div></div>';
 }
@@ -263,11 +267,12 @@ function mob(){return window.matchMedia("(max-width:760px)").matches}
 function post(o){var f=new FormData();f.append("action","mxdu");f.append("_ajax_nonce",D.n);f.append("d",ymd());for(var k in o)f.append(k,o[k]);return fetch(D.aj,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()})}
 function save(o,cb){return post(o).then(function(j){if(j&&j.success){D.t=j.data.t;D.v=j.data.v;render();if(cb)cb(j.data)}else{alert(j&&j.data?j.data:"Das hat nicht geklappt.")}}).catch(function(){alert("Keine Verbindung. Bitte noch einmal.")})}
 var P=q("[data-p=ue]");
-function sel(id,open){$$("[data-ue]").forEach(function(b){b.classList.toggle("an",b.dataset.ue===id)});$$("[data-ud]").forEach(function(d){d.classList.toggle("an",d.dataset.ud===id)});if(open&&mob()&&P){P.classList.add("dt");R.scrollIntoView({block:"start"})}}
+function filt(v){var em=(D.t.st&&D.t.st.emp)||[];q("[data-uf]").value=v;$$("[data-ue]").forEach(function(b){b.hidden=!(v==="alle"||(v==="emp"?em.indexOf(b.dataset.ue)>=0:b.dataset.ug===v))});$$(".mxdu-gl").forEach(function(l){l.hidden=v!=="alle"})}
+function sel(id,open){var B=q('[data-ue="'+id+'"]');if(B.hidden)filt(B.dataset.ug);$$("[data-ue]").forEach(function(b){b.classList.toggle("an",b.dataset.ue===id)});$$("[data-ud]").forEach(function(d){d.classList.toggle("an",d.dataset.ud===id)});if(open&&mob()&&P){P.classList.add("dt");R.scrollIntoView({block:"start"})}}
+q("[data-uf]").addEventListener("change",function(){filt(this.value)});
 function W(id){return q('[data-ud="'+id+'"]')}
-var tabb=q('.mxdz-t [data-t="ue"]');if(tabb)tabb.addEventListener("click",function(){if(P)P.classList.remove("dt")});
+var tabb=q('.mxdz-t [data-t="ue"]');
 $$("[data-ue]").forEach(function(b){b.addEventListener("click",function(){sel(b.dataset.ue,true)})});
-$$("[data-uback]").forEach(function(b){b.addEventListener("click",function(){if(P)P.classList.remove("dt");R.scrollIntoView({block:"start"})})});
 $$("[data-ugo]").forEach(function(b){b.addEventListener("click",function(){if(tabb)tabb.click();sel(b.dataset.ugo,true);R.scrollIntoView({behavior:"smooth",block:"start"})})});
 /* Klang und Timer */
 var AC=null,run=null;
@@ -329,13 +334,13 @@ var TG=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag
 function zur(){var S=[["Füße spüren","Drück beide Füße fest auf den Boden. Spür den Boden und den Sitz unter dir."],["Fünf Dinge sehen","Nenne laut fünf Dinge, die du siehst."],["Vier Dinge fühlen","Nenne vier Dinge, die du fühlst: Kleidung, Hände, Luft, Sitz."],["Drei Dinge hören","Nenne drei Dinge, die du hörst."],["Zwei Dinge riechen","Nenne zwei Dinge, die du riechst, zum Beispiel deine Haut oder deinen Ärmel."],["Eins schmecken","Trink einen Schluck Wasser oder iss etwas. Schmeck es."],["Hände und Atem","Beweg die Hände und die Zehen. Atme lang aus, länger als ein."],["Datum und Ort","Sag laut, wo du bist und welcher Tag heute ist."]];var i=0;
 function show(){var b=q('[data-ov="bt"]',OV),s=q('[data-ov="sch"]',OV),t=q('[data-ov="tx"]',OV);b.innerHTML="";OV.hidden=false;
 if(i<S.length){s.textContent=(i+1)+" von "+S.length+": "+S[i][0];var tx=S[i][1];if(i===S.length-1){var d=new Date();tx+=" Heute ist "+TG[d.getDay()]+", der "+d.getDate()+". "+MO[d.getMonth()]+" "+d.getFullYear()+"."}t.textContent=tx;var w=el("button","mxdz-b","Weiter");w.type="button";w.onclick=function(){i++;show()};b.appendChild(w)}
-else{s.textContent="Du bist zurück.";t.textContent="Bleib noch einen Moment sitzen. Wenn es heftig war, nimm dir eine Auszeit von der Dissoziation.";[["1 Tag",1],["2 Tage",2],["3 Tage",3]].forEach(function(a){var x=el("button","mxdz-b s","Auszeit: "+a[0]);x.type="button";x.onclick=function(){save({act:"az",tage:a[1]},function(){OV.hidden=true})};b.appendChild(x)});var c=el("button","mxdz-b","Fertig");c.type="button";c.onclick=function(){OV.hidden=true};b.appendChild(c);var cg=el("button","mxdz-b s","Mit Cognitus sprechen");cg.type="button";cg.onclick=function(){OV.hidden=true;var bb=q('.mxdz-t [data-t="sp"]');if(bb)bb.click()};b.appendChild(cg)}}
+else{s.textContent="Du bist zurück.";t.textContent="Bleib noch einen Moment sitzen. Wenn es heftig war, nimm dir eine Auszeit von der Dissoziation.";[["1 Tag",1],["2 Tage",2],["3 Tage",3]].forEach(function(a){var x=el("button","mxdz-b s","Auszeit: "+a[0]);x.type="button";x.onclick=function(){save({act:"az",tage:a[1]},function(){OV.hidden=true})};b.appendChild(x)});var c=el("button","mxdz-b","Fertig");c.type="button";c.onclick=function(){OV.hidden=true};b.appendChild(c);var cg=el("button","mxdz-b s","Mit Cognitus sprechen");cg.type="button";cg.onclick=function(){OV.hidden=true;var bb=q('[data-go="sp:n"]');if(bb)bb.click()};b.appendChild(cg)}}
 show()}
 $$("[data-zur]").forEach(function(b){b.addEventListener("click",zur)});
 q('[data-ov="x"]',OV).addEventListener("click",function(){OV.hidden=true});document.addEventListener("keydown",function(e){if(e.key==="Escape")OV.hidden=true});
 /* Anzeige aus den Daten */
 function render(){var v=D.v,t=D.t,i;
-$$("[data-v=glas]").forEach(function(e){e.textContent=v.glas});$$("[data-v=best]").forEach(function(e){e.textContent=v.best});$$("[data-v=n]").forEach(function(e){e.textContent=v.n});
+$$("[data-v=glas]").forEach(function(e){e.textContent=String(v.glas).replace(".",",")});$$("[data-v=best]").forEach(function(e){e.textContent=v.best});$$("[data-v=n]").forEach(function(e){e.textContent=v.n});
 $$("[data-v=glasbar]").forEach(function(e){e.style.width=Math.min(100,v.glas/60*100)+"%"});
 v.leiter.forEach(function(l){$$('[data-lt="'+l.k+'"]').forEach(function(e){e.classList.toggle("ok",!!l.ok);e.firstChild.textContent=l.ok?"✓":"○"})});
 var az=q("[data-az]");if(az){var rest=t.az*1000-Date.now();if(t.az&&rest>0){var d=new Date(t.az*1000);az.hidden=false;az.textContent="Auszeit bis "+d.getDate()+"."+(d.getMonth()+1)+". Die Übungen pausieren, bis du wieder bereit bist. ";var b=el("button","mxdz-b s","Auszeit beenden");b.type="button";b.onclick=function(){save({act:"az",tage:0})};az.appendChild(b)}else{az.hidden=true}}
@@ -347,7 +352,7 @@ var gr=q('[data-gs="res"]');if(gr)gr.textContent=v.gs?"Heute haben "+v.gs+(v.gs=
 var fr=q('[data-fl="res"]');if(fr){if(t.fl&&t.fl.woche===v.woche){fr.textContent="Diese Woche: "+TG[t.fl.tag]+". Du kannst erst nächste Woche neu wählen."}else{fr.textContent="Diese Woche hast du noch keinen Tag gewählt."}}
 var ar=q('[data-a="res"]');if(ar&&v.abbest!==null&&!ar.textContent)ar.textContent="Dein Bestwert: "+v.abbest+" Sekunden ("+v.abn+" Messungen).";
 var sp=W("startpunkt");if(sp&&t.st&&t.st.typ){q('[data-sp="typ"]',sp).value=t.st.typ;q('[data-sp="zeit"]',sp).value=t.st.zeit}
-var em=(t.st&&t.st.emp)||[];$$("[data-ue]").forEach(function(b){var id=b.dataset.ue,e=b.querySelector("em"),sm=b.querySelector("small");var isE=em.indexOf(id)>=0;e.textContent=isE?"★":"•";e.className=isE?"emp":"";var n=t.ue[id];if(n){sm.textContent="✓ "+n+"×";sm.className=""}})
+var em=(t.st&&t.st.emp)||[];q("[data-uf] option[value=emp]").hidden=!em.length;$$("[data-ue]").forEach(function(b){var id=b.dataset.ue,e=b.querySelector("em"),sm=b.querySelector("small");var isE=em.indexOf(id)>=0;e.textContent=isE?"★":"•";e.className=isE?"emp":"";var n=t.ue[id];if(n){sm.textContent="✓ "+n+"×";sm.className=""}})
 var rp=q('[data-sp="res"]',sp||R);if(sp&&rp&&t.st&&t.st.typ&&rp.hidden&&em.length){rp.hidden=false;rp.textContent="Für dich empfohlen (mit ★ markiert): "+em.map(function(id){var b=q('[data-ue="'+id+'"] .t');return b?b.textContent:id}).join(", ")+". Offen für dich: "+(t.st.start>1?"Stufe 1 bis "+t.st.start:"Stufe 1")+"."}}
 render();
 if(D.v.tag!==ymd())post({act:"stand"}).then(function(j){if(j&&j.success){D.t=j.data.t;D.v=j.data.v;render()}}).catch(function(){});
