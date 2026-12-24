@@ -35,5 +35,14 @@ $se = mxan_serie( gmdate( 'Y-m-d', $GLOBALS['MXT_NOW'] ) ); $ok( 2 === $se['jetz
 $ok( count( mxan_kurve() ) === 28, 'Kurve 28 Tage' );
 $ok( ! empty( mxan_skript_wellen( 5, 90, 'seil' )[0]['a'] ), 'Lea-Audio wird zugeordnet' );
 $ok( in_array( 'a12', mxan_kern(), true ), 'Kernpfad enthält Wecker-Nacht' );
+// 1.1008.0
+foreach ( array( 'Das hat mich beeindruckt' => 0, 'Ein schöner Eindruck' => 0, 'keine Angst mehr' => 0, 'ohne große Angst' => 0, 'Angst vor dem Fallen' => 1, 'Druck auf der Brust' => 1, 'ich habe mich erschrocken' => 1 ) as $n => $w ) { $ok( (bool) $w === mxan_notiz_zeichen( $n )['ang'], 'Angst-Erkennung: ' . $n ); }
+$ok( ! mxan_notiz_zeichen( 'war gar nicht müde' )['ein'] && mxan_notiz_zeichen( 'bin eingeschlafen' )['ein'], 'Einschlafen-Erkennung' );
+$ok( 0 === mxan_diag_ereignisse( array( array( 'd' => '2026-11-01', 's' => -1, 'n' => '', 'm' => '' ) ) )['n'], 'Übung ohne Stufe zählt nicht in den Schnitt' );
+$GLOBALS['T_P'] = array( 'log' => array( 'a22' => array( '2026-11-01' => array( 's' => 3, 'n' => '', 'q' => 1 ) ) ), 'rep' => array( array( 't' => $GLOBALS['MXT_NOW'], 'stufe' => 3, 'text' => '', 'tag' => '2026-11-01' ) ) );
+$ok( 1 === count( mxan_events() ), 'Morgen-Interview zählt nicht doppelt' );
+$z = (array) require dirname( __DIR__ ) . '/data/astral-lehrtexte.php'; $q131 = file_get_contents( dirname( __DIR__ ) . '/modules/131-astral-luna.php' );
+preg_match_all( "/'(\\w+)' => \\\$L\\(/", $q131, $mm ); $ok( count( $mm[1] ) >= 28 && ! array_diff( $mm[1], array_keys( $z ) ) && ! array_diff( array_keys( $z ), $mm[1] ), 'Jede Lektion hat ihren Lehrtext' );
+foreach ( $z as $id => $x ) { $alles = $x['z'] . $x['k'] . implode( ' ', array_map( function ( $t ) { return $t[0] . ' ' . $t[1]; }, $x['t'] ) ); $ok( ! preg_match( '/Jonathan|Nicki|nicht belegt|Hypothese|Landkarte|Teilnehmer|ärztlich/u', $alles ), 'Lehrtext ohne Namen und Relativierung: ' . $id ); }
 if ( $fehler ) { echo count( $fehler ), " FEHLER:\n- ", implode( "\n- ", $fehler ), "\n"; exit( 1 ); }
 echo "ALLES OK (Astral Nacht)\n";
