@@ -56,7 +56,7 @@ function mxdu_katalog() {
 
 		// Gedanken anhalten
 		mxdu_e( 'stopp', 'gedank', 'Stopp-Übung', 'Jeden Gedanken stoppen, bevor er sich fortsetzt. Kein Satz wird zu Ende gedacht.',
-			array( 'Eine Woche nur beobachten, ohne dich zu verfangen.', 'Dann dreimal täglich fünf Minuten, jeden Tag eine Minute mehr, bis etwa 20 Minuten.', 'Bei jedem Gedanken innerlich STOPP, schon beim ersten Wort, mit der Zeit noch davor.', 'Kommt ein hartnäckiger Aspekt: „Ich nehme dich ernst, aber erst nach der Übung.“' ),
+			array( 'Zwei Tage nur beobachten, ohne dich zu verfangen.', 'Ab dem dritten Tag dreimal täglich fünf Minuten, jeden Tag eine Minute mehr, bis etwa 20 Minuten.', 'Bei jedem Gedanken innerlich STOPP, schon beim ersten Wort, mit der Zeit noch davor.', 'Kommt ein hartnäckiger Aspekt: „Ich nehme dich ernst, aber erst nach der Übung.“' ),
 			'Alles, was du denken willst, kannst du später noch denken. Wird es zäh, wechsle zu „Vom Stoppen zum Lassen“.', array( 'stufe' => 3, 'm' => array( 5, 10, 20 ), 'tags' => array( 'wort' ) ) ),
 		mxdu_e( 'ohrwurm', 'gedank', 'Ohrwurm abstellen', 'Ein kleiner Test für das Stoppen: Du stoppst auch Melodien.',
 			array( 'Stell dir einen Kassettenrekorder vor.', 'Drück innerlich die Stopptaste, sobald die Melodie läuft.', 'Wiederhole es bei jedem Ohrwurm.' ),
