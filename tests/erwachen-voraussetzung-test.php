@@ -414,6 +414,13 @@ $r = ew( 'chat', array( 'k' => 'w1', 'msg' => 'Hallo', 'date' => '2026-12-12' ) 
 $r = ew( 'save', array( 'i' => 61, 'act' => 'zaehl', 'date' => '2026-12-12', 'dl' => 1 ) ); pruefe( $r && ! $r['success'], 'Ohne Bestätigung kein Speichern' );
 $GLOBALS['MXT_ADMIN'] = true; $h = mxew_html(); pruefe( false !== strpos( $h, 'data-tabs="1" style="display:none"' ), 'Reiter versteckt bis zur Bestätigung' );
 $r = ew( 'bereit', array() ); pruefe( $r && $r['success'], 'Bestätigung speichern' ); $h = mxew_html(); pruefe( false === strpos( $h, 'data-tabs="1" style="display:none"' ) && false === strpos( $h, 'data-bereit="1"' ), 'Nach Bestätigung Reiter sichtbar, Knopf weg' );
+// Etappe 2 (1.1005.0): Ton ohne Widersprüche, Übungskasten in der Startwoche, Erkenntnisse nur für Erreichtes
+$pr = mxew_charakter(); pruefe( false !== strpos( $pr, 'ruhig, präsent und klar' ) && false === strpos( $pr, 'lobe knapp' ) && false === strpos( $pr, 'frag kurz nach dem Halt' ) && false !== strpos( $pr, 'lässt du die Strenge sofort weg' ) && false !== strpos( $pr, 'nie laut, höhnisch' ), 'Cognitus: ruhig, präsent, klar, ohne Lob und ohne Skala, bei Überforderung ohne Strenge' );
+$ok = true; foreach ( mxew_woche0() as $i => $x ) { $w = mxew_w0_text_html( $i ); if ( false !== strpos( $x[1] . $w, '¦' ) || 1 !== substr_count( $w, '<b>Deine Übung</b>' ) || false !== strpos( $w, '<b>Deine Übung</b></div>' ) ) { $ok = false; } }
+pruefe( $ok, 'Startwoche: jeder Tag mit eigenem Übungskasten' );
+$sve = $GLOBALS['MXT_META'][1]; $sva = $GLOBALS['MXT_ADMIN']; $GLOBALS['MXT_ADMIN'] = false; update_user_meta( 1, 'mxew_bereit', 1 ); update_user_meta( 1, 'mxew_k', array() ); update_user_meta( 1, 'mxew_s', array( 20 => array( 'r' => 1, 'd' => array() ) ) ); update_user_meta( 1, 'mxew_note', array( 33 => 'Alt' ) ); $h = mxew_html();
+pruefe( 1 === preg_match( '/data-el="5">/', $h ) && 1 === preg_match( '/data-el="33">/', $h ) && 1 === preg_match( '/data-el="6" style="display:none"/', $h ), 'Erkenntnisse: Erreichtes und Beschriebenes sichtbar, Rest nicht' );
+$GLOBALS['MXT_META'][1] = $sve; $GLOBALS['MXT_ADMIN'] = $sva;
 // Ablauf seit 1.1004.0: Weitermachen führt nie auf eine gesperrte Stufe, Praxis-Tage bleiben gezählt, Lesestufen zuletzt
 $svm = $GLOBALS['MXT_META'][1]; $GLOBALS['MXT_ADMIN'] = false; update_user_meta( 1, 'mxew_bereit', 1 ); update_user_meta( 1, 'mxew_tage', array() ); update_user_meta( 1, 'mxew_k', array() ); update_user_meta( 1, 'mxew_w0', array() ); update_user_meta( 1, 'mxew_s', array() );
 $ok = true; $weg = array(); $schritte = 0; $w0d = array(); foreach ( range( 1, 7 ) as $q ) { $w0d[ $q ] = '2026-01-0' . $q; }
