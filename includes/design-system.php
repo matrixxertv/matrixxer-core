@@ -1849,6 +1849,8 @@ add_action( 'wp_head', function () {
 		. $S . '{background:#f1ede4!important;border-radius:14px!important;padding:4px 16px 14px!important;color:#1a1530!important}'
 		. $S . ' :is(h1,h2,h3,h4,h5,p,label,b,strong,small,li,em,code,div:not([class]),span:not([class]),summary,legend,td,th):not([style*="color"]){color:#1a1530!important;-webkit-text-fill-color:#1a1530!important;opacity:1!important;text-shadow:none!important}'
 		. $S . ' [style*="color"]{-webkit-text-fill-color:currentColor!important}'
+		. $S . ' details>summary[style*="color"]:not([style*="background"]){color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}' // 1.1002.1: z. B. „Vergangene“ bei den Wochenfragen an FLUX (war hellgold auf Sand)
+		. $S . ' .mxap-b.n{color:#fff!important;-webkit-text-fill-color:#fff!important}'
 		. $S . ' .mxk-small{color:#5a4a20!important;-webkit-text-fill-color:#5a4a20!important}'
 		. $S . ' :is(.mxk-card,.mxse-c,.mxan-c,.mxap-upd,.mxap-ul):not([style*="background"]){background:#fbf7ec!important;border:1px solid #af8e3f!important;box-shadow:none!important;border-radius:14px!important}'
 		. $S . ' :is(details>summary,details.mxap-ul>summary):not([style*="background"]){background:#f3ecdc!important;border:1px solid #c9a24a!important;border-left:5px solid #af8e3f!important;border-radius:12px!important;box-shadow:none!important}'
