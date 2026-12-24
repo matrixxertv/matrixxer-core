@@ -126,7 +126,7 @@ function mxacd_c_dissoziation() {
 					'Dass wir die Phänomene vorher nennen, hat einen Grund: Du sollst wissen, was kommt, damit dich nichts überrascht und du dranbleibst. Und vertrau deinem höheren Selbst, dass es richtig ist, was passiert.',
 				) ),
 				array( 'id' => 'stufe1', 't' => 'Tiefe 1: Selbstbeobachtung und Distanz', 'p' => array(
-					'Du beobachtest dich selbst: deine Gedanken, dein Verhalten, deine Worte. Die eigene Stimme kann fremd klingen. Das Denken wird zähflüssig, du hast keine Lust mehr zu denken, verlierst im Gespräch den Faden oder springst abrupt das Thema.',
+					'Du beobachtest dich selbst: deine Gedanken, dein Verhalten, deine Worte. Die eigene Stimme kann fremd klingen. Das Denken wird zähflüssig, du hast keine Lust mehr zu denken, verlierst im Gespräch den Faden oder wechselst abrupt das Thema.',
 					'Der Distanzgewinn wächst: Du identifizierst dich weniger mit deiner Rolle, deiner Umgebung und deinen Problemen. Bei einer Dissoziation von zehn bis zwanzig Minuten könnte neben dir die Welt untergehen und es wäre dir egal.',
 					'Profanität: Alles wirkt einfach, gestellt, ein bisschen lächerlich. Die anderen spielen eine Rolle und sagen einen Text auf. Wir haben dabei schon Lachanfälle erlebt, weil plötzlich alles ein Film war.',
 					'Dazu kommt eine Gänsehaut von innen, ein Vibrieren, dann ein Rucken, meist im Solarplexus. Es zeigt, dass Energie gespeichert wird. Und der Panoramablick: Dein Blick weitet sich, du nimmst einen See oder eine Landschaft als Ganzes wahr statt in Ausschnitten.',
@@ -139,7 +139,7 @@ function mxacd_c_dissoziation() {
 				) ),
 				array( 'id' => 'stufe3', 't' => 'Tiefe 3: Aspekte, Beobachter, Wissen', 'p' => array(
 					'Das Zittern, Rucken und die Gedankenblockade bleiben, die Energie wird mehr. Dann kippt das Bild für einen Bruchteil einer Sekunde zur Seite weg, als würde jemand mit der Kamera wackeln. Dein Fokus hat sich verschoben.',
-					'Die Depersonalisierung: Du bist dir plötzlich fremd, dein Langzeitgedächtnis ist wie ausgelöscht, dein Alltags-Ich ist weg. Viele erleben dabei das Gefühl, dass alles perfekt ist, genau wie es ist. Du trittst von deinem gewohnten Selbst zurück, um andere Anteile von dir kennenzulernen.',
+					'Die Depersonalisierung: Du bist dir plötzlich fremd, dein Langzeitgedächtnis ist wie ausgelöscht, dein Alltags-Ich ist weg. Oft kommt dabei das Gefühl, dass alles perfekt ist, genau wie es ist. Du trittst von deinem gewohnten Selbst zurück, um andere Anteile von dir kennenzulernen.',
 					'Der Aspekte-Level: Du nimmst deine Persönlichkeitsanteile wahr, hörst sie sprechen, wechselst zwischen ihnen. Manchmal wird es für einen Moment schwarz wie ein Szenenwechsel im Film. Es ist egal, ob sie sich gut anfühlen oder ob du ihrer Meinung bist. Wichtig ist, dass du sie kennenlernst. Du bist mehr, als du glaubst zu sein.',
 					'Dann der Beobachter, aus dem du all das ruhig anschaust, und die Wissensebene, auf der dir Wissen zufließt.',
 				) ),
