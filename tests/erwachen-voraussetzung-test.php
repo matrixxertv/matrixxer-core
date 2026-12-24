@@ -415,5 +415,9 @@ $r = ew( 'save', array( 'i' => 61, 'act' => 'zaehl', 'date' => '2026-12-12', 'dl
 $GLOBALS['MXT_ADMIN'] = true; $h = mxew_html(); pruefe( false !== strpos( $h, 'data-tabs="1" style="display:none"' ), 'Reiter versteckt bis zur Bestätigung' );
 $r = ew( 'bereit', array() ); pruefe( $r && $r['success'], 'Bestätigung speichern' ); $h = mxew_html(); pruefe( false === strpos( $h, 'data-tabs="1" style="display:none"' ) && false === strpos( $h, 'data-bereit="1"' ), 'Nach Bestätigung Reiter sichtbar, Knopf weg' );
 $GLOBALS['MXT_ADMIN'] = $sv_adm;
+// Altlasten: keine Design-Regeln für Klassen, die es im Kurs nicht mehr gibt; die alte Balken-Regel hatte das Textfeld der Meisterprobe zugedeckt
+$css = ''; preg_match_all( '~<style>(.*?)</style>~s', mxew_html(), $cm ); $css = implode( '', $cm[1] );
+pruefe( ! preg_match( '/\.mxew-pr\{[^}]*(height:10px|overflow:hidden)/', $css ), 'Meisterprobe: Kasten wird nicht mehr auf Balkenhöhe gestaucht' );
+foreach ( array( 'mxew-st', 'mxew-sub', 'mxew-al', 'mxew-av2', 'mxew-ctx', 'mxew-neu' ) as $ak ) { pruefe( ! preg_match( '/\.' . $ak . '(?![\w-])/', $css ), 'Altlast entfernt: ' . $ak ); }
 if ( $fehler ) { echo "FEHLER (" . count( $fehler ) . " von $zahl):\n - " . implode( "\n - ", $fehler ) . "\n"; exit( 1 ); }
 echo "ALLES OK (Erwachen Voraussetzung, $zahl Prüfungen)\n";
