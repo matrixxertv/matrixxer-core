@@ -33,7 +33,7 @@ pruefe( false !== strpos( $h, 'Du lernst, Gedanken zu stoppen' ) && false !== st
 // Begrüßung und Lehrplan-Reiter (seit 1.745.0)
 pruefe( false !== strpos( $h, 'Heute dran: Stufe 1 von 15' ) && false !== strpos( $h, 'So läuft es ab: vier Schritte' ), 'Begrüßung nennt Stufe, Inhalt und Ablauf' );
 pruefe( false !== strpos( $h, '>Lehrplan</button>' ) && false !== strpos( $h, 'data-back="1"' ) && false !== strpos( $h, 'data-ws="1"' ), 'Lehrplan-Reiter mit Status und Zurück zur Übersicht' );
-pruefe( false !== strpos( $h, 'Als Nächstes dran: Stufe 1' ), 'Freie Begrüßung nennt, was als Nächstes dran ist' );
+pruefe( false === strpos( $h, 'data-go="sp:f"' ) && false === strpos( $h, 'frei etwas fragen' ), 'Kein Weg mehr ins entfernte freie Gespräch' );
 
 // Schritt 1 -> 2 -> 3 -> 4 (Abschlussfrage) -> Ende
 $GLOBALS['MXT_ANTWORTEN'] = array( 'Erster Schritt.', "Verstehen.\n[[SCHRITT:2]]", "Üben.\n[[SCHRITT:3]]", "Übe heute zwei Minuten.\nWie fühlt sich das gerade an?\n[[SCHRITT:4]]", 'Danke. Spür deine Füße.' );
@@ -49,8 +49,16 @@ $r = chat( 2, 'noch was' ); pruefe( ! empty( $r ) && false === $r['success'], 'N
 // Neues Gespräch setzt zurück, freies Gespräch hat keine Schritte
 $_POST = array( 'k' => '2' ); foreach ( $GLOBALS['MXT_HOOKS']['wp_ajax_mxdz_neu'] as $cb ) { try { $cb(); } catch ( MxtStop $e ) { $n = $e->payload; } }
 pruefe( 1 === $n['data']['ph']['p'] && 0 === $n['data']['ph']['end'], 'Neues Gespräch beginnt wieder bei Schritt 1' );
-$GLOBALS['MXT_ANTWORTEN'] = array( 'Frei.' ); $r = chat( 'f', 'Hallo' );
-pruefe( null === $r['data']['ph'] && false === strpos( end( $GLOBALS['MXT_SYSTEM'] ), 'ABLAUF DIESER LEKTION' ), 'Freies Gespräch ohne Schritte' );
+$r = chat( 'f', 'Hallo' ); pruefe( false === $r['success'], 'Freies Gespräch wird abgelehnt' );
+
+// Neue Runde: Gespräch der alten Runde wird abgelegt, die neue beginnt leer
+if ( ! defined( 'HOUR_IN_SECONDS' ) ) { define( 'HOUR_IN_SECONDS', 3600 ); }
+$tage = array(); for ( $n = 1; $n <= 7; $n++ ) { $tage[] = '2026-11-0' . $n; } $S = mxdz_state(); $S[2]['d'] = $tage; update_user_meta( 1, 'mxdz_s', $S );
+$GLOBALS['MXT_ANTWORTEN'] = array( 'Ja.' ); chat( 2, 'Runde eins' );
+$_POST = array( 'i' => '2', 'act' => 'runde' ); foreach ( $GLOBALS['MXT_HOOKS']['wp_ajax_mxdz_save'] as $cb ) { try { $cb(); } catch ( MxtStop $e ) { $n = $e->payload; } }
+$c = mxdz_get( 'mxdz_chat' ); $ab = mxdz_get( 'mxdz_ablage' );
+pruefe( 1 === $n['data']['r'] && empty( $c['2'] ) && 'Runde eins' === $ab[2][1][0]['t'], 'Neue Runde beginnt frisch, das alte Gespräch liegt in der Ablage' );
+pruefe( strpos( $h, 'data-p="weg"><div class="mxdz-2">' ) > 0, 'Lehrplan beginnt mit den Stufen' );
 
 // Seit 1.769.0: Stufen 10 bis 15 (Grundkurs bis 10, Vertiefung 11 bis 15), klare Antworten
 pruefe( 15 === count( mxdz_stufen() ) && 15 === count( mxdz_ziele() ), 'fünfzehn Stufen mit Zielen' );

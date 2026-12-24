@@ -43,7 +43,10 @@ $r = ajax( array( 'act' => 'ue', 'id' => 'gegenstand' ) ); pruefe( $r && ! empty
 $r = ajax( array( 'act' => 'zei', 'id' => 'glocke', 'on' => 1 ) ); pruefe( $r && ! empty( $r['success'] ), 'Zeichen speichert' );
 $r = ajax( array( 'act' => 'stp', 'k' => 'b' ) ); pruefe( $r && ! empty( $r['success'] ), 'Stichprobe speichert' );
 $r = ajax( array( 'act' => 'az', 'tage' => 2 ) ); pruefe( $r && ! empty( $r['success'] ), 'Auszeit speichert' );
+$r = ajax( array( 'act' => 'z', 'dur' => 600, 'n' => 0, 'g' => 600 ) ); $m4 = 0; foreach ( $r['data']['v']['leiter'] as $l ) { if ( 'm4' === $l['k'] ) { $m4 = $l['ok']; } }
+pruefe( $m4 && false !== strpos( $h, '<option value="600">10 Minuten' ), 'Meilenstein 10 Minuten am Stück ist erreichbar' );
+$mo = gmdate( 'Y-m-d', time() + 86400 ); $r = ajax( array( 'act' => 'stand', 'd' => $mo ) ); pruefe( $mo === $r['data']['v']['tag'], 'Stand rechnet mit dem Tag des Geräts' );
 $r = ajax( array( 'act' => 'xyz' ) ); pruefe( $r && empty( $r['success'] ), 'Unbekannte Aktion wird abgelehnt' );
 $st = mxdu_stand(); pruefe( false !== strpos( $st, 'Gedanken-Zähler' ) && false !== strpos( $st, 'Auszeit' ), 'Cognitus kennt den Stand' );
-pruefe( false !== strpos( mxdz_system( 'f', mxdz_state() ), 'TIEFEN STATT STUFEN' ), 'Cognitus kennt die neuen Wege' );
+pruefe( false !== strpos( mxdz_system( '4', mxdz_state() ), 'Der Kurs hat 15 STUFEN' ) && 5 === preg_match_all( '/TIEFE [1-5]: /', mxdz_wissen() ), 'Cognitus kennt die neuen Wege' );
 echo $zahl . ' Prüfungen, ' . count( $fehler ) . " Fehler\n"; foreach ( $fehler as $f ) { echo ' - ' . $f . "\n"; } exit( $fehler ? 1 : 0 );

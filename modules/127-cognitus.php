@@ -11,7 +11,7 @@ function mxcg_abgrenzung_text() {
 	return array(
 		'Dissoziation' => 'Du lernst, die Gedanken anzuhalten und den Beobachter zu erleben.',
 		'Erwachen' => 'Du lernst, dich selbst und die Welt als Erzählung zu erkennen und das im Alltag zu leben.',
-		'Zusammen' => 'Dissoziation ist das Training: Du hältst die Gedanken bewusst an, wie ein Muskel, den du übst. Erwachen ist die Anwendung: Du lässt los und kämpfst nicht mehr, auch nicht gegen Gedanken. Erst trainierst du, dann wendest du an. Darum öffnet Erwachen nach dem Dissoziations-Kurs.',
+		'Zusammen' => 'Dissoziation ist das Training: Du hältst die Gedanken bewusst an, wie ein Muskel, den du übst. Erwachen ist die Anwendung: Du lässt los und kämpfst nicht mehr, auch nicht gegen Gedanken. Erst trainierst du, dann wendest du an. Darum öffnet Erwachen, sobald du im Kurs Dissoziation die Stufen 1 bis 10 je eine Runde abgeschlossen hast.',
 	);
 }
 function mxcg_abgrenzung_html( $kurs ) {
