@@ -162,14 +162,6 @@ add_filter( 'mxkt_system_extra', function ( $s ) {
 	$a = mxnl_klar_summen( $u, 7 ); $b = mxnl_klar_summen( $u, 30 ); if ( ! array_sum( $b ) ) { return $s; }
 	return $s . "\nIhre Traumereignisse aus dem Zähler (sie tippt sie nach dem Aufwachen ein): letzte 7 Tage: " . $a['b'] . ' Klarträume, ' . $a['p'] . ' präluzid (kurz davor), ' . $a['z'] . ' Mal ein Traumzeichen ist aufgetaucht, ohne dass sie luzid wurde. Letzte 30 Tage: ' . $b['b'] . ' / ' . $b['p'] . ' / ' . $b['z'] . ". Nutze das: Traumzeichen ohne Luzidität und präluzide Träume zeigen, dass die Methode greift und nur der letzte Schritt fehlt.\n";
 }, 10, 1 );
-add_action( 'wp_ajax_mxnl_qe', function () {
-	check_ajax_referer( 'mxnl_qe', 'n' ); $uid = get_current_user_id();
-	if ( ! $uid || ! function_exists( 'mxtr_seq_add' ) ) { wp_send_json_error( 'nein' ); }
-	$nichts = ! empty( $_POST['nichts'] ); $t = trim( sanitize_textarea_field( wp_unslash( $_POST['t'] ?? '' ) ) ); $t = function_exists( 'mxtr_len' ) ? mxtr_len( $t, 5000 ) : mb_substr( $t, 0, 5000 );
-	if ( ! $nichts && '' === $t ) { wp_send_json_error( 'leer' ); }
-	mxtr_seq_add( $uid, current_time( 'Y-m-d' ), $nichts ? array( 'art' => 'nichts', 'wann' => 'nacht' ) : array( 'art' => 'traum', 'wann' => 'nacht', 'text' => $t ) );
-	wp_send_json_success( array( 'msg' => $nichts ? 'Eingetragen: nichts erinnert.' : 'Eingetragen. Danke!' ) );
-} );
 /** Reiter Traumjournal: Formular fuer den neuen Eintrag (darunter die heutigen Eintraege). */
 /** Traumjournal: einheitliche Optik wie "Heute" – jeder Bereich mit farbigem Kopfbalken, gleich große Kacheln, saubere Reihen (App, Handy, Desktop). */
 function mxnl_traum_css() {
@@ -539,6 +531,8 @@ function mxnl_traum_teil( $teil, $von ) {
 // Alte Adresse ?ansicht=traum leitet ins Nachtlabor (oder in den Klartraum-Unterricht) um, damit alle Links und Formulare weiter passen
 add_action( 'template_redirect', function () {
 	if ( ! is_user_logged_in() || ! function_exists( 'mxco_is_page' ) || ! mxco_is_page() || 'traum' !== sanitize_key( wp_unslash( $_GET['ansicht'] ?? '' ) ) ) { return; }
+	// Ohne weitere Angaben (Mail am Morgen, Tagesritual): die neue Ansicht mit geöffnetem Traum-Formular (seit 1.1008.0)
+	if ( 'kt' !== mxnl_von() && function_exists( 'mxnn_ok' ) && mxnn_ok() && function_exists( 'mxnn_url' ) && ! array_diff( array_keys( $_GET ), array( 'ansicht', 'app' ) ) ) { wp_safe_redirect( mxnn_url( array( 'nn' => 'neu' ) + ( isset( $_GET['app'] ) ? array( 'app' => sanitize_key( wp_unslash( $_GET['app'] ) ) ) : array() ) ) ); exit; }
 	$m = sanitize_key( wp_unslash( $_GET['meld'] ?? '' ) ); $teil = in_array( $m, array( 'vorsatz', 'vgeloescht', 'vart', 'vleer' ), true ) ? 'intention' : ( 'geloescht' === $m ? 'tools' : 'traum' );
 	$rest = array(); foreach ( $_GET as $k => $v ) { if ( ! in_array( $k, array( 'ansicht', 'n', 'v' ), true ) && is_scalar( $v ) ) { $rest[ sanitize_key( $k ) ] = sanitize_text_field( wp_unslash( $v ) ); } }
 	$ziel = 'kt' === mxnl_von() ? mxkt_url( array( 'v' => $teil ) ) : mxnl_url( $teil );

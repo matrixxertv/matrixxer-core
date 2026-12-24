@@ -119,7 +119,6 @@ add_action( 'admin_post_mxse_zk_tag', function () {
 	mxse_zk_zurueck( 'tag' );
 } );
 // Reiter Tagesziele: die Zähler, die ihr Ziel nicht über die Zähler-Tabelle speichern (eigener Zähler, Intention, tragender Satz, Aspektwechsel, Reality Switch)
-function mxse_zk_ziel_wahl( $k ) { return in_array( $k, array( 'bo_a', 'bo_s' ), true ) ? array( 0, 1, 2, 3, 5, 10 ) : ( 'eigen' === $k ? array( 1, 2, 3, 5, 8, 10, 15, 20, 30 ) : array( 3, 5, 10, 15, 20, 30 ) ); }
 function mxse_zk_ziel( $uid, $k ) {
 	if ( 'x_int' === $k ) { return function_exists( 'mxmr_iw_ziel' ) ? (int) mxmr_iw_ziel() : null; }
 	if ( 'x_satz' === $k ) { return function_exists( 'mxen_satz_ziel' ) ? (int) mxen_satz_ziel() : null; }
@@ -243,15 +242,6 @@ function mxse_ki_teile( $uid, $ana = false ) {
 	if ( $ana ) { $t['ana'] = array( '🧠', 'Meine Analyse mit Alma', 'Welche Daten in die Auswertung einfließen', mxan_einst_html( $uid ) ); }
 	return $t;
 }
-function mxse_ki( $uid, $s = '', $ana = false ) {
-	$t = mxse_ki_teile( $uid, $ana ); if ( ! $t ) { return ''; }
-	if ( ! isset( $t[ $s ] ) ) { $s = 1 === count( $t ) ? (string) key( $t ) : ''; }
-	$h = '';
-	foreach ( $t as $k => $x ) {
-		$h .= '<details class="mxse-d" data-s="' . esc_attr( $k ) . '"' . ( $k === $s ? ' open' : '' ) . '><summary><span class="i">' . $x[0] . '</span><span><b>' . esc_html( $x[1] ) . '</b><small>' . esc_html( $x[2] ) . '</small></span></summary><div class="mxse-di">' . $x[3] . '</div></details>';
-	}
-	return $h;
-}
 
 // Rechtliches: Seiten der Website (nur die, die es wirklich gibt). Einmal am Tag nachgesehen
 function mxse_recht() {
@@ -346,7 +336,7 @@ function mxse_geteilt_html( $uid ) {
 	}
 	if ( function_exists( 'mxer_t' ) && function_exists( 'mxax_t' ) ) {
 		foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT t.id, t.anon, t.datum, p.text FROM ' . mxer_t( 'teil' ) . ' t JOIN ' . mxax_t( 'post' ) . ' p ON p.id=t.post_id WHERE t.user_id=%d AND p.geloescht IS NULL ORDER BY t.datum DESC LIMIT ' . $max, $uid ) ) as $r ) {
-			$gr['erleb'][] = array( '<small>' . esc_html( date_i18n( 'j. M Y', strtotime( $r->datum ) ) ) . ( $r->anon ? ' · anonym' : '' ) . '</small>', mxeinst_kurz( $r->text ), mxse_zu_form( 'erleb', $r->id, 'Zurücknehmen', 'Den Beitrag im Austausch entfernen? Dein Eintrag im Beobachter bleibt.' ) );
+			$gr['erleb'][] = array( '<small>' . esc_html( date_i18n( 'j. M Y', strtotime( $r->datum ) ) ) . ( $r->anon ? ' · anonym' : '' ) . '</small>', mxeinst_kurz( $r->text ), mxse_zu_form( 'erleb', $r->id, 'Zurücknehmen', 'Den Beitrag im Austausch entfernen? Dein eigener Eintrag bleibt.' ) );
 		}
 	}
 	foreach ( (array) get_posts( array( 'post_type' => 'mx_flux_woche', 'post_status' => 'publish', 'author' => $uid, 'numberposts' => $max, 'meta_key' => 'mxcb_fq_pub', 'meta_value' => '1' ) ) as $p ) {
@@ -477,10 +467,6 @@ function mxse_daten( $uid ) {
 	return $h;
 }
 // Abmelden: erst nachfragen
-function mxse_abmelden() {
-	return '<div class="mxk-card" style="text-align:center"><p style="margin:0 0 6px;font-size:18px"><b>Wirklich abmelden?</b></p><p class="mxk-small" style="margin:0 0 14px">Du wirst auf diesem Gerät abgemeldet. Deine Daten bleiben gespeichert, du kannst dich jederzeit wieder anmelden.</p>'
-		. '<div class="mxse-ab"><a class="mxk-btn" href="' . esc_url( wp_logout_url( home_url( '/' ) ) ) . '">Ja, abmelden</a><button type="button" class="mxk-btn mxk-btn2 mxse-x">Abbrechen</button></div></div>';
-}
 
 // Träume: Import und Export (die Erinnerungs-Mail steht nur noch unter „E-Mails“)
 function mxse_traeume( $uid ) {
@@ -644,16 +630,16 @@ function mxse_html( $uid ) {
 		. '<div class="mxse-toast" role="status" aria-live="polite" hidden></div></div>' . mxse_js();
 }
 function mxse_css() {
-	return '<style>.mxse-tabs{display:flex;gap:4px;margin:0 0 12px;padding:4px;border-radius:14px;background:rgba(20,17,43,.07)}.mxse-w .mxse-tabs button,.mxse-w .mxse-tabs button:hover,.mxse-w .mxse-tabs button:focus{flex:1 1 0;min-width:0;min-height:44px;margin:0;padding:6px 8px;border:0!important;border-radius:11px!important;background:none!important;color:#3a3655!important;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:none!important;text-transform:none;letter-spacing:0}.mxse-w .mxse-tabs button.on{background:var(--c)!important;color:#fff!important}.mxse-w .mxse-tabs button:focus-visible{outline:3px solid var(--c);outline-offset:2px}.mxse-g[hidden],.mxse-st[hidden],.mxse-zp[hidden]{display:none!important}.mxse-zt{display:flex;gap:4px;margin:0 0 12px;padding:4px;border-radius:14px;background:rgba(20,17,43,.07)}.mxse-w .mxse-zt button,.mxse-w .mxse-zt button:hover,.mxse-w .mxse-zt button:focus{flex:1 1 auto;min-width:0;min-height:42px;margin:0;padding:6px 4px;border:0!important;border-radius:11px!important;background:none!important;color:#3a3655!important;font:inherit;font-size:13.5px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:none!important;text-transform:none;letter-spacing:0}.mxse-w .mxse-zt button.on{background:var(--kc,#d2694c)!important;color:#fff!important}.mxse-zx{opacity:.75}.mxse-zh{margin:18px 0 4px!important;font-size:16px!important}.mxse-ada{padding:12px}.mxse-ada .mxse-start{margin:0!important}' . <<<'CSS'
-.mxse-ul{margin:0;padding-left:0;list-style:none}.mxse-ul li{margin:0 0 8px;line-height:1.45}.mxse-ul li:last-child{margin:0}
-.mxse-c{display:flex;gap:10px;align-items:center;margin:8px 0;padding:12px;border-radius:12px;background:var(--p,#f3efff);border:1px solid rgba(20,17,43,.12);font-weight:600;cursor:pointer}.mxse-c input{width:20px;height:20px;margin:0;flex:none}.mxse-c small{font-weight:400;opacity:.75;margin-left:4px}
+	return '<style>.mxse-tabs{display:flex;gap:4px;margin:0 0 12px;padding:4px;border-radius:14px;background:rgba(20,17,43,.07)}.mxse-w .mxse-tabs button,.mxse-w .mxse-tabs button:hover,.mxse-w .mxse-tabs button:focus{flex:1 1 0;min-width:0;min-height:44px;margin:0;padding:6px 8px;border:0!important;border-radius:11px!important;background:none!important;color:#3a3655!important;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:none!important;text-transform:none;letter-spacing:0}.mxse-w .mxse-tabs button.on{background:var(--c)!important;color:#fff!important}.mxse-w .mxse-tabs button:focus-visible{outline:3px solid var(--c);outline-offset:2px}.mxse-g[hidden],.mxse-st[hidden],.mxse-zp[hidden]{display:none!important}.mxse-zx{opacity:.75}.mxse-ada{padding:12px}.mxse-ada .mxse-start{margin:0!important}' . <<<'CSS'
+
+.mxse-c{display:flex;gap:10px;align-items:center;border-radius:12px;background:var(--p,#f3efff);border:1px solid rgba(20,17,43,.12);cursor:pointer}.mxse-c input{width:20px;height:20px;margin:0;flex:none}.mxse-c small{font-weight:400;opacity:.75;margin-left:4px}
 .mxse-b{display:flex;flex-wrap:wrap;gap:8px}
 .mxse-t{width:100%;border-collapse:separate;border-spacing:0 8px;table-layout:fixed}.mxse-t th{text-align:center;font-size:14px;padding:4px}.mxse-t thead th:first-child,.mxse-t tbody th{width:44%}.mxse-t tbody th{text-align:left;font-weight:700}.mxse-t td{text-align:center}.mxse-ck{display:inline-flex;align-items:center;justify-content:center;padding:6px;cursor:pointer}
 .mxse-gt{margin:14px 0 4px;font-weight:700}.mxse-di>.mxse-gt:first-child{margin-top:0}.mxse-gt span{font-weight:400;opacity:.65;font-size:13px}.mxse-gl{list-style:none;margin:0;padding:0}.mxse-gl li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid rgba(20,17,43,.1);line-height:1.35}.mxse-gl li>div{min-width:0;overflow-wrap:anywhere}.mxse-gl small{opacity:.7}.mxse-gf{margin:0;flex:none}
 .mxan-c{display:flex;gap:10px;align-items:flex-start;margin:6px 0;padding:11px 12px;border-radius:12px;background:var(--p,#f3efff);border:1px solid rgba(20,17,43,.12);cursor:pointer;line-height:1.35}.mxan-c input{width:20px;height:20px;margin:1px 0 0;flex:none}.mxan-c small{display:block;font-weight:400;opacity:.75}.mxan-c b{font-weight:600}
 .mxse-w{color:#14112b}.mxse-h{margin:0 0 4px;font-size:22px;line-height:1.2;color:#14112b}.mxse-l{margin:0 0 14px;font-size:14px;line-height:1.4;color:#5a567a}
 .mxse-gs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
-@media(min-width:1000px){.mxse-gs{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}}
+@media(min-width:1000px){.mxse-gs{align-items:stretch}}
 .mxse-g{margin:0;border:2px solid var(--c);border-radius:20px;background:#fff;overflow:hidden}
 .mxse-g>header{display:flex;flex-direction:column;gap:1px;padding:9px 14px 10px;background:var(--c);color:#fff}.mxse-g>header b{font-size:17px;line-height:1.2;color:#fff}.mxse-g>header small{font-size:12.5px;line-height:1.25;color:#fff;opacity:.92}
 .mxse-ks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}
@@ -682,9 +668,9 @@ function mxse_css() {
 .mxse-di{padding:12px}.mxse-di .mxk-card{box-shadow:none}
 .mxse-art{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 8px}.mxse-art .mxse-c{margin:0;font-size:14px}
 .mxse-nr{display:flex;gap:8px;align-items:stretch}.mxse-nr input{flex:1 1 auto;min-width:0;margin:0!important;font-size:16px;box-sizing:border-box}.mxse-nr .mxk-btn{flex:none;width:auto;margin:0}
-.mxse-lz .mxse-lr{display:flex;align-items:center;gap:12px;padding:12px 2px;border-top:1px solid rgba(20,17,43,.1);color:#14112b!important;text-decoration:none!important;font-size:16px}.mxse-lz .mxse-lr:first-of-type{margin-top:4px}.mxse-lr .i{font-size:20px;flex:none}.mxse-lr b{flex:1 1 auto;font-weight:600}.mxse-ch{font-size:22px;color:var(--c,#0e8aa8);line-height:1}
+.mxse-ch{font-size:22px;color:var(--c,#0e8aa8);line-height:1}
 .mxse-mz{padding-top:4px;padding-bottom:4px}.mxse-mz .mxm-r{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:14px;margin:0;padding:12px 0;border-bottom:1px solid rgba(20,17,43,.1)}.mxse-mz .mxm-r:last-child{border:0}.mxse-mz .mxm-r>div{flex:1 1 auto;min-width:0}.mxse-mz .mxm-r b{display:block;font-size:15.5px;line-height:1.25}.mxse-mz .mxm-r .mxk-small{display:block;margin-top:2px;font-size:13px;line-height:1.35}.mxse-sw{flex:none;display:inline-flex;margin:0}
-.mxse-ab{display:flex;flex-direction:column;gap:10px}.mxse-ab .mxk-btn{width:100%;margin:0;text-align:center;box-sizing:border-box}
+
 .mxse-info p{margin:0 0 6px;font-size:14.5px;line-height:1.4}.mxse-info p:last-child{margin:0}.mxse-fh{margin:0 0 6px;font-weight:700;font-size:15px}
 .mxse-c{padding:10px 12px;margin:6px 0;font-size:15px;font-weight:600}.mxse-c span{flex:1 1 auto}
 .mxse-tr #mxti>summary{display:none}.mxse-tr #mxti{border:0!important;padding:0!important;background:none!important;box-shadow:none!important}.mxse-tr #mxti details>summary{font-size:15px}
@@ -700,11 +686,11 @@ function mxse_css() {
 .mxse-k small.st{color:var(--c);font-weight:700;overflow-wrap:anywhere}
 .mxse-li{min-width:0}
 .mxse-w .mxse-start,.mxse-w .mxse-start:hover,.mxse-w .mxse-start:focus{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:13px 14px;border-radius:18px!important;border:2px solid var(--c)!important;background:var(--p)!important;color:#14112b!important;text-decoration:none!important;box-sizing:border-box;font:inherit;text-align:left;cursor:pointer;box-shadow:none!important}
-.mxse-w .mxse-adm.on{box-shadow:0 0 0 3px var(--c)!important}
+
 .mxse-start .i{font-size:28px;flex:none;line-height:1}.mxse-start>span:nth-child(2){flex:1 1 auto;min-width:0}.mxse-start b{display:block;font-size:16.5px;line-height:1.2;color:#14112b}.mxse-start small{display:block;margin-top:2px;font-size:12.5px;line-height:1.3;color:#5a567a}.mxse-start .mxse-ch{flex:none;color:var(--c);font-size:26px}
-.mxse-w .mxse-aus,.mxse-w .mxse-aus:hover,.mxse-w .mxse-aus:focus{display:flex;align-items:center;gap:12px;width:calc(100% - 24px);box-sizing:border-box;margin:0 12px 12px;padding:11px 14px;min-height:48px;border-radius:16px!important;border:1.5px solid #c9b998!important;background:#f8f4ec!important;color:#14112b!important;font:inherit;text-align:left;cursor:pointer;box-shadow:none!important}
-.mxse-aus .i{font-size:22px;flex:none}.mxse-aus b{flex:1 1 auto;font-size:15.5px}.mxse-aus .mxse-ch{color:#8a6d3b}
-.mxse-ks .mxse-k.on,.mxse-w .mxse-aus.on{box-shadow:0 0 0 3px var(--c,#8a6d3b)!important}
+
+
+.mxse-ks .mxse-k.on{box-shadow:0 0 0 3px var(--c,#8a6d3b)!important}
 .mxse-md{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#fbe9e7;border:1px solid #e3a59c;color:#8f2218;font-weight:700;font-size:14.5px;line-height:1.35}.mxse-md.ok{background:#e8f6ee;border-color:#9fd3b3;color:#17663a}
 .mxse-fl{display:block;margin:0 0 10px}.mxse-fl span{display:block;margin:0 0 4px;font-size:13.5px;font-weight:700;color:#14112b}.mxse-fl input{width:100%!important;box-sizing:border-box;height:46px!important;margin:0!important;padding:0 12px!important;border:1px solid #cdd5dc!important;border-radius:12px!important;background:#fff!important;color:#14112b!important;font-size:16px!important}
 .mxse-zg{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:14px;cursor:pointer}.mxse-zg input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--c,#0e8aa8)}
@@ -726,7 +712,7 @@ function mxse_css() {
 .mxse-2{display:grid;grid-template-columns:minmax(260px,3fr) minmax(0,9fr);gap:22px;align-items:start}
 .mxse-gs{grid-template-columns:minmax(0,1fr);gap:14px}
 .mxse-ks .mxse-k,.mxse-ks .mxse-k:hover,.mxse-ks .mxse-k:focus{min-height:88px}
-.mxse-ov,.mxse-ov[hidden]{position:sticky;top:70px;inset:auto;top:70px;z-index:1;display:block!important;padding:0;background:none}
+.mxse-ov,.mxse-ov[hidden]{position:sticky;inset:auto;top:70px;z-index:1;display:block!important;padding:0;background:none}
 .mxse-sh{max-width:none;max-height:calc(100vh - 110px);border-radius:20px}
 .mxse-shk{padding:12px 16px}.mxse-shk .mxse-x{display:none!important}
 }
@@ -761,7 +747,7 @@ else if("heute"===k){var b=p.querySelectorAll('.mxht-ein input[type=checkbox]'),
 else if("zaehler"===k){var c=p.querySelectorAll('.mxse-zp[data-zt="karte"] .mxse-sw input'),q=0;c.forEach(function(x){if(x.checked)q++});s.textContent=q+" von "+c.length+" angezeigt"}
 else if("teilen"===k){var r=p.querySelector('input[name=anon]:checked');if(r)s.textContent="1"===r.value?"Anonym":"Mit Vornamen"}}
 // Logbuch: Schalter speichern sofort (das ganze Formular), Textfelder weiter mit „Speichern“
-var lb=w.querySelector('.mxse-p[data-k="logbuch"] form');if(lb){var lz=0;lb.addEventListener("change",function(e){if(e.target.type!=="checkbox")return;clearTimeout(lz);lz=setTimeout(function(){senden(lb,function(){var s=kz("logbuch"),c=lb.querySelectorAll('input[name="an[]"]'),n=0;c.forEach(function(x){if(x.checked)n++});if(s&&c.length)s.textContent=n+" von "+c.length+" Bausteinen"})},350)})}
+var lb=w.querySelector('.mxse-p[data-k="logbuch"] form');if(lb){var lbt=0;lb.addEventListener("change",function(e){if(e.target.type!=="checkbox")return;clearTimeout(lbt);lbt=setTimeout(function(){senden(lb,function(){var s=kz("logbuch"),c=lb.querySelectorAll('input[name="an[]"]'),n=0;c.forEach(function(x){if(x.checked)n++});if(s&&c.length)s.textContent=n+" von "+c.length+" Bausteinen"})},350)})}
 // Tagesziele der Zähler: beim Auswählen speichern, ohne die Seite neu zu laden
 w.querySelectorAll(".mxse-p .mxfz-zf select").forEach(function(x){x.removeAttribute("onchange");x.onchange=null;x.addEventListener("change",function(){senden(x.form)})});
 // Zyklus nachtragen: Datum wählen statt tippen. Das Textfeld bleibt (versteckt) die Quelle, gespeichert wird sofort

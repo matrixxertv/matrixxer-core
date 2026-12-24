@@ -47,17 +47,5 @@ function mxid_senden() {
 }
 
 // Der Kasten unten auf der BaseCamp-Startseite
-function mxid_box_html() {
-	$m = isset( $_GET['idee'] ) ? sanitize_key( wp_unslash( $_GET['idee'] ) ) : '';
-	$t = array( 'ok' => 'Danke! Deine Idee ist bei uns angekommen.', 'leer' => 'Bitte schreib ein paar Worte zu deiner Idee.', 'zuviel' => 'Für heute hast du schon mehrere Ideen geschickt. Danke, morgen gerne wieder.', 'fehler' => 'Das hat leider nicht geklappt. Bitte versuche es noch einmal.' );
-	$msg = isset( $t[ $m ] ) ? '<p class="mxid-m" style="margin:8px 0 0;font-weight:600;color:' . ( 'ok' === $m ? '#1a7f37' : '#b8302f' ) . '">' . esc_html( $t[ $m ] ) . '</p>' : '<p class="mxid-m" style="margin:8px 0 0;font-weight:600"></p>';
-	return '<div id="mxid" style="max-width:1040px;margin:26px auto 10px;padding:16px 20px;border-radius:18px;background:#f7f4ff;border:1px solid #cdbfff;color:#14112b">'
-		. '<div class="mxid-t"><b style="font-size:16px;color:#14112b">&#128161; Deine Idee für die Community</b></div>'
-		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:10px 0 0;display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><input type="hidden" name="action" value="mxid_senden"><input type="hidden" name="_mxid" value="' . esc_attr( wp_create_nonce( 'mxid' ) ) . '">'
-		. '<textarea name="mxid_text" rows="3" maxlength="1500" required placeholder="Schreib uns deine Idee …" aria-label="Deine Idee" style="flex:1 1 300px;min-height:72px;max-height:160px;padding:10px 12px;border:1px solid #cdbfff;border-radius:12px;background:#fff;color:#14112b;font:inherit;box-sizing:border-box;resize:vertical"></textarea>'
-		. '<input type="text" name="mxid_website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">'
-		. '<button type="submit" style="padding:12px 22px;border:0;border-radius:12px;background:#6d4aff;color:#fff;font-weight:700;font-size:16px;cursor:pointer">Senden</button></form>' . $msg
-		. '<script>(function(){var w=document.getElementById("mxid");if(!w||!window.fetch||!window.FormData)return;var f=w.querySelector("form"),m=w.querySelector(".mxid-m");f.addEventListener("submit",function(e){e.preventDefault();var d=new FormData(f);d.append("ajax","1");var b=f.querySelector("button");b.disabled=true;fetch(f.getAttribute("action"),{method:"POST",body:d,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){var t={ok:"Danke! Deine Idee ist bei uns angekommen.",leer:"Bitte schreib ein paar Worte zu deiner Idee.",zuviel:"Für heute hast du schon mehrere Ideen geschickt. Danke, morgen gerne wieder."};m.style.color=j.ok?"#1a7f37":"#b8302f";m.textContent=t[j.code]||"Das hat leider nicht geklappt. Bitte versuche es noch einmal.";if(j.ok)f.querySelector("textarea").value="";b.disabled=false}).catch(function(){b.disabled=false;f.submit()})})})();</script></div>';
-}
 
 function mxid_anzahl() { return post_type_exists( 'mx_idee' ) ? (int) ( wp_count_posts( 'mx_idee' )->publish ?? 0 ) : 0; }

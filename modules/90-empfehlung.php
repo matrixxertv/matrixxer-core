@@ -65,24 +65,7 @@ function mxem_gehoert( $uid, $pid ) {
 	$u = get_userdata( $uid ); return $u ? (bool) wc_customer_bought_product( $u->user_email, $uid, $pid ) : false;
 }
 // Ruhiger Hinweis an einer Stelle des BaseCamps
-function mxem_hinweis_html( $bereich ) {
-	$uid = get_current_user_id(); if ( ! $uid ) { return ''; }
-	$P = mxem_produkte(); $l = array();
-	foreach ( mxem_zuord() as $id => $b ) { if ( in_array( $bereich, $b, true ) && isset( $P[ $id ] ) && ! mxem_gehoert( $uid, $id ) ) { $l[] = '<a class="mxem-l" data-p="' . (int) $id . '" href="' . esc_url( $P[ $id ]['link'] ) . '" target="_blank" rel="noopener">' . esc_html( $P[ $id ]['name'] ) . '</a>'; } }
-	if ( ! $l ) { return ''; } $l = array_slice( $l, 0, 3 );
-	return '<div class="mxem-h" style="margin:14px 0 4px;padding:10px 14px;border-radius:14px;background:#f5f1ff;border:1px solid #d8cdf7;font-size:14.5px;color:#2b1b6e">✨ Passend dazu: ' . implode( ' · ', $l ) . '</div>' . mxem_js();
-}
 // Mehrere Themen in einem Kasten (Logbuch): Thema: Produkt · Produkt
-function mxem_hinweis_themen( $bereiche ) {
-	$uid = get_current_user_id(); if ( ! $uid ) { return ''; }
-	$P = mxem_produkte(); $Z = mxem_zuord(); $B = mxem_bereiche(); $z = array();
-	foreach ( $bereiche as $b ) {
-		$l = array(); foreach ( $Z as $id => $bs ) { if ( in_array( $b, $bs, true ) && isset( $P[ $id ] ) && ! mxem_gehoert( $uid, $id ) ) { $l[] = '<a class="mxem-l" data-p="' . (int) $id . '" href="' . esc_url( $P[ $id ]['link'] ) . '" target="_blank" rel="noopener">' . esc_html( $P[ $id ]['name'] ) . '</a>'; } }
-		if ( $l ) { $z[] = '<b>' . esc_html( str_replace( 'Logbuch: ', '', $B[ $b ] ) ) . ':</b> ' . implode( ' · ', array_slice( $l, 0, 3 ) ); }
-	}
-	if ( ! $z ) { return ''; }
-	return '<div class="mxem-h" style="margin:14px 0 4px;padding:10px 14px;border-radius:14px;background:#f5f1ff;border:1px solid #d8cdf7;font-size:14.5px;color:#2b1b6e">✨ Passend dazu<br>' . implode( '<br>', $z ) . '</div>' . mxem_js();
-}
 
 // ---------------------------------------------------------------------------
 // Empfehlungskarte: auffällige Karte mit Bild und Knopf an jeder passenden Stelle
@@ -218,4 +201,3 @@ function mxem_admin_html() {
 	return $h . '<button class="mxap-btn" type="submit">Speichern</button></form>';
 }
 
-function mxfd_kurz_satz( $t ) { $t = trim( (string) $t ); $p = preg_split( '/(?<=[.!?])\s/u', $t, 2 ); $e = $p[0] ?? $t; return function_exists( 'mb_strimwidth' ) ? mb_strimwidth( $e, 0, 110, '…' ) : substr( $e, 0, 110 ); }

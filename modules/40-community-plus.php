@@ -8,16 +8,6 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 // ===========================================================================
 // 1) Zaehler fuer Besucher (erst ab einer Mindestzahl, damit er nicht klein wirkt)
 // ===========================================================================
-function mxcx_zaehler() {
-	$z = get_transient( 'mxcx_zaehler' );
-	if ( is_array( $z ) ) { return $z; }
-	global $wpdb;
-	$mit = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT user_id) FROM {$wpdb->usermeta} WHERE meta_key='mxco_stand'" );
-	$akt = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(DISTINCT user_id) FROM ' . mxco_t( 'eintrag' ) . ' WHERE datum >= %s', gmdate( 'Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS ) ) );
-	$z = array( 'mit' => $mit, 'akt' => $akt );
-	set_transient( 'mxcx_zaehler', $z, HOUR_IN_SECONDS );
-	return $z;
-}
 
 
 // ===========================================================================

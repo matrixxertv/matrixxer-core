@@ -1070,7 +1070,7 @@ add_filter( 'mxbo_auswertung_extra', function ( $h, $uid = 0 ) { return mxdk_ok(
 // Seit 1.987.2 bereinigt: Nur Angaben, die irgendwo wirken. Grundlage für beide Ansichten; das Mentor Portal ergänzt seine Farben in mxp_dd_css_fest() (modules/78-portal.php).
 function mxdk_css() {
 	return '<style>' . <<<'CSS'
-.mxdl-badge{display:inline-block;margin:0 0 10px;padding:4px 10px;border-radius:999px;background:#fff7e0;border:1px solid #ecd48a;color:#4a3b05;font-size:12.5px;font-weight:700}
+
 .mxdl-kopf{display:flex;align-items:center;gap:8px}
 .mxdl-kopf b{font-size:18px;color:#14112b}
 .mxdl-m{font-size:14px;margin:0 0 8px}

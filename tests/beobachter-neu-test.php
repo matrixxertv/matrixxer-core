@@ -14,6 +14,7 @@ function current_user_can( $c ) { return true; }
 function get_current_user_id() { return 1; }
 function wp_date( $f, $t = null ) { return gmdate( $f, null === $t ? time() : $t ); }
 function add_action() {} function add_filter() {}
+function mxbo_t_id( $d, $t ) { return substr( md5( $d . "|" . ( $t["z"] ?? "" ) . "|" . ( $t["was"] ?? "" ) . "|" . ( $t["re"] ?? "" ) . "|" . ( $t["da"] ?? "" ) ), 0, 10 ); }
 function mxbo_aspekte() { return array( 'Der Wütende', 'Der Ängstliche', 'Der Optimist', 'Der Pessimist', 'Der Tollpatsch', 'Der Verliebte', 'Der Streber', 'Der Clown', 'Der Helfer', 'Der Kontrollierende' ); }
 function mxbo_alle( $u ) { $e = get_user_meta( $u, 'mxbo_e', true ); return is_array( $e ) ? $e : array(); }
 function mxbo_tag( $ts ) { return wp_date( 'Y-m-d', (int) $ts ); }

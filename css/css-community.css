@@ -25,30 +25,30 @@ a.mxk-btn.mxco-sm,button.mxk-btn.mxco-sm{padding:6px 14px;font-size:13px;box-sha
 .mxco-antwort{margin-top:10px}
 .mxco-antwort summary{cursor:pointer;color:#a62523;font-weight:700;font-size:15px}
 .mxco-antwort textarea{min-height:70px;margin:8px 0}
-.mxco-anz{text-align:center}
+
 .mxco-gate{text-align:left}
 .mxco-gate .mxk-reg input{width:100%;max-width:420px;box-sizing:border-box}
 @media(max-width:600px){.mxco-reply{margin-left:6px}}
 .mxco-zwei{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
 .mxco-info h2{margin:0 0 10px;color:#14112b;font-weight:800}
 .mxco-info h3{margin:22px 0 8px;color:#2a1f5c;font-size:19px}
-.mxco-pfadliste{margin:0;padding-left:22px}
-.mxco-pfadliste li{margin:0 0 10px}
-.mxco-blurb{color:#5a567a;font-size:15.5px}
+
+
+
 .mxco-anm{position:sticky;top:20px;margin:0}
 .mxco-pfad p{margin:6px 0}
 @media(max-width:860px){.mxco-zwei{grid-template-columns:1fr}.mxco-anm{position:static}}
 
-.mxco-willkommen{text-align:center;max-width:760px;margin:0 auto 34px}
-.mxco-willkommen h2{margin:0 0 8px;color:#14112b;font-weight:800;line-height:1.2}
-.mxco-willkommen .mxco-w1{font-size:19px;color:#2a1f5c;font-weight:600;margin:0 0 12px}
-.mxco-willkommen p{margin:0 0 12px}
-.mxco-willkommen .mxco-w3{background:#f5f3fb;border:1px solid #e4e0f2;border-radius:18px;padding:14px 20px;margin-top:18px}
 
-.mxco-zaehler{margin:14px 0 0;color:#4d4a63;font-size:.95rem}
-.mxco-geschenk h3{margin-top:0}
-.mxco-gs.ok{background:#f5f3fb;border:1px solid #e4e0f2;border-radius:14px;padding:12px 16px;margin:0 0 12px}
-.mxco-gs.ok p{margin:6px 0 0}
+
+
+
+
+
+
+
+
+
 .mxcx-mailform{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 4px}
 
 /* Reiter, Layout, Geschenke (Version 1.9) */
@@ -57,10 +57,10 @@ a.mxk-btn.mxco-sm,button.mxk-btn.mxco-sm{padding:6px 14px;font-size:13px;box-sha
 .mxco-tabs a:hover{background:#fff}
 .mxco-tabs a.is-on{background:#2a1f5c;color:#fff!important}
 .mxco-lay{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
-.mxco-aside{position:sticky;top:20px}
-.mxco-aside .mxk-card{margin:0 0 16px}
-.mxco-aside .mxco-liste{margin:0 0 16px}
-@media(max-width:900px){.mxco-lay{grid-template-columns:1fr}.mxco-aside{position:static;order:-1}.mxco-tabs a{flex:1 1 45%}}
+
+
+
+@media(max-width:900px){.mxco-lay{grid-template-columns:1fr}.mxco-tabs a{flex:1 1 45%}}
 .mxco-3t{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
 .mxco-3t button{border:1px solid #d8d2f0;background:#fff;color:#2a1f5c;font-weight:700;padding:9px 18px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:15px}
 .mxco-3t button.is-on{background:#2a1f5c;color:#fff;border-color:#2a1f5c}
@@ -74,19 +74,19 @@ a.mxk-btn.mxco-sm,button.mxk-btn.mxco-sm{padding:6px 14px;font-size:13px;box-sha
 .mxcx-mail.an{background:#eefaf1;border-color:#bfe3c8}
 .mxcx-mail.gross{padding:20px 24px;margin-top:20px}
 .mxcx-mail form{margin:0}
-.mxco-gg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.mxco-gk{text-align:center;margin:0}
-.mxco-gk h4{margin:6px 0}
+.mxco-gg{display:grid}
+.mxco-gk{margin:0}
+
 .mxco-gl{display:inline-block;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#5b34d1}
 .mxco-gi{font-size:34px;margin:6px 0}
 .mxco-gk.ok{border-color:#7c4dff;box-shadow:0 6px 22px rgba(124,77,255,.2)}
-@media(max-width:860px){.mxco-gg{grid-template-columns:1fr}}
+@media(max-width:860px){}
 
 .mxco-warum{background:#fff7e6;border:1px solid #f0d9a6;border-left:6px solid #e0a63a;border-radius:16px;padding:16px 20px;margin:0 0 22px}
 .mxco-warum h3{margin:0 0 8px;font-size:1.05rem;color:#14112b}
 .mxco-warum p{margin:0 0 .7em;color:#3d3a52}
 .mxco-warum p:last-child{margin:0}
-.mxco-willkommen+.mxco-warum{max-width:900px;margin:0 auto 30px}
+
 .mxco-anw{text-align:left;background:#fff;border:1px solid #e4e0f2;border-radius:12px;padding:10px 14px;margin:10px 0}
 .mxco-anw p{margin:.4em 0;font-size:.95rem}
 
@@ -118,16 +118,16 @@ a.mxk-btn.mxco-sm,button.mxk-btn.mxco-sm{padding:6px 14px;font-size:13px;box-sha
 .mxcb-b{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#f3f1f8;color:#8b87a8;font-size:.85rem;line-height:1.25}
 .mxcb-b.on{background:linear-gradient(135deg,#f1ebff,#fff3dc);color:#14112b;font-weight:600;border:1px solid #e4d9ff}
 .mxcb-i{font-size:1.3rem;flex:0 0 auto}
-.mxkonto-zg .mxcb-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+
 .mxcb-neu{background:linear-gradient(135deg,#f1ebff,#fff3dc);border:1px solid #e4d9ff;margin-bottom:16px}
 .mxcb-meld.ok{border-left:6px solid #2e9e5b}.mxcb-meld.fehl{border-left:6px solid #b8302f}
-.mxcb-story h4{margin:0 0 .4em}
-.mxcb-story{border-left:6px solid #b794ff}
-.mxcb-eigen{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.mxcb-eigen p{margin:0}
-.mxcb-story p.mxk-small{margin:.6em 0 0;color:#6b6786}
 
-.mxcb-zt{margin:22px 0 10px}
+
+
+
+
+
+
 .mxcb-fqq{margin:.2em 0 .6em;font-size:1.05rem}
 .mxcb-fa{background:#f5f3fb;border-left:5px solid #7c4dff;border-radius:12px;padding:12px 16px;margin:8px 0}
 .mxcb-fl{display:block;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6a4bd6;margin-bottom:2px}
@@ -217,7 +217,7 @@ textarea.mxcb-frage{width:100%;min-height:120px;box-sizing:border-box;font-size:
 .mxu-reihe{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
 .mxu-reihe h3,.mxu-reihe p{margin:.2em 0}
 .mxu-erdung{background:#eef6ff;border-color:#c9def7}
-.mxu-duo{background:#faf8ff}
+
 
 .mxco-lay.mxco-solo{display:block}
 .mxco-zwei2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:stretch;margin:0 0 14px}
@@ -227,8 +227,8 @@ textarea.mxcb-frage{width:100%;min-height:120px;box-sizing:border-box;font-size:
 .mxco-allebeitr>span:nth-child(2){flex:1;min-width:0}.mxco-allebeitr b{display:block;font-size:17px}.mxco-allebeitr small{display:block;opacity:.75;margin-top:2px}
 .mxco-ab-i{font-size:28px}.mxco-ab-p{font-size:34px;line-height:1;opacity:.6}
 
-.mxco-info2>div>.mxk-card{height:100%}
-.mxco-zur2{margin:0 0 10px}.mxco-zur2 a{font-weight:700}
+
+
 .mxco-bz{padding:0!important;margin:0 0 8px}.mxco-bz>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:12px 16px}.mxco-bz>summary::-webkit-details-marker{display:none}
 .mxco-bz-p{margin-left:auto;font-size:12px;opacity:.6;transition:transform .2s}.mxco-bz[open] .mxco-bz-p{transform:rotate(180deg)}
 .mxco-bz>p,.mxco-bz>.mxco-actions,.mxco-bz>.mxco-reply,.mxco-bz>.mxco-antwort{margin-left:16px;margin-right:16px}.mxco-bz>.mxco-antwort{margin-bottom:14px}

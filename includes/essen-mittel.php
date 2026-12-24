@@ -30,17 +30,6 @@ function mxes_meal( $j, $k, $x, $tags, $rl, $weg = false ) {
 }
 
 // Ein Mittel als Knopf: antippen = genommen, dann mit Minus und Plus die Anzahl
-function mxes_pille( $zk, $i, $n, $v, $hat ) {
-	$on = $v > 0;
-	$dis = $on ? '' : ' disabled';
-	$b = 'mzn[' . $zk . '][' . $i . ']';
-
-	return '<div class="mxes-p' . ( $on ? ' on' : '' ) . ( $hat ? ' hat' : '' ) . '" data-n="' . esc_attr( $n ) . '" data-v="' . esc_attr( (string) ( $on ? $v : 0 ) ) . '">'
-		. '<button type="button" class="mxes-pn"><b>' . esc_html( $n ) . '</b><small class="mxes-pi"></small></button><span class="mxes-pz"><button type="button" class="mxes-pm" aria-label="Eins weniger">−</button><b class="mxes-pv">' . esc_html( mxes_zahl( $on ? $v : 1 ) )
-		. '</b><button type="button" class="mxes-pp" aria-label="Eins mehr">＋</button></span>'
-		. '<input type="hidden" name="mz[' . esc_attr( $zk ) . '][]" value="' . esc_attr( $n ) . '"' . $dis . '><input type="hidden" name="' . esc_attr( $b ) . '[n]" value="' . esc_attr( $n ) . '"' . $dis
-		. '><input type="hidden" name="' . esc_attr( $b ) . '[v]" value="' . esc_attr( (string) ( $on ? $v : 1 ) ) . '"' . $dis . '></div>';
-}
 // Supplemente (neu): jedes Supplement steht einmal in der Liste, die Anzahl wird auf fünf Tageszeiten verteilt
 function mxes_zeiten5() { return array( 'frueh' => 'Morgens', 'mittag' => 'Mittags', 'abends' => 'Abends', 'zw1' => 'Zwischen&shy;durch', 'nacht' => 'Nachts' ); }
 function mxes_zeit5( $zk ) { $m = array( 'vorfrueh' => 'frueh', 'zw2' => 'zw1', 'abendbrot' => 'abends' ); return $m[ $zk ] ?? $zk; }
@@ -106,19 +95,6 @@ function mxes_sup_speichern( &$x, &$s ) {
 	if ( $mz ) { $alle = array(); foreach ( $mz as $l ) { $alle = array_merge( $alle, $l ); } $x['f']['mi_z'] = $mz; $x['f']['mi_tags'] = array_values( array_unique( $alle ) ); if ( $mn ) { $x['f']['mi_n'] = $mn; } }
 	if ( ! isset( $s['l'] ) || ! is_array( $s['l'] ) ) { $s['l'] = array(); }
 	$s['l']['mi_tags'] = $namen;
-}
-function mxes_mittel( $zk, $f, $s ) {
-	$sel = isset( $f['mi_z'][ $zk ] ) && is_array( $f['mi_z'][ $zk ] ) ? $f['mi_z'][ $zk ] : array();
-	$liste = array_values( array_unique( array_filter( array_map( 'strval', array_merge( mxtb_mittel_liste( $zk, $s ), $sel ) ), 'strlen' ) ) );
-	$inh = isset( $s['mi_inh'] ) && is_array( $s['mi_inh'] ) ? $s['mi_inh'] : array();
-	$h = '';
-	foreach ( $liste as $i => $n ) {
-		$v = in_array( $n, $sel, true ) ? (float) ( $f['mi_n'][ $zk ][ $n ] ?? 1 ) : 0;
-		$h .= mxes_pille( $zk, $i, $n, $v, ! empty( $inh[ $n ] ) );
-	}
-
-	return '<div class="mxes-mi" data-k="' . esc_attr( $zk ) . '"><div class="mxes-mh"><b>💊 Supplemente</b>' . ( $liste ? '<button type="button" class="mxes-all">alle</button>' : '' ) . '</div><div class="mxes-pl">' . $h
-		. '<button type="button" class="mxes-neu">＋ Neu</button></div><input type="hidden" class="mxes-an" name="mz_an[' . esc_attr( $zk ) . ']" value=""></div>';
 }
 
 // Mein Bedarf als kurze Übersicht
@@ -323,10 +299,10 @@ function mxes_css() {
 .mxtb .mxes-weg{display:block;width:100%;margin:12px 0 0;min-height:42px;border:1px solid #e3b4b4!important;background:#fdecec!important;color:#a33!important;border-radius:12px!important;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:none!important}.mxtb .mxes-weg[data-ok]{background:#c0392b!important;color:#fff!important;border-color:#c0392b!important}
 @media (min-width:700px){.mxtb .mxes-p.mxes-s{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,460px);gap:12px;align-items:center}.mxtb .mxes-s .mxes-pn{margin-bottom:0!important}}
 .mxtb .mxes-ml+.mxes-mi{margin-top:10px;padding-top:10px;border-top:1px dashed #e3ddf7}
-.mxtb .mxes-mh{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}
-.mxtb .mxes-mh b{font-size:14px;color:#241457}
-.mxtb .mxes-all,.mxtb .mxes-neu,.mxtb .mxes-sn,.mxtb .mxes-b2{border:1.5px solid #cfc2fb!important;background:#fff!important;color:#4b2fd0!important;border-radius:99px!important;font-weight:700;cursor:pointer;box-shadow:none!important}
-.mxtb .mxes-all{padding:0 14px!important;font-size:13px;min-height:32px}
+
+
+.mxtb .mxes-neu,.mxtb .mxes-sn,.mxtb .mxes-b2{border:1.5px solid #cfc2fb!important;background:#fff!important;color:#4b2fd0!important;border-radius:99px!important;font-weight:700;cursor:pointer;box-shadow:none!important}
+
 .mxtb .mxes-neu{padding:0 14px!important;font-size:14px;min-height:54px;border-style:dashed!important;border-radius:14px!important}
 .mxtb .mxes-sn{display:block;width:100%;min-height:46px;font-size:15px;padding:0!important}
 .mxtb .mxes-pl{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}

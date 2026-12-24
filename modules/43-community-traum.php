@@ -906,7 +906,7 @@ function mxtr_erinnern( $stunde = null ) {
 		if ( get_user_meta( $uid, 'mxtr_mail_tag', true ) === $heute ) { continue; }
 		update_user_meta( $uid, 'mxtr_mail_tag', $heute );
 		$u = get_userdata( $uid ); if ( ! $u ) { continue; }
-		wp_mail( $u->user_email, 'Was hast du heute Nacht erlebt?', 'Guten Morgen ' . mxco_name( $uid ) . ",\n\nhalte kurz fest, was du heute Nacht erlebt hast, solange du dich noch erinnerst. Auch „nichts erinnert“ zählt.\n\n" . mxco_url( array( 'ansicht' => 'traum' ) ) . "\n\nDiese Erinnerung kannst du im Reiter Traumprotokoll jederzeit ausschalten." );
+		wp_mail( $u->user_email, 'Was hast du heute Nacht erlebt?', 'Guten Morgen ' . mxco_name( $uid ) . ",\n\nhalte kurz fest, was du heute Nacht erlebt hast, solange du dich noch erinnerst. Auch „nichts erinnert“ zählt.\n\n" . mxco_url( array( 'ansicht' => 'traum' ) ) . "\n\nDiese Erinnerung kannst du jederzeit ausschalten: Konto & Settings, Kachel „E-Mails“." );
 		$n++;
 	}
 	return $n;

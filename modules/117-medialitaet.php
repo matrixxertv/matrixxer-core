@@ -176,7 +176,7 @@ function mxme_css() {
 	. '.mxme-fuss{margin:10px 0 0;text-align:center;font-size:12.5px;color:#6a6585}'
 	// Karte (Handy von unten, Desktop in der Mitte)
 	. '.mxme-ov[hidden]{display:none!important}.mxme-ov{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:flex-end;justify-content:center}.mxme-bg{position:absolute;inset:0;background:rgba(10,7,30,.6)}'
-	. '.mxme-sh{position:relative;display:flex;flex-direction:column;width:100%;max-width:760px;max-height:calc(100vh - 30px);max-height:calc(100% - 14px);border-radius:22px 22px 0 0;overflow:hidden;background:#fff;color:#14112b;font-size:15px;line-height:1.45;animation:mxmes .22s ease-out}.mxme-sh *{box-sizing:border-box}@keyframes mxmes{from{transform:translateY(28px);opacity:.4}to{transform:none;opacity:1}}'
+	. '.mxme-sh{position:relative;display:flex;flex-direction:column;width:100%;max-width:760px;max-height:calc(100% - 14px);border-radius:22px 22px 0 0;overflow:hidden;background:#fff;color:#14112b;font-size:15px;line-height:1.45;animation:mxmes .22s ease-out}.mxme-sh *{box-sizing:border-box}@keyframes mxmes{from{transform:translateY(28px);opacity:.4}to{transform:none;opacity:1}}'
 	. '.mxme-kh{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--tc,#1f8a63);color:#fff}.mxme-kh b{flex:1;min-width:0;font-size:16.5px;line-height:1.2;color:#fff}'
 	. '.mxme-sh button.mxme-x,.mxme-sh button.mxme-zur{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:22px;line-height:1;cursor:pointer}'
 	. '.mxme-kb{flex:1;overflow:auto;padding:14px 14px calc(env(safe-area-inset-bottom,0px) + 28px);-webkit-overflow-scrolling:touch}'

@@ -46,7 +46,6 @@ function mxfn_z( $l ) {
 	return '' === $h ? '' : '<div class="mxfn-z s' . ( $n <= 4 ? $n : ( 0 === $n % 3 ? 3 : 4 ) ) . '">' . $h . '</div>';
 }
 function mxfn_s( $titel, $in, $hinweis = '' ) { return '' === trim( (string) $in ) ? '' : '<section class="mxfn-s"><h4>' . esc_html( $titel ) . '</h4>' . ( '' !== $hinweis ? '<p class="mxfn-h">' . esc_html( $hinweis ) . '</p>' : '' ) . $in . '</section>'; }
-function mxfn_d( $titel, $sub, $in, $offen = false ) { return '' === trim( (string) $in ) ? '' : '<details class="mxfn-d"' . ( $offen ? ' open' : '' ) . '><summary><span><b>' . esc_html( $titel ) . '</b>' . ( '' !== $sub ? '<small>' . esc_html( $sub ) . '</small>' : '' ) . '</span></summary><div class="mxfn-di">' . $in . '</div></details>'; }
 function mxfn_leer( $text ) { return '<p class="mxfn-leer">' . esc_html( $text ) . '</p>'; }
 // Balken: array( Name => Zahl ), jeweils eine Zeile
 function mxfn_balken( $l, $einheit = '' ) {

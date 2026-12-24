@@ -726,21 +726,7 @@ function mxlm_tag_html( $f, $s ) {
 		. ( $ohne ? ' ' . (int) $ohne . ( 1 === $ohne ? ' Eintrag ist' : ' Einträge sind' ) . ' ohne Menge oder ohne Nährwerte und zählt hier nicht mit.' : '' )
 		. ( $mi ? ' 💊 = mit Supplementen.' : '' ) . '</p>';
 }
-function mxlm_tag_details( $d ) {
-	return '<details class="mxtb-det mxlm-tag" data-d="' . esc_attr( $d ) . '"><summary>📊 Nährwerte des Tages</summary><div class="mxlm-tb"></div></details>';
-}
 // Mittel: Anzahl je abgehaktem Mittel (nur für Mittel mit eingetragenen Inhaltsstoffen), das Skript hält die Liste aktuell
-function mxlm_mn_html( $zk, $sel, $f, $s ) {
-	$inh = isset( $s['mi_inh'] ) && is_array( $s['mi_inh'] ) ? $s['mi_inh'] : array();
-	$h = '';
-	$i = 0;
-	foreach ( (array) $sel as $n ) {
-		$v = (float) ( $f['mi_n'][ $zk ][ (string) $n ] ?? 1 );
-		$h .= '<label data-n="' . esc_attr( $n ) . '"><span>' . esc_html( $n ) . '</span><input type="number" inputmode="decimal" min="0" step="any" name="mzn[' . esc_attr( $zk ) . '][' . $i . '][v]" value="' . esc_attr( (string) $v ) . '" aria-label="Anzahl"><input type="hidden" name="mzn[' . esc_attr( $zk ) . '][' . $i++ . '][n]" value="' . esc_attr( $n ) . '"></label>';
-	}
-
-	return '<div class="mxlm-mn" data-k="' . esc_attr( $zk ) . '">' . ( '' !== $h ? '<p>Wie viele habe ich genommen?</p>' . $h : '' ) . '</div>';
-}
 // Anzahl aus dem Formular: Zeit => Name => Anzahl (nur was abgehakt ist und nicht 1 ist)
 function mxlm_mn_post( $roh, $mz ) {
 	$o = array();
@@ -759,13 +745,6 @@ function mxlm_mn_post( $roh, $mz ) {
 	return $o;
 }
 // Mittel: einmal eintragen, was in einer Einnahme steckt
-function mxlm_inh_html( $namen ) {
-	if ( ! $namen ) { return ''; }
-	$h = '<details class="mxtb-det mxlm-inh"><summary>🧪 Inhaltsstoffe meiner Supplemente</summary><p class="mxk-small" style="margin:6px 0 8px">Wähle ein Supplement und trag ein, was in <b>einer</b> Kapsel, Tablette oder Portion steckt (steht auf dem Etikett). Dann zählt es bei den Nährwerten des Tages mit. Vitamin D: 1 µg = 40 IE.</p><select class="mxlm-im"><option value="">Supplement wählen …</option>';
-	foreach ( $namen as $n ) { $h .= '<option value="' . esc_attr( $n ) . '">' . esc_html( $n ) . '</option>'; }
-
-	return $h . '</select><div class="mxlm-ir"></div><div class="mxlm-ib"><button type="button" class="mxk-btn mxk-btn2 mxlm-iadd">＋ Stoff</button><button type="button" class="mxk-btn mxlm-isave">Speichern</button><span class="mxk-small mxlm-imsg"></span></div></details>';
-}
 
 if ( function_exists( 'add_action' ) ) {
 	add_action( 'wp_ajax_mxlm_kopf', function () {

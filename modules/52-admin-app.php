@@ -204,7 +204,7 @@ add_action( 'init', function () {
 // ---------------------------------------------------------------------------
 function mxap_css() {
 	return '<style>.mxap,.mxap *{color:#14112b}.mxap .mxk-card{background:#f5f3fb}.mxap a.mxap-z{display:inline-block;margin:0 0 10px;font-weight:700;color:#5b34d1!important}.mxap-meld{background:#e7f6ec;border:1px solid #9bd3ad;border-radius:14px;padding:12px 16px;margin:0 0 16px;font-weight:700}'
-		. '.mxap-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 18px}.mxap-k{display:block;padding:16px;border-radius:16px;background:#fff;border:1px solid #e4e0f2;text-decoration:none!important;box-shadow:0 3px 12px rgba(30,20,80,.06)}.mxap-k b{display:block;font-size:1.05rem}.mxap-k small{display:block;margin-top:4px;color:#4d4a63}'
+		. '.mxap-g{display:grid;gap:12px;margin:0 0 18px}.mxap-k{display:block;padding:16px;border-radius:16px;background:#fff;border:1px solid #e4e0f2;text-decoration:none!important;box-shadow:0 3px 12px rgba(30,20,80,.06)}.mxap-k b{display:block;font-size:1.05rem}.mxap-k small{display:block;margin-top:4px;color:#4d4a63}'
 		. '.mxap-b{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:99px;font-size:.8rem;font-weight:800;color:#fff!important;background:#b8302f}.mxap-b.n{background:#1a7f37}'
 		. '.mxap-opt{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.mxap-opt label{cursor:pointer}.mxap-opt input{position:absolute;opacity:0;pointer-events:none}.mxap-opt span{display:inline-block;padding:10px 16px;border-radius:12px;border:2px solid #d6d0ee;background:#fff;font-weight:700}.mxap-opt input:checked+span{background:#6a3df0;border-color:#6a3df0;color:#fff!important}'
 		. '.mxap textarea,.mxap input[type=text],.mxap input[type=email]{width:100%;padding:10px;border-radius:10px;border:1px solid #c9c2e6;background:#fff;font-size:16px}.mxap-f{border-top:1px solid #e4e0f2;padding:14px 0}.mxap-btn{box-sizing:border-box;max-width:100%;display:inline-block;margin:6px 8px 0 0;padding:13px 20px;border:0;border-radius:12px;font-weight:800;font-size:16px;cursor:pointer;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff!important}.mxap-btn.zw{background:#fff;border:2px solid #6a3df0;color:#4b2fd0!important}.mxap-btn.rot{background:#b8302f}'
@@ -212,7 +212,6 @@ function mxap_css() {
 }
 function mxap_form_kopf( $akt, $id, $n ) { return '<form method="post" class="mxap-form"><input type="hidden" name="mxap_fe" value="1"><input type="hidden" name="akt" value="' . esc_attr( $akt ) . '"><input type="hidden" name="id" value="' . (int) $id . '"><input type="hidden" name="_wpnonce" value="' . esc_attr( $n ) . '">'; }
 function mxap_zaehl( $k ) { return function_exists( 'mxm_zaehler' ) ? mxm_zaehler( $k ) : null; }
-function mxap_badge( $z ) { return null === $z ? '' : '<span class="mxap-b' . ( $z ? '' : ' n' ) . '">' . ( $z ? (int) $z . ' offen' : 'alles erledigt' ) . '</span>'; }
 // $teil: '' = alles (eigene Admin-Seite); 'kacheln' = nur die vier Bereichs-Kacheln; 'karte' = Update-Karte und Inhalt ohne die Kacheln.
 // In Konto & Einstellungen stehen die Kacheln links im Reiter Admin und der Inhalt öffnet rechts als Karte.
 function mxap_html( $uid, $teil = '' ) {
@@ -392,18 +391,6 @@ function mxap_zug_detail( $uid, $n ) {
 	}
 	return $h . '<p><a class="mxap-z" href="' . esc_url( mxap_url( array( 'bereich' => 'zug', 'q' => $q ) ) ) . '">&larr; Zurück zur Suche</a></p>';
 }
-function mxap_kacheln( $liste ) {
-	$h = '<div class="mxap-g">';
-	foreach ( $liste as $k ) { $h .= '<div class="mxap-k" style="cursor:default"><b style="font-size:1.7rem">' . esc_html( (string) $k[0] ) . '</b><small>' . esc_html( $k[1] ) . '</small></div>'; }
-	return $h . '</div>';
-}
-function mxap_tabelle( $kopf, $zeilen ) {
-	$h = '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.95rem"><thead><tr>';
-	foreach ( $kopf as $c ) { $h .= '<th style="text-align:left;padding:6px 8px;border-bottom:2px solid #e4e0f2">' . esc_html( $c ) . '</th>'; }
-	$h .= '</tr></thead><tbody>';
-	foreach ( $zeilen as $z ) { $h .= '<tr>'; foreach ( $z as $c ) { $h .= '<td style="padding:6px 8px;border-bottom:1px solid #eee9f8">' . esc_html( (string) $c ) . '</td>'; } $h .= '</tr>'; }
-	return $h . '</tbody></table></div>';
-}
 function mxap_stat() {
 	return mxcs_html( mxcs_daten_cache( ! empty( $_GET['neu'] ) ), mxap_url( array( 'bereich' => 'stat', 'neu' => 1 ) ) );
 }
@@ -502,16 +489,5 @@ function mxap_support_detail( $id, $n ) {
 	if ( function_exists( 'mxw_claude' ) ) { $h .= mxap_form_kopf( 'spentwurf', $id, $n ) . '<button class="mxap-btn zw">Entwurf aus unserem Wissen</button></form>'; }
 	$h .= $del . '</div>';
 	if ( $bs ) { $h .= '<script>(function(){var s=document.getElementById("mxap-bs"),t=document.getElementById("mxap-text"),B=' . wp_json_encode( array_column( $bs, 1 ) ) . ',N=' . wp_json_encode( $name ) . ';if(!s||!t)return;s.addEventListener("change",function(){if(s.value==="")return;t.value=(t.value?t.value+"\n\n":"")+(B[s.value]||"").replace(/\{name\}/g,N||"");s.value=""})})();</script>'; }
-	return $h;
-}
-function mxap_frei( $n ) {
-	$q = get_posts( array( 'post_type' => 'mx_freq', 'post_status' => 'pending', 'numberposts' => 50 ) );
-	$h = '<div class="mxk-card"><h3>Eingesendete Frequenzen</h3><p class="mxk-small" style="margin:0">' . ( $q ? count( $q ) . ' warten auf deine Freigabe.' : 'Nichts zur Freigabe offen.' ) . '</p></div>';
-	foreach ( $q as $p ) {
-		$l = (string) get_post_meta( $p->ID, 'mxfq_link', true ); $k = function_exists( 'mxfq_kats' ) ? ( mxfq_kats()[ get_post_meta( $p->ID, 'mxfq_kat', true ) ] ?? '' ) : '';
-		$h .= '<div class="mxk-card"><p><b>' . esc_html( $p->post_title ) . '</b><br><span class="mxk-small">' . esc_html( $k . ' · von ' . get_the_author_meta( 'display_name', (int) $p->post_author ) ) . '</span></p><p>' . esc_html( $p->post_excerpt ) . '</p>'
-			. ( $l ? '<p><a href="' . esc_url( $l ) . '" target="_blank" rel="noopener nofollow">' . esc_html( $l ) . '</a></p>' : '' ) . mxap_form_kopf( 'frei', $p->ID, $n )
-			. '<button class="mxap-btn" name="modus" value="ja">Freigeben</button><button class="mxap-btn rot" name="modus" value="nein" onclick="return confirm(\'Wirklich ablehnen?\')">Ablehnen</button></form></div>';
-	}
 	return $h;
 }

@@ -12,17 +12,6 @@ defined( 'ABSPATH' ) || exit;
 function mxfz_farben() { return array( 'ueber' => '#7c5cff', 'logbuch' => '#2fb37a', 'beob' => '#e0709a', 'nacht' => '#3b5bdb', 'relax' => '#d9a441', 'woche' => '#0e8aa8', 'tag' => '#e5822f', 'admin' => '#64748b' ); }
 
 // Beobachter: Aspekte (mit Zeitraum), Reality Switch und Trigger
-function mxfz_beobachter( $uid ) {
-	if ( ! function_exists( 'mxbo_auswertung_html' ) || ! function_exists( 'mxbo_css' ) ) { return ''; }
-	$h = mxbo_css() . ( function_exists( 'mxbo_dialog' ) ? mxbo_dialog() : '' ) . ( function_exists( 'mxse_css_js' ) ? mxse_css_js() : '' ) . '<div class="mxbo" id="mxfz-bo">'
-		. '<h4 style="margin:0 0 6px">🎭 Aspekte</h4><div id="mxbo-aus-a">' . mxbo_bal( mxbo_auswertung_html( $uid, 'a' ) ) . '</div>'
-		. '<h4 style="margin:16px 0 6px">🔀 Reality Switch</h4><div class="mxbo-card hell" id="mxbo-aus-s">' . mxbo_bal( mxbo_auswertung_html( $uid, 's' ) ) . '</div>'
-		. ( function_exists( 'mxbo_t_aus_html' ) ? '<h4 style="margin:16px 0 6px">⚡ Trigger</h4><div class="mxbo-card hell" id="mxbo-t-aus">' . mxbo_t_aus_html( $uid ) . '</div>' : '' )
-		. '</div><script>(function(){var R=document.getElementById("mxfz-bo");if(!R)return;var U=' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',N=' . wp_json_encode( wp_create_nonce( 'mxbo' ) ) . ';'
-		. 'R.addEventListener("click",function(e){var b=e.target.closest("button[data-act=\"aus\"]");if(!b||b.disabled)return;e.preventDefault();var f=new FormData();f.append("action","mxbo_aus");f.append("p",b.getAttribute("data-p"));f.append("o",b.getAttribute("data-o"));f.append("n",N);'
-		. 'fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){var t=document.getElementById("mxbo-aus-in");if(t)t.innerHTML=j.data.html}})})})();</script>';
-	return $h;
-}
 
 // Atmen: BOLT-Verlauf und Minuten pro Woche
 function mxfz_atmen( $uid ) {
