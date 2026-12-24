@@ -109,7 +109,7 @@ $gp = file_get_contents( dirname( __DIR__ ) . '/modules/121-gespraechspakete.php
 p( false !== strpos( $ka, 'Von Hand gutschreiben' ) && false !== strpos( $ka, 'mxgp_kaeufer_html()' ) && false !== strpos( $ka, 'mxgp_zusatz_html()' ), 'Kunden-Reiter Gesprächszeit unvollständig' );
 p( false === strpos( $gp, '<details class="mxap-ul"><summary>Käufer' ) && false === strpos( $zz, 'Von Hand gutschreiben' ) && false === strpos( $zz, 'mxgp_kaeufer_html()' ), 'Käufer oder Von Hand stehen noch zugeklappt oder doppelt bei Zahlen' );
 $stt = file_get_contents( dirname( __DIR__ ) . '/modules/60-community-statistik.php' );
-p( false !== strpos( $ad, "'statmp' === \$b" ) && false !== strpos( $ad, "'statmp' => 'Mentor Portal'" ) && false !== strpos( $stt, 'function mxcs_mentor_html' ) && false !== strpos( $stt, "foreach ( array( 'Mentor Portal', 'Academy', 'Klartraum mit Luna', 'Grundkurs mit Alma' ) as \$bn )" ), 'Statistik: Reiter Mentor Portal fehlt' );
+p( false !== strpos( $ad, "'statmp' === \$b" ) && false !== strpos( $ad, "'statmp' => 'Mentor Portal'" ) && false !== strpos( $stt, 'function mxcs_mentor_html' ) && false !== strpos( $stt, "foreach ( array( 'Mentor Portal', 'Ruhepol', 'Academy', 'Klartraum mit Luna', 'Grundkurs mit Alma' ) as \$bn )" ), 'Statistik: Reiter Mentor Portal fehlt' );
 p( false !== strpos( $ad, "'zeit' => 'Gesprächszeit'" ) && false !== strpos( $ad, "array( 'stat', 'statmp', 'kosten', 'zeit' )" ) && false !== strpos( $ad, "'zeit' === \$b" ), 'Reiter Gesprächszeit fehlt im Admin' );
 p( false === strpos( $po, 'name="cap[' ) && false !== strpos( $po, '$capalt[ $k ]' ) && false === strpos( $po, 'name="usd"' ), 'alte Budget-Felder je Bereich sind noch da oder ihre Werte gehen verloren' );
 p( false !== strpos( $kt, 'function mxkt_system_teile' ) && false !== strpos( $kt, 'mxw_claude( array( $lt3,' ), 'Luna sendet nicht in drei Blöcken' );
@@ -132,6 +132,6 @@ p( mxtf_system( '', false ) === implode( '', $t3 ), 'mxtf_system liefert nicht m
 
 $st = file_get_contents( __DIR__ . '/../modules/60-community-statistik.php' );
 p( false === strpos( $st, 'Admin: Nutzungen' ) && false === strpos( $st, 'meistgeöffnete Beiträge' ) && false === strpos( $st, 'Neue Teilnehmer pro Woche' ), 'Statistik: Admin-Spalten, Blog-Top und Wochenlisten sind raus' );
-p( false !== strpos( $st, "\$add( 'Academy'" ) && false !== strpos( $st, "'Kostenlose Angebote'" ) && false !== strpos( $st, "'Weitere Bereiche'" ) && false === strpos( $st, "\$d['bindung']" ) && false !== strpos( $st, "function mxcs_tabelle_html" ) && false !== strpos( $st, "'Ruhepol: irgendetwas gemacht'" ), 'Statistik: eine lange Tabelle, Academy, Ruhepol' );
+p( false !== strpos( $st, "\$add( 'Academy'" ) && false !== strpos( $st, "'Kostenlose Angebote'" ) && false !== strpos( $st, "'Weitere Bereiche'" ) && false === strpos( $st, "\$d['bindung']" ) && false !== strpos( $st, "function mxcs_tabelle_html" ) && false !== strpos( $st, "\$add( 'Ruhepol', 'Check abgeschlossen'" ), 'Statistik: eine lange Tabelle, Academy, Ruhepol' );
 p( false !== strpos( $ad, "mxp_kosten_html() . ( function_exists( 'mxlz_html' )" ), 'Ladezeit steht bei den KI-Kosten' );
 echo $f ? "FEHLER (" . count( $f ) . " von $z):\n - " . implode( "\n - ", $f ) . "\n" : "ALLES OK ($z Prüfungen, Gesprächspakete)\n"; exit( $f ? 1 : 0 );
