@@ -198,6 +198,7 @@ add_action( 'template_redirect', function () {
 	$id = (int) get_queried_object_id(); if ( ! $id || ! mxk_has_access( $id ) ) { return; }
 	$ziel = '';
 	if ( $id === mxp_bereich_id() ) { $ziel = mxp_url(); }
+	elseif ( $id === (int) ( mxp_bz_ids()['stress'] ?? 0 ) ) { $ziel = function_exists( 'mxst_url' ) ? mxst_url() : ''; } // Ruhepol öffnet direkt (seit 1.1002.0)
 	else {
 		$an = array( 'wissen' => 'wissen', 'wandel' => 'transformation', 'klartraum' => 'klartraum' );
 		foreach ( mxp_bz_ids() as $k => $bid ) { if ( (int) $bid === $id && isset( $an[ $k ] ) ) { $ziel = mxp_url( $an[ $k ] ); break; } }

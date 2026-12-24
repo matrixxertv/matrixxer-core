@@ -2682,6 +2682,8 @@ function mxst_js() {
  function ax3(f,cb,bt,fail){var x=new FormData();for(var k in f){if(!f.hasOwnProperty(k))continue;if(Array.isArray(f[k])){f[k].forEach(function(v){x.append(k+"[]",v)})}else x.append(k,f[k])}if(R.getAttribute("data-g")){x.append("action","mxst_gast")}else{x.append("action","mxst");x.append("_ajax_nonce",R.getAttribute("data-n"))}if(bt)bt.disabled=true;
 fetch(R.getAttribute("data-u"),{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(bt){bt.disabled=false;if(bt.getAttribute("data-t0"))bt.textContent=bt.getAttribute("data-t0")}if(!j||!j.success){msg((j&&j.data)||"Das hat nicht geklappt. Bitte noch einmal.");if(FF){FF();FF=null}fail();return}FF=null;cb(j.data)}).catch(function(){if(bt){bt.disabled=false;if(bt.getAttribute("data-t0"))bt.textContent=bt.getAttribute("data-t0")}msg("Keine Verbindung. Bitte noch einmal.");if(FF){FF();FF=null}fail()})}
  var FF=null;
+ function zaehl(v){if(R.getAttribute("data-g"))return;var x=new FormData();x.append("action","mxst_stat");x.append("v",v);x.append("_ajax_nonce",R.getAttribute("data-n"));try{fetch(R.getAttribute("data-u"),{method:"POST",body:x,credentials:"same-origin",keepalive:true}).catch(function(){})}catch(e){}}
+ if(window.IntersectionObserver&&!R.getAttribute("data-g")){var zo=new IntersectionObserver(function(l){if(l.some(function(x){return x.isIntersecting})){zo.disconnect();zaehl("auf")}});zo.observe(R)}
  function act(){var out=[];R.querySelectorAll("#mxst-form .mxst-q").forEach(function(p){var t=p.getAttribute("data-t"),b=p.getAttribute("data-b");if(t==="fo"){var r=sel.indexOf(b);if(r<0)return}out.push(p)});return out}
  function show(i){var q=act();if(!q.length)return;qi=Math.max(0,Math.min(q.length-1,i));R.querySelectorAll("#mxst-form .mxst-q").forEach(function(p){p.hidden=true});q[qi].hidden=false;if(q[qi].getAttribute("data-t")==="rt"){q[qi].querySelectorAll("[data-b]").forEach(function(d){if(d.tagName==="DIV")d.hidden=sel.indexOf(d.getAttribute("data-b"))<0})}var pb=R.querySelector(".mxst-pb i");if(pb)pb.style.width=Math.round(100*(qi+1)/q.length)+"%";var lb=R.querySelector(".mxst-pl");if(lb)lb.textContent=(qi+1)+"/"+q.length;var zu=R.querySelector("[data-a=zu]");if(zu)zu.style.visibility=qi?"visible":"hidden";var w=R.querySelector("[data-a=weiter]");if(w)w.hidden=qi===q.length-1;var pl=R.querySelector("[data-a=plan]");if(pl)pl.hidden=qi!==q.length-1;msg("");try{R.scrollIntoView({block:"start"})}catch(x){}}
  function weiter(){var q=act()[qi];if(!q)return;var t=q.getAttribute("data-t");
@@ -2702,7 +2704,7 @@ R.addEventListener("click",function(e){var a=e.target.closest?e.target.closest("
  ax3({"do":"atem"},function(d){b.innerHTML=d.atem||"";b.querySelectorAll("script").forEach(function(sc){var c=document.createElement("script");c.text=sc.text;sc.parentNode.replaceChild(c,sc)});los()},null,function(){location.href=href})}
 R.addEventListener("ended",function(e){var t=e.target;if(!t.classList||!t.classList.contains("mxst-au"))return;var gp=t.closest(".mxst-gp"),td=t.closest(".mxst-td"),ck=td?td.querySelector(".mxst-ck[data-a=done]"):null,M=t.closest(".mxst-ud");ax({"do":"gm",id:gp.getAttribute("data-gm"),v:gp.getAttribute("data-v")||"k",k:ck?ck.getAttribute("data-k"):""},function(d){if(M)M.hidden=true;document.documentElement.style.overflow="";put(d.html,d.inv)})},true);
 R.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-a]"):null;if(!b||!R.contains(b))return;var a=b.getAttribute("data-a");
-if(a==="start"){var it=R.querySelector(".mxst-hero"),fm=document.getElementById("mxst-form");if(it)it.hidden=true;if(fm)fm.hidden=false;show(0)}
+if(a==="start"){zaehl("beg");var it=R.querySelector(".mxst-hero"),fm=document.getElementById("mxst-form");if(it)it.hidden=true;if(fm)fm.hidden=false;show(0)}
 else if(a==="kt"){var tt=b.getAttribute("data-t"),pn2=R.querySelector(".mxst-kp[data-p=\""+tt+"\"]");if(pn2&&pn2.getAttribute("data-lazy")){ax({"do":"panel",p:tt},function(d){var t=document.createElement("div");t.innerHTML=d.html;if(t.firstChild)pn2.replaceWith(t.firstChild);b.click()},b);return}var was=pn2&&!pn2.hidden;R.querySelectorAll(".mxst-kp").forEach(function(x){x.hidden=true});R.querySelectorAll(".mxst-kach button").forEach(function(x){x.classList.remove("on")});if(pn2&&!was){pn2.hidden=false;b.classList.add("on");try{pn2.scrollIntoView({block:"nearest"})}catch(x){}}fok()}
 else if(a==="sf"){var pnf=b.closest(".mxst-kp"),fs=b.getAttribute("data-s");pnf.querySelectorAll(".mxst-fl button").forEach(function(x){x.classList.toggle("on",x===b)});pnf.setAttribute("data-f",fs);pnf.querySelectorAll(".mxst-sc").forEach(function(x){x.hidden=fs!==""&&fs!=="atem"&&x.getAttribute("data-s")!==fs})}
 else if(a==="sw"){var w2=b.getAttribute("data-w");R.querySelectorAll(".mxst-wt button").forEach(function(x){x.classList.toggle("on",x===b)});R.querySelectorAll(".mxst-spw").forEach(function(x){x.hidden=x.getAttribute("data-w")!==w2})}
@@ -2945,6 +2947,15 @@ function mxst_html( $uid ) {
 	return mxst_css() . mxst_bild_css() . '<div id="mxst" data-n="' . esc_attr( wp_create_nonce( 'mxst' ) ) . '" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '"><div id="mxst-in">' . mxst_inner( $uid ) . '</div></div>' . mxst_js();
 }
 
+// Nur zum Zählen (Statistik, Kunden): Ruhepol wirklich geöffnet (auf) und Check begonnen (beg), höchstens einmal pro Stunde, keine Inhalte
+add_action( 'wp_ajax_mxst_stat', function () {
+	check_ajax_referer( 'mxst' );
+	$v = sanitize_key( wp_unslash( $_POST['v'] ?? '' ) );
+	if ( in_array( $v, array( 'auf', 'beg' ), true ) && function_exists( 'mxcs_ans_log' ) ) {
+		mxcs_ans_log( get_current_user_id(), 'rp:' . $v );
+	}
+	wp_send_json_success();
+} );
 add_action( 'wp_ajax_mxst', function () {
 	check_ajax_referer( 'mxst' );
 	if ( ! mxst_sichtbar() ) {

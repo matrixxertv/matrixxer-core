@@ -369,6 +369,11 @@ function mxap_zug_detail( $uid, $n ) {
 	$q = isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : '';
 	$has = array_flip( array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT kurs_id FROM ' . mxk_t( 'zugang' ) . ' WHERE user_id=%d', $uid ) ) ) );
 	$h = '<div class="mxk-card"><h3>' . esc_html( $u->display_name ) . '</h3><p class="mxk-small" style="margin:0">' . esc_html( $u->user_email ) . ( user_can( $u, 'manage_options' ) ? '<br><b>Administrator: sieht automatisch alle Kurse.</b>' : '' ) . '</p></div>';
+	if ( function_exists( 'mxcs_ruhepol_person' ) ) { // Ruhepol: nur der Stand, keine Antworten; bleibt auch nach einer Rückgabe sichtbar
+		$h .= '<div class="mxk-card"><h3>Ruhepol</h3>';
+		foreach ( mxcs_ruhepol_person( $uid ) as $rk => $rv ) { $h .= '<p class="mxk-small" style="margin:0 0 4px"><b>' . esc_html( $rk ) . ':</b> ' . esc_html( $rv ) . '</p>'; }
+		$h .= '</div>';
+	}
 	$h .= mxap_form_kopf( 'zug', $uid, $n ) . '<input type="hidden" name="modus" value="speichern">';
 	foreach ( get_posts( array( 'post_type' => array( 'mx_kurs', 'mx_bereich' ), 'numberposts' => -1, 'post_status' => 'any', 'orderby' => 'title', 'order' => 'ASC' ) ) as $k ) {
 		$h .= '<label class="mxap-f" style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" name="kurs[' . (int) $k->ID . ']" value="1"' . checked( isset( $has[ $k->ID ] ), true, false ) . ' style="width:22px;height:22px;position:static;opacity:1"><span>' . esc_html( $k->post_title ) . ( 'mx_bereich' === $k->post_type ? ' <small>(Bereich)</small>' : '' ) . '</span></label>';

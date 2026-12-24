@@ -2,12 +2,12 @@
 /**
  * Plugin Name: Matrixxer Core
  * Description: Alle eigenen Matrixxer-Funktionen an einem Ort: Module mit Uebersicht, Schalter, eigene Module (PHP/CSS) und Zugangsdaten.
- * Version: 1.1001.1
+ * Version: 1.1002.0
  * Author: Matrixxer
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'MXC_VERSION', '1.1001.1' ); // gleich wie 'Version:' oben
+define( 'MXC_VERSION', '1.1002.0' ); // gleich wie 'Version:' oben
 define( 'MXC_FILE', __FILE__ );
 define( 'MXC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MXC_CUSTOM_DIR', WP_CONTENT_DIR . '/mxc-custom/' );
@@ -77,6 +77,7 @@ function mxc_modules() {
 function mxc_is_on( $mod ) {
 	// seit 1.900.0: Klartraum mit Luna gehört zum Mentor Portal und bleibt immer an (ein Fehler bei einem Update schaltet es nicht mehr ab)
 	if ( in_array( $mod['slug'] ?? '', array( 'klartraum', 'klartraum-plus', 'klartraum-kapitel', 'alma-design' ), true ) ) { return true; }
+	if ( 'stress' === ( $mod['slug'] ?? '' ) ) { return true; } // seit 1.1002.0: Ruhepol ist ein verkauftes Produkt und bleibt immer an (war auf der Website abgeschaltet, dadurch fehlte es im Seelenportal, in Relax und beim Käufer)
 	if ( 'tagebuch-privat' === ( $mod['slug'] ?? '' ) ) { return true; } // Logbuch ist Kernfunktion: bleibt immer an (auch wenn es einmal wegen eines Fehlers abgeschaltet wurde)
 	$st = get_option( 'mxc_state', array() );
 	if ( isset( $st[ $mod['slug'] ] ) ) { return (bool) $st[ $mod['slug'] ]; }

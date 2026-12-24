@@ -229,7 +229,7 @@ function mxcs_daten() {
 		}
 	}
 
-	// Relax: Meditation, Atmen, geführte Meditation und Ruhepol (irgendetwas gemacht)
+	// Relax: Meditation, Atmen, geführte Meditation (Ruhepol steht seit 1.1002.0 im Reiter Mentor Portal)
 	if ( function_exists( 'mxz_t' ) ) {
 		$add( 'Relax', 'Meditation (Zähler)', mxcs_tab( mxz_t(), 'zeit', $wpdb->prepare( ' AND zaehler=%s', 'meditation' ) ) );
 		$add( 'Relax', 'Atmen (Zähler)', mxcs_tab( mxz_t(), 'zeit', $wpdb->prepare( ' AND zaehler=%s', 'atem' ) ) );
@@ -241,7 +241,6 @@ function mxcs_daten() {
 		foreach ( $v as $zs ) { foreach ( (array) $zs as $t ) { $gal[] = (int) $r->user_id; if ( (int) $t >= $ts7 ) { $g7[] = (int) $r->user_id; } if ( (int) $t >= $ts30 ) { $g30[] = (int) $r->user_id; } } }
 	}
 	$add( 'Relax', 'Geführte Meditation', array( $g7, $g30, $gal, true ) );
-	$add( 'Relax', 'Ruhepol: irgendetwas gemacht', $ver( array( $rp['start'], $rp['done'], $rp['pm'], $rp['mom'], $rp['wk'] ) ) );
 
 	// Nachtlabor
 	$tr_e = function_exists( 'mxtr_t' ) ? mxcs_tab( mxtr_t( 'eintrag' ), 'datum' ) : $leer;
@@ -357,6 +356,12 @@ function mxcs_daten() {
 	// Seit 1.949.0: die beiden Kurse im Mentor Portal, je mit eigenem Bereich
 	$ku = mxcs_kurse();
 	$add( 'Klartraum mit Luna', 'Lektion begonnen', $ku['kt_beg'], false );
+	// Ruhepol (seit 1.1002.0 hier statt in Relax). „Geöffnet“ und „begonnen“ werden erst seit dem 24.12.2026 gezählt
+	$add( 'Ruhepol', 'Ruhepol geöffnet (seit 24.12.2026)', mxcs_ans_lesen( 'rp:auf' ), false );
+	$add( 'Ruhepol', 'Check begonnen (seit 24.12.2026)', mxcs_ans_lesen( 'rp:beg' ), false );
+	$add( 'Ruhepol', 'Check abgeschlossen', $rp['start'], false );
+	$add( 'Ruhepol', 'Übungen gemacht', $ver( array( $rp['done'], $rp['pm'] ) ), false );
+	$add( 'Ruhepol', 'Stress im Moment oder Wochen-Check eingetragen', $ver( array( $rp['mom'], $rp['wk'] ) ), false );
 	$add( 'Klartraum mit Luna', 'Lektion abgeschlossen', $ku['kt_done'], false );
 	$add( 'Klartraum mit Luna', 'Frage in der Fragenrunde gestellt', $ku['kt_frage'], false );
 	$add( 'Klartraum mit Luna', 'Übung begonnen', $ku['kt_ue'], false );
@@ -388,7 +393,7 @@ function mxcs_farben() {
 	return array(
 		'52-Wochen-Programm' => array( '#2f6fd1', '#e8f0fc' ), 'Matrix & Realität' => array( '#5b4b9a', '#ece9f6' ), 'Logbuch' => array( '#b8891c', '#fbf3df' ),
 		'Nachtlabor' => array( '#26307a', '#e6e8f7' ), 'Medialität' => array( '#0f8a6a', '#e0f5ee' ), 'Schnelleintrag' => array( '#b8860b', '#fdf6df' ), 'Relax' => array( '#1f8fb5', '#e3f4fa' ), 'Austausch und FLUX' => array( '#1a7f37', '#e4f4e8' ),
-		'KI-Analyse und Nutzung' => array( '#d9710f', '#fdeedd' ), 'Klartraum mit Luna' => array( '#3b2a8a', '#ece6f9' ), 'Grundkurs mit Alma' => array( '#8a5a1f', '#f8eedf' ), 'Zähler' => array( '#55677a', '#eaeef2' ), 'Academy' => array( '#6a4c93', '#efe9f6' ), 'Weitere Bereiche' => array( '#55677a', '#eaeef2' ), 'Selbsterkenntnis' => array( '#b0603a', '#f8ebe4' ), 'Kostenlose Angebote' => array( '#a14f8c', '#f8e9f3' ), 'Blog' => array( '#b4234a', '#fde8ee' ), 'Mentor Portal' => array( '#0f766e', '#e3f4f2' ),
+		'KI-Analyse und Nutzung' => array( '#d9710f', '#fdeedd' ), 'Klartraum mit Luna' => array( '#3b2a8a', '#ece6f9' ), 'Grundkurs mit Alma' => array( '#8a5a1f', '#f8eedf' ), 'Zähler' => array( '#55677a', '#eaeef2' ), 'Academy' => array( '#6a4c93', '#efe9f6' ), 'Weitere Bereiche' => array( '#55677a', '#eaeef2' ), 'Selbsterkenntnis' => array( '#b0603a', '#f8ebe4' ), 'Kostenlose Angebote' => array( '#a14f8c', '#f8e9f3' ), 'Blog' => array( '#b4234a', '#fde8ee' ), 'Mentor Portal' => array( '#0f766e', '#e3f4f2' ), 'Ruhepol' => array( '#a8741a', '#f8efdf' ),
 	);
 }
 // Gemeinsame Darstellung für den Admin-Bereich und die Admin-App
@@ -455,7 +460,7 @@ function mxcs_html( $d, $neu_url ) {
 		foreach ( $top as $i => $t ) { $h .= '<tr style="border-top:1px solid #f6eee6"><td style="padding:9px 14px;font-size:14px;color:#14112b"><b>' . ( $i + 1 ) . '.</b> ' . esc_html( $t[0] ) . ' <small style="color:#6b6585">· ' . esc_html( $t[1] ) . '</small></td><td style="text-align:center;padding:7px 4px;font-size:15px;font-weight:700;color:#14112b">' . (int) $t[2] . '</td><td style="text-align:center;padding:7px 4px;font-size:14px;color:#14112b">' . (int) $t[3] . '</td><td style="text-align:center;padding:7px 4px;font-size:14px;color:#14112b">' . (int) $t[4] . '</td></tr>'; }
 		$h .= '</tbody></table></details>';
 	}
-	$f = mxcs_farben(); $h .= mxcs_tabelle_html( $d['bereiche'], $f, array( 'Academy', 'Mentor Portal', 'Klartraum mit Luna', 'Grundkurs mit Alma' ) ); // Mentor Portal steht im eigenen Reiter
+	$f = mxcs_farben(); $h .= mxcs_tabelle_html( $d['bereiche'], $f, array( 'Academy', 'Mentor Portal', 'Ruhepol', 'Klartraum mit Luna', 'Grundkurs mit Alma' ) ); // Mentor Portal steht im eigenen Reiter
 	return $h;
 }
 
@@ -490,6 +495,33 @@ function mxlz_html() {
 	}
 	return $h . '</tbody></table></details>';
 }
+// Ruhepol einzeln gekauft (WooCommerce 39514): array( laufende Käufe, zurückgegebene )
+function mxcs_ruhepol_kaeufe() {
+	$n = array( 0, 0 ); if ( ! function_exists( 'wc_get_orders' ) ) { return $n; }
+	foreach ( array( array( 'completed', 'processing' ), array( 'refunded' ) ) as $i => $st ) {
+		try {
+			foreach ( wc_get_orders( array( 'type' => 'shop_order', 'status' => $st, 'limit' => 500 ) ) as $o ) {
+				foreach ( $o->get_items() as $it ) { if ( 39514 === (int) $it->get_product_id() ) { $n[ $i ]++; break; } }
+			}
+		} catch ( \Throwable $e ) { unset( $e ); }
+	}
+	return $n;
+}
+// Wie weit ist eine Person in Ruhepol? Nur der Stand, keine Antworten: array( Zeile => Text )
+function mxcs_ruhepol_person( $uid ) {
+	$a = get_user_meta( $uid, 'mxcs_ans', true ); $a = is_array( $a ) ? $a : array(); $d = get_user_meta( $uid, 'mxst', true ); $d = is_array( $d ) ? $d : array();
+	$tag = function ( $l ) { $l = array_filter( array_map( 'intval', (array) $l ) ); return $l ? 'ja, zuletzt am ' . wp_date( 'd.m.Y', max( $l ) ) : ''; };
+	$fertig = ! empty( $d['plan'] ) && ! empty( $d['start'] ); $n = 0; $tage = array();
+	foreach ( (array) ( $d['done'] ?? array() ) as $t => $l ) { if ( $l ) { $n += count( (array) $l ); $tage[ $t ] = 1; } }
+	foreach ( (array) ( $d['pm'] ?? array() ) as $t => $l ) { if ( (int) $l > 0 ) { $n += (int) $l; $tage[ $t ] = 1; } }
+	ksort( $tage ); $auf = $tag( $a['rp:auf'] ?? array() ); $beg = $tag( $a['rp:beg'] ?? array() ); $offen = 'nicht gezählt (Zählung ab 24.12.2026)';
+	return array(
+		'Geöffnet' => '' !== $auf ? $auf : ( $fertig ? 'ja' : $offen ),
+		'Check begonnen' => '' !== $beg ? $beg : ( $fertig ? 'ja' : $offen ),
+		'Check abgeschlossen' => $fertig ? 'ja, am ' . wp_date( 'd.m.Y', (int) $d['start'] ) . ( ! empty( $d['vorschau'] ) ? ' (kostenlose Vorschau)' : '' ) : 'nein',
+		'Übungen gemacht' => $n ? $n . ' an ' . count( $tage ) . ( 1 === count( $tage ) ? ' Tag' : ' Tagen' ) . ', zuletzt am ' . gmdate( 'd.m.Y', strtotime( array_key_last( $tage ) . ' 12:00:00 UTC' ) ) : 'keine',
+	);
+}
 // Seit 1.826.0: Statistik Reiter "Mentor Portal": Käufer und die Nutzung aller Bereiche des Mentor Portals
 function mxcs_mentor_html( $d, $neu_url ) {
 	$h = '<div class="mxk-card" style="background:#fff;border:2px solid #0f766e;border-top-width:8px"><h3 style="margin:0 0 4px">Mentor-Portal-Statistik</h3><p class="mxk-small" style="margin:0"><a href="' . esc_url( $neu_url ) . '">Jetzt neu berechnen</a></p></div>';
@@ -497,12 +529,13 @@ function mxcs_mentor_html( $d, $neu_url ) {
 	if ( function_exists( 'wc_get_orders' ) && function_exists( 'mxp_produkt_woo' ) ) {
 		try { foreach ( wc_get_orders( array( 'type' => 'shop_order', 'status' => array( 'completed', 'processing' ), 'limit' => 500, 'return' => 'ids' ) ) as $oid ) { $o = wc_get_order( $oid ); if ( ! $o ) { continue; } foreach ( $o->get_items() as $it ) { if ( (int) $it->get_product_id() === (int) mxp_produkt_woo() ) { $kauf++; break; } } } } catch ( \Throwable $e ) { unset( $e ); }
 	}
-	$k = array( array( $kauf, 'Käufer des Mentor Portals' ) );
+	$rpk = mxcs_ruhepol_kaeufe();
+	$k = array( array( $kauf, 'Käufer des Mentor Portals' ), array( $rpk[0], 'Käufer von Ruhepol' ), array( $rpk[1], 'Ruhepol zurückgegeben' ) );
 	$h .= '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">';
 	foreach ( $k as $x ) { $h .= '<div style="flex:1 1 150px;background:#fff;border:1px solid #dcdcde;border-radius:12px;padding:12px 14px"><b style="display:block;font-size:26px;color:#0f766e">' . esc_html( number_format_i18n( $x[0] ) ) . '</b><span style="font-size:13px;color:#50575e">' . esc_html( $x[1] ) . '</span></div>'; }
 	$h .= '</div>';
 	$f = mxcs_farben();
-	foreach ( array( 'Mentor Portal', 'Academy', 'Klartraum mit Luna', 'Grundkurs mit Alma' ) as $bn ) { if ( ! empty( $d['bereiche'][ $bn ] ) ) { $h .= mxcs_bereich_html( $bn, $d['bereiche'][ $bn ], $f ); } }
+	foreach ( array( 'Mentor Portal', 'Ruhepol', 'Academy', 'Klartraum mit Luna', 'Grundkurs mit Alma' ) as $bn ) { if ( ! empty( $d['bereiche'][ $bn ] ) ) { $h .= mxcs_bereich_html( $bn, $d['bereiche'][ $bn ], $f ); } }
 	return $h;
 }
 function mxcs_daten_cache( $neu = false ) {
