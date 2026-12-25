@@ -38,7 +38,8 @@ function mxsc_sperre_bis( $x, $ziel ) {
 }
 function mxsc_stand( $uid, $name ) {
 	$ob = mxsc_ober( $uid, $name ); $p = mxbn_profile( $uid ); $x = is_array( $p[ $ob ] ?? null ) ? $p[ $ob ] : array(); $r = mxsc_rad_zeile( $uid, $ob );
-	$sg = (int) ( $r['sg'] ?? 0 ); $ziel = $sg < 4 ? $sg + 1 : 0; $sp = $ziel ? mxsc_sperre_bis( $x, $ziel ) : 0; $v = mxsc_versatz( $uid );
+	$sg = (int) ( $r['sg'] ?? 0 ); $ziel = $sg < 4 ? $sg + 1 : 0; if ( 1 === $sg && function_exists( 'mxbn_sit_zahl' ) && mxbn_sit_zahl( $x, 'e' )['n'] < mxbn_sit_min() ) { $ziel = 1; } // steht er schon auf „erkannt“, fehlen aber die Situationen: erst die Erkannt-Seite erarbeiten (seit 1.1030.1)
+	$sp = $ziel ? mxsc_sperre_bis( $x, $ziel ) : 0; $v = mxsc_versatz( $uid );
 	$h = array(); foreach ( array_reverse( array_slice( (array) ( $x['sgh'] ?? array() ), -5 ) ) as $e ) { if ( is_array( $e ) ) { $h[] = array( 'd' => wp_date( 'j.n.Y', (int) ( $e['ts'] ?? 0 ) + $v ), 'z' => mxsc_stufen_name( (int) ( $e['z'] ?? 0 ) ), 'e' => 'ja' === ( $e['e'] ?? '' ) ? 'ja' : 'nein', 'f' => (string) ( $e['f'] ?? '' ), 'n' => (string) ( $e['n'] ?? '' ), 'q' => (string) ( $e['q'] ?? '' ) ); } }
 	$of = ''; if ( $ziel ) { foreach ( array_reverse( mxsc_laden( $uid ) ) as $c ) { if ( is_array( $c ) && 'check' === ( $c['art'] ?? '' ) && ( $c['name'] ?? '' ) === $ob && (int) ( $c['ziel'] ?? 0 ) === $ziel && empty( $c['fertig'] ) && mxsc_nu( $c ) < mxsc_max_u( 'check' ) && ! empty( $c['msgs'] ) ) { $of = (string) $c['id']; break; } } }
 	$fe = $ziel && function_exists( 'mxbn_gruppe_fehlt' ) ? mxbn_gruppe_fehlt( $x, $ziel, array( 'frei' => mxbn_frei_grenze( $uid, $ob ) ) ) : array();
@@ -47,8 +48,9 @@ function mxsc_stand( $uid, $name ) {
 // Geprüfte Stufe heben (nie senken). $z = Index der Stufe. Rückgabe: true, wenn sie gestiegen ist
 function mxsc_setze( $uid, $name, $z, $quelle = 'Stufen-Check' ) {
 	$ob = mxsc_ober( $uid, $name ); if ( '' === $ob || 'Beobachter' === $ob ) { return false; }
-	$z = max( 0, min( 4, (int) $z ) ); $alt = (int) ( mxsc_rad_zeile( $uid, $ob )['sg'] ?? 0 ); if ( $z <= $alt ) { return false; }
+	$z = max( 0, min( 4, (int) $z ) ); $alt = (int) ( mxsc_rad_zeile( $uid, $ob )['sg'] ?? 0 );
 	$p = mxbn_profile( $uid ); $x = is_array( $p[ $ob ] ?? null ) ? $p[ $ob ] : array();
+	if ( $z < $alt || $z <= (int) ( $x['sg'] ?? 0 ) ) { return false; } // gleiche Stufe nur, wenn sie bisher nicht mit Alma bestätigt war (erkannt nachgeholt)
 	$x['sg'] = $z; $x['sgt'] = time(); $x['sgq'] = (string) $quelle; unset( $x['sgv'] );
 	$p[ $ob ] = $x; update_user_meta( $uid, 'mxbn_p', array_slice( $p, -200, null, true ) ); return true;
 }

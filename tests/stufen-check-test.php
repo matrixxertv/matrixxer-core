@@ -42,8 +42,11 @@ pruefe( array( 1, 2, 3, 4 ) === array_column( mxbn_stufen_gruppen(), 'n' ) && 'V
 // 2) Rad: im BaseCamp die eigene Einschätzung, im Mentor Portal die geprüfte Stufe
 $r = mxsc_rad_zeile( 1, 'Ängstlicher Aspekt' ); pruefe( 3 === $r['se'] && 1 === $r['sg'] && 3 === $r['stufe'], 'BaseCamp: eigene Einschätzung 3, geprüft automatisch erkannt' );
 $GLOBALS['mxbn_mp'] = 1; $r = mxsc_rad_zeile( 1, 'Ängstlicher Aspekt' ); pruefe( 1 === $r['stufe'], 'Mentor Portal: es zählt die geprüfte Stufe' );
+$st = mxsc_stand( 1, 'Ängstlicher Aspekt' ); pruefe( 1 === $st['sg'] && 1 === $st['ziel'] && 'erkannt' === $st['zn'] && in_array( 'Erst die Erkannt-Seite: Situationen 0 von mindestens 6', mxbn_gruppe_fehlt( array(), 2 ), true ), 'Automatisch erkannt, aber ohne 6 Situationen: erst die Erkannt-Seite' );
+$sE = array(); for ( $i = 0; $i < 6; $i++ ) { $sE[] = array( 'id' => 'e' . $i, 'a' => 'e', 'd' => gmdate( 'Y-m-d' ), 's' => 'Beim Einkaufen an der Kasse', 'ged' => 'gleich', 'gef' => 'Angst', 'koe' => 'eng', 'ver' => 'still' ); }
+$GLOBALS['MXT_META'][1]['mxbn_p']['Ängstlicher Aspekt']['sit'] = $sE;
 $st = mxsc_stand( 1, 'Ängstlicher Aspekt' ); pruefe( 2 === $st['ziel'] && 'versöhnt' === $st['zn'] && '' === $st['sperre'] && '' === $st['sgt'], 'Nächste Prüfung: versöhnt' );
-pruefe( false === mxsc_setze( 1, 'Ängstlicher Aspekt', 1 ) && true === mxsc_setze( 1, 'Ängstlicher Aspekt', 2 ) && false === mxsc_setze( 1, 'Ängstlicher Aspekt', 1 ), 'Geprüfte Stufe steigt, sinkt nie' );
+pruefe( true === mxsc_setze( 1, 'Ängstlicher Aspekt', 1 ) && false === mxsc_setze( 1, 'Ängstlicher Aspekt', 1 ) && true === mxsc_setze( 1, 'Ängstlicher Aspekt', 2 ) && false === mxsc_setze( 1, 'Ängstlicher Aspekt', 1 ), 'Geprüfte Stufe steigt, sinkt nie (erkannt nachträglich bestätigt)' );
 pruefe( 3 === mxbn_profile( 1 )['Ängstlicher Aspekt']['stufe'], 'Eigene Einschätzung bleibt unverändert' );
 pruefe( false !== strpos( implode( "\n", mxbn_profil_zeilen( 1 ) ), 'Stufe versöhnt (mit Alma geprüft)' ), 'Für die KIs: geprüfte Stufe und eigene Einschätzung getrennt' );
 
@@ -104,7 +107,8 @@ $mitSit = function ( $r, $a, $n, $tage = 0 ) { for ( $i = 0; $i < $n; $i++ ) { $
 $alle4 = $mitSit( $mitSit( $mitSit( $voll( 4 ), 'e', 6 ), 'g', 6, 8 ), 'f', 6 );
 pruefe( 0 === mxbn_form_stufe( array(), 0 ) && 0 === mxbn_form_stufe( $voll( 1 ), 0 ) && 1 === mxbn_form_stufe( $mitSit( $voll( 1 ), 'e', 6 ), 0 ) && 0 === mxbn_form_stufe( $mitSit( $voll( 1 ), 'e', 5 ), 0 ) && 4 === mxbn_form_stufe( $alle4, 0 ), 'Jede Stufe braucht ihr Formular und mindestens 6 Situationen' );
 pruefe( 3 === mxbn_form_stufe( $alle4, 0, array( 'frei' => function () { return 'Noch zu früh'; } ) ), 'Frei braucht vier ruhige Wochen' );
-$nur2 = array_diff_key( $voll( 2 ), $voll( 1 ) ); pruefe( 0 === mxbn_form_stufe( $nur2, 0 ) && 2 === mxbn_form_stufe( $nur2, 1 ), 'Der Reihe nach: Versöhnt zählt erst nach Erkannt' );
+$nur2 = array_diff_key( $voll( 2 ), $voll( 1 ) ); pruefe( 0 === mxbn_form_stufe( $nur2, 0 ) && 1 === mxbn_form_stufe( $nur2, 1 ) && 2 === mxbn_form_stufe( $mitSit( $nur2, 'e', 6 ), 1 ), 'Der Reihe nach: Versöhnt zählt erst nach Erkannt, auch bei schon erkannt erst mit 6 Situationen' );
+pruefe( 1 === mxbn_form_stufe( $mitSit( $nur2, 'e', 5 ), 1 ) && 3 === mxbn_form_stufe( array(), 3 ), 'Mit 5 Situationen bleibt Versöhnt zu, höhere Stufen bleiben unberührt' );
 pruefe( 3 === mxbn_form_stufe( array(), 3 ), 'Früher gewählte Stufe bleibt stehen' );
 $GLOBALS['MXT_META'][1]['mxbn_p']['Wütender Aspekt'] = $mitSit( $voll( 2 ), 'e', 6 ); unset( $GLOBALS['mxbn_mp'] ); mxbn_stufe_nachziehen( 1, 'Wütender Aspekt' );
 pruefe( 2 === (int) ( get_user_meta( 1, 'mxbn_p', true )['Wütender Aspekt']['stufe'] ?? -1 ), 'Geschaffte Stufe steht fest im Profil (für Fortschritt und Mein Tag)' );

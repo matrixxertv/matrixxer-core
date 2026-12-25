@@ -161,6 +161,7 @@ function mxbn_gruppe_fehlt( $row, $n, $x = array() ) {
 	$o = array(); $row = (array) $row;
 	foreach ( mxbn_stufen_gruppen() as $g ) {
 		if ( (int) $g['n'] !== (int) $n ) { continue; }
+		if ( 2 === (int) $n ) { $ze = mxbn_sit_zahl( $row, 'e' ); if ( $ze['n'] < mxbn_sit_min() ) { $o[] = 'Erst die Erkannt-Seite: Situationen ' . $ze['n'] . ' von mindestens ' . mxbn_sit_min(); } } // „Versöhnt“ öffnet sich erst mit 6 Situationen bei „erkannt“, auch wenn er schon auf „erkannt“ steht (seit 1.1030.1)
 		$v = 0; foreach ( $g['f'] as $k ) { if ( mxbn_feld_ok( $row[ $k ] ?? '' ) ) { $v++; } } if ( $v < count( $g['f'] ) ) { $o[] = 'Felder: ' . $v . ' von ' . count( $g['f'] ) . ' ausgefüllt'; }
 		$a = mxbn_sit_art_fuer( $n );
 		if ( '' !== $a ) { $z = mxbn_sit_zahl( $row, $a ); if ( $z['n'] < mxbn_sit_min() ) { $o[] = 'Situationen: ' . $z['n'] . ' von mindestens ' . mxbn_sit_min(); } if ( 'g' === $a && $z['tage'] < 7 ) { $o[] = 'Die Situationen über mindestens 7 Tage verteilt (bisher ' . $z['tage'] . ' Tage)'; } }
@@ -1299,10 +1300,11 @@ var farbe=function(ob){if(beob(ob))return GRUEN;var i=(C.std||[]).indexOf(ob);if
    var fok=function(v){v=String(v||"").trim();return v.length>=8&&(v.match(/\p{L}{2,}/gu)||[]).length>=2};
    if(r&&r.extra){bd.appendChild(el("p","mxbn-lb","Gehört zu welchem Hauptaspekt?"));var oz=el("select","mxbn-sel"),oo=el("option","","Eigener Aspekt, noch keinem zugeordnet");oo.value="";oz.appendChild(oo);var std=[].concat((C.top||[]),(C.rest||[])).filter(function(a){return(RAD.l||[]).every(function(q){return q.name!==a||!q.extra})});std.forEach(function(a){var q=document.createElement("option");q.value=a;q.textContent=a;oz.appendChild(q)});
     oz.onchange=function(){if(!oz.value)return;oz.disabled=true;sav({o:"oaset",name:name,oa:oz.value},function(f){oz.disabled=false;if(f)return;post({o:"rad"},function(e2,d2){if(!e2&&d2&&d2.rad)RAD=d2.rad;WEG=null;B.zu();zeichne()})})};bd.appendChild(oz)}
+   var SA0=C.sita||{},SM0=C.sitmin||6,erkN=(p.sit||[]).filter(function(e){var a=SA0[e.a];return e.a==="e"&&a&&fok(e.s)&&Object.keys(a.f).every(function(k){return String(e[k]||"").trim().length>=2})}).length,erkSp=stufe===1&&erkN<SM0,arb=erkSp?1:stufe+1; // seit 1.1030.1: „Versöhnt“ erst mit 6 Situationen bei „erkannt“
    var lay=el("div","mxbn-stl"+(C.mp?" mp":"")),nav=el("div","mxbn-stn"),pgs=el("div","mxbn-stps"),pages=[],navb=[];nav.setAttribute("role","tablist");nav.setAttribute("aria-label","Stufen");
    var zeige=function(i){pages.forEach(function(pg,n){pg.hidden=n!==i});navb.forEach(function(b,n){b.classList.toggle("akt",n===i);b.setAttribute("aria-selected",n===i?"true":"false")});if(lay.offsetTop<bd.scrollTop)bd.scrollTop=Math.max(0,lay.offsetTop-6)};
-   ST.forEach(function(s,i){var zst=i<=stufe?"ok":(i===stufe+1?"jetzt":"zu"),b=btn("mxbn-stb "+zst,""),d=el("i",""),tx=el("span","");b.setAttribute("role","tab");if(i<=stufe)d.style.background=SF[i];b.appendChild(d);
-    tx.appendChild(el("b","",(i<=stufe&&i>0?"✓ ":"")+cap(s)));tx.appendChild(el("small","",i===0?"Startpunkt":(i<=stufe?(C.mp?"erreicht":"geschafft"):(i===stufe+1?"jetzt dran":"kommt danach"))));b.appendChild(tx);b.onclick=function(){zeige(i)};nav.appendChild(b);navb.push(b)});
+   ST.forEach(function(s,i){var zst=i<=stufe?"ok":(i===arb?"jetzt":"zu"),b=btn("mxbn-stb "+zst,""),d=el("i",""),tx=el("span","");b.setAttribute("role","tab");if(i<=stufe)d.style.background=SF[i];b.appendChild(d);
+    tx.appendChild(el("b","",(i<=stufe&&i>0?"✓ ":"")+cap(s)));tx.appendChild(el("small","",i===0?"Startpunkt":(erkSp&&i===1?"Situationen fehlen":(i<=stufe?(C.mp?"erreicht":"geschafft"):(i===arb?"jetzt dran":"kommt danach")))));b.appendChild(tx);b.onclick=function(){zeige(i)};nav.appendChild(b);navb.push(b)});
    var kopf=function(i){var k=el("div","mxbn-lvk");k.appendChild(el("b","",(i>0?i+" · ":"")+cap(ST[i])));k.appendChild(el("small","",SX[i]||""));return k};
    var fe={},wf=C.wegf||{},FF=C.ffr||{},vo=(C.vor||{})[name]||null,drin={},fld=function(k,zu,ph){var t=el("textarea","mxbn-ta");t.rows=2;t.style.minHeight="64px";t.style.marginBottom="8px";t.maxLength=400;t.placeholder=ph||C.felder[k];t.value=(p.f||{})[k]||"";fe[k]=t;zu.appendChild(t);return t};
    var wann=[];if(p.zeit)wann.push("meist "+p.zeit.toLowerCase());if(p.orte&&p.orte.length)wann.push(p.orte.join(", "));
@@ -1327,7 +1329,7 @@ var farbe=function(ob){if(beob(ob))return GRUEN;var i=(C.std||[]).indexOf(ob);if
    var heute=function(){var d=new Date(),z=function(x){return(x<10?"0":"")+x};return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())};
    var fmtD=function(x){var m=String(x||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?(+m[3])+"."+(+m[2])+"."+m[1]:""};
    var nachSit=function(d2){if(!d2)return;if(d2.sit)SIT=d2.sit;var r2=null;((d2.rad||{}).l||[]).forEach(function(y){if(y.name===name)r2=y});if(d2.rad){RAD=d2.rad;WEG=null}
-     if(!C.mp&&r2&&r2.se>stufe){toast("✓ Stufe „"+cap(ST[r2.se])+"“ geschafft");B.zu();if(tab==="asp")zeichne();profil(name);return}ZL.forEach(function(f){f()})};
+     if(!C.mp&&r2&&r2.se>stufe){toast("✓ Stufe „"+cap(ST[r2.se])+"“ geschafft");B.zu();if(tab==="asp")zeichne();profil(name);return}if(erkSp&&sitZahl("e").n>=SMIN){toast("✓ „Versöhnt“ ist jetzt offen");profil(name);return}ZL.forEach(function(f){f()})};
    var sitBlock=function(a,host,offen){var x=SA[a];if(!x)return;var w=el("div","mxbn-sit"),li=el("div","mxbn-sitl"),ti=el("p","mxbn-lb","");w.appendChild(ti);w.appendChild(el("p","mxbn-sitk",x.k));w.appendChild(li);
      var neu=function(){var mine=SIT.filter(function(e){return e.a===a}),z=sitZahl(a);ti.textContent=x.t+" ("+z.n+" von mindestens "+SMIN+")";li.innerHTML="";if(!mine.length)li.appendChild(el("p","mxbn-pz","Noch keine Situation festgehalten."));
       mine.forEach(function(e,k){var c=el("div","mxbn-sitc"),h=el("div","mxbn-sith");h.appendChild(el("b","",(mine.length-k)+". Situation"+(e.d?" · "+fmtD(e.d):"")+(e.q==="alma"?" · mit Alma":"")));
@@ -1343,22 +1345,23 @@ var farbe=function(ob){if(beob(ob))return GRUEN;var i=(C.std||[]).indexOf(ob);if
      host.appendChild(w)};
    var offenTeile=function(i,tas){var o=[],fv=tas.filter(function(t){return fok(t.value)}).length,von=tas.length,a=artFuer(i);if(fv<von)o.push("Felder: "+fv+" von "+von+" ausgefüllt");if(a){var z=sitZahl(a);if(z.n<SMIN)o.push("Situationen: "+z.n+" von mindestens "+SMIN);if(a==="g"&&z.tage<7)o.push("über mindestens 7 Tage verteilt (bisher "+z.tage+" Tage)")}if(i===4&&p.frei)o.push(p.frei);return o};
    (C.grp||[]).forEach(function(g){var i=g.n,pg=el("div","mxbn-stp"),fs=g.f.filter(function(k){return(C.felder||{})[k]}),art=artFuer(i);pg.appendChild(kopf(i));
-    if(i>stufe+1){pg.appendChild(el("p","mxbn-sti zu","Diese Stufe öffnet sich, wenn „"+cap(ST[i-1])+"“ "+(C.mp?"mit Alma geprüft":"geschafft")+" ist."));fs.forEach(function(k){var v=((p.f||{})[k]||"").trim();if(!v)return;pg.appendChild(el("p","mxbn-lb",C.felder[k]));pg.appendChild(el("p","mxbn-pz",v))});if(art&&SIT.some(function(e){return e.a===art}))sitBlock(art,pg,false);pages.push(pg);pgs.appendChild(pg);return}
+    if(i>stufe+1||(erkSp&&i===2)){pg.appendChild(el("p","mxbn-sti zu",erkSp&&i===2?"„Versöhnt“ öffnet sich, sobald auf der Erkannt-Seite mindestens "+SMIN+" Situationen stehen. Bisher: "+erkN+".":"Diese Stufe öffnet sich, wenn „"+cap(ST[i-1])+"“ "+(C.mp?"mit Alma geprüft":"geschafft")+" ist."));fs.forEach(function(k){var v=((p.f||{})[k]||"").trim();if(!v)return;pg.appendChild(el("p","mxbn-lb",C.felder[k]));pg.appendChild(el("p","mxbn-pz",v))});if(art&&SIT.some(function(e){return e.a===art}))sitBlock(art,pg,false);pages.push(pg);pgs.appendChild(pg);return}
     var info=el("p","mxbn-sti"+(i<=stufe?" ok":""));pg.appendChild(info);
-    if(C.mp&&i===stufe+1&&hatCheck)mxsc.stand(pg,{name:name,st:p.stand||{},sg:stufe,se:r&&r.se!==undefined?r.se:stufe,neu:function(){RAD=null;WEG=null;B.zu();post({o:"rad"},function(e2,d2){if(!e2&&d2&&d2.rad)RAD=d2.rad;if(tab==="asp")zeichne();profil(name)})},geaendert:function(){RAD=null;WEG=null}});
+    if(C.mp&&i===arb&&hatCheck)mxsc.stand(pg,{name:name,st:p.stand||{},sg:stufe,se:r&&r.se!==undefined?r.se:stufe,neu:function(){RAD=null;WEG=null;B.zu();post({o:"rad"},function(e2,d2){if(!e2&&d2&&d2.rad)RAD=d2.rad;if(tab==="asp")zeichne();profil(name)})},geaendert:function(){RAD=null;WEG=null}});
     if(art&&i!==3)sitBlock(art,pg,true);
     var tas=[];if(fs.length)pg.appendChild(el("p","mxbn-lb mxbn-fh",i===1?"Was du daraus über ihn erkennst":"Dein Formular"));fs.forEach(function(k){pg.appendChild(el("p","mxbn-lb",C.felder[k]));tas.push(fld(k,pg,vo&&vo[k]?"Vorschlag: "+vo[k]:(FF[k]||wf[k]||C.felder[k])))});
     if(i===1&&wann.length){pg.appendChild(el("p","mxbn-lb","Wann er auftaucht"));pg.appendChild(el("p","mxbn-pz",wann.join(" · ")))}
     var sb=btn("mxbn-pr","Formular speichern");sb.style.width="100%";sb.onclick=function(){speichern(sb)};pg.appendChild(sb);
     if(art&&i===3)sitBlock(art,pg,true);
     var zaehl=function(){var o=offenTeile(i,tas);
-     if(i<=stufe)info.textContent=C.mp?"✓ Diese Stufe hast du erreicht.":"✓ Diese Stufe hast du geschafft.";
+     if(erkSp&&i===1)info.textContent="✓ Erkannt hast du ihn schon. Damit sich „Versöhnt“ öffnet, trag hier noch Situationen ein: "+sitZahl("e").n+" von mindestens "+SMIN+"."+(C.mp?" Alma hilft dir in der Stufen-Arbeit dabei.":"");
+     else if(i<=stufe)info.textContent=C.mp?"✓ Diese Stufe hast du erreicht.":"✓ Diese Stufe hast du geschafft.";
      else if(C.mp)info.textContent=(o.length?"Noch offen: "+o.join(" · ")+".":"Alles beisammen.")+" Die Stufe bestätigt Alma in der Stufen-Arbeit mit dir.";
      else info.textContent=o.length?"Noch offen: "+o.join(" · ")+".":"Alles beisammen. Speichere das Formular, dann ist die Stufe geschafft."};
     tas.forEach(function(t){t.addEventListener("input",zaehl)});ZL.push(zaehl);zaehl();
-    if(i<MX&&i<=stufe){var wn=btn("mxbn-gh mxbn-stw","Weiter zu „"+cap(ST[i+1])+"“");wn.onclick=function(){zeige(i+1)};pg.appendChild(wn)}
+    if(i<MX&&i<=stufe&&!(erkSp&&i===1)){var wn=btn("mxbn-gh mxbn-stw","Weiter zu „"+cap(ST[i+1])+"“");wn.onclick=function(){zeige(i+1)};pg.appendChild(wn)}
     pages.push(pg);pgs.appendChild(pg)});
-   lay.appendChild(nav);lay.appendChild(pgs);bd.appendChild(lay);zeige(Math.min(MX,stufe+1));
+   lay.appendChild(nav);lay.appendChild(pgs);bd.appendChild(lay);zeige(Math.min(MX,arb));
    if(p.ws&&p.ws.length){bd.appendChild(el("p","mxbn-lb","Wogegen er sich wehrt"+(p.wsn>p.ws.length?" ("+p.wsn+")":"")));p.ws.forEach(function(t){var z=el("p","mxbn-pz");z.appendChild(el("small","",t.d+" · "+t.aw+(t.st?" · "+t.st:"")));z.appendChild(document.createTextNode(t.was||"ohne Text"));bd.appendChild(z)})}
    if(p.gs&&p.gs.length){bd.appendChild(el("p","mxbn-lb","Glaubenssätze"));p.gs.forEach(function(g){var z=el("p","mxbn-pz");z.appendChild(document.createTextNode("„"+g.t+"“"));if(g.n)z.appendChild(el("em","","Neu: "+g.n));bd.appendChild(z)})}
    if(p.gesp&&p.gesp.length&&!C.slim){bd.appendChild(el("p","mxbn-lb","Gespräche mit ihm"));p.gesp.forEach(function(g){var z=el("p","mxbn-pz");z.appendChild(el("small","",g.d));z.appendChild(document.createTextNode(g.was||"Gespräch"));bd.appendChild(z)})}
