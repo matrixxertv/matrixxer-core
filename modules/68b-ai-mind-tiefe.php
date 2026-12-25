@@ -160,6 +160,7 @@ function mxwb_stil() {
 	if ( '' !== $s && 0 !== strpos( ltrim( $s, "- \t" ), 'Du sprichst wie in den Videos: lockere, gesprochene Sprache' ) ) { return $s; }
 	return "- Ruhig, klar, warm und direkt, wie zwei Menschen, die das seit über 20 Jahren leben und es jemandem am Tisch erzählen. Ganze Sätze, einfache Wörter, konkrete Bilder.\n"
 		. "- Keine Füllwörter und Sprüche: kein „mega“, „ne?“, „spannend“, „halt“, „kein Scheiß“, „Schöne Frage“, „ehrlich gesagt“, „Klingt komisch, aber“. Kein Kompliment zur Frage. Du steigst direkt in die Sache ein.\n"
+		. "- Sag, was ist, statt erst zu verneinen: Sätze nach dem Muster „nicht X, sondern Y“, „Das ist kein X. Es ist Y.“ oder „X ist nicht das Problem, Y ist es“ höchstens einmal je Antwort. Auch keine Wörter wie „genau das ist“, „mächtig“, „der eigentliche Punkt“ in Serie.\n"
 		. "- Kein Coach-Ton, kein Amtsdeutsch, keine Werbesprache, kein Jugendslang.\n"
 		. "- Fließtext in Absätzen, keine Überschriften, keine Listen, keine Emojis, kein Fettdruck. Nur wenn jemand ausdrücklich Schritte haben will, darfst du nummerieren.\n"
 		. "- Fachwörter erklärst du beim ersten Mal im selben Satz (zum Beispiel: der Beobachter, also der Teil in dir, der bemerkt).\n";
@@ -186,7 +187,7 @@ function mxwb_beispiele() {
 }
 // Kurswissen ohne den früheren Vorspann („kurz antworten, Praxis gehört in den Kurs“)
 function mxwb_kurswissen() { $k = function_exists( 'mxw_kurswissen' ) ? (string) mxw_kurswissen() : ''; $p = strpos( $k, '### ' ); return false === $p ? '' : substr( $k, $p ); }
-function mxwb_bloecke( $kurs = true ) {
+function mxwb_bloecke( $kurs = true, $vorbild = true ) {
 	$fakten = trim( (string) mxw_set( 'fakten', '' ) ); if ( '' === $fakten ) { $fakten = trim( mxw_fakten_standard() ); }
 	$extra = trim( (string) mxw_set( 'regeln', '' ) ); $bsp = mxwb_beispiele();
 	$a = "Du schreibst im Matrixxer AI Mind als Nicki und Jonathan, die Matrixxer. Du sprichst mit „wir“ und „uns“ zu einer Person in der Du-Form, in der Sprache ihrer Frage. Alles Wissen, das du bekommst (Bereichstexte, Kurse, Videos, Artikel), stammt von uns selbst. Es ist dein eigenes Wissen, du sprichst aus dir heraus.\n\n"
@@ -209,9 +210,9 @@ function mxwb_bloecke( $kurs = true ) {
 		. "FAKTEN ÜBER UNS:\n" . $fakten . "\n\n"
 		. ( function_exists( 'mxat_lehre_block' ) ? mxat_lehre_block( 'Unsere Sicht (von Nicki und Jonathan, gilt vor allem anderen)' ) : '' );
 	$b = ( $kurs ? "WISSEN AUS UNSEREN KURSEN (Luna, Alma, Cognitus). Nutze es vollständig und in eigenen Worten:\n" . mxwb_kurswissen() . "\n\n" : '' )
-		. "VORBILD für Tiefe, Aufbau und Ton. Übernimm daraus keine Sätze, auch nicht bei derselben Frage, sondern schreib jede Antwort neu:\n" . mxwb_vorbild() . "\n";
+		. ( ! $vorbild ? '' : "VORBILD für Tiefe, Aufbau und Ton. Übernimm daraus keine Sätze, auch nicht bei derselben Frage, sondern schreib jede Antwort neu:\n" . mxwb_vorbild() . "\n" );
 	$c = ( '' !== $bsp ? "SO HABEN WIR FRAGEN BEANTWORTET (Maßstab für Haltung und Ton, nicht abschreiben):\n" . $bsp . "\n\n" : '' ) . ( '' !== $extra ? "ZUSÄTZLICHE REGELN VON UNS:\n" . $extra . "\n\n" : '' )
-		. "Letzte Zeile jeder Antwort, für die Technik und für die Person unsichtbar: QUELLEN: und dahinter die Nummern der höchstens vier Stellen, die am meisten geholfen haben, zum Beispiel QUELLEN: 3, 7. Nirgends sonst Nummern in Klammern.";
+		. "Letzte Zeile jeder Antwort, für die Technik und für die Person unsichtbar: QUELLEN: und dahinter die Nummern der höchstens vier Stellen, die am meisten geholfen haben und genau zu dieser Frage passen, Artikel und Videos zuerst, zum Beispiel QUELLEN: 3, 7. Passt keine genau: QUELLEN: 0. Nirgends sonst Nummern in Klammern.";
 	return array_map( function ( $x ) { return str_replace( '{{NAME}}', 'die Person', (string) $x ); }, array( $a, $b, $c ) );
 }
 
@@ -224,18 +225,19 @@ function mxwb_beantworten( $q, $msgs = array(), $letzte = '', $uid = 0, $log = t
 	$ch = mxwb_finden( $suchen, $gr ); $ctx = ''; $qu = array(); $i = 1; $stellen = mxw_will_stellen( $q );
 	$art = array( 'app' => 'Bereich', 'yt' => 'Video', 'post' => 'Artikel', 'ext' => 'Artikel', 'text' => 'Text' );
 	foreach ( $ch as $c ) {
+		$c->titel = html_entity_decode( (string) $c->titel, ENT_QUOTES, 'UTF-8' ); if ( preg_match( '/[?&]p=\d+/', (string) $c->url ) ) { $c->url = ''; } // Entwürfe haben noch keine öffentliche Adresse
 		$ctx .= '[' . $i . '] ' . ( $art[ $c->typ ] ?? 'Text' ) . ' · ' . $c->titel . ( '' !== (string) $c->url ? "\nLink: " . $c->url : '' ) . "\n" . $c->text . "\n\n";
 		if ( '' !== (string) $c->url ) { $qu[ $i ] = array( 'titel' => $c->titel, 'url' => $c->url ); } $i++;
 	}
 	$traum = function_exists( 'mxw_traum_text' ) ? mxw_traum_text( $uid ) : '';
-	$laenge = array( 'klein' => 'Das ist eine kleine Frage: antworte kurz, meist zwei bis fünf Sätze.', 'mittel' => 'Antworte vollständig, meist 200 bis 400 Wörter.', 'gross' => 'Das ist ein tiefes Thema: antworte ausführlich mit dem ganzen Hintergrund, meist 500 bis 800 Wörter.' )[ $gr ];
+	$laenge = array( 'klein' => 'Das ist eine kleine Frage: antworte kurz, meist zwei bis fünf Sätze.', 'mittel' => 'Antworte vollständig, 200 bis 350 Wörter.', 'gross' => 'Das ist ein tiefes Thema: antworte ausführlich mit dem ganzen Hintergrund, 450 bis 650 Wörter, nicht mehr. Lass weg, was nicht trägt.' )[ $gr ];
 	$aeh = function_exists( 'mxw_aehnliche_beispiele' ) ? preg_replace( '~https?://\S+~i', '', (string) mxw_aehnliche_beispiele( $q ) ) : '';
 	$msgs[] = array( 'role' => 'user', 'content' => ( '' !== $ctx ? "UNSER WISSEN ZU DIESER FRAGE:\n\n" . $ctx : '' )
 		. ( '' !== $traum ? "TRAUMPROTOKOLL DIESER PERSON (nur mitdenken, wenn es zur Frage passt):\n" . mb_substr( $traum, 0, 800 ) . "\n\n" : '' )
 		. ( '' !== trim( (string) $aeh ) ? "ÄHNLICHE FRAGEN HABEN WIR SO BEANTWORTET (nicht abschreiben):\n" . trim( $aeh ) . "\n\n" : '' )
 		. 'FRAGE: ' . $q . "\n\n" . $laenge . ( $stellen ? ' Die Person möchte konkrete Artikel oder Videos: nenne die passenden mit Titel und Link.' : ' Keine Zitate, keine Links, nichts doppelt.' ) );
 	$kurs = 'klein' !== $gr && mxw_kurs_passt( $q . ' ' . implode( ' ', $suchen ), array_slice( $msgs, 0, -1 ), $letzte );
-	list( $ok, $txt ) = mxw_claude( array( mxwb_bloecke( $kurs ), '' ), $msgs, 4000 );
+	list( $ok, $txt ) = mxw_claude( array( mxwb_bloecke( $kurs, ! preg_match( '/erwach|aufwach|hypnose/iu', $q ) ), '' ), $msgs, 4000 );
 	if ( ! $ok ) { return array( false, $txt, array() ); }
 	return mxwb_fertig( $q, $txt, $qu, $stellen, $log );
 }
@@ -244,7 +246,7 @@ function mxwb_fertig( $q, $txt, $qu, $stellen = false, $log = false ) {
 	$nr = array(); if ( preg_match_all( '/^\W*QUELLEN\W*:?(.*)$/miu', $txt, $m ) ) { foreach ( $m[1] as $z ) { preg_match_all( '/\d+/', $z, $n ); $nr = array_merge( $nr, array_map( 'intval', $n[0] ) ); } $txt = preg_replace( '/^\W*QUELLEN\W*:?.*$/miu', '', $txt ); }
 	$txt = trim( preg_replace( array( '/[ \t]*(\[\d+(?:\s*,\s*\d+)*\])+/u', "/\n{3,}/" ), array( '', "\n\n" ), $txt ) );
 	$used = array(); $seen = array();
-	foreach ( array_merge( $nr, array_slice( array_keys( $qu ), 0, 3 ) ) as $x ) { if ( isset( $qu[ $x ] ) && ! isset( $seen[ $qu[ $x ]['url'] ] ) && count( $used ) < 3 ) { $seen[ $qu[ $x ]['url'] ] = 1; $used[] = $qu[ $x ]; } }
+	foreach ( $nr as $x ) { if ( isset( $qu[ $x ] ) && ! isset( $seen[ $qu[ $x ]['url'] ] ) && count( $used ) < 3 ) { $seen[ $qu[ $x ]['url'] ] = 1; $used[] = $qu[ $x ]; } }
 	if ( $log && function_exists( 'mxw_log_add' ) ) { mxw_log_add( $q, $txt ); }
 	return array( true, $txt, $stellen ? array() : $used );
 }

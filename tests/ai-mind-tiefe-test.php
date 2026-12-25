@@ -31,6 +31,7 @@ pruefe( strlen( mxwb_bloecke( false )[1] ) < strlen( mxwb_bloecke( true )[1] ), 
 pruefe( mxwb_bloecke( false )[0] === mxwb_bloecke( true )[0], 'Erster Block immer gleich' );
 $GLOBALS['MXT_OPT']['mxw_einst'] = array( 'stil' => mxw_stil_standard() ); pruefe( false === strpos( mxwb_stil(), 'ein, zwei Gedanken' ), 'Mitgespeicherter alter Sprachstil wird ignoriert' );
 $GLOBALS['MXT_OPT']['mxw_einst'] = array( 'stil' => 'Eigener Stil.' ); pruefe( 'Eigener Stil.' === mxwb_stil(), 'Eigener Sprachstil gilt' );
+pruefe( false === strpos( mxwb_bloecke( true, false )[1], 'VORBILD' ) && false !== strpos( mxwb_bloecke( true )[1], 'VORBILD' ), 'Vorbild fehlt bei der Frage, die es selbst beantwortet' );
 // Antwort säubern
 $qu = array( 2 => array( 'titel' => 'A', 'url' => 'u2' ), 3 => array( 'titel' => 'B', 'url' => 'u3' ), 5 => array( 'titel' => 'C', 'url' => 'u3' ) );
 list( $ok, $t, $u ) = mxwb_fertig( 'f', "Hallo [2]. Text.\n\n**QUELLEN:** 3, 5, 9", $qu );
@@ -43,6 +44,7 @@ $t0 = microtime( true ); $top = mxwb_vergleiche( array( $vz( 1 ), $vz( 2 ), $vz(
 if ( $voll > 9999 ) { echo 'Vergleich: ' . round( $dt, 1 ) . ' s, Speicher ' . round( memory_get_peak_usage() / 1048576 ) . " MB (mit Testdaten)\n"; }
 pruefe( 7 === count( $top ), 'Jede Suchfrage hat Treffer' ); foreach ( $top as $a => $t ) { foreach ( array( 'app', 'yt', 'art' ) as $c ) { pruefe( count( $t[ $c ] ) > 0 && ( key( $t[ $c ] ) % 8 ) === $a + 1, "Suchfrage $a: bester Treffer in $c passt" ); } }
 $GLOBALS['IDX'] = array();
+pruefe( array() === mxwb_fertig( 'f', "Text.\nQUELLEN: 0", $qu )[2], 'Ohne passende Stelle keine Titel unter der Antwort' );
 // Eintrag in modules.php
 foreach ( require __DIR__ . '/../modules.php' as $mod ) { pruefe( isset( $mod['type'], $mod['on'] ), 'modules.php: type oder on fehlt bei ' . ( $mod['slug'] ?? '?' ) ); }
 // Freigabe
