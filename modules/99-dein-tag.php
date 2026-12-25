@@ -275,15 +275,21 @@ function mxdd_stationen_js() {
 JS . '</script>';
 }
 // Seit 1.541.1: Zähler, die unten in „Mein Tag“ in der Zähler-Leiste stehen, erscheinen nicht noch einmal als Kachel in den Stationen (ausgeblendete Zähler bleiben als Kachel).
+// seit 1.1025.0: In der Zähler-Leiste von Mein Tag stehen nur die Zähler, die man in Konto & Einstellungen ein- und ausschalten kann (wie in der Zähler-Karte)
+function mxdd_zk_erlaubt( $uid, $slug ) {
+	static $c = array(); if ( ! function_exists( 'mxa_zk_sichtbar' ) ) { return true; }
+	if ( ! isset( $c[ $uid ] ) ) { $c[ $uid ] = (array) mxa_zk_sichtbar( $uid ); }
+	return isset( $c[ $uid ][ (string) $slug ] );
+}
 function mxdd_panel_zaehler( $uid ) {
 	static $c = array(); if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
 	$r = array( 's' => array(), 't' => array() );
 	if ( ! function_exists( 'mxz_liste' ) || ! function_exists( 'mxdd_zaehler_html' ) ) { return $c[ $uid ] = $r; }
 	try {
 		$aus = function_exists( 'mxa_zk_aus' ) ? mxa_zk_aus( $uid ) : array();
-		foreach ( (array) mxz_liste() as $z ) { if ( isset( $aus[ (string) $z['slug'] ] ) ) { continue; } $r['s'][ (string) $z['slug'] ] = 1; $r['t'][ mb_strtolower( trim( (string) $z['titel'] ) ) ] = 1; }
+		foreach ( (array) mxz_liste() as $z ) { if ( isset( $aus[ (string) $z['slug'] ] ) || ! mxdd_zk_erlaubt( $uid, $z['slug'] ) ) { continue; } $r['s'][ (string) $z['slug'] ] = 1; $r['t'][ mb_strtolower( trim( (string) $z['titel'] ) ) ] = 1; }
 		$ec = function_exists( 'mxz_eigen_c' ) ? mxz_eigen_c( $uid ) : null; // dein eigener Zähler (z. B. Powermoves) steht ebenfalls unten in der Leiste
-		if ( $ec && ! isset( $aus['eigen'] ) ) { $r['s']['eigen'] = 1; $r['t'][ mb_strtolower( trim( (string) ( $ec['titel'] ?? '' ) ) ) ] = 1; if ( ! empty( $ec['pr'] ) ) { $r['t'][ mb_strtolower( trim( (string) $ec['pr'] ) ) ] = 1; } }
+		if ( $ec && ! isset( $aus['eigen'] ) && mxdd_zk_erlaubt( $uid, 'eigen' ) ) { $r['s']['eigen'] = 1; $r['t'][ mb_strtolower( trim( (string) ( $ec['titel'] ?? '' ) ) ) ] = 1; if ( ! empty( $ec['pr'] ) ) { $r['t'][ mb_strtolower( trim( (string) $ec['pr'] ) ) ] = 1; } }
 		if ( function_exists( 'mxa_zk_extra' ) ) { foreach ( (array) mxa_zk_extra( $uid ) as $xz ) { if ( ! isset( $aus[ 'x_' . $xz[0] ] ) ) { $r['s'][ 'x_' . $xz[0] ] = 1; } } }
 	} catch ( \Throwable $e ) { return $c[ $uid ] = array( 's' => array(), 't' => array() ); }
 	return $c[ $uid ] = $r;
@@ -371,7 +377,7 @@ function mxdd_zaehler_html( $uid ) {
 	try {
 		$zl = mxz_liste(); $ec = function_exists( 'mxz_eigen_c' ) ? mxz_eigen_c( $uid ) : null; if ( $ec ) { $zl['eigen'] = $ec; }
 		foreach ( $zl as $c ) {
-			if ( isset( $aus[ (string) $c['slug'] ] ) ) { continue; }
+			if ( isset( $aus[ (string) $c['slug'] ] ) || ! mxdd_zk_erlaubt( $uid, $c['slug'] ) ) { continue; }
 			$st = mxz_stand( $uid, $c ); $ziel = (int) ( $st['ziel'] ?? 0 ); $n = (int) ( $st['heute'] ?? 0 ); $min = 'minuten' === $c['art'];
 			$stand = '<b data-zkn>' . $n . '</b>' . ( $ziel > 0 && ! $min ? '<small>/ ' . $ziel . '</small>' : ( $min ? '<small>Min</small>' : '' ) );
 			$ic = trim( (string) ( $c['icon'] ?? '' ) ); $nm = '<span class="zn">' . ( '' !== $ic ? '<i aria-hidden="true">' . esc_html( $ic ) . '</i>' : '' ) . '<em>' . esc_html( (string) $c['titel'] ) . '</em></span>';
@@ -399,7 +405,10 @@ function mxdd_zaehler_html( $uid ) {
 		. 'R.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".mxdd-zk button.zp");if(!b||b.disabled)return;e.preventDefault();b.disabled=true;var f=new FormData(),zx=b.getAttribute("data-zk-x"),u,fin=function(){b.disabled=false};'
 		. 'if(zx){f.append("action","mxa_zx");f.append("k",zx);f.append("n",C.xn);u=C.xu}else{f.append("action","mxz_plus");f.append("mxz_fe","1");f.append("z",b.getAttribute("data-zk-z"));f.append("art","a");f.append("ajax","1");f.append("_wpnonce",C.zn);u=C.zp}'
 		. 'fetch(u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){fin();if(!j||!j.success)return;var d=j.data||{},n=zx?+d.n:+d.heute;if(isNaN(n))return;set(b,n,+d.ziel||0);if(zx){try{document.dispatchEvent(new CustomEvent("mx:zahl",{detail:{k:zx,n:n}}))}catch(x){}}}).catch(fin)});})();</script>';
-	return $css . '<div class="mxdd-zk"><h4>🔢 Zähler · tippen zum Zählen</h4><div class="mxdd-zg">' . $k . '</div></div>' . $js;
+	// seit 1.1025.0: Anordnung nach Zahl der eingeschalteten Zähler (1 bis 5): am Computer alle in einer Reihe, bei fünf auf mittelbreiten Bildschirmen 3 + 2
+	$zn = substr_count( $k, 'class="mxdd-zc' );
+	$css .= '<style>@media(min-width:700px){.mxdd-zk .mxdd-zg.mxdd-zg{grid-template-columns:repeat(var(--zn,3),minmax(0,1fr))}}@media(min-width:700px) and (max-width:999px){.mxdd-zk .mxdd-zg.mxdd-zg.zn5{grid-template-columns:repeat(6,minmax(0,1fr))}.mxdd-zk .mxdd-zg.zn5 .mxdd-zc{grid-column:span 2}.mxdd-zk .mxdd-zg.zn5 .mxdd-zc:nth-child(n+4){grid-column:span 3}}</style>';
+	return $css . '<div class="mxdd-zk"><h4>🔢 Zähler · tippen zum Zählen</h4><div class="mxdd-zg zn' . $zn . '" style="--zn:' . ( $zn > 5 ? 3 : max( 1, $zn ) ) . '">' . $k . '</div></div>' . $js;
 }
 // Seit 1.615.0: Mein Tag kompakt (Titel und Zähler in einer Zeile, „Heute Pause“ neben „Mein Tag bisher“, flache Stationen-Kacheln, niedrige Reiter)
 function mxdd_kompakt_css() {

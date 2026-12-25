@@ -168,7 +168,7 @@ function mxse_zaehler( $uid, $rl = '', $s = '' ) {
 	// 1. Zähler-Karte
 	$z = ''; foreach ( $sicht as $k => $t ) { $z .= mxse_zk_zeile( 'mxse_zk', $k, $t, ! isset( $aus[ $k ] ) ); }
 	$GLOBALS['mxse_zk_stand'] = array( count( $sicht ) - count( array_intersect_key( $aus, $sicht ) ), count( $sicht ) );
-	$r = array( 'karte' => array( 'Zähler-Karte', $karte( 'Schalter an = der Zähler steht in deiner Zähler-Karte und in der Daily-Karte im Logbuch. Jeder Zähler hat das Tagesziel 10. Ausgeblendete Zähler behalten ihre Zahlen.', $z ) ) );
+	$r = array( 'karte' => array( 'Zähler-Karte', $karte( 'Schalter an = der Zähler steht überall: in der Zähler-Karte, auf der Startseite, in Mein Tag und in der Daily-Karte im Logbuch. Ausgeschaltete Zähler verschwinden überall und behalten ihre Zahlen.', $z ) ) );
 	// (Der Reiter „Mein Tag“ entfällt seit 1.541.2: die Zähler stehen unten in „Mein Tag“ in der Zähler-Leiste, gesteuert über den Reiter „Zähler-Karte“.)
 	// Seit 1.839.0 gibt es nur noch die Zähler-Karte: die Daily-Karte im Logbuch zeigt automatisch, was erledigt ist, und Meditation, Atmen und Geführt haben ihre Zeit-Leiste im jeweiligen Bereich.
 	$pn = '<div class="mxse-zp" data-zt="karte">' . $r['karte'][1] . '</div>';
