@@ -104,7 +104,7 @@ p( false !== strpos( mxp_bud_balken(), 'Zusatzzeit: noch ' ), 'Zusatz-Guthaben f
 
 // 7b. Verwaltung: eigener Reiter, drei Felder, die alten Felder je Bereich sind weg und ihre Werte bleiben
 $ad = file_get_contents( dirname( __DIR__ ) . '/modules/52-admin-app.php' ); $po = file_get_contents( dirname( __DIR__ ) . '/modules/78-portal.php' ); $kt = file_get_contents( dirname( __DIR__ ) . '/modules/77-klartraum.php' );
-p( false !== strpos( $ad, "array( 'best', 'zug', 'zeitk' )" ) && false !== strpos( $ad, "'zeitk' === \$b" ) && false !== strpos( $ad, "function mxap_kz_tabs( \$akt ) { return ''; }" ), 'Kunden: Reiter Gesprächszeit fehlt oder die großen Doppel-Knöpfe sind noch da' );
+p( false !== strpos( $ad, "array( 'best', 'zug', 'codes', 'zeitk' )" ) && false !== strpos( $ad, "'zeitk' === \$b" ) && false !== strpos( $ad, "function mxap_kz_tabs( \$akt ) { return ''; }" ), 'Kunden: Reiter Gesprächszeit fehlt oder die großen Doppel-Knöpfe sind noch da' );
 $gp = file_get_contents( dirname( __DIR__ ) . '/modules/121-gespraechspakete.php' ); $ka = substr( $gp, strpos( $gp, 'function mxgp_kunden_html' ), strpos( $gp, 'function mxgp_admin_html' ) - strpos( $gp, 'function mxgp_kunden_html' ) ); $zz = substr( $gp, strpos( $gp, 'function mxgp_admin_html' ) );
 p( false !== strpos( $ka, 'Von Hand gutschreiben' ) && false !== strpos( $ka, 'mxgp_kaeufer_html()' ) && false !== strpos( $ka, 'mxgp_zusatz_html()' ), 'Kunden-Reiter Gesprächszeit unvollständig' );
 p( false === strpos( $gp, '<details class="mxap-ul"><summary>Käufer' ) && false === strpos( $zz, 'Von Hand gutschreiben' ) && false === strpos( $zz, 'mxgp_kaeufer_html()' ), 'Käufer oder Von Hand stehen noch zugeklappt oder doppelt bei Zahlen' );

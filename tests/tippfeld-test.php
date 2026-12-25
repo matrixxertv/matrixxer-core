@@ -92,4 +92,31 @@ $d = mxtp_daten(); pruefe( 8 === count( $d['a'] ) && 'Wütender Aspekt' === $d['
 $h = mxtp_form_html( 'ern_reakt', 'mxem[ml][0][r]', array( 'Blähbauch', '' ) ); pruefe( 1 === substr_count( $h, 'type="hidden"' ) && false !== strpos( $h, 'data-art="ern_reakt"' ) && false !== strpos( $h, 'mxem[ml][0][r][]' ), 'Formular-Feld' );
 pruefe( false !== strpos( mxtb_dd_html( 'f_gf_morgen', array( 'Müde' ), array( 'Müde' ), 'an_gf_morgen', 'gf_tags' ), 'mxtp-auto' ) && false === strpos( mxtb_dd_html( 'f_gf_morgen', array( 'Müde' ), array( 'Müde' ), '', 'gf_tags' ), 'checkbox' ) && false !== strpos( mxtb_dd_html( 'f_e_ab12', array( 'A', 'B' ), array() ), 'checkbox' ), 'bisherige Ansicht: Gefühle als Tippfeld, eigene Bausteine bleiben Auswahl' );
 
+// Seit 1.1012.0: Kernwort ohne Füllwörter, Mehrzahl/Einzahl, vorhandene Wörter in anderen Feldern, Nachprüfen der Prüfliste, „Dem vorhandenen Wort zuordnen“
+pruefe( 'Kopfschmerzen' === mxtp_kern( 'Habe Kopfschmerzen' ) && 'Müde' === mxtp_kern( 'ich bin total müde heute' ) && 'Leicht' === mxtp_kern( 'leicht' ) && 'Ganz neu hier' === mxtp_kern( 'ganz neu hier' ) && 'Nicht gut' === mxtp_kern( 'fühle mich nicht gut' ), 'Kernwort: Füllwörter fallen weg, ein Wort bleibt' );
+pruefe( 'Kopfschmerz' === mxtp_finden( 'ko_besch', 'Kopfschmerzen' )['w'] && 'Kopfschmerz' === mxtp_finden( 'ko_besch', 'habe starke Kopfschmerzen' )['w'], 'Körper: Mehrzahl und Satz -> Kopfschmerz' );
+$f = mxtp_finden( 'gf', 'Habe Kopfschmerzen' ); pruefe( 'Kopfschmerz' === $f['w'] && 'ko_besch' === ( $f['f'] ?? '' ) && 1 === $f['bek'] && 0 === $f['neu'] && false !== strpos( $f['g'], 'Kopf und Nerven · Körper' ) && '' === $f['a'], 'Gefühl: „Habe Kopfschmerzen“ -> vorhandenes Körperwort: ' . json_encode( $f, JSON_UNESCAPED_UNICODE ) );
+pruefe( 'Müde' === mxtp_finden( 'gf', 'Ich bin müde' )['w'] && 'Gereizt' === mxtp_finden( 'gf', 'heute sehr gereizt' )['w'], 'Gefühl: Füllwörter weg -> Wort der Liste' );
+$u = mxtp_finden( 'gf', 'Habe Zitterkram' ); pruefe( 'Zitterkram' === $u['w'] && 0 === $u['bek'], 'Unbekannt: weiter als Kernwort' );
+pruefe( null === mxtp_vorhanden( 'gf', 'Zitterkram' ) && 'Kopfschmerz' === mxtp_vorhanden( 'gf', 'Kopfschmerzen' )['w'], 'vorhanden: nur echte vorhandene Wörter' );
+$n0 = $GLOBALS['KI_N']; $e = mxtp_einordnen( 'gf', 'Ich habe heute total starke Kopfschmerzen' ); pruefe( 'Kopfschmerz' === $e['w'] && $GLOBALS['KI_N'] === $n0, 'langer Satz mit vorhandenem Kernwort: ohne KI zugeordnet' );
+$l = mxtp_liste_sauber( 'gf', array( 'Habe Kopfschmerzen' ) ); pruefe( array( 'Kopfschmerz' ) === $l && ! isset( mxtp_auto()['gf']['habekopfschmerzen'] ) && ! isset( mxtp_auto()['gf']['kopfschmerz'] ), 'Speichern: vorhandenes Wort, nichts in der Prüfliste' );
+// KI erkennt ein gleichbedeutendes Wort aus einem anderen Feld
+$GLOBALS['KI']['Schädelbrummen'] = array( 'gleich' => 'Kopfschmerz', 'kategorie' => 'Unruhig und angespannt', 'aspekt' => 'Ängstlicher Aspekt' );
+$e = mxtp_einordnen( 'gf', 'Schädelbrummen' ); pruefe( 'Kopfschmerz' === $e['w'] && 'ko_besch' === ( mxtp_auto()['gf']['schaedelbrummen']['ga'] ?? '' ) && '' === mxtp_auto()['gf']['schaedelbrummen']['a'], 'KI: gleichbedeutendes Wort im anderen Feld' );
+pruefe( false !== strpos( $GLOBALS['KI_SYS'], 'Wörter aus anderen Feldern' ) && false !== strpos( $GLOBALS['KI_SYS'], 'Kernwort' ), 'KI bekommt Kernwort-Regel und die anderen Felder' );
+// Alte Einträge in der Prüfliste werden nachgeprüft
+$au = mxtp_auto(); $alt = array( 'g' => '', 'a' => '', 'gl' => '', 'ok' => 0, 'ki' => 1, 'ts' => 5, 'u' => 1 );
+$au['gf']['habekopfschmerzen'] = array( 'w' => 'Habe Kopfschmerzen' ) + $alt; $au['gf']['habekopfweh'] = array( 'w' => 'Habe Kopfweh' ) + $alt; mxtp_auto_save( $au );
+$w = array(); foreach ( mxtp_offen() as $x ) { $w[] = $x['w']; }
+pruefe( ! in_array( 'Habe Kopfschmerzen', $w, true ) && 'Kopfschmerz' === mxtp_auto()['gf']['habekopfschmerzen']['gl'] && 'ko_besch' === mxtp_auto()['gf']['habekopfschmerzen']['ga'], 'Nachprüfen: „Habe Kopfschmerzen“ ordnet sich selbst zu' );
+pruefe( in_array( 'Kopfweh', $w, true ) && ! isset( mxtp_auto()['gf']['habekopfweh'] ) && 'Kopfweh' === mxtp_finden( 'gf', 'Habe Kopfweh' )['w'], 'Nachprüfen: Satz wird auf das Kernwort gekürzt: ' . implode( '|', $w ) );
+// Admin: „Gibt es schon“ und „Dem vorhandenen Wort zuordnen“
+$au = mxtp_auto(); $au['gf']['kopfweh']['vh'] = 'Kopfschmerz'; $au['gf']['kopfweh']['vha'] = 'ko_besch'; mxtp_auto_save( $au );
+$h = mxtp_admin_html( 'n' ); pruefe( false !== strpos( $h, 'Gibt es schon:</b> Kopfschmerz (Körper › Kopf und Nerven)' ) && false !== strpos( $h, '<option value="zu" selected>Dem vorhandenen Wort zuordnen: Kopfschmerz</option>' ), 'Admin zeigt „Gibt es schon“ und wählt „Zuordnen“ vor' );
+$m = mxtp_admin_speichern( array( 'k' => array( 'gf|kopfweh' ), 'f' => array( 'gf' ), 'g' => array( '' ), 'a' => array( '' ), 'nk' => array( '' ), 't' => array( 'zu' ) ) );
+$w = array(); foreach ( mxtp_offen() as $x ) { $w[] = $x['w']; }
+pruefe( false !== strpos( $m, '1 Wort dem vorhandenen Wort zugeordnet' ) && 'Kopfschmerz' === mxtp_finden( 'gf', 'Kopfweh' )['w'] && 'Kopfschmerz' === mxtp_finden( 'gf', 'Habe Kopfweh' )['w'] && ! in_array( 'Kopfweh', $w, true ), 'Zuordnen: künftig automatisch das vorhandene Wort: ' . $m );
+pruefe( 'Körper' === mxtp_daten()['fn']['ko_besch'] && false !== strpos( mxtp_js(), 'var kern=function' ) && false !== strpos( mxtp_js(), 'such(art,p)' ), 'Skript: Kernwort und Suche in allen Feldern' );
+
 echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen, Tippfeld)\n"; exit( $fehler ? 1 : 0 );
