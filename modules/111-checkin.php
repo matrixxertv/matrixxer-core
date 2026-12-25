@@ -395,7 +395,7 @@ function mxci_listenpunkte( $uid ) {
 	return $c[ $uid ] = $o;
 }
 // Wie viele Punkte sind in „Meine Liste“ an? Gleich der Gesamtzahl in „Mein Tag“
-function mxci_listenzahl( $uid ) { $n = 0; foreach ( (array) mxci_listenpunkte( $uid ) as $x ) { if ( $x['an'] && $x['z'] ) { $n++; } } return $n; }
+function mxci_listenzahl( $uid ) { $n = 0; foreach ( (array) mxci_listenpunkte( $uid ) as $sid => $x ) { if ( 'ci_jetzt' === $sid ) { continue; } if ( $x['an'] && $x['z'] ) { $n++; } } return $n; } // „Was ist gerade?“ zählt seit 1.1024.0 nicht mit
 // Beim Speichern von „Meine Liste“: Wahl der festen Zeilen dazunehmen. $s = bisherige neue Wahl (sid => 1/0), $an = angehakte sids, $vor = Wahl vor dem Speichern
 function mxci_feste_speichern( $uid, $s, $an, $vor ) {
 	$f = mxci_feste( $uid ); if ( ! $f ) { return $s; }
@@ -461,7 +461,8 @@ function mxci_zahl( $uid ) {
 	if ( $z['ern'] ) { $p( 'ern', (bool) array_filter( (array) ( $j['ml'] ?? array() ) ) || (bool) array_filter( array_intersect_key( (array) ( $j['nm'] ?? array() ), array( 0 => 1, 1 => 1, 2 => 1 ) ) ) || ! empty( $j['sn'] ) || array_sum( array_map( 'intval', (array) ( $j['su'] ?? array() ) ) ) > 0 ); }
 	if ( $z['lb'] ) { $p( 'lb', ! empty( $j['lb'] ) ); }
 	if ( ! empty( $z['zy'] ) && function_exists( 'mxht_items' ) ) { $zo = false; foreach ( (array) mxht_items( $uid ) as $it ) { if ( 'lb_zyklus' === (string) ( $it['sid'] ?? '' ) ) { $zo = function_exists( 'mxdd_ok' ) ? mxdd_ok( $it, $uid ) : ! empty( $it['ok'] ); break; } } $p( 'zy', $zo ); } // seit 1.529.1 zählt der Zyklus mit (eingetragen oder „Heute nicht“), sonst stand „Körper erledigt“ trotz offenem Zyklus
-	if ( $z['jetzt'] ) { $p( 'jetzt', ! empty( $j['nm'][ $ab ? 12 : 11 ] ) || (int) ( $j['jn'][ $ab ? 'a' : 't' ] ?? 0 ) > 0 ); }
+	// seit 1.1024.0 zählt „Was ist gerade?“ nicht mehr mit: eigener Streifen unter den Bereichen, man trägt dort den ganzen Tag ein
+	if ( false && $z['jetzt'] ) { $p( 'jetzt', ! empty( $j['nm'][ $ab ? 12 : 11 ] ) || (int) ( $j['jn'][ $ab ? 'a' : 't' ] ?? 0 ) > 0 ); }
 	if ( $z['satz'] ) { $q = (array) mxjz_sz( $uid ); $p( 'satz', (int) ( $q['n'] ?? 0 ) >= (int) ( $q['z'] ?? 10 ) ); }
 	if ( $z['tb'] ) { $p( 'tb', (int) ( $j['tbn'] ?? 0 ) > 0 ); }
 	if ( $z['frage'] ) { $p( 'frage', ! empty( $jo['frage'] ) ); } if ( $z['intention'] && ! function_exists( 'mxmr_stand' ) ) { $p( 'intention', ! empty( $jo['intention'] ) ); } // seit 1.491.0 nur noch eine Zeile „Meine Intention“

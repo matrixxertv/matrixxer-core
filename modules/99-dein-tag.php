@@ -251,8 +251,9 @@ function mxdd_stationen_js() {
   liste=function(){var h=document.getElementById("mxci-e");return h&&h.mxciL?h.mxciL:null},
   merk=function(){try{history.replaceState(history.state,"",location.pathname+location.search+(cur?"#b-"+cur:""))}catch(e){}}; // seit 1.1023.0: offener Bereich bleibt beim Neuladen offen
  cur=(/^#b-(an|na|ko|sc|ue|be)$/.exec(location.hash)||[])[1]||"";
+ var JZ=null,jz=function(w){if(!JZ){JZ=document.createElement("div");JZ.className="mxsn-jz";G.appendChild(JZ)}if(w.parentNode!==JZ)JZ.appendChild(w)}; // seit 1.1024.0: „Was ist gerade?“ als eigener Streifen unter den sechs Bereichen
  function stand(){var o={},L=liste();T.forEach(function(t){o[t.getAttribute("data-s")]={n:0,v:0,da:0}});
-  if(L&&L.stand)L.stand().forEach(function(r){var s=von(r.k);if(!o[s])s="ue";r.w.setAttribute("data-sn",s);o[s].da++;if(r.z){o[s].v++;if(r.ok)o[s].n++}if(!cur&&!breit()&&r.w.classList.contains("auf"))cur=s});
+  if(L&&L.stand)L.stand().forEach(function(r){if(r.k==="jetzt"){jz(r.w);return}var s=von(r.k);if(!o[s])s="ue";r.w.setAttribute("data-sn",s);o[s].da++;if(r.z){o[s].v++;if(r.ok)o[s].n++}if(!cur&&!breit()&&r.w.classList.contains("auf"))cur=s});
   [].forEach.call(W.querySelectorAll(".mxsn-kg .mxdd-k"),function(k){var s=k.parentNode.getAttribute("data-sn");if(!o[s])return;o[s].da++;o[s].v++;if(k.classList.contains("ok"))o[s].n++});return o}
  function zeig(){warte=0;var o=stand(),erst="",da=[];
   T.forEach(function(t){var s=t.getAttribute("data-s"),d=o[s];if(d.da){da.push(t);if(!erst&&!(d.v>0&&d.n>=d.v))erst=s}});
@@ -263,7 +264,7 @@ function mxdd_stationen_js() {
     P.querySelector(".mxsn-pk i").textContent=t.getAttribute("data-ic");P.querySelector(".mxsn-pk b").textContent=t.getAttribute("data-nm");P.querySelector(".mxsn-pk small").textContent=d.v?(voll?"✓ erledigt":d.n+" von "+d.v):(d.da?"freiwillig":"")}});
   if(da.length%2)da[da.length-1].classList.add("breit");
   [].forEach.call(P.querySelectorAll("[data-sn]"),function(e){e.classList.toggle("mxsn-aus",e.getAttribute("data-sn")!==cur)});
-  W.classList.toggle("auf",!!cur);W.classList.toggle("leer",!da.length)}
+  W.classList.toggle("auf",!!cur);W.classList.toggle("leer",!da.length&&!JZ)}
  function neu(){if(warte)return;warte=1;setTimeout(zeig,0)}
  function wahl(s){var L=liste(),los=function(){cur=s;zeig();merk();if(s&&!breit()){try{W.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}}};
   if(L&&L.zuAlle)L.zuAlle(function(er){if(!er)los()});else los()}
@@ -406,6 +407,13 @@ function mxdd_kompakt_css() {
 	return '<style>'
 	// seit 1.1023.0: Mein Tag als feste Seite (body.mxdd-seite): volle Breite, am Desktop Bereiche links (1 Teil), offener Bereich rechts (2 Teile), am Handy ohne Seitenrand
 	. 'html body.mxdd-seite .mxdd-w,html body.mxdd-seite .mxdd{max-width:none!important;width:100%!important}'
+	// seit 1.1024.0: Streifen „Was ist gerade?“ unter den sechs Bereichen: dunkel mit Gold wie die Bereichs-Kacheln, aufgeklappt Sand
+	. 'html body .mxdd .mxsn .mxsn-jz{grid-column:1/-1;margin:2px 0 0;border:1px solid #dec892;border-radius:16px;overflow:hidden;background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#15161c,#08090c)}'
+	. 'html body .mxdd .mxsn .mxsn-jz .mxci-r.mxci-r{margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}'
+	. 'html body .mxdd .mxsn .mxsn-jz .mxci-rk.mxci-rk{background:transparent!important;padding:10px 12px!important;min-height:58px}'
+	. 'html body .mxdd .mxsn .mxsn-jz .mxci-rt.mxci-rt b{color:#ebd38f!important;font-size:15.5px!important}html body .mxdd .mxsn .mxsn-jz .mxci-r.mxci-r small{color:#f1ede4!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}'
+	. 'html body .mxdd .mxsn .mxsn-jz .mxci-ri.mxci-ri{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}html body .mxdd .mxsn .mxsn-jz .mxci-rc.mxci-rc{color:#ebd38f!important}'
+	. 'html body .mxdd .mxsn .mxsn-jz .mxci-rb.mxci-rb{background:#e2dac6!important;padding:10px 12px 12px!important;border-top:1px solid rgba(222,200,146,.45)}'
 	. '@media(min-width:1100px){html body.mxdd-seite .mxdd .mxsn{grid-template-columns:minmax(300px,1fr) minmax(0,2fr)!important;gap:18px!important}}'
 	. '@media(max-width:700px){html body.mxdd-seite .mxk.mxco{padding:0!important;border-radius:0!important}html body.mxdd-seite .mxdd{padding:12px!important}}'
 	. $w . '.mxdd .mxdd-top{display:flex!important;flex-wrap:nowrap!important;align-items:baseline!important;justify-content:space-between!important;gap:10px!important;margin:0 0 8px!important}'
