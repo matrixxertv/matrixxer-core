@@ -44,6 +44,11 @@ if ( $voll > 9999 ) { echo 'Vergleich: ' . round( $dt, 1 ) . ' s, Speicher ' . r
 pruefe( 7 === count( $top ), 'Jede Suchfrage hat Treffer' ); foreach ( $top as $a => $t ) { foreach ( array( 'app', 'yt', 'art' ) as $c ) { pruefe( count( $t[ $c ] ) > 0 && ( key( $t[ $c ] ) % 8 ) === $a + 1, "Suchfrage $a: bester Treffer in $c passt" ); } }
 $GLOBALS['IDX'] = array();
 pruefe( array() === mxwb_fertig( 'f', "Text.\nQUELLEN: 0", $qu )[2], 'Ohne passende Stelle keine Titel unter der Antwort' );
+// Erlebnisse aus den Videos
+$er = include __DIR__ . '/../data/ai-mind-erlebnisse.php'; $vt = mb_strtolower( implode( ' ', array_map( function ( $v ) { return $v['titel']; }, mxw_video_daten() ) ) );
+pruefe( count( $er ) >= 20, 'Zu wenige Erlebnisse' );
+foreach ( $er as $k => $v ) { pruefe( 3 === count( $v ) && mb_strlen( $v[1] ) > 120 && mb_strlen( $v[0] . $v[1] ) < 900, "Erlebnis $k: Aufbau oder Länge (muss in einen Abschnitt passen)" ); pruefe( ! preg_match( '/\b(Nicki|Jonathan|Shiva|FLUX)\b/iu', $v[1] ), "Erlebnis $k: ohne Namen" ); $w = explode( ' ', preg_replace( '/[^\p{L}\p{N} ]/u', ' ', mb_strtolower( $v[2] ) ) ); $w = array_filter( $w, function ( $x ) { return mb_strlen( $x ) > 5; } ); pruefe( $w && false !== mb_strpos( $vt, reset( $w ) ), "Erlebnis $k: Video nicht gefunden" ); }
+pruefe( false !== strpos( implode( '', mxwb_bloecke( true ) ), 'Einer von uns' ), 'Erzählton fehlt' );
 // Eintrag in modules.php
 foreach ( require __DIR__ . '/../modules.php' as $mod ) { pruefe( isset( $mod['type'], $mod['on'] ), 'modules.php: type oder on fehlt bei ' . ( $mod['slug'] ?? '?' ) ); }
 // Freigabe

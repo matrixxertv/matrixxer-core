@@ -59,6 +59,8 @@ function mxwb_quellen() {
 	$w = $datei( 'community-wochen.json' ); foreach ( (array) ( $w['wochen'] ?? array() ) as $k => $v ) { $add( 'wo:' . $k, '52 Wochen', (string) ( $v[2] ?? 'Woche' ), $v ); }
 	$m = $datei( 'medialitaet.php' ); foreach ( (array) ( $m['bereiche'] ?? array() ) as $k => $v ) { $add( 'me:' . $k, 'Medialität', (string) ( $v['name'] ?? $v[0] ?? 'Medialität' ), $v ); }
 	foreach ( array( 'mxsb_bib', 'mxsb_nerven', 'mxsb_bib_koerper', 'mxsb_bib_neu', 'mxsb_bib_saeulen2', 'mxsb_bib_neu3', 'mxsb_bib_bereiche2' ) as $f ) { foreach ( (array) $fn( $f ) as $k => $v ) { if ( is_array( $v ) && is_string( $v[1] ?? null ) ) { $add( 'ru:' . $k, 'Ruhepol', $v[1], $v[1] . "\n" . mxwb_text( $v[7] ?? array() ) ); } } }
+	// Echte Erlebnisse und Beispiele aus den Videos (eigener Topf in der Suche, siehe mxwb_vergleiche)
+	foreach ( $datei( 'ai-mind-erlebnisse.php' ) as $k => $v ) { $add( 'erl:' . $k, 'Erlebnis', (string) $v[0], $v[0] . "\n" . $v[1] ); }
 	// Platzhalter der Kurse neutral machen
 	foreach ( $q as $k => $v ) { $q[ $k ][2] = preg_replace( array( '/\{\{NAME\}\}/', '/\{#\d+\}/' ), array( 'die Person', '' ), $v[2] ); }
 	return $q;
@@ -114,14 +116,14 @@ function mxwb_vergleiche( $qv ) {
 	global $wpdb; $Q = array();
 	foreach ( $qv as $v ) { $v = array_slice( array_map( 'floatval', (array) $v ), 0, 256 ); $n = 0.0; foreach ( $v as $x ) { $n += $x * $x; } if ( $n <= 0 || count( $v ) < 256 ) { continue; } $n = sqrt( $n ); foreach ( $v as $i => $x ) { $v[ $i ] = $x / $n; } $Q[] = $v; }
 	if ( ! $Q ) { return array(); }
-	$top = array(); foreach ( $Q as $a => $v ) { $top[ $a ] = array( 'app' => array(), 'yt' => array(), 'art' => array() ); }
+	$top = array(); foreach ( $Q as $a => $v ) { $top[ $a ] = array( 'app' => array(), 'yt' => array(), 'art' => array(), 'erl' => array() ); }
 	$ab = 0; $seite = 2000;
 	while ( true ) {
-		$rows = $wpdb->get_results( 'SELECT id,typ,kv FROM ' . mxw_t() . " WHERE id>$ab AND lang<>'en' AND kv IS NOT NULL AND LENGTH(kv)>20 ORDER BY id ASC LIMIT $seite" );
+		$rows = $wpdb->get_results( 'SELECT id,typ,kv,LEFT(titel,9) AS tk FROM ' . mxw_t() . " WHERE id>$ab AND lang<>'en' AND kv IS NOT NULL AND LENGTH(kv)>20 ORDER BY id ASC LIMIT $seite" );
 		if ( ! $rows ) { break; }
 		foreach ( $rows as $r ) {
 			$ab = (int) $r->id; $b = base64_decode( (string) $r->kv ); if ( strlen( $b ) < 1024 ) { continue; }
-			$u = array_values( unpack( 'f256', $b ) ); $c = 'app' === $r->typ ? 'app' : ( 'yt' === $r->typ ? 'yt' : 'art' );
+			$u = array_values( unpack( 'f256', $b ) ); $c = 'app' === $r->typ ? ( 'Erlebnis:' === (string) ( $r->tk ?? '' ) ? 'erl' : 'app' ) : ( 'yt' === $r->typ ? 'yt' : 'art' );
 			foreach ( $Q as $a => $v ) { $s = 0.0; foreach ( $v as $i => $x ) { $s += $x * $u[ $i ]; } if ( $s > 0.2 ) { $top[ $a ][ $c ][ $ab ] = $s; } }
 		}
 		foreach ( $top as $a => $t ) { foreach ( $t as $c => $l ) { if ( count( $l ) > 200 ) { arsort( $l ); $top[ $a ][ $c ] = array_slice( $l, 0, 40, true ); } } }
@@ -131,12 +133,16 @@ function mxwb_vergleiche( $qv ) {
 	return $top;
 }
 // Wählt aus: reihum je Suchfrage, gemischt aus Bereichstexten, Videos und Artikeln, höchstens drei Stellen je Text
-function mxwb_finden( $suchen, $groesse = 'mittel' ) {
+function mxwb_finden( $suchen, $groesse = 'mittel', &$erl = array() ) {
 	global $wpdb;
 	$z = array( 'klein' => 9000, 'mittel' => 22000, 'gross' => 38000 )[ $groesse ] ?? 22000;
 	$qv = mxw_embed_texte( $suchen ); $top = $qv ? mxwb_vergleiche( $qv ) : array();
 	$folge = array( 'app', 'yt', 'app', 'art', 'art', 'app', 'yt', 'art' ); $ids = array(); $zeiger = array();
 	foreach ( $folge as $c ) { foreach ( array_keys( $top ) as $a ) { $ks = array_keys( $top[ $a ][ $c ] ); $p = $zeiger[ $a ][ $c ] ?? 0; while ( isset( $ks[ $p ] ) && isset( $ids[ $ks[ $p ] ] ) ) { $p++; } if ( isset( $ks[ $p ] ) ) { $ids[ $ks[ $p ] ] = 1; } $zeiger[ $a ][ $c ] = $p + 1; } }
+	// Erlebnisse: über alle Suchfragen die ähnlichsten, die Frage selbst zählt mehr
+	$es = array(); foreach ( $top as $a => $t ) { foreach ( $t['erl'] as $id => $s ) { $es[ $id ] = max( $es[ $id ] ?? 0, $s + ( 0 === $a ? 0.05 : 0 ) ); } } arsort( $es );
+	$es = array_slice( array_filter( $es, function ( $s ) { return $s >= 0.33; } ), 0, 'gross' === $groesse ? 4 : 3, true ); $erl = array();
+	if ( $es && 'klein' !== $groesse ) { foreach ( (array) $wpdb->get_results( 'SELECT id,text FROM ' . mxw_t() . ' WHERE id IN (' . implode( ',', array_map( 'intval', array_keys( $es ) ) ) . ')' ) as $r ) { $erl[] = trim( (string) preg_replace( '/^[^\n]*\n/', '', (string) $r->text ) ); } }
 	$worte = mxw_suche_worte( $suchen[0], 6 ); $by = array();
 	if ( $ids ) { foreach ( (array) $wpdb->get_results( 'SELECT id,typ,qid,titel,url,teil,von,text FROM ' . mxw_t() . ' WHERE id IN (' . implode( ',', array_map( 'intval', array_keys( $ids ) ) ) . ')' ) as $r ) { $by[ (int) $r->id ] = $r; } }
 	$liste = array(); foreach ( array_keys( $ids ) as $i => $id ) { if ( isset( $by[ $id ] ) ) { $liste[] = $by[ $id ]; } if ( 5 === $i || ( 0 === $i && ! $top ) ) { foreach ( array_slice( $worte, 0, 2 ) as $w ) { $liste[] = $w; } } }
@@ -175,6 +181,12 @@ function mxwb_vorbild() {
 		. "Mit der Zeit löst sich mehr: deine Rollen, deine Geschichte, das Bild von dir. Am Ende erkennst du jeden Gedanken nur noch als Gedanken, sogar den Gedanken „Ich bin erwacht“. Was dann bleibt, ist dein wahres Selbst. Das ist ein langer Weg, und er verläuft in Schichten.\n\n"
 		. "Wo merkst du die Hypnose bei dir am stärksten: in deinen Gedanken, wenn dich jemand triggert oder eher in den Momenten, in denen etwas nicht stimmt?\n";
 }
+// So erzählen Nicki & Jonathan in ihren Videos (Rhythmus und Humor), ohne die gesprochenen Füllwörter
+function mxwb_erzaehlton() {
+	$d = include dirname( __DIR__ ) . '/data/ai-mind-erlebnisse.php'; if ( ! is_array( $d ) ) { return ''; } $o = '';
+	foreach ( array( 'erster-luzid', 'kaffeekanne', 'schnipp', 'marmelade', 'badehose' ) as $k ) { if ( isset( $d[ $k ] ) ) { $o .= '- ' . $d[ $k ][1] . "\n"; } }
+	return "\nSO ERZÄHLEN WIR, wenn wir frei sprechen. Achte auf Tempo, Humor und Bilder. In einer Antwort nutzt du davon nur, was dir bei der Frage ausdrücklich als Erlebnis mitgegeben wird:\n" . $o;
+}
 // Von Nicki & Jonathan korrigierte Antworten, dazu gut markierte ohne die früheren Pflicht-Links
 function mxwb_beispiele() {
 	global $wpdb; $o = '';
@@ -195,6 +207,12 @@ function mxwb_bloecke( $kurs = true ) {
 		. "Bei einem tiefen Thema gehört alles davon hinein, in einem durchgehenden Gedanken, nicht als Schema: was es ist und welcher Hintergrund dahintersteckt; warum es so ist; woran man es im eigenen Leben und im Alltag erkennt; wie man es konkret macht, mit genauen Übungen (wann, wie lange, was man innerlich tut oder sagt) und Möglichkeiten für den Alltag; was dabei passiert, was man spürt und woran es oft hakt; wohin es führt.\n"
 		. "Unsere Themen hängen zusammen. Zieh die Verbindungen: Erwachen zum Beispiel lebt von der Hypnose der Matrix und der Matrixhülle, von Urangst und Archonten, von Beobachter, Aspekten, Triggern und Glaubenssätzen, von Reality Switches und dem Wundern im Alltag, von Träumen und Klarträumen, von Dissoziation, Gedankenstille und dem Loslassen der persönlichen Geschichte. So ist es bei jedem großen Thema: Hol dir aus allen Bereichen, was dazugehört.\n"
 		. "Geh in die Tiefe statt in die Breite von Stichworten. Lieber einen Gedanken zu Ende erklären als fünf antippen. Nenne die Übung so, dass man sie nach dem Lesen machen kann. Wer das ganze Training will, findet es im passenden Kurs im Mentor Portal; das sagst du höchstens einmal in einem Satz, nie als Ersatz für die Antwort.\n\n"
+		. "LEBENDIG ERZÄHLEN:\n"
+		. "- Zeig es an einer Szene, statt es nur zu erklären: wer ist wo, was passiert, was geht einem durch den Kopf. Zum Beispiel das Handy, das klingelt, und am anderen Ende ist die Mutter.\n"
+		. "- Bekommst du passende echte Erlebnisse von uns, erzähl eines davon mit „Einer von uns …“ dort, wo es den Gedanken trägt, gern mit Humor. Erfinde nie ein Erlebnis von uns. Hast du keines, nimm eine Alltagsszene in der Du-Form („Stell dir vor, du …“).\n"
+		. "- Übungen genau: wann, wo, wie lange, was du innerlich sagst, woran du merkst, dass es wirkt, was du tust, wenn es nicht klappt. Hintergründe konkret, mit Ursache und Folge.\n"
+		. "- Streich jeden Satz, der auch in einem beliebigen Ratgeber stehen könnte.\n"
+		. "- Wechsle den Rhythmus: ein längerer Satz, dann ein kurzer. Auch mal ein halber.\n\n"
 		. "SO SPRICHST DU NIE ÜBER DEIN WISSEN:\n"
 		. "- Keine Zitate aus unseren Texten, kein „im Artikel steht“, „da sagen wir“, „im Video heißt es“, „laut unserem Kurs“. Du sagst es einfach selbst, in frischen Worten.\n"
 		. "- Nichts zweimal sagen. Jeder Absatz bringt etwas Neues. Keine Zusammenfassung am Ende, die nur wiederholt.\n"
@@ -210,7 +228,7 @@ function mxwb_bloecke( $kurs = true ) {
 		. "FAKTEN ÜBER UNS:\n" . $fakten . "\n\n"
 		. ( function_exists( 'mxat_lehre_block' ) ? mxat_lehre_block( 'Unsere Sicht (von Nicki und Jonathan, gilt vor allem anderen)' ) : '' );
 	$b = ( $kurs ? "WISSEN AUS UNSEREN KURSEN (Luna, Alma, Cognitus). Nutze es vollständig und in eigenen Worten:\n" . mxwb_kurswissen() . "\n\n" : '' )
-		. "VORBILD für Tiefe, Aufbau und Ton. Übernimm daraus keine Sätze, auch nicht bei derselben Frage, sondern schreib jede Antwort neu:\n" . mxwb_vorbild() . "\n";
+		. "VORBILD für Tiefe, Aufbau und Ton. Übernimm daraus keine Sätze, auch nicht bei derselben Frage, sondern schreib jede Antwort neu:\n" . mxwb_vorbild() . "\n" . mxwb_erzaehlton();
 	$c = ( '' !== $bsp ? "SO HABEN WIR FRAGEN BEANTWORTET (Maßstab für Haltung und Ton, nicht abschreiben):\n" . $bsp . "\n\n" : '' ) . ( '' !== $extra ? "ZUSÄTZLICHE REGELN VON UNS:\n" . $extra . "\n\n" : '' )
 		. "Letzte Zeile jeder Antwort, für die Technik und für die Person unsichtbar: QUELLEN: und dahinter die Nummern der höchstens vier Stellen, die am meisten geholfen haben und genau zu dieser Frage passen, Artikel und Videos zuerst, zum Beispiel QUELLEN: 3, 7. Passt keine genau: QUELLEN: 0. Nirgends sonst Nummern in Klammern.";
 	return array_map( function ( $x ) { return str_replace( '{{NAME}}', 'die Person', (string) $x ); }, array( $a, $b, $c ) );
@@ -222,7 +240,7 @@ function mxwb_bloecke( $kurs = true ) {
 function mxwb_beantworten( $q, $msgs = array(), $letzte = '', $uid = 0, $log = true ) {
 	if ( function_exists( 'set_time_limit' ) ) { @set_time_limit( 280 ); }
 	list( $gr, $suchen ) = mxwb_plan( $q, $msgs );
-	$ch = mxwb_finden( $suchen, $gr ); $ctx = ''; $qu = array(); $i = 1; $stellen = mxw_will_stellen( $q );
+	$erl = array(); $ch = mxwb_finden( $suchen, $gr, $erl ); $ctx = ''; $qu = array(); $i = 1; $stellen = mxw_will_stellen( $q );
 	$art = array( 'app' => 'Bereich', 'yt' => 'Video', 'post' => 'Artikel', 'ext' => 'Artikel', 'text' => 'Text' );
 	foreach ( $ch as $c ) {
 		$c->titel = html_entity_decode( (string) $c->titel, ENT_QUOTES, 'UTF-8' ); if ( preg_match( '/[?&]p=\d+/', (string) $c->url ) ) { $c->url = ''; } // Entwürfe haben noch keine öffentliche Adresse
@@ -230,9 +248,10 @@ function mxwb_beantworten( $q, $msgs = array(), $letzte = '', $uid = 0, $log = t
 		if ( '' !== (string) $c->url ) { $qu[ $i ] = array( 'titel' => $c->titel, 'url' => $c->url ); } $i++;
 	}
 	$traum = function_exists( 'mxw_traum_text' ) ? mxw_traum_text( $uid ) : '';
-	$laenge = array( 'klein' => 'Das ist eine kleine Frage: antworte kurz, meist zwei bis fünf Sätze.', 'mittel' => 'Antworte vollständig, 200 bis 350 Wörter.', 'gross' => 'Das ist ein tiefes Thema: antworte ausführlich mit dem ganzen Hintergrund, 500 bis 700 Wörter, nicht mehr. Lass weg, was nicht trägt.' )[ $gr ];
+	$laenge = array( 'klein' => 'Das ist eine kleine Frage: antworte kurz, meist zwei bis fünf Sätze.', 'mittel' => 'Antworte vollständig, 250 bis 450 Wörter, mit mindestens einer konkreten Alltagsszene.', 'gross' => 'Das ist ein tiefes Thema: antworte ausführlich mit dem ganzen Hintergrund, 600 bis 850 Wörter, nicht mehr, mit mindestens einer konkreten Szene und einer Übung, die man sofort machen kann.' )[ $gr ];
 	$aeh = function_exists( 'mxw_aehnliche_beispiele' ) ? preg_replace( '~https?://\S+~i', '', (string) mxw_aehnliche_beispiele( $q ) ) : '';
 	$msgs[] = array( 'role' => 'user', 'content' => ( '' !== $ctx ? "UNSER WISSEN ZU DIESER FRAGE:\n\n" . $ctx : '' )
+		. ( $erl ? "ECHTE ERLEBNISSE UND BEISPIELE VON UNS (nimm ein oder zwei, die wirklich zu dieser Frage passen, und erzähl sie frei weiter, ohne Tatsachen dazuzuerfinden; was nicht passt oder im Gespräch schon vorkam, lässt du weg):\n- " . implode( "\n- ", $erl ) . "\n\n" : '' )
 		. ( '' !== $traum ? "TRAUMPROTOKOLL DIESER PERSON (nur mitdenken, wenn es zur Frage passt):\n" . mb_substr( $traum, 0, 800 ) . "\n\n" : '' )
 		. ( '' !== trim( (string) $aeh ) ? "ÄHNLICHE FRAGEN HABEN WIR SO BEANTWORTET (nicht abschreiben):\n" . trim( $aeh ) . "\n\n" : '' )
 		. 'FRAGE: ' . $q . "\n\n" . $laenge . ( $stellen ? ' Die Person möchte konkrete Artikel oder Videos: nenne die passenden mit Titel und Link.' : ' Keine Zitate, keine Links, nichts doppelt.' ) );
