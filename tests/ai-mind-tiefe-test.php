@@ -49,6 +49,7 @@ $er = include __DIR__ . '/../data/ai-mind-erlebnisse.php'; $vt = mb_strtolower( 
 pruefe( count( $er ) >= 20, 'Zu wenige Erlebnisse' );
 foreach ( $er as $k => $v ) { pruefe( 3 === count( $v ) && mb_strlen( $v[1] ) > 120 && mb_strlen( $v[0] . $v[1] ) < 900, "Erlebnis $k: Aufbau oder Länge (muss in einen Abschnitt passen)" ); pruefe( ! preg_match( '/\b(Nicki|Jonathan|Shiva|FLUX)\b/iu', $v[1] ), "Erlebnis $k: ohne Namen" ); pruefe( ! preg_match( '/eine[rmn]? von uns/iu', $v[1] ), "Erlebnis $k: Wir-Form" ); $w = explode( ' ', preg_replace( '/[^\p{L}\p{N} ]/u', ' ', mb_strtolower( $v[2] ) ) ); $w = array_filter( $w, function ( $x ) { return mb_strlen( $x ) > 5; } ); pruefe( $w && false !== mb_strpos( $vt, reset( $w ) ), "Erlebnis $k: Video nicht gefunden" ); }
 pruefe( false !== strpos( implode( '', mxwb_bloecke( true ) ), 'Kaffeekanne' ), 'Erzählton fehlt' );
+$ab = implode( '', mxwb_bloecke( true ) ); pruefe( false !== strpos( $ab, 'SO WÜRDEN WIR NIE ANTWORTEN' ) && false !== strpos( $ab, 'EINSTIEG: Bei einer allgemeinen Frage' ), 'Ausgewählter Ton oder Einstiegsregel fehlt' );
 // Eintrag in modules.php
 foreach ( require __DIR__ . '/../modules.php' as $mod ) { pruefe( isset( $mod['type'], $mod['on'] ), 'modules.php: type oder on fehlt bei ' . ( $mod['slug'] ?? '?' ) ); }
 // Freigabe
