@@ -210,7 +210,7 @@ pruefe( false !== strpos( $stp[48][1], 'Härte' ) && false !== strpos( $stp[51][
 pruefe( mxew_kap_von( 47 ) === $pi && mxew_kap_von( 37 ) === $pi + 1, 'Kapitel-Nummern verschoben' );
 // Kapitel Aufmerksamkeit schulen und Herkunfts-Schilder (1.794.0)
 $o = mxew_ordnung(); $ai = -1; foreach ( $o as $n => $k ) { if ( in_array( 55, $k[1], true ) ) { $ai = $n; } }
-pruefe( $ai > 0 && array( 61, 55, 62 ) === $o[ $ai ][1] && array( 56, 57, 58, 59, 60 ) === $o[ $ai + 1 ][1] && 6 === end( $o[ $ai - 1 ][1] ) && 14 === $o[ $ai + 2 ][1][0] && 7 === $o[ $ai + 3 ][1][0], 'Fundament 1 und 2 stehen nach Das Ich erkennen, dann Herz-Anker, dann Beobachten und erkennen' );
+pruefe( $ai > 0 && array( 61, 55, 63, 62 ) === $o[ $ai ][1] && array( 56, 57, 58, 59, 60, 64 ) === $o[ $ai + 1 ][1] && array( 5, 6, 67, 65 ) === $o[ $ai - 1 ][1] && array( 66 ) === $o[ $ai + 2 ][1] && 14 === $o[ $ai + 3 ][1][0] && 7 === $o[ $ai + 4 ][1][0], 'Fundament 1 und 2 stehen nach Das Ich erkennen, dann Herz-Anker, dann Beobachten und erkennen' );
 $stp = mxew_stufen(); $ok6 = true; foreach ( range( 55, 61 ) as $q ) { if ( ! isset( $stp[ $q ] ) || '' === trim( $stp[ $q ][2] ) || '' === trim( $stp[ $q ][3] ) ) { $ok6 = false; } }
 pruefe( $ok6, 'Alle sechs Stufen der Aufmerksamkeit mit Übung und Frage' );
 pruefe( 'Bardon-nah' === mxew_herkunft( 56 ) && 'Castaneda-nah' === mxew_herkunft( 33 ) && 'Castaneda-nah' === mxew_herkunft( 48 ) && 'Matrixxer (eigen)' === mxew_herkunft( 5 ) && 'Matrixxer (eigen)' === mxew_herkunft( 22 ), 'Herkunfts-Schilder je Stufe' );
@@ -218,12 +218,12 @@ $GLOBALS['MXT_ADMIN'] = true; $h = mxew_html(); $GLOBALS['MXT_ADMIN'] = false;
 pruefe( false !== strpos( $h, 'class="mxew-hk"' ) && false !== strpos( $h, 'Bardon-nah' ) && false !== strpos( $h, 'Castaneda-nah' ), 'Schilder im HTML' );
 // Gedankenkontrolle mit drei Runden und Störungszähler (1.795.0)
 $o = mxew_ordnung(); $ai = -1; foreach ( $o as $n => $k ) { if ( 61 === (int) $k[1][0] ) { $ai = $n; } }
-pruefe( $ai > 0 && array( 61, 55, 62 ) === $o[ $ai ][1], 'Gedankenkontrolle ist die erste Stufe von Fundament 1' );
+pruefe( $ai > 0 && array( 61, 55, 63, 62 ) === $o[ $ai ][1], 'Gedankenkontrolle ist die erste Stufe von Fundament 1' );
 pruefe( 3 === mxew_soll_runden( 61 ) && 'Bardon-nah' === mxew_herkunft( 61 ), 'Gedankenkontrolle: drei Runden, Bardon-nah' );
 $rr = mxew_runden(); pruefe( isset( $rr[61][2], $rr[61][3] ) && false !== stripos( $rr[61][3][3], 'Stopp' ), 'Runde 2 und 3 der Gedankenkontrolle vorhanden' );
 $GLOBALS['MXT_ADMIN'] = false; $zz = array(); for ( $q = 1; $q <= 10; $q++ ) { $zz[ $q ] = array( 'r' => 1, 'd' => array() ); } update_user_meta( 1, 'mxdz_s', $zz );
 $svz2 = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array(); $svk2 = $GLOBALS['MXT_META'][1]['mxew_k'] ?? array(); $svc = $GLOBALS['MXT_META'][1]['mxew_z'] ?? array();
-$S = array( 20 => array( 'r' => 1, 'd' => array() ) ); foreach ( array( 5, 6, 7, 8, 9, 10 ) as $q ) { $S[ $q ] = array( 'r' => mxew_soll_runden( $q ), 'd' => array() ); } update_user_meta( 1, 'mxew_s', $S ); update_user_meta( 1, 'mxew_k', array( 1 => array( 'ok' => 1 ), 2 => array( 'ok' => 1 ) ) ); update_user_meta( 1, 'mxew_z', array() );
+$S = array( 20 => array( 'r' => 1, 'd' => array() ) ); foreach ( array( 5, 6, 67, 65, 7, 8, 9, 10 ) as $q ) { $S[ $q ] = array( 'r' => mxew_soll_runden( $q ), 'd' => array() ); } update_user_meta( 1, 'mxew_s', $S ); update_user_meta( 1, 'mxew_k', array( 1 => array( 'ok' => 1 ), 2 => array( 'ok' => 1 ) ) ); update_user_meta( 1, 'mxew_z', array() );
 $r = ew( 'save', array( 'i' => 61, 'act' => 'zaehl', 'date' => '2026-12-12', 'dl' => 1 ) ); pruefe( $r && $r['success'] && 1 === $r['data']['2026-12-12'], 'Zähler zählt +1' );
 $r = ew( 'save', array( 'i' => 61, 'act' => 'zaehl', 'date' => '2026-12-12', 'dl' => 1 ) ); $r = ew( 'save', array( 'i' => 61, 'act' => 'zaehl', 'date' => '2026-12-12', 'dl' => -1 ) ); pruefe( $r && 1 === $r['data']['2026-12-12'], 'Zähler zählt zurück' );
 $r = ew( 'save', array( 'i' => 61, 'act' => 'zaehl', 'date' => '2026-12-12', 'dl' => -1 ) ); $r = ew( 'save', array( 'i' => 61, 'act' => 'zaehl', 'date' => '2026-12-12', 'dl' => -1 ) ); pruefe( $r && 0 === $r['data']['2026-12-12'], 'Zähler geht nicht unter null' );
@@ -233,12 +233,12 @@ $r = ew( 'save', array( 'i' => 5, 'act' => 'zaehl', 'date' => '2026-12-12', 'dl'
 $r = ew( 'save', array( 'i' => 61, 'act' => 'zaehl', 'date' => 'x', 'dl' => 1 ) ); pruefe( $r && ! $r['success'], 'Zähler prüft das Datum' );
 update_user_meta( 1, 'mxew_z', array( 61 => array( '2026-12-11' => 9, '2026-12-12' => 4 ) ) ); $GLOBALS['MXT_ANTWORTEN'] = array( 'A.' ); ew( 'chat', array( 'msg' => 'Hallo', 'k' => 'r61_1', 'date' => gmdate( 'Y-m-d' ) ) ); $sys = (string) end( $GLOBALS['MXT_SYSTEM'] );
 pruefe( false !== strpos( $sys, 'STÖRUNGSZÄHLER' ) && false !== strpos( $sys, '2026-12-11: 9' ) && false !== strpos( $sys, 'GEDANKENKONTROLLE' ), 'Prompt kennt Zähler und Gedankenkontrolle' );
-$GLOBALS['MXT_ADMIN'] = true; $h = mxew_html(); pruefe( false !== strpos( $h, 'data-zz="61"' ) && false !== strpos( $h, 'data-zz="55"' ) && 2 === substr_count( $h, '<b>Störungszähler</b>' ) + 0 * 1 || 7 >= substr_count( $h, '<b>Störungszähler</b>' ), 'Störungszähler-Karte nur bei Gedankenkontrolle und Aufmerksamkeits-Stufen' ); pruefe( false !== strpos( $h, 'mxew-zf' ) && false !== strpos( $h, 'data-zz="21"' ) && false === strpos( $h, 'data-zz="1003"' ) && false === strpos( $h, 'data-zz="5"' ) && false !== strpos( $h, 'Mit Cognitus diesen Tag starten' ), 'Zähler nur bei Zählübungen, Knopf mit Mit' );
+$GLOBALS['MXT_ADMIN'] = true; $h = mxew_html(); pruefe( false !== strpos( $h, 'data-zz="61"' ) && false !== strpos( $h, 'data-zz="55"' ) && 2 === substr_count( $h, '<b>Störungszähler</b>' ) + 0 * 1 || 9 >= substr_count( $h, '<b>Störungszähler</b>' ), 'Störungszähler-Karte nur bei Gedankenkontrolle und Aufmerksamkeits-Stufen' ); pruefe( false !== strpos( $h, 'mxew-zf' ) && false !== strpos( $h, 'data-zz="21"' ) && false === strpos( $h, 'data-zz="1003"' ) && false === strpos( $h, 'data-zz="5"' ) && false !== strpos( $h, 'Mit Cognitus diesen Tag starten' ), 'Zähler nur bei Zählübungen, Knopf mit Mit' );
 update_user_meta( 1, 'mxew_s', $svz2 ); update_user_meta( 1, 'mxew_k', $svk2 ); update_user_meta( 1, 'mxew_z', $svc ); $GLOBALS['MXT_ADMIN'] = false;
 
 // Kapitel-Menü im Kurs und gesperrte Runden zeigen nur Überschrift (1.796.0)
 $GLOBALS['MXT_ADMIN'] = true; $h = mxew_html();
-pruefe( 16 === substr_count( $h, '<details class="mxew-kp' ) && false !== strpos( $h, 'Kapitel 2: Fundament 1' ) && false !== strpos( $h, '>Startwoche</span>' ), 'Kurs-Menü: Startwoche und 15 Kapitel zum Ausklappen' );
+pruefe( 17 === substr_count( $h, '<details class="mxew-kp' ) && false !== strpos( $h, 'Kapitel 2: Fundament 1' ) && false !== strpos( $h, '>Startwoche</span>' ), 'Kurs-Menü: Startwoche und 16 Kapitel zum Ausklappen' );
 pruefe( false !== strpos( $h, 'Öffnet nach Runde 1.' ) && false === strpos( $h, 'Öffnet, wenn du Runde' ) && 0 === preg_match( '/mxew-rl">[^<]*Du führst deine Gedanken/', $h ), 'Runde 2 und 3: nur Überschrift und Hinweis, ohne Kurzbeschreibung' );
 pruefe( preg_match( '/mxew-rn lock adm" data-i="5" data-rn="2"/', $h ) === 1, 'Runde 2 ist auch für Admin gesperrt, mit Ansehen-Knopf' );
 $GLOBALS['MXT_ADMIN'] = false;
@@ -353,14 +353,14 @@ $GLOBALS['MXT_ADMIN'] = false; $svz = $GLOBALS['MXT_META'][1]['mxdz_s'] ?? array
 $sv = $GLOBALS['MXT_META'][1]['mxew_s'] ?? array(); $svk = $GLOBALS['MXT_META'][1]['mxew_k'] ?? array();
 $fertig = function ( $ids ) { $S = array( 20 => array( 'r' => 1, 'd' => array() ) ); foreach ( $ids as $i ) { $S[ $i ] = array( 'r' => mxew_soll_runden( $i ), 'd' => array() ); } return $S; };
 update_user_meta( 1, 'mxew_k', array() ); update_user_meta( 1, 'mxew_s', $fertig( array() ) );
-pruefe( mxew_kap_von( 5 ) === 1 && mxew_kap_von( 7 ) === 5 && mxew_kap_von( 14 ) === 4 && mxew_kap_von( 61 ) === 2, 'Kapitel-Nummern' );
+pruefe( mxew_kap_von( 5 ) === 1 && mxew_kap_von( 7 ) === 6 && mxew_kap_von( 14 ) === 5 && mxew_kap_von( 61 ) === 2, 'Kapitel-Nummern' );
 pruefe( mxew_stufe_frei( 5 ) && ! mxew_stufe_frei( 6 ), 'Kapitel 1 offen nach Startwoche, aber nur die erste Stufe (1.805.0)' );
 pruefe( false !== strpos( mxew_sperr_hinweis( 6 ), 'ganz geschafft' ), 'Hinweis nennt die Stufe davor' );
 update_user_meta( 1, 'mxew_s', $fertig( array( 5 ) ) ); pruefe( mxew_stufe_frei( 6 ), 'Nächste Stufe öffnet, wenn die davor ganz geschafft ist' );
 update_user_meta( 1, 'mxew_s', $fertig( array() ) );
 pruefe( ! mxew_stufe_frei( 7 ), 'Kapitel 2 gesperrt ohne Kapitel 1' );
 pruefe( 3 === mxew_soll_runden( 5 ) && 1 === mxew_soll_runden( 21 ), 'Soll-Runden: Kernstufe 3, sonst 1' );
-update_user_meta( 1, 'mxew_s', $fertig( array( 5, 6 ) ) ); pruefe( ! mxew_stufe_frei( 7 ), 'Stufen fertig, aber ohne Gespräch noch gesperrt' );
+update_user_meta( 1, 'mxew_s', $fertig( array( 5, 6, 67, 65 ) ) ); pruefe( ! mxew_stufe_frei( 7 ), 'Stufen fertig, aber ohne Gespräch noch gesperrt' );
 $h = mxew_html(); pruefe( false !== strpos( $h, 'Öffnet nach Abschluss des Kapitels' ) && false !== strpos( $h, 'data-kg="1"' ), 'Sperrhinweis und Gesprächskarte im HTML' );
 $r = ew( 'chat', array( 'msg' => 'Hallo', 'k' => 'r7_1', 'date' => gmdate( 'Y-m-d' ) ) ); pruefe( $r && ! $r['success'], 'Gespräch in gesperrtem Kapitel verweigert' );
 $r = ew( 'save', array( 'i' => 7, 'act' => 'tag', 'date' => '2026-12-11', 'off' => 0 ) ); pruefe( $r && ! $r['success'], 'Praxis-Tag in gesperrtem Kapitel verweigert' );
@@ -433,9 +433,9 @@ while ( 'm4' !== mxew_ziel()['art'] && $schritte++ < 200 ) {
 	if ( 'kap' === $z['art'] ) { $K = mxew_get( 'mxew_k' ); $K[ mxew_kap_von( $z['id'] ) ] = array( 'ok' => 1 ); update_user_meta( 1, 'mxew_k', $K ); continue; }
 	$S = mxew_get( 'mxew_s' ); $S[ $z['id'] ] = array( 'r' => (int) ( $S[ $z['id'] ]['r'] ?? 0 ) + 1, 'd' => array() ); update_user_meta( 1, 'mxew_s', $S );
 }
-pruefe( $ok && 'm4' === mxew_ziel()['art'] && 103 === $schritte && mxew_stufe_frei( 45 ) && mxew_meister_frei(), 'Ganzer Weg: jedes Ziel ist offen, am Ende Meisterrunde und Lesestufen (' . $schritte . ' Schritte)' );
+pruefe( $ok && 'm4' === mxew_ziel()['art'] && 111 === $schritte && mxew_stufe_frei( 45 ) && mxew_meister_frei(), 'Ganzer Weg: jedes Ziel ist offen, am Ende Meisterrunde und Lesestufen (' . $schritte . ' Schritte)' );
 $sum = 7; foreach ( mxew_ordnung() as $kn => $k ) { if ( mxew_kap_pflicht( $kn ) ) { foreach ( $k[1] as $i ) { for ( $q = 1; $q <= mxew_soll_runden( $i ); $q++ ) { $sum += mxew_tage_soll( $i, $q ); } } } }
-pruefe( $sum > 640 && $sum < 720 && false !== strpos( mxew_hart_html(), 'fast zwei Jahre' ), 'Dauer auf der Startseite passt zu den Praxis-Tagen (' . $sum . ')' );
+pruefe( $sum > 640 && $sum < 760 && false !== strpos( mxew_hart_html(), 'rund zwei Jahre' ), 'Dauer auf der Startseite passt zu den Praxis-Tagen (' . $sum . ')' );
 $tg = array_map( function ( $n ) { return sprintf( '2026-02-%02d', $n ); }, range( 1, 7 ) ); update_user_meta( 1, 'mxew_s', array( 20 => array( 'r' => 1, 'd' => array() ), 5 => array( 'r' => 0, 'd' => $tg ) ) );
 $r = ew( 'save', array( 'i' => 5, 'act' => 'runde' ) ); pruefe( $r && $r['success'] && 14 === count( mxew_praxistage() ) && 14 === count( $r['data']['stand']['tage'] ) && 5 === $r['data']['stand']['ziel']['id'], 'Praxis-Tage bleiben nach dem Rundenabschluss erhalten' );
 $GLOBALS['MXT_ANTWORTEN'] = array( 'A.' ); update_user_meta( 1, 'mxew_s', array( 20 => array( 'r' => 1, 'd' => array() ), 5 => array( 'r' => 0, 'd' => array( '2026-02-01', '2026-02-02' ) ) ) ); ew( 'chat', array( 'msg' => 'Hallo', 'k' => 'r5_1', 'date' => gmdate( 'Y-m-d' ) ) ); $sys = (string) end( $GLOBALS['MXT_SYSTEM'] );
@@ -446,7 +446,7 @@ $h_ = gmdate( 'Y-m-d' ); $vor = function ( $n ) { return gmdate( 'Y-m-d', time()
 pruefe( 3 === mxew_soll_runden( 56 ), 'Gegenstands-Übung hat drei Runden' );
 foreach ( mxeb_def() as $bk => $bd ) { if ( 'w' === $bk[0] ) { continue; } list( $bi, $br ) = array_map( 'intval', explode( '_', $bk ) ); pruefe( isset( mxew_stufen()[ $bi ] ) && $br <= mxew_soll_runden( $bi ), 'Blatt gehört zu einer Runde: ' . $bk ); }
 $fert = array( 20 => array( 'r' => 1, 'd' => array() ) ); foreach ( mxew_ordnung() as $kn => $k ) { if ( mxew_kap_pflicht( $kn ) ) { foreach ( $k[1] as $i ) { $fert[ $i ] = array( 'r' => mxew_soll_runden( $i ), 'd' => array() ); } } }
-$wegbis = function ( $kap ) use ( $fert, $w0d ) { $S = array( 20 => $fert[20] ); $K = array(); foreach ( mxew_ordnung() as $kn => $k ) { if ( $kn >= 1 && $kn < $kap ) { $K[ $kn ] = array( 'ok' => 1 ); foreach ( $k[1] as $i ) { $S[ $i ] = $fert[ $i ]; } } } $GLOBALS['MXT_META'][1]['mxew_s'] = $S; $GLOBALS['MXT_META'][1]['mxew_k'] = $K; $GLOBALS['MXT_META'][1]['mxew_w0'] = $w0d; foreach ( array( 'mxew_we', 'mxew_bl', 'mxew_rk', 'mxew_au', 'mxew_chat' ) as $q ) { unset( $GLOBALS['MXT_META'][1][ $q ] ); } };
+$wegbis = function ( $kap ) use ( $fert, $w0d ) { $S = array( 20 => $fert[20] ); $K = array(); foreach ( mxew_ordnung() as $kn => $k ) { if ( $kn >= 1 && $kn < $kap ) { $K[ $kn ] = array( 'ok' => 1 ); foreach ( $k[1] as $i ) { if ( isset( $fert[ $i ] ) ) { $S[ $i ] = $fert[ $i ]; } } } } $GLOBALS['MXT_META'][1]['mxew_s'] = $S; $GLOBALS['MXT_META'][1]['mxew_k'] = $K; $GLOBALS['MXT_META'][1]['mxew_v'] = 3; $GLOBALS['MXT_META'][1]['mxew_w0'] = $w0d; foreach ( array( 'mxew_we', 'mxew_bl', 'mxew_rk', 'mxew_au', 'mxew_chat' ) as $q ) { unset( $GLOBALS['MXT_META'][1][ $q ] ); } };
 $wegbis( 1 ); update_user_meta( 1, 'mxew_tage', array( $h_ ) );
 $r = ew( 'eb', array( 'act' => 'blatt', 'k' => '5_2', 't' => $h_, 'date' => $h_, 'v' => '["x"]' ) ); pruefe( $r && ! $r['success'], 'Blatt einer noch nicht offenen Runde bleibt zu' );
 $S = mxew_get( 'mxew_s' ); $S[5] = array( 'r' => 1, 'd' => array() ); update_user_meta( 1, 'mxew_s', $S );
@@ -454,17 +454,31 @@ $r = ew( 'eb', array( 'act' => 'blatt', 'k' => '5_2', 't' => $h_, 'date' => $h_,
 pruefe( false !== strpos( mxeb_prompt( 'r', 5, 2, $h_ ), 'Du bist zu laut' ), 'Cognitus liest das Blatt der Runde' );
 $r = ew( 'eb', array( 'act' => 'blatt', 'k' => '5_2', 't' => $h_, 'date' => $h_, 'v' => '[""]' ) ); pruefe( ! mxew_get( 'mxew_bl' ), 'Leeres Blatt wird entfernt' );
 $r = ew( 'eb', array( 'act' => 'rk_neu', 'date' => $h_ ) ); pruefe( $r && ! $r['success'], 'Liste öffnet erst mit der Rekapitulation' );
-$wegbis( 15 ); foreach ( array( array( 'Tante', 'familie' ), array( 'Privates', 'intim' ) ) as $q => $e ) { ew( 'eb', array( 'act' => 'rk_neu', 'date' => $h_ ) ); ew( 'eb', array( 'act' => 'rk', 'id' => $q + 1, 'date' => $h_, 'v' => json_encode( array( 't' => $e[0], 'g' => $e[1], 'b' => 99, 'st' => 'offen' ) ) ) ); }
+$wegbis( 16 ); foreach ( array( array( 'Tante', 'familie' ), array( 'Privates', 'intim' ) ) as $q => $e ) { ew( 'eb', array( 'act' => 'rk_neu', 'date' => $h_ ) ); ew( 'eb', array( 'act' => 'rk', 'id' => $q + 1, 'date' => $h_, 'v' => json_encode( array( 't' => $e[0], 'g' => $e[1], 'b' => 99, 'st' => 'offen' ) ) ) ); }
 $l = mxeb_rk(); $p = mxeb_prompt( 'r', 26, 1, $h_ ); pruefe( 2 === count( $l ) && 10 === $l[0]['b'] && 'intim' === $l[1]['g'], 'Liste speichert Bewertung und Gruppe' );
 pruefe( false !== strpos( $p, 'Tante' ) && false === strpos( $p, 'Privates' ), 'Cognitus liest die Liste, intime Begegnungen nie' );
 ew( 'eb', array( 'act' => 'rk_sitz', 'id' => 1, 'min' => 20, 't' => 'Enge', 'date' => $h_ ) ); pruefe( 'arbeit' === mxeb_rk()[0]['st'] && 1 === count( mxeb_rk()[0]['s'] ), 'Sitzung wird eingetragen' );
 ew( 'eb', array( 'act' => 'au', 't' => 'Zu müde', 'date' => $h_ ) ); ew( 'eb', array( 'act' => 'au', 't' => 'zu müde', 'date' => $h_ ) ); $au = mxew_get( 'mxew_au' ); pruefe( 1 === count( $au ) && 2 === current( $au )['n'], 'Ausreden-Karte zählt dieselbe Ausrede weiter' );
-foreach ( array( 13 => 0, 14 => 1, 30 => 3, 60 => 7 ) as $pt => $soll ) { $wegbis( 6 ); update_user_meta( 1, 'mxew_tage', array( $vor( $pt ) ) ); $w = mxeb_we(); pruefe( $soll === ( $w ? count( $w['l'] ) : 0 ), 'Wiedereinstieg nach ' . $pt . ' Tagen Pause: ' . $soll . ' Tage' ); }
+foreach ( array( 13 => 0, 14 => 1, 30 => 3, 60 => 7 ) as $pt => $soll ) { $wegbis( 7 ); update_user_meta( 1, 'mxew_tage', array( $vor( $pt ) ) ); $w = mxeb_we(); pruefe( $soll === ( $w ? count( $w['l'] ) : 0 ), 'Wiedereinstieg nach ' . $pt . ' Tagen Pause: ' . $soll . ' Tage' ); }
 pruefe( array( 61, 61, 61, 14, 14 ) === array_slice( $w['l'], 0, 5 ), 'Ab 60 Tagen: Gedankenstille und Herz-Anker zuerst' );
 $r = ew( 'chat', array( 'msg' => 'Hallo', 'k' => 'r21_1', 'date' => $h_ ) ); pruefe( $r && ! $r['success'] && false !== strpos( $r['data'], 'Wiedereinstieg' ), 'Während des Wiedereinstiegs ruht die nächste Runde' );
 $r = ew( 'eb', array( 'act' => 'we', 'date' => $h_ ) ); pruefe( $r && ! $r['success'], 'Wiedereinstiegs-Tag erst nach dem Gespräch' );
 $GLOBALS['MXT_ADMIN'] = true; pruefe( null === mxeb_we(), 'Leitung ist vom Wiedereinstieg ausgenommen' ); $GLOBALS['MXT_ADMIN'] = false;
-$wegbis( 15 ); update_user_meta( 1, 'mxew_tage', array( $vor( 90 ) ) ); pruefe( null === mxeb_we(), 'Fertiger Weg: kein Wiedereinstieg' );
+$wegbis( 16 ); update_user_meta( 1, 'mxew_tage', array( $vor( 90 ) ) ); pruefe( null === mxeb_we(), 'Fertiger Weg: kein Wiedereinstieg' );
+// 1.1013.0: Körperhaltung, Orte und Szenen, Alltagsanker und Widerstandskarte früh, Lesekapitel, Dauerschleife
+$stn = mxew_stufen(); $einz = mxew_einsteiger(); $okn = true; foreach ( array( 63, 64, 65, 67 ) as $q ) { if ( ! isset( $stn[ $q ], $einz[ $q ] ) || '' === trim( $stn[ $q ][2] ) || false === strpos( $stn[ $q ][3], 'Antworte' ) ) { $okn = false; } }
+pruefe( $okn && 3 === mxew_soll_runden( 63 ) && 3 === mxew_soll_runden( 64 ) && 'Bardon-nah' === mxew_herkunft( 63 ) && 'Matrixxer (eigen)' === mxew_herkunft( 65 ), 'Neue Lektionen mit Text, Übung, Frage, Einsteiger-Erklärung und Schild' );
+pruefe( mxew_ist_lese( 66 ) && '' === $stn[66][2] && ! mxew_kap_pflicht( 4 ) && 3 === mxew_kap_vor( 5 ), 'Lesekapitel ohne Übung und ohne Sperrwirkung' );
+$wegbis( 3 ); pruefe( ! mxew_stufe_frei( 66 ) && ! mxew_stufe_frei( 14 ), 'Lesekapitel und Herz-Anker zu, solange Fundament 2 offen ist' );
+$wegbis( 4 ); pruefe( mxew_stufe_frei( 66 ) && mxew_stufe_frei( 14 ) && 14 === mxew_ziel()['id'], 'Nach Fundament 2 sind Lesekapitel und Herz-Anker offen, weiter geht es mit dem Herz-Anker' );
+$GLOBALS['MXT_META'][1]['mxew_v'] = 2; $GLOBALS['MXT_META'][1]['mxew_k'] = array( 3 => array( 'ok' => 1 ), 4 => array( 'ok' => 1 ), 14 => array( 'ok' => 1 ) ); mxew_state(); mxew_state(); pruefe( array( 3, 5, 15 ) === array_keys( mxew_get( 'mxew_k' ) ), 'Umzug: Bereitschaftsgespräche rücken genau einmal weiter' );
+$wegbis( 2 ); $kk_ = array( array( 'Abends', '', '' ), array( '', '', '' ), array( '', '', '' ), array( '', '', '' ), 'Morgen richtig', 'Zwei Minuten' ); $GLOBALS['MXT_META'][1]['mxew_bl'] = array( '65_1' => array( 'x' => $kk_ ) );
+pruefe( false !== strpos( mxeb_prompt( 'r', 61, 1, $h_ ), 'Zwei Minuten' ) && 1 === substr_count( mxeb_prompt( 'r', 65, 1, $h_ ), 'Zwei Minuten' ), 'Cognitus kennt die Widerstandskarte im ganzen Kurs' );
+$wegbis( 15 ); update_user_meta( 1, 'mxew_tage', array( $h_ ) ); $r = ew( 'chat', array( 'msg' => 'Hallo', 'k' => 'ds', 'date' => $h_ ) ); pruefe( $r && ! $r['success'], 'Dauerschleife zu, solange die Rekapitulation läuft' );
+$wegbis( 16 ); update_user_meta( 1, 'mxew_tage', array( $h_ ) ); update_user_meta( 1, 'mxew_ds', array() ); $r = ew( 'eb', array( 'act' => 'ds', 'date' => $h_ ) ); pruefe( $r && ! $r['success'], 'Dauerschleife: Tag erst nach dem Gespräch' );
+for ( $q = 0; $q < 3; $q++ ) { $GLOBALS['MXT_ANTWORTEN'] = array( 'A.' ); $r = ew( 'chat', array( 'msg' => 'Hallo', 'k' => 'ds', 'date' => $h_ ) ); } pruefe( $r && $r['success'] && false !== strpos( (string) end( $GLOBALS['MXT_SYSTEM'] ), 'DAUERSCHLEIFE' ), 'Dauerschleife: Gespräch mit Cognitus' );
+$r = ew( 'eb', array( 'act' => 'ds', 'date' => $h_ ) ); $r2 = ew( 'eb', array( 'act' => 'ds', 'date' => $h_ ) ); pruefe( $r && $r['success'] && ! $r2['success'] && array( $h_ ) === mxew_get( 'mxew_ds' ), 'Dauerschleife: eine Sitzung pro Tag' );
+$h = mxew_html(); pruefe( false !== strpos( $h, 'data-dsgo' ) && false === strpos( $h, '{#' ), 'Startseite mit Knopf zur heutigen Sitzung, keine offenen Platzhalter' );
 $GLOBALS['MXT_META'][1] = $svm;
 $GLOBALS['MXT_ADMIN'] = $sv_adm;
 // Altlasten: keine Design-Regeln für Klassen, die es im Kurs nicht mehr gibt; die alte Balken-Regel hatte das Textfeld der Meisterprobe zugedeckt
