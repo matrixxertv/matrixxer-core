@@ -486,7 +486,7 @@ function mxrx_css() {
 // Kommt man mit ?z=... (z. B. Ruhepol aus dem Mentor Portal), springt die Seite direkt zum geöffneten Bereich
 function mxrx_gehzu( $z ) {
 	$z = sanitize_key( (string) $z ); if ( '' === $z ) { return ''; }
-	return '<script>(function(){var z=' . wp_json_encode( $z ) . ';if(!/[?&]z=/.test(location.search))return;function go(){var p=document.getElementById("mxrx-p-"+z);if(!p||p.hidden)return;p.style.scrollMarginTop="96px";try{p.scrollIntoView({behavior:"auto",block:"start"})}catch(e){}}function st(){setTimeout(go,150);setTimeout(go,800)}if(document.readyState==="complete")st();else addEventListener("load",st)})();</script>';
+	return '<script>(function(){var z=' . wp_json_encode( $z ) . ';var imF=!!document.querySelector(".mxdd-sh #mxrx-p-"+z);if(!imF&&!/[?&]z=/.test(location.search))return;function go(){var p=document.getElementById("mxrx-p-"+z);if(!p||p.hidden)return;p.style.scrollMarginTop="96px";try{p.scrollIntoView({behavior:"auto",block:"start"})}catch(e){}}function st(){setTimeout(go,150);setTimeout(go,800)}if(document.readyState==="complete")st();else addEventListener("load",st)})();</script>';
 }
 function mxrx_html( $tabs, $in, $z ) {
 	$bs = mxrx_bereiche(); $g = '<div class="mxrx-g" id="mxrx-g">'; $pn = '';

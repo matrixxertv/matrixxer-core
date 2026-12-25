@@ -790,6 +790,19 @@ html body.mxum-s .mxdd-jb b{color:#ebd38f!important}
 html body.mxum-s .mxdd-jb label{color:#f1ede4!important}
 html body.mxum-s .mxdd-jb textarea{background:#f1ede4!important;border:1px solid rgba(175,142,63,.6)!important;color:#1a1530!important}
 html body.mxum-s .mxdd-jm{background:rgba(0,0,0,.9)!important}
+/* 1.1020.4 Kleine Fenster in Mein Tag (Wecker-Plan, Traumzeichen, Erledigt, Eintragen …) lesbar: Schrift auf Schwarz hell, Inhaltsflächen Sand mit dunkler Schrift, Akzent Gold, kein Lila */
+html body.mxum-s .mxdd-jm .mxdd-jb :is(.mxdd-info,.mxdd-satz){color:#f1ede4!important;opacity:1!important}
+html body.mxum-s .mxdd-jm .mxdd-jb .mxdd-bh small{color:#ecd9a6!important;opacity:1!important}
+html body.mxum-s .mxdd-jm .mxdd-jb label{display:flex!important;flex-wrap:wrap;align-items:center;gap:10px!important;color:#f1ede4!important}
+html body.mxum-s .mxdd-jm .mxdd-jb label input[type=time]{margin:0!important;position:static!important;background:#fffdf7!important;border:1px solid #af8e3f!important;color:#1a1530!important}
+html body.mxum-s .mxdd-jm .mxdd-jb .mxdd-wk div{background:#efe6d0!important;border:1px solid rgba(184,144,47,.45)!important}
+html body.mxum-s .mxdd-jm .mxdd-jb .mxdd-wk b{color:#2a1c00!important;margin:0!important}
+html body.mxum-s .mxdd-jm .mxdd-jb .mxdd-wk small{color:#4d4020!important}
+html body.mxum-s .mxdd-jm .mxdd-jb .mxdd-ch button{background:#efe6d0!important;border:1px solid rgba(184,144,47,.55)!important;color:#1a1530!important}
+html body.mxum-s .mxdd-jm .mxdd-jb .mxdd-ch button.on{background:linear-gradient(180deg,#f6dc8c,#dcb04a)!important;border-color:#b8902f!important;color:#2a1c00!important}
+html body.mxum-s .mxdd-jm .mxdd-jb :is(select,input[type=text]){background:#fffdf7!important;border:1px solid #af8e3f!important;color:#1a1530!important}
+html body.mxum-s .mxdd-jm .mxdd-jb .mxdd-ja button.p{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;border-color:#b8902f!important;color:#2a1c00!important}
+html body.mxum-s .mxdd-jm .mxdd-jb .mxdd-ok{border-color:#dec892!important;color:#b8902f!important}
 /* 1.573.36 Zaehler einstellen (Fenster aus Mein Tag): Schwarz/Gold, Inhalt in Sand */
 
 
