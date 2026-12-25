@@ -950,6 +950,13 @@ html.mxbn-lock,html.mxbn-lock body{overflow:hidden!important}
 @media(max-width:979px){.mxbn .sl .mxbn-st .mxbn-stk:not(.breit) .mxbn-pi{height:76px}}
 @media(min-width:980px){.mxbn .sl .mxbn-st .mxbn-stk:not(.breit) .mxbn-pi{min-height:84px}.mxbn .sl .mxbn-st .mxbn-stk.breit{min-height:96px}.mxbn .sl .mxbn-st .mxbn-stk.breit .tx b{font-size:17px}.mxbn .sl .mxbn-st .mxbn-stk.breit .tx small{font-size:13px}}
 .mxbn .sl .mxbn-st .mxbn-stk.breit{position:relative}.mxbn .mxbn-stk .mxbn-neu{position:absolute;top:-9px;right:10px;padding:3px 9px;border-radius:999px;background:#d92d20;color:#fff;font-size:11px;line-height:1.2;font-weight:800;letter-spacing:.06em;box-shadow:0 2px 6px rgba(0,0,0,.25);border:2px solid #fff}
+/* seit 1.1017.0: Erklärtexte auf den vier Bild-Karten der Selbsterkenntnis */
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk .mxbn-sinf{display:block!important;width:100%;box-sizing:border-box;margin:auto 0 0;padding:10px 6px 10px;border-top:1px solid color-mix(in srgb,var(--tc,#c9a74a) 45%,transparent);text-align:center}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk .mxbn-sinf>span{display:block;margin:0 0 7px}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk .mxbn-sinf>span:last-child{margin:0}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk .mxbn-sinf em{display:block;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;line-height:1.3;margin:0 0 2px;color:color-mix(in srgb,var(--tc,#c9a74a) 55%,#fff)!important;-webkit-text-fill-color:color-mix(in srgb,var(--tc,#c9a74a) 55%,#fff)!important}
+html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk .mxbn-sinf em+span{display:block;font-size:12.5px;font-weight:500;line-height:1.4;color:#e9e3d6!important;-webkit-text-fill-color:#e9e3d6!important}
+@media(max-width:979px){html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk .mxbn-sinf .mxbn-si-wz{display:none}html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk .mxbn-sinf{padding:8px 2px 8px;margin-top:6px}html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk .mxbn-sinf em+span{font-size:11.5px;line-height:1.35}html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk .mxbn-sinf em{font-size:9.5px}}
 .mxbn .mxbn-eh .mxbn-eik>.mxbn-sgold{display:flex;width:100%;margin:2px 0 12px}
 .mxbn-wsk{min-height:48px;padding:0 14px;border-radius:999px;border:2px solid #51688f;background:#fff;color:#33456a;font-size:15px;font-weight:800;cursor:pointer}
 .mxbn-wsl{display:grid;gap:8px;margin:0 0 4px}
@@ -1622,9 +1629,15 @@ var farbe=function(ob){if(beob(ob))return GRUEN;var i=(C.std||[]).indexOf(ob);if
   var goldPlatz=function(){if(szAuf)ik.insertBefore(gw,st3);else kopf.appendChild(gw)};goldPlatz();LK.appendChild(kopf);
   var reihe=el("div","mxbn-st");
   var KN=J.kz||{},wn=e.length,gsn=+KN.gs||0,ra=+KN.ra||0,rg=+KN.rg||0;
+  var SLINF={steuer:["Du hältst fest, welcher Aspekt gerade lenkt, und jeden Wechsel im Lauf des Tages.","Was du bemerkst, lenkt dich nicht mehr unbemerkt. Mit jedem Erkennen trittst du einen Schritt zurück in den Beobachter."],
+   trigger:["Du hältst Momente fest, in denen dich etwas plötzlich stark reagieren lässt.","Ein Trigger zeigt dir, wo eine alte Angst oder ein alter Schmerz sitzt. Aus unserer Erfahrung verliert er seine Kraft, sobald du ihn verstehst."],
+   gs:["Du schreibst die Sätze auf, die du über dich und die Welt für wahr hältst.","Diese Sätze formen deine Realität. Erst wenn du einen erkennst, kannst du ihn durch einen hilfreichen ersetzen."],
+   rad:["Du lernst jeden deiner 12 Aspekte kennen, mit seiner Angst und seiner integrierten Seite.","Ein Aspekt, den du kennst, muss nicht mehr gegen dich arbeiten. Schritt für Schritt wird er von fremd zu erkannt, versöhnt, geführt und frei."]};
   [["steuer","🎭","Am Steuer",am?"Gerade: "+kurz(am.ob||am.w)+(wn?" · "+wn+" Wechsel"+" heute":""):"Wer lenkt dich gerade?","#e8590c",am?100:0],["trigger","⚡","Trigger",trn?trn+" heute festgehalten":"Heute noch keiner","#d6336c",trn?100:0],["gs","💭","Glaubens\u00ADsätze",gsn?gsn+(gsn===1?" Satz erkannt":" Sätze erkannt"):"Welche Sätze steuern dich?","#0e9aa7",Math.min(100,gsn*10)],["rad","🧭","Aspektarbeit",rg?ra+" von "+rg+" Aspekten erkannt":"Hier eintragen, um Aspekte zu integrieren","#b8860b",rg?Math.round(100*ra/rg):0]].forEach(function(t){
    if(t[0]==="trigger"&&!C.trigok)return;
-   var b=btn("mxbn-stk bg-"+t[0]+(sel===t[0]?" on":""),"");b.style.setProperty("--tc",t[4]);b.appendChild(el("span","mxbn-pi"));b.appendChild(el("i","",t[1]));b.appendChild(el("b","",t[2]));b.appendChild(el("small","",t[3]));b.style.setProperty("--p",t[5]+"%");
+   var b=btn("mxbn-stk bg-"+t[0]+(sel===t[0]?" on":""),"");b.style.setProperty("--tc",t[4]);b.appendChild(el("span","mxbn-pi"));b.appendChild(el("i","",t[1]));b.appendChild(el("b","",t[2]));b.appendChild(el("small","",t[3]));
+   // seit 1.1017.0: Erklärtexte unten auf der Karte. Desktop: „Wozu“ und „Warum wichtig“; App und Handy (unter 980 px): nur „Warum wichtig“, sonst werden die schmalen Karten zu hoch
+   var inf=SLINF[t[0]];if(inf){var ib=el("span","mxbn-sinf");[["wz","Wozu",inf[0]],["ww","Warum wichtig",inf[1]]].forEach(function(q){var z=el("span","mxbn-si-"+q[0]);z.appendChild(el("em","",q[1]));z.appendChild(el("span","",q[2]));ib.appendChild(z)});b.appendChild(ib)}b.style.setProperty("--p",t[5]+"%");
    b.onclick=function(){sel=t[0];zeichne()};reihe.appendChild(b)});
   // fünfte Karte, breit über die ganze Zeile: Widerstände
   var WS=J.ws||{},wsb=btn("mxbn-stk breit bg-ws"+(sel==="ws"?" on":""),""),wst=el("span","tx");wsb.style.setProperty("--tc",WSC);wsb.appendChild(el("span","mxbn-pi"));wst.appendChild(el("b","","Widerstände"));if(C.wsneu){var wn=el("span","mxbn-neu","NEU");wn.setAttribute("aria-label","Neu");wsb.appendChild(wn)}
