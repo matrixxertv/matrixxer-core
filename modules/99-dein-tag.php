@@ -117,6 +117,7 @@ add_action( 'wp_ajax_mxdd_offen', function () {
 		$l[] = $id; $x = mxdl_finde( $uid, $id );
 		if ( $x && ! empty( $x['key'] ) ) { mxht_manuell( $uid, (string) $x['key'], false ); }
 		if ( function_exists( 'mxnl_ticks_setzen' ) && 0 === strpos( $id, 'nl_' ) ) { mxnl_ticks_setzen( array( substr( $id, 3 ) ), array() ); }
+		if ( 'nl_m1' === $id && function_exists( 'mxnl_aufw_setzen' ) ) { mxnl_aufw_setzen( $uid, '' ); } // Stilles Aufwachen wieder offen: auch „Nicht geklappt“ gilt nicht mehr
 	}
 	update_user_meta( $uid, 'mxdd_offen', array( 'd' => current_time( 'Y-m-d' ), 'i' => array_values( array_unique( $l ) ) ) );
 	wp_send_json_success( array( 'ok' => empty( $_POST['v'] ) ) );
@@ -244,7 +245,7 @@ function mxdd_stationen_js() {
 	return '<script>' . <<<'JS'
 (function(){var W=document.getElementById("mxsn");if(!W||W.getAttribute("data-i"))return;W.setAttribute("data-i","1");
  var P=W.querySelector(".mxsn-p"),G=W.querySelector(".mxsn-g"),T=[].slice.call(G.querySelectorAll(".mxsn-t")),cur="",warte=0,
-  MAP={st:"an",stimmung:"an",aspekt:"an",jetzt:"an",satz:"an",traum:"na",schlaf:"na",intention_t:"na",intention:"na",ern:"ko",su:"ko",zy:"ko",tb:"sc",lb:"sc",frage:"sc"},
+  MAP={st:"an",stimmung:"an",aspekt:"an",jetzt:"an",satz:"an",aufw:"na",traum:"na",schlaf:"na",intention_t:"na",intention:"na",ern:"ko",su:"ko",zy:"ko",tb:"sc",lb:"sc",frage:"sc"},
   von=function(k){k=String(k);return MAP[k]||(k.indexOf("ml")===0?"ko":(k.indexOf("wo")===0?"sc":"ue"))},
   breit=function(){return !!(window.matchMedia&&window.matchMedia("(min-width:760px)").matches)},
   liste=function(){var h=document.getElementById("mxci-e");return h&&h.mxciL?h.mxciL:null};
@@ -492,7 +493,7 @@ add_action( 'wp_ajax_mxdd_eintrag', function () {
 			mxtr_seq_add( $uid, $tag, array( 'wann' => 'nacht', 'art' => 'nichts' ) );
 		} elseif ( 'm2' === $k && '' === $tx ) { wp_send_json_error( 'Bitte schreib kurz auf, was du noch weißt.' ); }
 		if ( '' !== $tx ) { mxtr_seq_add( $uid, $tag, array( 'wann' => 'nacht', 'art' => 'traum', 'text' => $tx ) ); }
-		if ( 'm1' === $k && function_exists( 'mxnl_ticks_setzen' ) ) { mxnl_ticks_setzen( array( 'm1' ), array( 'm1' ) ); }
+		if ( 'm1' === $k && function_exists( 'mxnl_aufw_setzen' ) ) { mxnl_aufw_setzen( $uid, 'ja', '', $tx ); } elseif ( 'm1' === $k && function_exists( 'mxnl_ticks_setzen' ) ) { mxnl_ticks_setzen( array( 'm1' ), array( 'm1' ) ); }
 	} elseif ( 'flux' === $k && function_exists( 'mxcb_fq_woche' ) && function_exists( 'mxcb_fq_speichern' ) ) {
 		$q = trim( preg_replace( '/\s+/u', ' ', $tx ) ); $q = mb_substr( $q, 0, 200 );
 		if ( mb_strlen( $q ) < 8 ) { wp_send_json_error( 'Bitte schreib deine Frage etwas ausführlicher (mindestens 8 Zeichen).' ); }

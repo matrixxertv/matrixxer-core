@@ -123,7 +123,7 @@ function mxht_items_roh( $uid ) {
 	// Nachtlabor: Tages-Checkliste
 	if ( function_exists( 'mxnl_plan' ) && function_exists( 'mxnl_ticks_heute' ) && get_current_user_id() === (int) $uid ) {
 		$tk = mxnl_ticks_heute();
-		foreach ( mxnl_plan() as $id => $t ) { if ( 't1' === $id ) { continue; } /* Reality Check steht schon im Tagesritual */ $tt = trim( preg_replace( '/^[^\p{L}]+/u', '', $t ) ); $o[] = array( 'g' => 'Nachtlabor', 'sid' => 'nl_' . $id, 'sl' => $tt, 't' => $tt, 'ok' => in_array( $id, $tk, true ) || ( 'm2' === $id && mxht_traum_heute( $uid ) ) || ( 'a5' === $id && mxht_vorsatz_heute( $uid ) ), 'u' => mxnl_url(), 'k' => '' ); }
+		foreach ( mxnl_plan() as $id => $t ) { if ( 't1' === $id ) { continue; } /* Reality Check steht schon im Tagesritual */ $tt = trim( preg_replace( '/^[^\p{L}]+/u', '', $t ) ); $o[] = array( 'g' => 'Nachtlabor', 'sid' => 'nl_' . $id, 'sl' => $tt, 't' => $tt, 'ok' => in_array( $id, $tk, true ) || ( 'm2' === $id && mxht_traum_heute( $uid ) ) || ( 'a5' === $id && mxht_vorsatz_heute( $uid ) ) || ( 'm1' === $id && function_exists( 'mxnl_aufw_heute' ) && mxnl_aufw_heute( $uid ) ), 'u' => mxnl_url(), 'k' => '' ); }
 	}
 	// Intention tagsüber wiederholen (10 Mal am Tag, zählt wie Dankbarkeit): kommt aus der Morgen-Runde (modules/105-morgenrunde.php)
 	if ( function_exists( 'mxmr_iw_item' ) && get_current_user_id() === (int) $uid ) { $iw = mxmr_iw_item( $uid ); if ( $iw ) { $o[] = $iw; } }

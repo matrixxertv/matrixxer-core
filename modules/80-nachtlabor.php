@@ -42,6 +42,54 @@ function mxnl_ticks_setzen( $sichtbar, $angehakt ) {
 	$t[ $d ] = array_values( array_unique( array_merge( array_diff( (array) ( $t[ $d ] ?? array() ), $sichtbar ), $an ) ) );
 	ksort( $t ); update_user_meta( get_current_user_id(), 'mxnl_tag', array_slice( $t, -150, null, true ) );
 }
+// Stilles Aufwachen (m1, seit 1.1018.0): „Wie war es heute?“ mit Grund. Nur „Geklappt“ setzt das Häkchen m1 (zählt in Fortschritt, Nachtjournal und
+// Klartraum-Training als geübt), „Nicht geklappt“ nimmt es weg und merkt den Grund. In „Mein Tag“ gilt beides als erledigt.
+// Speicher: user_meta mxnl_aufw (Tag => array( 'w' => Schlüssel, 'g' => eigener Grund bei „anderer Grund“, 'x' => Stichwort „Was war gerade?“ )).
+// Schlüssel => array( Text im Dropdown, kurze Erklärung, Kurzname für Zeile und Überblick )
+function mxnl_aufw_wahl() {
+	return array(
+		'ja' => array( 'Geklappt', 'Ich bin still liegen geblieben und habe nachgespürt, was gerade war. Das zählt, auch wenn nichts da war.', 'Geklappt' ),
+		'vergessen' => array( 'Nicht geklappt: vergessen', 'Ich habe beim Aufwachen nicht daran gedacht.', 'vergessen' ),
+		'unterbrochen' => array( 'Nicht geklappt: unterbrochen', 'Wecker, Kind, Tier oder jemand anderes hat mich herausgeholt.', 'unterbrochen' ),
+		'aufstehen' => array( 'Nicht geklappt: sofort aufstehen müssen', 'Ich musste gleich raus und konnte nicht liegen bleiben.', 'sofort aufstehen müssen' ),
+		'eingeschlafen' => array( 'Nicht geklappt: wieder eingeschlafen', 'Beim Stillliegen bin ich wieder weggedämmert.', 'wieder eingeschlafen' ),
+		'sonst' => array( 'Nicht geklappt: anderer Grund', 'Schreib kurz dazu, was los war (freiwillig).', 'anderer Grund' ),
+	);
+}
+function mxnl_aufw_alle( $uid ) { $m = get_user_meta( (int) $uid, 'mxnl_aufw', true ); return is_array( $m ) ? $m : array(); }
+// Eintrag von heute oder null. „Geklappt“ gilt nur, solange das Häkchen m1 noch steht (wurde es an anderer Stelle wieder weggenommen, ist der Punkt offen).
+function mxnl_aufw_heute( $uid ) {
+	$tag = current_time( 'Y-m-d' ); $d = mxnl_aufw_alle( $uid )[ $tag ] ?? null; if ( ! is_array( $d ) || ! isset( mxnl_aufw_wahl()[ (string) ( $d['w'] ?? '' ) ] ) ) { return null; }
+	if ( 'ja' === $d['w'] && ! in_array( 'm1', (array) ( mxnl_ticks( $uid )[ $tag ] ?? array() ), true ) ) { return null; }
+	return $d;
+}
+// $w = '' löscht den Eintrag von heute
+function mxnl_aufw_setzen( $uid, $w, $g = '', $x = '' ) {
+	$uid = (int) $uid; $w = (string) $w; if ( '' !== $w && ! isset( mxnl_aufw_wahl()[ $w ] ) ) { return; }
+	$tag = current_time( 'Y-m-d' ); $m = mxnl_aufw_alle( $uid );
+	if ( '' === $w ) { unset( $m[ $tag ] ); } else {
+		$e = array( 'w' => $w ); $g = trim( (string) $g ); $x = trim( (string) $x );
+		if ( 'sonst' === $w && '' !== $g ) { $e['g'] = mb_substr( $g, 0, 120 ); }
+		if ( 'ja' === $w && '' !== $x ) { $e['x'] = mb_substr( $x, 0, 300 ); }
+		$m[ $tag ] = $e;
+	}
+	krsort( $m ); update_user_meta( $uid, 'mxnl_aufw', array_slice( $m, 0, 400, true ) );
+	if ( get_current_user_id() === $uid ) { mxnl_ticks_setzen( array( 'm1' ), 'ja' === $w ? array( 'm1' ) : array() ); }
+}
+// Eine Zeile für das Nachtjournal („Im Überblick“): wie oft es in den letzten 14 Tagen geklappt hat und der häufigste Grund, wenn nicht. '' = noch nichts eingetragen
+function mxnl_aufw_bilanz( $uid, $tage = 14 ) {
+	$ab = wp_date( 'Y-m-d', current_time( 'timestamp' ) - ( $tage - 1 ) * DAY_IN_SECONDS ); $t = mxnl_ticks( $uid ); $a = mxnl_aufw_alle( $uid ); $wahl = mxnl_aufw_wahl();
+	$ja = 0; $nein = 0; $gr = array();
+	foreach ( array_unique( array_merge( array_keys( $t ), array_keys( $a ) ) ) as $d ) {
+		if ( (string) $d < $ab ) { continue; } $w = (string) ( $a[ $d ]['w'] ?? '' );
+		if ( in_array( 'm1', (array) ( $t[ $d ] ?? array() ), true ) ) { $ja++; }
+		elseif ( '' !== $w && 'ja' !== $w && isset( $wahl[ $w ] ) ) { $nein++; $gr[ $w ] = ( $gr[ $w ] ?? 0 ) + 1; }
+	}
+	if ( ! $ja && ! $nein ) { return ''; }
+	$s = '🌅 Stilles Aufwachen, letzte ' . (int) $tage . ' Tage: ' . $ja . ' Mal geklappt';
+	if ( $nein ) { arsort( $gr ); $s .= ', ' . $nein . ' Mal nicht (meist ' . $wahl[ (string) array_key_first( $gr ) ][2] . ')'; }
+	return $s;
+}
 function mxnl_post_ok() { if ( ! is_user_logged_in() ) { wp_die( 'Bitte melde dich an.' ); } check_admin_referer( 'mxnl' ); }
 add_action( 'admin_post_mxnl_tag', function () {
 	mxnl_post_ok(); mxnl_ticks_setzen( array_keys( mxnl_plan() ), (array) ( $_POST['t'] ?? array() ) );
