@@ -956,7 +956,7 @@ html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk .mxbn-sinf>span{display
 html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk .mxbn-sinf>span:last-child{margin:0}
 html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk .mxbn-sinf em{display:block;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;line-height:1.3;margin:0 0 2px;color:color-mix(in srgb,var(--tc,#c9a74a) 55%,#fff)!important;-webkit-text-fill-color:color-mix(in srgb,var(--tc,#c9a74a) 55%,#fff)!important}
 html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk .mxbn-sinf em+span{display:block;font-size:12.5px;font-weight:500;line-height:1.4;color:#e9e3d6!important;-webkit-text-fill-color:#e9e3d6!important}
-@media(max-width:979px){html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk .mxbn-sinf .mxbn-si-wz{display:none}html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk .mxbn-sinf{padding:8px 2px 8px;margin-top:6px}html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk .mxbn-sinf em+span{font-size:11.5px;line-height:1.35}html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk .mxbn-sinf em{font-size:9.5px}}
+@media(max-width:979px){html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk .mxbn-sinf{padding:8px 2px 8px;margin-top:6px}html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk .mxbn-sinf em+span{font-size:11.5px;line-height:1.35}html body .mxbn.mxbn.mxbn .mxbn-pane.mxbn-pane .mxbn-stk .mxbn-sinf em{font-size:9.5px}}
 .mxbn .mxbn-eh .mxbn-eik>.mxbn-sgold{display:flex;width:100%;margin:2px 0 12px}
 .mxbn-wsk{min-height:48px;padding:0 14px;border-radius:999px;border:2px solid #51688f;background:#fff;color:#33456a;font-size:15px;font-weight:800;cursor:pointer}
 .mxbn-wsl{display:grid;gap:8px;margin:0 0 4px}
@@ -1636,7 +1636,7 @@ var farbe=function(ob){if(beob(ob))return GRUEN;var i=(C.std||[]).indexOf(ob);if
   [["steuer","🎭","Am Steuer",am?"Gerade: "+kurz(am.ob||am.w)+(wn?" · "+wn+" Wechsel"+" heute":""):"Wer lenkt dich gerade?","#e8590c",am?100:0],["trigger","⚡","Trigger",trn?trn+" heute festgehalten":"Heute noch keiner","#d6336c",trn?100:0],["gs","💭","Glaubens\u00ADsätze",gsn?gsn+(gsn===1?" Satz erkannt":" Sätze erkannt"):"Welche Sätze steuern dich?","#0e9aa7",Math.min(100,gsn*10)],["rad","🧭","Aspektarbeit",rg?ra+" von "+rg+" Aspekten erkannt":"Hier eintragen, um Aspekte zu integrieren","#b8860b",rg?Math.round(100*ra/rg):0]].forEach(function(t){
    if(t[0]==="trigger"&&!C.trigok)return;
    var b=btn("mxbn-stk bg-"+t[0]+(sel===t[0]?" on":""),"");b.style.setProperty("--tc",t[4]);b.appendChild(el("span","mxbn-pi"));b.appendChild(el("i","",t[1]));b.appendChild(el("b","",t[2]));b.appendChild(el("small","",t[3]));
-   // seit 1.1017.0: Erklärtexte unten auf der Karte. Desktop: „Wozu“ und „Warum wichtig“; App und Handy (unter 980 px): nur „Warum wichtig“, sonst werden die schmalen Karten zu hoch
+   // seit 1.1017.0: Erklärtexte unten auf der Karte, „Wozu“ und „Warum wichtig“ (seit 1.1017.2 auch in App und Handy, dort etwas kleiner)
    var inf=SLINF[t[0]];if(inf){var ib=el("span","mxbn-sinf");[["wz","Wozu",inf[0]],["ww","Warum wichtig",inf[1]]].forEach(function(q){var z=el("span","mxbn-si-"+q[0]);z.appendChild(el("em","",q[1]));z.appendChild(el("span","",q[2]));ib.appendChild(z)});b.appendChild(ib)}b.style.setProperty("--p",t[5]+"%");
    b.onclick=function(){sel=t[0];zeichne()};reihe.appendChild(b)});
   // fünfte Karte, breit über die ganze Zeile: Widerstände
