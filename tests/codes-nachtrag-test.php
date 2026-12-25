@@ -11,7 +11,7 @@ function get_user_meta( $u, $k ) { return $GLOBALS['UM'][ $u ][ $k ] ?? ''; } fu
 function wp_slash( $v ) { return is_array( $v ) ? array_map( 'wp_slash', $v ) : ( is_string( $v ) ? addslashes( $v ) : $v ); } function wp_unslash( $v ) { return is_array( $v ) ? array_map( 'wp_unslash', $v ) : ( is_string( $v ) ? stripslashes( $v ) : $v ); }
 $GLOBALS['T'] = array( 16099 => 'VitaZen: Vitalität', 21912 => 'NutriShot: Boost', 21521 => 'Deine Individuelle Essenz', 28729 => 'Instant Release – x', 99 => 'Kurs' );
 function has_term( $s, $t, $p ) { return 'flux-transmissionen' === $s ? 28729 === $p : in_array( $p, array( 16099, 21912, 21521 ), true ); }
-function get_the_title( $p ) { return $GLOBALS['T'][ $p ] ?? ''; } function get_post( $p ) { return isset( $GLOBALS['T'][ $p ] ) ? (object) array( 'ID' => $p ) : null; }
+function get_the_title( $p ) { return $GLOBALS['T'][ $p ] ?? ''; } function get_post( $p ) { if ( ! $p ) { return (object) array( 'ID' => 1 ); } /* wie WordPress: 0 = aktuelle Seite */ return isset( $GLOBALS['T'][ $p ] ) ? (object) array( 'ID' => $p ) : null; }
 function get_posts( $a ) { $o = array(); foreach ( $GLOBALS['T'] as $i => $t ) { if ( has_term( $a['tax_query'][0]['terms'], '', $i ) ) { $o[] = (object) array( 'ID' => $i, 'post_title' => $t ); } } return $o; }
 function wp_strip_all_tags( $s ) { return strip_tags( $s ); } function sanitize_text_field( $s ) { return trim( strip_tags( $s ) ); } function sanitize_key( $s ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( $s ) ); }
 function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); } function esc_attr( $s ) { return esc_html( $s ); } function esc_url( $s ) { return $s; } function wp_date( $f, $t ) { return date( $f, $t ); }

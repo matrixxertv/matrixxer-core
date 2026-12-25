@@ -208,7 +208,7 @@ function mxac_admin_kunde( $uid, $n ) {
 			$weg = isset( $aus[ $iid ] ); if ( ! $weg ) { $z1++; }
 			$li .= '<div class="mxap-f"' . ( $weg ? ' style="opacity:.6"' : '' ) . '><b>' . esc_html( $z['name'] ) . '</b><br>' . esc_html( $z['code'] ) . ' <span class="mxk-small">· Bestellung #' . (int) $o->get_id() . ( $weg ? ' · ausgeblendet' : '' ) . '</span>' . $kn( $weg ? 'an' : 'aus', array( 'o' => $o->get_id(), 'i' => $iid ), $weg ? 'Wieder anzeigen' : 'Ausblenden', $weg ? '' : 'Diesen Code im Konto ausblenden, zum Beispiel nach einem Tausch?' ) . '</div>';
 		}
-		foreach ( $o->get_items() as $iid => $it ) { if ( ! isset( $cs[ $iid ] ) && ! get_post( (int) $it->get_product_id() ) ) { $ohne[] = $it->get_name() . ' (#' . $o->get_id() . ')'; } }
+		foreach ( $o->get_items() as $iid => $it ) { if ( ! isset( $cs[ $iid ] ) && ( ! (int) $it->get_product_id() || ! get_post( (int) $it->get_product_id() ) ) ) { $ohne[] = $it->get_name() . ' (#' . $o->get_id() . ')'; } }
 	}
 	$h = '<div class="mxk-card"><h3>' . esc_html( mxac_konto_name( $u ) ) . '</h3><p class="mxk-small" style="margin:0">' . esc_html( $u->user_email ) . '</p></div>';
 	if ( $ohne ) { $h .= '<div class="mxk-card"><h3>Gekauft, aber nicht mehr im Shop</h3><p class="mxk-small" style="margin:0">Dafür gibt es keinen automatischen Code:<br>' . implode( '<br>', array_map( 'esc_html', $ohne ) ) . '</p></div>'; }
