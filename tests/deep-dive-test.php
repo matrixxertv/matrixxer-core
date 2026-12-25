@@ -198,6 +198,10 @@ foreach ( array( '', 'Wut', 'Ich schiebe es weg' ) as $t ) { $r = mxdk_runde( 1,
 $w6 = mxbn_ws_liste( 1 );
 pruefe( 1 === count( $w6 ) && 'gefuehl' === $w6[0]['g'] && 'Wut' === $w6[0]['gf'] && 'verdraengen' === $w6[0]['aw'] && 'Der Wütende' === $w6[0]['as'] && 'leichter' === $w6[0]['st'], 'Widerstände: ein Eintrag in der Widerstände-Liste mit Art, Ausweichen, Aspekt und Stand' );
 pruefe( false !== strpos( $GLOBALS['KI_SYS'][ count( $GLOBALS['KI_SYS'] ) - 1 ][0], 'Herzöffnung' ), 'Widerstände: fünf Auflöse-Schritte im Prompt' );
+$ws6 = $GLOBALS['KI_SYS'][ count( $GLOBALS['KI_SYS'] ) - 1 ][0];
+pruefe( false !== strpos( $ws6, 'Es ist mein Widerstand' ) && false !== strpos( $ws6, 'Ich erkenne mich als Schöpfer des Widerstands' ), 'Widerstände: Sätze der Widerstands-Karten im Prompt' );
+pruefe( false !== strpos( $ws6, 'Biete nie von dir aus an, dass etwas von außen' ) && false !== strpos( $ws6, 'Schlage das nie von dir aus vor' ), 'Widerstände: Schwerpunkt eigener Anteil, außen nie von Alma angeboten' );
+pruefe( false !== strpos( $ws6, 'w_analyse' ) && false !== strpos( $ws6, 'zweite, kurze Runde' ), 'Widerstände: kleine Analyse und zweite Runde im Prompt' );
 
 // 1.737.0: neue Sitzung verwirft die angefangene desselben Teils, andere Teile bleiben
 $o1 = $neu( 1 ); $o1['id'] = 'o1'; $o1['upd'] = time() - 10 * DAY_IN_SECONDS; pruefe( mxdk_offen( $o1 ), 'nach 10 Tagen ist ein Gespräch noch offen (14 Tage)' ); $o1['verw'] = 1; pruefe( ! mxdk_offen( $o1 ), 'verworfene Sitzung wird nicht mehr angeboten' );
