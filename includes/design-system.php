@@ -768,6 +768,16 @@ html body :is(.mxnn-wx .mxnn-lb3,.mxbn-ak>span,.mxfn-b>span){hyphens:auto;-webki
 /* Startseite am Desktop: Platz unter den unteren Planeten, damit ihre zweite Zeile nicht abgeschnitten ist */
 @media(min-width:1000px){html body .mxa.mxn.mxn-t{padding-bottom:46px!important}}
 html body .mxco-wbo{background:rgba(0,0,0,.82)}
+/* 1.1026.7 Selbsterkenntnis: Übung der Woche in der Karte „Am Steuer“ (sieben runde Tage), Mein Weg in Sand und Gold, Abstand unter dem Schnelleintrag */
+html body .mxbn-u7 button.mxbn-ut.mxbn-ut{display:block!important;width:100%;min-width:0;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;cursor:pointer}
+html body .mxbn-u7 .mxbn-ut.mxbn-ut i{display:flex!important;align-items:center;justify-content:center;width:100%;max-width:40px;height:auto;aspect-ratio:1;margin:0 auto;box-sizing:border-box;border:1px solid #af8e3f;border-radius:50%;background:#fffdf7;color:#1a1530!important;-webkit-text-fill-color:currentColor;font-size:13px!important;font-weight:700;line-height:1}
+html body .mxbn-u7 .mxbn-ut.mxbn-ut.on i{border-color:#1a7a3e;background:#1a7a3e;color:#fff!important}
+html body .mxbn-u7 .mxbn-ut.mxbn-ut.h i{box-shadow:0 0 0 3px rgba(209,171,86,.45)}
+html body .mxfn-weg .mxbn-wo>div,html body .mxfn-weg .mxbn-zk>div{background:#f1ede4!important}
+html body .mxfn-weg.mxfn-weg.mxfn-weg .mxbn-info,html body .mxfn-weg.mxfn-weg.mxfn-weg .mxbn-zk small{color:#4d4020!important;-webkit-text-fill-color:#4d4020!important}
+html body .mxbn-sxw.mxbn-sxw button.mxbn-kn.mxbn-zs.mxbn-zs{padding-right:58px!important}
+html body .mxfn-weg button.mxbn-weg{width:100%;font-family:inherit;text-align:left;cursor:pointer}
+@media(max-width:979px){html body .mxbn .mxbn-pane.sl>.mxbn-sl2{margin-bottom:12px}}
 html body .mxco-wbc{background:#ece4d0;border:1px solid #dec892}
 html body .mxco-wbx{background:linear-gradient(180deg,#15161c,#08090c);border-color:rgba(222,200,146,.5);color:#ebd38f}
 html body .mxco-wbc .wk{border:1px solid #c9b684;background:#fffdf7}
