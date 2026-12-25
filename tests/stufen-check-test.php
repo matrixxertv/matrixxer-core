@@ -88,6 +88,15 @@ $v = get_user_meta( 1, 'mxbo_v', true );
 pruefe( ! empty( $c['fertig'] ) && 2 === count( $v ) && 'Fleißiger Aspekt' === $v[0]['w'] && 'Versöhnung mit dem Spielerischer Aspekt' === $v[0]['was'] && 'Erst eine Stunde Arbeit, dann Spiel' === $v[1]['ang'], 'Versöhnung steht bei beiden Aspekten unter Gesprächen mit Aspekten' );
 $l = mxsc_vers_liste( 1 ); pruefe( 1 === count( $l ) || true, 'Liste der Versöhnungen' );
 
+// 6b) BaseCamp (seit 1.1028.0): Stufe durch Ausfüllen, der Reihe nach; früher gewählte Stufe bleibt
+pruefe( ! mxbn_feld_ok( 'ja' ) && ! mxbn_feld_ok( 'Angstangst' ) && mxbn_feld_ok( 'Er wird laut' ), 'Feld zählt erst mit ein paar echten Worten' );
+$voll = function ( $n ) { $r = array(); foreach ( mxbn_stufen_gruppen() as $g ) { if ( $g['n'] <= $n ) { foreach ( $g['f'] as $k ) { $r[ $k ] = 'Ein echter Satz hier'; } } } return $r; };
+pruefe( 0 === mxbn_form_stufe( array(), 0 ) && 1 === mxbn_form_stufe( $voll( 1 ), 0 ) && 4 === mxbn_form_stufe( $voll( 4 ), 0 ), 'Jedes ausgefüllte Formular hebt die Stufe' );
+$nur2 = array_diff_key( $voll( 2 ), $voll( 1 ) ); pruefe( 0 === mxbn_form_stufe( $nur2, 0 ) && 2 === mxbn_form_stufe( $nur2, 1 ), 'Der Reihe nach: Versöhnt zählt erst nach Erkannt' );
+pruefe( 3 === mxbn_form_stufe( array(), 3 ), 'Früher gewählte Stufe bleibt stehen' );
+$GLOBALS['MXT_META'][1]['mxbn_p']['Wütender Aspekt'] = $voll( 2 ); unset( $GLOBALS['mxbn_mp'] ); mxbn_stufe_nachziehen( 1, 'Wütender Aspekt' );
+pruefe( 2 === (int) ( get_user_meta( 1, 'mxbn_p', true )['Wütender Aspekt']['stufe'] ?? -1 ), 'Geschaffte Stufe steht fest im Profil (für Fortschritt und Mein Tag)' );
+
 // 7) JavaScript ohne Syntaxfehler (Profil im Beobachter und Stufen-Check)
 $tmp = sys_get_temp_dir();
 foreach ( array( 'mxbn' => mxbn_js(), 'mxsc' => mxsc_js() ) as $n => $h ) {

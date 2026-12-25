@@ -14,17 +14,17 @@ const PORT = 8795, B = 'http://127.0.0.1:' + PORT, SH = process.env.SHOTS || '';
 			// 1) BaseCamp: Stufe frei anklickbar, Formular nach Stufen, kein Stufen-Check
 			await p.goto( B + '/?reset=1' ); await p.waitForSelector( '.mxbn-stk.bg-rad' ); await p.click( '.mxbn-stk.bg-rad' ); await p.waitForSelector( '.mxbn-scard button.mxbn-ar' );
 			await p.evaluate( () => { var x = [].filter.call( document.querySelectorAll( '.mxbn-scard button.mxbn-ar' ), function ( y ) { return ! y.hidden; } )[0]; x.click(); } );
-			await p.waitForSelector( blatt + ' .mxbn-gs' );
-			const bc = await t( '(function(){var s=document.querySelector(".mxbn-sh:not([style*=hidden])");var g=s.querySelectorAll(".mxbn-gs");return {g:g.length,offen:[].filter.call(g,function(x){return x.open}).map(function(x){return x.querySelector("summary b").textContent}),fest:s.querySelectorAll(".mxbn-sl .mxbn-sls").length,check:s.querySelectorAll(".mxsc-st").length,felder:s.querySelectorAll(".mxbn-gs textarea").length,erkannt:/Wann er auftaucht/.test(g[0].textContent)}})()' );
-			ok( name + ': BaseCamp: vier Stufen im Formular, genau die nächste offen (' + bc.offen.join( ',' ) + ')', 4 === bc.g && 1 === bc.offen.length && /^2 · Versöhnt/.test( bc.offen[0] ) );
-			ok( name + ': BaseCamp: alle 14 Felder da, „Wann er auftaucht“ in Erkannt', 14 === bc.felder && bc.erkannt );
-			ok( name + ': BaseCamp: Stufe frei anklickbar, kein Stufen-Check (kein Link ins Mentor Portal)', 0 === bc.fest && 0 === bc.check );
+			await p.waitForSelector( blatt + ' .mxbn-stb' );
+			const bc = await t( '(function(){var s=document.querySelector(".mxbn-sh:not([style*=hidden])");var pg=[].filter.call(s.querySelectorAll(".mxbn-stp"),function(x){return !x.hidden});return {nav:s.querySelectorAll(".mxbn-stb").length,seiten:pg.length,kopf:pg[0]?pg[0].querySelector(".mxbn-lvk b").textContent:"",check:s.querySelectorAll(".mxsc-st").length}})()' );
+			ok( name + ': BaseCamp: fünf Stufen getrennt, genau eine Seite sichtbar (' + bc.kopf + ')', 5 === bc.nav && 1 === bc.seiten && /^2 · Versöhnt/.test( bc.kopf ) );
+			ok( name + ': BaseCamp: Stufe durch Ausfüllen, kein Stufen-Check (kein Link ins Mentor Portal)', 0 === bc.check );
+			ok( name + ': BaseCamp: Stufen als Leiste', 5 === bc.nav );
 			ok( name + ': BaseCamp: nichts ragt aus dem Profil', ! await breit() ); await foto( '1-basecamp-profil' );
 			// 2) Mentor Portal: Stufe nur Anzeige, Stufen-Check mit Alma
 			await p.goto( B + '/?mp=1' ); await p.waitForSelector( '.mxbn button.mxbn-ar' ); await p.waitForTimeout( 300 );
 			await p.evaluate( () => { var x = [].filter.call( document.querySelectorAll( '.mxbn button.mxbn-ar' ), function ( y ) { return ! y.hidden; } )[0]; x.click(); } );
 			await p.waitForSelector( blatt + ' .mxsc-st' );
-			const mp = await t( '(function(){var s=document.querySelector(".mxbn-sh:not([style*=hidden])");return {fest:s.querySelectorAll(".mxbn-sl .mxbn-sls").length+s.querySelectorAll(".mxbn-st4 button").length*10,txt:s.querySelector(".mxsc-st").textContent,knopf:(s.querySelector(".mxsc-st .mxsc-b")||{}).textContent||""}})()' );
+			const mp = await t( '(function(){var s=document.querySelector(".mxbn-sh:not([style*=hidden])");return {fest:s.querySelectorAll(".mxbn-stb").length,txt:s.querySelector(".mxsc-st").textContent,knopf:(s.querySelector(".mxsc-st .mxsc-b")||{}).textContent||""}})()' );
 			ok( name + ': Mentor Portal: fünf Stufen nur zur Anzeige', 5 === mp.fest ); ok( name + ': Mentor Portal: „Noch nicht mit Alma geprüft“ und Knopf „Nächste Stufe prüfen: versöhnt“ (' + mp.knopf + ')', /Noch nicht mit Alma geprüft/.test( mp.txt ) && /Nächste Stufe prüfen: versöhnt/.test( mp.knopf ) );
 			ok( name + ': Mentor Portal: nichts ragt aus dem Profil', ! await breit() ); await foto( '2-mp-profil' );
 			await p.click( blatt + ' .mxsc-st .mxsc-b' ); await p.waitForSelector( blatt + ' .mxsc-chat .mxsc-m.a:not(.w)' );
