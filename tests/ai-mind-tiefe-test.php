@@ -51,6 +51,8 @@ foreach ( $er as $k => $v ) { pruefe( 3 === count( $v ) && mb_strlen( $v[1] ) > 
 pruefe( false !== strpos( implode( '', mxwb_bloecke( true ) ), 'Kaffeekanne' ), 'Erzählton fehlt' );
 $ab = implode( '', mxwb_bloecke( true ) ); pruefe( false !== strpos( $ab, 'SO WÜRDEN WIR NIE ANTWORTEN' ) && false !== strpos( $ab, 'EINSTIEG: Bei einer allgemeinen Frage' ), 'Ausgewählter Ton oder Einstiegsregel fehlt' );
 pruefe( false !== strpos( $ab, 'SCHLUSS: erst etwas' ), 'Regel für den Schluss fehlt' );
+pruefe( 'Er wird zu dem, was wir den Fürsorglichen nennen.' === mxwb_fertig( 'f', 'Er wird zu dem, was Nicki und Jonathan den Fürsorglichen nennen.', array() )[1], 'Dritte Person wird zu wir' );
+pruefe( 'Wir sind Nicki und Jonathan.' === mxwb_fertig( 'f', 'Wir sind Nicki und Jonathan.', array() )[1], 'Eigener Name bleibt stehen' );
 // Eintrag in modules.php
 foreach ( require __DIR__ . '/../modules.php' as $mod ) { pruefe( isset( $mod['type'], $mod['on'] ), 'modules.php: type oder on fehlt bei ' . ( $mod['slug'] ?? '?' ) ); }
 // Freigabe

@@ -224,6 +224,7 @@ function mxwb_bloecke( $kurs = true ) {
 		. "- Wechsle den Rhythmus: ein längerer Satz, dann ein kurzer. Auch mal ein halber.\n\n"
 		. "SO SPRICHST DU NIE ÜBER DEIN WISSEN:\n"
 		. "- Keine Zitate aus unseren Texten, kein „im Artikel steht“, „da sagen wir“, „im Video heißt es“, „laut unserem Kurs“. Du sagst es einfach selbst, in frischen Worten.\n"
+		. "- Sprich nie in der dritten Person über uns: nicht „Nicki und Jonathan nennen das …“, „die Matrixxer sagen …“, sondern „wir nennen das …“. Steht es im Wissen anders, setz es in die Wir-Form. Die Person sprichst du immer mit „du“ an, nie mit „ihr“.\n"
 		. "- Nichts zweimal sagen. Jeder Absatz bringt etwas Neues. Keine Zusammenfassung am Ende, die nur wiederholt.\n"
 		. "- Keine Links im Text und keine Titel von Artikeln, außer die Person fragt nach Artikeln, Videos, Links oder Stellen. Dann nennst du die passenden mit Titel und vollem Link aus dem Material, je mit einem Satz, was sie dort findet.\n"
 		. "- Sprich nie von Auszügen, Material, Datenbank oder Quellen.\n"
@@ -273,6 +274,8 @@ function mxwb_beantworten( $q, $msgs = array(), $letzte = '', $uid = 0, $log = t
 function mxwb_fertig( $q, $txt, $qu, $stellen = false, $log = false ) {
 	$nr = array(); if ( preg_match_all( '/^\W*QUELLEN\W*:?(.*)$/miu', $txt, $m ) ) { foreach ( $m[1] as $z ) { preg_match_all( '/\d+/', $z, $n ); $nr = array_merge( $nr, array_map( 'intval', $n[0] ) ); } $txt = preg_replace( '/^\W*QUELLEN\W*:?.*$/miu', '', $txt ); }
 	$txt = trim( preg_replace( array( '/[ \t]*(\[\d+(?:\s*,\s*\d+)*\])+/u', "/\n{3,}/" ), array( '', "\n\n" ), $txt ) );
+	// Sicherheitsnetz: rutscht doch einmal die dritte Person durch, wird daraus „wir“
+	$txt = preg_replace( '/\b(was|wie|den|die|das) (Nicki (?:und|&) Jonathan|Jonathan (?:und|&) Nicki|die Matrixxer)\b(?=[^.!?\n]{0,60}\b(nennen|sagen|meinen|beschreiben|erleben)\b)/u', '$1 wir', $txt );
 	$used = array(); $seen = array();
 	foreach ( $nr as $x ) { if ( isset( $qu[ $x ] ) && ! isset( $seen[ $qu[ $x ]['url'] ] ) && count( $used ) < 3 ) { $seen[ $qu[ $x ]['url'] ] = 1; $used[] = $qu[ $x ]; } }
 	if ( $log && function_exists( 'mxw_log_add' ) ) { mxw_log_add( $q, $txt ); }

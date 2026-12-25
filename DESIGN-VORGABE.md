@@ -366,3 +366,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.1026.6 (25.12.2026) AI Mind, Ton Runde 5: Schluss mit etwas zum heute Tun und einer kurzen, alltagsnahen Rückfrage (höchstens 15 Wörter), keine lange Auswahl.
 - 1.1026.7 (25.12.2026) Selbsterkenntnis: Übung der Woche mit sieben runden Tagen, das Plus bei „Die zwei Seiten“ verdeckt keinen Text mehr, Mein Weg in Sand statt Flieder; die drei Links unter Mein Weg öffnen die Karten auf derselben Seite statt der alten Beobachter-Seite; Kachel „Mein Fortschritt“ heißt darunter „Vom Mitspieler zum Beobachter“; Abstand unter dem Schnelleintrag am Handy.
 - 1.1026.8 (25.12.2026) AI Mind: Rückfrage am Schluss muss für sich allein Sinn ergeben und sofort beantwortbar sein (Beispiel wurde halb abgeschrieben).
+- 1.1026.9 (25.12.2026) Fehlerbehebung AI Mind: spricht nie in der dritten Person über Nicki & Jonathan (Regel und Sicherheitsnetz), Anrede immer „du“.
