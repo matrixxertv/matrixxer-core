@@ -201,7 +201,7 @@ function mxln_zeitstrahl( $uid, $tag, $x, $g ) {
 		if ( function_exists( 'mxtr_vorsatz_abend' ) ) { $v = $wpdb->get_row( $wpdb->prepare( 'SELECT text, datum FROM ' . mxtr_t( 'vorsatz' ) . ' WHERE user_id=%d AND tag=%s', $uid, mxtr_vorsatz_abend() ) ); if ( $v && substr( (string) $v->datum, 0, 10 ) === $tag && '' !== trim( (string) $v->text ) ) { $z = substr( (string) $v->datum, 11, 5 ); $o[] = array( 'k' => $z, 'z' => $z, 'ic' => '🌙', 't' => 'Intention für die Nacht', 's' => mxln_kurz( $v->text, 90 ), 'u' => $nl, 'id' => '' ); } }
 	}
 	if ( function_exists( 'mxbo_alle' ) && function_exists( 'mxbo_tag' ) ) {
-		$st = function_exists( 'mxbo_start_heute' ) ? mxbo_start_heute( $uid ) : null; if ( is_array( $st ) && '' !== (string) ( $st['w'] ?? '' ) ) { $z = wp_date( 'H:i', (int) ( $st['ts'] ?? 0 ) ); $o[] = array( 'k' => $z, 'z' => $z, 'ic' => '🎭', 't' => 'Start-Aspekt', 's' => (string) $st['w'], 'u' => ( function_exists( 'mxdl_url' ) ? mxdl_url() . '#aspekt' : $bo ), 'id' => '' ); }
+		$st = function_exists( 'mxbo_start_heute' ) ? mxbo_start_heute( $uid ) : null; if ( is_array( $st ) && '' !== (string) ( $st['w'] ?? '' ) ) { $z = wp_date( 'H:i', (int) ( $st['ts'] ?? 0 ) ); $o[] = array( 'k' => $z, 'z' => $z, 'ic' => '🎭', 't' => 'Start-Aspekt', 's' => (string) $st['w'], 'u' => ( function_exists( 'mxsa_url' ) ? mxsa_url() : $bo ), 'id' => '' ); } // seit 1.1009.0: die Zeile Start-Aspekt öffnet die Start-Aspekt-Karte auf dieser Seite
 		foreach ( (array) mxbo_alle( $uid ) as $b ) {
 			if ( ! is_array( $b ) || mxbo_tag( (int) ( $b['ts'] ?? 0 ) ) !== $tag ) { continue; } $k = (string) ( $b['k'] ?? '' ); $z = wp_date( 'H:i', (int) $b['ts'] );
 			if ( 'a' === $k ) { $tw = $mit[ (string) ( $b['id'] ?? '' ) ] ?? null; $o[] = array( 'k' => $z, 'z' => $z, 'ic' => null !== $tw || 'ausgeloest' === ( $b['art'] ?? '' ) ? '⚡' : '🎭', 't' => null !== $tw ? 'Trigger' : 'Aspektwechsel', 's' => null !== $tw && '' !== $tw ? mxln_kurz( $tw, 70 ) . ' → ' . (string) ( $b['w'] ?? '' ) : (string) ( $b['w'] ?? '' ), 'u' => $bo, 'id' => '' ); }
@@ -1671,7 +1671,7 @@ function mxln_js() {
 
  var zeichne=function(){cc=0;AC=null;var p2=document.getElementById("mxln-pane2");if(p2)p2.innerHTML="";P.innerHTML="";LB=null;RD=null;P.className="mxln-pane mxln-one";heute()};
   var sg=W.querySelector(".mxln-sg");if(sg)sg.onclick=sogehts;var br0=breit();window.addEventListener("resize",function(){var b=breit();if(b!==br0){br0=b;if(tab==="heute")zeichne()}});
- document.addEventListener("mx:schnell",function(e){var a=(e.detail||{}).a;if(a==="lb"||a==="koe"||a==="gef"||a==="trig"||a==="ws")post({o:"h"},function(er){if(!er)zeichne()})}); // Schnelleintrag: „Mein Tag bisher“ und Lichtblick ohne Neuladen
+ window.mxsaLive=true;document.addEventListener("mx:schnell",function(e){var a=(e.detail||{}).a;if(a==="start"||a==="lb"||a==="koe"||a==="gef"||a==="trig"||a==="ws")post({o:"h"},function(er){if(!er)zeichne()})}); // Schnelleintrag: „Mein Tag bisher“ und Lichtblick ohne Neuladen
  if(C.tab==="tb")auf="tb";zeichne();if(C.tab==="ern"&&ESS)essenBlatt();if(C.tab==="weg"){var uh=W.querySelector(".mxln-ubh");if(uh&&uh.scrollIntoView)uh.scrollIntoView()}
  if(C.auf==="zyklus")zyklusBlatt();else if(C.auf==="sport")sportBlatt();else if(C.auf&&(C.bd||{})[C.auf])baustein(C.auf);
 })();

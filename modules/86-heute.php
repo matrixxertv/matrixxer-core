@@ -131,7 +131,7 @@ function mxht_items_roh( $uid ) {
 	if ( get_current_user_id() === (int) $uid && function_exists( 'mxbo_alle' ) && function_exists( 'mxco_url' ) ) {
 		$bz = array(); foreach ( mxbo_alle( $uid ) as $b ) { if ( mxbo_tag( $b['ts'] ?? 0 ) === $heute ) { $bz[ $b['k'] ?? '' ] = 1; } }
 		$bj = get_user_meta( $uid, 'mxbo_j', true ); $bu = mxco_url( array( 'ansicht' => 'beobachter' ) );
-		$o[] = array( 'g' => 'Aspekte', 'sid' => 'as_start', 'sl' => 'Start-Aspekt des Tages festlegen', 't' => 'Start-Aspekt festlegen', 'ok' => is_array( $bj ) && ! empty( $bj['w'] ) && mxbo_tag( $bj['ts'] ?? 0 ) === $heute, 'u' => $bu, 'k' => '', 'aus' => 1 );
+		$o[] = array( 'g' => 'Aspekte', 'sid' => 'as_start', 'sl' => 'Start-Aspekt des Tages festlegen', 't' => 'Start-Aspekt festlegen', 'ok' => is_array( $bj ) && ! empty( $bj['w'] ) && mxbo_tag( $bj['ts'] ?? 0 ) === $heute, 'u' => function_exists( 'mxsa_url' ) ? mxsa_url() : $bu, 'k' => '', 'aus' => 1 );
 		$o[] = array( 'g' => 'Aspekte', 'sid' => 'as_wechsel', 'sl' => 'Aspektwechsel eintragen', 't' => 'Aspektwechsel eingetragen', 'ok' => isset( $bz['a'] ), 'u' => $bu, 'k' => '', 'aus' => 1 );
 		$o[] = array( 'g' => 'Aspekte', 'sid' => 'as_trigger', 'sl' => 'Trigger eintragen', 't' => 'Trigger eingetragen', 'ok' => function_exists( 'mxtb_eintraege' ) && ! empty( ( mxtb_eintraege()[ $heute ]['trig'] ?? array() ) ), 'u' => $bu, 'k' => '', 'aus' => 1 );
 		$o[] = array( 'g' => 'Realität', 'sid' => 'rl_wechsel', 'sl' => 'Reality Switch eintragen (mit Traumzeichen)', 't' => 'Reality Switch eingetragen', 'ok' => isset( $bz['b'] ) || isset( $bz['r'] ) || isset( $bz['s'] ) || isset( $bz['t'] ), 'u' => $bu, 'k' => '', 'aus' => 1 );

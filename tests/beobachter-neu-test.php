@@ -101,7 +101,7 @@ if ( (int) gmdate( 'G', $zj ) >= 2 ) {
 	$GLOBALS['MXT_META'][1]['mxbo_e'] = array(); pruefe( false !== strpos( mxbn_start_zeit( 1, gmdate( 'H:i', $zj + 1800 ), $sn ), 'Zukunft' ) || (int) gmdate( 'G', $zj ) >= 23, 'Start-Aspekt ohne Wechsel: Zukunft wird abgelehnt' );
 	if ( null === $alte ) { unset( $GLOBALS['MXT_META'][1]['mxbo_e'] ); } else { $GLOBALS['MXT_META'][1]['mxbo_e'] = $alte; }
 }
-pruefe( false !== strpos( $srcU, 'Uhrzeit des Start-Aspekts' ) && false !== strpos( $srcU, '{o:"start",w:st.w,zt:stZeit.value}' ) && false !== strpos( $srcU, "mxbn_start_zeit( \$uid, (string) wp_unslash( \$_POST['zt'] ), \$sts )" ), 'Start-Aspekt: Uhrzeit-Feld bei „Ändern“ und Prüfung beim Speichern' );
+$srcS = file_get_contents( dirname( __DIR__ ) . '/modules/153-start-aspekt.php' ); pruefe( false !== strpos( $srcS, 'Uhrzeit des Start-Aspekts' ) && false !== strpos( $srcS, 'mxbn_start_zeit( $uid, (string) $zt, $nts )' ) && false !== strpos( $srcU, 'sb.setAttribute("data-mxsa","1")' ) && false !== strpos( $srcU, "mxsa_setzen( \$uid, \$w," ) && false === strpos( $srcU, 'stAend' ), 'Start-Aspekt: „Ändern“ öffnet die eine Karte mit Uhrzeit, Speichern über mxsa_setzen mit Uhrzeit-Prüfung' );
 if ( null === $altj ) { unset( $GLOBALS['MXT_META'][1]['mxbo_j'] ); } else { $GLOBALS['MXT_META'][1]['mxbo_j'] = $altj; }
 if ( ! function_exists( 'mxtb_eintraege' ) ) { function mxtb_eintraege() { return $GLOBALS['MXT_LB']; } function mxtb_eintraege_save( $e ) { $GLOBALS['MXT_LB'] = $e; } }
 $GLOBALS['MXT_LB'] = array( $zh => array( 'tx' => 'Text', 'trig' => array( array( 'was' => 'A', 'z' => '10:00' ), array( 'was' => 'B', 'z' => '11:00', 'aid' => 'w77' ) ) ) );
