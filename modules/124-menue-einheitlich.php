@@ -32,7 +32,9 @@ function mxum_aktiv() {
 }
 // Mein Tag im Fenster (schlanke Seite ?dlf=1): feste Regeln statt Umfaerbe-Skript (seit 1.573.0)
 function mxum_mt_schlank() { return function_exists( 'mxdl_schlank' ) && mxdl_schlank() && 'durchlauf' === sanitize_key( wp_unslash( $_GET['ansicht'] ?? '' ) ); }
-add_filter( 'body_class', function ( $k ) { if ( mxum_mt_schlank() ) { $k[] = 'mxum-w'; $k[] = 'mxum-s'; } return $k; } );
+// seit 1.1023.0: Mein Tag ist eine feste Seite (?ansicht=durchlauf) und sieht dort genauso aus wie vorher im Fenster
+function mxum_mt_seite() { return is_user_logged_in() && 'durchlauf' === sanitize_key( wp_unslash( $_GET['ansicht'] ?? '' ) ) && function_exists( 'mxco_is_page' ) && mxco_is_page(); }
+add_filter( 'body_class', function ( $k ) { if ( mxum_mt_schlank() || mxum_mt_seite() ) { $k[] = 'mxum-w'; $k[] = 'mxum-s'; } if ( mxum_mt_seite() && ! mxum_mt_schlank() ) { $k[] = 'mxdd-seite'; } return $k; } );
 // Konto & Einstellungen / Admin im Fenster (z. B. „Was soll hier stehen?“ aus Mein Tag, ?dlf=1): dieselbe Gestaltung wie auf der eigenen Seite (seit 1.1020.2),
 // sonst fehlen die Gold-Regeln und Überschrift, Satz und Reiter stehen dunkel auf dunklem Grund.
 function mxum_se_schlank() { return function_exists( 'mxdl_schlank' ) && mxdl_schlank() && in_array( sanitize_key( wp_unslash( $_GET['ansicht'] ?? '' ) ), mxum_weiss(), true ); }

@@ -248,7 +248,9 @@ function mxdd_stationen_js() {
   MAP={st:"an",stimmung:"an",aspekt:"an",jetzt:"an",satz:"an",aufw:"na",traum:"na",schlaf:"na",intention_t:"na",intention:"na",ern:"ko",su:"ko",zy:"ko",tb:"sc",lb:"sc",frage:"sc"},
   von=function(k){k=String(k);return MAP[k]||(k.indexOf("ml")===0?"ko":(k.indexOf("wo")===0?"sc":"ue"))},
   breit=function(){return !!(window.matchMedia&&window.matchMedia("(min-width:760px)").matches)},
-  liste=function(){var h=document.getElementById("mxci-e");return h&&h.mxciL?h.mxciL:null};
+  liste=function(){var h=document.getElementById("mxci-e");return h&&h.mxciL?h.mxciL:null},
+  merk=function(){try{history.replaceState(history.state,"",location.pathname+location.search+(cur?"#b-"+cur:""))}catch(e){}}; // seit 1.1023.0: offener Bereich bleibt beim Neuladen offen
+ cur=(/^#b-(an|na|ko|sc|ue|be)$/.exec(location.hash)||[])[1]||"";
  function stand(){var o={},L=liste();T.forEach(function(t){o[t.getAttribute("data-s")]={n:0,v:0,da:0}});
   if(L&&L.stand)L.stand().forEach(function(r){var s=von(r.k);if(!o[s])s="ue";r.w.setAttribute("data-sn",s);o[s].da++;if(r.z){o[s].v++;if(r.ok)o[s].n++}if(!cur&&!breit()&&r.w.classList.contains("auf"))cur=s});
   [].forEach.call(W.querySelectorAll(".mxsn-kg .mxdd-k"),function(k){var s=k.parentNode.getAttribute("data-sn");if(!o[s])return;o[s].da++;o[s].v++;if(k.classList.contains("ok"))o[s].n++});return o}
@@ -263,7 +265,7 @@ function mxdd_stationen_js() {
   [].forEach.call(P.querySelectorAll("[data-sn]"),function(e){e.classList.toggle("mxsn-aus",e.getAttribute("data-sn")!==cur)});
   W.classList.toggle("auf",!!cur);W.classList.toggle("leer",!da.length)}
  function neu(){if(warte)return;warte=1;setTimeout(zeig,0)}
- function wahl(s){var L=liste(),los=function(){cur=s;zeig();if(s&&!breit()){try{W.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}}};
+ function wahl(s){var L=liste(),los=function(){cur=s;zeig();merk();if(s&&!breit()){try{W.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}}};
   if(L&&L.zuAlle)L.zuAlle(function(er){if(!er)los()});else los()}
  G.addEventListener("click",function(e){var t=e.target.closest?e.target.closest(".mxsn-t"):null;if(!t)return;var s=t.getAttribute("data-s");if(s===cur&&breit())return;wahl(s)});
  P.querySelector(".mxsn-x").onclick=function(){wahl("")};
@@ -402,6 +404,10 @@ function mxdd_zaehler_html( $uid ) {
 function mxdd_kompakt_css() {
 	$w = 'html body .mxdd-w ';
 	return '<style>'
+	// seit 1.1023.0: Mein Tag als feste Seite (body.mxdd-seite): volle Breite, am Desktop Bereiche links (1 Teil), offener Bereich rechts (2 Teile), am Handy ohne Seitenrand
+	. 'html body.mxdd-seite .mxdd-w,html body.mxdd-seite .mxdd{max-width:none!important;width:100%!important}'
+	. '@media(min-width:1100px){html body.mxdd-seite .mxdd .mxsn{grid-template-columns:minmax(300px,1fr) minmax(0,2fr)!important;gap:18px!important}}'
+	. '@media(max-width:700px){html body.mxdd-seite .mxk.mxco{padding:0!important;border-radius:0!important}html body.mxdd-seite .mxdd{padding:12px!important}}'
 	. $w . '.mxdd .mxdd-top{display:flex!important;flex-wrap:nowrap!important;align-items:baseline!important;justify-content:space-between!important;gap:10px!important;margin:0 0 8px!important}'
 	. $w . '.mxdd .mxdd-top b{font-size:20px!important;line-height:1.2!important}' . $w . '.mxdd .mxdd-top .mxdd-n{margin:0 0 0 auto!important;font-size:13px!important;white-space:nowrap}'
 	. $w . '.mxdd .mxdd-r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px;align-items:stretch;margin:0 0 10px}' . $w . '.mxdd .mxdd-r2:not(:has(.mxdd-pz)){grid-template-columns:minmax(0,1fr)}'

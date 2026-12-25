@@ -6,8 +6,9 @@
  *    Stelle auf, eintragen, fertig. Es wird sofort gespeichert, an der Stelle, wo es hingehört (Nachtlabor, Logbuch, Beobachter). Offene Punkte
  *    sind markiert, die Reiter zählen mit. Der Reiter passt sich der Tageszeit an. Die Bausteine kommen aus modules/105-morgenrunde.php (Morgen)
  *    und modules/109-jetzt-abend.php (Tag und Abend); dieses Modul liefert nur den Rahmen und die Zeilen (window.mxci).
- * 2. Karten statt Seiten: „Aufgaben heute“ (Sonne in der Orbit-Übersicht, Menü-Kreis ToDo, Startknopf) und Unterseiten in Logbuch, Nachtlabor,
+ * 2. Karten statt Seiten: Unterseiten in Logbuch, Nachtlabor,
  *    Beobachter und Dein Tag (Essen und Supplemente, Auswertung, Einstellungen, Wissen …) öffnen als Karte über der aktuellen Seite.
+ *    Mein Tag selbst öffnet seit 1.1023.0 als feste Seite (?ansicht=durchlauf), nicht mehr als Karte.
  *    Technik: die schlanke Seite (?dlf=1, modules/99-durchlauf.php) in einem Fenster. Karten dürfen übereinander liegen.
  *
  * Für alle freigegeben. Wieder nur für Admins: Option mxci_alle auf 0 setzen (Morgen-Runde und Tag/Abend brauchen mxmr_alle und mxjz_alle).
@@ -157,7 +158,7 @@ function mxci_js_ov() {
  var titel=function(a){if(C.s&&nm(a.href)===nm(C.s))return "Mein Tag";var t=a.getAttribute("data-ti")||"",b=a.querySelector?a.querySelector("b"):null;if(!t&&b)t=b.textContent;if(!t)t=(a.getAttribute("aria-label")||a.textContent||"").replace(/\s+/g," ").trim();t=t.replace(/\s*[›»>]+\s*$/,"").replace(/^[^A-Za-zÄÖÜäöü0-9]+/,"");return t.slice(0,48)};
  var karte=function(a){var h=a.href;if(!h||h.indexOf(location.origin)!==0||a.hasAttribute("data-nokarte")||(a.target&&a.target!=="_self"))return false;
   if(a.closest&&a.closest(".mxln-zur,.mxci-zur"))return false;
-  if(C.s&&nm(h)===nm(C.s)&&!document.querySelector(".mxdd"))return true;
+  if(C.s&&nm(h)===nm(C.s))return false; // seit 1.1023.0: Mein Tag ist eine feste Seite, der Link öffnet sie normal
   if(!(a.closest&&a.closest(".mxln,.mxnn,.mxbn,.mxci,.mxdd")))return false;
   var ta=qp(h,"ansicht"),ca=qp(location.search,"ansicht");if(!ta)return false;
   return ta!==ca||!!(qp(h,"p")||qp(h,"v")||qp(h,"alt")||qp(h,"tab")||qp(h,"n"))};
