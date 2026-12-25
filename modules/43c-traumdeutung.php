@@ -348,7 +348,7 @@ Q .mxtd-k p{margin:2px 0 0!important;font-size:.92rem!important;line-height:1.35
 html body .mxnn-sh #mxtd#mxtd#mxtd#mxtd .mxtd-k{display:none!important}
 Q h4{margin:20px 0 8px!important;font-size:1.02rem!important;font-weight:800!important}
 Q .mxtd-mo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px}
-Q .mxtd-mo[hidden],Q [hidden]{display:none!important}
+Q .mxtd-mo[hidden],Q [hidden],body:has(.mxnn-dkb) .mxtd-mo.mxtd-mo{display:none!important}
 Q .mxtd-mo button{min-height:46px;margin:0;padding:6px 8px;border:1px solid #8a6a1c!important;border-radius:999px;background:transparent!important;color:#3a2a08!important;-webkit-text-fill-color:#3a2a08!important;font:inherit;font-size:.95rem;font-weight:700;line-height:1.15;cursor:pointer;text-transform:none;letter-spacing:0;box-shadow:none}
 Q .mxtd-mo button.on{background:#0b0818!important;border-color:#0b0818!important;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
 Q textarea{display:block;width:100%;box-sizing:border-box;padding:12px 14px!important;border:1px solid #cfc4ee!important;border-radius:14px!important;background:#f6f2ff!important;box-shadow:none!important;color:#241a52!important;-webkit-text-fill-color:#241a52!important;font-family:inherit!important;font-size:16px!important;line-height:1.45!important;resize:vertical}

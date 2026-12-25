@@ -730,7 +730,7 @@ function mxan_karte_html( $zurueck, $bud = false ) {
 	if ( $da ) { $h .= '<div class="mxan-lese mxan-akt"><div class="mxan-dk"><b>Deine Analyse vom ' . $dat( $d['ts'] ) . ( $neu ? '<span class="mxan-neu">NEU</span>' : '' ) . '</b></div>' . mxan_karten_html( $d['text'] ) . '</div>'; }
 	else {
 		$h .= '<div class="mxan-lese mxan-vor"><h3>' . ( $hist ? 'Deine früheren Analysen stehen unter „Vergangene“' : 'Das bekommst du von Alma' ) . '</h3><p>' . ( $hist ? 'Eine neue Analyse erscheint hier, sobald Alma sie geschrieben hat.' : 'Einen Text nur für dich, in Karten zum Aufklappen. Er bleibt hier stehen, bis du eine neue Analyse startest.' ) . '</p><ul>'
-			. '<li><b>✨ Das Wichtigste</b>in drei Sätzen</li><li><b>🎭 Aspekte und Glaubenssätze</b>wer sich zeigt und was dahintersteckt</li><li><b>🌙 Träume und Schlaf</b>was wiederkehrt</li><li><b>🌤 Stimmung und Alltag</b>was dich trägt und was dich zieht</li><li><b>🧩 Muster</b>wie alles zusammenhängt</li><li><b>🌱 Was gut läuft</b>deine Stärken</li><li><b>🎯 Woran du arbeiten könntest</b>höchstens drei Punkte</li><li><b>🗓 Die nächste Woche</b>kleine, machbare Vorschläge</li></ul></div>';
+			. '<li><b>✨ Das Wichtigste</b>in drei Sätzen</li><li><b>🎭 Aspekte und Glaubenssätze</b>wer sich zeigt und was dahintersteckt</li><li><b>🌙 Träume und Schlaf</b>was wiederkehrt</li><li><b>🌤 Stimmung und Alltag</b>was dich trägt und was dich runterzieht</li><li><b>🧩 Muster</b>wie alles zusammenhängt</li><li><b>🌱 Was gut läuft</b>deine Stärken</li><li><b>🎯 Woran du arbeiten könntest</b>höchstens drei Punkte</li><li><b>🗓 Die nächste Woche</b>kleine, machbare Vorschläge</li></ul></div>';
 	}
 	$h .= '</div></div></div></div>';
 	// Reiter 2: Vergangene, Liste links, Analyse rechts (am Handy als Karte)

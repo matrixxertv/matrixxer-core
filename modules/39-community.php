@@ -597,7 +597,7 @@ function mxco_shortcode() {
 		if ( is_string( $fx0 ) ) { return $h . mxco_tabs( $ans0 ) . $fx0 . '</div>'; }
 	}
 	// Austausch & Beiträge (Neueste Beiträge) darf jede angemeldete Person lesen, auch ohne gestartetes 52-Wochen-Programm
-	// (auch über die Adresse „austausch“, die in den Antwort-Mails, Meldungen und Links steht: seit 1.1009.0)
+	// (auch über die Adresse „austausch“, die in den Antwort-Mails, Meldungen und Links steht: seit 1.1011.0)
 	if ( ! $s && in_array( $ans0, array( 'lesen', 'austausch' ), true ) && ! isset( $_GET['lw'] ) ) { return mxco_panes( $h, '', $ans0, $uid, $weeks, 1, '' ); }
 	if ( ! $s && 'lesen' === $ans0 && isset( $weeks[ (int) $_GET['lw'] ] ) ) { return $h . mxco_tabs( 'lesen' ) . mxco_lesen( $uid, $weeks, 0 ) . '</div>'; }
 	if ( ! $s ) {

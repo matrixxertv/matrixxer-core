@@ -854,9 +854,9 @@ function mxp_intro_daten() {
 			array( array( 'Üben', 'Fünfzehn Stufen mit je einer Übung und Praxis-Tagen.' ), array( 'Sprechen', 'Cognitus führt dich durch jede Stufe und beantwortet alle Fragen.' ), array( 'Festhalten', 'Du schreibst deine Erkenntnisse zu jeder Stufe auf.' ) ),
 			'Dissoziation = hier Gedankenstille: das Denken anhalten und den Beobachter bemerken. Reine Zeit = die Zeit ohne ein einziges Wort oder Bild im Kopf. Zurücknahme = der Schritt aus dem Alltag heraus, bei dem du alles wie von außen siehst.', 'Fast immer denken wir ohne Pause. Ein Gedanke zieht den nächsten nach, und wir halten diesen Strom für uns selbst. Dissoziation heißt hier das Gegenteil: für eine Weile nicht zu denken und zu bemerken, wer dann noch da ist.\n\nDas ist die stärkste und zugleich schwerste Technik. Darum übst du sie mit Cognitus in kleinen Schritten: erst das sichere Zurückkommen, dann die ersten Sekunden ohne Wort, später Minuten. Wer eine bis drei Minuten reine Zeit schafft, erlebt oft die Zurücknahme, einen Schritt heraus aus der Rolle und dem Drama des Alltags.\n\nCognitus ist dein ruhiger Führer. Er erklärt dir jeden Begriff, gibt dir pro Gespräch eine Übung und bleibt in deinem Tempo, auch wenn du noch nie dissoziiert hast.' ),
 		'astralkurs' => array( 'Astralreisen mit Luna', 'Der geführte Kurs, in dem du Schritt für Schritt lernst, deinen Körper zu verlassen und eine Astralreise wirklich zu erleben.', 'Du übst Entspannung, Gedankenstille und Vibration, testest Austrittstechniken und gehst am Ende echte Reisen, live geführt von Luna.',
-			array( array( 'Lernen', 'Acht Klassen mit Lektionen und Trainings mit Check-in.' ), array( 'Reisen', 'Luna führt dich live Schritt für Schritt bis zur Rückkehr.' ), array( 'Festhalten', 'Dein Protokoll zeigt, welche Technik bei dir trägt.' ) ),
+			array( array( 'Lernen', 'Acht Kapitel mit Lektionen und Übungen.' ), array( 'Reisen', 'Luna führt dich live Schritt für Schritt bis zur Rückkehr.' ), array( 'Festhalten', 'Dein Protokoll zeigt, welche Technik bei dir trägt.' ) ),
 			'Astralreise = das Bewusstsein löst sich vom Körper und nimmt von außen wahr. Vibration = ein Summen im Körper vor dem Lösen. Rückkehr-Anker = dein Wort und deine Geste, mit denen du jederzeit sicher zurückkommst.', 'Viele Menschen spüren irgendwann etwas: Schweben beim Einschlafen, Kribbeln, Vibrationen, das Gefühl, neben dem Körper zu sein. Meist geht es vorbei, bevor man weiß, was geschieht.\n\nIn diesem Kurs lernst du, diese Schwelle bewusst zu betreten. Luna führt dich von der sicheren Rückkehr über Entspannung, Gedankenstille und die Vibration bis zu den Austrittstechniken, auch den ungewöhnlicheren. Jede Stufe des Lösens zählt als Ergebnis.\n\nAm Ende steht die geführte Reise: Luna begleitet dich live, Schritt für Schritt, vom Hinlegen bis zur Rückkehr. So wird aus Wissen eine Erfahrung, die du selbst erlebst.' ),
-		'aimind' => array( 'Matrixxer AI Mind', 'Hier stellst du Fragen an das gesammelte Wissen von Nicki und Jonathan aus Blog und Videos. Die Antworten kommen in der Sprache von Matrixxer.', 'Du bekommst schnell eine verständliche Antwort, ohne selbst alle Artikel und Videos durchsuchen zu müssen.',
+		'aimind' => array( 'Matrixxer AI Mind', 'Hier stellst du Fragen an unser gesammeltes Wissen aus Artikeln, Videos und Kursen. Wir antworten dir so, wie wir selbst darüber sprechen.', 'Du bekommst schnell eine verständliche Antwort, ohne selbst alle Artikel und Videos durchsuchen zu müssen.',
 			array( array( 'Fragen', 'Schreib deine Frage in eigenen Worten.' ), array( 'Lesen', 'Du bekommst eine Antwort mit Hinweisen auf die Quellen.' ), array( 'Vertiefen', 'Stell Nachfragen oder öffne die Quelle.' ) ),
 			'' ),
 		'analyse' => array( 'Meine Analyse mit Alma', 'Alma liest, was du freigegeben hast (zum Beispiel Logbuch, Träume, Aspekte), und schreibt dir auf, was darin steckt.', 'Du erkennst Muster, die dir im Alltag entgehen, und siehst deine Entwicklung. Du bekommst höchstens drei Punkte zum Dranbleiben.',
@@ -903,9 +903,16 @@ function mxp_intro_html( $key ) {
 		. ( ! empty( $x[5] ) && 'deepdive' === $key ? '<details class="mxin-dt"><summary>Die Idee dahinter</summary><div class="mxin-id"><p>' . implode( '</p><p>', array_map( 'esc_html', explode( '\n\n', $x[5] ) ) ) . '</p></div></details>' : '' )
 		. '</div>';
 }
+function mxp_aimind_info() {
+	$x = mxp_intro_daten()['aimind']; $h = '';
+	foreach ( $x[3] as $s ) { $h .= '<li><b>' . esc_html( $s[0] ) . ':</b> ' . esc_html( $s[1] ) . '</li>'; }
+	return '<details class="mxw-info"><summary>Worum geht es hier?</summary><p>' . esc_html( $x[1] ) . '</p><p>' . esc_html( $x[2] ) . '</p><ul>' . $h . '</ul></details>'
+		. '<style>.mxw-info{margin:8px 0 0}.mxw-info summary{display:inline-flex;align-items:center;min-height:34px;padding:0 14px;border:1px solid #8a7440;border-radius:999px;color:#ebd38f;-webkit-text-fill-color:#ebd38f;font-size:.85rem;font-weight:700;cursor:pointer;list-style:none}.mxw-info summary::-webkit-details-marker{display:none}.mxw-info summary::after{content:"▾";margin-left:6px}.mxw-info[open] summary::after{content:"▴"}.mxw-info ul{margin:6px 0 0;padding:0 0 0 18px;font-size:.92rem;line-height:1.5;color:#f3ecff}.mxw-info li b{display:inline!important;font-size:inherit!important;margin:0!important;color:#ebd38f!important}</style>';
+}
 // Die Einführung steht über den Bereichen, die als eigene Seite laufen (Alma und Deep Dive zeigen sie in ihrer Bühne)
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
-	$map = array( 'klartraum' => 'luna', 'wissen' => 'aimind' ); // die Analyse hat seit 1.992.0 ihre Einführung im Reiter „So geht’s“
+	$map = array( 'klartraum' => 'luna' ); // AI Mind hat nur noch eine Einleitung: Die Erklärung klappt in der Kopfkachel auf (mxp_aimind_info)
+	// // die Analyse hat seit 1.992.0 ihre Einführung im Reiter „So geht’s“
 	if ( ! is_string( $x ) || ! isset( $map[ $ans ] ) || ! mxp_ok() || false !== strpos( $x, 'noch geschlossen' ) ) { return $x; }
 	// Seit 1.881.2: auf dem Kurs-Reiter von Klartraum mit Luna steht nur der Kurs, ohne die lange Einführung (weniger Scrollen)
 	// Seit 1.914.2: die Einführung steht nur noch auf der Startseite von Klartraum mit Luna, auf allen anderen Reitern (Kurs, Training, Erkenntnisse, Träume deuten) nicht
@@ -1315,27 +1322,30 @@ function mxp_teil_html( $x ) {
 
 // Astralreisen und Dissoziation (seit 1.611.0): drei Kacheln in einer Reihe. Kachel 1 trägt den vorhandenen Inhalt, ist aber für alle gesperrt
 // (Öffnet bald), die Leitung sieht den Inhalt beim Antippen unter den Kacheln. Kachel 2 und 3 öffnen Mitte 2027.
+// Kurs noch nie angefasst? (keine Runde, kein Praxis-Tag in irgendeiner Stufe)
+function mxp_kurs_neu( $stand ) {
+	foreach ( (array) $stand as $s ) { foreach ( (array) $s as $v ) { if ( ! empty( $v ) ) { return false; } } }
+	return true;
+}
 function mxp_bald_html( $reihe, $x ) {
 	$astral = 'astral' === $reihe;
 	$sv = ! $astral && ! empty( $_GET['sv'] );
 	$adm = ! mxp_bald( $astral ? 'astral' : ( $sv ? 'erwachen' : 'dissoziation' ) ); $echt_adm = current_user_can( 'manage_options' ) && $adm; // seit 1.762.0 wieder zu: nur die Leitung (vorher seit 1.731.0 auch Mitglieder) // 1.705.0 „Sich selbst verlernen“ mit Cognitus (Gespräch) ist ein eigener Bereich neben dem Kurs Dissoziation
 	if ( $sv && $adm && function_exists( 'mxew_html' ) ) { return mxew_html(); } // 1.706.0 Erwachen mit Cognitus (Untertitel Sich selbst verlernen): eigener Bereich mit Reitern
-	if ( $astral && $adm && empty( $_GET['alt'] ) && function_exists( 'mxas_html' ) ) { return mxp_intro_html( 'astralkurs' ) . mxas_html(); } // seit 1.744.0 ohne Link zur bisherigen Seite // 1.714.0 Astralreisen mit Luna
+	if ( $astral && $adm && empty( $_GET['alt'] ) && function_exists( 'mxas_html' ) ) { return mxas_html(); } // seit 1.744.0 ohne Link zur bisherigen Seite // 1.714.0 Astralreisen mit Luna
 	if ( ! $astral && ! $sv && $adm && empty( $_GET['alt'] ) && function_exists( 'mxdz_html' ) ) { return mxdz_html(); } // 1.713.0 geführter Kurs Dissoziation mit Cognitus statt der drei Kacheln
 	$titel = $astral ? 'Astralreisen' : ( $sv ? 'Erwachen mit Cognitus' : 'Dissoziation' );
 	$ico = $astral ? '🚀' : ( $sv ? '🪞' : '🌀' );
 	$k = array(
 		array( $titel, 'Öffnet bald', 1 ),
-		$astral ? array( 'Astrale Nächte', 'Öffnet bald', 0 ) : array( '', 'Öffnet bald', 0 ),
-		array( '', 'Öffnet bald', 0 ),
 	);
-	if ( $sv ) { $k = array( $k[0] ); } // Erwachen mit Cognitus: nur eine Karte, kein Platz für weitere
+	if ( $astral ) { $k[] = array( 'Astrale Nächte', 'Öffnet bald', 0 ); } // nur Karten mit Namen, keine leeren Plätze
 	$lock = '<svg class="mxpb-s" viewBox="0 0 24 24" fill="none" stroke="#ebd38f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 	$h = ( $sv && $adm ? mxp_intro_html( 'dissoziation' ) : '' ) . '<style>'
 		. '.mxpb{box-sizing:border-box;margin:0 0 16px;padding:14px;border-radius:22px;background:#0b0818;border:1.5px solid #8a7440;color:#fff}.mxpb *{box-sizing:border-box}'
 		. '.mxpb .mxpb-g{margin:0 0 12px;text-align:left}.mxpb .mxpb-g small{display:block;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#ebd38f}.mxpb .mxpb-g h2{margin:3px 0 0;font-size:1.35rem;line-height:1.2;color:#fff}'
 		. '.mxpb .mxpb-r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}'
-		. '.mxpb .mxpb-r.e1{grid-template-columns:1fr}'
+		. '.mxpb .mxpb-r.e1{grid-template-columns:1fr}.mxpb .mxpb-r.e2{grid-template-columns:repeat(2,minmax(0,1fr))}'
 		. '.mxpb .mxpb-k{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:170px;padding:16px 10px;border-radius:18px;background:linear-gradient(180deg,#171030,#0b0818);border:1px solid #8a7440;box-shadow:0 0 18px rgba(217,185,95,.12);color:#fff;text-align:center;font:inherit;cursor:default;width:100%}'
 		. '.mxpb button.mxpb-k{cursor:pointer}.mxpb .mxpb-k b{display:block;font-size:1.15rem;line-height:1.2;color:#fff;-webkit-text-fill-color:#fff}.mxpb .mxpb-k em{display:block;font-style:normal;font-size:.9rem;font-weight:700;color:#ebd38f;-webkit-text-fill-color:#ebd38f}.mxpb .mxpb-s{width:26px;height:26px}'
 		. '.mxpb .mxpb-k.an{border-color:#d9b95f;box-shadow:0 0 22px rgba(217,185,95,.35)}'
@@ -1343,7 +1353,7 @@ function mxp_bald_html( $reihe, $x ) {
 		. '.mxpb .mxpb-h{display:none;margin:12px 0 0;padding:14px 16px;border-radius:16px;background:#e4dcf8;color:#241a52;font-weight:700;text-align:center}.mxpb .mxpb-h.an{display:block}'
 		. '.mxpb .mxpb-in{display:none;margin:12px 0 0;padding:14px;border-radius:16px;background:#e4dcf8;color:#241a52}.mxpb .mxpb-in.an{display:block}.mxpb .mxpb-in *{color:#241a52}.mxpb .mxpb-in h2,.mxpb .mxpb-in h3{color:#6a4f10}.mxpb .mxpb-in .mxk-btn,.mxpb .mxpb-in a.mxk-btn{color:#1a1405}'
 		. '@media(max-width:700px){.mxpb{padding:10px}.mxpb .mxpb-r{gap:6px}.mxpb .mxpb-k{min-height:132px;padding:12px 4px;gap:6px;border-radius:14px}.mxpb .mxpb-k b{font-size:.88rem}.mxpb .mxpb-k em{font-size:.74rem}.mxpb .mxpb-s{width:20px;height:20px}.mxpb .mxpb-i{font-size:1.5rem}}'
-		. '</style><div class="mxpb"><div class="mxpb-g"><small>🧭 Im Mentor Portal</small><h2>' . $ico . ' ' . esc_html( $titel ) . '</h2></div><div class="mxpb-r' . ( $sv ? ' e1' : '' ) . '">';
+		. '</style><div class="mxpb"><div class="mxpb-g"><small>🧭 Im Mentor Portal</small><h2>' . $ico . ' ' . esc_html( $titel ) . '</h2></div><div class="mxpb-r e' . count( $k ) . '">';
 	foreach ( $k as $i => $c ) {
 		$in = ( 0 === $i ? '<span class="mxpb-i" aria-hidden="true">' . $ico . '</span>' : '' ) . ( '' !== $c[0] ? '<b>' . esc_html( $c[0] ) . '</b>' : '' ) . $lock . '<em>' . esc_html( $c[1] ) . '</em>';
 		$h .= 0 === $i ? '<button type="button" class="mxpb-k" data-mxpb="1" aria-expanded="false">' . $in . '</button>' : '<div class="mxpb-k">' . $in . '</div>';

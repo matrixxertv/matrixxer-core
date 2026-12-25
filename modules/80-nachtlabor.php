@@ -531,7 +531,7 @@ function mxnl_traum_teil( $teil, $von ) {
 // Alte Adresse ?ansicht=traum leitet ins Nachtlabor (oder in den Klartraum-Unterricht) um, damit alle Links und Formulare weiter passen
 add_action( 'template_redirect', function () {
 	if ( ! is_user_logged_in() || ! function_exists( 'mxco_is_page' ) || ! mxco_is_page() || 'traum' !== sanitize_key( wp_unslash( $_GET['ansicht'] ?? '' ) ) ) { return; }
-	// Ohne weitere Angaben (Mail am Morgen, Tagesritual): die neue Ansicht mit geöffnetem Traum-Formular (seit 1.1009.0)
+	// Ohne weitere Angaben (Mail am Morgen, Tagesritual): die neue Ansicht mit geöffnetem Traum-Formular (seit 1.1011.0)
 	if ( 'kt' !== mxnl_von() && function_exists( 'mxnn_ok' ) && mxnn_ok() && function_exists( 'mxnn_url' ) && ! array_diff( array_keys( $_GET ), array( 'ansicht', 'app' ) ) ) { wp_safe_redirect( mxnn_url( array( 'nn' => 'neu' ) + ( isset( $_GET['app'] ) ? array( 'app' => sanitize_key( wp_unslash( $_GET['app'] ) ) ) : array() ) ) ); exit; }
 	$m = sanitize_key( wp_unslash( $_GET['meld'] ?? '' ) ); $teil = in_array( $m, array( 'vorsatz', 'vgeloescht', 'vart', 'vleer' ), true ) ? 'intention' : ( 'geloescht' === $m ? 'tools' : 'traum' );
 	$rest = array(); foreach ( $_GET as $k => $v ) { if ( ! in_array( $k, array( 'ansicht', 'n', 'v' ), true ) && is_scalar( $v ) ) { $rest[ sanitize_key( $k ) ] = sanitize_text_field( wp_unslash( $v ) ); } }

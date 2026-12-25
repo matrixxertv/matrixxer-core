@@ -1408,7 +1408,8 @@ function mxkt_weiter_ziel( $it ) {
 function mxkt_weiter_knopf( $it ) {
 	$z = mxkt_weiter_ziel( $it );
 	$gl = esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $z['id'] ) ) );
-	return '<a class="mxk-btn mxst-go" href="' . $gl . '">▶ Weitermachen mit ' . esc_html( mxkt_name() ) . ( ! empty( $z['titel'] ) ? '<small class="mxst-gs">' . esc_html( $z['titel'] ) . '</small>' : '' ) . '</a>';
+	$neu = ! array_filter( (array) ( mxkt_prog()['done'] ?? array() ) ) && ! mxkt_chat( $z['id'] ); // noch nichts gelesen: „Beginnen“ statt „Weitermachen“
+	return '<a class="mxk-btn mxst-go" href="' . $gl . '">▶ ' . ( $neu ? 'Beginnen' : 'Weitermachen' ) . ' mit ' . esc_html( mxkt_name() ) . ( ! empty( $z['titel'] ) ? '<small class="mxst-gs">' . esc_html( $z['titel'] ) . '</small>' : '' ) . '</a>';
 }
 
 function mxkt_schritt_html( $it, $kompakt = false ) {
