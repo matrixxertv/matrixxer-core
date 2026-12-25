@@ -445,7 +445,8 @@ function mxqe_js() {
   var n=nOffen(),sb=btn(n?"mxqe-pr":"mxqe-gh",n?"📋 Noch zu ergänzen ("+n+")":"📋 Meine Schnelleinträge");sb.onclick=function(){zeigeSammel()};FU.appendChild(sb)};
  // Zusatzfeld je Art (Aspekt, Art des Traums, Art des Reality Switch, Art der Wahrnehmung)
  var zusatz=function(box,a){var w=(C.wahl||{})[a];if(!w||!w.length)return null;
-  if(a==="asp")return {k:"w",s:wahlFeld(box,"Wer ist gerade am Steuer?",w,"","Aspekt wählen …")};
+  if(a==="asp"){var fx=el("div","");box.appendChild(fx);var sa=wahlFeld(box,"Wer ist gerade am Steuer?",w,"","Aspekt wählen …"); // seit 1.1016.0 darüber: Aspekt per Gefühl finden (modules/154-aspekt-finden.php)
+   if(window.mxaf)window.mxaf.bau(fx,{pick:function(x){var da=Array.prototype.some.call(sa.options,function(q){return q.value===x});if(!da)return false;sa.value=x;try{sa.dispatchEvent(new Event("change"))}catch(z){}}});return {k:"w",s:sa}}
   if(a==="traum"||a==="hyp")return {k:"ta",s:wahlFeld(box,"Was war es?",w,w[0][0],null)};
   if(a==="rs")return {k:"ak",s:wahlFeld(box,"Welche Art?",w,w[0][0],null)};
   if(a==="wahr")return {k:"u",s:wahlFeld(box,"Art der Wahrnehmung",w.slice(1),"",w[0][1])};

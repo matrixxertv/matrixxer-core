@@ -140,6 +140,7 @@ function mxsa_html( $uid ) {
    if(ST){s.appendChild(el("b","","Heute: "+ikon(ST.w)+" "+kn(ST.w)));s.appendChild(el("small","","seit "+ST.z+" Uhr · Tippe einen anderen Aspekt an, um ihn zu tauschen."))}
    else{s.appendChild(el("b","","Noch nicht festgelegt"));s.appendChild(el("small","","Mit welchem Aspekt bist du in den Tag gestartet? Ein Tipp genügt."))}
    W.appendChild(s);
+   var AF=null;if(window.mxaf)AF=window.mxaf.bau(W,{pick:function(x){setz(x)},root:W}); // seit 1.1016.0: Aspekt per Gefühl finden (modules/154-aspekt-finden.php)
    if(Object.keys(INT).length){var sw=el("div","mxsa-sw");[[0,"🎭 Aspekt"],[1,"✦ Integrierte Seite"]].forEach(function(q){var b=btn(!!q[0]===intS?"on":"",q[1]);b.onclick=function(){if(!!q[0]===intS)return;intS=!!q[0];try{localStorage.setItem("mxbn_int",intS?"1":"0")}catch(z){}var m=ms.textContent,f=/ f$/.test(ms.className);zeichne();meld(m,f)};sw.appendChild(b)});
     W.appendChild(sw);W.appendChild(el("p","mxsa-ish",intS?"Derselbe Aspekt, erkannt und bewusst am Steuer. Er zählt beim Aspekt mit.":"Die Seite, die unbewusst steuert und eine Angst tarnt."))}
    var g=el("div","mxsa-g");A12.forEach(function(a){var x=intS&&INT[a[0]]?INT[a[0]][0]:a[0],b=btn("mxsa-ak"+(x!==a[0]?" int":"")+(ST&&ST.w===x?" on":""),"");b.appendChild(el("i","",ikon(a[0])));b.appendChild(el("span","",kn(x)));
