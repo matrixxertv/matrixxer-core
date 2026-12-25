@@ -549,8 +549,8 @@ function mxtg_ch_quellen() {
 			if ( ! function_exists( 'mxax_t' ) ) { return 0; } global $wpdb; $n = 0;
 			foreach ( array( 'post', 'antw' ) as $t ) { $n += (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxax_t( $t ) . ' WHERE geloescht IS NULL AND DATE(datum)>=%s AND DATE(datum)<=%s' . ( $uid ? ' AND user_id=%d' : '' ), $uid ? array( $a, $b, $uid ) : array( $a, $b ) ) ); }
 			return $n; } ),
-		'aspekt'    => array( 'name' => 'Aspektwechsel', 'icon' => '🎭', 'einheit' => 'Aspektwechsel', 'url' => function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'beobachter' ) ) : '', 'n' => $ereignis( 'aspekt' ) ),
-		'rswitch'   => array( 'name' => 'Reality Switch', 'icon' => '🔀', 'einheit' => 'Reality Switches', 'url' => function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'beobachter' ) ) : '', 'n' => $ereignis( 'rswitch' ) ),
+		'aspekt'    => array( 'name' => 'Aspektwechsel', 'icon' => '🎭', 'einheit' => 'Aspektwechsel', 'url' => function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'selbsterkenntnis' ) ) : '', 'n' => $ereignis( 'aspekt' ) ),
+		'rswitch'   => array( 'name' => 'Reality Switch', 'icon' => '🔀', 'einheit' => 'Reality Switches', 'url' => function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'matrix' ) ) : '', 'n' => $ereignis( 'rswitch' ) ),
 		'satz'      => array( 'name' => 'Tragender Satz', 'icon' => '🌟', 'einheit' => 'Tage mit tragendem Satz', 'url' => '', 'n' => $ereignis( 'satz' ) ),
 		'intention' => array( 'name' => 'Intention für die Nacht', 'icon' => '🎯', 'einheit' => 'gesetzte Intentionen', 'url' => $nl, 'n' => function ( $uid, $a, $b ) {
 			if ( ! function_exists( 'mxz_t' ) ) { return 0; } global $wpdb;

@@ -220,4 +220,12 @@ $q106 = (string) file_get_contents( dirname( __DIR__ ) . '/modules/106-beobachte
 pruefe( false !== strpos( $q106, "if ( 'lis' === \$o )" ) && false !== strpos( $q106, "\$r['gsl'] = mxbn_gs_kurz();" ) && false !== strpos( $q106, 'if(d.gsl)C.gsl=d.gsl;' ), 'Neuer Glaubenssatz erscheint sofort ohne Neuladen' );
 pruefe( false !== strpos( $q106, '"📖 Meine Einträge"' ) && false !== strpos( $q106, 'trListe(lz9)' ), 'Karten Trigger, Glaubenssätze, Widerstände: Reiter Meine Einträge' );
 
+// seit 1.1010.0: die alte Beobachter-Seite leitet weiter, die drei Teile stehen in Selbsterkenntnis
+if ( ! function_exists( 'sanitize_key' ) ) { function sanitize_key( $s ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $s ) ); } }
+if ( ! function_exists( 'sanitize_text_field' ) ) { function sanitize_text_field( $s ) { return trim( strip_tags( (string) $s ) ); } }
+if ( ! function_exists( 'wp_unslash' ) ) { function wp_unslash( $s ) { return $s; } }
+pruefe( array( 'ansicht' => 'selbsterkenntnis' ) === mxbn_weiter_ziel( array( 'ansicht' => 'beobachter' ) ) && array( 'ansicht' => 'matrix' ) === mxbn_weiter_ziel( array( 'ansicht' => 'beobachter', 'bn' => 'rs' ) ), 'Alte Beobachter-Seite leitet nach Selbsterkenntnis bzw. Matrix & Realität weiter' );
+pruefe( null === mxbn_weiter_ziel( array( 'ansicht' => 'beobachter', 'alt' => '1' ) ) && null === mxbn_weiter_ziel( array( 'ansicht' => 'beobachter', 'tab' => 'aspekte' ) ) && null === mxbn_weiter_ziel( array( 'ansicht' => 'selbsterkenntnis' ) ), 'Bisherige Ansicht (alt, tab) und andere Seiten bleiben' );
+pruefe( array( 'ansicht' => 'selbsterkenntnis', 'x' => 'y' ) === mxbn_weiter_ziel( array( 'ansicht' => 'beobachter', 'x' => 'y' ) ), 'Weitere Angaben in der Adresse bleiben beim Weiterleiten' );
+pruefe( false !== strpos( $q106, 'bw.onclick=schicken;sxw.appendChild(zs);sxw.appendChild(bw);' ) && false !== strpos( $q106, '  var plan=J.plan||[];' ) && false !== strpos( $q106, '  var ue=J.ue;if(ue){' ), 'Selbsterkenntnis: Die zwei Seiten, Bewusst wählen, Heute bewusst gewählt und Übung der Woche' );
 echo $fehler ? count( $fehler ) . " FEHLER von $zahl:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Beobachter neu, $zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
