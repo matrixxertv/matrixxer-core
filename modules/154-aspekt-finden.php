@@ -124,11 +124,29 @@ function mxaf_vorschlag( $t ) {
 	$alt = isset( $sc[1] ) && $sc[1]['n'] >= max( 1, $top['n'] - 1 ) ? mxaf_paket( $sc[1]['a'], $sc[1]['s'], '' ) : null;
 	return array( 'v' => mxaf_paket( $top['a'], $top['s'], $g ), 'alt' => $alt, 'lern' => count( $lern ) > 1 || $alt ? $lern : array(), 'q' => 'tab' );
 }
+// Gegenpol (seit 1.1022.0): je Aspekt kurz, wie man zur integrierten Seite kommt (w) und wie man dort bleibt (b). Aus Sicht von Nicki & Jonathan, von Nicki freigegeben.
+function mxaf_gegenpol( $nr ) {
+	$g = array(
+		1 => array( 'Atme tief in den Bauch und frag dich, ob die Gefahr jetzt wirklich da ist. Danke der Angst für die Auskunft und entscheide du, was du tust.', 'Lass dir Auskunft geben, aber entscheide immer selbst.' ),
+		2 => array( 'Halte kurz inne und fühl den Schmerz unter der Wut. Dann sag klar, wo deine Grenze ist, ruhig statt laut.', 'Fühl zuerst, dann setz deine Grenze mit ruhiger Kraft.' ),
+		3 => array( 'Nimm deinen Schmerz ernst und frag dich, was du jetzt brauchst. Gib es dir selbst, statt darauf zu warten, dass es jemand anderes tut.', 'Sorg weiter gut für dich und bleib der Schöpfer deiner Lage.' ),
+		4 => array( 'Hör auf, gegen die Schwere zu kämpfen, und geh bewusst nach innen. Frag dich, was gehen darf, und lass es los.', 'Nutze die Stille als Einkehr, nicht als Flucht.' ),
+		5 => array( 'Frag dich, ob du gerade aus Fülle gibst oder um etwas zu bekommen. Spür deine eigene Grenze und gib nur, was du gern gibst.', 'Bleib offen und behalte deine eigenen Grenzen im Blick.' ),
+		6 => array( 'Halte an und frag dich, wofür du das gerade tust. Leg selbst fest, wann es genug ist, und gönn dir dann die Pause.', 'Setz um, was dir wichtig ist, und bestimme du den Feierabend.' ),
+		7 => array( 'Frag dich, ob dein Körper wirklich Ruhe braucht oder ob du gerade etwas ausweichst. Ruh dich bewusst aus oder fang mit einem kleinen ersten Schritt an.', 'Gönn dir bewusst Ruhe und sag klar Nein, wo es nötig ist.' ),
+		8 => array( 'Sag dir: Fehler gehören zum Lernen. Gib ihn offen zu, bitte um Hilfe, wenn du sie brauchst, und bleib neugierig.', 'Bleib mit Anfängergeist dabei, Fehler dürfen sein.' ),
+		9 => array( 'Frag dich, ob du gerade etwas überspielst. Schau kurz ehrlich hin, dann darf die Leichtigkeit bleiben.', 'Genieß die Leichtigkeit, ohne die Wahrheit wegzulachen.' ),
+		10 => array( 'Hör kurz auf zu denken und spür in deinen Körper, was gerade da ist. Ordne erst danach, was du gefühlt hast.', 'Fühl zuerst, dann ordne.' ),
+		11 => array( 'Frag dich, für wen du dich gerade zeigst. Steh zu dir, auch ohne Applaus, und spür deinen Wert von innen.', 'Zeig dich, ohne Applaus zu brauchen.' ),
+		12 => array( 'Beschreib, was ist, statt es zu bewerten. Frag dich, ob du gerade prüfst oder richtest, auch über dich selbst.', 'Unterscheide klar und beschreibe, was ist, statt zu urteilen.' ),
+	);
+	return $g[ (int) $nr ] ?? array( '', '' );
+}
 // Alles, was die Karte zu einem Vorschlag zeigt
 function mxaf_paket( $a, $s, $g ) {
 	$x = '' !== $a && function_exists( 'mxha_get' ) ? mxha_get( $a ) : null;
 	return array( 'w' => mxaf_wert( $a, $s ), 'a' => (string) $a, 'ad' => mxaf_dativ( $a ), 's' => $s, 'n' => mxaf_label( $a, $s ), 'g' => (string) $g,
-		'in' => $x ? (string) ( $x['in'] ?? '' ) : '', 'is' => $x ? (string) ( $x['is'] ?? '' ) : '', 'em' => $x ? (string) ( $x['em'] ?? '' ) : '', 'ha' => $x ? (string) ( $x['ha'] ?? '' ) : '', 'fr' => $x ? (string) ( $x['fr'] ?? '' ) : '' );
+		'in' => $x ? (string) ( $x['in'] ?? '' ) : '', 'is' => $x ? (string) ( $x['is'] ?? '' ) : '', 'em' => $x ? (string) ( $x['em'] ?? '' ) : '', 'ha' => $x ? (string) ( $x['ha'] ?? '' ) : '', 'fr' => $x ? (string) ( $x['fr'] ?? '' ) : '', 'gp' => $x ? mxaf_gegenpol( (int) $x['nr'] ) : array( '', '' ) );
 }
 
 add_action( 'wp_ajax_mxaf', function () {
@@ -157,7 +175,8 @@ function mxaf_html() {
 	. '.mxaf-v b{display:block;font-size:15.5px;font-weight:800;line-height:1.25}.mxaf-v small{display:block;margin-top:2px;font-size:12.5px;color:#6b5a35}'
 	. '.mxaf-g{margin:8px 0 0;font-size:14px}.mxaf-ln{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#f6efe0;font-size:13.5px}.mxaf-ln b{display:block;font-size:12.5px;color:#4a3d12;margin:0 0 2px}'
 	. '.mxaf-tip{margin:8px 0 0;font-size:13.5px;color:#3b3220}'
-	. '.mxaf-w{margin:6px 0 0;font-size:13.5px}.mxaf-w summary{cursor:pointer;font-weight:800;color:#6b5418;min-height:32px;display:flex;align-items:center}.mxaf-w p{margin:4px 0 0}'
+	. '.mxaf-w{margin:6px 0 0;font-size:13.5px}.mxaf-w summary{cursor:pointer;list-style:none;font-weight:800;color:#6b5418;min-height:32px;display:flex;align-items:center;gap:6px}.mxaf-w summary::-webkit-details-marker{display:none}.mxaf-w summary::after{content:"\\25BE";color:#6b5418}.mxaf-w[open]>summary::after{content:"\\25B4"}'
+	. '.mxaf-gp{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#f1e1b0;border:1px solid #cfae62;color:#1f1a14;font-size:14px;line-height:1.45}.mxaf-gp b{display:block;font-size:14.5px;font-weight:800;color:#3a2c08}.mxaf-gp p{margin:4px 0 0}.mxaf-gp .mxaf-gpi{font-style:italic}.mxaf-w p{margin:4px 0 0}'
 	. '.mxaf-bt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}.mxaf-bt button{min-height:42px;margin:0;padding:0 10px;border-radius:999px;font-size:14px;font-weight:800;border:1.5px solid #b8902f}'
 	. '.mxaf-ok{background:linear-gradient(135deg,#f6dc8c,#dcb04a);color:#2a1c00}.mxaf-no{background:#fff;color:#3a2c08}'
 	. '.mxaf-alt{display:block;width:100%;min-height:38px;margin:8px 0 0;padding:0 12px;border-radius:12px;border:1px dashed #c9a14a;background:transparent;color:#3a2c08;font-size:13.5px;font-weight:700;text-align:left}'
@@ -180,6 +199,7 @@ function mxaf_html() {
   var zeig=function(d,v){E.innerHTML="";E.hidden=false;markiere(o.root,v);var k=el("div","mxaf-v"+(v.s==="i"?" int":"")),t=el("div","");k.appendChild(el("i","",ikon(v.s==="b"?"beobachter":v.a)));
    t.appendChild(el("b","",v.s==="i"?"✦ "+v.in:(v.s==="b"?"Beobachter":v.a)));t.appendChild(el("small","",v.s==="i"?"Integrierte Seite vom "+(v.ad||v.a):(v.s==="b"?"Kein Aspekt: du schaust von oben zu":"Die Seite, die unbewusst steuert")));k.appendChild(t);E.appendChild(k);
    if(v.g)E.appendChild(el("p","mxaf-g",v.g));
+   if(v.s!=="b"&&v.in&&v.gp&&(v.gp[0]||v.gp[1])){var gp=el("div","mxaf-gp");if(v.s==="i"){gp.appendChild(el("b","","✦ Du bist schon auf der integrierten Seite"));if(v.gp[1])gp.appendChild(el("p","","So bleibst du dort: "+v.gp[1]))}else{gp.appendChild(el("b","","✦ Gegenpol: "+v.in));if(v.is)gp.appendChild(el("p","mxaf-gpi",v.is));if(v.gp[0])gp.appendChild(el("p","","So kommst du hin: "+v.gp[0]))}E.appendChild(gp)} // seit 1.1022.0
    if((d.lern||[]).length){var ln=el("div","mxaf-ln");ln.appendChild(el("b","","So ordnen sich deine Worte ein"));ln.appendChild(document.createTextNode(d.lern.map(function(x){return x[0]+" → "+x[1]}).join(" · ")));E.appendChild(ln)}
    if(v.s!=="b"&&(v.em||v.ha||v.fr)){var w=el("details","mxaf-w"),sm=el("summary","","🔍 Woran du ihn erkennst");w.appendChild(sm);if(v.em)w.appendChild(el("p","","💭 Gefühle: "+v.em));if(v.ha)w.appendChild(el("p","","🏃 Handlungen: "+v.ha));if(v.s==="i"&&v.is)w.appendChild(el("p","","✦ "+v.in+": "+v.is));if(v.fr)w.appendChild(el("p","","❓ Frag dich: "+v.fr));E.appendChild(w)}
    E.appendChild(el("p","mxaf-tip","💡 Schau selbst nach, ob es passt. Wer seinen Aspekt selbst erkennt, ist schon der Beobachter."));
