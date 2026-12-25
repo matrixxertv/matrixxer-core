@@ -712,7 +712,7 @@ function mxln_woche( $uid ) {
 	if ( ! function_exists( 'mxco_stand' ) || ! function_exists( 'mxco_weeks' ) ) { return (object) array(); }
 	$st = mxco_stand( $uid ); $wk = mxco_weeks(); $w = min( count( $st ), count( $wk ) ); if ( $w < 1 || ! isset( $wk[ $w ] ) ) { return (object) array(); }
 	global $wpdb; $r = $wpdb->get_row( $wpdb->prepare( 'SELECT text, geteilt FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d AND woche=%d AND tag=%s', $uid, $w, mxco_heute( $uid ) ) );
-	return array( 'w' => $w, 't' => (string) $wk[ $w ]['titel'], 'tx' => $r ? (string) $r->text : '', 'ge' => ( $r && $r->geteilt ) ? 1 : 0, 'ok' => $r ? 1 : 0, 'sh' => function_exists( 'mxco_teilen_std' ) && mxco_teilen_std() ? 1 : 0 );
+	return array( 'w' => $w, 't' => (string) $wk[ $w ]['titel'], 'au' => trim( wp_strip_all_tags( (string) ( $wk[ $w ]['aufgabe'] ?? '' ) ) ), 'fr' => trim( wp_strip_all_tags( (string) ( $wk[ $w ]['frage'] ?? '' ) ) ), 'im' => trim( wp_strip_all_tags( (string) ( $wk[ $w ]['impuls'] ?? '' ) ) ), 'tx' => $r ? (string) $r->text : '', 'ge' => ( $r && $r->geteilt ) ? 1 : 0, 'ok' => $r ? 1 : 0, 'sh' => function_exists( 'mxco_teilen_std' ) && mxco_teilen_std() ? 1 : 0 );
 }
 function mxln_woche_save( $uid ) {
 	if ( ! function_exists( 'mxco_stand' ) ) { return 'Das hat nicht geklappt.'; } $st = mxco_stand( $uid ); $w = (int) ( $_POST['w'] ?? 0 );
