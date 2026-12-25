@@ -43,6 +43,8 @@ $t0 = microtime( true ); $top = mxwb_vergleiche( array( $vz( 1 ), $vz( 2 ), $vz(
 if ( $voll > 9999 ) { echo 'Vergleich: ' . round( $dt, 1 ) . ' s, Speicher ' . round( memory_get_peak_usage() / 1048576 ) . " MB (mit Testdaten)\n"; }
 pruefe( 7 === count( $top ), 'Jede Suchfrage hat Treffer' ); foreach ( $top as $a => $t ) { foreach ( array( 'app', 'yt', 'art' ) as $c ) { pruefe( count( $t[ $c ] ) > 0 && ( key( $t[ $c ] ) % 8 ) === $a + 1, "Suchfrage $a: bester Treffer in $c passt" ); } }
 $GLOBALS['IDX'] = array();
+// Eintrag in modules.php
+foreach ( require __DIR__ . '/../modules.php' as $mod ) { pruefe( isset( $mod['type'], $mod['on'] ), 'modules.php: type oder on fehlt bei ' . ( $mod['slug'] ?? '?' ) ); }
 // Freigabe
 $GLOBALS['MXT_ADMIN'] = false; pruefe( ! mxwb_an(), 'Käufer behalten zuerst den alten Stand' ); $GLOBALS['MXT_OPT']['mxwb_offen'] = 1; pruefe( mxwb_an(), 'Freigabe wirkt' );
 echo $fehler ? "\nFEHLER (" . count( $fehler ) . "):\n- " . implode( "\n- ", array_slice( $fehler, 0, 25 ) ) . "\n" : "\nALLES OK ($zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );

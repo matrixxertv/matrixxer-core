@@ -2,12 +2,12 @@
 /**
  * Plugin Name: Matrixxer Core
  * Description: Alle eigenen Matrixxer-Funktionen an einem Ort: Module mit Uebersicht, Schalter, eigene Module (PHP/CSS) und Zugangsdaten.
- * Version: 1.1023.0
+ * Version: 1.1023.1
  * Author: Matrixxer
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'MXC_VERSION', '1.1023.0' ); // gleich wie 'Version:' oben
+define( 'MXC_VERSION', '1.1023.1' ); // gleich wie 'Version:' oben
 define( 'MXC_FILE', __FILE__ );
 define( 'MXC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MXC_CUSTOM_DIR', WP_CONTENT_DIR . '/mxc-custom/' );
@@ -76,7 +76,7 @@ function mxc_modules() {
 
 // Bereiche des bezahlten Mentor Portals (und ihre Grundlagen). Sie bleiben immer an: Ein einzelner Fehler, zum Beispiel mitten in einem Update, schaltete sie bisher dauerhaft und still ab (so war es bei Ruhepol).
 function mxc_portal_module() {
-	return array( 'traumdeutung', 'uebungsreihen', 'ai-mind-kern', 'wissen', 'transformation', 'alma-training', 'wandel-flex', 'alma-erkl', 'alma-basis', 'alma-schwer', 'alma-verstehen', 'alma-themen', 'alma-alltag', 'transformation-weg', 'beobachter', 'analyse', 'alma-thema', 'entwicklung', 'wandel-tage', 'portal', 'aspekt-analyse', 'selbsterkenntnis', 'durchlauf-ki', 'academy', 'beobachter-neu', 'gespraechspakete', 'alma-buehne', 'erwachen', 'dissoziation-kurs', 'dissoziation-uebungen', 'astral-luna', 'astral-nacht', 'cognitus', 'portal-start', 'melden', 'dd-nachpruefung', 'experiment', 'anfaelligkeit', 'privatsphaere', 'alma-grundkurs', 'hauptaspekte', 'lehrplan-ueberschriften', 'erwachen-seelenspiegel' );
+	return array( 'traumdeutung', 'uebungsreihen', 'ai-mind-kern', 'wissen', 'ai-mind-tiefe', 'transformation', 'alma-training', 'wandel-flex', 'alma-erkl', 'alma-basis', 'alma-schwer', 'alma-verstehen', 'alma-themen', 'alma-alltag', 'transformation-weg', 'beobachter', 'analyse', 'alma-thema', 'entwicklung', 'wandel-tage', 'portal', 'aspekt-analyse', 'selbsterkenntnis', 'durchlauf-ki', 'academy', 'beobachter-neu', 'gespraechspakete', 'alma-buehne', 'erwachen', 'dissoziation-kurs', 'dissoziation-uebungen', 'astral-luna', 'astral-nacht', 'cognitus', 'portal-start', 'melden', 'dd-nachpruefung', 'experiment', 'anfaelligkeit', 'privatsphaere', 'alma-grundkurs', 'hauptaspekte', 'lehrplan-ueberschriften', 'erwachen-seelenspiegel' );
 }
 function mxc_is_on( $mod ) {
 	if ( in_array( $mod['slug'] ?? '', mxc_portal_module(), true ) ) { return true; }
