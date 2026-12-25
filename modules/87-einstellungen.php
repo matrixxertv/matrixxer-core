@@ -104,7 +104,14 @@ function mxse_zk_w() { return preg_replace( '/[^a-z0-9_]/', '', strtolower( (str
 // Reiter Zähler-Karte: welche Zähler in der Zähler-Karte und in der Leiste oben stehen
 add_action( 'admin_post_mxse_zk', function () {
 	if ( ! is_user_logged_in() ) { wp_die( 'Bitte melde dich an.' ); } check_admin_referer( 'mxse_zk' ); $uid = get_current_user_id(); $w = mxse_zk_w();
-	if ( function_exists( 'mxa_zk_alle' ) && isset( mxa_zk_alle( $uid )[ $w ] ) ) { $aus = mxa_zk_aus( $uid ); if ( empty( $_POST['an'] ) ) { $aus[ $w ] = 1; } else { unset( $aus[ $w ] ); } update_user_meta( $uid, 'mxa_zk_aus', array_keys( $aus ) ); }
+	// seit 1.1025.1: mit Sperre, damit schnell hintereinander geschaltete Zähler sich nicht gegenseitig überschreiben (vorher ging dabei ein Schalter verloren)
+	if ( function_exists( 'mxa_zk_alle' ) && isset( mxa_zk_alle( $uid )[ $w ] ) ) {
+		$sp = 'mxse_zk_sperre_' . (int) $uid; $hat = false;
+		for ( $i = 0; $i < 40; $i++ ) { if ( add_option( $sp, time(), '', 'no' ) ) { $hat = true; break; } if ( (int) get_option( $sp, 0 ) < time() - 10 ) { delete_option( $sp ); } usleep( 100000 ); }
+		wp_cache_delete( $uid, 'user_meta' );
+		$aus = mxa_zk_aus( $uid ); if ( empty( $_POST['an'] ) ) { $aus[ $w ] = 1; } else { unset( $aus[ $w ] ); } update_user_meta( $uid, 'mxa_zk_aus', array_keys( $aus ) );
+		if ( $hat ) { delete_option( $sp ); }
+	}
 	mxse_zk_zurueck( 'karte' );
 } );
 // Reiter Mein Tag: ob der Zähler als Punkt in „Mein Tag“ steht
@@ -733,7 +740,7 @@ function erste(){var g=w.querySelector(".mxse-g:not([hidden])[data-erste]");if(g
 w.addEventListener("click",function(e){var b=e.target.closest("button[data-k]");if(b&&w.contains(b)){auf(b.getAttribute("data-k"));return}if(e.target.closest(".mxse-x")||e.target===ov){zu()}});
 w.querySelectorAll(".mxse-tabs button").forEach(function(b){b.addEventListener("click",function(){var t=b.getAttribute("data-tab");w.querySelectorAll(".mxse-tabs button").forEach(function(x){var on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false")});w.querySelectorAll(".mxse-g[data-tab],.mxse-st[data-tab]").forEach(function(g){g.hidden=g.getAttribute("data-tab")!==t});if(breit())erste()})});w.addEventListener("click",function(e){var a=e.target.closest?e.target.closest(".mxse-gad a.mxap-k"):null;if(a)auf("admin")});w.addEventListener("click",function(e){var b=e.target.closest?e.target.closest(".mxse-zt button"):null;if(!b)return;var t=b.getAttribute("data-zt"),p=b.closest(".mxse-p");p.querySelectorAll(".mxse-zt button").forEach(function(x){var on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false")});p.querySelectorAll(".mxse-zp").forEach(function(x){x.hidden=x.getAttribute("data-zt")!==t})});document.addEventListener("keydown",function(e){if("Escape"===e.key&&!ov.hidden)zu()});
 // Formulare, die nur aus Schaltern bestehen, speichern sofort (ohne Knopf)
-function senden(f,dann){fetch(f.getAttribute("action")||location.href,{method:"POST",body:new FormData(f),credentials:"same-origin"}).then(function(r){if(!r.ok)throw 0;toast("✓ Gespeichert");if(dann)dann()}).catch(function(){toast("Das hat nicht geklappt. Bitte versuche es noch einmal.",1)})}
+var SQ=Promise.resolve();function senden(f,dann){var fd=new FormData(f);SQ=SQ.then(function(){return fetch(f.getAttribute("action")||location.href,{method:"POST",body:fd,credentials:"same-origin"}).then(function(r){if(!r.ok)throw 0;toast("✓ Gespeichert");if(dann)dann()}).catch(function(){toast("Das hat nicht geklappt. Bitte versuche es noch einmal.",1)})})}
 w.querySelectorAll(".mxse-p.sw form").forEach(function(f){if(f.hasAttribute("onsubmit")||f.closest("#mxse-hf")||f.closest(".mxse-tr"))return;var el=[].slice.call(f.elements),wahl=0,sub=0,ok=true;el.forEach(function(x){var t=(x.type||"").toLowerCase();if("checkbox"===t||"radio"===t){wahl++;if(x.hasAttribute("onchange"))ok=false}else if("submit"===t){sub++}else if("hidden"!==t&&"button"!==t&&"fieldset"!==t){ok=false}});if(!ok||!wahl||1!==sub)return;f.classList.add("mxse-auto");var z=0;function spaeter(){clearTimeout(z);z=setTimeout(function(){senden(f,function(){stand(f)})},350)}f.addEventListener("change",spaeter);f.addEventListener("click",function(e){if(e.target.closest("a[onclick],button[type=button]"))setTimeout(spaeter,30)});});
 // Stand auf der Kachel gleich mitziehen (ohne neu zu laden)
 function kz(k){var s=w.querySelector('button.mxse-k[data-k="'+k+'"] small.st');return s}
