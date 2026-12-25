@@ -96,7 +96,7 @@ function mxjz_cfg( $uid, $st ) {
 	$sm = array(); foreach ( mxln_stimmungen() as $n => $x ) { $sm[] = array( (int) $n, $x[0], $x[1] ); } list( $gft, $gfr ) = mxln_gefuehle( mxtb_eintraege() ); $vt = array(); if ( function_exists( 'mxtr_vtypen' ) ) { foreach ( mxtr_vtypen() as $k => $l ) { $vt[] = array( (string) $k, (string) $l ); } }
 	$bn = function_exists( 'mxbn_ok' ) && mxbn_ok() && function_exists( 'mxbn_aspekte' ); $top = array(); $rest = array(); if ( $bn ) { list( $top, $rest ) = mxbn_aspekte( $uid ); }
 	$sl = array(); foreach ( mxln_slots() as $k => $x ) { $sl[ $k ] = $x[1] . ' ' . $x[0]; }
-	return array( 'jt' => mxjz_jt( $uid ) ? 1 : 0, 'sz' => mxjz_sz( $uid ), 'su' => function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'heute', 's' => 'satz' ) ) : '', 'n' => wp_create_nonce( 'mxjz' ), 'u' => admin_url( 'admin-ajax.php' ), 'zp' => admin_url( 'admin-post.php' ), 'zn' => wp_create_nonce( 'mxz_plus' ), 'bn' => $bn ? wp_create_nonce( 'mxbn' ) : '', 'stand' => $st, 'sm' => $sm, 'sl' => $sl, 'gft' => $gft, 'gfr' => $gfr, 'gfg' => function_exists( 'mxln_gf_gruppen' ) ? mxln_gf_gruppen( array_merge( (array) $gft, (array) $gfr ) ) : array(),
+	return array( 'jt' => mxjz_jt( $uid ) ? 1 : 0, 'jtl' => mxjz_jt_namen( $uid ), 'sz' => mxjz_sz( $uid ), 'su' => function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'heute', 's' => 'satz' ) ) : '', 'n' => wp_create_nonce( 'mxjz' ), 'u' => admin_url( 'admin-ajax.php' ), 'zp' => admin_url( 'admin-post.php' ), 'zn' => wp_create_nonce( 'mxz_plus' ), 'bn' => $bn ? wp_create_nonce( 'mxbn' ) : '', 'stand' => $st, 'sm' => $sm, 'sl' => $sl, 'gft' => $gft, 'gfr' => $gfr, 'gfg' => function_exists( 'mxln_gf_gruppen' ) ? mxln_gf_gruppen( array_merge( (array) $gft, (array) $gfr ) ) : array(),
 		'top' => $top, 'rest' => $rest, 'int' => function_exists( 'mxha_int_js' ) ? mxha_int_js() : array(), 'lu' => $bn && function_exists( 'mxbn_luecken' ) ? mxbn_luecken() : array(), 'arten' => function_exists( 'mxbn_rs_arten' ) ? mxbn_rs_arten() : array(), 'sprj' => function_exists( 'mxbo_sprung_arten_je' ) ? mxbo_sprung_arten_je() : array(), 'spr' => function_exists( 'mxbo_sprung_arten' ) ? array_values( (array) mxbo_sprung_arten() ) : array(),
 		'trig' => function_exists( 'mxbo_t_speichern' ) ? 1 : 0, 'lbok' => function_exists( 'mxln_lb_an' ) && mxln_lb_an( $uid ) ? 1 : 0, 'vt' => $vt, 'sae' => function_exists( 'mxnn_saetze' ) ? mxnn_saetze() : ( function_exists( 'mxmr_saetze' ) ? mxmr_saetze() : array() ),
 		'zul' => function_exists( 'mxmr_intention_zuletzt' ) ? mxmr_intention_zuletzt( $uid ) : array(), 'intok' => function_exists( 'mxnn_save_intention' ) || function_exists( 'mxmr_save_intention' ) ? 1 : 0,
@@ -117,6 +117,13 @@ function mxjz_jt( $uid ) {
 	$w = mxht_wahl( $uid );
 	foreach ( mxht_items_roh( $uid ) as $x ) { if ( in_array( (string) ( $x['sid'] ?? '' ), array( 'as_wechsel', 'as_trigger', 'rl_wechsel' ), true ) && mxht_sichtbar( $x, $w ) ) { return true; } }
 	return false;
+}
+// Seit 1.1020.5: Namen der eingeschalteten Punkte in der Zeile „Was ist gerade?“ (Aspektwechsel, Trigger, Reality Switch, dazu immer Traumzeichen), damit man sieht, was darin steckt
+function mxjz_jt_namen( $uid ) {
+	$o = array(); $nm = array( 'as_wechsel' => 'Aspektwechsel', 'as_trigger' => 'Trigger', 'rl_wechsel' => 'Reality Switch' );
+	if ( function_exists( 'mxht_items_roh' ) && function_exists( 'mxht_wahl' ) && function_exists( 'mxht_sichtbar' ) ) { $w = mxht_wahl( $uid ); foreach ( mxht_items_roh( $uid ) as $x ) { $sid = (string) ( $x['sid'] ?? '' ); if ( isset( $nm[ $sid ] ) && mxht_sichtbar( $x, $w ) ) { $o[ $sid ] = $nm[ $sid ]; } } }
+	$o = array_values( array_intersect_key( $nm, $o ) ); if ( ! $o ) { $o = array_values( $nm ); } $o[] = 'Traumzeichen';
+	return implode( ', ', $o );
 }
 function mxjz_banner_html( $uid ) {
 	if ( function_exists( 'mxci_aktiv' ) && mxci_aktiv() ) { return mxjz_css() . '<div id="mxjz" data-inl="1" data-c="' . esc_attr( wp_json_encode( mxjz_cfg( $uid, mxjz_stand( $uid ) ) ) ) . '"></div>' . mxjz_js(); } // Check-in: Tag und Abend stehen als Zeilen (modules/111-checkin.php)
@@ -320,7 +327,7 @@ function mxjz_js() {
  // Zeilen, die in allen drei Reitern stehen: Stimmung und Energie, Tagebuch, Zyklus, „Was ist gerade?“
  var lichtZeile=function(){return {k:"lb",ic:"🌟",t:"Lichtblick",fertig:false,mehr:"noch einen eintragen",wert:function(){return (S.lb||[]).length?(S.lb||[]).length+" im Glas":"noch offen"},ok:function(){return (S.lb||[]).length>0},bau:function(bd){lichtBau(wrap(bd),null);return null}}};
  var tbZeile=function(z){return {k:"tb",ic:"📓",t:"Tagebuch",fertig:false,zaehlt:z,mehr:"noch einen schreiben",wert:function(){var n=+S.tbn||0;return n?(n===1?"1 Eintrag heute":n+" Einträge heute"):"noch offen"},ok:function(){return (+S.tbn||0)>0},bau:function(bd){return tbBau(wrap(bd))}}};
- var jetztZeile=function(g){var k=({m:10,t:11,a:12})[g],nm=function(){return !!(S.nm&&S.nm[k])};return {k:"jetzt",ic:"＋",t:"Was ist gerade?",fertig:false,sub:"Aspektwechsel, Trigger, Reality Switch, Traumzeichen",wert:function(){var n=(S.jn||{})[g]||0;return n?n+(n===1?" Eintrag":" Einträge"):(nm()?"nichts Besonderes":"")},ok:function(){return nm()||((S.jn||{})[g]||0)>0},mehr:"noch etwas eintragen",
+ var jetztZeile=function(g){var k=({m:10,t:11,a:12})[g],nm=function(){return !!(S.nm&&S.nm[k])};var jtl=C.jtl||"Aspektwechsel, Trigger, Reality Switch, Traumzeichen";return {k:"jetzt",ic:"＋",t:"Was ist gerade?",fertig:false,sub:jtl,wert:function(){var n=(S.jn||{})[g]||0;return jtl+(n?" · "+n+(n===1?" Eintrag":" Einträge"):(nm()?" · nichts Besonderes":""))},ok:function(){return nm()||((S.jn||{})[g]||0)>0},mehr:"noch etwas eintragen",
   bau:function(bd){var b=wrap(bd),gr=el("div","mxjz-zg"),e=btn("mxjz-zq",""),n=btn("mxjz-zq"+(nm()?" da":""),"");
    e.appendChild(el("i","","＋"));e.appendChild(el("span","","Jetzt eintragen"));e.appendChild(el("em",""));e.onclick=function(){fenster();plus("")};
    n.appendChild(el("i","","🌿"));n.appendChild(el("span","","Nichts Besonderes"));n.appendChild(el("em","","✓"));n.onclick=function(){n.disabled=true;jz({o:"nm",k:k},function(er){n.disabled=false;if(!er){n.classList.toggle("da",nm());alleNeu()}})};
