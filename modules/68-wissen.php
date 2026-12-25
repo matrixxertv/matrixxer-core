@@ -422,7 +422,7 @@ function mxw_kv_suche( $qvec, $max = 8 ) {
 	$nq = sqrt( $nq ); foreach ( $q as $i => $x ) { $q[ $i ] = $x / $nq; }
 	$top = array(); $off = 0; $seite = 1500; $dim = count( $q );
 	while ( true ) {
-		$rows = $wpdb->get_results( 'SELECT id,kv FROM ' . mxw_t() . " WHERE kv IS NOT NULL AND LENGTH(kv)>20 ORDER BY id ASC LIMIT $seite OFFSET $off" );
+		$rows = $wpdb->get_results( 'SELECT id,kv FROM ' . mxw_t() . " WHERE typ<>'app' AND kv IS NOT NULL AND LENGTH(kv)>20 ORDER BY id ASC LIMIT $seite OFFSET $off" );
 		if ( ! $rows ) { break; }
 		foreach ( $rows as $r ) {
 			$b = base64_decode( (string) $r->kv ); if ( strlen( $b ) < $dim * 4 ) { continue; }
@@ -511,7 +511,7 @@ function mxw_suche_worte( $q, $max = 8 ) {
 	$teile = array(); $args = array(); $rang = array(); $rargs = array();
 	foreach ( $stamme as $s ) { $teile[] = '(text LIKE %s OR titel LIKE %s)'; $l = '%' . $wpdb->esc_like( $s ) . '%'; $args[] = $l; $args[] = $l; $rang[] = '(text LIKE %s OR titel LIKE %s)'; $rargs[] = $l; $rargs[] = $l; }
 	// seit 1.726.1: zuerst die Stellen, in denen die meisten Suchwörter vorkommen (vorher schnitt LIMIT 800 bei häufigen Wörtern wie „Dissoziation“ die passende Stelle willkürlich ab)
-	$sql = 'SELECT id,typ,qid,titel,url,teil,von,text, ( ' . implode( ' + ', $rang ) . ' ) AS trf FROM ' . mxw_t() . ' WHERE ' . implode( ' OR ', $teile ) . ' ORDER BY trf DESC, id ASC LIMIT 800';
+	$sql = 'SELECT id,typ,qid,titel,url,teil,von,text, ( ' . implode( ' + ', $rang ) . ' ) AS trf FROM ' . mxw_t() . " WHERE typ<>'app' AND (" . implode( ' OR ', $teile ) . ') ORDER BY trf DESC, id ASC LIMIT 800';
 	$rows = (array) $wpdb->get_results( $wpdb->prepare( $sql, array_merge( $rargs, $args ) ) );
 	$scored = array();
 	foreach ( $rows as $r ) {
@@ -552,7 +552,7 @@ function mxw_suche( $q, $max = 8 ) {
 		if ( $mix ) { return array_slice( $mix, 0, $max ); }
 	}
 	global $wpdb;
-	$heads = $wpdb->get_results( 'SELECT id,typ,qid,titel,url,teil,von,vec FROM ' . mxw_t() . " WHERE teil=1 AND vec IS NOT NULL AND vec<>''" );
+	$heads = $wpdb->get_results( 'SELECT id,typ,qid,titel,url,teil,von,vec FROM ' . mxw_t() . " WHERE typ<>'app' AND teil=1 AND vec IS NOT NULL AND vec<>''" );
 	if ( ! $heads ) { return mxw_suche_worte( $q, $max ); }
 	$top = array();
 	foreach ( $heads as $r ) {
@@ -1011,8 +1011,9 @@ add_action( 'wp_ajax_mxw_frage', function () {
 		update_user_meta( $uid, $k, $n + 1 );
 	}
 	$verlauf = json_decode( wp_unslash( $_POST['verlauf'] ?? '[]' ), true ); $msgs = array(); $letzte = '';
-	foreach ( array_slice( is_array( $verlauf ) ? $verlauf : array(), -6 ) as $m ) {
-		$r = isset( $m['r'] ) && 'a' === $m['r'] ? 'assistant' : 'user'; $t = mb_substr( trim( sanitize_textarea_field( (string) ( $m['t'] ?? '' ) ) ), 0, 1500 );
+	$neu = function_exists( 'mxwb_an' ) && mxwb_an();
+	foreach ( array_slice( is_array( $verlauf ) ? $verlauf : array(), $neu ? -12 : -6 ) as $m ) {
+		$r = isset( $m['r'] ) && 'a' === $m['r'] ? 'assistant' : 'user'; $t = mb_substr( trim( sanitize_textarea_field( (string) ( $m['t'] ?? '' ) ) ), 0, $neu ? 6000 : 1500 );
 		if ( '' === $t ) { continue; }
 		if ( 'user' === $r ) { $letzte = $t; }
 		if ( $msgs && $msgs[ count( $msgs ) - 1 ]['role'] === $r ) { continue; }
@@ -1070,6 +1071,7 @@ function mxw_system_bloecke( $kurs = true ) {
 // Die Antwort des AI Mind auf eine Frage (Suche, Auszüge, KI). $msgs = bisheriger Verlauf (ohne die neue Frage), $log = in die Fragenliste schreiben.
 // Gibt array( ok, text, quellen ) zurück. Wird vom Chat und von der Trainingsrunde genutzt.
 function mxw_beantworten( $q, $msgs = array(), $letzte = '', $uid = 0, $log = true ) {
+	if ( function_exists( 'mxwb_an' ) && mxwb_an() ) { return mxwb_beantworten( $q, $msgs, $letzte, $uid, $log ); } // seit 1.1021.0: ganzes Wissen, neue Anweisung (68b-ai-mind-tiefe.php)
 	$traum = function_exists( 'mxw_traum_text' ) ? mxw_traum_text( $uid ) : '';
 	$such = trim( $q . ' ' . $letzte . ' ' . mb_substr( $traum, 0, 400 ) );
 	$chunks = mxw_suche( $such, mxw_will_stellen( $q . ' ' . $letzte ) ? 12 : 8 );
@@ -1351,7 +1353,7 @@ if(!init){init=true;greet()}
 if(!touch&&!inl){setTimeout(function(){ta.focus()},100)}}
 function close(){if(inl)return;ov.classList.remove("on");document.body.classList.remove("mxw-lock");r.appendChild(ov)}
 function send(){var q=ta.value.trim();if(!q||bt.disabled)return;ta.value="";grow();var sg=log.querySelector(".mxw-s");if(sg)sg.remove();add("mxw-u",esc(q));var w=add("mxw-a","<span class=mxw-t><i></i><i></i><i></i></span>");bt.disabled=true;
-var fd=new FormData();fd.append("action","mxw_frage");fd.append("_ajax_nonce","__NONCE__");fd.append("frage",q);fd.append("verlauf",JSON.stringify(v.slice(-6)));fd.append("gid",gid);
+var fd=new FormData();fd.append("action","mxw_frage");fd.append("_ajax_nonce","__NONCE__");fd.append("frage",q);fd.append("verlauf",JSON.stringify(v.slice(-12)));fd.append("gid",gid);
 fetch("__AJ__",{method:"POST",body:fd,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){bt.disabled=false;
 if(!j.success){w.innerHTML=esc(j.data||"Das hat leider nicht geklappt.");return}var a=j.data.antwort,h=fmt(a);
 h+=quellen(j.data.quellen);if(j.data.gid){gid=j.data.gid;liste()}
@@ -1472,6 +1474,7 @@ function mxw_admin_page() {
 	$ms = array( 'ok' => 'Gespeichert.', 'emb' => 'Index arbeitet. Diese Seite offen lassen, die Zahl steigt von selbst.', 'idx' => 'Das Einlesen der Beiträge läuft im Hintergrund. Diese Seite in ein bis zwei Minuten neu laden.', 'text' => 'Text gespeichert (' . ( isset( $_GET['n'] ) ? (int) $_GET['n'] : 0 ) . ' Abschnitte).', 'leer' => 'Bitte Titel und Text oder Datei angeben.', 'del' => 'Gelöscht.', 'ext' => 'Das Einlesen läuft im Hintergrund. Diese Seite in ein paar Minuten neu laden.' );
 	if ( isset( $ms[ $m ] ) ) { echo '<div class="notice notice-success"><p>' . esc_html( $ms[ $m ] ) . '</p></div>'; }
 	echo '<div style="background:#fff;border:1px solid #ccd0d4;border-radius:6px;padding:16px 22px;margin:16px 0;max-width:900px"><h2 style="margin-top:0">Fragen ausprobieren</h2>' . mxw_chat_html() . '</div>';
+	if ( function_exists( 'mxwb_admin_html' ) ) { echo '<div style="background:#fff;border:1px solid #ccd0d4;border-radius:6px;padding:4px 22px 12px;margin:16px 0;max-width:900px">' . mxwb_admin_html() . '</div>'; }
 	// Quellen
 	$posts = (int) $wpdb->get_var( 'SELECT COUNT(DISTINCT qid) FROM ' . mxw_t() . " WHERE typ='post'" ); $pch = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . mxw_t() . " WHERE typ='post'" );
 	$st = get_option( 'mxw_idx', array() ); $st = is_array( $st ) ? $st : array();
