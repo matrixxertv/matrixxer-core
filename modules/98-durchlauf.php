@@ -1212,6 +1212,8 @@ html body .mxbo-pane[data-t="durchlauf"] .mxdl-fest p{color:#f1ecff}
 html body .mxbo-pane[data-t="durchlauf"] .mxdl-li{border-top:1px solid #51439e;color:#f1ecff}
 html body .mxbo-pane[data-t="durchlauf"] .mxdl-atem{background:#3d3182;border:0;color:#e2d9ff}
 html body .mxbo-pane[data-t="durchlauf"] .mxdl-heil{background:#3d3182;border:0;color:#f1ecff}
+/* 1.1030.2 Ausklang und Ergebnis-Zeile lesbar: helle Schrift auf dem dunklen Lila, auch im Mentor Portal (dort färbte eine allgemeine Regel alle Texte dunkel) */
+html body .mxbo-pane[data-t="durchlauf"] p#mxdl-atem#mxdl-atem,html body .mxbo-pane[data-t="durchlauf"] p#mxdl-heil#mxdl-heil{background:#3d3182!important;color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important}
 html body .mxbo-pane[data-t="durchlauf"] #mxdl-t,html body .mxbo-pane[data-t="durchlauf"] .mxdl-fa,html body .mxbo-pane[data-t="durchlauf"] .mxdl-fsel{background:#2b2262;color:#f1ecff;-webkit-text-fill-color:#f1ecff;border:1px solid #9a85f0;box-shadow:none}
 html body .mxbo-pane[data-t="durchlauf"] #mxdl-t::placeholder,html body .mxbo-pane[data-t="durchlauf"] .mxdl-fa::placeholder{color:#a99fd6;-webkit-text-fill-color:#a99fd6}
 html body .mxbo-pane[data-t="durchlauf"] .mxdl-fmz div{background:#51439e;border:0;color:#f1ecff}
