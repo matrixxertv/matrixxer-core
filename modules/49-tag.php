@@ -558,7 +558,7 @@ function mxtg_ch_quellen() {
 		} ),
 		'checkin'   => array( 'name' => 'Wie es mir geht eingetragen', 'icon' => '💛', 'einheit' => 'Check-ins', 'url' => '', 'n' => $ereignis( 'checkin' ) ),
 		'tageskarte' => array( 'name' => 'Tageskarte aufgedeckt', 'icon' => '🃏', 'einheit' => 'aufgedeckte Tageskarten', 'url' => '', 'n' => $ereignis( 'tageskarte' ) ),
-		'startaspekt' => array( 'name' => 'Startaspekt festgelegt', 'icon' => '🌅', 'einheit' => 'Startaspekte', 'url' => function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'selbsterkenntnis' ) ) : '', 'n' => $ereignis( 'startaspekt' ) ),
+		'startaspekt' => array( 'name' => 'Startaspekt festgelegt', 'icon' => '🌅', 'einheit' => 'Startaspekte', 'url' => function_exists( 'mxsa_url' ) ? mxsa_url() : ( function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'selbsterkenntnis' ) ) : '' ), 'n' => $ereignis( 'startaspekt' ) ),
 		'selbstarbeit' => array( 'name' => 'Selbstarbeit (Glaubenssatz, Widerstand, Trigger)', 'icon' => '🔎', 'einheit' => 'Tage mit Selbstarbeit', 'url' => function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'selbsterkenntnis' ) ) : '', 'n' => $ereignis( 'selbstarbeit' ) ),
 		'lichtblick' => array( 'name' => 'Lichtblick gesammelt', 'icon' => '🌟', 'einheit' => 'Lichtblicke', 'url' => function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'privat' ) ) : '', 'n' => function ( $uid, $a, $b ) {
 			if ( ! function_exists( 'mxz_t' ) ) { return 0; } global $wpdb;
@@ -590,7 +590,7 @@ function mxtg_ch_mitmachen( $k ) {
 		'intention'  => 'Setz in Mein Tag oder im Nachtlabor deine Intention für die Nacht. Jede gesetzte Intention zählt.',
 		'checkin'    => 'Trag in Mein Tag oder im Logbuch bei „Wie geht es mir?“ deine Stimmung oder Energie ein. Das zählt einmal am Tag.',
 		'tageskarte' => 'Deck auf der Startseite deine Tageskarte auf. Das zählt einmal am Tag.',
-		'startaspekt' => 'Leg deinen Startaspekt in Mein Tag oder unter Selbsterkenntnis fest. Das zählt einmal am Tag.',
+		'startaspekt' => 'Leg deinen Startaspekt fest, ob in Mein Tag, im Logbuch oder in Selbsterkenntnis: Überall öffnet sich dieselbe Karte. Das zählt einmal am Tag.',
 		'selbstarbeit' => 'Trag unter Selbsterkenntnis einen Glaubenssatz, einen Widerstand oder einen Trigger ein. Das zählt einmal am Tag.',
 		'lichtblick' => 'Schreib in Mein Tag oder im Logbuch einen Lichtblick auf. Jeder Lichtblick zählt.',
 		'medial'     => 'Mach unter Medialität eine Übung und halte sie fest. Das zählt einmal am Tag.',

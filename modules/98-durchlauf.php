@@ -1096,7 +1096,7 @@ function mxdk_css() {
 .mxdl-phb{flex:1;display:flex;gap:3px;min-width:40px}
 .mxdl-phb i{flex:1;height:4px;border-radius:2px;background:#d9d0f5}
 .mxdl-phb i.ok,.mxdl-phb i.on{background:#7c4dff}
-.mxdl-phr{font-weight:600;opacity:.8;white-space:nowrap}
+
 .mxdl-phd[open] .mxdl-phs{margin-top:8px}
 .mxdl-lf{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0 0 10px}
 .mxdl-lf input,.mxdl-lf select{width:100%;min-height:44px;margin:0;padding:0 12px;border:1px solid #cfc3f5;border-radius:12px;background:#fff;color:#14112b;font:inherit;font-size:15px;box-sizing:border-box}

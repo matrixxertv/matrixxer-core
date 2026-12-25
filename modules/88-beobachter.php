@@ -738,7 +738,8 @@ function mxbo_notizen_html( $uid, $g ) {
 add_action( 'wp_ajax_mxbo_jetzt', function () {
 	check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
 	$w = mb_substr( trim( sanitize_text_field( wp_unslash( $_POST['w'] ?? '' ) ) ), 0, 200 );
-	if ( '' === $w ) { delete_user_meta( $uid, 'mxbo_j' ); } else { update_user_meta( $uid, 'mxbo_j', array( 'w' => $w, 'ts' => time() ) ); $sj = array_values( array_filter( mxbo_starts( $uid ), function ( $x ) { return mxbo_tag( (int) ( $x['ts'] ?? 0 ) ) !== mxbo_tag( time() ); } ) ); $sj[] = array( 'w' => $w, 'ts' => time() ); update_user_meta( $uid, 'mxbo_js', array_slice( $sj, -400 ) ); }
+	if ( function_exists( 'mxsa_setzen' ) ) { if ( '' === $w ) { mxsa_loeschen( $uid ); } else { mxsa_setzen( $uid, $w ); } } // seit 1.1009.0 über die eine Stelle: Löschen nimmt ihn auch aus Verlauf und Challenge
+	elseif ( '' === $w ) { delete_user_meta( $uid, 'mxbo_j' ); } else { update_user_meta( $uid, 'mxbo_j', array( 'w' => $w, 'ts' => time() ) ); $sj = array_values( array_filter( mxbo_starts( $uid ), function ( $x ) { return mxbo_tag( (int) ( $x['ts'] ?? 0 ) ) !== mxbo_tag( time() ); } ) ); $sj[] = array( 'w' => $w, 'ts' => time() ); update_user_meta( $uid, 'mxbo_js', array_slice( $sj, -400 ) ); }
 	wp_send_json_success( array( 'html' => mxbo_jetzt_html( $uid ), 'hk' => mxbo_hk_html( $uid ), 'vl' => mxbo_verlauf_a( $uid ) ) );
 } );
 add_action( 'wp_ajax_mxbo_nadd', function () {
@@ -1093,7 +1094,7 @@ add_action( 'wp_ajax_mxbo_tsave', function () {
 	}
 	wp_send_json_success( array( 'html' => mxbo_t_liste_html( $uid ), 'aus' => mxbo_t_aus_html( $uid ) ) );
 } );
-// Einen Trigger löschen (Kennung „Tag|id“), mitsamt dem Aspektwechsel, der dazu angelegt wurde. Seit 1.1011.0 auch aus der neuen Ansicht (106).
+// Einen Trigger löschen (Kennung „Tag|id“), mitsamt dem Aspektwechsel, der dazu angelegt wurde. Seit 1.1013.0 auch aus der neuen Ansicht (106).
 function mxbo_t_loeschen( $uid, $tid ) {
 	$p = explode( '|', (string) $tid ); $d = preg_replace( '/[^0-9-]/', '', $p[0] ?? '' ); $id = preg_replace( '/[^a-f0-9]/', '', $p[1] ?? '' ); $e = mxtb_eintraege(); $weg = false;
 	if ( '' === $id || empty( $e[ $d ]['trig'] ) || ! is_array( $e[ $d ]['trig'] ) ) { return false; }

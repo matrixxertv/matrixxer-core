@@ -8,7 +8,8 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-function mxnl_url( $n = '' ) { return mxco_url( array( 'ansicht' => 'nachtlabor' ) + ( $n && 'heute' !== $n ? array( 'n' => $n ) : array() ) ); }
+// Das alte Traumjournal (n=traum) gibt es seit 1.1013.0 nicht mehr: überall öffnet sich das Traum-Formular im neuen Nachtlabor
+function mxnl_url( $n = '' ) { if ( 'traum' === $n ) { return mxco_url( array( 'ansicht' => 'nachtlabor', 'nn' => 'neu' ) ); } return mxco_url( array( 'ansicht' => 'nachtlabor' ) + ( $n && 'heute' !== $n ? array( 'n' => $n ) : array() ) ); }
 
 // ---------------------------------------------------------------------------
 // Tages-Checkliste. EINE Quelle (user_meta mxnl_tag) für Nachtlabor und Klartraum-Unterricht im Mentor Portal:
@@ -84,7 +85,7 @@ function mxnl_css() {
 		. '.mxnl-ue{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:#fdf6df;border-left:5px solid #e0a93a}</style>';
 }
 function mxnl_nav( $n ) {
-	$t = array( 'heute' => '🌙 Heute', 'traum' => '✍️ Traumjournal', 'tools' => '📚 Träume & Deutung' ); $h = '<nav class="mxnl-nav" aria-label="Nachtlabor">';
+	$t = array( 'heute' => '🌙 Heute', 'tools' => '📚 Träume & Deutung' ); $h = '<nav class="mxnl-nav" aria-label="Nachtlabor">';
 	$neu = function_exists( 'mxnn_ok' ) && mxnn_ok(); // wer die neue Ansicht hat, bleibt beim Reiter „Heute“ in der bisherigen
 	foreach ( $t as $k => $l ) { $p = explode( ' ', $l, 2 ); $h .= '<a class="' . ( $k === $n ? 'on' : '' ) . '" href="' . esc_url( 'heute' === $k && $neu ? add_query_arg( 'alt', '1', mxnl_url( $k ) ) : mxnl_url( $k ) ) . '"><span class="e">' . esc_html( $p[0] ) . '</span> ' . esc_html( $p[1] ) . '</a>'; }
 	return $h . '</nav>';
@@ -213,9 +214,6 @@ function mxnl_traum_css() {
 		// Erinnerung und Export: zwei gleich große Knöpfe
 		. $p . '.mxbo-sec.s-ein .mxbd-aktionen{display:grid;grid-template-columns:1fr 1fr;gap:8px}' . $p . '.mxbo-sec.s-ein .mxbd-aktionen form{margin:0}' . $p . '.mxbo-sec.s-ein .mxbd-aktionen .mxk-btn{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center}'
 		. '</style>';
-}
-function mxnl_form_html() {
-	$GLOBALS['mxtr_nur_form'] = 1; $form = mxnl_traum_teil( 'traum', 'nl' ); unset( $GLOBALS['mxtr_nur_form'] ); return mxnl_traum_css() . $form;
 }
 function mxnl_heute() {
 	$u = get_current_user_id();
@@ -528,15 +526,25 @@ function mxnl_traum_teil( $teil, $von ) {
 	mxnl_von( $von );
 	return mxtr_html( get_current_user_id(), $teil );
 }
-// Alte Adresse ?ansicht=traum leitet ins Nachtlabor (oder in den Klartraum-Unterricht) um, damit alle Links und Formulare weiter passen
+// Alte Adressen ?ansicht=traum und ?ansicht=nachtlabor&n=traum: ein Traum öffnet sich zum Bearbeiten (qt), sonst das Traum-Formular im Nachtlabor.
+// Wer im Klartraum-Unterricht (Mentor Portal) einträgt, kommt weiter dorthin zurück.
 add_action( 'template_redirect', function () {
-	if ( ! is_user_logged_in() || ! function_exists( 'mxco_is_page' ) || ! mxco_is_page() || 'traum' !== sanitize_key( wp_unslash( $_GET['ansicht'] ?? '' ) ) ) { return; }
-	// Ohne weitere Angaben (Mail am Morgen, Tagesritual): die neue Ansicht mit geöffnetem Traum-Formular (seit 1.1011.0)
-	if ( 'kt' !== mxnl_von() && function_exists( 'mxnn_ok' ) && mxnn_ok() && function_exists( 'mxnn_url' ) && ! array_diff( array_keys( $_GET ), array( 'ansicht', 'app' ) ) ) { wp_safe_redirect( mxnn_url( array( 'nn' => 'neu' ) + ( isset( $_GET['app'] ) ? array( 'app' => sanitize_key( wp_unslash( $_GET['app'] ) ) ) : array() ) ) ); exit; }
+	if ( ! is_user_logged_in() || ! function_exists( 'mxco_is_page' ) || ! mxco_is_page() ) { return; }
+	$ans = sanitize_key( wp_unslash( $_GET['ansicht'] ?? '' ) ); $alt = 'nachtlabor' === $ans && 'traum' === sanitize_key( wp_unslash( $_GET['n'] ?? '' ) );
+	if ( 'traum' !== $ans && ! $alt ) { return; }
 	$m = sanitize_key( wp_unslash( $_GET['meld'] ?? '' ) ); $teil = in_array( $m, array( 'vorsatz', 'vgeloescht', 'vart', 'vleer' ), true ) ? 'intention' : ( 'geloescht' === $m ? 'tools' : 'traum' );
+	$kt = ! $alt && 'kt' === mxnl_von(); $sid = absint( $_GET['sid'] ?? 0 ); $app = isset( $_GET['app'] ) ? array( 'app' => sanitize_key( wp_unslash( $_GET['app'] ) ) ) : array();
+	if ( ! $kt && 'traum' === $teil ) {
+		$zu = $sid ? array( 'qt' => $sid ) : array( 'nn' => isset( $_GET['rb'] ) ? 'rb' : ( '' !== $m ? 'traeume' : 'neu' ) );
+		wp_safe_redirect( mxco_url( array( 'ansicht' => 'nachtlabor' ) + $zu + $app ) ); exit;
+	}
 	$rest = array(); foreach ( $_GET as $k => $v ) { if ( ! in_array( $k, array( 'ansicht', 'n', 'v' ), true ) && is_scalar( $v ) ) { $rest[ sanitize_key( $k ) ] = sanitize_text_field( wp_unslash( $v ) ); } }
-	$ziel = 'kt' === mxnl_von() ? mxkt_url( array( 'v' => $teil ) ) : mxnl_url( $teil );
-	wp_safe_redirect( add_query_arg( $rest, $ziel ) ); exit;
+	wp_safe_redirect( add_query_arg( $rest, $kt ? mxkt_url( array( 'v' => $teil ) ) : mxnl_url( $teil ) ) ); exit;
+} );
+// Entfernte Seiten (1.1013.0): Meine Reise und Mein eigener Zähler. Alte Lesezeichen landen beim passenden Bereich.
+add_action( 'template_redirect', function () {
+	$z = array( 'reise' => 'woche', 'eigen' => 'zaehler' ); $a = sanitize_key( wp_unslash( $_GET['ansicht'] ?? '' ) );
+	if ( isset( $z[ $a ] ) && is_user_logged_in() && function_exists( 'mxco_is_page' ) && mxco_is_page() ) { wp_safe_redirect( mxco_url( array( 'ansicht' => $z[ $a ] ) ) ); exit; }
 } );
 add_filter( 'mxco_tabs', function ( $t ) { unset( $t['traum'] ); return $t; }, 30 );
 
@@ -558,14 +566,13 @@ function mxnl_html() {
 	elseif ( 'lehrplan' === $n0 && function_exists( 'mxacd_url' ) ) { wp_safe_redirect( mxacd_url( 'traeume' ) ); exit; } // den Lehrplan gibt es nicht mehr, die Lektionen stehen in der Academy
 	elseif ( in_array( $n0, array( 'entspannen', 'training' ), true ) ) { wp_safe_redirect( mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'entspannen' ) ) ); exit; }
 	elseif ( 'lehrplan' === $n0 ) { $n = 'heute'; }
-	else { $n = in_array( $n0, array( 'traum', 'tools', 'kurve', 'deutung' ), true ) ? $n0 : 'heute'; }
+	else { $n = in_array( $n0, array( 'tools', 'kurve', 'deutung' ), true ) ? $n0 : 'heute'; }
 	$auf = 'deutung' === $n ? 'd' : ( array_diff( array_keys( $_GET ), array( 'ansicht', 'n', 'v' ) ) ? 't' : '' ); if ( 'deutung' === $n ) { $n = 'tools'; }
-	$in = 'traum' === $n ? mxnl_form_html() . mxnl_traum_css() . '<div id="rueckblick"></div>' . mxnl_rb_html( get_current_user_id() ) : ( 'tools' === $n ? mxnl_traeume_html( $auf ) : ( 'training' === $n ? mxnl_training_html( $offen ) : ( 'kurve' === $n ? mxnl_kurve_html() : mxnl_heute() ) ) );
+	$in = 'tools' === $n ? mxnl_traeume_html( $auf ) : ( 'training' === $n ? mxnl_training_html( $offen ) : ( 'kurve' === $n ? mxnl_kurve_html() : mxnl_heute() ) );
 	// Reiter laden den Inhalt darunter nach (keine neue Seite); ohne JavaScript bleiben es normale Links
 	$js = '<script>(function(){var nv=document.querySelector(".mxnl-nav"),pn=document.getElementById("mxnl-panel");if(!nv||!pn||!window.fetch||!window.DOMParser)return;nv.addEventListener("click",function(e){var a=e.target.closest("a");if(!a||e.metaKey||e.ctrlKey)return;e.preventDefault();var u=a.getAttribute("href");nv.querySelectorAll("a").forEach(function(x){x.classList.toggle("on",x===a)});pn.innerHTML="<p class=\"mxk-small\" style=\"text-align:center;padding:18px 0\">Lädt …</p>";fetch(u,{credentials:"same-origin"}).then(function(r){return r.text()}).then(function(t){var d=new DOMParser().parseFromString(t,"text/html"),n=d.getElementById("mxnl-panel");if(!n){location.href=u;return}pn.innerHTML=n.innerHTML;pn.querySelectorAll("script").forEach(function(s){var c=document.createElement("script");c.text=s.text;s.replaceWith(c)})}).catch(function(){location.href=u})})})();</script>';
-	$sp = array( 'heute' => 'nachtlabor', 'kurve' => 'nachtlabor', 'traum' => 'traumjournal', 'tools' => 'traumjournal', 'training' => 'entspannen', 'deutung' => 'traumjournal' );
+	$sp = array( 'heute' => 'nachtlabor', 'kurve' => 'nachtlabor', 'tools' => 'traumjournal', 'training' => 'entspannen', 'deutung' => 'traumjournal' );
 	if ( function_exists( 'mxem_karte' ) ) { $in .= mxem_karte( $sp[ $n ] ); }
-	if ( 'traum' === $n ) { $in .= (string) ( $GLOBALS['mxtr_fuss'] ?? '' ); }
 	return mxnl_css() . ( function_exists( 'mxz_css_js' ) ? mxz_css_js() : '' ) . mxnl_nav( $n ) . '<div id="mxnl-panel">' . $in . '</div>' . $js
 		. '<p class="mxk-small" style="text-align:center;margin:18px 0 4px">🔒 Nur du siehst deine Einträge.</p>';
 }
@@ -658,11 +665,10 @@ function mxnl_rb_html( $uid, $teil = 'woche' ) {
 }
 add_action( 'admin_post_mxnl_rueck', function () {
 	if ( ! is_user_logged_in() ) { wp_die( 'Bitte melde dich an.' ); } check_admin_referer( 'mxnl_rueck' ); global $wpdb; $uid = get_current_user_id();
-	$wk = sanitize_text_field( wp_unslash( $_POST['wk'] ?? '' ) ); if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $wk ) ) { wp_safe_redirect( mxnl_url( 'traum' ) ); exit; }
+	$wk = sanitize_text_field( wp_unslash( $_POST['wk'] ?? '' ) ); if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $wk ) ) { wp_safe_redirect( mxco_url( array( 'ansicht' => 'nachtlabor', 'nn' => 'rb' ) ) ); exit; }
 	$ids = array(); foreach ( (array) ( $_POST['best'] ?? array() ) as $i ) { $i = (int) $i; if ( $i > 0 && ! in_array( $i, $ids, true ) && $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'seq' ) . ' WHERE id=%d AND user_id=%d', $i, $uid ) ) ) { $ids[] = $i; } }
 	$alle = get_user_meta( $uid, 'mxnl_rueck', true ); $alle = is_array( $alle ) ? $alle : array();
 	$alle[ $wk ] = array( 'b' => array_slice( $ids, 0, 3 ), 'f' => mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['funk'] ?? '' ) ) ), 0, 600 ), 'z' => mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['ziel'] ?? '' ) ) ), 0, 400 ) );
 	krsort( $alle ); $alle = array_slice( $alle, 0, 80, true ); update_user_meta( $uid, 'mxnl_rueck', $alle );
-	if ( 'nn' === sanitize_key( wp_unslash( $_POST['zu'] ?? '' ) ) && function_exists( 'mxnn_url' ) ) { wp_safe_redirect( add_query_arg( array( 'rb' => '1', 'nn' => 'rb' ), mxnn_url( array() ) ) ); exit; }
-	wp_safe_redirect( add_query_arg( 'rb', '1', mxnl_url( 'traum' ) ) . '#rueckblick' ); exit;
+	wp_safe_redirect( mxco_url( array( 'ansicht' => 'nachtlabor', 'rb' => '1', 'nn' => 'rb' ) ) ); exit;
 } );

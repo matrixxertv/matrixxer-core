@@ -1,5 +1,5 @@
 <?php
-// Prüfung BaseCamp (1.1011.0): Fehler, die schon einmal da waren, dürfen nicht zurückkommen
+// Prüfung BaseCamp (1.1013.0): Fehler, die schon einmal da waren, dürfen nicht zurückkommen
 $R = dirname( __DIR__ ); $f = 0; $n = 0;
 function pb( $ok, $t ) { global $f, $n; $n++; if ( ! $ok ) { $f++; echo "FEHLER: $t\n"; } }
 $alles = array_merge( glob( $R . '/modules/*.php' ), glob( $R . '/includes/*.php' ) ); $kurz = array();
@@ -10,4 +10,10 @@ foreach ( array( 'mxbn-wtb', 'mxbn-rab', 'mxln-zyib' ) as $k ) { pb( preg_match(
 $nb = file_get_contents( $R . '/modules/106-beobachter-neu.php' ); pb( false !== strpos( $nb, "'trweg'" ) && false !== strpos( $nb, "'gsweg'" ), 'Trigger und Glaubenssätze lassen sich in der Selbsterkenntnis nicht löschen' );
 foreach ( array( '49-tag', '86-heute', '108-logbuch-neu' ) as $m ) { pb( ! preg_match( "/'ansicht' => 'beobachter'/", file_get_contents( "$R/modules/$m.php" ) ), "$m verlinkt noch auf die alte Beobachter-Seite" ); }
 pb( false === strpos( file_get_contents( $R . '/modules/104-besucher.php' ), 'Nachtjournal' ), 'Besucherseite: Der Bereich heißt Nachtlabor' );
+// Entfernte Seiten (1.1013.0): keine Links mehr dorthin, alte Adressen leiten weiter
+$t = ''; foreach ( $alles as $d ) { $t .= file_get_contents( $d ); }
+foreach ( array( 'mxcb_reise_html', 'mxz_eigen_html', 'mxnl_form_html' ) as $fn ) { pb( false === strpos( $t, $fn ), "$fn sollte entfernt sein" ); }
+pb( ! preg_match( "/'ansicht' => '(reise|eigen)'/", $t ), 'Es gibt noch Links auf Meine Reise oder den eigenen Zähler' );
+$nl = file_get_contents( $R . '/modules/80-nachtlabor.php' );
+pb( false !== strpos( $nl, "array( 'reise' => 'woche', 'eigen' => 'zaehler' )" ) && false !== strpos( $nl, "array( 'qt' => $"."sid )" ), 'Alte Adressen leiten nicht weiter' );
 echo $f ? "$f FEHLER von $n\n" : "ALLES OK (BaseCamp-Prüfung, $n Prüfungen)\n"; exit( $f ? 1 : 0 );

@@ -89,7 +89,7 @@ html body.mxum-w .mxse-d>summary{background:transparent!important}
 html body.mxum-w .mxse-ks .mxse-k.on{box-shadow:0 0 0 2px rgb(var(--wa))!important}
 
 
-html body.mxum-w .mxse-w .mxse-tabs{background:rgba(255,255,255,.1)!important}
+
 html body.mxum-w .mxse-w .mxse-tabs button:not(.on),html body.mxum-w .mxse-w .mxse-tabs button:not(.on):hover,html body.mxum-w .mxse-w .mxse-tabs button:not(.on):focus{background:var(--mxw-1)!important;color:#14112b!important;border:1px solid var(--mxw-r)!important}
 
 html body.mxum-w .mxse-sh{border:1px solid var(--mxw-r)!important;box-shadow:0 12px 40px rgba(0,0,0,.45)}
@@ -750,7 +750,7 @@ html body.mxum-s .mxdd-sb{background:linear-gradient(165deg,rgba(255,255,255,.06
 html body.mxum-s .mxdd-sb b{color:#ebd38f!important}
 html body.mxum-s .mxdd-sb button{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.5)!important;color:#ebd38f!important}
 html body.mxum-s .mxdd-sb button.p{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
-/* 1.1011.0 Knöpfe in aufgehenden Karten, die bisher ohne jede Gestaltung waren; letzte lila Flächen in Sand und Gold */
+/* 1.1013.0 Knöpfe in aufgehenden Karten, die bisher ohne jede Gestaltung waren; letzte lila Flächen in Sand und Gold */
 html body .mxbn-sh .mxbn-wt{display:flex;gap:8px;flex-wrap:wrap}
 html body .mxbn-sh button.mxbn-wtb{flex:1 1 130px;min-height:42px;padding:8px 12px;border:1px solid #af8e3f;border-radius:12px;background:#fffdf7;color:#1a1530;font-weight:700;font-size:14px;cursor:pointer}
 html body .mxbn-sh button.mxbn-wtb.on{background:linear-gradient(180deg,#ebd38f,#d1ab56);border-color:#b8902f;color:#2a1c00}
@@ -775,7 +775,7 @@ html body .mxco-wbc .wk.an i{background:rgba(255,255,255,.45)}
 html body .mxco-wbc .wk.sel{box-shadow:0 0 0 2px #b8902f inset}
 html body .mxco-wbc .wk.zu,html body .mxco-wbc .wk.zu *{color:#6b6146!important}
 html body .mxco-wbc .wk.zu{background:#e2dac6;border-color:#d0c39c}
-/* 1.1011.0 Eintrags-Karten in Mein Tag (Wochen-Journal, Notiz, Hypnose …): Sand und Gold wie die übrigen Fenster, auch außerhalb der schlanken Seite */
+/* 1.1013.0 Eintrags-Karten in Mein Tag (Wochen-Journal, Notiz, Hypnose …): Sand und Gold wie die übrigen Fenster, auch außerhalb der schlanken Seite */
 html body.mxum-an .mxdd-jm{background:rgba(0,0,0,.78)}
 html body.mxum-an .mxdd-jb{background:#ece4d0;border:1px solid #dec892;color:#1a1530}
 html body.mxum-an .mxdd-jb :is(small,.mxdd-info,label){color:#4d4020}

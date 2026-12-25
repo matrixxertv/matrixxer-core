@@ -153,6 +153,6 @@ $nl = file_get_contents( __DIR__ . '/../modules/80-nachtlabor.php' );
 pruefe( false !== strpos( $js, 'IN3.appendChild(ir)' ) && false === strpos( $js, 'mxnn-twh","✍️ Traum festhalten"' ) && false !== strpos( $js, '#mxnn-intro .mxnn-ir' ), 'Nachtlabor: die zwei Buttons sitzen in der Einführungskachel, ganz unten, außerhalb des Zuklapp-Teils' );
 pruefe( false !== strpos( $js, '.mxnn .mxnn-rs{margin-bottom:12px}' ), 'Nachtlabor: Abstand zwischen Fokus wählen und Mein Fokus' );
 pruefe( false !== strpos( $js, 'wk:RWK' ) && false !== strpos( $js, 'id="mxnn-rb"' ) && false !== strpos( $js, 'zi.value="nn"' ), 'Nachtlabor: Wochenrückblick öffnet als Karte mit dem bestehenden Formular' );
-pruefe( false !== strpos( $nl, "'nn' => 'rb'" ) && false !== strpos( $nl, "'nn' === sanitize_key" ), 'Wochenrückblick: nach dem Speichern zurück ins neue Nachtlabor, Karte wieder offen' );
+pruefe( false !== strpos( $nl, "'nn' => 'rb'" ) && false === strpos( $nl, '#rueckblick' ), 'Wochenrückblick: nach dem Speichern zurück ins neue Nachtlabor, Karte wieder offen' );
 echo $fehler ? count( $fehler ) . " FEHLER:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Nachtlabor neu, $zahl Prüfungen)\n";
 exit( $fehler ? 1 : 0 );

@@ -375,7 +375,7 @@ function mxfv_q_logbuch( $uid, $add ) {
 function mxfv_q_traeume( $uid, $add ) {
 	global $wpdb; if ( ! function_exists( 'mxtr_t' ) ) { return; }
 	$seen = array(); $st = $wpdb->suppress_errors( true ); $arten = function_exists( 'mxtr_arten' ) ? mxtr_arten() : array();
-	$u = function_exists( 'mxnl_url' ) ? mxnl_url( 'traum' ) : mxfv_url( 'nl' );
+	$u = function_exists( 'mxnn_url' ) ? mxnn_url( array( 'nn' => 'traeume' ) ) : mxfv_url( 'nl' );
 	foreach ( array( 'seq', 'eintrag' ) as $tb ) {
 		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id,tag,art,tags,essenz,text,eindruck FROM ' . mxtr_t( $tb ) . ' WHERE user_id=%d ORDER BY tag DESC LIMIT 4000', $uid ), ARRAY_A );
 		foreach ( (array) $rows as $r ) {
@@ -388,7 +388,7 @@ function mxfv_q_traeume( $uid, $add ) {
 				$ei = function_exists( 'mxtr_eindruck_lesen' ) ? mxtr_eindruck_lesen( $r['eindruck'] ) : json_decode( (string) $r['eindruck'], true );
 				if ( is_array( $ei ) ) { foreach ( $ei as $ek => $ev ) { if ( in_array( $ek, array( 'schlaf', 'seq' ), true ) ) { continue; } $tx = mxfv_flach( $ev ); if ( $tx ) { $z[] = implode( ' · ', $tx ); } } }
 			}
-			$add( 'tr', $typ ?: 'Traum', 0, (string) $r['tag'], implode( "\n", $z ), 'seq' === $tb && ! empty( $r['id'] ) && function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'traum', 'sid' => (int) $r['id'] ) ) . '#traumform' : $u );
+			$add( 'tr', $typ ?: 'Traum', 0, (string) $r['tag'], implode( "\n", $z ), 'seq' === $tb && ! empty( $r['id'] ) && function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'nachtlabor', 'qt' => (int) $r['id'] ) ) : $u );
 		}
 	}
 	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT tag,text FROM ' . mxtr_t( 'vorsatz' ) . ' WHERE user_id=%d ORDER BY tag DESC LIMIT 1000', $uid ), ARRAY_A );

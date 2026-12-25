@@ -854,7 +854,6 @@ function mxtr_html( $uid, $teil = 'alles' ) {
 		. '<div class="mxtr-duo" data-tab="' . esc_attr( $tab ) . '"><div class="mxtr-tabs"><button type="button" data-t="traum" onclick="this.closest(\'.mxtr-duo\').setAttribute(\'data-tab\',\'traum\')">Traum eintragen</button><button type="button" data-t="intention" onclick="this.closest(\'.mxtr-duo\').setAttribute(\'data-tab\',\'intention\')">Intention setzen</button></div>'
 		. '<div class="mxtr-col mxtr-c-traum">' . mxtr_schnell_html( $uid, $heute ) . '</div><div class="mxtr-col mxtr-c-int">' . $rit . '</div></div>' . $va;
 	}
-	if ( ! empty( $GLOBALS['mxtr_nur_form'] ) ) { return $h; }
 		$rows = ! empty( $GLOBALS['mxtr_ohne_liste'] ) ? array() : $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d ORDER BY tag DESC, id DESC LIMIT 800', $uid ) ); $arten = mxtr_arten(); $wl = mxtr_wann(); $nr = array(); $ges = array();
 	foreach ( array_reverse( (array) $rows ) as $r ) { $k0 = $r->tag . '|' . $r->wann; $ges[ $k0 ] = ( $ges[ $k0 ] ?? 0 ) + 1; $nr[ (int) $r->id ] = $ges[ $k0 ]; }
 	$vs = array(); foreach ( ! empty( $GLOBALS['mxtr_ohne_liste'] ) ? array() : mxtr_vorsaetze( $uid, 400 ) as $vr ) { $vs[ gmdate( 'Y-m-d', strtotime( $vr->tag . ' +1 day' ) ) ] = $vr; }

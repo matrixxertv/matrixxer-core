@@ -55,7 +55,7 @@ function mxum_gruppe( $a ) {
 	$m = array(
 		'durchlauf' => 'tag', 'zaehler' => 'relax', 'rc' => 'relax', // „zaehler“ zeigt heute nur noch die Relax-Seite, die Zähler selbst öffnen als Karte
 		'woche' => 'bc', 'programm' => 'bc', 'tagebuch' => 'bc', 'atmen' => 'relax', 'academy' => 'mp', // nur für Käufer, gehört zum Seelenportal
-		 'entdecken' => 'bc', 'flux' => 'bc', 'mediathek' => 'bc', 'geschenke' => 'bc', 'reise' => 'bc', 'ruhepol' => 'bc',
+		 'entdecken' => 'bc', 'flux' => 'bc', 'mediathek' => 'bc', 'geschenke' => 'bc', 'ruhepol' => 'bc',
 		'privat' => 'lab', 'beobachter' => 'lab', 'selbsterkenntnis' => 'lab', 'nachtlabor' => 'lab', 'matrix' => 'lab', 'medial' => 'lab', 'traum' => 'lab',
 		'lesen' => 'talk', 'austausch' => 'talk',
 		'bereich' => 'tools', 'einstellungen' => 'tools', 'admin' => 'tools', 'eigen' => 'tools',

@@ -218,6 +218,7 @@ function mxjz_js() {
   fetch(C.u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success)cb("",j.data||{});else cb((j&&typeof j.data==="string"&&j.data)||"Das hat leider nicht geklappt. Bitte noch einmal tippen.",null)}).catch(function(){cb("Keine Verbindung. Bitte versuch es gleich noch einmal.",null)})};
  // eigener Speicherweg: bringt den neuen Stand mit und hakt die Kacheln in „Dein Tag“ ab
  var jz=function(p,cb){senden("mxjz",C.n,p,function(er,d){if(!er&&d){if(d.stand)S=d.stand;if(d.hasOwnProperty("sz"))C.sz=d.sz;banner();if(d.ok&&R){try{R.dispatchEvent(new CustomEvent("mxdd:ok",{detail:d.ok}))}catch(x){}}}if(er)toast(er,1);if(cb)cb(er,d)})};
+ document.addEventListener("mx:schnell",function(e){if((e.detail||{}).a==="start")jz({o:"stand"})}); // Start-Aspekt-Karte (modules/153-start-aspekt.php): „Wer ist am Steuer?“ und die Kacheln in Mein Tag neu laden
  var bn=function(p,cb){senden("mxbn",C.bn,p,function(er,d){if(er){toast(er,1);cb(er,d);return}jz({o:"stand"},function(){cb("",d)})})};
  var glas=function(t,cb){jz({o:"lbneu",tx:t},function(er){cb(er?"x":"")})};
 

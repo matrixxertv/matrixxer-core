@@ -184,7 +184,7 @@ function mxln_tb_zeile( $d, $en ) {
 function mxln_tb_tag( $d, $x ) { $o = array(); foreach ( (array) ( $x['txl'] ?? array() ) as $en ) { if ( is_array( $en ) && '' !== trim( (string) ( $en['tx'] ?? '' ) ) ) { $o[] = mxln_tb_zeile( $d, $en ); } } return array_reverse( $o ); }
 // „Mein Tag bisher“: alles von heute aus Logbuch, Nachtlabor und Beobachter, nach Uhrzeit
 function mxln_zeitstrahl( $uid, $tag, $x, $g ) {
-	global $wpdb; $o = array(); $sm = mxln_stimmungen(); $nl = mxco_url( array( 'ansicht' => 'nachtlabor' ) ); $bo = mxco_url( array( 'ansicht' => 'selbsterkenntnis' ) ); $mr = mxco_url( array( 'ansicht' => 'matrix' ) );
+	global $wpdb; $o = array(); $sm = mxln_stimmungen(); $nl = mxco_url( array( 'ansicht' => 'nachtlabor' ) ); $bo = mxco_url( array( 'ansicht' => 'selbsterkenntnis' ) ); $bm = mxco_url( array( 'ansicht' => 'matrix' ) ); // seit 1.1010.0: Aspekte und Trigger nach Selbsterkenntnis, Reality Switch und Traumzeichen nach Matrix & Realität
 	foreach ( mxln_checks( $x, $g ) as $sl => $c ) {
 		if ( ! $c['st'] && ! $c['en'] && ! $c['gf'] ) { continue; } $t = array(); if ( $c['st'] ) { $t[] = $sm[ $c['st'] ][0] . ' ' . $sm[ $c['st'] ][1]; } if ( $c['en'] ) { $t[] = 'Energie ' . $c['en']; } if ( $c['gf'] ) { $t[] = implode( ', ', array_slice( $c['gf'], 0, 3 ) ); }
 		$o[] = array( 'k' => array( 'morgen' => '06:00', 'mittag' => '12:00', 'abend' => '18:00' )[ $sl ], 'z' => mb_strtolower( mxln_slots()[ $sl ][0] ), 'ic' => mxln_slots()[ $sl ][1], 't' => 'Wie geht es mir?', 's' => implode( ' · ', $t ), 'u' => '', 'id' => '' );
@@ -201,11 +201,11 @@ function mxln_zeitstrahl( $uid, $tag, $x, $g ) {
 		if ( function_exists( 'mxtr_vorsatz_abend' ) ) { $v = $wpdb->get_row( $wpdb->prepare( 'SELECT text, datum FROM ' . mxtr_t( 'vorsatz' ) . ' WHERE user_id=%d AND tag=%s', $uid, mxtr_vorsatz_abend() ) ); if ( $v && substr( (string) $v->datum, 0, 10 ) === $tag && '' !== trim( (string) $v->text ) ) { $z = substr( (string) $v->datum, 11, 5 ); $o[] = array( 'k' => $z, 'z' => $z, 'ic' => '🌙', 't' => 'Intention für die Nacht', 's' => mxln_kurz( $v->text, 90 ), 'u' => $nl, 'id' => '' ); } }
 	}
 	if ( function_exists( 'mxbo_alle' ) && function_exists( 'mxbo_tag' ) ) {
-		$st = function_exists( 'mxbo_start_heute' ) ? mxbo_start_heute( $uid ) : null; if ( is_array( $st ) && '' !== (string) ( $st['w'] ?? '' ) ) { $z = wp_date( 'H:i', (int) ( $st['ts'] ?? 0 ) ); $o[] = array( 'k' => $z, 'z' => $z, 'ic' => '🎭', 't' => 'Start-Aspekt', 's' => (string) $st['w'], 'u' => ( function_exists( 'mxdl_url' ) ? mxdl_url() . '#aspekt' : $bo ), 'id' => '' ); }
+		$st = function_exists( 'mxbo_start_heute' ) ? mxbo_start_heute( $uid ) : null; if ( is_array( $st ) && '' !== (string) ( $st['w'] ?? '' ) ) { $z = wp_date( 'H:i', (int) ( $st['ts'] ?? 0 ) ); $o[] = array( 'k' => $z, 'z' => $z, 'ic' => '🎭', 't' => 'Start-Aspekt', 's' => (string) $st['w'], 'u' => ( function_exists( 'mxsa_url' ) ? mxsa_url() : $bo ), 'id' => '' ); } // seit 1.1009.0: die Zeile Start-Aspekt öffnet die Start-Aspekt-Karte auf dieser Seite
 		foreach ( (array) mxbo_alle( $uid ) as $b ) {
 			if ( ! is_array( $b ) || mxbo_tag( (int) ( $b['ts'] ?? 0 ) ) !== $tag ) { continue; } $k = (string) ( $b['k'] ?? '' ); $z = wp_date( 'H:i', (int) $b['ts'] );
 			if ( 'a' === $k ) { $tw = $mit[ (string) ( $b['id'] ?? '' ) ] ?? null; $o[] = array( 'k' => $z, 'z' => $z, 'ic' => null !== $tw || 'ausgeloest' === ( $b['art'] ?? '' ) ? '⚡' : '🎭', 't' => null !== $tw ? 'Trigger' : 'Aspektwechsel', 's' => null !== $tw && '' !== $tw ? mxln_kurz( $tw, 70 ) . ' → ' . (string) ( $b['w'] ?? '' ) : (string) ( $b['w'] ?? '' ), 'u' => $bo, 'id' => '' ); }
-			elseif ( 's' === $k || 't' === $k ) { $o[] = array( 'k' => $z, 'z' => $z, 'ic' => 's' === $k ? '🔀' : '✨', 't' => 's' === $k ? ( array( 'b' => 'Bewusstseinsbruch', 'r' => 'Realitätsbruch' )[ (string) ( $b['ak'] ?? '' ) ] ?? 'Reality Switch' ) : 'Traumzeichen im Alltag', 's' => mxln_kurz( implode( ' · ', array_filter( array( trim( (string) ( $b['w'] ?? '' ) ), trim( (string) ( $b['t'] ?? '' ) ) ), 'strlen' ) ), 90 ), 'u' => $mr, 'id' => '' ); }
+			elseif ( 's' === $k || 't' === $k ) { $o[] = array( 'k' => $z, 'z' => $z, 'ic' => 's' === $k ? '🔀' : '✨', 't' => 's' === $k ? ( array( 'b' => 'Bewusstseinsbruch', 'r' => 'Realitätsbruch' )[ (string) ( $b['ak'] ?? '' ) ] ?? 'Reality Switch' ) : 'Traumzeichen im Alltag', 's' => mxln_kurz( implode( ' · ', array_filter( array( trim( (string) ( $b['w'] ?? '' ) ), trim( (string) ( $b['t'] ?? '' ) ) ), 'strlen' ) ), 90 ), 'u' => $bm, 'id' => '' ); }
 		}
 	}
 	if ( function_exists( 'mxbn_ws_liste' ) && function_exists( 'mxbn_ws_text' ) && function_exists( 'mxbo_tag' ) ) { // Widerstände aus der Selbsterkenntnis (seit 1.522.0): festgehalten und aufgelöst
@@ -808,7 +808,7 @@ function mxln_faden_schnipsel( $q, $t, $n = 150 ) { $t = trim( (string) preg_rep
 function mxln_faden( $uid, $q ) {
 	global $wpdb; $o = array(); $q = trim( (string) $q ); if ( mb_strlen( $q ) < 2 ) { return array( 'rows' => array(), 'total' => 0, 'n' => array() ); }
 	$dazu = function ( $d, $art, $ic, $t, $u ) use ( &$o, $q ) { $o[] = array( 'd' => (string) $d, 'dl' => mxln_dlabel( $d ), 'art' => $art, 'ic' => $ic, 's' => mxln_faden_schnipsel( $q, $t ), 'u' => $u ); };
-	$lb = mxln_url( array( 'ln' => 'tb' ) ); $bo = mxco_url( array( 'ansicht' => 'selbsterkenntnis' ) ); $mr = mxco_url( array( 'ansicht' => 'matrix' ) ); $nl = mxco_url( array( 'ansicht' => 'nachtlabor', 'nn' => 'traeume' ) ); $e = mxtb_eintraege();
+	$lb = mxln_url( array( 'ln' => 'tb' ) ); $bo = mxco_url( array( 'ansicht' => 'selbsterkenntnis' ) ); $bm = mxco_url( array( 'ansicht' => 'matrix' ) ); $nl = mxco_url( array( 'ansicht' => 'nachtlabor', 'nn' => 'traeume' ) ); $e = mxtb_eintraege();
 	foreach ( $e as $d => $x ) {
 		foreach ( (array) ( $x['txl'] ?? array() ) as $en ) { if ( is_array( $en ) && mxln_faden_treffer( $q, array( $en['tx'] ?? '' ) ) ) { $fr = mxln_frage_teile( $en['tx'] ); $dazu( $d, 'Tagebuch', '📓', $fr ? $fr[0] . ' ' . $fr[1] : $en['tx'], $lb ); } }
 		foreach ( (array) ( $x['trig'] ?? array() ) as $t ) { if ( is_array( $t ) && mxln_faden_treffer( $q, array( $t['was'] ?? '', $t['re'] ?? '', $t['da'] ?? '', $t['asp'] ?? '' ) ) ) { $dazu( $d, 'Trigger', '⚡', trim( ( $t['was'] ?? '' ) . ( '' !== (string) ( $t['asp'] ?? '' ) ? ' → ' . $t['asp'] : '' ) ), $bo ); } }
@@ -823,7 +823,7 @@ function mxln_faden( $uid, $q ) {
 	foreach ( array( 'mxbo_gs' => array( 'Glaubenssatz', '💭', array( 't', 'n', 'th' ) ), 'mxbo_v' => array( 'Gespräch', '🤝', array( 'w', 'a1', 'a2', 'a3', 'ang' ) ), 'mxbo_e' => array( 'Beobachter', '🎭', array( 't', 'w' ) ) ) as $mk => $def ) {
 		foreach ( (array) get_user_meta( $uid, $mk, true ) as $x ) {
 			if ( ! is_array( $x ) ) { continue; } $te = array(); foreach ( $def[2] as $k ) { if ( 'mxbo_e' === $mk && 'w' === $k && 'a' === ( $x['k'] ?? '' ) && '' === (string) ( $x['t'] ?? '' ) ) { continue; } $te[] = (string) ( $x[ $k ] ?? '' ); }
-			if ( mxln_faden_treffer( $q, $te ) ) { $dazu( wp_date( 'Y-m-d', (int) ( $x['ts'] ?? 0 ) ), 'mxbo_e' === $mk ? ( 's' === ( $x['k'] ?? '' ) ? 'Reality Switch' : ( 't' === ( $x['k'] ?? '' ) ? 'Traumzeichen im Alltag' : 'Aspektwechsel' ) ) : $def[0], $def[1], implode( ' · ', array_filter( $te, 'strlen' ) ), 'mxbo_e' === $mk && in_array( $x['k'] ?? '', array( 's', 't' ), true ) ? $mr : $bo ); }
+			if ( mxln_faden_treffer( $q, $te ) ) { $dazu( wp_date( 'Y-m-d', (int) ( $x['ts'] ?? 0 ) ), 'mxbo_e' === $mk ? ( 's' === ( $x['k'] ?? '' ) ? 'Reality Switch' : ( 't' === ( $x['k'] ?? '' ) ? 'Traumzeichen im Alltag' : 'Aspektwechsel' ) ) : $def[0], $def[1], implode( ' · ', array_filter( $te, 'strlen' ) ), 'mxbo_e' === $mk && in_array( (string) ( $x['k'] ?? '' ), array( 's', 't' ), true ) ? $bm : $bo ); }
 		}
 	}
 	foreach ( mxln_lichtblicke( $uid, $e ) as $l ) { if ( mxln_faden_treffer( $q, array( $l['t'] ) ) ) { $dazu( $l['d'], 'Lichtblick', '🌟', $l['t'], '' ); } }
@@ -1665,7 +1665,7 @@ function mxln_js() {
 
  var zeichne=function(){cc=0;AC=null;var p2=document.getElementById("mxln-pane2");if(p2)p2.innerHTML="";P.innerHTML="";LB=null;RD=null;P.className="mxln-pane mxln-one";heute()};
   var sg=W.querySelector(".mxln-sg");if(sg)sg.onclick=sogehts;var br0=breit();window.addEventListener("resize",function(){var b=breit();if(b!==br0){br0=b;if(tab==="heute")zeichne()}});
- document.addEventListener("mx:schnell",function(e){var a=(e.detail||{}).a;if(a==="lb"||a==="koe"||a==="gef"||a==="trig"||a==="ws")post({o:"h"},function(er){if(!er)zeichne()})}); // Schnelleintrag: „Mein Tag bisher“ und Lichtblick ohne Neuladen
+ window.mxsaLive=true;document.addEventListener("mx:schnell",function(e){var a=(e.detail||{}).a;if(a==="start"||a==="lb"||a==="koe"||a==="gef"||a==="trig"||a==="ws")post({o:"h"},function(er){if(!er)zeichne()})}); // Schnelleintrag: „Mein Tag bisher“ und Lichtblick ohne Neuladen
  if(C.tab==="tb")auf="tb";zeichne();if(C.tab==="ern"&&ESS)essenBlatt();if(C.tab==="weg"){var uh=W.querySelector(".mxln-ubh");if(uh&&uh.scrollIntoView)uh.scrollIntoView()}
  if(C.auf==="zyklus")zyklusBlatt();else if(C.auf==="sport")sportBlatt();else if(C.auf&&(C.bd||{})[C.auf])baustein(C.auf);
 })();

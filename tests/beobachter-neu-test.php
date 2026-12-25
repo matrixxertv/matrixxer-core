@@ -102,7 +102,7 @@ if ( (int) gmdate( 'G', $zj ) >= 2 ) {
 	$GLOBALS['MXT_META'][1]['mxbo_e'] = array(); pruefe( false !== strpos( mxbn_start_zeit( 1, gmdate( 'H:i', $zj + 1800 ), $sn ), 'Zukunft' ) || (int) gmdate( 'G', $zj ) >= 23, 'Start-Aspekt ohne Wechsel: Zukunft wird abgelehnt' );
 	if ( null === $alte ) { unset( $GLOBALS['MXT_META'][1]['mxbo_e'] ); } else { $GLOBALS['MXT_META'][1]['mxbo_e'] = $alte; }
 }
-pruefe( false !== strpos( $srcU, 'Uhrzeit des Start-Aspekts' ) && false !== strpos( $srcU, '{o:"start",w:st.w,zt:stZeit.value}' ) && false !== strpos( $srcU, "mxbn_start_zeit( \$uid, (string) wp_unslash( \$_POST['zt'] ), \$sts )" ), 'Start-Aspekt: Uhrzeit-Feld bei „Ändern“ und Prüfung beim Speichern' );
+$srcS = file_get_contents( dirname( __DIR__ ) . '/modules/153-start-aspekt.php' ); pruefe( false !== strpos( $srcS, 'Uhrzeit des Start-Aspekts' ) && false !== strpos( $srcS, 'mxbn_start_zeit( $uid, (string) $zt, $nts )' ) && false !== strpos( $srcU, 'sb.setAttribute("data-mxsa","1")' ) && false !== strpos( $srcU, "mxsa_setzen( \$uid, \$w," ) && false === strpos( $srcU, 'stAend' ), 'Start-Aspekt: „Ändern“ öffnet die eine Karte mit Uhrzeit, Speichern über mxsa_setzen mit Uhrzeit-Prüfung' );
 if ( null === $altj ) { unset( $GLOBALS['MXT_META'][1]['mxbo_j'] ); } else { $GLOBALS['MXT_META'][1]['mxbo_j'] = $altj; }
 if ( ! function_exists( 'mxtb_eintraege' ) ) { function mxtb_eintraege() { return $GLOBALS['MXT_LB']; } function mxtb_eintraege_save( $e ) { $GLOBALS['MXT_LB'] = $e; } }
 $GLOBALS['MXT_LB'] = array( $zh => array( 'tx' => 'Text', 'trig' => array( array( 'was' => 'A', 'z' => '10:00' ), array( 'was' => 'B', 'z' => '11:00', 'aid' => 'w77' ) ) ) );
@@ -221,4 +221,12 @@ $q106 = (string) file_get_contents( dirname( __DIR__ ) . '/modules/106-beobachte
 pruefe( false !== strpos( $q106, "if ( 'lis' === \$o )" ) && false !== strpos( $q106, "\$r['gsl'] = mxbn_gs_kurz();" ) && false !== strpos( $q106, 'if(d.gsl)C.gsl=d.gsl;' ), 'Neuer Glaubenssatz erscheint sofort ohne Neuladen' );
 pruefe( false !== strpos( $q106, '"📖 Meine Einträge"' ) && false !== strpos( $q106, 'trListe(lz9)' ), 'Karten Trigger, Glaubenssätze, Widerstände: Reiter Meine Einträge' );
 
+// seit 1.1010.0: die alte Beobachter-Seite leitet weiter, die drei Teile stehen in Selbsterkenntnis
+if ( ! function_exists( 'sanitize_key' ) ) { function sanitize_key( $s ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $s ) ); } }
+if ( ! function_exists( 'sanitize_text_field' ) ) { function sanitize_text_field( $s ) { return trim( strip_tags( (string) $s ) ); } }
+if ( ! function_exists( 'wp_unslash' ) ) { function wp_unslash( $s ) { return $s; } }
+pruefe( array( 'ansicht' => 'selbsterkenntnis' ) === mxbn_weiter_ziel( array( 'ansicht' => 'beobachter' ) ) && array( 'ansicht' => 'matrix' ) === mxbn_weiter_ziel( array( 'ansicht' => 'beobachter', 'bn' => 'rs' ) ), 'Alte Beobachter-Seite leitet nach Selbsterkenntnis bzw. Matrix & Realität weiter' );
+pruefe( null === mxbn_weiter_ziel( array( 'ansicht' => 'beobachter', 'alt' => '1' ) ) && null === mxbn_weiter_ziel( array( 'ansicht' => 'beobachter', 'tab' => 'aspekte' ) ) && null === mxbn_weiter_ziel( array( 'ansicht' => 'selbsterkenntnis' ) ), 'Bisherige Ansicht (alt, tab) und andere Seiten bleiben' );
+pruefe( array( 'ansicht' => 'selbsterkenntnis', 'x' => 'y' ) === mxbn_weiter_ziel( array( 'ansicht' => 'beobachter', 'x' => 'y' ) ), 'Weitere Angaben in der Adresse bleiben beim Weiterleiten' );
+pruefe( false !== strpos( $q106, 'bw.onclick=schicken;sxw.appendChild(zs);sxw.appendChild(bw);' ) && false !== strpos( $q106, '  var plan=J.plan||[];' ) && false !== strpos( $q106, '  var ue=J.ue;if(ue){' ), 'Selbsterkenntnis: Die zwei Seiten, Bewusst wählen, Heute bewusst gewählt und Übung der Woche' );
 echo $fehler ? count( $fehler ) . " FEHLER von $zahl:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Beobachter neu, $zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );

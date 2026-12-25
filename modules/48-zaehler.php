@@ -89,42 +89,6 @@ function mxz_stand_pr( $uid, $c ) {
 	$ges = 0; foreach ( $e as $x ) { $ges += (int) ( $x['f']['pr_n'][ $nm ] ?? 0 ); }
 	return array( 'heute' => $n, 'b_heute' => 0, 'ziel' => $ziel, 'serie' => $serie, 'woche' => array_sum( $tage ), 'gesamt' => $ges, 'gesamt_b' => 0, 'tage' => $tage, 'pct' => min( 100, (int) round( 100 * $n / max( 1, $ziel ) ) ), 'heute_txt' => (string) $n, 'klein' => '/ ' . $ziel, 'sub' => '' );
 }
-add_action( 'admin_post_mxz_eigen', function () {
-	mxco_need_login(); mxz_pruefen(); $uid = get_current_user_id();
-	if ( ! empty( $_POST['loeschen'] ) ) { delete_user_meta( $uid, 'mxz_eigen' ); }
-	else {
-		$n = mxz_len( trim( sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ) ), 24 ); $q = mxz_eigen_quellen( $uid ); $qn = sanitize_text_field( wp_unslash( $_POST['quelle'] ?? '' ) ); $pr = ( '' !== $qn && isset( $q[ $qn ] ) ) ? $qn : ''; if ( '' !== $pr ) { $n = mxz_len( $pr, 24 ); }
-		$i = mxz_len( trim( sanitize_text_field( wp_unslash( $_POST['icon'] ?? '' ) ) ), 4 );
-		$z = max( 1, min( 99, (int) ( $_POST['ziel'] ?? 5 ) ) );
-		if ( '' !== $n ) { update_user_meta( $uid, 'mxz_eigen', array( 'name' => $n, 'icon' => '' !== $i ? $i : '⭐', 'ziel' => '' !== $pr ? (int) $q[ $pr ] : $z, 'pr' => $pr ) ); }
-	}
-	$zu = isset( $_POST['zurueck'] ) ? wp_validate_redirect( esc_url_raw( wp_unslash( $_POST['zurueck'] ) ), '' ) : '';
-	wp_safe_redirect( $zu ? $zu : ( function_exists( 'mxa_start_url' ) ? mxa_start_url() : mxco_url( array( 'ansicht' => 'eigen' ) ) ) ); exit;
-} );
-function mxz_eigen_quellen_html( $uid, $c ) {
-	$q = mxz_eigen_quellen( $uid ); if ( ! $q ) { return ''; }
-	$h = '<p><label>Aus meinem Logbuch übernehmen (optional)<select name="quelle" style="display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px 14px;border-radius:12px;border:1px solid #cfc8f5;background:#fff;color:#1a0b4d;font-size:16px"><option value="">Nein, neuer eigener Zähler</option>';
-	foreach ( $q as $nm => $g ) { $h .= '<option value="' . esc_attr( $nm ) . '"' . ( $c && ( $c['pr'] ?? '' ) === $nm ? ' selected' : '' ) . '>' . esc_html( $nm . ' (Ziel ' . $g . ')' ) . '</option>'; }
-	return $h . '</select></label></p><p class="mxk-small" style="margin:-4px 0 12px">Wählst du hier einen Punkt, zählt dein Zähler genau diesen Punkt aus dem Logbuch mit. Oder lege unten einen ganz neuen Zähler an. Es geht immer nur einer.</p>';
-}
-function mxz_eigen_html( $uid ) {
-	$c = mxz_eigen_c( $uid ); $m = $c ? get_user_meta( $uid, 'mxz_eigen', true ) : array();
-	$zu = function_exists( 'mxa_start_url' ) ? mxa_start_url() : home_url( '/' );
-	$f = '<style>form.mxz-ef{display:block!important;max-width:520px}form.mxz-ef .r{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px}form.mxz-ef p{margin:0 0 12px}form.mxz-ef label{display:block;font-weight:700;font-size:14px}form.mxz-ef input{display:block;width:100%!important;max-width:none!important;box-sizing:border-box;margin-top:6px;padding:12px 14px;border-radius:12px;border:1px solid #cfc8f5;background:#fff;color:#1a0b4d;font-size:16px}form.mxz-ef button{display:block;width:100%;box-sizing:border-box;margin:4px 0 0}</style><form method="post" class="mxz-f mxz-ef" action="' . esc_url( mxz_post_url() ) . '"><input type="hidden" name="mxz_fe" value="1"><input type="hidden" name="action" value="mxz_eigen"><input type="hidden" name="zurueck" value="' . esc_attr( $zu ) . '">' . wp_nonce_field( 'mxz_plus', '_wpnonce', true, false )
-		. mxz_eigen_quellen_html( $uid, $c ) . '<p><label>Name<input type="text" name="name" maxlength="24" placeholder="z. B. Powermoves" value="' . esc_attr( $c && empty( $c['pr'] ) ? $c['titel'] : '' ) . '"></label></p>'
-		. '<div class="r"><label>Symbol (Emoji)<input type="text" name="icon" maxlength="4" placeholder="⭐" value="' . esc_attr( $c ? $c['icon'] : '' ) . '"></label>'
-		. '<label>Tagesziel<input type="number" name="ziel" min="1" max="99" inputmode="numeric" value="' . (int) ( $c ? $c['ziel'] : 5 ) . '"></label></div>'
-		. '<button class="mxk-btn mxz-gross">' . ( $c ? 'Speichern' : 'Eigenen Zähler anlegen' ) . '</button></form>';
-	$h = '';
-	if ( $c ) {
-		$h .= mxz_detail( $uid, $c, true ) . '<div class="mxk-card"><h3>Meinen Zähler ändern</h3>' . $f
-			. '<form method="post" class="mxz-f" action="' . esc_url( mxz_post_url() ) . '" onsubmit="return confirm(\'Eigenen Zähler wirklich entfernen?\')"><input type="hidden" name="mxz_fe" value="1"><input type="hidden" name="action" value="mxz_eigen"><input type="hidden" name="zurueck" value="' . esc_attr( $zu ) . '"><input type="hidden" name="loeschen" value="1">' . wp_nonce_field( 'mxz_plus', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2">Zähler entfernen</button></form></div>';
-	} else {
-		$h .= '<div class="mxk-card"><h3>Mein eigener Zähler</h3><p class="mxk-small">Zähle, was dir wichtig ist, zum Beispiel deine Powermoves. Du legst Name, Symbol und Tagesziel fest und tippst auf der Startseite jedes Mal +1.</p>' . $f . '</div>';
-	}
-	return $h;
-}
-add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'eigen' === $ans && $uid ? mxz_eigen_html( $uid ) : $x; }, 10, 3 );
 function mxz_ziele( $art ) { return 'minuten' === $art ? array( 0, 5, 10, 15, 20, 30, 45, 60 ) : ( 'tipp' === $art ? array( 5, 10, 15, 20, 30 ) : array() ); }
 function mxz_ziel_wahl( $c ) { $l = mxz_ziele( $c['art'] ); if ( 'meditation' !== $c['slug'] ) { $l = array_values( array_diff( $l, array( 0 ) ) ); } return $l; }
 // seit 1.833.0: nur drei Zähler zum Antippen (Zähler-Karte, Leiste, Mein Tag), alle mit festem Tagesziel 10
@@ -291,7 +255,7 @@ function mxz_post_url() { return home_url( add_query_arg( null, null ) ); }
 add_action( 'init', function () {
 	if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || empty( $_POST['mxz_fe'] ) || is_admin() ) { return; }
 	$a = sanitize_key( $_POST['action'] ?? '' );
-	if ( in_array( $a, array( 'mxz_plus', 'mxz_zurueck', 'mxz_nachtrag', 'mxz_anker', 'mxz_ziel', 'mxz_eigen' ), true ) ) { do_action( 'admin_post_' . $a ); }
+	if ( in_array( $a, array( 'mxz_plus', 'mxz_zurueck', 'mxz_nachtrag', 'mxz_anker', 'mxz_ziel' ), true ) ) { do_action( 'admin_post_' . $a ); }
 }, 1 );
 function mxz_form( $aktion, $c, $knopf, $klasse, $felder = array() ) {
 	$h = '<form method="post" class="mxz-f"' . ( 'mxz_plus' === $aktion && 'tipp' === $c['art'] ? ' data-opt="1"' : '' ) . ' action="' . esc_url( mxz_post_url() ) . '"><input type="hidden" name="mxz_fe" value="1"><input type="hidden" name="action" value="' . esc_attr( $aktion ) . '"><input type="hidden" name="z" value="' . esc_attr( $c['slug'] ) . '">' . wp_nonce_field( 'mxz_plus', '_wpnonce', true, false );
