@@ -21,7 +21,7 @@ foreach ( $q as $k => $v ) { $je[ $v[0] ] = ( $je[ $v[0] ] ?? 0 ) + 1; $z[ $v[0]
 foreach ( $je as $b => $n ) { echo str_pad( $b, 22 ) . $n . ' Texte, ' . number_format( $z[ $b ], 0, ',', '.' ) . " Zeichen\n"; }
 foreach ( array( 'Selbsterkenntnis', 'Matrix & Realität', 'Academy', 'Klartraum', 'Astralreisen', 'Grundkurs Wandel', 'Wandel mit Alma', 'Dissoziation', 'Erwachen', '52 Wochen', 'Medialität', 'Ruhepol' ) as $b ) { pruefe( ! empty( $je[ $b ] ), "Bereich fehlt: $b" ); }
 $ids = array_map( 'mxwb_qid', array_keys( $q ) ); pruefe( count( $ids ) === count( array_unique( $ids ) ), 'Kennungen doppelt' );
-foreach ( $q as $k => $v ) { pruefe( ! preg_match( '/<\/?(p|div|details|summary|li|b)\b|\{\{NAME\}\}|\{#\d/', $v[2] ), "HTML oder Platzhalter in $k" ); pruefe( '' !== $v[1], "Titel fehlt: $k" ); }
+foreach ( $q as $k => $v ) { pruefe( ! preg_match( '/\\b(eine[rmn] von uns(?! beiden nicht)|der andere von uns)\\b/iu', str_replace( 'nie „einer von uns“', '', $v[2] ) ), "Wir-Form statt Einer von uns: $k" ); pruefe( ! preg_match( '/<\/?(p|div|details|summary|li|b)\b|\{\{NAME\}\}|\{#\d/', $v[2] ), "HTML oder Platzhalter in $k" ); pruefe( '' !== $v[1], "Titel fehlt: $k" ); }
 // Anweisung
 $a = implode( '', mxwb_bloecke( true ) );
 pruefe( false !== strpos( $a, 'Beantworte die ganze Frage' ), 'Vollständigkeit fehlt' );
