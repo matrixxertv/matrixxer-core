@@ -14,6 +14,8 @@
  */
 defined( 'ABSPATH' ) || exit;
 
+// Vorerst ausgeblendet (auch für Admins), nichts gelöscht. Wieder zeigen: Option mxke_zeigen auf 1.
+function mxke_zeigen() { return 1 === (int) get_option( 'mxke_zeigen', 0 ); }
 function mxke_ok() { return is_user_logged_in() && ( current_user_can( 'manage_options' ) || (int) get_option( 'mxke_offen', 0 ) === 1 ); }
 function mxke_modell() { return (string) apply_filters( 'mxke_modell', 'claude-haiku-5-5' ); }
 function mxke_len( $s, $n ) { return function_exists( 'mb_substr' ) ? mb_substr( (string) $s, 0, $n ) : substr( (string) $s, 0, $n ); }
@@ -381,7 +383,7 @@ add_action( 'wp_ajax_mxke_speichern', function () {
 // ---------------------------------------------------------------------------
 // Oberfläche: Karte unten in Mein Tag
 // ---------------------------------------------------------------------------
-add_filter( 'mxdd_unten', function ( $h, $uid = 0 ) { return mxke_ok() ? $h . mxke_html() : $h; }, 10, 2 );
+add_filter( 'mxdd_unten', function ( $h, $uid = 0 ) { return mxke_ok() && mxke_zeigen() ? $h . mxke_html() : $h; }, 10, 2 );
 
 function mxke_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
