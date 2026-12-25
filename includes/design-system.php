@@ -259,6 +259,8 @@ body.mxum-s .mxsn-t *{color:#fff!important}
 /* 1.573.1 Mischung aus Sandgold und hellem Gold */
 body.mxum-w{--wa:184,144,47;--mxw-g:linear-gradient(180deg,#ebd38f,#d1ab56);--mxw-1:#f1ede4;--mxw-2:#faf8f3;--mxw-r:rgba(60,50,30,.16)}
 html body.mxum-w .mxse-w .mxse-tabs button.on{background:var(--mxw-g)!important;color:#2a1c00!important;border:1px solid #af8e3f!important}
+/* 1.1020.2 Überschrift und Satz oben in Konto & Einstellungen hell auf dem Weltraum, auch im Fenster ohne Menü */
+html body.mxum-w .mxse-w>.mxse-h{color:#fff!important;-webkit-text-fill-color:#fff!important}html body.mxum-w .mxse-w>.mxse-l{color:#e9e4fb!important;-webkit-text-fill-color:#e9e4fb!important;opacity:1!important}
 html body.mxum-w .mxse-p.sw input[type=checkbox]:checked{background:#d1ab56!important}
 html body.mxum-w .mxap-gk.on,html body.mxum-w .mxap-k.on{background:var(--mxw-g)!important;border-color:#af8e3f!important;box-shadow:none!important}
 html body.mxum-w .mxap-tabs a.on{background:var(--mxw-g)!important;border-color:#af8e3f!important;color:#2a1c00!important}

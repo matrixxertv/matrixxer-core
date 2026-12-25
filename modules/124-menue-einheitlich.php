@@ -33,6 +33,10 @@ function mxum_aktiv() {
 // Mein Tag im Fenster (schlanke Seite ?dlf=1): feste Regeln statt Umfaerbe-Skript (seit 1.573.0)
 function mxum_mt_schlank() { return function_exists( 'mxdl_schlank' ) && mxdl_schlank() && 'durchlauf' === sanitize_key( wp_unslash( $_GET['ansicht'] ?? '' ) ); }
 add_filter( 'body_class', function ( $k ) { if ( mxum_mt_schlank() ) { $k[] = 'mxum-w'; $k[] = 'mxum-s'; } return $k; } );
+// Konto & Einstellungen / Admin im Fenster (z. B. „Was soll hier stehen?“ aus Mein Tag, ?dlf=1): dieselbe Gestaltung wie auf der eigenen Seite (seit 1.1020.2),
+// sonst fehlen die Gold-Regeln und Überschrift, Satz und Reiter stehen dunkel auf dunklem Grund.
+function mxum_se_schlank() { return function_exists( 'mxdl_schlank' ) && mxdl_schlank() && in_array( sanitize_key( wp_unslash( $_GET['ansicht'] ?? '' ) ), mxum_weiss(), true ); }
+add_filter( 'body_class', function ( $k ) { if ( mxum_se_schlank() ) { $k[] = 'mxum-w'; } return $k; } );
 add_filter( 'body_class', function ( $k ) {
 	if ( mxum_aktiv() ) { $a = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : ''; $k[] = 'mxum-an'; $k[] = 'mp' === mxum_gruppe( $a ) ? 'mxum-mp' : 'mxum-bc'; if ( ! in_array( $a, mxum_hell(), true ) ) { $k[] = 'mxum-dk'; } if ( in_array( $a, mxum_weiss(), true ) ) { $k[] = 'mxum-w'; } }
 	return $k;
