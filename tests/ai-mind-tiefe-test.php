@@ -47,8 +47,8 @@ pruefe( array() === mxwb_fertig( 'f', "Text.\nQUELLEN: 0", $qu )[2], 'Ohne passe
 // Erlebnisse aus den Videos
 $er = include __DIR__ . '/../data/ai-mind-erlebnisse.php'; $vt = mb_strtolower( implode( ' ', array_map( function ( $v ) { return $v['titel']; }, mxw_video_daten() ) ) );
 pruefe( count( $er ) >= 20, 'Zu wenige Erlebnisse' );
-foreach ( $er as $k => $v ) { pruefe( 3 === count( $v ) && mb_strlen( $v[1] ) > 120 && mb_strlen( $v[0] . $v[1] ) < 900, "Erlebnis $k: Aufbau oder Länge (muss in einen Abschnitt passen)" ); pruefe( ! preg_match( '/\b(Nicki|Jonathan|Shiva|FLUX)\b/iu', $v[1] ), "Erlebnis $k: ohne Namen" ); $w = explode( ' ', preg_replace( '/[^\p{L}\p{N} ]/u', ' ', mb_strtolower( $v[2] ) ) ); $w = array_filter( $w, function ( $x ) { return mb_strlen( $x ) > 5; } ); pruefe( $w && false !== mb_strpos( $vt, reset( $w ) ), "Erlebnis $k: Video nicht gefunden" ); }
-pruefe( false !== strpos( implode( '', mxwb_bloecke( true ) ), 'Einer von uns' ), 'Erzählton fehlt' );
+foreach ( $er as $k => $v ) { pruefe( 3 === count( $v ) && mb_strlen( $v[1] ) > 120 && mb_strlen( $v[0] . $v[1] ) < 900, "Erlebnis $k: Aufbau oder Länge (muss in einen Abschnitt passen)" ); pruefe( ! preg_match( '/\b(Nicki|Jonathan|Shiva|FLUX)\b/iu', $v[1] ), "Erlebnis $k: ohne Namen" ); pruefe( ! preg_match( '/eine[rmn]? von uns/iu', $v[1] ), "Erlebnis $k: Wir-Form" ); $w = explode( ' ', preg_replace( '/[^\p{L}\p{N} ]/u', ' ', mb_strtolower( $v[2] ) ) ); $w = array_filter( $w, function ( $x ) { return mb_strlen( $x ) > 5; } ); pruefe( $w && false !== mb_strpos( $vt, reset( $w ) ), "Erlebnis $k: Video nicht gefunden" ); }
+pruefe( false !== strpos( implode( '', mxwb_bloecke( true ) ), 'Kaffeekanne' ), 'Erzählton fehlt' );
 // Eintrag in modules.php
 foreach ( require __DIR__ . '/../modules.php' as $mod ) { pruefe( isset( $mod['type'], $mod['on'] ), 'modules.php: type oder on fehlt bei ' . ( $mod['slug'] ?? '?' ) ); }
 // Freigabe
