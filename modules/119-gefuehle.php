@@ -28,7 +28,8 @@ function mxgf_roh() {
 		$w = array();
 		foreach ( explode( '|', (string) $k[2] ) as $x ) {
 			$x = trim( $x ); if ( '' === $x ) { continue; } $neu = 0 === strpos( $x, '+' ) ? 1 : 0; if ( $neu ) { $x = substr( $x, 1 ); }
-			list( $wort, $code ) = array_pad( explode( '=', $x, 2 ), 2, '-' ); $w[ $wort ] = array( 'a' => $c[ $code ] ?? '', 'neu' => $neu );
+			list( $wort, $code ) = array_pad( explode( '=', $x, 2 ), 2, '-' ); $in = 'i' === substr( $code, -1 ) ? 1 : 0; if ( $in ) { $code = substr( $code, 0, -1 ); } // seit 1.1015.0: „1i“ = integrierte Seite
+			$w[ $wort ] = array( 'a' => $c[ $code ] ?? '', 'neu' => $neu, 'in' => $in );
 		}
 		$r[] = array( 'e' => (string) $k[0], 'n' => (string) $k[1], 'w' => $w );
 	}
@@ -59,6 +60,21 @@ function mxgf_zuordnung() {
 	foreach ( mxgf_zu_opt() as $w => $a ) { $z[ (string) $w ] = '-' === $a ? '' : mxgf_norm_a( $a ); }
 	return $z;
 }
+// Seite eines Gefühls (seit 1.1015.0): 'i' = integrierte Seite, 'a' = die Seite, die unbewusst steuert, '' = keinem Aspekt (Beobachter).
+// Wurde der Hauptaspekt im Admin geändert, gilt die Seite aus der Liste nur, wenn der Aspekt noch derselbe ist, sonst 'a'.
+function mxgf_seite( $wort ) {
+	$a = (string) ( mxgf_zuordnung()[ $wort ] ?? '' ); if ( '' === $a ) { return ''; }
+	foreach ( mxgf_roh() as $k ) { if ( isset( $k['w'][ $wort ] ) ) { return $k['w'][ $wort ]['a'] === $a && ! empty( $k['w'][ $wort ]['in'] ) ? 'i' : 'a'; } }
+	return 'a';
+}
+// Alle Gefühle nach Aspekt und Seite (für den Reiter „Gefühle“ im Profil aller Aspekte): array( Hauptaspekt => array( 'a' => Wörter, 'i' => Wörter ), '' => Wörter ohne Aspekt )
+function mxgf_nach_seite() {
+	$zu = mxgf_zuordnung(); $o = array( '' => array() ); foreach ( mxgf_ober() as $a ) { $o[ $a ] = array( 'a' => array(), 'i' => array() ); }
+	foreach ( mxgf_alle_woerter() as $w ) { $a = (string) ( $zu[ $w ] ?? '' ); if ( '' === $a || ! isset( $o[ $a ] ) ) { $o[''][] = $w; continue; } $o[ $a ][ mxgf_seite( $w ) ][] = $w; }
+	return $o;
+}
+// Gefühle, die mit 1.1015.0 dazukamen (für Listen, die Mitglieder schon gespeichert haben)
+function mxgf_neu_1015() { return array( 'Leichtfertig', 'Unernst', 'Vorsichtig', 'Geschützt', 'Getröstet', 'Still', 'Besinnlich', 'Bei mir', 'Ausgeruht', 'Erholt', 'Regeneriert', 'Besonnen', 'Behutsam', 'Angenommen', 'Genährt', 'Umsorgt', 'Versöhnt', 'Gesammelt', 'Andächtig', 'In mich gekehrt', 'Erfrischt', 'Gemütlich', 'Wohlig', 'Wachsam', 'Umsichtig', 'Willensstark', 'Abgegrenzt', 'Durchsetzungsstark', 'Produktiv', 'Lernbereit', 'Wissbegierig', 'Strukturiert', 'Geordnet', 'Mit Überblick', 'Würdevoll', 'Strahlend', 'Klarsichtig', 'Scharfsinnig', 'Durchschauend', 'Aufmerksam', 'Bedacht', 'Vorausschauend', 'Kraftvoll', 'Bestimmt', 'Aufrecht', 'Unerschütterlich', 'Konsequent', 'Zielstrebig', 'Engagiert', 'Ausdauernd', 'Diszipliniert', 'Schaffensfroh', 'Aufgeschlossen', 'Unvoreingenommen', 'Bescheiden', 'Ermutigt', 'Fehlerfreundlich', 'Interessiert', 'Aufgeräumt', 'Einsichtig', 'Geistig wach', 'Verstehend', 'Sortiert', 'Wissend', 'Selbstsicher', 'In meiner Würde', 'Wertvoll', 'Wahrhaftig', 'Unbestechlich', 'Urteilsfrei', 'Hellwach', 'Ehrlich', 'Sachlich', 'Gerecht', 'Selbstmitfühlend', 'Gut zu mir selbst', 'Selbstfürsorglich', 'Selbstliebend', 'Sanft zu mir', 'Bedürftig', 'Harmoniesüchtig', 'Gehetzt', 'Arrogant', 'Selbstverliebt', 'Abgelenkt', 'Verkopft', 'Gedankenkreisend', 'Nüchtern', 'Abgehoben', 'Gefühlskalt' ); }
 // Wörter, die seit 1.527.0 neu sind (für Listen, die Mitglieder schon gespeichert haben)
 function mxgf_neu_1527() { $o = array(); foreach ( mxgf_roh() as $k ) { foreach ( $k['w'] as $w => $x ) { if ( $x['neu'] ) { $o[] = $w; } } } return $o; }
 // Sechs Wörter, die nach der ersten Auslieferung von 1.527.0 dazukamen (für Listen, die die erste Übernahme schon hinter sich haben)

@@ -264,6 +264,10 @@ function mxtb_set() {
 		if ( function_exists( 'mxgf_neu_1527b' ) && isset( $s['l']['gf_tags'] ) && is_array( $s['l']['gf_tags'] ) ) { $s['l']['gf_tags'] = array_slice( array_values( array_unique( array_merge( $s['l']['gf_tags'], mxgf_neu_1527b() ) ) ), 0, mxtb_liste_max( 'gf_tags' ) ); }
 		$s['m1527b'] = 1; update_user_meta( get_current_user_id(), 'mxtb_s', $s );
 	}
+	if ( empty( $s['m1015'] ) && get_current_user_id() ) { // einmalig (1.1015.0): die neuen Gefühle der integrierten Seiten zu schon gespeicherten Listen
+		if ( function_exists( 'mxgf_neu_1015' ) && isset( $s['l']['gf_tags'] ) && is_array( $s['l']['gf_tags'] ) ) { $s['l']['gf_tags'] = array_slice( array_values( array_unique( array_merge( $s['l']['gf_tags'], mxgf_neu_1015() ) ) ), 0, mxtb_liste_max( 'gf_tags' ) ); }
+		$s['m1015'] = 1; update_user_meta( get_current_user_id(), 'mxtb_s', $s );
+	}
 	if ( function_exists( 'mxgf_ver' ) && (int) ( $s['gfv'] ?? 0 ) < mxgf_ver() && get_current_user_id() ) { // im Admin ergänzte Gefühle übernehmen
 		if ( isset( $s['l']['gf_tags'] ) && is_array( $s['l']['gf_tags'] ) ) { $s['l']['gf_tags'] = array_slice( array_values( array_unique( array_merge( $s['l']['gf_tags'], mxgf_eigene_woerter() ) ) ), 0, mxtb_liste_max( 'gf_tags' ) ); }
 		$s['gfv'] = mxgf_ver(); update_user_meta( get_current_user_id(), 'mxtb_s', $s );
