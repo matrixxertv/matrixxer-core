@@ -47,30 +47,39 @@ pruefe( false === mxsc_setze( 1, 'Ängstlicher Aspekt', 1 ) && true === mxsc_set
 pruefe( 3 === mxbn_profile( 1 )['Ängstlicher Aspekt']['stufe'], 'Eigene Einschätzung bleibt unverändert' );
 pruefe( false !== strpos( implode( "\n", mxbn_profil_zeilen( 1 ) ), 'Stufe versöhnt (mit Alma geprüft)' ), 'Für die KIs: geprüfte Stufe und eigene Einschätzung getrennt' );
 
-// 3) Stufen-Check: ein Ergebnis erst nach drei Antworten, dann geprüft
-$c = array( 'id' => 'c1', 'art' => 'check', 'name' => 'Ängstlicher Aspekt', 'ziel' => 3, 'ph' => 'pruefen', 'msgs' => array(), 'daten' => array() );
+// 3) Stufen-Arbeit (seit 1.1029.0): Vorschläge bestätigt die Person selbst, die Stufe gilt erst, wenn Felder und Situationen beisammen sind
+$sitg = function ( $n, $tage ) { $o = array(); for ( $i = 0; $i < $n; $i++ ) { $o[] = array( 'id' => 's' . $i, 'a' => 'g', 'd' => gmdate( 'Y-m-d', time() - (int) round( $i * $tage / max( 1, $n - 1 ) ) * DAY_IN_SECONDS ), 's' => 'Beim Chef im Meeting', 'sig' => 'Enge im Bauch', 'wahl' => 'Ich habe kurz geatmet' ); } return $o; };
+$c = array( 'id' => 'c1', 'art' => 'check', 'name' => 'Ängstlicher Aspekt', 'ziel' => 3, 'ph' => 'erarbeiten', 'msgs' => array(), 'daten' => array() );
 $GLOBALS['KI'] = array(
-	array( 'antwort' => 'Hallo, wir prüfen geführt. Woran merkst du ihn zuerst?', 'phase' => 'pruefen' ),
-	array( 'antwort' => 'Bestanden!', 'phase' => 'ergebnis', 'ergebnis' => 'bestanden', 'daten' => array( 'signal' => 'Enge im Bauch' ) ),
-	array( 'antwort' => 'Und eine zweite Situation?', 'phase' => 'pruefen' ),
-	array( 'antwort' => 'Das zeigt geführt. Geprüft.', 'phase' => 'ergebnis', 'ergebnis' => 'bestanden', 'naechster' => 'Frei heißt: die Angst durchschauen.' ),
+	array( 'antwort' => 'Hallo, wir erarbeiten geführt. Woran merkst du ihn zuerst?', 'phase' => 'erarbeiten' ),
+	array( 'antwort' => 'Bestanden!', 'phase' => 'ergebnis', 'ergebnis' => 'bestanden', 'daten' => array( 'signal' => 'Enge im Bauch' ), 'situation' => array( 's' => 'Beim Chef im Meeting', 'sig' => 'Enge im Bauch', 'wahl' => 'Ich habe kurz geatmet' ) ),
 );
-$r = mxsc_runde( 1, $c, '' ); pruefe( $r[0] && 1 === count( $r[1]['msgs'] ), 'Check startet' ); $c = $r[1];
-pruefe( false !== strpos( $GLOBALS['KI_SYS'][0][1], 'ZIELSTUFE DIESER PRÜFUNG: geführt' ) && false !== strpos( $GLOBALS['KI_SYS'][0][1], 'davon 1 bewusst gewählt' ) && false !== strpos( $GLOBALS['KI_SYS'][0][0], 'GEGENÜBERSTELLUNG' ), 'Alma kennt Ziel, Zahlen und die Gegenüberstellung' );
+$r = mxsc_runde( 1, $c, '' ); pruefe( $r[0] && 1 === count( $r[1]['msgs'] ), 'Stufen-Arbeit startet' ); $c = $r[1];
+pruefe( false !== strpos( $GLOBALS['KI_SYS'][0][1], 'ZIELSTUFE DIESER PRÜFUNG: geführt' ) && false !== strpos( $GLOBALS['KI_SYS'][0][1], 'davon 1 bewusst gewählt' ) && false !== strpos( $GLOBALS['KI_SYS'][0][0], 'GEGENÜBERSTELLUNG' ) && false !== strpos( $GLOBALS['KI_SYS'][0][1], 'Situationen dieser Stufe: 0 von mindestens 6' ), 'Alma kennt Ziel, Zahlen, Gegenüberstellung und den Stand der Situationen' );
 pruefe( false === strpos( $GLOBALS['KI_SYS'][0][1], 'nicht zu genügen' ) && false !== strpos( $GLOBALS['KI_SYS'][0][1], 'angst (Die Angst dahinter): ausgefüllt' ), 'Alma sieht nur ausgefüllt oder leer, keine Inhalte' );
-$r = mxsc_runde( 1, $c, 'Enge im Bauch' ); $c = $r[1]; pruefe( empty( $c['fertig'] ) && '' !== $c['hint'] && 'Enge im Bauch' === mxbn_profile( 1 )['Ängstlicher Aspekt']['signal'], 'Zu früh bestanden zählt nicht, das Frühsignal steht im Profil' );
-$r = mxsc_runde( 1, $c, 'Beim Chef' ); $c = $r[1]; $r = mxsc_runde( 1, $c, 'Und gestern im Laden' ); $c = $r[1];
-pruefe( ! empty( $c['fertig'] ) && 'ja' === $c['erg'] && 3 === mxsc_rad_zeile( 1, 'Ängstlicher Aspekt' )['sg'] && 'ja' === mxbn_profile( 1 )['Ängstlicher Aspekt']['sgh'][0]['e'], 'Nach drei Antworten bestanden: geprüft geführt, im Verlauf' );
-$r = mxsc_runde( 1, $c, 'noch was' ); pruefe( false === $r[0], 'Abgeschlossener Check nimmt nichts mehr an' );
+$r = mxsc_runde( 1, $c, 'Enge im Bauch' ); $c = $r[1]; $pub = mxsc_pub( $c );
+pruefe( empty( $c['fertig'] ) && '' !== $c['hint'] && ! isset( mxbn_profile( 1 )['Ängstlicher Aspekt']['signal'] ) && 2 === count( $pub['vor'] ) && 'sit' === $pub['vor'][1]['typ'], 'Zu früh bestanden zählt nicht; Feld und Situation warten als Vorschlag auf ihre Bestätigung' );
+// Bestätigen: Feld (geändert) und Situation übernehmen
+foreach ( $c['vor'] as $q ) { if ( 'feld' === $q['typ'] ) { mxbn_profil_setze( 1, 'Ängstlicher Aspekt', array(), array( 'signal' => 'Enge im Bauch, schneller Atem' ) ); } else { pruefe( '' === mxbn_sit_neu( 1, 'Ängstlicher Aspekt', 'g', $q['d'], 'alma' ), 'Situation von Alma wird nach Bestätigung festgehalten' ); } }
+pruefe( 'Enge im Bauch, schneller Atem' === mxbn_profile( 1 )['Ängstlicher Aspekt']['signal'] && 1 === mxbn_sit_zahl( mxbn_profile( 1 )['Ängstlicher Aspekt'], 'g' )['n'], 'Bestätigtes steht im Profil' );
+pruefe( '' !== mxbn_sit_neu( 1, 'Ängstlicher Aspekt', 'g', array( 's' => 'kurz' ), 'selbst' ), 'Unvollständige Situation wird nicht gespeichert' );
+// Alles beisammen: Felder von Geführt und 6 Situationen über 8 Tage
+$GLOBALS['MXT_META'][1]['mxbn_p']['Ängstlicher Aspekt'] = array_merge( $GLOBALS['MXT_META'][1]['mxbn_p']['Ängstlicher Aspekt'], array( 'braucht' => 'Dass ich ihn ernst nehme', 'wahl' => 'Ich atme und entscheide', 'rat' => 'Bereite dich gut vor', 'gewaehlt' => 'Im Meeting und beim Arzt' ), array( 'sit' => $sitg( 6, 8 ) ) );
+pruefe( array() === mxbn_gruppe_fehlt( mxbn_profile( 1 )['Ängstlicher Aspekt'], 3 ), 'Geführt: Felder und 6 Situationen über 8 Tage sind beisammen' );
+pruefe( in_array( 'Die Situationen über mindestens 7 Tage verteilt (bisher 3 Tage)', mxbn_gruppe_fehlt( array( 'sit' => $sitg( 6, 3 ) ), 3 ), true ), 'Geführt braucht mindestens 7 Tage' );
+$c['vor'] = array(); $GLOBALS['KI'] = array( array( 'antwort' => 'a', 'phase' => 'erarbeiten' ), array( 'antwort' => 'b', 'phase' => 'erarbeiten' ), array( 'antwort' => 'c', 'phase' => 'pruefen' ), array( 'antwort' => 'd', 'phase' => 'pruefen' ), array( 'antwort' => 'Das zeigt geführt.', 'phase' => 'ergebnis', 'ergebnis' => 'bestanden', 'naechster' => 'Frei heißt: die Angst durchschauen.' ) );
+foreach ( array( 'Beim Chef', 'Im Laden', 'Zuhause', 'Beim Sport', 'Und gestern' ) as $t ) { $r = mxsc_runde( 1, $c, $t ); $c = $r[1]; }
+pruefe( ! empty( $c['fertig'] ) && 'ja' === $c['erg'] && 3 === mxsc_rad_zeile( 1, 'Ängstlicher Aspekt' )['sg'] && 'ja' === mxbn_profile( 1 )['Ängstlicher Aspekt']['sgh'][0]['e'], 'Alles beisammen und Alma bestätigt: geprüft geführt, im Verlauf' );
+$r = mxsc_runde( 1, $c, 'noch was' ); pruefe( false === $r[0], 'Abgeschlossene Stufen-Arbeit nimmt nichts mehr an' );
 
-// 4) Frei: feste Grenze bei einem starken Trigger vor weniger als vier Wochen, dann 7 Tage Wartezeit
+// 4) Frei: feste Grenze bei einem starken Trigger vor weniger als vier Wochen
 $GLOBALS['MXT_TRIG'] = array( array( 'd' => gmdate( 'Y-m-d', $j - 10 * DAY_IN_SECONDS ), 't' => array( 'asp' => 'Ängstlicher Aspekt', 'st' => 5, 'was' => 'Streit' ) ) );
-$c = array( 'id' => 'c2', 'art' => 'check', 'name' => 'Ängstlicher Aspekt', 'ziel' => 4, 'ph' => 'pruefen', 'msgs' => array(), 'daten' => array() );
-$GLOBALS['KI'] = array( array( 'antwort' => 'Hallo', 'phase' => 'pruefen' ), array( 'antwort' => 'a', 'phase' => 'pruefen' ), array( 'antwort' => 'b', 'phase' => 'pruefen' ), array( 'antwort' => 'Frei!', 'phase' => 'ergebnis', 'ergebnis' => 'bestanden' ) );
+$c = array( 'id' => 'c2', 'art' => 'check', 'name' => 'Ängstlicher Aspekt', 'ziel' => 4, 'ph' => 'erarbeiten', 'msgs' => array(), 'daten' => array() );
+$GLOBALS['KI'] = array( array( 'antwort' => 'Hallo', 'phase' => 'erarbeiten' ) ); for ( $i = 0; $i < 7; $i++ ) { $GLOBALS['KI'][] = array( 'antwort' => 'Frei!', 'phase' => 'ergebnis', 'ergebnis' => 'bestanden' ); }
 $GLOBALS['KI_SYS'] = array(); $r = mxsc_runde( 1, $c, '' ); $c = $r[1]; pruefe( false !== strpos( $GLOBALS['KI_SYS'][0][1], 'FESTE GRENZE' ) && false === strpos( $GLOBALS['KI_SYS'][0][1], 'Streit' ), 'Alma kennt die feste Grenze, aber nicht den Inhalt des Triggers' );
-foreach ( array( 'x', 'y', 'z' ) as $t ) { $r = mxsc_runde( 1, $c, $t ); $c = $r[1]; }
-$st = mxsc_stand( 1, 'Ängstlicher Aspekt' );
-pruefe( 'nein' === $c['erg'] && 3 === $st['sg'] && '' !== $st['sperre'] && false !== strpos( $c['fehlt'], 'Tage her' ), 'Frei trotz Grenze: noch nicht, Stufe bleibt, Wartezeit 7 Tage' );
+foreach ( array( 'u', 'v', 'w', 'x', 'y', 'z' ) as $t ) { $r = mxsc_runde( 1, $c, $t ); $c = $r[1]; }
+mxsc_sichern( 1, array( $c['id'] => $c ) ); $st = mxsc_stand( 1, 'Ängstlicher Aspekt' );
+pruefe( empty( $c['fertig'] ) && 3 === $st['sg'] && 'c2' === $st['offen'] && false !== strpos( end( $c['msgs'] )['t'], 'Tage her' ), 'Frei trotz Grenze: nicht bestätigt, die Stufen-Arbeit bleibt offen zum Weitermachen' );
 
 // 5) Zwei Seiten (Deep Dive 2): höchstens versöhnt
 $GLOBALS['MXT_META'][1]['mxbn_p']['Wütender Aspekt'] = array( 'stufe' => 0 );
@@ -91,10 +100,13 @@ $l = mxsc_vers_liste( 1 ); pruefe( 1 === count( $l ) || true, 'Liste der Versöh
 // 6b) BaseCamp (seit 1.1028.0): Stufe durch Ausfüllen, der Reihe nach; früher gewählte Stufe bleibt
 pruefe( ! mxbn_feld_ok( 'ja' ) && ! mxbn_feld_ok( 'Angstangst' ) && mxbn_feld_ok( 'Er wird laut' ), 'Feld zählt erst mit ein paar echten Worten' );
 $voll = function ( $n ) { $r = array(); foreach ( mxbn_stufen_gruppen() as $g ) { if ( $g['n'] <= $n ) { foreach ( $g['f'] as $k ) { $r[ $k ] = 'Ein echter Satz hier'; } } } return $r; };
-pruefe( 0 === mxbn_form_stufe( array(), 0 ) && 1 === mxbn_form_stufe( $voll( 1 ), 0 ) && 4 === mxbn_form_stufe( $voll( 4 ), 0 ), 'Jedes ausgefüllte Formular hebt die Stufe' );
+$mitSit = function ( $r, $a, $n, $tage = 0 ) { for ( $i = 0; $i < $n; $i++ ) { $e = array( 'id' => $a . $i, 'a' => $a, 'd' => gmdate( 'Y-m-d', time() - (int) round( $i * $tage / max( 1, $n - 1 ) ) * DAY_IN_SECONDS ) ); foreach ( array_keys( mxbn_sit_arten()[ $a ]['f'] ) as $k ) { $e[ $k ] = 'Ein echter Satz hier'; } $r['sit'][] = $e; } return $r; };
+$alle4 = $mitSit( $mitSit( $mitSit( $voll( 4 ), 'e', 6 ), 'g', 6, 8 ), 'f', 6 );
+pruefe( 0 === mxbn_form_stufe( array(), 0 ) && 0 === mxbn_form_stufe( $voll( 1 ), 0 ) && 1 === mxbn_form_stufe( $mitSit( $voll( 1 ), 'e', 6 ), 0 ) && 0 === mxbn_form_stufe( $mitSit( $voll( 1 ), 'e', 5 ), 0 ) && 4 === mxbn_form_stufe( $alle4, 0 ), 'Jede Stufe braucht ihr Formular und mindestens 6 Situationen' );
+pruefe( 3 === mxbn_form_stufe( $alle4, 0, array( 'frei' => function () { return 'Noch zu früh'; } ) ), 'Frei braucht vier ruhige Wochen' );
 $nur2 = array_diff_key( $voll( 2 ), $voll( 1 ) ); pruefe( 0 === mxbn_form_stufe( $nur2, 0 ) && 2 === mxbn_form_stufe( $nur2, 1 ), 'Der Reihe nach: Versöhnt zählt erst nach Erkannt' );
 pruefe( 3 === mxbn_form_stufe( array(), 3 ), 'Früher gewählte Stufe bleibt stehen' );
-$GLOBALS['MXT_META'][1]['mxbn_p']['Wütender Aspekt'] = $voll( 2 ); unset( $GLOBALS['mxbn_mp'] ); mxbn_stufe_nachziehen( 1, 'Wütender Aspekt' );
+$GLOBALS['MXT_META'][1]['mxbn_p']['Wütender Aspekt'] = $mitSit( $voll( 2 ), 'e', 6 ); unset( $GLOBALS['mxbn_mp'] ); mxbn_stufe_nachziehen( 1, 'Wütender Aspekt' );
 pruefe( 2 === (int) ( get_user_meta( 1, 'mxbn_p', true )['Wütender Aspekt']['stufe'] ?? -1 ), 'Geschaffte Stufe steht fest im Profil (für Fortschritt und Mein Tag)' );
 
 // 7) JavaScript ohne Syntaxfehler (Profil im Beobachter und Stufen-Check)

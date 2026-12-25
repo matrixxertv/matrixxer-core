@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
 function mxsc_ok() {
 	return is_user_logged_in() && function_exists( 'mxdk_ok' ) && mxdk_ok() && function_exists( 'mxw_claude' ) && function_exists( 'mxbn_profile' ) && function_exists( 'mxbn_rad' );
 }
-function mxsc_max_u( $art ) { return 'vers' === $art ? 26 : 16; } // Antworten der Person je Gespräch
+function mxsc_max_u( $art ) { return 'vers' === $art ? 26 : 60; } // seit 1.1029.0 ist der Stufen-Check eine gründliche Stufen-Arbeit, die über mehrere Sitzungen gehen darf // Antworten der Person je Gespräch
 function mxsc_tag_max() { return array( 's' => 10, 'k' => 90 ); } // neue Gespräche und KI-Aufrufe je Tag (Admins frei)
 function mxsc_sperr_tage() { return 7; }
 function mxsc_stufen_name( $i ) { $s = function_exists( 'mxbn_stufen' ) ? mxbn_stufen() : array(); return (string) ( $s[ (int) $i ] ?? '' ); }
@@ -40,7 +40,9 @@ function mxsc_stand( $uid, $name ) {
 	$ob = mxsc_ober( $uid, $name ); $p = mxbn_profile( $uid ); $x = is_array( $p[ $ob ] ?? null ) ? $p[ $ob ] : array(); $r = mxsc_rad_zeile( $uid, $ob );
 	$sg = (int) ( $r['sg'] ?? 0 ); $ziel = $sg < 4 ? $sg + 1 : 0; $sp = $ziel ? mxsc_sperre_bis( $x, $ziel ) : 0; $v = mxsc_versatz( $uid );
 	$h = array(); foreach ( array_reverse( array_slice( (array) ( $x['sgh'] ?? array() ), -5 ) ) as $e ) { if ( is_array( $e ) ) { $h[] = array( 'd' => wp_date( 'j.n.Y', (int) ( $e['ts'] ?? 0 ) + $v ), 'z' => mxsc_stufen_name( (int) ( $e['z'] ?? 0 ) ), 'e' => 'ja' === ( $e['e'] ?? '' ) ? 'ja' : 'nein', 'f' => (string) ( $e['f'] ?? '' ), 'n' => (string) ( $e['n'] ?? '' ), 'q' => (string) ( $e['q'] ?? '' ) ); } }
-	return array( 'sg' => $sg, 'se' => (int) ( $r['se'] ?? 0 ), 'sgt' => ! empty( $x['sgt'] ) ? wp_date( 'j.n.Y', (int) $x['sgt'] + $v ) : '', 'sgq' => (string) ( $x['sgq'] ?? '' ), 'ziel' => $ziel, 'zn' => $ziel ? mxsc_stufen_name( $ziel ) : '', 'sperre' => $sp ? wp_date( 'j.n.Y', $sp + $v ) : '', 'h' => $h );
+	$of = ''; if ( $ziel ) { foreach ( array_reverse( mxsc_laden( $uid ) ) as $c ) { if ( is_array( $c ) && 'check' === ( $c['art'] ?? '' ) && ( $c['name'] ?? '' ) === $ob && (int) ( $c['ziel'] ?? 0 ) === $ziel && empty( $c['fertig'] ) && mxsc_nu( $c ) < mxsc_max_u( 'check' ) && ! empty( $c['msgs'] ) ) { $of = (string) $c['id']; break; } } }
+	$fe = $ziel && function_exists( 'mxbn_gruppe_fehlt' ) ? mxbn_gruppe_fehlt( $x, $ziel, array( 'frei' => mxbn_frei_grenze( $uid, $ob ) ) ) : array();
+	return array( 'sg' => $sg, 'se' => (int) ( $r['se'] ?? 0 ), 'offen' => $of, 'fehlt' => $fe, 'sgt' => ! empty( $x['sgt'] ) ? wp_date( 'j.n.Y', (int) $x['sgt'] + $v ) : '', 'sgq' => (string) ( $x['sgq'] ?? '' ), 'ziel' => $ziel, 'zn' => $ziel ? mxsc_stufen_name( $ziel ) : '', 'sperre' => $sp ? wp_date( 'j.n.Y', $sp + $v ) : '', 'h' => $h );
 }
 // Geprüfte Stufe heben (nie senken). $z = Index der Stufe. Rückgabe: true, wenn sie gestiegen ist
 function mxsc_setze( $uid, $name, $z, $quelle = 'Stufen-Check' ) {
@@ -120,7 +122,16 @@ function mxsc_pub( $c ) {
 	$m = array(); foreach ( (array) ( $c['msgs'] ?? array() ) as $x ) { $m[] = array( 'r' => (string) $x['r'], 't' => (string) $x['t'] ); }
 	return array( 'id' => (string) $c['id'], 'art' => (string) $c['art'], 'name' => (string) ( $c['name'] ?? '' ), 'a' => (string) ( $c['a'] ?? '' ), 'b' => (string) ( $c['b'] ?? '' ), 'ziel' => (int) ( $c['ziel'] ?? 0 ), 'zn' => mxsc_stufen_name( (int) ( $c['ziel'] ?? 0 ) ),
 		'msgs' => $m, 'vs' => array_values( (array) ( $c['vs'] ?? array() ) ), 'ph' => (string) ( $c['ph'] ?? '' ), 'fertig' => empty( $c['fertig'] ) ? 0 : 1, 'erg' => (string) ( $c['erg'] ?? '' ), 'fehlt' => (string) ( $c['fehlt'] ?? '' ), 'naechster' => (string) ( $c['naechster'] ?? '' ),
-		'nu' => mxsc_nu( $c ), 'max' => mxsc_max_u( (string) $c['art'] ), 'd' => (object) (array) ( $c['daten'] ?? array() ), 'datum' => wp_date( 'j.n.Y', (int) ( $c['ts'] ?? 0 ) ) );
+		'vor' => mxsc_vor_pub( $c ), 'nu' => mxsc_nu( $c ), 'max' => mxsc_max_u( (string) $c['art'] ), 'd' => (object) (array) ( $c['daten'] ?? array() ), 'datum' => wp_date( 'j.n.Y', (int) ( $c['ts'] ?? 0 ) ) );
+}
+// Vorschläge von Alma, die die Person erst bestätigt (Formularfelder und Situationen), mit Beschriftung für die Oberfläche
+function mxsc_vor_pub( $c ) {
+	$o = array(); $fe = function_exists( 'mxbn_felder' ) ? mxbn_felder() : array(); $ar = function_exists( 'mxbn_sit_arten' ) ? mxbn_sit_arten() : array();
+	foreach ( (array) ( $c['vor'] ?? array() ) as $v ) {
+		if ( 'feld' === ( $v['typ'] ?? '' ) ) { $o[] = array( 'id' => (string) $v['id'], 'typ' => 'feld', 'l' => (string) ( $fe[ $v['k'] ] ?? $v['k'] ), 'f' => array( array( 't', (string) ( $fe[ $v['k'] ] ?? $v['k'] ), (string) $v['t'] ) ) ); }
+		elseif ( 'sit' === ( $v['typ'] ?? '' ) && isset( $ar[ $v['k'] ] ) ) { $f = array(); foreach ( $ar[ $v['k'] ]['f'] as $k => $l ) { $f[] = array( $k, $l, (string) ( $v['d'][ $k ] ?? '' ) ); } $o[] = array( 'id' => (string) $v['id'], 'typ' => 'sit', 'l' => 'Situation festhalten', 'f' => $f ); }
+	}
+	return $o;
 }
 function mxsc_vers_liste( $uid ) {
 	$o = array(); foreach ( array_reverse( mxsc_laden( $uid ) ) as $c ) { if ( is_array( $c ) && 'vers' === ( $c['art'] ?? '' ) && ( mxsc_nu( $c ) > 0 || ! empty( $c['fertig'] ) ) ) { $o[] = array( 'id' => (string) $c['id'], 'a' => (string) $c['a'], 'b' => (string) $c['b'], 'datum' => wp_date( 'j.n.Y', (int) ( $c['ts'] ?? 0 ) ), 'fertig' => empty( $c['fertig'] ) ? 0 : 1, 'satz' => (string) ( $c['daten']['satz'] ?? '' ) ); } if ( count( $o ) >= 20 ) { break; } }
@@ -134,7 +145,7 @@ function mxsc_felder( $art ) {
 	}
 	$o = array(); foreach ( function_exists( 'mxbn_felder' ) ? array_keys( mxbn_felder() ) : array() as $k ) { $o[ $k ] = 400; } return $o;
 }
-function mxsc_phasen( $art ) { return 'vers' === $art ? array( 'ankommen', 'stimmen', 'gegenueber', 'gemeinsam', 'vereinbarung', 'abschluss' ) : array( 'pruefen', 'gegenueber', 'ergebnis' ); }
+function mxsc_phasen( $art ) { return 'vers' === $art ? array( 'ankommen', 'stimmen', 'gegenueber', 'gemeinsam', 'vereinbarung', 'abschluss' ) : array( 'erarbeiten', 'gegenueber', 'pruefen', 'ergebnis' ); }
 
 // ---- Anweisungen an Alma --------------------------------------------------------------------------------------------
 function mxsc_regeln() {
@@ -143,39 +154,53 @@ function mxsc_regeln() {
 		. ( function_exists( 'mxdk_pegel_regel' ) ? mxdk_pegel_regel() : '' );
 }
 function mxsc_stufen_kriterien() {
-	return "DIE STUFEN UND WORAN DU SIE ERKENNST (jede Stufe baut auf der vorigen auf):\n"
+	$m = function_exists( 'mxbn_sit_min' ) ? mxbn_sit_min() : 6;
+	return "DIE STUFEN UND WAS IHR GEMEINSAM ERARBEITET (jede Stufe baut auf der vorigen auf, das ist die Hauptarbeit, keine Nebenbei-Arbeit):\n"
 		. "- fremd: Er steuert sie, ohne dass sie es merkt.\n"
-		. "- erkannt: Du bemerkst ihn als Beobachter. Prüfe: Sie kann in eigenen Worten beschreiben, woran sie ihn erkennt (Gedanken, Gefühle, Verhalten, Körper, Stimme), und nennt mindestens eine echte, konkrete Situation, in der sie ihn bemerkt hat, im Moment oder danach.\n"
-		. "- versöhnt: Du kennst seine zwei Seiten und nimmst beide an. Prüfe: Sie benennt in eigenen Worten die Angst, die er tarnt, wofür er ihr dient (den Vorteil fürs Ego) und seinen Gegenpol mit dem, wofür der Gegenpol dient. UND sie nimmt beide Seiten an: Sie will ihn nicht mehr loswerden, bekämpfen, verurteilen oder sich für ihn schämen. Zeigt sich Ablehnung, ist versöhnt noch nicht erreicht. Dann biete ihr die GEGENÜBERSTELLUNG an (siehe unten).\n"
-		. "- geführt: Du entscheidest frei, wann er ans Steuer darf. Prüfe: Sie kennt sein Frühsignal (woran sie als Erstes merkt, dass er ans Steuer will) und nennt 2 bis 3 echte Situationen aus den letzten Wochen, in denen sie ihn kommen sah und bewusst gewählt hat, ob er übernehmen darf. Eine Vereinbarung mit ihm hält meistens (siehe Zahlen). Nur gute Vorsätze für die Zukunft reichen nicht.\n"
-		. "- frei: Du hast die Angst hinter ihm durchschaut. Prüfe: Sie hat in eigenen Worten erkannt, woher seine Angst kommt (bis zur Urangst, der Trennung). Situationen, die früher stark getriggert haben, lassen sie heute ruhig, und sie nennt mindestens ein konkretes Beispiel, was heute anders ist. Seit mindestens vier Wochen gab es keinen starken Trigger mit ihm (Stärke 4 oder 5, siehe Zahlen).\n";
+		. "- erkannt: Sie erkennt ihn wirklich. Geht mindestens " . $m . " VERSCHIEDENE echte Situationen durch, eine nach der anderen, möglichst aus verschiedenen Lebensbereichen, mit verschiedenen Menschen und verschiedenen Gefühlen. Zu JEDER Situation: Was war los, was hat ihn ausgelöst? Was ging ihr durch den Kopf (seine Stimme, seine Sätze)? Welche Gefühle waren da (benenne sie genau, frag nach dem Gefühl unter dem ersten Gefühl)? Was hat sie im Körper gespürt? Was hat sie getan oder gesagt? Wenn eine Situation rund ist, schlage sie in situation zum Festhalten vor. Nach mehreren Situationen sucht ihr gemeinsam das Muster: Woran erkennt sie ihn (zeigt), wie klingt er, welche Haltung hat er (stimme)?\n"
+		. "- versöhnt: Sie kennt seine zwei Seiten und nimmt beide an. Geht an ihren Situationen in die Tiefe: Welche Angst steckt dahinter? Frag behutsam weiter („Und wenn das passiert, was wäre dann?“), bis die Angst darunter sichtbar wird, oft bis zur Urangst der Trennung (angst). Wofür dient er ihr, welchen Vorteil hat ihr Ego davon (will)? Was kostet er sie (kostet)? Was ist sein Gegenpol, seine Stärke (pol), und wofür dient diese Stärke (poldient)? Dann die GEGENÜBERSTELLUNG (siehe unten) und ein Satz, der beide Seiten hält (satz). Versöhnt ist erst erreicht, wenn sie keine der beiden Seiten mehr loswerden, bekämpfen, verurteilen oder sich für sie schämen will.\n"
+		. "- geführt: Sie entscheidet frei, wann er ans Steuer darf. Erarbeitet sein Frühsignal (signal), was er von ihr braucht (braucht), ihre freie Entscheidung für das nächste Mal (wahl) und seinen Rat aus seiner Stärke (rat). Dann übt sie im Alltag: Mindestens " . $m . " echte Situationen, verteilt über mindestens 7 Tage, in denen sie ihn kommen sah und frei gewählt hat. Gehe jede einzeln durch (Was war los? Woran hast du ihn kommen sehen? Wie hast du gewählt, und was ist dann passiert?) und schlage sie in situation vor. Gute Vorsätze reichen nicht. Fasse am Ende zusammen, wo sie schon frei gewählt hat (gewaehlt).\n"
+		. "- frei: Sie hat die Angst hinter ihm durchschaut. Geht mindestens " . $m . " alte Auslöser durch, die sie früher stark getriggert haben: Wie ist es heute damit? Was ist anders, und woher weiß sie das? Schlage jede in situation vor. Halte fest, was heute anders ist (anders) und was sie früher getriggert hat und heute ruhig lässt (ruhig). Seit mindestens vier Wochen gab es keinen starken Trigger mit ihm (Stärke 4 oder 5, siehe Zahlen).\n";
 }
 function mxsc_gegenueber_text() {
 	return "DIE GEGENÜBERSTELLUNG (zwei gelebte Wahrheiten nebeneinanderstellen, bis der innere Widerspruch spürbar wird): Formuliere aus ihren eigenen Worten zwei kurze Ich-Sätze und lass sie bestätigen oder ändern: Satz A aus der Sicht der einen Seite („Ich brauche …, weil …“) und Satz B aus der Sicht der anderen Seite („Ich will …, und das ist mir wichtig“). Dann die Schleife, in kleinen Schritten, jeder Schritt eine eigene Nachricht: „Sag dir innerlich Satz A und spür kurz nach, wo im Körper und im Gefühl.“ Dann ebenso Satz B. Dann wieder A, dann wieder B. Zwei bis drei Durchgänge genügen. Frage nach jedem Wechsel nur: „Was merkst du, wenn du von A zu B gehst?“ Gib keine Deutung vor und werte nicht. Meist taucht ein Zug, eine Spannung oder eine Erkenntnis auf („Beides ist wahr“). Wird es ihr zu viel, brich die Schleife ruhig ab.\n";
 }
 function mxsc_format( $art ) {
 	$f = implode( ', ', array_keys( mxsc_felder( $art ) ) ); $ph = implode( '|', mxsc_phasen( $art ) );
-	$ex = 'vers' === $art ? '"bereit": false' : '"ergebnis": "", "fehlt": "", "naechster": ""';
+	$ex = 'vers' === $art ? '"bereit": false' : '"situation": {}, "ergebnis": "", "naechster": ""';
 	return "Antwortformat: Antworte NUR mit einem JSON-Objekt, ohne Text davor oder danach: {\"antwort\": \"dein Text an sie\", \"vorschlaege\": [\"bis zu 4 kurze Antworten in Ich-Form, die sie antippen kann, oder leer\"], \"daten\": {\"feld\": \"Wert\"}, \"phase\": \"" . $ph . "\", " . $ex . "}\n"
-		. "In daten stehen NUR Angaben, die sie in diesem Gespräch neu gemacht oder bestätigt hat, in ihren Worten, kurz. Erlaubte Felder: " . $f . ".\n";
+		. "In daten stehen NUR Angaben, die sie in diesem Gespräch neu gemacht oder bestätigt hat, in ihren Worten, kurz. Erlaubte Felder: " . $f . ".\n"
+		. ( 'vers' === $art ? '' : mxsc_format_sit() );
+}
+function mxsc_format_sit() {
+	$o = "Formularfelder in daten sind VORSCHLÄGE: Die Person sieht sie unter deiner Antwort und bestätigt oder ändert sie selbst. Schlage ein Feld erst vor, wenn sie es in eigenen Worten gesagt hat, und nur für Felder, die laut Profil noch leer sind.\n"
+		. "situation: Wenn eine Situation rund durchgesprochen ist, schlage sie zum Festhalten vor, in ihren Worten, sonst {}. Die Person bestätigt oder ändert sie selbst. Schlüssel je Zielstufe: ";
+	foreach ( function_exists( 'mxbn_sit_arten' ) ? mxbn_sit_arten() : array() as $a => $x ) { $o .= mxsc_stufen_name( (int) $x['n'] ) . ' = {' . implode( ', ', array_map( function ( $k, $l ) { return '"' . $k . '": ' . $l; }, array_keys( $x['f'] ), $x['f'] ) ) . '}; '; }
+	return $o . "Bei versöhnt gibt es keine Situationen zum Festhalten.\n";
 }
 function mxsc_sys_check( $c, $uid ) {
 	$fe = function_exists( 'mxbn_felder' ) ? mxbn_felder() : array(); $fl = ''; foreach ( $fe as $k => $l ) { $fl .= $k . ' = ' . $l . '; '; }
-	$fix = "Du bist Alma, die einfühlsame, klare Begleitung im „Stufen-Check“ der Aspektarbeit (Matrixxer Academy). Jeder Aspekt geht einen Weg in fünf Stufen: fremd, erkannt, versöhnt, geführt, frei. Die Person möchte prüfen lassen, ob sie mit einem Aspekt wirklich die nächste Stufe erreicht hat. Du schaust genau und ehrlich hin, damit ihr Weg echt ist: Eine Stufe gilt nur, wenn IHRE EIGENEN ANTWORTEN es zeigen. Du lobst nichts herbei und lässt niemanden durchfallen, du bist eine Begleiterin, keine Prüferin. Es ist völlig in Ordnung, wenn es heute noch nicht reicht: Dann zeigst du freundlich, was noch fehlt, und wie sie dorthin kommt.\n"
+	$fix = "Du bist Alma, die einfühlsame, klare Begleitung in der „Stufen-Arbeit“ der Aspektarbeit (Matrixxer Academy). Jeder Aspekt geht einen Weg in fünf Stufen: fremd, erkannt, versöhnt, geführt, frei. Mit der Person erarbeitest du gründlich die nächste Stufe eines Aspekts. Das ist die Grundlage jeder spirituellen und persönlichen Entwicklung, darum nehmt ihr euch Zeit: Die Arbeit darf über mehrere Sitzungen gehen, alles bleibt gespeichert. Sie soll sich wirklich selbst erkennen und den Aspekt wirklich integrieren. Du schaust genau und ehrlich hin, fragst nach, wenn etwas vage bleibt, und lobst nichts herbei. Du bist eine Begleiterin, keine Prüferin.\n"
 		. "Begriffe: Aspekte sind innere Anteile, der Beobachter steht über allen Aspekten. Jeder Aspekt ist polar wie eine Münze: Er tarnt eine Angst, und sein Gegenpol ist seine Stärke (seine integrierte Seite).\n\n"
 		. ( function_exists( 'mxam_aspekt_sicht' ) ? mxam_aspekt_sicht( 'deepdive' ) : '' ) . "\n"
 		. mxsc_stufen_kriterien() . "\n" . mxsc_gegenueber_text() . "\n"
-		. "ABLAUF (Phasen pruefen, gegenueber, ergebnis):\n"
-		. "1. pruefen: Begrüße sie in einem Satz und sage, welche Stufe ihr prüft und was diese Stufe heißt. Dann prüfe die Kriterien der Zielstufe in 3 bis 6 Fragen, eine nach der anderen, konkret und mit Bitte um echte Beispiele. Die Felder ihres Profils, die zu dieser Stufe gehören und schon ausgefüllt sind, musst du nicht neu erfragen: Frage höchstens einmal kurz, ob das, was sie dort eingetragen hat, für sie noch stimmt. Frag nach, wenn eine Antwort vage bleibt (\"Kannst du mir eine konkrete Situation nennen?\"). Halte, was sie neu sagt, in daten fest (Felder des Profils: " . $fl . ").\n"
-		. "2. gegenueber: NUR wenn die Zielstufe versöhnt ist und sie eine Seite noch ablehnt. Frage sie zuerst, ob sie die Gegenüberstellung jetzt machen möchte (vorschlaege: „Ja, lass uns das machen“, „Nein, heute nicht“). Sagt sie ja, führe sie durch (Satz A aus der Sicht des Aspekts, Satz B aus der Sicht des Gegenpols). Danach frage noch einmal, wie es ihr jetzt mit beiden Seiten geht, und halte einen Satz, der beide Seiten hält, in satz fest, wenn sie einen findet.\n"
-		. "3. ergebnis: Sobald du genug weißt (meist nach 4 bis 8 Antworten), sage ihr ehrlich das Ergebnis. Setze ergebnis auf \"bestanden\", wenn ihre Antworten die Kriterien der Zielstufe zeigen, sonst auf \"noch_nicht\". Bei noch_nicht: fehlt = ein freundlicher Satz, was noch fehlt; naechster = EIN konkreter nächster Schritt (zum Beispiel „Deep Dive: Die zwei Seiten eines Aspekts“, „Gespräch mit einem Aspekt“, „Sein Frühsignal eine Woche lang im Alltag beobachten und jedes Mal kurz eintragen“). Bei bestanden: fehlt leer, naechster = was auf der nächsten Stufe wartet, in einem Satz. Sage bei geführt und frei dazu, dass eine neue Prüfung frühestens in einer Woche geht, wenn es noch nicht reicht. Stelle danach keine Frage mehr. Setze ergebnis NIE, bevor sie mindestens drei Antworten gegeben hat.\n\n"
+		. "ABLAUF (Phasen erarbeiten, gegenueber, pruefen, ergebnis):\n"
+		. "1. erarbeiten: Beim ersten Mal begrüße sie in einem Satz und sage, welche Stufe ihr erarbeitet, was sie heißt und dass ihr euch Zeit nehmt. Kommt sie zurück, knüpfe kurz an den Stand an (siehe Stand unten). Dann arbeitet ihr Schritt für Schritt nach den Vorgaben der Zielstufe, immer nur eine Frage. Halte Formularfelder in daten und fertige Situationen in situation als Vorschläge fest.\n"
+		. "2. gegenueber: Bei versöhnt, wenn sie eine Seite noch ablehnt: Frage zuerst, ob sie die Gegenüberstellung jetzt machen möchte, und führe sie dann durch.\n"
+		. "3. pruefen: Erst wenn laut Stand alles beisammen ist (alle Felder der Stufe und genug Situationen), prüfst du ehrlich, ob ihre Antworten die Stufe wirklich zeigen. Frag nach, wo es dünn wirkt.\n"
+		. "4. ergebnis: Zeigen ihre Antworten die Stufe wirklich und ist laut Stand alles beisammen, setze ergebnis auf \"bestanden\", würdige ihren Weg in zwei Sätzen und sage in naechster in einem Satz, was auf der nächsten Stufe wartet. Stelle danach keine Frage mehr. Sonst lass ergebnis leer und arbeitet weiter. Ist für heute genug, sag ihr, dass sie jederzeit mit „Weiter mit Alma“ an derselben Stelle weitermachen kann.\n\n"
 		. mxsc_regeln() . "\n" . mxsc_format( 'check' );
 	$z = mxsc_zahlen( $uid, (string) $c['name'] ); $ziel = (int) $c['ziel']; $p = mxbn_profile( $uid ); $x = is_array( $p[ $c['name'] ] ?? null ) ? $p[ $c['name'] ] : array();
 	$gr = array(); foreach ( function_exists( 'mxbn_stufen_gruppen' ) ? mxbn_stufen_gruppen() : array() as $g ) { if ( (int) $g['n'] <= $ziel ) { foreach ( $g['f'] as $k ) { $gr[] = $k . ' (' . ( $fe[ $k ] ?? $k ) . '): ' . ( '' !== trim( (string) ( $x[ $k ] ?? '' ) ) ? 'ausgefüllt' : 'leer' ) . ' [Stufe ' . mxsc_stufen_name( (int) $g['n'] ) . ']'; } } }
+	$ar = function_exists( 'mxbn_sit_art_fuer' ) ? mxbn_sit_art_fuer( $ziel ) : ''; $stand = '';
+	if ( '' !== $ar ) { $sz = mxbn_sit_zahl( $x, $ar ); $stand .= '- Festgehaltene Situationen dieser Stufe: ' . $sz['n'] . ' von mindestens ' . mxbn_sit_min() . ( 'g' === $ar ? ', verteilt über ' . $sz['tage'] . ' Tage (nötig: mindestens 7)' : '' ) . "\n"; }
+	$offen = function_exists( 'mxbn_gruppe_fehlt' ) ? mxbn_gruppe_fehlt( $x, $ziel, array( 'frei' => mxbn_frei_grenze( $uid, (string) $c['name'] ) ) ) : array();
+	$stand .= '- ' . ( $offen ? 'Noch offen für diese Stufe: ' . implode( '; ', $offen ) : 'Alles beisammen: Felder und Situationen dieser Stufe sind vollständig. Jetzt kannst du prüfen.' ) . "\n";
+	$nv = count( (array) ( $c['vor'] ?? array() ) ); if ( $nv ) { $stand .= '- Vorschläge, die sie noch nicht bestätigt hat: ' . $nv . "\n"; }
 	$var = 'Jetzt: ' . wp_date( 'l, j.n.Y H:i' ) . "\nAspekt: " . $c['name'] . ( function_exists( 'mxha_int_name' ) && '' !== mxha_int_name( $c['name'] ) ? ' (integrierte Seite: ' . mxha_int_name( $c['name'] ) . ')' : '' ) . "\nGeprüfte Stufe bisher: " . mxsc_stufen_name( $ziel - 1 ) . "\nZIELSTUFE DIESER PRÜFUNG: " . mxsc_stufen_name( $ziel ) . "\n"
-		. "Ihre Zahlen zu diesem Aspekt:\n" . mxsc_zahlen_text( $z ) . "Ihr Profil zu diesem Aspekt (nur ausgefüllt oder leer, die Inhalte kennst du nicht):\n- " . implode( "\n- ", $gr ) . "\n";
-	$sg = mxsc_sperrgrund( $ziel, $z ); if ( '' !== $sg ) { $var .= "WICHTIG, FESTE GRENZE: " . $sg . " Die Stufe kann heute deshalb nicht bestanden werden, egal wie die Antworten sind. Sag ihr das gleich zu Beginn freundlich, würdige, wo sie steht, und nutze das Gespräch, um zu zeigen, was bis dahin hilft. Setze ergebnis am Ende auf noch_nicht.\n"; }
-	$nu = mxsc_nu( $c ); $var .= 'Antworten der Person bisher: ' . $nu . ' von höchstens ' . mxsc_max_u( 'check' ) . ".\n" . ( $nu >= mxsc_max_u( 'check' ) - 3 ? "Komm jetzt zum Ergebnis.\n" : '' ) . 'Aktuelle Phase: ' . ( $c['ph'] ?? 'pruefen' ) . "\nIn diesem Gespräch festgehalten: " . wp_json_encode( (object) (array) ( $c['daten'] ?? array() ), JSON_UNESCAPED_UNICODE );
+		. "Ihre Zahlen zu diesem Aspekt:\n" . mxsc_zahlen_text( $z ) . "Ihr Profil zu diesem Aspekt (nur ausgefüllt oder leer, die Inhalte kennst du nicht):\n- " . implode( "\n- ", $gr ) . "\nSTAND DER STUFEN-ARBEIT:\n" . $stand;
+	$sg = mxsc_sperrgrund( $ziel, $z ); if ( '' !== $sg ) { $var .= "WICHTIG, FESTE GRENZE: " . $sg . " Die Stufe kann deshalb heute noch nicht bestätigt werden. Sag ihr das freundlich, würdige, wo sie steht, und arbeitet trotzdem an den alten Auslösern weiter.\n"; }
+	$nu = mxsc_nu( $c ); $var .= 'Antworten der Person bisher: ' . $nu . ' von höchstens ' . mxsc_max_u( 'check' ) . ".\n" . ( $nu >= mxsc_max_u( 'check' ) - 3 ? "Dieses Gespräch ist bald voll. Fasse den Stand zusammen und sag ihr, dass sie mit „Mit Alma erarbeiten“ eine neue Runde beginnen kann, alles Festgehaltene bleibt.\n" : '' ) . 'Aktuelle Phase: ' . ( $c['ph'] ?? 'erarbeiten' ) . "\nIn diesem Gespräch festgehalten: " . wp_json_encode( (object) (array) ( $c['daten'] ?? array() ), JSON_UNESCAPED_UNICODE );
 	if ( ! empty( $c['hint'] ) ) { $var .= "\nWICHTIG: " . $c['hint']; }
 	return array( $fix, $var );
 }
@@ -207,7 +232,7 @@ function mxsc_runde( $uid, $c, $text ) {
 	if ( '' !== $text && mxsc_nu( $c ) >= mxsc_max_u( $art ) ) { return array( false, 'Dieses Gespräch hat seine Höchstlänge erreicht. Alles bis hierher ist gespeichert.' ); }
 	$lim = mxsc_tag( $uid, $start, false ); if ( '' !== $lim ) { return array( false, $lim ); }
 	$msgs = (array) ( $c['msgs'] ?? array() ); if ( '' !== $text ) { $msgs[] = array( 'r' => 'u', 't' => $text ); }
-	$los = 'vers' === $art ? 'Ich möchte den ' . $c['a'] . ' und den ' . $c['b'] . ' miteinander versöhnen.' : 'Ich möchte prüfen, ob ich mit dem ' . $c['name'] . ' die Stufe „' . mxsc_stufen_name( (int) $c['ziel'] ) . '“ erreicht habe.';
+	$los = 'vers' === $art ? 'Ich möchte den ' . $c['a'] . ' und den ' . $c['b'] . ' miteinander versöhnen.' : 'Ich möchte mit dem ' . $c['name'] . ' gründlich die Stufe „' . mxsc_stufen_name( (int) $c['ziel'] ) . '“ erarbeiten.';
 	$api = array( array( 'role' => 'user', 'content' => $los ) );
 	$fen = array_slice( $msgs, -24 ); while ( $fen && 'u' === $fen[0]['r'] && count( $fen ) < count( $msgs ) ) { array_shift( $fen ); } // das Fenster beginnt mit Almas Antwort, damit sich Person und Alma abwechseln
 	foreach ( $fen as $m ) { $api[] = array( 'role' => 'u' === $m['r'] ? 'user' : 'assistant', 'content' => 'u' === $m['r'] ? (string) $m['t'] : wp_json_encode( array( 'antwort' => (string) $m['t'], 'phase' => (string) ( $m['p'] ?? '' ) ), JSON_UNESCAPED_UNICODE ) ); }
@@ -222,17 +247,24 @@ function mxsc_runde( $uid, $c, $text ) {
 	if ( false !== $ni ) { $ni = (int) $ni; if ( 'vers' === $art && $ni > $ci + 1 ) { $ni = $ci + 1; } if ( 'vers' === $art && $ni < $ci ) { $ni = $ci; } $c['ph'] = $alle[ $ni ]; }
 	$c['hint'] = '';
 	if ( 'check' === $art ) {
-		if ( $neu && function_exists( 'mxbn_profil_setze' ) ) { mxbn_profil_setze( $uid, (string) $c['name'], array(), $neu ); } // nur leere Felder füllen, nie überschreiben
+		// Seit 1.1029.0: Felder und Situationen sind Vorschläge, die Person bestätigt oder ändert sie selbst (nie überschreiben, was schon im Profil steht)
+		$pr = mxbn_profile( $uid ); $row = is_array( $pr[ $c['name'] ] ?? null ) ? $pr[ $c['name'] ] : array(); $vor = (array) ( $c['vor'] ?? array() );
+		foreach ( $neu as $k => $v ) { if ( ! isset( mxbn_felder()[ $k ] ) || '' !== trim( (string) ( $row[ $k ] ?? '' ) ) ) { continue; } $vor = array_values( array_filter( $vor, function ( $q ) use ( $k ) { return ! ( 'feld' === $q['typ'] && $q['k'] === $k ); } ) ); $vor[] = array( 'id' => substr( md5( microtime() . $k ), 0, 8 ), 'typ' => 'feld', 'k' => $k, 't' => mb_substr( $v, 0, 400 ) ); }
+		$sa = mxbn_sit_art_fuer( (int) $c['ziel'] ); $sj = is_array( $j['situation'] ?? null ) ? $j['situation'] : array();
+		if ( '' !== $sa && '' !== trim( (string) ( $sj['s'] ?? '' ) ) ) { $dd = array(); foreach ( array_keys( mxbn_sit_arten()[ $sa ]['f'] ) as $k ) { $dd[ $k ] = mb_substr( trim( sanitize_textarea_field( (string) ( is_scalar( $sj[ $k ] ?? '' ) ? $sj[ $k ] : '' ) ) ), 0, 600 ); } $vor[] = array( 'id' => substr( md5( microtime() . 'sit' ), 0, 8 ), 'typ' => 'sit', 'k' => $sa, 'd' => $dd ); }
+		$c['vor'] = array_slice( $vor, -8 );
 		$e = (string) ( $j['ergebnis'] ?? '' ); $nu = mxsc_nu( array( 'msgs' => $msgs ) );
-		if ( in_array( $e, array( 'bestanden', 'noch_nicht' ), true ) ) {
-			if ( 'bestanden' === $e && $nu < 3 ) { $c['hint'] = 'Ein Ergebnis gibt es erst nach mindestens drei Antworten von ihr. Prüfe weiter.'; }
-			else {
-				$grund = mxsc_sperrgrund( (int) $c['ziel'], mxsc_zahlen( $uid, (string) $c['name'] ) ); $ja = 'bestanden' === $e && '' === $grund;
-				$c['fehlt'] = $ja ? '' : mb_substr( trim( sanitize_text_field( (string) ( $j['fehlt'] ?? '' ) ) ) ?: $grund, 0, 300 ); $c['naechster'] = mb_substr( trim( sanitize_text_field( (string) ( $j['naechster'] ?? '' ) ) ), 0, 300 );
-				if ( 'bestanden' === $e && '' !== $grund ) { $antwort = 'Deine Antworten zeigen schon viel. ' . $grund . ' Darum bleibt die Stufe heute noch, wo sie ist.'; $c['fehlt'] = $grund; }
-				if ( $ja ) { mxsc_setze( $uid, (string) $c['name'], (int) $c['ziel'] ); }
-				mxsc_verlauf( $uid, (string) $c['name'], (int) $c['ziel'], $ja, $c['fehlt'], $c['naechster'] );
-				$c['erg'] = $ja ? 'ja' : 'nein'; $c['fertig'] = 1; $c['ph'] = 'ergebnis'; $vs = array();
+		if ( 'bestanden' === $e ) {
+			$of = mxbn_gruppe_fehlt( $row, (int) $c['ziel'], array( 'frei' => mxbn_frei_grenze( $uid, (string) $c['name'] ) ) );
+			if ( $nu < 6 ) { $of[] = 'mehr Austausch mit Alma (bisher ' . $nu . ' Antworten)'; }
+			if ( ! empty( $c['vor'] ) ) { $of[] = 'die Vorschläge unter Almas Antworten bestätigen oder verwerfen'; }
+			if ( $of ) { $of = array_map( function ( $q ) { return rtrim( (string) $q, '. ' ); }, $of );
+				$c['hint'] = 'Die Stufe ist noch nicht bestätigt, es fehlt: ' . implode( '; ', $of ) . '. Arbeitet daran weiter, setze ergebnis erst, wenn laut Stand alles beisammen ist.';
+				$antwort = 'Wir sind schon weit gekommen. Damit „' . mxsc_stufen_name( (int) $c['ziel'] ) . '“ wirklich gilt, fehlt noch: ' . implode( '; ', $of ) . '. Lass uns daran weiterarbeiten.';
+			} else {
+				$c['fehlt'] = ''; $c['naechster'] = mb_substr( trim( sanitize_text_field( (string) ( $j['naechster'] ?? '' ) ) ), 0, 300 );
+				mxsc_setze( $uid, (string) $c['name'], (int) $c['ziel'], 'Stufen-Arbeit mit Alma' ); mxsc_verlauf( $uid, (string) $c['name'], (int) $c['ziel'], true, '', $c['naechster'], 'Stufen-Arbeit mit Alma' );
+				$c['erg'] = 'ja'; $c['fertig'] = 1; $c['ph'] = 'ergebnis'; $vs = array(); $c['vor'] = array();
 			}
 		}
 	} else {
@@ -268,13 +300,29 @@ add_action( 'wp_ajax_mxsc', function () {
 			$nm = mxsc_ober( $uid, $txt( 'name' ) ); if ( '' === $nm || 'Beobachter' === $nm ) { wp_send_json_error( 'Bitte öffne zuerst das Profil eines Aspekts.' ); }
 			$st = mxsc_stand( $uid, $nm ); if ( ! $st['ziel'] ) { wp_send_json_error( 'Er ist schon frei. Darüber gibt es keine Stufe mehr.' ); }
 			if ( '' !== $st['sperre'] ) { wp_send_json_error( 'Eine neue Prüfung für „' . $st['zn'] . '“ geht ab dem ' . $st['sperre'] . '. Bis dahin hast du Zeit, es im Alltag zu üben.' ); }
-			$c['name'] = $nm; $c['ziel'] = (int) $st['ziel']; $c['ph'] = 'pruefen';
+			if ( '' !== $st['offen'] && isset( $all[ $st['offen'] ] ) ) { wp_send_json_success( array( 'c' => mxsc_pub( $all[ $st['offen'] ] ) ) ); } // eine offene Stufen-Arbeit geht an derselben Stelle weiter
+			$c['name'] = $nm; $c['ziel'] = (int) $st['ziel']; $c['ph'] = 'erarbeiten';
 		} else {
 			$a = $txt( 'a' ); $b = $txt( 'b' ); if ( ! in_array( $a, $std, true ) || ! in_array( $b, $std, true ) ) { wp_send_json_error( 'Bitte wähle zwei Aspekte aus.' ); } if ( $a === $b ) { wp_send_json_error( 'Bitte wähle zwei verschiedene Aspekte.' ); }
 			$c['a'] = $a; $c['b'] = $b; $c['ph'] = 'ankommen';
 		}
 		$r = mxsc_runde( $uid, $c, '' ); if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
 		$all[ $r[1]['id'] ] = $r[1]; mxsc_sichern( $uid, $all ); wp_send_json_success( array( 'c' => mxsc_pub( $r[1] ) ) );
+	}
+	if ( 'ueb' === $do || 'weg' === $do ) { // einen Vorschlag von Alma übernehmen (auch geändert) oder verwerfen
+		if ( ! isset( $all[ $id ] ) ) { wp_send_json_error( 'Dieses Gespräch gibt es nicht mehr.' ); } $c = $all[ $id ]; $pid = preg_replace( '/[^a-f0-9]/', '', (string) ( $_POST['pid'] ?? '' ) ); $v = null;
+		foreach ( (array) ( $c['vor'] ?? array() ) as $q ) { if ( $q['id'] === $pid ) { $v = $q; } } if ( ! $v ) { wp_send_json_error( 'Diesen Vorschlag gibt es nicht mehr.' ); }
+		if ( 'ueb' === $do ) {
+			if ( 'feld' === $v['typ'] ) {
+				$t = mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['t'] ?? $v['t'] ) ) ), 0, 400 ); if ( '' === $t ) { wp_send_json_error( 'Bitte schreib zuerst etwas.' ); }
+				$pr = mxbn_profile( $uid ); if ( '' !== trim( (string) ( $pr[ $c['name'] ][ $v['k'] ] ?? '' ) ) ) { wp_send_json_error( 'Dort steht schon etwas. Du kannst es im Formular ändern.' ); }
+				mxbn_profil_setze( $uid, (string) $c['name'], array(), array( $v['k'] => $t ) );
+			} else {
+				$w = array(); foreach ( array_keys( mxbn_sit_arten()[ $v['k'] ]['f'] ) as $k ) { $w[ $k ] = wp_unslash( $_POST[ $k ] ?? ( $v['d'][ $k ] ?? '' ) ); }
+				$f = mxbn_sit_neu( $uid, (string) $c['name'], (string) $v['k'], $w, 'alma' ); if ( '' !== $f ) { wp_send_json_error( $f ); }
+			}
+		}
+		$c['vor'] = array_values( array_filter( (array) $c['vor'], function ( $q ) use ( $pid ) { return $q['id'] !== $pid; } ) ); $all[ $id ] = $c; mxsc_sichern( $uid, $all ); wp_send_json_success( array( 'c' => mxsc_pub( $c ) ) );
 	}
 	if ( 'send' === $do ) {
 		if ( ! isset( $all[ $id ] ) ) { wp_send_json_error( 'Dieses Gespräch gibt es nicht mehr.' ); }
@@ -299,6 +347,7 @@ function mxsc_css() {
 		. '.mxsc-chat .mxsc-kopf,.mxsc-chat .mxsc-kopf *,.mxsc-pk,.mxsc-pk b,.mxsc-pk small,.mxsc-pk button,.mxsc-m.u,.mxsc-m.u *{color:#fff!important;-webkit-text-fill-color:#fff!important}.mxsc-chat .mxsc-kopf small{opacity:1!important;font-size:13px;color:#e4dcff!important;-webkit-text-fill-color:#e4dcff!important}'
 		. '.mxsc-m.a,.mxsc-m.a *,.mxsc-end,.mxsc-end *,.mxsc-st,.mxsc-st *:not(.mxsc-b),.mxsc-vs button,.mxsc-in textarea,.mxsc-vw select,.mxsc-vl button,.mxsc-vl button *{-webkit-text-fill-color:currentColor}.mxsc-m.a{color:#1d1640!important}.mxsc-m.a small{color:#5b3fb0!important}.mxsc-in textarea::placeholder{color:#7a7396;-webkit-text-fill-color:#7a7396}.mxsc-n{color:#4a4566!important}'
 		. '.mxsc-log{display:flex;flex-direction:column;gap:8px}.mxsc-m{max-width:92%;padding:10px 12px;border-radius:14px;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}.mxsc-m.a{align-self:flex-start;background:#fff;color:#1d1640;border:1px solid #d9cff7;border-left:4px solid #7459c0}.mxsc-m.a small{display:block;margin:0 0 3px;font-size:11.5px;font-weight:800;color:#7459c0}.mxsc-m.u{align-self:flex-end;background:#7459c0;color:#fff}.mxsc-m.w{opacity:.7;font-style:italic}'
+		. '.mxsc-vb{display:flex;flex-direction:column;gap:8px}.mxsc-vk{padding:12px;border-radius:14px;background:#fffdf5;border:1.5px solid #d9b85a}.mxsc-vk b{display:block;margin:0 0 6px;font-size:14px;color:#5a4300}.mxsc-vk p{margin:0 0 6px;font-size:14.5px;line-height:1.4;color:#241a52;white-space:pre-wrap}.mxsc-vk p small{display:block;font-size:12px;font-weight:800;color:#6a628f}.mxsc-vk label{display:block;margin:6px 0 3px;font-size:12.5px;font-weight:800;color:#3b2a7a}.mxsc-vk textarea{width:100%;min-height:52px;padding:8px 10px;border-radius:10px;border:1.5px solid #9a85f0;background:#fff;color:#1d1640;font-size:14.5px;box-sizing:border-box}.mxsc-vkb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.mxsc-vkb .mxsc-b{margin:4px 0 0;padding:8px 6px;font-size:14px;min-height:42px}'
 		. '.mxsc-vs{display:flex;flex-wrap:wrap;gap:6px}.mxsc-vs button{padding:8px 12px;border-radius:999px;border:1.5px solid #9a85f0;background:#fff;color:#3b2a7a;font-size:13.5px;font-weight:700;cursor:pointer;text-align:left}'
 		. '.mxsc-in{display:flex;gap:8px;align-items:flex-end}.mxsc-in textarea{flex:1;min-height:52px;max-height:160px;padding:10px 12px;border-radius:14px;border:1.5px solid #9a85f0;background:#fff;color:#1d1640;font-size:15px;line-height:1.4;resize:vertical;box-sizing:border-box}.mxsc-in .mxsc-b{width:auto;margin:0;flex:0 0 auto}'
 		. '.mxsc-er{margin:0;color:#b4234a;font-size:14px;font-weight:700}.mxsc-n{margin:0;font-size:12px;color:#4a4566;text-align:right}'
@@ -318,17 +367,25 @@ function bt(c,x){var b=el("button",c,x);b.type="button";return b}
 function ax(d,cb){var f=new FormData(),k,fe=false,tm=null,ac=window.AbortController?new AbortController():null;var fin=function(a,b){if(fe)return;fe=true;clearTimeout(tm);cb(a,b)};f.append("action","mxsc");f.append("n",C.n);for(k in d)if(d.hasOwnProperty(k)&&d[k]!==undefined)f.append(k,d[k]);tm=setTimeout(function(){if(ac)ac.abort();fin("Alma hat gerade zu lange gebraucht. Bitte versuche es noch einmal.",null)},170000);fetch(C.u,{method:"POST",body:f,credentials:"same-origin",signal:ac?ac.signal:undefined}).then(function(r){return r.json()}).then(function(j){if(j&&j.success)fin("",j.data||{});else fin((j&&typeof j.data==="string"&&j.data)||"Das hat leider nicht geklappt. Bitte versuche es noch einmal.",null)}).catch(function(){fin("Keine Verbindung. Bitte versuche es noch einmal.",null)})}
 function sn(i){return (C.st||[])[i]||""}
 // Ein Gespräch mit Alma in host (Stufen-Check oder Versöhnung)
-function chat(host,o){host.innerHTML="";var w=el("div","mxsc-chat"),kopf=el("div","mxsc-kopf"),log=el("div","mxsc-log"),vs=el("div","mxsc-vs"),er=el("p","mxsc-er"),inn=el("div","mxsc-in"),ta=el("textarea"),sb=bt("mxsc-b","Senden"),nz=el("p","mxsc-n"),end=el("div"),C0=null,busy=false;
+function chat(host,o){host.innerHTML="";var w=el("div","mxsc-chat"),kopf=el("div","mxsc-kopf"),log=el("div","mxsc-log"),vs=el("div","mxsc-vs"),vb=el("div","mxsc-vb"),er=el("p","mxsc-er"),inn=el("div","mxsc-in"),ta=el("textarea"),sb=bt("mxsc-b","Senden"),nz=el("p","mxsc-n"),end=el("div"),C0=null,busy=false;
  er.hidden=true;ta.placeholder="Deine Antwort …";ta.maxLength=800;ta.rows=2;inn.appendChild(ta);inn.appendChild(sb);
- if(o.art==="check"){kopf.textContent="🪜 Stufen-Check mit Alma";kopf.appendChild(el("small","",o.name))}else{kopf.textContent="🤝 Zwei Aspekte versöhnen";kopf.appendChild(el("small","",(o.a||"")+" und "+(o.b||"")))}
- [kopf,log,vs,er,inn,nz,end].forEach(function(x){w.appendChild(x)});host.appendChild(w);
+ if(o.art==="check"){kopf.textContent="🪜 Stufen-Arbeit mit Alma";kopf.appendChild(el("small","",o.name))}else{kopf.textContent="🤝 Zwei Aspekte versöhnen";kopf.appendChild(el("small","",(o.a||"")+" und "+(o.b||"")))}
+ [kopf,log,vb,vs,er,inn,nz,end].forEach(function(x){w.appendChild(x)});if(o.art==="check"&&o.zurueck){var pz=bt("mxsc-b zw mxsc-pause","Pause: zurück zum Profil");pz.onclick=function(){o.zurueck()};w.appendChild(pz)}host.appendChild(w);
  var fehl=function(t){er.textContent="⚠️ "+t;er.hidden=false};
  var unten=function(){var sc=host.closest(".mxbn-sb,.mxsc-pb");if(sc)sc.scrollTop=sc.scrollHeight};
- var zeig=function(c){C0=c;if(o.art==="vers"&&c.a){kopf.lastChild.textContent=c.a+" und "+c.b}if(o.art==="check"&&c.zn){kopf.firstChild.textContent="🪜 Stufen-Check mit Alma: „"+c.zn+"“"}
+ var zeig=function(c){C0=c;if(o.art==="vers"&&c.a){kopf.lastChild.textContent=c.a+" und "+c.b}if(o.art==="check"&&c.zn){kopf.firstChild.textContent="🪜 Stufen-Arbeit mit Alma: „"+c.zn+"“"}
   log.innerHTML="";c.msgs.forEach(function(m){var b=el("div","mxsc-m "+(m.r==="u"?"u":"a"));if(m.r!=="u")b.appendChild(el("small","","🦋 Alma"));b.appendChild(document.createTextNode(m.t));log.appendChild(b)});
-  vs.innerHTML="";(c.vs||[]).forEach(function(v){var b=bt("",v);b.onclick=function(){if(!busy){ta.value=v;send()}};vs.appendChild(b)});
+  vor(c);vs.innerHTML="";(c.vs||[]).forEach(function(v){var b=bt("",v);b.onclick=function(){if(!busy){ta.value=v;send()}};vs.appendChild(b)});
   nz.textContent=c.fertig?"":"Antwort "+(c.nu+1)+" von höchstens "+c.max;end.innerHTML="";
-  if(c.fertig){inn.hidden=true;vs.innerHTML="";ende(c)}else inn.hidden=false;setTimeout(unten,30)};
+  if(c.fertig){inn.hidden=true;vs.innerHTML="";var pp=w.querySelector(".mxsc-pause");if(pp)pp.hidden=true;ende(c)}else inn.hidden=false;setTimeout(unten,30)};
+ // Vorschläge von Alma (Formularfelder, Situationen): die Person übernimmt, ändert oder verwirft sie selbst
+ var vor=function(c){vb.innerHTML="";(c.vor||[]).forEach(function(v){var k=el("div","mxsc-vk"),fx={},inh=el("div","");k.appendChild(el("b","",v.typ==="sit"?"📝 Situation festhalten?":"📝 Für dein Formular: "+v.l));
+   var zeigeT=function(){inh.innerHTML="";v.f.forEach(function(f){if(!f[2]&&v.typ==="sit")return;var p=el("p","");if(v.typ==="sit")p.appendChild(el("small","",f[1]));p.appendChild(document.createTextNode(f[2]));inh.appendChild(p)})};zeigeT();k.appendChild(inh);
+   var bz=el("div","mxsc-vkb"),ub=bt("mxsc-b","Übernehmen"),an=bt("mxsc-b zw","Ändern"),wg=bt("mxsc-b zw","Verwerfen");
+   an.onclick=function(){inh.innerHTML="";v.f.forEach(function(f){var l=el("label","",f[1]),t=el("textarea");t.rows=2;t.maxLength=600;t.value=f[2];fx[f[0]]=t;inh.appendChild(l);inh.appendChild(t)});an.hidden=true};
+   var los=function(d){if(busy)return;busy=true;ub.disabled=an.disabled=wg.disabled=true;ax(d,function(f,r){busy=false;ub.disabled=an.disabled=wg.disabled=false;if(f){fehl(f);return}er.hidden=true;if(d.do==="ueb"&&o.geaendert)o.geaendert();zeig(r.c)})};
+   ub.onclick=function(){var d={do:"ueb",id:C0.id,pid:v.id};Object.keys(fx).forEach(function(q){d[q]=fx[q].value.trim()});los(d)};wg.onclick=function(){los({do:"weg",id:C0.id,pid:v.id})};
+   bz.appendChild(ub);bz.appendChild(an);bz.appendChild(wg);k.appendChild(bz);vb.appendChild(k)})};
  var ende=function(c){var b;if(c.art==="check"){var ja=c.erg==="ja";b=el("div","mxsc-end"+(ja?"":" nein"));b.appendChild(el("b","",ja?"✓ Geprüft: „"+c.zn+"“":"Noch nicht „"+c.zn+"“"));
    if(!ja&&c.fehlt){var p=el("p");p.appendChild(el("small","","Was noch fehlt"));p.appendChild(document.createTextNode(c.fehlt));b.appendChild(p)}
    if(c.naechster){var q=el("p");q.appendChild(el("small","",ja?"Was als Nächstes wartet":"Dein nächster Schritt"));q.appendChild(document.createTextNode(c.naechster));b.appendChild(q)}
@@ -347,7 +404,7 @@ function stand(bd,o){var st=o.st||{},w=el("div","mxsc-st");
  if((o.se||0)>(o.sg||0))w.appendChild(el("small","","Deine eigene Einschätzung im BaseCamp: "+sn(o.se)));
  if(!st.ziel){w.appendChild(el("p","","Er ist frei. Darüber gibt es keine Stufe mehr."))}
  else if(st.sperre){w.appendChild(el("p","","Eine neue Prüfung für „"+st.zn+"“ geht ab dem "+st.sperre+". Bis dahin übst du es im Alltag."));var b0=bt("mxsc-b","Nächste Stufe prüfen: "+st.zn);b0.disabled=true;w.appendChild(b0)}
- else{w.appendChild(el("small","","Alma prüft mit dir in ein paar Fragen, ob die nächste Stufe wirklich erreicht ist."));var b=bt("mxsc-b","Nächste Stufe prüfen: "+st.zn);b.onclick=function(){bd.scrollTop=0;var sc=bd.closest(".mxbn-sb");if(sc)sc.scrollTop=0;chat(bd,{art:"check",name:o.name,zurueck:o.neu,zurueckText:"Zurück zum Profil",geaendert:o.geaendert})};w.appendChild(b)}
+ else{w.appendChild(el("small","",st.offen?"Eure Stufen-Arbeit ist gespeichert. Du machst genau dort weiter, wo ihr aufgehört habt.":"Alma erarbeitet die Stufe gründlich mit dir: verschiedene Situationen, Gefühle, Gedanken und Körper. Das darf über mehrere Sitzungen gehen, alles bleibt gespeichert."));var b=bt("mxsc-b",(st.offen?"Weiter mit Alma: ":"Mit Alma erarbeiten: ")+st.zn);b.onclick=function(){bd.scrollTop=0;var sc=bd.closest(".mxbn-sb");if(sc)sc.scrollTop=0;chat(bd,{id:st.offen||"",art:"check",name:o.name,zurueck:o.neu,zurueckText:"Zurück zum Profil",geaendert:o.geaendert})};w.appendChild(b)}
  if(st.h&&st.h.length){var d=document.createElement("details"),s=document.createElement("summary");s.textContent="Bisherige Prüfungen ("+st.h.length+")";d.appendChild(s);st.h.forEach(function(h){var z=el("div","mxsc-h"+(h.e==="ja"?"":" nein"));z.appendChild(el("b","",h.d+" · "+h.z+": "+(h.e==="ja"?"geprüft ✓":"noch nicht")));if(h.e!=="ja"&&h.f)z.appendChild(el("div","",h.f));if(h.e!=="ja"&&h.n)z.appendChild(el("div","","Nächster Schritt: "+h.n));d.appendChild(z)});w.appendChild(d)}
  bd.appendChild(w)}
 // Eigenes Fenster (für die Versöhnung): fast deckend, dunkler Kopf, helle Fläche
