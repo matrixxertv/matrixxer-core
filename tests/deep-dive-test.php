@@ -92,7 +92,7 @@ pruefe( false !== strpos( $GLOBALS['KI_API'][ count( $GLOBALS['KI_API'] ) - 1 ][
 foreach ( array( 'Der Wütende', '7', 'Ich werde laut und es kostet Nähe', 'vor Verletzung, ich wäre schutzlos', 'Entschlossenheit', 'klar sagen, was ich will', 'nicht mehr zu sein', 'ich wähle, versöhnt', '3, meine Wut ist Kraft' ) as $t ) { $r = mxdk_runde( 1, $s, $t ); pruefe( true === $r[0], 'Deep Dive 2: Runde „' . $t . '“' ); $s = $r[1]; }
 $p = mxbn_profile( 1 )['Der Wütende'] ?? array();
 pruefe( 'abschluss' === $s['ph'] && ! empty( $s['bereit'] ) && 10 === count( array_filter( $s['msgs'], function ( $m ) { return 'a' === $m['r']; } ) ), 'Deep Dive 2: alle acht Phasen der Reihe nach bis zum Abschluss' );
-pruefe( 'Angst, schutzlos zu sein' === ( $p['angst'] ?? '' ) && 'Entschlossenheit' === ( $p['pol'] ?? '' ) && 'Klar für mich einstehen' === ( $p['poldient'] ?? '' ) && 'Er verteidigt meine Grenzen' === ( $p['will'] ?? '' ) && 'Nähe' === ( $p['kostet'] ?? '' ) && 2 === ( $p['stufe'] ?? -1 ), 'Deep Dive 2 steht im Profil des Aspekts: ' . json_encode( $p, JSON_UNESCAPED_UNICODE ) );
+pruefe( 'Angst, schutzlos zu sein' === ( $p['angst'] ?? '' ) && 'Entschlossenheit' === ( $p['pol'] ?? '' ) && 'Klar für mich einstehen' === ( $p['poldient'] ?? '' ) && 'Er verteidigt meine Grenzen' === ( $p['will'] ?? '' ) && 'Nähe' === ( $p['kostet'] ?? '' ) && 2 > (int) ( $p['stufe'] ?? 0 ), 'Deep Dive 2 steht im Profil des Aspekts (eine Stufe setzt es seit 1.1030.0 nicht mehr): ' . json_encode( $p, JSON_UNESCAPED_UNICODE ) );
 $pub = mxdk_pub( $s ); pruefe( 2 === $pub['teil'] && 1 === $pub['fest']['p'] && 1 === $pub['fest']['gs'] && 0 === strpos( $pub['titel'], 'Zwei Seiten · Der Wütende' ) && 'steuert mich 7 → 3' === mxdk_heil_text( $s ), 'Deep Dive 2: Anzeige (Titel, Profil gespeichert, ein Glaubenssatz)' );
 pruefe( 1 === count( mxbo_liste( 'mxbo_gs' ) ) && 'Der Wütende' === mxbo_liste( 'mxbo_gs' )[0]['w'], 'Deep Dive 2: beiläufiger Glaubenssatz ist notiert und dem Aspekt zugeordnet' );
 // eigene Angaben im Profil bleiben, die Stufe sinkt nie
@@ -216,5 +216,15 @@ list( $f3b ) = mxdk_system( $neu( 3 ), 1 ); pruefe( false !== strpos( $f3b, 'g_k
 pruefe( isset( mxdk_felder_teil( 2 )['p_gegen_a'] ) && isset( mxdk_felder_teil( 2 )['p_gegen_b'] ) && isset( mxdk_felder_teil( 2 )['p_gegen_merk'] ) && ! isset( mxdk_felder_teil( 1 )['p_gegen_a'] ), 'Gegenüberstellung: Felder nur in Teil 2' );
 pruefe( array( 'p_gegen_a', 'p_gegen_b', 'p_gegen_merk' ) === array_slice( mxdk_sektionen( 2 )['integration'][1], 0, 3 ), 'Gegenüberstellung steht vor den übrigen Feldern der Integration' );
 list( $fx2 ) = mxdk_system( $neu( 2 ), 1 ); pruefe( false !== strpos( $fx2, 'p_gegen_merk' ) && false !== strpos( $fx2, 'Satz A' ) && false !== strpos( $fx2, 'Zwei bis drei Durchgänge' ) && strpos( $fx2, 'p_gegen_a' ) < strpos( $fx2, 'p_harmonie' ), 'Gegenüberstellung im Prompt, vor der Harmonie-Frage' );
+
+// Seit 1.1030.0: Trigger (Teil 1) wird auf ihr Ja hin zur Situation für „erkannt“; Alma kennt am Ende der Aspektarbeit den Stand
+$s = $neu( 1 ); $s['ph'] = 'abschluss'; $s['daten'] = array( 'aspekt' => 'Der Wütende', 'was' => 'Streit mit dem Nachbarn am Zaun', 'wo' => 'im Garten', 'darunter' => 'Ohnmacht und Wut', 'koerper' => 'Enge in der Brust', 'reaktion' => 'Ich bin laut geworden', 'annahme' => 'Er will mich ärgern', 'datum' => wp_date( 'Y-m-d' ) );
+pruefe( in_array( 'als_sit', mxdk_abschluss_offen( 1, $s['daten'] ), true ) && ! in_array( 'als_sit', mxdk_abschluss_offen( 1, array() ), true ), 'Abschluss fragt nach der Situation nur, wenn ein Aspekt bekannt ist' );
+$s['daten']['als_sit'] = 'Ja, festhalten'; mxdk_festhalten( 1, $s ); mxdk_festhalten( 1, $s );
+$sit = array_values( array_filter( (array) ( mxbn_profile( 1 )['Der Wütende']['sit'] ?? array() ), function ( $e ) { return 'e' === ( $e['a'] ?? '' ); } ) );
+pruefe( 1 === count( $sit ) && 'Streit mit dem Nachbarn am Zaun (im Garten)' === $sit[0]['s'] && 'Enge in der Brust' === $sit[0]['koe'] && 'alma' === $sit[0]['q'], 'Trigger steht einmal als Situation für erkannt beim Aspekt' );
+$s5 = $neu( 5 ); $s5['ph'] = 'abschluss'; $s5['daten'] = array( 'aspekt' => 'Der Wütende' );
+if ( function_exists( 'mxsc_stand' ) ) { pruefe( false !== strpos( mxdk_aspekt_stand( $s5, 1 ), 'STAND DES ASPEKTS' ), 'Aspektarbeit: Alma kennt am Ende den Stand des Aspekts' ); }
+pruefe( '' === mxdk_aspekt_stand( $neu( 1 ), 1 ), 'Stand nur am Ende der Aspektarbeit' );
 
 echo $fehler ? count( $fehler ) . " FEHLER von $zahl:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Deep Dive 1 bis 3, $zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
