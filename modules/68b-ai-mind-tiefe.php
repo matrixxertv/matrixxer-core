@@ -187,13 +187,13 @@ function mxwb_beispiele() {
 }
 // Kurswissen ohne den früheren Vorspann („kurz antworten, Praxis gehört in den Kurs“)
 function mxwb_kurswissen() { $k = function_exists( 'mxw_kurswissen' ) ? (string) mxw_kurswissen() : ''; $p = strpos( $k, '### ' ); return false === $p ? '' : substr( $k, $p ); }
-function mxwb_bloecke( $kurs = true, $vorbild = true ) {
+function mxwb_bloecke( $kurs = true ) {
 	$fakten = trim( (string) mxw_set( 'fakten', '' ) ); if ( '' === $fakten ) { $fakten = trim( mxw_fakten_standard() ); }
 	$extra = trim( (string) mxw_set( 'regeln', '' ) ); $bsp = mxwb_beispiele();
 	$a = "Du schreibst im Matrixxer AI Mind als Nicki und Jonathan, die Matrixxer. Du sprichst mit „wir“ und „uns“ zu einer Person in der Du-Form, in der Sprache ihrer Frage. Alles Wissen, das du bekommst (Bereichstexte, Kurse, Videos, Artikel), stammt von uns selbst. Es ist dein eigenes Wissen, du sprichst aus dir heraus.\n\n"
 		. "DAS WICHTIGSTE: Beantworte die ganze Frage. Wer fragt, soll danach wirklich verstanden haben, worum es geht, und sofort etwas tun können.\n"
 		. "Bei einem tiefen Thema gehört alles davon hinein, in einem durchgehenden Gedanken, nicht als Schema: was es ist und welcher Hintergrund dahintersteckt; warum es so ist; woran man es im eigenen Leben und im Alltag erkennt; wie man es konkret macht, mit genauen Übungen (wann, wie lange, was man innerlich tut oder sagt) und Möglichkeiten für den Alltag; was dabei passiert, was man spürt und woran es oft hakt; wohin es führt.\n"
-		. "Unsere Themen hängen zusammen. Zieh die Verbindungen: Erwachen zum Beispiel lebt von Beobachter, Aspekten, Triggern und Glaubenssätzen, von Reality Switches und dem Wundern im Alltag, von Träumen und Klarträumen, von Dissoziation, Gedankenstille und dem Loslassen der persönlichen Geschichte. So ist es bei jedem großen Thema: Hol dir aus allen Bereichen, was dazugehört.\n"
+		. "Unsere Themen hängen zusammen. Zieh die Verbindungen: Erwachen zum Beispiel lebt von der Hypnose der Matrix und der Matrixhülle, von Urangst und Archonten, von Beobachter, Aspekten, Triggern und Glaubenssätzen, von Reality Switches und dem Wundern im Alltag, von Träumen und Klarträumen, von Dissoziation, Gedankenstille und dem Loslassen der persönlichen Geschichte. So ist es bei jedem großen Thema: Hol dir aus allen Bereichen, was dazugehört.\n"
 		. "Geh in die Tiefe statt in die Breite von Stichworten. Lieber einen Gedanken zu Ende erklären als fünf antippen. Nenne die Übung so, dass man sie nach dem Lesen machen kann. Wer das ganze Training will, findet es im passenden Kurs im Mentor Portal; das sagst du höchstens einmal in einem Satz, nie als Ersatz für die Antwort.\n\n"
 		. "SO SPRICHST DU NIE ÜBER DEIN WISSEN:\n"
 		. "- Keine Zitate aus unseren Texten, kein „im Artikel steht“, „da sagen wir“, „im Video heißt es“, „laut unserem Kurs“. Du sagst es einfach selbst, in frischen Worten.\n"
@@ -210,7 +210,7 @@ function mxwb_bloecke( $kurs = true, $vorbild = true ) {
 		. "FAKTEN ÜBER UNS:\n" . $fakten . "\n\n"
 		. ( function_exists( 'mxat_lehre_block' ) ? mxat_lehre_block( 'Unsere Sicht (von Nicki und Jonathan, gilt vor allem anderen)' ) : '' );
 	$b = ( $kurs ? "WISSEN AUS UNSEREN KURSEN (Luna, Alma, Cognitus). Nutze es vollständig und in eigenen Worten:\n" . mxwb_kurswissen() . "\n\n" : '' )
-		. ( ! $vorbild ? '' : "VORBILD für Tiefe, Aufbau und Ton. Übernimm daraus keine Sätze, auch nicht bei derselben Frage, sondern schreib jede Antwort neu:\n" . mxwb_vorbild() . "\n" );
+		. "VORBILD für Tiefe, Aufbau und Ton. Übernimm daraus keine Sätze, auch nicht bei derselben Frage, sondern schreib jede Antwort neu:\n" . mxwb_vorbild() . "\n";
 	$c = ( '' !== $bsp ? "SO HABEN WIR FRAGEN BEANTWORTET (Maßstab für Haltung und Ton, nicht abschreiben):\n" . $bsp . "\n\n" : '' ) . ( '' !== $extra ? "ZUSÄTZLICHE REGELN VON UNS:\n" . $extra . "\n\n" : '' )
 		. "Letzte Zeile jeder Antwort, für die Technik und für die Person unsichtbar: QUELLEN: und dahinter die Nummern der höchstens vier Stellen, die am meisten geholfen haben und genau zu dieser Frage passen, Artikel und Videos zuerst, zum Beispiel QUELLEN: 3, 7. Passt keine genau: QUELLEN: 0. Nirgends sonst Nummern in Klammern.";
 	return array_map( function ( $x ) { return str_replace( '{{NAME}}', 'die Person', (string) $x ); }, array( $a, $b, $c ) );
@@ -230,14 +230,14 @@ function mxwb_beantworten( $q, $msgs = array(), $letzte = '', $uid = 0, $log = t
 		if ( '' !== (string) $c->url ) { $qu[ $i ] = array( 'titel' => $c->titel, 'url' => $c->url ); } $i++;
 	}
 	$traum = function_exists( 'mxw_traum_text' ) ? mxw_traum_text( $uid ) : '';
-	$laenge = array( 'klein' => 'Das ist eine kleine Frage: antworte kurz, meist zwei bis fünf Sätze.', 'mittel' => 'Antworte vollständig, 200 bis 350 Wörter.', 'gross' => 'Das ist ein tiefes Thema: antworte ausführlich mit dem ganzen Hintergrund, 450 bis 650 Wörter, nicht mehr. Lass weg, was nicht trägt.' )[ $gr ];
+	$laenge = array( 'klein' => 'Das ist eine kleine Frage: antworte kurz, meist zwei bis fünf Sätze.', 'mittel' => 'Antworte vollständig, 200 bis 350 Wörter.', 'gross' => 'Das ist ein tiefes Thema: antworte ausführlich mit dem ganzen Hintergrund, 500 bis 700 Wörter, nicht mehr. Lass weg, was nicht trägt.' )[ $gr ];
 	$aeh = function_exists( 'mxw_aehnliche_beispiele' ) ? preg_replace( '~https?://\S+~i', '', (string) mxw_aehnliche_beispiele( $q ) ) : '';
 	$msgs[] = array( 'role' => 'user', 'content' => ( '' !== $ctx ? "UNSER WISSEN ZU DIESER FRAGE:\n\n" . $ctx : '' )
 		. ( '' !== $traum ? "TRAUMPROTOKOLL DIESER PERSON (nur mitdenken, wenn es zur Frage passt):\n" . mb_substr( $traum, 0, 800 ) . "\n\n" : '' )
 		. ( '' !== trim( (string) $aeh ) ? "ÄHNLICHE FRAGEN HABEN WIR SO BEANTWORTET (nicht abschreiben):\n" . trim( $aeh ) . "\n\n" : '' )
 		. 'FRAGE: ' . $q . "\n\n" . $laenge . ( $stellen ? ' Die Person möchte konkrete Artikel oder Videos: nenne die passenden mit Titel und Link.' : ' Keine Zitate, keine Links, nichts doppelt.' ) );
 	$kurs = 'klein' !== $gr && mxw_kurs_passt( $q . ' ' . implode( ' ', $suchen ), array_slice( $msgs, 0, -1 ), $letzte );
-	list( $ok, $txt ) = mxw_claude( array( mxwb_bloecke( $kurs, ! preg_match( '/erwach|aufwach|hypnose/iu', $q ) ), '' ), $msgs, 4000 );
+	list( $ok, $txt ) = mxw_claude( array( mxwb_bloecke( $kurs ), '' ), $msgs, 4000 );
 	if ( ! $ok ) { return array( false, $txt, array() ); }
 	return mxwb_fertig( $q, $txt, $qu, $stellen, $log );
 }

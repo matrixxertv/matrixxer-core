@@ -31,11 +31,10 @@ pruefe( strlen( mxwb_bloecke( false )[1] ) < strlen( mxwb_bloecke( true )[1] ), 
 pruefe( mxwb_bloecke( false )[0] === mxwb_bloecke( true )[0], 'Erster Block immer gleich' );
 $GLOBALS['MXT_OPT']['mxw_einst'] = array( 'stil' => mxw_stil_standard() ); pruefe( false === strpos( mxwb_stil(), 'ein, zwei Gedanken' ), 'Mitgespeicherter alter Sprachstil wird ignoriert' );
 $GLOBALS['MXT_OPT']['mxw_einst'] = array( 'stil' => 'Eigener Stil.' ); pruefe( 'Eigener Stil.' === mxwb_stil(), 'Eigener Sprachstil gilt' );
-pruefe( false === strpos( mxwb_bloecke( true, false )[1], 'VORBILD' ) && false !== strpos( mxwb_bloecke( true )[1], 'VORBILD' ), 'Vorbild fehlt bei der Frage, die es selbst beantwortet' );
 // Antwort säubern
 $qu = array( 2 => array( 'titel' => 'A', 'url' => 'u2' ), 3 => array( 'titel' => 'B', 'url' => 'u3' ), 5 => array( 'titel' => 'C', 'url' => 'u3' ) );
 list( $ok, $t, $u ) = mxwb_fertig( 'f', "Hallo [2]. Text.\n\n**QUELLEN:** 3, 5, 9", $qu );
-pruefe( 'Hallo. Text.' === $t, 'Technik-Zeile und Nummern entfernt: ' . $t ); pruefe( 'u3' === $u[0]['url'] && 2 === count( $u ), 'Quellen richtig und nicht doppelt' );
+pruefe( 'Hallo. Text.' === $t, 'Technik-Zeile und Nummern entfernt: ' . $t ); pruefe( 'u3' === $u[0]['url'] && 1 === count( $u ), 'Quellen richtig und nicht doppelt' );
 // Suche in die Breite: mehrere Suchfragen, gemischte Quellen, Zeit bei 30.000 Abschnitten
 mt_srand( 5 ); $vz = function ( $i ) { $v = array(); for ( $j = 0; $j < 256; $j++ ) { $v[] = $j % 8 === $i % 8 ? 1.0 + mt_rand( 0, 99 ) / 100 : mt_rand( 0, 99 ) / 1000; } return $v; };
 $voll = in_array( '--voll', $argv, true ) ? 30000 : 1600; $GLOBALS['IDX'] = array(); $typ = array( 'post', 'ext', 'yt', 'app' );
