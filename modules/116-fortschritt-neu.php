@@ -1483,13 +1483,6 @@ function mxfn_k_level( $uid ) {
 	if ( $bp ) { $u .= mxfn_s( 'Woher deine Punkte kommen', mxfn_balken( $bp ), 'Jede einzelne Regel steht unter „Alles im Detail“.' ); }
 	$nah = array_values( array_filter( $next, function ( $x ) { return $x[5] > 0; } ) );
 	if ( $nah ) { $zb = ''; foreach ( array_slice( $nah, 0, 4 ) as $a ) { $zb .= $zeile( $a ); } $u .= mxfn_s( 'Deine nächsten Abzeichen', $zb ); }
-	if ( function_exists( 'mxcx_aktiv' ) && mxcx_aktiv() && function_exists( 'mxcx_stufen' ) ) {
-		$st = mxcx_stufen(); $e = (array) mxcx_erreicht( $uid ); $tage = (int) mxcx_tage( $uid ); $n = null; $gw = function_exists( 'mxcx_gewaehlt' ) ? (array) mxcx_gewaehlt( $uid ) : array(); $wahl = false;
-		foreach ( $st as $k => $x ) { if ( ! empty( $x['aktiv'] ) && '' !== $x['titel'] && ! isset( $e[ $k ] ) && null === $n ) { $n = $x; } if ( isset( $e[ $k ] ) && ! empty( $x['wahl'] ) && $x['kurse'] && ! isset( $gw[ $k ] ) ) { $wahl = true; } }
-		$g = $n ? '<div class="mxfn-fort"><b>Nach ' . esc_html( $n['label'] ) . ': ' . esc_html( $n['titel'] ) . ' · ' . $tage . ' von ' . (int) $n['tage'] . ' Tagen</b><i><u style="width:' . (int) min( 100, round( 100 * $tage / max( 1, (int) $n['tage'] ) ) ) . '%"></u></i></div>' : '<p class="mxfn-h">Alle Geschenke sind freigeschaltet. Danke, dass du dabeibleibst!</p>';
-		if ( $wahl ) { $g .= '<p><a class="mxk-btn" href="' . esc_url( mxco_url( array( 'ansicht' => 'geschenke' ) ) ) . '">Wähle jetzt deinen Kurs</a></p>'; }
-		$u .= mxfn_s( '🎁 Mein Geschenk', $g );
-	}
 	$det = mxfn_s( 'Deine Abzeichen', $ok ? $kachel( $ok ) : mxfn_leer( 'Dein erstes Abzeichen wartet schon. Im Überblick siehst du, was als Nächstes kommt.' ) );
 	// Noch offen, aufgeräumt (1.504.1): erst die Abzeichen mit Zählstand (Balken, am Desktop zwei Spalten), dann die einmaligen mit ihrer Beschreibung darunter
 	$mit = array_values( array_filter( $next, function ( $x ) { return $x[5] > 0; } ) ); $ohne = array_values( array_filter( $next, function ( $x ) { return $x[5] <= 0; } ) );

@@ -69,7 +69,6 @@ function mxse_umleiten( $html, $k ) {
 
 // Weitere Mail-Schalter (standardmäßig an): Funktion, die es geben muss, Titel, Text
 function mxse_mailsw() { return array(
-	'geschenk' => array( 'mxcx_geschenk_mail', '🎁 Geschenk zum Meilenstein', 'Eine Mail, wenn du 3, 6 oder 12 Monate im BaseCamp geschafft hast.' ),
 	'flux'     => array( 'mxcb_fq_mail_antwort', '🔮 FLUX hat deine Frage beantwortet', 'Eine Mail, sobald FLUX auf deine Frage der Woche geantwortet hat.' ),
 ); }
 function mxse_mail_an( $uid, $w ) { return '0' !== (string) get_user_meta( $uid, 'mxse_mail_' . $w, true ); }

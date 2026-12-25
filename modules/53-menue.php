@@ -50,7 +50,7 @@ function mxm_eintraege() {
 	$add( 'BaseCamp', 'Fragen der Woche (Texte)', mxm_pt_aktiv( 'mx_flux_woche' ) ? 'edit.php?post_type=mx_flux_woche' : '', null, 'Wochenfragen an FLUX anlegen' );
 	$add( 'BaseCamp', 'Übungsschritte', mxm_pt_aktiv( 'mx_uebung' ) ? 'edit.php?post_type=mx_uebung' : '', null, 'Schritte der Übungsreihen' );
 	$add( 'BaseCamp', 'Übungsreihen: Einstellungen', $url( 'mxu-admin' ), null, 'Reihen und Namen' );
-	$add( 'BaseCamp', 'Geschenke', $url( 'mxcx-geschenke' ), null, 'Geschenke nach 3, 6 und 12 Monaten' );
+	$add( 'BaseCamp', 'Wochenmail testen', $url( 'mxcx-wochenmail' ), null, 'Testmails der Wochenmail an dich selbst' );
 	$add( 'BaseCamp', 'Traumprotokoll', $url( 'mxtr-admin' ), null, 'Traumprotokoll: Einstellungen und Frequenzen' );
 	$add( 'BaseCamp', 'Astralreise-Test', $url( 'mxe-admin' ), null, 'Test und Auswertung' );
 	$add( 'BaseCamp', 'Challenges', $url( 'mxtg-admin' ), null, 'Wochen-Challenges' );

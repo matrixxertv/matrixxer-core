@@ -413,8 +413,8 @@ function mxco_gate( $weeks = array() ) {
 	$ib = plugins_url( 'img/', MXC_FILE ); $ap = '';
 	foreach ( array( 'start' => 'Deine Startseite', 'beobachter' => 'Beobachter', 'nachtlabor' => 'Nachtlabor', 'logbuch' => 'Logbuch', 'relax' => 'Relax' ) as $k => $t ) { $ap .= '<figure><img src="' . esc_url( $ib . 'app-' . $k . '.jpg' ) . '" alt="' . esc_attr( 'Matrixxer App: ' . $t ) . '" width="420" height="871" loading="lazy" decoding="async"><figcaption>' . esc_html( $t ) . '</figcaption></figure>'; }
 	$h .= '<section class="mxlp-ap" aria-label="Ein Blick in die App"><h2>Ein Blick in die App</h2><p>So sieht das BaseCamp auf deinem Handy aus. Wische zur Seite.</p><div class="mxlp-aps">' . $ap . '</div><p style="text-align:center;margin:16px 0 0"><a class="mxk-btn" href="https://matrixxer.com/matrixxer-mobile-app/">&#128242; Matrixxer App herunterladen</a><br><span class="mxk-small">Die App aufs Handy holen und das BaseCamp immer dabei haben.</span></p></section>';
-	// 4. Die Geschenke
-	$h .= function_exists( 'mxcx_banner_html' ) ? mxcx_banner_html() : '';
+	// 4. Punkte, Level und Abzeichen
+	$h .= function_exists( 'mxcx_level_html' ) ? mxcx_level_html() : '';
 	// 5. Das Formular
 	$h .= '<div class="mxk-card mxco-gate mxco-anm mxlp-anm" id="anmelden" style="max-width:none;margin-top:22px"><h3>Kostenlos dabei sein</h3>';
 	$msgs = array( 'name' => 'Bitte gib deinen Vornamen ein.', 'email' => 'Bitte gib eine gültige E-Mail-Adresse ein.', 'passwort' => 'Das Passwort braucht mindestens 8 Zeichen.', 'vorhanden' => 'Zu dieser E-Mail-Adresse gibt es schon ein Konto. Bitte logge dich ein.', 'zuviel' => 'Zu viele Versuche. Bitte versuche es später noch einmal.', 'fehler' => 'Das hat leider nicht geklappt. Bitte versuche es noch einmal.' );
@@ -592,16 +592,16 @@ function mxco_shortcode() {
 	$uid = get_current_user_id(); $s = mxco_stand( $uid ); $max = count( $weeks );
 	$h = $redir . '<div class="mxk mxco">' . apply_filters( 'mxco_oben', '', $uid );
 	$ans0 = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '';
-	if ( ! $s && '' !== $ans0 && ! in_array( $ans0, array( 'woche', 'tagebuch', 'lesen', 'geschenke' ), true ) ) {
+	if ( ! $s && '' !== $ans0 && ! in_array( $ans0, array( 'woche', 'tagebuch', 'lesen' ), true ) ) {
 		$fx0 = apply_filters( 'mxco_ansicht', null, $ans0, $uid ); // Bereiche wie Träume, Atmen, Wandel gehören nicht zum Wochenprogramm: kein Startkasten davor
 		if ( is_string( $fx0 ) ) { return $h . mxco_tabs( $ans0 ) . $fx0 . '</div>'; }
 	}
 	// Austausch & Beiträge (Neueste Beiträge) darf jede angemeldete Person lesen, auch ohne gestartetes 52-Wochen-Programm
-	// (auch über die Adresse „austausch“, die in den Antwort-Mails, Meldungen und Links steht: seit 1.1013.0)
+	// (auch über die Adresse „austausch“, die in den Antwort-Mails, Meldungen und Links steht: seit 1.1014.0)
 	if ( ! $s && in_array( $ans0, array( 'lesen', 'austausch' ), true ) && ! isset( $_GET['lw'] ) ) { return mxco_panes( $h, '', $ans0, $uid, $weeks, 1, '' ); }
 	if ( ! $s && 'lesen' === $ans0 && isset( $weeks[ (int) $_GET['lw'] ] ) ) { return $h . mxco_tabs( 'lesen' ) . mxco_lesen( $uid, $weeks, 0 ) . '</div>'; }
 	if ( ! $s ) {
-		$h .= function_exists( 'mxcx_banner_html' ) ? mxcx_banner_html() : '';
+		$h .= function_exists( 'mxcx_level_html' ) ? mxcx_level_html() : '';
 		$h .= '<div class="mxco-zwei">' . mxco_info_html( $weeks ) . '<div class="mxk-card mxco-gate mxco-anm"><h3>Schön, dass du da bist, ' . esc_html( mxco_name( $uid ) ) . '</h3><p>Du startest mit Woche 1 und gehst in deinem eigenen Tempo weiter.</p>' . mxco_form( 'mxco_start', array(), 'Mit Woche 1 starten', 'mxk-btn', '<p class="mxk-small"><label><input type="checkbox" name="mxcx_mail" value="1"> Ich möchte einmal pro Woche eine Erinnerung per E-Mail mit meiner aktuellen Woche (jederzeit abbestellbar).</label></p>' ) . '</div></div></div>';
 		return $h;
 	}
@@ -610,7 +610,6 @@ function mxco_shortcode() {
 	$ans = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '';
 	if ( '' === $ans && ! ( function_exists( 'mxa_ist_app' ) && mxa_ist_app() ) ) { return $h . mxco_tabs( 'uebersicht' ) . '</div>'; }
 	if ( 'lesen' === $ans && isset( $_GET['lw'] ) ) { return $h . mxco_tabs( 'lesen' ) . mxco_lesen( $uid, $weeks, $cur ) . '</div>'; }
-	if ( 'geschenke' === $ans && function_exists( 'mxcx_geschenke_tab' ) ) { return $h . mxco_tabs( 'geschenke' ) . mxcx_geschenke_tab( $uid ) . '</div>'; }
 	$fx = apply_filters( 'mxco_ansicht', null, $ans, $uid );
 	if ( is_string( $fx ) ) { return $h . mxco_tabs( $ans ) . $fx . '</div>'; }
 	// seit 1.899.15: wird ein Bereich nicht geladen, landet niemand mehr still im 52-Wochen-Programm, sondern bekommt einen Hinweis
@@ -640,7 +639,7 @@ function mxco_shortcode() {
 		$liste .= '<li class="' . ( $n > $cur ? 'mxco-zu' : ( $n === $w ? 'mxco-an' : '' ) ) . '"><a href="' . esc_url( mxco_url( array( 'woche' => $n ) ) ) . '">Woche ' . $n . ': ' . esc_html( $x['titel'] ) . '</a>' . ( $n > $cur ? ' <span class="mxk-small">(nur lesen)</span>' : '' ) . ( ! empty( $cnt[ $n ] ) ? ' <span class="mxk-small">· ' . (int) $cnt[ $n ] . ' Beitr.</span>' : '' ) . '</li>';
 	}
 	$liste .= '</ul></details>';
-	$aside = ''; // Geschenke, Erinnerung, Abzeichen und Wochenliste stehen jetzt in Mein Fortschritt
+	$aside = ''; // Erinnerung, Abzeichen und Wochenliste stehen jetzt in Mein Fortschritt
 	// Hauptspalte
 	$main = ''; // Die Überschrift der Woche steht jetzt in der Kopfkarte oben
 	if ( $w > $cur ) {
@@ -726,11 +725,10 @@ function mxco_panes( $h, $kopf, $aktiv, $uid, $weeks, $cur, $woche_html ) {
 	$o .= '<script>(function(){var t=document.getElementById("mxco-pt");if(!t)return;function go(p){t.querySelectorAll("a").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-p")===p)});document.querySelectorAll(".mxco-pn").forEach(function(x){x.style.display=x.getAttribute("data-p")===p?"block":"none"});t.scrollIntoView({block:"start"})}t.addEventListener("click",function(e){var a=e.target.closest("a[data-p]");if(!a)return;e.preventDefault();go(a.getAttribute("data-p"))});document.addEventListener("click",function(e){var a=e.target.closest("a[data-go]");if(!a)return;e.preventDefault();go(a.getAttribute("data-go"))})})();</script></div>';
 	return $o;
 }
-// Reiter oben: Meine Woche, Beitraege lesen, Mein Tagebuch, Geschenke
+// Reiter oben: Meine Woche, Beitraege lesen, Mein Tagebuch
 // Die Liste der Reiter/Kacheln (gleich fuer Computer, Handy und App)
 function mxco_tabs_liste() {
 	$t = array( 'woche' => array( 'Meine Woche', mxco_url( array( 'ansicht' => 'woche' ) ) ), 'tagebuch' => array( 'Mein Journal', mxco_url( array( 'ansicht' => 'tagebuch' ) ) ), 'lesen' => array( 'BaseCamp-Beiträge', mxco_url( array( 'ansicht' => 'lesen' ) ) ) );
-	if ( function_exists( 'mxcx_aktiv' ) && mxcx_aktiv() ) { $t['geschenke'] = array( 'Geschenke', mxco_url( array( 'ansicht' => 'geschenke' ) ) ); }
 	return apply_filters( 'mxco_tabs', $t );
 }
 function mxco_tabs( $aktiv ) {

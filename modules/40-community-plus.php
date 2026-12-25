@@ -1,6 +1,6 @@
 <?php
 /**
- * Matrixxer BaseCamp Plus: Zaehler fuer Besucher, woechentliche Erinnerungsmail, Geschenke nach 3, 6 und 12 Monaten.
+ * Matrixxer BaseCamp Plus: Zaehler fuer Besucher, woechentliche Erinnerungsmail, Hinweis auf Level und Abzeichen.
  * Baut auf dem Modul "BaseCamp" auf. Funktionen: mxcx_*
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -100,169 +100,24 @@ add_action( 'admin_post_mxcx_mail', function () {
 } );
 
 // ===========================================================================
-// 3) Geschenke nach 3, 6 und 12 Monaten (Tage mit Tagebucheintrag)
+// 3) Hinweis auf Punkte, Level und Abzeichen (Besucherseite und Einstieg).
+//    Die Geschenke nach 3, 6 und 12 Monaten gibt es seit 1.1014.0 nicht mehr. Bereits freigeschaltete Kurse bleiben freigeschaltet.
 // ===========================================================================
-function mxcx_stufen() {
-	$o = get_option( 'mxcx_geschenke' ); if ( ! is_array( $o ) ) { $o = array(); }
-	$def = array( 1 => array( 'label' => '3 Monate', 'tage' => 60 ), 2 => array( 'label' => '6 Monate', 'tage' => 120 ), 3 => array( 'label' => '12 Monate', 'tage' => 240 ) );
-	foreach ( $def as $k => $d ) {
-		$x = isset( $o[ $k ] ) && is_array( $o[ $k ] ) ? $o[ $k ] : array();
-		$def[ $k ] = array_merge( $d, array( 'aktiv' => ! empty( $x['aktiv'] ), 'titel' => (string) ( $x['titel'] ?? '' ), 'text' => (string) ( $x['text'] ?? '' ), 'anw' => (string) ( $x['anw'] ?? '' ), 'wahl' => ! empty( $x['wahl'] ), 'link' => (string) ( $x['link'] ?? '' ), 'knopf' => (string) ( $x['knopf'] ?? '' ), 'kurse' => array_map( 'intval', (array) ( $x['kurse'] ?? array() ) ) ) );
-		if ( ! empty( $x['tage'] ) ) { $def[ $k ]['tage'] = max( 1, (int) $x['tage'] ); }
-	}
-	return $def;
-}
-function mxcx_tage( $uid ) {
-	global $wpdb;
-	return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(DISTINCT tag) FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d', $uid ) );
-}
-function mxcx_erreicht( $uid ) { $e = get_user_meta( $uid, 'mxcx_geschenke', true ); return is_array( $e ) ? $e : array(); }
-function mxcx_pruefe( $uid ) {
-	$st = mxcx_stufen(); $e = mxcx_erreicht( $uid ); $tage = mxcx_tage( $uid ); $neu = array();
-	foreach ( $st as $k => $x ) {
-		if ( empty( $x['aktiv'] ) || isset( $e[ $k ] ) || $tage < $x['tage'] ) { continue; }
-		$e[ $k ] = time(); $neu[] = $k;
-		if ( function_exists( 'mxk_grant' ) && empty( $x['wahl'] ) ) { foreach ( $x['kurse'] as $kid ) { mxk_grant( $uid, $kid, 'community-geschenk' ); } }
-	}
-	if ( $neu ) {
-		update_user_meta( $uid, 'mxcx_geschenke', $e );
-		foreach ( $neu as $k ) { mxcx_geschenk_mail( $uid, $st[ $k ] ); }
-	}
-}
-add_action( 'mxco_gespeichert', 'mxcx_pruefe' );
-function mxcx_geschenk_mail( $uid, $x ) {
-	$u = get_userdata( $uid ); if ( ! $u || ! is_email( $u->user_email ) ) { return; }
-	if ( '0' === (string) get_user_meta( $uid, 'mxse_mail_geschenk', true ) ) { return; } // abgeschaltet unter Einstellungen → E-Mails
-	$h = '<div style="max-width:560px;margin:0 auto;font-family:Arial,Helvetica,sans-serif;color:#14112b;line-height:1.6"><p>Hallo ' . esc_html( mxco_name( $uid ) ) . ',</p><p><b>' . esc_html( $x['label'] ) . ' Matrixxer BaseCamp geschafft, herzlichen Glückwunsch!</b> Danke, dass du so konsequent dabeibleibst.</p>';
-	$h .= '<div style="background:#f5f3fb;border:1px solid #e4e0f2;border-radius:14px;padding:18px 20px;margin:18px 0"><h2 style="margin:0 0 8px;font-size:20px">Dein Geschenk: ' . esc_html( $x['titel'] ) . '</h2>' . ( $x['text'] ? '<p style="margin:0">' . nl2br( esc_html( $x['text'] ) ) . '</p>' : '' ) . ( ! empty( $x['wahl'] ) && $x['kurse'] ? '<p style="margin:14px 0 0"><b>Wähle jetzt deinen Kurs:</b> Öffne das BaseCamp, dort kannst du dir deinen Kurs aussuchen. Er wird mit einem Klick für dich freigeschaltet.</p>' : '' ) . ( '' !== trim( $x['anw'] ) ? '<p style="margin:14px 0 4px"><b>So wendest du es an</b></p>' . wpautop( wp_kses_post( $x['anw'] ) ) : '' ) . '</div>';
-	$h .= '<p><a href="' . esc_url( mxco_url() ) . '" style="display:inline-block;background:#b8302f;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px">Dein Geschenk ansehen</a></p><p>Herzlich,<br>Nicki &amp; Jonathan</p></div>';
-	wp_mail( $u->user_email, 'Dein Geschenk: ' . $x['titel'], $h, array( 'Content-Type: text/html; charset=UTF-8' ) );
-}
-function mxcx_aktiv() {
-	foreach ( mxcx_stufen() as $x ) { if ( ! empty( $x['aktiv'] ) && '' !== $x['titel'] ) { return true; } }
-	return false;
-}
-// Auffaelliges Geschenke-Banner (BaseCamp-Seite, fuer Gaeste und Neue)
-function mxcx_banner_html() {
-	$st = mxcx_stufen(); $z = array();
-	foreach ( $st as $x ) { if ( ! empty( $x['aktiv'] ) ) { $z[] = $x; } }
-	if ( ! $z ) { return ''; }
-	$h = '<style>.mxco-ban{display:block!important;margin:22px 0!important;padding:20px 20px 16px!important;border-radius:22px!important;border:1px solid rgba(255,196,87,.45)!important;box-shadow:0 8px 26px rgba(30,20,80,.26)!important}'
-		. '.mxco-ban .mxco-ban-k{display:block;margin:0 0 14px}.mxco-ban .mxco-ban-k h2{font-size:clamp(19px,2.4vw,25px)!important;margin:0 0 6px!important;line-height:1.2!important}.mxco-ban .mxco-ban-k p{font-size:15px;line-height:1.45;margin:0!important}'
-		. '.mxco-ban .mxco-ban-g{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px!important;margin:0 0 10px}'
-		. '.mxco-ban .mxco-ban-1{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:12px 12px 11px!important;border-radius:16px!important;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.05))!important;border:1px solid rgba(255,212,138,.5)!important}'
-		. '.mxco-ban .mxco-ban-1 .g{display:block;font-size:24px;line-height:1;margin:0}.mxco-ban .mxco-ban-1 span.l{display:inline-block;margin:0;padding:2px 9px;border-radius:999px;background:#f3d27a;color:#2a1c00;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}'
-		. '.mxco-ban .mxco-ban-1 b{display:block;font-size:14.5px!important;line-height:1.3}'
-		. '.mxco-ban .mxco-ban-1.plus{background:linear-gradient(135deg,#f3d27a,#e0a93a)!important;border-color:#f3d27a!important;color:#2a1c00!important}.mxco-ban .mxco-ban-1.plus *{color:#2a1c00!important}.mxco-ban .mxco-ban-1.plus span.l{background:rgba(42,28,0,.14)}'
-		. '.mxco-ban details.mxco-ban-m{margin:0}.mxco-ban details.mxco-ban-m summary{cursor:pointer;font-size:14px;font-weight:700;color:#ffe27a;list-style:none}.mxco-ban details.mxco-ban-m summary::-webkit-details-marker{display:none}.mxco-ban details.mxco-ban-m p{margin:8px 0 0!important;font-size:14.5px;line-height:1.5}'
-		. '@media(max-width:700px){.mxco-ban-g{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:560px){.mxco-ban{padding:16px 14px 14px!important;margin:18px 0!important}.mxco-ban .mxco-ban-1 b{font-size:13.5px!important}}</style>'
-		. '<div class="mxco-ban"><div class="mxco-ban-k"><h2>&#127873; Tolle Geschenke warten auf dich</h2><p>Schreib regelmäßig in dein Tagebuch und schalte drei Geschenke frei.</p></div><div class="mxco-ban-g">';
-	foreach ( $z as $x ) { $h .= '<div class="mxco-ban-1"><span class="g" aria-hidden="true">&#127873;</span><span class="l">Nach ' . esc_html( str_replace( 'Monate', 'Monaten', $x['label'] ) ) . '</span><b>' . esc_html( '' !== $x['titel'] ? $x['titel'] : 'Eine Überraschung' ) . '</b></div>'; }
-	return $h . '<div class="mxco-ban-1 plus"><span class="g" aria-hidden="true">&#127942;</span><span class="l">Dazu</span><b>Punkte, Level und Abzeichen</b></div></div>'
-		. '<details class="mxco-ban-m"><summary>Mehr dazu &#9662;</summary><p><b>Je länger du dranbleibst, desto wertvoller werden die Geschenke.</b> Dazu sammelst du Punkte in deinen Zählern, steigst Level für Level auf, bekommst Abzeichen und kannst deine Reise in jedem Bereich unter „Mein Fortschritt“ verfolgen.</p></details></div>';
-}
-function mxcx_mail_form( $uid, $gross = false ) {
-	$an = '1' === (string) get_user_meta( $uid, 'mxcx_mail', true );
-	$h = '<div class="mxcx-mail' . ( $gross ? ' gross' : '' ) . ( $an ? ' an' : '' ) . '"><div><b>' . ( $an ? 'Erinnerung ist an' : 'Wöchentliche Erinnerung per E-Mail' ) . '</b><span>' . ( $an ? 'Jeden Sonntag bekommst du deine Woche per Mail.' : 'Bleib dran: Jeden Sonntag deine Woche per Mail. Jederzeit abbestellbar.' ) . '</span></div>';
-	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxcx_mail">' . wp_nonce_field( 'mxcx_mail', '_wpnonce', true, false ) . ( $an ? '' : '<input type="hidden" name="an" value="1">' ) . '<button class="mxk-btn' . ( $an ? ' mxk-btn2' : '' ) . '">' . ( $an ? 'Ausschalten' : 'Einschalten' ) . '</button></form></div>';
-	return $h;
-}
-// Schmale Spalte: naechstes Geschenk und Mail-Schalter
-
-function mxcx_gewaehlt( $uid ) { $w = get_user_meta( $uid, 'mxcx_wahl', true ); return is_array( $w ) ? $w : array(); }
-function mxcx_wahl_html( $uid, $k, $x ) {
-	$g = mxcx_gewaehlt( $uid );
-	if ( isset( $g[ $k ] ) ) {
-		$id = (int) $g[ $k ];
-		return '<div class="mxco-wahl"><p><b>Dein Kurs: ' . esc_html( get_the_title( $id ) ) . '</b></p><p><a class="mxk-btn" href="' . esc_url( function_exists( 'mxk_ziel_url' ) ? mxk_ziel_url( $id, $uid ) : get_permalink( $id ) ) . '">Zum Kurs</a></p><p class="mxk-small">Er ist freigeschaltet und steht auch in Mein Konto unter Meine Zugänge.</p></div>';
-	}
-	$o = '<div class="mxco-wahl"><p><b>Wähle deinen Kurs.</b> Er wird mit einem Klick für dich freigeschaltet. Du kannst nur einen wählen.</p><div class="mxco-wk">';
-	foreach ( $x['kurse'] as $kid ) {
-		$p = get_post( $kid ); if ( ! $p || 'publish' !== $p->post_status ) { continue; }
-		$t = wp_trim_words( wp_strip_all_tags( has_excerpt( $kid ) ? $p->post_excerpt : $p->post_content ), 26 );
-		$o .= '<div class="mxco-wk1"><b>' . esc_html( $p->post_title ) . '</b>' . ( $t ? '<p class="mxk-small">' . esc_html( $t ) . '</p>' : '' )
-			. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="return confirm(\'Diesen Kurs wählen? Die Wahl kann danach nicht mehr geändert werden.\')"><input type="hidden" name="action" value="mxcx_wahl"><input type="hidden" name="stufe" value="' . (int) $k . '"><input type="hidden" name="kurs" value="' . (int) $kid . '">' . wp_nonce_field( 'mxcx_wahl', '_wpnonce', true, false ) . '<button class="mxk-btn">Diesen Kurs wählen</button></form></div>';
-	}
-	return $o . '</div></div>';
-}
-add_action( 'admin_post_mxcx_wahl', function () {
-	if ( ! is_user_logged_in() ) { wp_safe_redirect( mxco_url() ); exit; }
-	check_admin_referer( 'mxcx_wahl' );
-	$uid = get_current_user_id(); $k = (int) ( $_POST['stufe'] ?? 0 ); $kid = (int) ( $_POST['kurs'] ?? 0 );
-	$st = mxcx_stufen(); $e = mxcx_erreicht( $uid ); $g = mxcx_gewaehlt( $uid );
-	if ( isset( $st[ $k ] ) && isset( $e[ $k ] ) && ! empty( $st[ $k ]['wahl'] ) && ! isset( $g[ $k ] ) && in_array( $kid, $st[ $k ]['kurse'], true ) && function_exists( 'mxk_grant' ) && mxk_grant( $uid, $kid, 'community-geschenk' ) ) {
-		$g[ $k ] = $kid; update_user_meta( $uid, 'mxcx_wahl', $g );
-	}
-	wp_safe_redirect( mxco_url( array( 'ansicht' => 'geschenke', 'z' => time() ) ) ); exit;
-} );
-
-// Eigener Reiter: alle drei Geschenke sichtbar, gestaffelt freigeschaltet
-function mxcx_geschenke_tab( $uid ) {
-	$st = mxcx_stufen(); $e = mxcx_erreicht( $uid ); $tage = mxcx_tage( $uid );
-	$h = '<div class="mxk-card"><h3>Deine Geschenke</h3><p>Wer dabeibleibt, wird belohnt. Als Tage zählen alle Tage, an denen du etwas ins Tagebuch geschrieben hast. Du musst nicht jeden Tag schreiben, jeder Eintrag bringt dich weiter.</p></div><div class="mxco-gg">';
-	foreach ( $st as $k => $x ) {
-		$ok = isset( $e[ $k ] ); $da = ! empty( $x['aktiv'] ) && '' !== $x['titel'];
-		$pct = (int) min( 100, round( 100 * $tage / $x['tage'] ) );
-		$h .= '<div class="mxk-card mxco-gk' . ( $ok ? ' ok' : '' ) . '"><div class="mxco-gi" aria-hidden="true">' . ( $ok ? '&#127873;' : '&#128274;' ) . '</div><div class="mxco-gb"><span class="mxco-gl">' . esc_html( $x['label'] ) . '</span>';
-		$h .= '<h4>' . esc_html( $da ? $x['titel'] : 'Überraschung folgt' ) . '</h4>' . ( $da && $x['text'] ? '<p>' . nl2br( esc_html( $x['text'] ) ) . '</p>' : '' );
-		if ( $ok ) {
-			$h .= '<p class="mxk-small"><b>Freigeschaltet</b></p>';
-			if ( '' !== trim( $x['anw'] ) ) { $h .= '<div class="mxco-anw"><b>So wendest du es an</b>' . wpautop( wp_kses_post( $x['anw'] ) ) . '</div>'; }
-			if ( $x['link'] ) { $h .= '<p><a class="mxk-btn" href="' . esc_url( $x['link'] ) . '">' . esc_html( $x['knopf'] ? $x['knopf'] : 'Geschenk öffnen' ) . '</a></p>'; }
-			if ( $x['kurse'] && ! empty( $x['wahl'] ) ) { $h .= mxcx_wahl_html( $uid, $k, $x ); }
-			elseif ( $x['kurse'] ) { $h .= '<p class="mxk-small">Du findest es in Mein Konto unter Meine Zugänge.</p>'; }
-		} else {
-			$h .= ( function_exists( 'mxk_bar' ) ? mxk_bar( $pct ) : '' ) . '<p class="mxk-small">' . (int) $tage . ' von ' . (int) $x['tage'] . ' Tagen mit Eintrag. Noch ' . (int) max( 0, $x['tage'] - $tage ) . '.</p>';
-		}
-		$h .= '</div></div>';
-	}
-	return $h . '</div>' . mxcx_mail_form( $uid, true );
+function mxcx_level_html() {
+	return '<style>.mxco-lvl{display:flex;align-items:center;gap:14px;margin:22px 0;padding:16px 18px;border-radius:18px;border:1px solid #dec892;background:linear-gradient(180deg,#15161c,#08090c)}.mxco-lvl .g{flex:none;font-size:30px;line-height:1}.mxco-lvl b{display:block;margin:0 0 4px;font-size:18px;line-height:1.25;color:#ebd38f!important}.mxco-lvl span.t{display:block;font-size:15px;line-height:1.45;color:#f1ede4!important}</style>'
+		. '<div class="mxco-lvl"><span class="g" aria-hidden="true">&#127942;</span><div><b>Punkte, Level und Abzeichen</b><span class="t">Du sammelst Punkte für alles, was du im BaseCamp tust, steigst Level für Level auf und bekommst Abzeichen. Deinen Weg siehst du unter „Mein Fortschritt“.</span></div></div>';
 }
 
 // ===========================================================================
-// 4) Admin-Seite fuer die Geschenke
+// 4) Admin-Seite: Testmails der Wochenmail
 // ===========================================================================
 add_action( 'admin_menu', function () {
-	add_submenu_page( 'edit.php?post_type=mx_woche', 'Geschenke', 'Geschenke', 'manage_options', 'mxcx-geschenke', 'mxcx_admin_page' );
-} );
-add_action( 'admin_post_mxcx_geschenke', function () {
-	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); }
-	check_admin_referer( 'mxcx_geschenke' );
-	$o = array();
-	foreach ( array( 1, 2, 3 ) as $k ) {
-		$p = isset( $_POST['g'][ $k ] ) && is_array( $_POST['g'][ $k ] ) ? wp_unslash( $_POST['g'][ $k ] ) : array();
-		$o[ $k ] = array(
-			'aktiv' => ! empty( $p['aktiv'] ), 'tage' => max( 1, (int) ( $p['tage'] ?? 1 ) ), 'titel' => sanitize_text_field( $p['titel'] ?? '' ), 'text' => sanitize_textarea_field( $p['text'] ?? '' ), 'anw' => wp_kses_post( $p['anw'] ?? '' ), 'wahl' => ! empty( $p['wahl'] ),
-			'link' => esc_url_raw( $p['link'] ?? '' ), 'knopf' => sanitize_text_field( $p['knopf'] ?? '' ), 'kurse' => array_map( 'intval', (array) ( $p['kurse'] ?? array() ) ),
-		);
-	}
-	update_option( 'mxcx_geschenke', $o );
-	wp_safe_redirect( admin_url( 'edit.php?post_type=mx_woche&page=mxcx-geschenke&ok=1' ) ); exit;
+	add_submenu_page( 'edit.php?post_type=mx_woche', 'Wochenmail testen', 'Wochenmail testen', 'manage_options', 'mxcx-wochenmail', 'mxcx_admin_page' );
 } );
 function mxcx_admin_page() {
 	if ( ! current_user_can( 'manage_options' ) ) { return; }
-	$st = mxcx_stufen();
-	$kurse = get_posts( array( 'post_type' => array( 'mx_kurs', 'mx_bereich' ), 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC' ) );
-	echo '<div class="wrap"><h1>BaseCamp: Geschenke</h1>';
-	if ( isset( $_GET['ok'] ) ) { echo '<div class="notice notice-success"><p>Gespeichert.</p></div>'; }
-	echo '<p>Wer genug Tage mit einem Tagebucheintrag erreicht, bekommt das Geschenk automatisch: Mail, Hinweis im BaseCamp und (wenn gewählt) Freischaltung von Kursen oder Bereichen. Ein Geschenk erscheint erst, wenn du es einschaltest und einen Titel einträgst.</p>';
-	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxcx_geschenke">' . wp_nonce_field( 'mxcx_geschenke', '_wpnonce', true, false );
-	foreach ( $st as $k => $x ) {
-		echo '<div style="background:#fff;border:1px solid #ccd0d4;padding:14px 18px;margin:16px 0;max-width:760px"><h2 style="margin-top:0">' . esc_html( $x['label'] ) . '</h2>';
-		echo '<p><label><input type="checkbox" name="g[' . $k . '][aktiv]" value="1"' . checked( $x['aktiv'], true, false ) . '> Einschalten</label> &nbsp; <label>Tage mit Eintrag: <input type="number" min="1" name="g[' . $k . '][tage]" value="' . (int) $x['tage'] . '" style="width:80px"></label></p>';
-		echo '<p><label>Titel des Geschenks<br><input type="text" class="large-text" name="g[' . $k . '][titel]" value="' . esc_attr( $x['titel'] ) . '"></label></p>';
-		echo '<p><label>Beschreibung<br><textarea class="large-text" rows="3" name="g[' . $k . '][text]">' . esc_textarea( $x['text'] ) . '</textarea></label></p>';
-		echo '<p><label><b>Anwendung / Anleitung</b> (wird erst sichtbar, wenn das Geschenk freigeschaltet ist, auch in der Geschenk-Mail)<br><textarea class="large-text" rows="4" name="g[' . $k . '][anw]">' . esc_textarea( $x['anw'] ) . '</textarea></label></p>';
-		echo '<p><label>Link zum Geschenk (zum Beispiel Transmission oder Essenz), optional<br><input type="url" class="large-text" name="g[' . $k . '][link]" value="' . esc_attr( $x['link'] ) . '"></label></p>';
-		echo '<p><label>Text des Knopfs (optional)<br><input type="text" class="regular-text" name="g[' . $k . '][knopf]" value="' . esc_attr( $x['knopf'] ) . '"></label></p>';
-		echo '<p><label><input type="checkbox" name="g[' . $k . '][wahl]" value="1"' . checked( $x['wahl'], true, false ) . '> <b>Die Person wählt einen</b> der unten angekreuzten Kurse aus (sonst werden alle automatisch freigeschaltet)</label></p>';
-		echo '<p>Kurse oder Bereiche (optional):<br>';
-		foreach ( $kurse as $c ) { echo '<label style="display:block"><input type="checkbox" name="g[' . $k . '][kurse][]" value="' . (int) $c->ID . '"' . checked( in_array( (int) $c->ID, $x['kurse'], true ), true, false ) . '> ' . esc_html( $c->post_title ) . '</label>'; }
-		echo '</p></div>';
-	}
-	echo '<p><button class="button button-primary">Speichern</button></p></form>';
-	echo '<h2>Testmails an dich selbst</h2><p>Schickt eine Beispiel-Mail an die E-Mail-Adresse deines Kontos (' . esc_html( wp_get_current_user()->user_email ) . '), damit du Aussehen und Zustellung prüfen kannst.</p>';
-	foreach ( array( 'woche1' => 'Wochenmail: Woche 1', 'neu' => 'Wochenmail: "Nächste Woche ist bereit"', 'geschenk' => 'Geschenk-Mail (Stufe 1)' ) as $k => $l ) {
+	echo '<div class="wrap"><h1>BaseCamp: Wochenmail testen</h1><p>Schickt eine Beispiel-Mail an die E-Mail-Adresse deines Kontos (' . esc_html( wp_get_current_user()->user_email ) . '), damit du Aussehen und Zustellung prüfen kannst.</p>';
+	foreach ( array( 'woche1' => 'Wochenmail: Woche 1', 'neu' => 'Wochenmail: "Nächste Woche ist bereit"' ) as $k => $l ) {
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline-block;margin-right:8px"><input type="hidden" name="action" value="mxcx_test"><input type="hidden" name="art" value="' . esc_attr( $k ) . '">' . wp_nonce_field( 'mxcx_test', '_wpnonce', true, false ) . '<button class="button">' . esc_html( $l ) . '</button></form>';
 	}
 	if ( isset( $_GET['gesendet'] ) ) { echo '<div class="notice notice-' . ( '1' === $_GET['gesendet'] ? 'success' : 'error' ) . '" style="margin-top:12px"><p>' . ( '1' === $_GET['gesendet'] ? 'Testmail wurde verschickt. Prüf auch den Spam-Ordner.' : 'Der Versand hat nicht geklappt. Die Seite braucht dann einen richtigen Mailversand (SMTP).' ) . '</p></div>'; }
@@ -273,12 +128,7 @@ add_action( 'admin_post_mxcx_test', function () {
 	check_admin_referer( 'mxcx_test' );
 	$u = wp_get_current_user(); $art = sanitize_key( $_POST['art'] ?? 'woche1' ); $ok = false;
 	$hdr = array( 'Content-Type: text/html; charset=UTF-8' );
-	if ( 'geschenk' === $art ) {
-		$x = mxcx_stufen()[1]; if ( '' === $x['titel'] ) { $x['titel'] = 'Beispiel-Geschenk'; $x['text'] = 'Hier steht deine Beschreibung des Geschenks.'; }
-		mxcx_geschenk_mail( $u->ID, $x ); $ok = true;
-	} else {
-		$m = mxcx_mail_html( $u->ID, 'neu' === $art ? 2 : 1, 'neu' === $art );
-		$ok = $m ? wp_mail( $u->user_email, '[TEST] ' . $m['betreff'], $m['html'], $hdr ) : false;
-	}
-	wp_safe_redirect( admin_url( 'edit.php?post_type=mx_woche&page=mxcx-geschenke&gesendet=' . ( $ok ? '1' : '0' ) ) ); exit;
+	$m = mxcx_mail_html( $u->ID, 'neu' === $art ? 2 : 1, 'neu' === $art );
+	$ok = $m ? wp_mail( $u->user_email, '[TEST] ' . $m['betreff'], $m['html'], $hdr ) : false;
+	wp_safe_redirect( admin_url( 'edit.php?post_type=mx_woche&page=mxcx-wochenmail&gesendet=' . ( $ok ? '1' : '0' ) ) ); exit;
 } );

@@ -8,7 +8,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-// Das alte Traumjournal (n=traum) gibt es seit 1.1013.0 nicht mehr: überall öffnet sich das Traum-Formular im neuen Nachtlabor
+// Das alte Traumjournal (n=traum) gibt es seit 1.1014.0 nicht mehr: überall öffnet sich das Traum-Formular im neuen Nachtlabor
 function mxnl_url( $n = '' ) { if ( 'traum' === $n ) { return mxco_url( array( 'ansicht' => 'nachtlabor', 'nn' => 'neu' ) ); } return mxco_url( array( 'ansicht' => 'nachtlabor' ) + ( $n && 'heute' !== $n ? array( 'n' => $n ) : array() ) ); }
 
 // ---------------------------------------------------------------------------
@@ -541,9 +541,9 @@ add_action( 'template_redirect', function () {
 	$rest = array(); foreach ( $_GET as $k => $v ) { if ( ! in_array( $k, array( 'ansicht', 'n', 'v' ), true ) && is_scalar( $v ) ) { $rest[ sanitize_key( $k ) ] = sanitize_text_field( wp_unslash( $v ) ); } }
 	wp_safe_redirect( add_query_arg( $rest, $kt ? mxkt_url( array( 'v' => $teil ) ) : mxnl_url( $teil ) ) ); exit;
 } );
-// Entfernte Seiten (1.1013.0): Meine Reise und Mein eigener Zähler. Alte Lesezeichen landen beim passenden Bereich.
+// Entfernte Seiten (1.1014.0): Meine Reise, Mein eigener Zähler und Geschenke. Alte Lesezeichen landen beim passenden Bereich.
 add_action( 'template_redirect', function () {
-	$z = array( 'reise' => 'woche', 'eigen' => 'zaehler' ); $a = sanitize_key( wp_unslash( $_GET['ansicht'] ?? '' ) );
+	$z = array( 'reise' => 'woche', 'eigen' => 'zaehler', 'geschenke' => 'bereich' ); $a = sanitize_key( wp_unslash( $_GET['ansicht'] ?? '' ) );
 	if ( isset( $z[ $a ] ) && is_user_logged_in() && function_exists( 'mxco_is_page' ) && mxco_is_page() ) { wp_safe_redirect( mxco_url( array( 'ansicht' => $z[ $a ] ) ) ); exit; }
 } );
 add_filter( 'mxco_tabs', function ( $t ) { unset( $t['traum'] ); return $t; }, 30 );

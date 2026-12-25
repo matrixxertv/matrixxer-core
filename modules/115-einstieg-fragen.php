@@ -60,7 +60,7 @@ function mxon_fragen( $uid ) {
 	if ( function_exists( 'mxco_weeks' ) && mxco_weeks() ) { $add( array( 'id' => 'woche', 'g' => 'gemeinsam', 'i' => '📅', 't' => 'Möchtest du mit dem 52-Wochen-Programm starten?', 'x' => 'Jede Woche ein Impuls, eine kleine Aufgabe und eine Frage. Du gehst in deinem Tempo.', 'k' => '52-Wochen-Programm', 're' => '/wochen-journal/iu', 'sid' => array( 'wb_woche' ) ) ); }
 	if ( $hat( '/beitrag geschrieben/iu' ) ) { $add( array( 'id' => 'talk', 'g' => 'gemeinsam', 'i' => '💬', 't' => 'Möchtest du dich mit anderen austauschen?', 'x' => 'Beiträge lesen und selbst schreiben in Talk & Austausch.', 'k' => 'Talk & Austausch', 're' => '/beitrag geschrieben/iu' ) ); }
 	// 7) Mails & Privatsphäre
-	$add( array( 'id' => 'mails', 'g' => 'mails', 'i' => '✉️', 't' => 'Dürfen wir dir kleine Hinweise mailen?', 'x' => 'Wenn jemand auf deinen Beitrag antwortet, FLUX deine Frage beantwortet hat oder ein Geschenk auf dich wartet. Wichtige Mails zu Bestellungen kommen immer.', 'k' => 'Hinweise per Mail' ) );
+	$add( array( 'id' => 'mails', 'g' => 'mails', 'i' => '✉️', 't' => 'Dürfen wir dir kleine Hinweise mailen?', 'x' => 'Wenn jemand auf deinen Beitrag antwortet oder FLUX deine Frage beantwortet hat. Wichtige Mails zu Bestellungen kommen immer.', 'k' => 'Hinweise per Mail' ) );
 	if ( mxon_erinn_arten() ) { $add( array( 'id' => 'erinn', 'g' => 'mails', 'i' => '🔔', 't' => 'Magst du freundliche Erinnerungen per Mail?', 'x' => 'Einmal pro Woche deine Woche, morgens ein Anstoß fürs Traumtagebuch und eine Mail, wenn du länger nicht da warst.', 'k' => 'Erinnerungen per Mail' ) ); }
 	$add( array( 'id' => 'anon', 'g' => 'mails', 'i' => '🎭', 't' => 'Wie sollen wir dich zeigen, wenn du etwas teilst?', 'x' => 'Nur die Voreinstellung. Bei jedem Beitrag kannst du es ändern. Alles andere bleibt privat.', 'k' => 'Anzeige beim Teilen', 'typ' => 'wahl',
 		'opt' => array( '0' => '👤 Mit meinem Vornamen', '1' => '🎭 Anonym' ) ) );
@@ -69,7 +69,7 @@ function mxon_fragen( $uid ) {
 // Erinnerungs-Mails, die es auf dieser Seite gibt: Schlüssel der Einstellung => array( Funktion, die es geben muss, Wert für „aus“ (null = Eintrag löschen) )
 function mxon_erinn_arten() {
 	$o = array();
-	foreach ( array( 'mxcx_mail' => array( 'mxcx_mail_form', null ), 'mxtr_mail' => array( 'mxtr_erinnern', '0' ), 'mxpm_mail' => array( 'mxpm_zeile', null ) ) as $k => $x ) { if ( function_exists( $x[0] ) ) { $o[ $k ] = $x[1]; } }
+	foreach ( array( 'mxcx_mail' => array( 'mxcx_sende', null ), 'mxtr_mail' => array( 'mxtr_erinnern', '0' ), 'mxpm_mail' => array( 'mxpm_zeile', null ) ) as $k => $x ) { if ( function_exists( $x[0] ) ) { $o[ $k ] = $x[1]; } }
 	return $o;
 }
 
@@ -94,7 +94,7 @@ function mxon_vorbelegung( $uid, $F ) {
 		if ( $da ) { $v[ $q['id'] ] = $ein ? '1' : '0'; }
 	}
 	$b = (string) get_user_meta( $uid, 'mxnn_bett', true ); if ( preg_match( '/^\d{2}:\d{2}$/', $b ) ) { $v['bett'] = $b; }
-	$aus = 0; foreach ( array( 'mxse_antwort_mail', 'mxse_mail_geschenk', 'mxse_mail_flux' ) as $k ) { if ( '0' === (string) get_user_meta( $uid, $k, true ) ) { $aus++; } } $v['mails'] = 3 === $aus ? '0' : '1';
+	$aus = 0; foreach ( array( 'mxse_antwort_mail', 'mxse_mail_flux' ) as $k ) { if ( '0' === (string) get_user_meta( $uid, $k, true ) ) { $aus++; } } $v['mails'] = 2 === $aus ? '0' : '1';
 	$ea = mxon_erinn_arten(); if ( $ea ) { $n = 0; foreach ( $ea as $k => $x ) { if ( '1' === (string) get_user_meta( $uid, $k, true ) ) { $n++; } } $v['erinn'] = $n ? '1' : '0'; }
 	$st = get_user_meta( $uid, 'mxse_std', true ); $v['anon'] = is_array( $st ) && ! empty( $st['anon'] ) ? '1' : '0';
 	return $v;
@@ -149,8 +149,8 @@ add_action( 'admin_post_mxon_fertig', function () {
 	if ( $ja( 'woche' ) && function_exists( 'mxco_stand' ) && function_exists( 'mxco_weeks' ) && ! mxco_stand( $uid ) && mxco_weeks() ) { update_user_meta( $uid, 'mxco_stand', array( time() ) ); }
 	// Bettzeit
 	if ( $ja( 'wecker' ) && isset( $a['bett'] ) && preg_match( '/^([01]\d|2[0-3]):[0-5]\d$/', $a['bett'] ) ) { update_user_meta( $uid, 'mxnn_bett', $a['bett'] ); }
-	// Mails: Hinweise (Antwort, Geschenk, FLUX) und Erinnerungen (Woche, Traumtagebuch, Pause)
-	if ( $beantwortet( 'mails' ) ) { $v = $ja( 'mails' ) ? '1' : '0'; foreach ( array( 'mxse_antwort_mail', 'mxse_mail_geschenk', 'mxse_mail_flux' ) as $k ) { update_user_meta( $uid, $k, $v ); } }
+	// Mails: Hinweise (Antwort, FLUX) und Erinnerungen (Woche, Traumtagebuch, Pause)
+	if ( $beantwortet( 'mails' ) ) { $v = $ja( 'mails' ) ? '1' : '0'; foreach ( array( 'mxse_antwort_mail', 'mxse_mail_flux' ) as $k ) { update_user_meta( $uid, $k, $v ); } }
 	if ( $beantwortet( 'erinn' ) ) {
 		foreach ( mxon_erinn_arten() as $k => $aus ) {
 			if ( $ja( 'erinn' ) ) { update_user_meta( $uid, $k, '1' ); if ( 'mxpm_mail' === $k ) { update_user_meta( $uid, 'mxpm_gesehen', time() ); } }

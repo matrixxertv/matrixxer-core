@@ -683,9 +683,9 @@ add_action( 'wp_ajax_mxbn', function () {
 		if ( '' === $nm || ( '' !== $oa && ! in_array( $oa, (array) mxbo_aspekte(), true ) ) ) { wp_send_json_error( 'Ungültig.' ); }
 		foreach ( array_keys( $mm ) as $k ) { if ( mb_strtolower( trim( (string) $k ) ) === mb_strtolower( $nm ) ) { unset( $mm[ $k ] ); } }
 		if ( '' !== $oa ) { $mm[ $nm ] = $oa; } update_user_meta( $uid, 'mxoa_map', array_slice( $mm, -300, null, true ) );
-	} elseif ( 'trweg' === $o ) { // Trigger löschen (seit 1.1013.0), der dazugehörige Aspektwechsel geht mit
+	} elseif ( 'trweg' === $o ) { // Trigger löschen (seit 1.1014.0), der dazugehörige Aspektwechsel geht mit
 		if ( ! function_exists( 'mxbo_t_loeschen' ) || ! mxbo_t_loeschen( $uid, (string) wp_unslash( $_POST['tid'] ?? '' ) ) ) { wp_send_json_error( 'Der Trigger wurde nicht gefunden.' ); }
-	} elseif ( 'gsweg' === $o ) { // Glaubenssatz löschen (seit 1.1013.0)
+	} elseif ( 'gsweg' === $o ) { // Glaubenssatz löschen (seit 1.1014.0)
 		$l = mxbo_liste( 'mxbo_gs' ); $n = array_values( array_filter( $l, function ( $x ) use ( $id ) { return ! is_array( $x ) || '' === $id || ( $x['id'] ?? '' ) !== $id; } ) );
 		if ( count( $n ) === count( $l ) ) { wp_send_json_error( 'Der Glaubenssatz wurde nicht gefunden.' ); } update_user_meta( $uid, 'mxbo_gs', $n );
 	} elseif ( 'gspol' === $o ) { // Glaubenssatz nachträglich als positiv oder negativ einordnen
@@ -1377,7 +1377,7 @@ var farbe=function(ob){if(beob(ob))return GRUEN;var i=(C.std||[]).indexOf(ob);if
  var lzDl=function(){var dl=el("div","mxbn-wsdl");return {dl:dl,z:function(t,v){if(!v)return;var d=el("div","");d.appendChild(el("b","",t));d.appendChild(el("span","",v));dl.appendChild(d)}}};
  // holt die Listen frisch vom Server (z. B. nach einem Schnelleintrag) und zeichnet nur neu, wenn sich etwas geändert hat
  var lisFrisch=function(k,mal,noch){var sig=function(){return JSON.stringify(k==="gs"?C.gsl||[]:(k==="tr"?C.tl||[]:((J.ws||{}).l||[])))},vor=sig();post({o:"lis"},function(er){if(!er&&noch()&&sig()!==vor)mal()})};
- // „Löschen“ unter einem Eintrag: erster Tipp fragt nach, zweiter löscht (seit 1.1013.0)
+ // „Löschen“ unter einem Eintrag: erster Tipp fragt nach, zweiter löscht (seit 1.1014.0)
  var lzWeg=function(ziel,p,danach){var fu=el("div",""),b=btn("mxbn-rot","Löschen");fu.style.marginTop="12px";b.onclick=function(){if(b.getAttribute("data-s")!=="1"){b.setAttribute("data-s","1");b.textContent="Wirklich löschen?";return}b.disabled=true;sav(p,function(f){if(f){b.disabled=false;return}danach()},1)};fu.appendChild(b);ziel.appendChild(fu)};
  // Meine Trigger (seit 1.968.0): jeder festgehaltene Trigger mit allen Angaben, auch ohne Aspekt
  var trListe=function(ziel){var ziel0=ziel,B=bz(ziel,"#d6336c","⚡ Meine Trigger","Alle Trigger, die du festgehalten hast"),bd=B.bd,L=C.tl||[];

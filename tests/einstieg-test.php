@@ -4,7 +4,7 @@ define( 'ABSPATH', '/tmp/' ); $H = array(); $M = array(); $ok = 0; $fail = 0;
 function add_action( $n, $f ) { $GLOBALS['H'][ $n ] = $f; } function is_user_logged_in() { return true; } function check_admin_referer() {} function get_current_user_id() { return 1; }
 function wp_unslash( $x ) { return $x; } function sanitize_text_field( $x ) { return $x; } function wp_safe_redirect() { throw new Exception( 'redirect' ); }
 function get_user_meta( $u, $k, $s = false ) { return $GLOBALS['M'][ $k ] ?? ''; } function update_user_meta( $u, $k, $v ) { $GLOBALS['M'][ $k ] = $v; } function delete_user_meta( $u, $k ) { unset( $GLOBALS['M'][ $k ] ); }
-function mxcx_mail_form() {} function mxtr_erinnern() {} function mxpm_zeile() {} function mxht_wahl( $u ) { return $GLOBALS['M']['mxht_sel']['s'] ?? array(); } function mxht_sichtbar( $x, $w ) { return isset( $w[ $x['sid'] ] ) ? (bool) $w[ $x['sid'] ] : empty( $x['aus'] ); }
+function mxcx_sende() {} function mxtr_erinnern() {} function mxpm_zeile() {} function mxht_wahl( $u ) { return $GLOBALS['M']['mxht_sel']['s'] ?? array(); } function mxht_sichtbar( $x, $w ) { return isset( $w[ $x['sid'] ] ) ? (bool) $w[ $x['sid'] ] : empty( $x['aus'] ); }
 function home_url( $p = '' ) { return $p; } function wp_json_encode_x( $x ) { return json_encode( $x, JSON_UNESCAPED_UNICODE ); } function mxdl_url() { return '/dein-tag/'; }
 function mxht_items_roh() { return array(
 	array( 'sid' => 'rx_meditation', 'sl' => 'Meditieren', 't' => 'Meditieren', 'g' => 'Relax' ), array( 'sid' => 'rx_atem', 'sl' => 'Atmen', 't' => 'Atmen', 'g' => 'Relax' ),
@@ -26,7 +26,7 @@ t( 1 === $s['lb_zyklus'], 'Zyklus-Punkt wird eingeschaltet' );
 $an = $M['mxtb_s']['an'];
 t( in_array( 'dank', $an, true ) && in_array( 'zyklus', $an, true ) && ! in_array( 'ernaehrung', $an, true ) && in_array( 'praxis', $an, true ), 'Logbuch-Bausteine' );
 t( '23:30' === $M['mxnn_bett'], 'Bettzeit' );
-t( '0' === $M['mxse_antwort_mail'] && '0' === $M['mxse_mail_flux'] && '0' === $M['mxse_mail_geschenk'], 'Mails aus' );
+t( '0' === $M['mxse_antwort_mail'] && '0' === $M['mxse_mail_flux'], 'Mails aus' );
 t( 1 === $M['mxse_std']['anon'], 'Anonym als Voreinstellung' );
 t( 1 === $M['mxa_willkommen'] && ! empty( $M['mxon_fertig'] ), 'Einrichtung als erledigt markiert' );
 $M = array(); $_POST = array( 'a' => array( 'wecker' => '0', 'bett' => '23:30' ) ); try { $H['admin_post_mxon_fertig'](); } catch ( Exception $e ) {}

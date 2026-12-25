@@ -146,7 +146,7 @@ function mxa_css_kacheln() {
 }
 function mxa_tab_icons() {
 	$icons = array( 'programm' => array( '🌱', 'Ein Jahr, Woche für Woche' ), 'tag' => array( '🔮', 'Karte, Check-in, Ritual' ), 'woche' => array( '📅', 'Impuls, Aufgabe, Journal' ), 'lesen' => array( '📖', 'Beiträge des BaseCamps' ), 'tagebuch' => array( '📓', '52-Wochen-Programm' ), 'klartraum' => array( '🌌', 'Dein Einzelunterricht' ), 'privat' => array( '🔒', ( is_user_logged_in() && function_exists( 'mxa_logbuch_modus' ) && 'g' === mxa_logbuch_modus() ) ? '1x am Tag eintragen' : 'Tagebuch, Körper, Muster' ), 'traum' => array( '🌙', 'Träume festhalten' ), 'zaehler' => array( '🔢', 'Deine Zähler' ), 'nachtlabor' => array( '🔬', 'Klartraum üben' ), 'academy' => array( '🎓', 'Wissen, Lektionen, Techniken' ), 'atmen' => array( '🌬', 'Atem, Meditation, Hypnose' ), 'admin' => array( '🛠', 'Fragen, Support, Freigaben' ),
-		'bereich' => array( '👤', 'Woche, Übungen, Level, Reise' ), 'beobachter' => array( '🎭', 'Aspekte, Brüche, Beobachter' ), 'geschenke' => array( '🎁', 'Deine Geschenke' ), 'entdecken' => array( '🔭', 'Kostenlos für dich' ), 'flux' => array( '🔮', 'Frage der Woche' ), 'uebung' => array( '🎯', 'Schritt für Schritt' ), 'portal' => array( '🧭', 'Dein privater Bereich' ), 'transformation' => array( '🦋', 'Nur für dich' ), 'einstellungen' => array( '⚙️', 'E-Mails, Teilen, Konto' ) );
+		'bereich' => array( '👤', 'Woche, Übungen, Level, Reise' ), 'beobachter' => array( '🎭', 'Aspekte, Brüche, Beobachter' ), 'entdecken' => array( '🔭', 'Kostenlos für dich' ), 'flux' => array( '🔮', 'Frage der Woche' ), 'uebung' => array( '🎯', 'Schritt für Schritt' ), 'portal' => array( '🧭', 'Dein privater Bereich' ), 'transformation' => array( '🦋', 'Nur für dich' ), 'einstellungen' => array( '⚙️', 'E-Mails, Teilen, Konto' ) );
 	return $icons;
 }
 // Kachel-Menue statt der Reiter auf der BaseCamp-Startseite (Computer); in der App bleiben die schmalen Reiter
@@ -156,7 +156,7 @@ add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
 	if ( mxa_ist_app() ) { return 'uebersicht' === $aktiv ? $h : ''; } // App: oben nur die schlanke Leiste (Zurück, Zähler, Check In, Labor)
 	if ( 'uebersicht' !== $aktiv ) {
 		if ( function_exists( 'mxp_ansichten' ) && in_array( $aktiv, mxp_ansichten(), true ) ) { $aktiv = 'portal'; }
-		$ic = array( 'programm' => '🌱', 'tag' => '🔮', 'woche' => '📅', 'lesen' => '📖', 'tagebuch' => '📓', 'privat' => '🔒', 'klartraum' => '🌌', 'traum' => '🌙', 'zaehler' => '🔢', 'nachtlabor' => '🔬', 'academy' => '🎓', 'atmen' => '🌬', 'bereich' => '👤', 'reise' => '🧭', 'geschenke' => '🎁', 'entdecken' => '🔭', 'flux' => '🔮', 'uebung' => '🎯', 'portal' => '🧭', 'mediathek' => '🎬', 'admin' => '🛠', 'transformation' => '🦋', 'einstellungen' => '⚙️' );
+		$ic = array( 'programm' => '🌱', 'tag' => '🔮', 'woche' => '📅', 'lesen' => '📖', 'tagebuch' => '📓', 'privat' => '🔒', 'klartraum' => '🌌', 'traum' => '🌙', 'zaehler' => '🔢', 'nachtlabor' => '🔬', 'academy' => '🎓', 'atmen' => '🌬', 'bereich' => '👤', 'reise' => '🧭', 'entdecken' => '🔭', 'flux' => '🔮', 'uebung' => '🎯', 'portal' => '🧭', 'mediathek' => '🎬', 'admin' => '🛠', 'transformation' => '🦋', 'einstellungen' => '⚙️' );
 		$o = '<style>@media(max-width:700px){body.mxapp-web .mxa-mini,body:not(.mxapp) .mxa-mini{display:none!important}}.mxa-mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:0 0 16px}.mxa-mini a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:14px;background:#120c2e;border:1px solid rgba(255,255,255,.14);color:#fff!important;text-decoration:none!important;font-size:13.5px;font-weight:700;line-height:1.2;text-align:center}.mxa-mini a i{font-style:normal;font-size:20px;line-height:1.1}.mxa-mini a.is-on{background:linear-gradient(180deg,#7c4dff,#4b2fd0);border-color:#9a7bff}@media(min-width:900px){.mxa-mini{grid-template-columns:repeat(var(--mxn,10),minmax(0,1fr));gap:5px}.mxa-mini a{padding:9px 2px;font-size:12px;overflow-wrap:anywhere;hyphens:auto}.mxa-mini a i{font-size:19px}}.mxa-mini a i{position:relative}.mxa-mini a em{position:absolute;top:-6px;right:-10px;font-style:normal;font-size:10px;font-weight:800;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;background:#f0c862;color:#2a1c00;padding:0 4px}.mxa-mini a em.ok{background:#2e9e5b;color:#fff}@media(min-width:701px){body:not(.mxapp) .mxa-mini{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 6px;margin:4px 0 18px}body:not(.mxapp) .mxa-mini a{flex:1 1 0;min-width:64px;max-width:112px;padding:0;gap:6px;background:none!important;border:0!important;border-radius:0;color:#2b2160!important;font-size:12px;font-weight:800;line-height:1.2}body:not(.mxapp) .mxa-mini a i{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;font-size:25px;line-height:1;color:#fff;background:linear-gradient(135deg,#3f2f96,#17103f);border:1px solid rgba(255,255,255,.25);box-shadow:0 4px 12px rgba(30,16,90,.28);transition:transform .15s}body:not(.mxapp) .mxa-mini a:hover i{transform:translateY(-2px)}body:not(.mxapp) .mxa-mini a.is-on i{box-shadow:0 0 0 3px #fff,0 0 0 6px #f0c862,0 4px 12px rgba(30,16,90,.28)}body:not(.mxapp) .mxa-mini a.is-on{background:none!important}body:not(.mxapp) .mxa-mini a span{color:#2b2160;overflow-wrap:anywhere}body:not(.mxapp) .mxa-mini a em{top:-2px;right:-4px;font-size:11px;min-width:22px;height:22px;border-radius:11px}body:not(.mxapp) .mxa-mini a.k-programm i,body:not(.mxapp) .mxa-mini a.k-woche i{background:linear-gradient(135deg,#6d3fd1,#2b1065)}body:not(.mxapp) .mxa-mini a.k-beobachter i{background:linear-gradient(135deg,#c2578a,#5b2a6e)}body:not(.mxapp) .mxa-mini a.k-nachtlabor i{background:linear-gradient(135deg,#1e3a8a,#0b1033)}body:not(.mxapp) .mxa-mini a.k-atmen i,body:not(.mxapp) .mxa-mini a.k-zaehler i{background:linear-gradient(135deg,#0e9aa7,#1c5e8a)}body:not(.mxapp) .mxa-mini a.k-academy i{background:linear-gradient(135deg,#4338ca,#1e1b6e)}body:not(.mxapp) .mxa-mini a.k-privat i{background:linear-gradient(135deg,#d98a3d,#8a3d2a)}body:not(.mxapp) .mxa-mini a.k-portal i{background:radial-gradient(circle at 35% 30%,#fff3c6,#f0c862 45%,#a8741a)}body:not(.mxapp) .mxa-mini a.k-ruhepol i{background:linear-gradient(135deg,#7c4dff,#3a1f9e)}body:not(.mxapp) .mxa-mini a span{hyphens:none!important;-webkit-hyphens:none!important}body:not(.mxapp) .mxa-mini a.k-todo i{background:linear-gradient(135deg,#2e9e5b,#14603a)}}@media(min-width:701px){body:not(.mxapp) .mxa-mini{flex-wrap:wrap;gap:8px 4px!important;box-sizing:border-box;padding:12px 10px 10px!important;border-radius:22px;background:linear-gradient(160deg,#2c1a78,#120a3a)!important;border:1.5px solid rgba(167,139,250,.75)!important;box-shadow:0 6px 20px rgba(30,16,90,.3)}body:not(.mxapp) .mxa-mini a,body:not(.mxapp) .mxa-mini a span{color:#fff!important;opacity:1!important}body:not(.mxapp) .mxa-mini a{min-width:0!important;max-width:none!important;font-size:10.5px!important}body:not(.mxapp) .mxa-mini a i{width:44px!important;height:44px!important;font-size:20px!important}}</style><nav class="mxa-mini" style="--mxn:' . max( 1, count( $t ) ) . '" aria-label="BaseCamp">';
 		$kn = array( 'bereich' => 'Fortschritt', 'einstellungen' => 'Konto', 'todo' => 'Mein Tag', 'academy' => 'Atlas', 'woche' => '52 Wochen', 'atmen' => 'Relax', 'lesen' => 'Talk', 'flux' => 'FLUX' ); // kurz, damit die Reihe einzeilig bleibt
 		// Am Computer als Kreise wie in der Übersicht; dazu Mentor Portal und ToDo (offene Aufgaben von heute aus „Tag durchgehen“)
@@ -538,7 +538,7 @@ function mxa_zk_karte() {
 	. '#mxzk-ov .mxn-zw{position:relative!important;display:block!important;grid-column:auto!important;min-width:0!important;min-height:64px!important;width:auto!important;max-width:none!important;margin:0!important;border-radius:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3)}#mxzk-ov .mxn-zw.mxn-chw,#mxzk-ov .mxn-zw.mxn-kt{display:none!important}'
 	. '#mxzk-ov a.mxn-z{position:static!important;display:flex!important;flex-direction:row-reverse!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-height:64px!important;height:auto!important;box-sizing:border-box!important;padding:8px 76px 8px 16px!important;border-radius:16px!important;background:none!important;border:0!important;color:#fff!important;text-align:left!important;text-decoration:none!important}#mxzk-ov .mxn-ei a.mxn-z{padding-right:118px!important}'
 	. '#mxzk-ov a.mxn-z b{font-size:1.3rem!important;line-height:1.1;color:#fff!important;white-space:nowrap}#mxzk-ov a.mxn-z b small{font-size:.82rem;color:#fff!important;opacity:.9}#mxzk-ov a.mxn-z>span{font-size:1rem!important;font-weight:700;line-height:1.2!important;color:#fff!important;overflow-wrap:normal!important;text-align:left}'
-	// seit 1.1013.0: Die Wochenchallenge steht als kleine Zeile unter dem Zähler, statt vor dem Namen zusammengequetscht
+	// seit 1.1014.0: Die Wochenchallenge steht als kleine Zeile unter dem Zähler, statt vor dem Namen zusammengequetscht
 	. '#mxzk-ov .mxn-hc a.mxn-z{flex-wrap:wrap!important;gap:3px 10px!important;align-content:center!important}#mxzk-ov .mxn-hc a.mxn-z .mxn-ci{order:3;flex:1 1 100%;font-size:.8rem;font-style:normal;line-height:1.3;color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}#mxzk-ov .mxn-ci i{display:none}#mxzk-ov .mxn-ci u{text-decoration:none;font-weight:600;color:inherit!important;-webkit-text-fill-color:inherit!important}#mxzk-ov .mxn-ci u+u::before{content:" \\b7  "}'
 	. '#mxzk-ov .mxn-pl{position:absolute!important;right:10px!important;top:50%!important;left:auto!important;transform:translateY(-50%);width:52px!important;height:52px!important;line-height:50px!important;font-size:30px!important;border-radius:50%;background:#f0c862;color:#1b1533;text-align:center;z-index:3;pointer-events:none}'
 	. '#mxzk-ov .mxn-zw a.mxn-ed{position:absolute!important;left:auto!important;right:70px!important;top:50%!important;transform:translateY(-50%);z-index:4;width:40px;height:40px;display:grid;place-items:center;font-size:18px!important;opacity:1!important;color:#f3e2ab!important;text-decoration:none!important}'
@@ -1202,18 +1202,6 @@ function mxa_reise_karte( $uid ) {
 		. '<div class="mxr-p" id="mxr-ab">__AB__</div>'
 		. ( $weeks && $cur ? '<button type="button" data-p="mxr-wo"><span class="mxr-tx"><b>🧭 Woche ' . (int) $cur . ' von ' . (int) $max . '</b><small>Du bist hier · alle Wochen ansehen</small></span>' . $pf . '</button><div class="mxr-p" id="mxr-wo">__WO__</div>' : '' )
 		. '</div>';
-	// Geschenk
-	if ( function_exists( 'mxcx_aktiv' ) && mxcx_aktiv() ) {
-		$st = mxcx_stufen(); $e = mxcx_erreicht( $uid ); $tage = mxcx_tage( $uid ); $n = null; $gw = mxcx_gewaehlt( $uid ); $wahl = false;
-		foreach ( $st as $k => $x ) {
-			if ( ! empty( $x['aktiv'] ) && '' !== $x['titel'] && ! isset( $e[ $k ] ) && null === $n ) { $n = $x; }
-			if ( isset( $e[ $k ] ) && ! empty( $x['wahl'] ) && $x['kurse'] && ! isset( $gw[ $k ] ) ) { $wahl = true; }
-		}
-		$h .= '<h4 class="mxr-h">🎁 Mein Geschenk</h4>';
-		if ( $n ) { $h .= '<p class="mxk-small" style="margin:0">Nächstes Geschenk nach ' . esc_html( $n['label'] ) . ': <b>' . esc_html( $n['titel'] ) . '</b> · ' . (int) $tage . ' von ' . (int) $n['tage'] . ' Tagen</p><div class="mxr-bar"><i style="width:' . (int) min( 100, round( 100 * $tage / $n['tage'] ) ) . '%"></i></div>'; }
-		else { $h .= '<p class="mxk-small" style="margin:0">Alle Geschenke sind freigeschaltet. Danke, dass du dabeibleibst!</p>'; }
-		$h .= $wahl ? '<p><a class="mxk-btn" href="' . esc_url( mxco_url( array( 'ansicht' => 'geschenke' ) ) ) . '">Wähle jetzt deinen Kurs</a></p>' : '';
-	}
 	// Bereich Level
 	$pl = '<h4>Die 9 Level</h4><ul class="mxr-lv">';
 	foreach ( mxtg_level_liste() as $i => $x ) { $cl = ( $i + 1 ) === (int) $lv['nr'] ? 'am' : ( $w['punkte'] >= $x[0] ? 'ok' : '' ); $pl .= '<li class="' . $cl . '"><span>' . ( $w['punkte'] >= $x[0] ? '✅ ' : '' ) . ( $i + 1 ) . '. ' . esc_html( $x[1] ) . '</span><span>ab ' . number_format_i18n( $x[0] ) . ' Punkten</span></li>'; }
@@ -1240,7 +1228,7 @@ function mxa_reise_karte( $uid ) {
 }
 function mxa_bereich_mails_html( $uid ) {
 	$z = ''; $post = esc_url( admin_url( 'admin-post.php' ) );
-	if ( function_exists( 'mxcx_mail_form' ) ) {
+	if ( function_exists( 'mxcx_sende' ) ) {
 		$an = '1' === (string) get_user_meta( $uid, 'mxcx_mail', true );
 		$z .= '<form method="post" action="' . $post . '" class="mxm-r"><input type="hidden" name="action" value="mxcx_mail"><input type="hidden" name="zurueck" value="bereich">' . wp_nonce_field( 'mxcx_mail', '_wpnonce', true, false ) . ( $an ? '' : '<input type="hidden" name="an" value="1">' )
 			. '<div><b>📅 Wöchentliche Erinnerung</b><span class="mxk-small">Jeden Sonntag deine Woche per E-Mail.</span></div><button class="mxk-btn' . ( $an ? ' mxk-btn2' : '' ) . '">' . ( $an ? 'Ist an · ausschalten' : 'Einschalten' ) . '</button></form>';
@@ -1306,7 +1294,6 @@ function mxa_bereich_html( $uid ) {
 add_filter( 'mxco_tabs', function ( $t ) {
 	$n = array();
 	foreach ( $t as $k => $x ) {
-		if ( in_array( $k, array( 'geschenke' ), true ) ) { continue; }
 		$n[ $k ] = $x;
 		if ( 'woche' === $k ) { $n['bereich'] = array( 'Mein Fortschritt', mxco_url( array( 'ansicht' => 'bereich' ) ) ); }
 	}
@@ -1320,7 +1307,7 @@ add_action( 'template_redirect', function () { if ( is_user_logged_in() && 'bere
 
 // Kurze Namen fuer die BaseCamp-Reiter und -Kacheln
 add_filter( 'mxco_tabs', function ( $t ) {
-	$kurz = array( 'woche' => '52 Wochen Programm', 'bereich' => 'Mein Fortschritt', 'lesen' => 'Austausch & Beiträge', 'tagebuch' => 'Journal', 'klartraum' => 'Klartraum', 'traum' => 'Träume', 'tag' => 'Tagesritual', 'frequenzen' => 'Frequenzen', 'flux' => 'FLUX', 'geschenke' => 'Geschenke' );
+	$kurz = array( 'woche' => '52 Wochen Programm', 'bereich' => 'Mein Fortschritt', 'lesen' => 'Austausch & Beiträge', 'tagebuch' => 'Journal', 'klartraum' => 'Klartraum', 'traum' => 'Träume', 'tag' => 'Tagesritual', 'frequenzen' => 'Frequenzen', 'flux' => 'FLUX', );
 	foreach ( $kurz as $k => $n ) { if ( isset( $t[ $k ] ) ) { $t[ $k ][0] = $n; } }
 	return $t;
 }, 99 );
@@ -1333,7 +1320,7 @@ add_filter( 'mxco_tabs', function ( $t ) {
 	$reihe = array( 'woche', 'beobachter', 'privat', 'nachtlabor', 'academy', 'atmen', 'lesen', 'flux', 'tag', 'tagebuch', 'klartraum', 'traum', 'mediathek' ); $n = array();
 	foreach ( $reihe as $k ) { if ( isset( $t[ $k ] ) ) { $n[ $k ] = $t[ $k ]; } }
 	foreach ( $t as $k => $x ) {
-		if ( 'uebung' === $k || in_array( $k, array( 'geschenke', 'zaehler', 'frequenzen' ), true ) || isset( $n[ $k ] ) ) { continue; }
+		if ( 'uebung' === $k || in_array( $k, array( 'zaehler', 'frequenzen' ), true ) || isset( $n[ $k ] ) ) { continue; }
 		$n[ $k ] = $x;
 	}
 	foreach ( array( 'bereich', 'einstellungen' ) as $zk ) { if ( isset( $n[ $zk ] ) ) { $zv = $n[ $zk ]; unset( $n[ $zk ] ); $n[ $zk ] = $zv; } } // Mein Fortschritt und Einstellungen immer ganz am Ende
@@ -1353,9 +1340,6 @@ add_filter( 'mxco_oben', function ( $h, $uid ) {
 	$css = '<style>'
 		. ''
 		. '.mxco-portal{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:14px 18px;border-radius:16px;background:linear-gradient(135deg,#e9cf86,#b88a2e);color:#241800!important;text-decoration:none!important;font-size:16px}.mxco-portal b{font-size:17px}.mxco-portal span+span{font-size:13px;font-weight:700;opacity:.85}'
-		. '.mxa a.mxa-k[href*="ansicht=geschenke"]{background:#2a0f3d!important;border-color:rgba(255,150,210,.45)!important}'
-		. '.mxa-mini a[href*="ansicht=geschenke"]:not(.is-on){background:#2a0f3d;border-color:rgba(255,150,210,.45)}'
-		. '.mxco-tabs a[href*="ansicht=geschenke"]{box-shadow:inset 0 -3px 0 #ff8fd0}'
 		. '</style>';
 	if ( '' !== $a ) {
 		$ziel = mxa_ist_app() ? mxa_start_url() : mxco_url();
