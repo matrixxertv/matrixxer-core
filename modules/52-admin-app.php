@@ -147,6 +147,9 @@ add_action( 'init', function () {
 		}
 		wp_safe_redirect( $ziel ); exit;
 	}
+	if ( 'codes' === $akt && $id && function_exists( 'mxac_admin_speichern' ) && get_userdata( $id ) ) { // Aktivierungscodes nachtragen, entfernen, ausblenden (73-aktivierungscodes.php)
+		mxap_melde( $uid, mxac_admin_speichern( $id, $P ) ); wp_safe_redirect( mxap_url( array( 'bereich' => 'codes', 'id' => $id ) ) ); exit;
+	}
 	if ( 'bestellneu' === $akt && function_exists( 'wc_create_order' ) ) {
 		$vn = sanitize_text_field( $P['vn'] ?? '' ); $nn = sanitize_text_field( $P['nn'] ?? '' ); $em = sanitize_email( $P['em'] ?? '' );
 		$zeilen = array();
@@ -237,6 +240,7 @@ function mxap_html( $uid, $teil = '' ) {
 	elseif ( 'analyse' === $b && function_exists( 'mxan_karte_html' ) ) { $inh .= mxan_karte_html( mxap_url( array( 'bereich' => 'analyse' ) ) ); }
 	elseif ( 'best' === $b ) { $inh .= mxap_bestell(); }
 	elseif ( 'zug' === $b ) { $inh .= $id ? mxap_zug_detail( $id, $n ) : mxap_zug_suche( $n ); }
+	elseif ( 'codes' === $b && function_exists( 'mxac_admin_kunde' ) ) { $inh .= $id ? mxac_admin_kunde( $id, $n ) : mxac_admin_suche(); }
 	elseif ( 'yt' === $b ) { $inh .= $id ? mxap_yt_detail( $id, $n ) : mxap_yt( $n ); }
 		$upd = '';
 		if ( function_exists( 'mxc_upd_latest' ) ) {
@@ -245,15 +249,15 @@ function mxap_html( $uid, $teil = '' ) {
 				. mxap_form_kopf( 'upd', 0, $n ) . '<button type="submit" class="mxap-btn" style="margin:0">' . ( $neu ? 'Jetzt aktualisieren' : 'Nach Updates suchen' ) . '</button></form><details class="mxap-ul"><summary>Mein Update-Link</summary><p class="mxk-small" style="margin:8px 0 0">Nur für dich, nicht weitergeben:<br><input type="text" readonly value="' . esc_attr( mxap_upd_link() ) . '" onclick="this.select()" style="width:100%;box-sizing:border-box;font-size:13px;padding:8px;border:1px solid #d9d2f2;border-radius:10px"></p></details></div>';
 		}
 	// Vier Bereiche statt acht Kacheln; die einzelnen Seiten sind Reiter im jeweiligen Bereich
-	$tn = array( 'flux' => 'FLUX-Fragen', 'woche' => 'Wochenfragen', 'support' => 'Support', 'neuwort' => 'Neue Wörter', 'meldung' => 'Meldungen', 'privat' => 'Privatsphäre', 'yt' => 'YouTube', 'empfehlung' => 'Produkte', 'gefuehle' => 'Gefühle', 'challenge' => 'Challenges', 'stat' => 'Statistik', 'statmp' => 'Mentor Portal', 'kosten' => 'KI-Kosten', 'zeit' => 'Gesprächszeit', 'zeitk' => 'Gesprächszeit', 'best' => 'Bestellungen', 'zug' => 'Zugänge' );
+	$tn = array( 'flux' => 'FLUX-Fragen', 'woche' => 'Wochenfragen', 'support' => 'Support', 'neuwort' => 'Neue Wörter', 'meldung' => 'Meldungen', 'privat' => 'Privatsphäre', 'yt' => 'YouTube', 'empfehlung' => 'Produkte', 'gefuehle' => 'Gefühle', 'challenge' => 'Challenges', 'stat' => 'Statistik', 'statmp' => 'Mentor Portal', 'kosten' => 'KI-Kosten', 'zeit' => 'Gesprächszeit', 'zeitk' => 'Gesprächszeit', 'best' => 'Bestellungen', 'zug' => 'Zugänge', 'codes' => 'Codes' );
 	$da = array( 'flux' => true, 'woche' => true, 'support' => true, 'neuwort' => function_exists( 'mxtp_admin_html' ), 'meldung' => function_exists( 'mxmd_admin_liste' ), 'privat' => function_exists( 'mxpv_html' ), 'yt' => function_exists( 'mxyb_open_count' ), 'empfehlung' => function_exists( 'mxem_admin_html' ), 'gefuehle' => function_exists( 'mxgf_admin_html' ), 'challenge' => function_exists( 'mxtg_admin_html' ), 'stat' => function_exists( 'mxcs_daten' ), 'statmp' => function_exists( 'mxcs_mentor_html' ),
-		'kosten' => function_exists( 'mxp_kosten_html' ), 'zeit' => function_exists( 'mxgp_admin_html' ), 'zeitk' => function_exists( 'mxgp_kunden_html' ), 'best' => function_exists( 'wc_get_orders' ), 'zug' => function_exists( 'mxk_grant' ) );
+		'kosten' => function_exists( 'mxp_kosten_html' ), 'zeit' => function_exists( 'mxgp_admin_html' ), 'zeitk' => function_exists( 'mxgp_kunden_html' ), 'best' => function_exists( 'wc_get_orders' ), 'zug' => function_exists( 'mxk_grant' ), 'codes' => function_exists( 'mxac_admin_kunde' ) );
 	$bz = array( 'flux' => 'flux', 'woche' => 'woche', 'support' => 'support', 'neuwort' => 'neuwort', 'meldung' => 'meldung', 'yt' => 'ytblog' );
 	$gr = array(
 		array( '📬', 'Posteingang', 'FLUX, Wochenfragen, Support, Meldungen, Privatsphäre, neue Wörter', array( 'flux', 'woche', 'support', 'meldung', 'privat', 'neuwort' ), '#b5543f', '#fbf1ee' ),
 		array( '📝', 'Inhalte', 'YouTube-Beiträge, Produkte, Gefühle, Challenges', array( 'yt', 'empfehlung', 'gefuehle', 'challenge' ), '#2f7f7a', '#eef7f6' ),
 		array( '📊', 'Zahlen', 'Statistik, Mentor Portal und KI-Kosten', array( 'stat', 'statmp', 'kosten', 'zeit' ), '#3f6fb5', '#eef3fa' ),
-		array( '🔑', 'Kunden', 'Bestellungen, Zugänge und Gesprächszeit', array( 'best', 'zug', 'zeitk' ), '#9a7414', '#fbf6e8' ),
+		array( '🔑', 'Kunden', 'Bestellungen, Zugänge, Codes und Gesprächszeit', array( 'best', 'zug', 'codes', 'zeitk' ), '#9a7414', '#fbf6e8' ),
 	);
 	$kg = ''; $tabs = ''; $cur = '';
 	foreach ( $gr as $g ) {

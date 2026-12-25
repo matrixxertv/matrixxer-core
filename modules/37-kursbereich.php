@@ -706,12 +706,18 @@ function mxk_gekauft_je_bereich( $uid ) {
 		$map = (array) get_option( 'mxk_produkte', array() ); $anz = array();
 		foreach ( $map as $ks ) { foreach ( array_unique( array_map( 'intval', (array) $ks ) ) as $k ) { $anz[ $k ] = ( $anz[ $k ] ?? 0 ) + 1; } }
 		foreach ( (array) wc_get_orders( array( 'type' => 'shop_order', 'customer_id' => $uid, 'status' => array( 'completed', 'processing' ), 'limit' => 200, 'orderby' => 'date', 'order' => 'DESC' ) ) as $o ) {
-			foreach ( $o->get_items() as $it ) {
-				$pid = (int) $it->get_product_id(); if ( ! mxac_typ_von_produkt( $pid ) ) { continue; }
+			$aus = function_exists( 'mxac_aus' ) ? mxac_aus( $o ) : array();
+			foreach ( $o->get_items() as $iid => $it ) {
+				$pid = (int) $it->get_product_id(); if ( isset( $aus[ $iid ] ) || ! mxac_typ_von_produkt( $pid ) ) { continue; }
 				$n = mxk_kurzname( $it->get_name() ); if ( '' === $n ) { continue; }
 				foreach ( mxk_kurse_fuer_produkt( $pid, $map ) as $k ) { $k = (int) $k; if ( ( $anz[ $k ] ?? 0 ) > 1 && ! in_array( $n, $out[ $k ] ?? array(), true ) ) { $out[ $k ][] = $n; } }
 			}
 		}
+	}
+	// Von Hand nachgetragene Codes (73-aktivierungscodes.php)
+	if ( $uid > 0 && function_exists( 'mxac_nachtrag' ) ) {
+		$map = (array) get_option( 'mxk_produkte', array() );
+		foreach ( mxac_nachtrag( $uid ) as $z ) { $n = mxk_kurzname( $z['name'] ); foreach ( mxk_kurse_fuer_produkt( (int) $z['pid'] ?: 20793, $map ) as $k ) { $k = (int) $k; if ( ( $anz[ $k ] ?? 0 ) > 1 && ! in_array( $n, $out[ $k ] ?? array(), true ) ) { $out[ $k ][] = $n; } } }
 	}
 	return $c[ $uid ] = $out;
 }
