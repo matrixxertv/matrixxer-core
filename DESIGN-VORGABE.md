@@ -368,3 +368,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.1026.8 (25.12.2026) AI Mind: Rückfrage am Schluss muss für sich allein Sinn ergeben und sofort beantwortbar sein (Beispiel wurde halb abgeschrieben).
 - 1.1026.9 (25.12.2026) Fehlerbehebung AI Mind: spricht nie in der dritten Person über Nicki & Jonathan (Regel und Sicherheitsnetz), Anrede immer „du“.
 - 1.1027.2 (25.12.2026) Logbuch: Lichtblick und Tragender Satz zeigen auf der Kachel höchstens drei Zeilen, damit ein langer Text die Reihe nicht in die Länge zieht; der volle Text steht in der Karte.
+- 1.1031.1 (26.12.2026) Start-Aspekt-Karte und „Weißt du nicht, wer da ist?“: Knöpfe werden beim Antippen nicht mehr rot (Theme-Farbe für button:hover/focus). Regel: Knopf-Selektoren in eigenen Karten immer mit mindestens zwei Klassen schreiben, sonst gewinnt das Theme.
