@@ -20,6 +20,7 @@ foreach ( mxtg_ch_quellen() as $k => $q ) {
 	if ( false !== strpos( $u, 'noch nicht mitgezählt' ) ) { $f[] = "$k: „noch nicht mitgezählt“ trotz Einträgen"; }
 	preg_match_all( '#<div><b>([\d,]+)</b><i>#', $u, $m ); if ( (int) array_sum( $m[1] ) !== (int) $mein ) { $f[] = "$k: Anteil je Tag " . array_sum( $m[1] ) . " statt $mein"; }
 	if ( mxtg_ch_name( array( 'z' => $k, 'titel' => 'Gemeinsam Test' ) ) === 'Gemeinsam Test' || 0 === strpos( mxtg_ch_name( array( 'z' => $k ) ), 'Gemeinsam' ) ) { $f[] = "$k: kein klarer Name"; }
+	if ( ! preg_match( '/class="mxfn-cho" style="[^"]*background:#e3dac7!important/', $u ) ) { $f[] = "$k: die dunkle Schrift oben braucht ihre eigene helle Fläche (Karte ist in der App dunkel)"; }
 	if ( false === strpos( $u, 'Das zählt:' ) || false === strpos( $u, 'Jetzt mitmachen</a>' ) || strpos( $u, 'Das zählt:' ) > strpos( $u, 'Gemeinsam geschafft' ) ) { $f[] = "$k: Erklärung und Knopf müssen oben stehen"; }
 	if ( false === strpos( $u, ( $mein + 9 ) . ' von 40 ' . esc_html( $q['einheit'] ) ) ) { $f[] = "$k: goldene Kachel ohne Stand"; }
 }
