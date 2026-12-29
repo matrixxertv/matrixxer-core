@@ -178,7 +178,7 @@ function mxtg_ring_html( $uid, $kompakt = false, $extra = '' ) {
 		}
 		$c = function_exists( 'mxtg_ch_aktuell' ) ? mxtg_ch_aktuell() : null; $cs = $c ? mxtg_ch_stand( $c, $uid ) : null;
 		$ch = '';
-		if ( $c && $cs ) { $ch = '<div class="mxtg-kompakt mxtg-ch"><span class="tx"><b>🤝 Wochenchallenge - ' . esc_html( function_exists( 'mxz_c' ) && mxz_c( $c['z'] ) ? mxz_c( $c['z'] )['titel'] : $c['titel'] ) . '</b><small>' . esc_html( mxtg_ch_zeitraum( $c ) ) . '</small><i class="mxtg-mb"><u style="width:' . (int) $cs['pct'] . '%"></u></i><em>' . (int) $cs['summe'] . ' von ' . (int) $c['ziel'] . ' ' . esc_html( $c['einheit'] ) . '</em></span></div>'; }
+		if ( $c && $cs ) { $ch = '<div class="mxtg-kompakt mxtg-ch"><span class="tx"><b>🤝 Wochenchallenge - ' . esc_html( mxtg_ch_name( $c ) ) . '</b><small>' . esc_html( mxtg_ch_zeitraum( $c ) ) . '</small><i class="mxtg-mb"><u style="width:' . (int) $cs['pct'] . '%"></u></i><em>' . (int) $cs['summe'] . ' von ' . (int) $c['ziel'] . ' ' . esc_html( $c['einheit'] ) . '</em></span></div>'; }
 		return $h . $ch . ( function_exists( 'mxst_kachel' ) ? mxst_kachel( $uid, 'spalte' ) : '' ) . '</div></div>' . $panel . apply_filters( 'mxtg_g_nach', '', $uid ) . '</div>';
 	}
 	$h = '<div class="mxk-card mxa-ber-sec mxtg-ring-card"><h3>Heute</h3><div class="mxtg-ring">' . mxtg_ring_svg( $pct, $ok . '/' . $n ) . '<div><ul>';
@@ -600,6 +600,24 @@ function mxtg_ch_mitmachen( $k ) {
 	);
 	return $t[ $k ] ?? '';
 }
+// Klarer Name je Challenge: was man tut, statt „Gemeinsam …“ (seit 1.1032.0). Eigene Challenges ohne Eintrag hier behalten ihren Titel.
+function mxtg_ch_name( $c ) {
+	$t = array(
+		'reality' => 'Reality Check machen', 'bewusst' => 'Bewusst werden', 'dankbarkeit' => 'Dankbarkeit festhalten', 'meditation' => 'Meditieren', 'atem' => 'Atemübung machen',
+		'traum' => 'Traum aufschreiben', 'klartraum' => 'Klarträumen', 'astral' => 'Astralreise erleben', 'talk' => 'Im Talk schreiben', 'aspekt' => 'Aspektwechsel bemerken', 'rswitch' => 'Reality Switch entdecken',
+		'satz' => 'Tragenden Satz sagen', 'intention' => 'Intention für die Nacht setzen', 'checkin' => 'Eintragen, wie es dir geht', 'tageskarte' => 'Tageskarte aufdecken', 'startaspekt' => 'Startaspekt festlegen',
+		'selbstarbeit' => 'Glaubenssatz, Widerstand oder Trigger eintragen', 'lichtblick' => 'Lichtblick aufschreiben', 'medial' => 'Medialität üben', 'flux' => 'FLUX eine Frage stellen', 'wochen52' => '52-Wochen-Eintrag schreiben', 'logbuch' => 'Ins Logbuch schreiben',
+	);
+	return $t[ (string) ( $c['z'] ?? '' ) ] ?? (string) ( $c['titel'] ?? '' );
+}
+// Der Knopf „Jetzt mitmachen“ in der Challenge-Karte: Adresse und Zusatz-Attribute (seit 1.1032.0)
+function mxtg_ch_los( $c ) {
+	$k = (string) ( $c['z'] ?? '' ); $tag = function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'durchlauf' ) ) : '#';
+	if ( 'tageskarte' === $k ) { return array( '#', ' data-clk="#mxht-kb"' ); }
+	if ( $q = mxtg_ch_quelle( $k ) ) { return array( '' !== (string) $q['url'] ? (string) $q['url'] : $tag, '' ); } // ohne eigene Seite (Tragender Satz, Wie geht es mir?): Mein Tag
+	$z = function_exists( 'mxz_c' ) ? mxz_c( $k ) : null; $u = $z && function_exists( 'mxz_url' ) ? (string) mxz_url( $z ) : '';
+	return '' !== $u ? array( $u, '' ) : array( $tag, ' data-mxzk="1"' ); // Zähler zum Tippen: Zähler-Karte auf der Startseite
+}
 function mxtg_ch_quelle( $k ) { $q = mxtg_ch_quellen(); return $q[ $k ] ?? null; }
 // Ereignisse für Challenge-Quellen aus gespeicherten Daten ableiten (Tageskarte, Startaspekt, Selbstarbeit, Check-in)
 function mxtg_ch_meta_hook( $mid, $uid, $key, $val ) {
@@ -730,14 +748,14 @@ function mxtg_admin_html( $n ) {
 	$l = mxtg_ch_liste(); $z = function_exists( 'mxz_liste' ) ? (array) mxz_liste() : array();
 	$opt = function ( $sel ) use ( $z ) { $o = '<optgroup label="Zähler">'; foreach ( $z as $c ) { $o .= '<option value="' . esc_attr( $c['slug'] ) . '"' . selected( $sel, $c['slug'], false ) . '>' . esc_html( trim( ( $c['icon'] ?? '' ) . ' ' . $c['titel'] ) ) . '</option>'; } $o .= '</optgroup><optgroup label="Weitere Bereiche">'; foreach ( mxtg_ch_quellen() as $k => $q ) { $o .= '<option value="' . esc_attr( $k ) . '"' . selected( $sel, $k, false ) . '>' . esc_html( $q['icon'] . ' ' . $q['name'] ) . '</option>'; } return $o . '</optgroup>'; };
 	$ak = mxtg_ch_aktuell(); $nx = mxtg_ch_aktuell( 1 );
-	$h = '<div class="mxk-card"><h3>🤝 Wochenchallenges</h3><p class="mxk-small" style="margin:0">Jede Woche (Montag bis Sonntag) zählt das ganze BaseCamp gemeinsam auf ein Ziel. Die Challenges wechseln der Reihe nach. Die Challenge steht direkt im passenden Zähler auf der Startseite.</p>'
+	$h = '<div class="mxk-card"><h3>🤝 Wochenchallenges</h3><p class="mxk-small" style="margin:0">Jede Woche (Montag bis Sonntag) zählt das ganze BaseCamp gemeinsam auf ein Ziel. Die Challenges wechseln der Reihe nach. Die Challenge steht als eigene Zeile auf der Startseite, mit dem, was zu tun ist (hier in der Liste hinter dem Doppelpunkt).</p>'
 		. ( $ak ? '<p style="margin:10px 0 0"><b>Diese Woche:</b> ' . esc_html( $ak['titel'] ) . ' (Ziel ' . (int) $ak['ziel'] . ' ' . esc_html( $ak['einheit'] ) . ')</p>' : '' )
 		. ( $nx ? '<p style="margin:4px 0 0"><b>Nächste Woche:</b> ' . esc_html( $nx['titel'] ) . '</p>' : '' ) . '</div>';
 	$st = 'width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #c9c2e6;font-size:16px';
 	$h .= mxap_form_kopf( 'chad', 0, $n );
 	$i = 0;
 	foreach ( $l as $c ) {
-		$h .= '<details class="mxk-card" style="padding:0 14px"' . ( $ak && $ak['titel'] === $c['titel'] ? ' open' : '' ) . '><summary style="cursor:pointer;font-weight:800;font-size:16px;min-height:44px;display:flex;align-items:center">' . ( $i + 1 ) . '. ' . esc_html( $c['titel'] ) . '</summary>'
+		$h .= '<details class="mxk-card" style="padding:0 14px"' . ( $ak && $ak['titel'] === $c['titel'] ? ' open' : '' ) . '><summary style="cursor:pointer;font-weight:800;font-size:16px;min-height:44px;display:flex;align-items:center">' . ( $i + 1 ) . '. ' . esc_html( $c['titel'] ) . ( mxtg_ch_name( $c ) !== $c['titel'] ? ': ' . esc_html( mxtg_ch_name( $c ) ) : '' ) . '</summary>'
 			. '<p><label class="mxk-small">Name</label><input type="text" name="t[]" maxlength="60" value="' . esc_attr( $c['titel'] ) . '" style="' . $st . '"></p>'
 			. '<p><label class="mxk-small">Zähler</label><select name="z[]" style="' . $st . '">' . $opt( $c['z'] ) . '</select></p>'
 			. '<p><label class="mxk-small">Ziel (Anzahl für alle zusammen)</label><input type="number" min="1" name="g[]" value="' . (int) $c['ziel'] . '" style="' . $st . '"></p>'

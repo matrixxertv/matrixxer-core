@@ -19,9 +19,11 @@ foreach ( mxtg_ch_quellen() as $k => $q ) {
 	if ( false === strpos( $u, esc_html( mxtg_ch_mitmachen( $k ) ) ) || false !== strpos( $u, 'Tippe den Zähler' ) ) { $f[] = "$k: falscher Mitmach-Satz"; }
 	if ( false !== strpos( $u, 'noch nicht mitgezählt' ) ) { $f[] = "$k: „noch nicht mitgezählt“ trotz Einträgen"; }
 	preg_match_all( '#<div><b>([\d,]+)</b><i>#', $u, $m ); if ( (int) array_sum( $m[1] ) !== (int) $mein ) { $f[] = "$k: Anteil je Tag " . array_sum( $m[1] ) . " statt $mein"; }
+	if ( mxtg_ch_name( array( 'z' => $k, 'titel' => 'Gemeinsam Test' ) ) === 'Gemeinsam Test' || 0 === strpos( mxtg_ch_name( array( 'z' => $k ) ), 'Gemeinsam' ) ) { $f[] = "$k: kein klarer Name"; }
+	if ( false === strpos( $u, 'Das zählt:' ) || false === strpos( $u, 'Jetzt mitmachen</a>' ) || strpos( $u, 'Das zählt:' ) > strpos( $u, 'Gemeinsam geschafft' ) ) { $f[] = "$k: Erklärung und Knopf müssen oben stehen"; }
 	if ( false === strpos( $u, ( $mein + 9 ) . ' von 40 ' . esc_html( $q['einheit'] ) ) ) { $f[] = "$k: goldene Kachel ohne Stand"; }
 }
-function mxfn_k_challenge_neu( $k ) { $c = array( 'titel' => 'Test', 'z' => $k, 'ziel' => 40, 'einheit' => mxtg_ch_quelle( $k )['einheit'], 'start' => $GLOBALS['mo'], 'ende' => gmdate( 'Y-m-d', strtotime( $GLOBALS['mo'] ) + 6 * 86400 ) ); $GLOBALS['O']['mxtg_ch_plan'] = array( $GLOBALS['mo'] => mxtg_ch_key( array( 'z' => $k, 'titel' => 'Gemeinsam Test' ) ) ); static $n = 0; $x = mxfn_k_challenge( 100 + ( ++$n ) ); return $GLOBALS['HTML'] = (string) $x['u']; }
+function mxfn_k_challenge_neu( $k ) { $c = array( 'titel' => 'Test', 'z' => $k, 'ziel' => 40, 'einheit' => mxtg_ch_quelle( $k )['einheit'], 'start' => $GLOBALS['mo'], 'ende' => gmdate( 'Y-m-d', strtotime( $GLOBALS['mo'] ) + 6 * 86400 ) ); $GLOBALS['O']['mxtg_ch_plan'] = array( $GLOBALS['mo'] => mxtg_ch_key( array( 'z' => $k, 'titel' => 'Gemeinsam Test' ) ) ); static $n = 0; $x = mxfn_k_challenge( 100 + ( ++$n ) ); return $GLOBALS['HTML'] = (string) $x['oben'] . (string) $x['u']; }
 foreach ( array( 'Morgens traurig später richtig gut' => 1, 'traurig dann froh' => 1, 'Traurig' => 0, 'nicht gut drauf' => 0, 'sehr müde' => 0 ) as $w => $soll ) { if ( mxtp_satz( 'gf', $w ) !== (bool) $soll ) { $f[] = "Satz-Erkennung: $w"; } }
 if ( mxtp_satz( 'ko_besch', 'Morgens müde später besser' ) ) { $f[] = 'Satz-Erkennung gilt nur für Gefühle'; }
 mxtp_merken( 'gf', array( 'Morgens traurig später richtig gut', 'Quirlig' ) ); if ( 1 !== count( $GLOBALS['O']['mxtp_auto']['gf'] ?? array() ) ) { $f[] = 'Sätze dürfen nicht in die Prüfliste'; }

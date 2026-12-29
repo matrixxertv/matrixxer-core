@@ -48,7 +48,7 @@ const { chromium } = require('playwright'); const { execFileSync } = require('ch
       await p.keyboard.press('Escape'); await p.waitForTimeout(80);
       // Level neben dem Namen, Zähler auf dunklem Grund, Wochenchallenge als Link (bleibt auf der Seite), unbekannter Schlüssel folgt dem Link
       for (const s of ['#lv', '#dunkel .mxfn-ek.dk']) { await p.click(s); await p.waitForTimeout(150); if (!(await offen())) f.push(n + ': ' + s + ' öffnet keine Karte'); await p.keyboard.press('Escape'); await p.waitForTimeout(80); }
-      if (karten.challenge) { await p.click('#ch'); await p.waitForTimeout(200); if (!(await offen()) || weg) f.push(n + ': die Wochenchallenge muss ihre Karte öffnen und auf der Seite bleiben'); await p.keyboard.press('Escape'); await p.waitForTimeout(80); }
+      if (karten.challenge) { await p.click('#ch'); await p.waitForTimeout(200); if (!(await offen()) || weg) f.push(n + ': die Wochenchallenge muss ihre Karte öffnen und auf der Seite bleiben'); if (process.env.BILDER) await p.screenshot({ path: path.join(process.env.BILDER, 'challenge-' + n.replace(/\W+/g, '-') + '.png') }); if (await p.$('.mxfg .mxfn-mit')) { await p.click('.mxfg .mxfn-mit'); await p.waitForTimeout(100); if (await offen()) f.push(n + ': „Jetzt mitmachen“ muss die Karte schließen'); } await p.keyboard.press('Escape'); await p.waitForTimeout(80); }
       await p.click('#fremd'); await p.waitForTimeout(100); if (await offen()) f.push(n + ': ein unbekannter Schlüssel darf keine Karte öffnen');
       await p.close();
     }

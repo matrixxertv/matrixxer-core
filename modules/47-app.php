@@ -444,7 +444,9 @@ function mxa_top3_kacheln( $uid, $kl, $chd = array() ) {
 	$cht = '';
 	if ( ! empty( $chd ) ) {
 		$cr = preg_match( '/noch (\d+) von 7 Tagen?/', $chd['t0'], $cm ) ? ( 1 === (int) $cm[1] ? 'noch 1 Tag' : 'noch ' . (int) $cm[1] . ' Tage' ) : ( preg_match( '/^\d+ von \d+/', $chd['t1'], $cm ) ? $cm[0] : '' );
-		$cht = '<a class="mxt3-k mxt3-ct dkmi" data-mxfn="challenge"' . ( '' !== $chd['u'] ? ' href="' . esc_url( $chd['u'] ) . '"' : '' ) . ' style="--p:' . (int) $chd['p'] . '"><span class="rg"><span>' . (int) $chd['p'] . '%</span></span><em>Challenge</em><b>' . esc_html( $chd['tt'] ) . '</b><small>' . esc_html( $cr ) . '</small></a>';
+		// seit 1.1032.0: eigene Zeile über die ganze Breite: was zu tun ist, wie lange noch, gemeinsamer Stand; der Tipp öffnet immer zuerst die Karte mit der Erklärung
+		$cs1 = preg_match( '/^(\d+) von (\d+)/', $chd['t1'], $cm ) ? 'Zusammen ' . $cm[1] . ' von ' . $cm[2] : '';
+		$cht = '<a class="mxt3-ct" data-mxfn="challenge" href="' . esc_url( $chd['u'] ) . '" style="--p:' . (int) $chd['p'] . '"><span class="rg"><span>' . (int) $chd['p'] . '%</span></span><span class="tx"><em>Challenge der Woche' . ( '' !== $cr ? ' <u>&middot; ' . esc_html( $cr ) . '</u>' : '' ) . '</em><b>' . esc_html( $chd['tt'] ) . '</b><small>' . esc_html( $cs1 ) . ' &middot; du: ' . (int) ( $chd['mein'] ?? 0 ) . '</small></span><i aria-hidden="true">&rsaquo;</i></a>';
 	}
 	if ( function_exists( 'mxfrei_alle' ) ) {
 		foreach ( mxfrei_alle( $uid ) as $ea ) {
@@ -479,11 +481,13 @@ function mxa_top3( $uid, $zk = true, $chd = array() ) {
 	. $r . '.mxt3c-o{order:1}' . $r . '.mxt3c-i{display:none!important}'
 	. '@media(min-width:1000px){' . $r . '.mxt3c-o{display:none!important}' . $r . '.mxt3c-i{display:flex!important}html body .mxa.mxn .mxt3 a.mxt3-k{min-height:84px}html body .mxa.mxn .mxt3 a.mxt3-k b{font-size:1rem}html body .mxa.mxn .mxt3 a.mxt3-k small{font-size:.74rem}'
 	. 'html body .mxa.mxn.mxn-t .mxt-r{grid-column:2!important;grid-row:2/span 4!important;align-self:start!important}html body .mxa.mxn.mxn-t .mxo-w{grid-row:2/span 4!important;margin-top:0!important;position:relative!important;top:78px!important}}@media(max-width:999px){html body .mxa.mxn.mxn-t .mxo-w{margin-bottom:29px!important}}'
-	. $c . ' a.mxt3-k.mxt3-ct{background:linear-gradient(180deg,#f8f2e4,#eee5cf)!important;border:1px solid #af8e3f!important;box-shadow:0 2px 8px rgba(0,0,0,.25)!important}'
-	. $c . ' a.mxt3-ct .rg{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:conic-gradient(#b98f2e calc(var(--p)*1%),rgba(0,0,0,.14) 0)}'
-	. $c . ' a.mxt3-ct .rg span{display:flex;align-items:center;justify-content:center;width:27px;height:27px;border-radius:50%;background:#f8f2e4;color:#6b5217;-webkit-text-fill-color:#6b5217;font-size:.55rem;font-weight:800}'
-	. $c . ' a.mxt3-ct em{font-style:normal;font-weight:800;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:#8a6a1f;-webkit-text-fill-color:#8a6a1f;line-height:1.1}'
-	. $c . ' a.mxt3-ct b{overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;white-space:normal;color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}' . $c . ' a.mxt3-ct small{color:#6b5217!important;-webkit-text-fill-color:#6b5217!important}'
+	// Challenge der Woche (seit 1.1032.0): eine breite helle Zeile über den drei Kacheln
+	. $c . ' a.mxt3-ct{flex:0 0 100%;min-width:0;display:flex!important;align-items:center;gap:12px;min-height:74px;padding:10px 12px;box-sizing:border-box;border-radius:14px;text-align:left;text-decoration:none!important;background:linear-gradient(180deg,#f8f2e4,#eee5cf)!important;border:1px solid #af8e3f!important;box-shadow:0 2px 8px rgba(0,0,0,.25)!important}'
+	. $c . ' a.mxt3-ct .rg{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:50px;height:50px;border-radius:50%;background:conic-gradient(#b98f2e calc(var(--p)*1%),rgba(0,0,0,.14) 0)}'
+	. $c . ' a.mxt3-ct .rg span{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#f8f2e4;color:#6b5217;-webkit-text-fill-color:#6b5217;font-size:.78rem;font-weight:800}'
+	. $c . ' a.mxt3-ct .tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}' . $c . ' a.mxt3-ct em{font-style:normal;font-weight:800;font-size:.76rem;line-height:1.2;color:#6b5217;-webkit-text-fill-color:#6b5217}' . $c . ' a.mxt3-ct em u{text-decoration:none;white-space:nowrap}'
+	. $c . ' a.mxt3-ct b{font-size:1.08rem;font-weight:800;line-height:1.2;white-space:normal;overflow-wrap:break-word;color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}' . $c . ' a.mxt3-ct small{font-size:.8rem;font-weight:600;line-height:1.25;color:#4a4028!important;-webkit-text-fill-color:#4a4028!important}'
+	. $c . ' a.mxt3-ct>i{flex:0 0 auto;font-style:normal;font-size:1.6rem;line-height:1;color:#6b5217;-webkit-text-fill-color:#6b5217}@media(min-width:1000px){' . $c . ' a.mxt3-ct b{font-size:1.25rem}}'
 	. '@media(max-width:999px){' . $c . ' a.mxt3-k{padding:6px 2px;min-height:78px}' . $c . ' a.mxt3-k b{font-size:.68rem;white-space:normal}' . $c . ' a.mxt3-k small{font-size:.56rem}' . $c . ' a.mxt3-k i{font-size:1.35rem}}'
 	. $c . ' p.mxt3-h{flex:0 0 100%;margin:0;padding:7px 12px;border-radius:10px;box-sizing:border-box;background:linear-gradient(180deg,#ebd38f,#d1ab56);color:#1a1200;-webkit-text-fill-color:#1a1200;font-size:.8rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1.2}@media(max-width:999px){' . $c . ' p.mxt3-h{display:none!important}}'
 	. 'html body .mxa.mxn.mxn-t .mxt-r div.mxn-dock .dkg2 p.dkh{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#1a1200!important;-webkit-text-fill-color:#1a1200!important}'
@@ -779,15 +783,15 @@ function mxa_start_neu( $uid ) {
 	$zsh = mxa_zk_zeilen( $uid );
 	$chh = ''; $chd = array();
 	if ( function_exists( 'mxtg_ch_aktuell' ) && function_exists( 'mxtg_ch_stand' ) && ( $c = mxtg_ch_aktuell() ) && ( $st = mxtg_ch_stand( $c, $uid ) ) ) {
-		$tt = function_exists( 'mxz_c' ) && mxz_c( $c['z'] ) ? mxz_c( $c['z'] )['titel'] : $c['titel'];
-		$cz = function_exists( 'mxz_c' ) ? mxz_c( $c['z'] ) : null; $cu = $cz ? mxz_url( $cz ) : ''; if ( '' === $cu && function_exists( 'mxtg_ch_quelle' ) && ( $qq = mxtg_ch_quelle( $c['z'] ) ) ) { $cu = (string) $qq['url']; }
+		$tt = function_exists( 'mxtg_ch_name' ) ? mxtg_ch_name( $c ) : $c['titel'];
+		$cu = function_exists( 'mxfn_ziel' ) ? mxfn_ziel( 'challenge' ) : ''; // seit 1.1032.0 nie direkt in den Bereich: auch ohne Skript öffnet die Adresse die Karte, die erklärt, was zählt
 		$rest = max( 0, (int) round( ( strtotime( $c['ende'] . ' 23:59:59 UTC' ) - strtotime( current_time( 'Y-m-d H:i:s' ) . ' UTC' ) ) / DAY_IN_SECONDS ) );
 		$ein = '' !== trim( (string) $c['einheit'] ) ? $c['einheit'] : '';
 		$tx1 = (int) $st['summe'] . ' von ' . (int) $c['ziel'] . ( '' !== $ein ? ' ' . $ein : '' ) . ' gemeinsam';
 		$tx2 = 'Dein Beitrag: ' . (int) $st['mein']; // ohne Zahl der Mitglieder (Entscheidung 19.11.2026)
 		$tx0 = 'Wochen&shy;challenge &middot; noch ' . $rest . ' von 7 ' . ( 1 === $rest ? 'Tag' : 'Tagen' );
 		$chh = '<a class="mxn-ch3" data-mxfn="challenge"' . ( '' !== $cu ? ' href="' . esc_url( $cu ) . '"' : '' ) . '><small>' . $tx0 . '</small><div class="rg" style="--p:' . (int) min( 100, $st['pct'] ) . '"><span>' . (int) $st['pct'] . '%</span></div><b>' . esc_html( $tt ) . '</b><em>' . esc_html( $tx1 ) . '</em><span class="mxn-cx">' . $tx2 . '</span></a>';
-		$chd = array( 'u' => $cu, 'p' => (int) min( 100, $st['pct'] ), 't0' => $tx0, 'tt' => $tt, 't1' => $tx1, 't2' => $tx2 );
+		$chd = array( 'u' => $cu, 'p' => (int) min( 100, $st['pct'] ), 't0' => $tx0, 'tt' => $tt, 't1' => $tx1, 't2' => $tx2, 'mein' => (int) $st['mein'] );
 	}
 	$chz = ''; // Computer: die Wochenchallenge sitzt als farbige Kachel im Zähler-Raster (am Handy bleibt die flache Zeile)
 	if ( '' !== $chh && ! empty( $chd ) ) {
