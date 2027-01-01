@@ -16,8 +16,8 @@ function mxweih_aktion() {
 	return array(
 		'titel'  => 'XMas-Glitch: 33 % auf alle Essenzen und Onlinekurse',
 		'code'   => 'XMas-Glitch26',
-		'zeile'  => 'Bis 1. Januar. Gib den Code im Digistore-Bestellformular ein.',
-		'ende'   => '2027-01-01 23:59:59',
+		'zeile'  => 'Bis 6. Januar. Gib den Code im Digistore-Bestellformular ein.',
+		'ende'   => '2027-01-06 23:59:59',
 		'zone'   => 'Europe/Berlin',
 		'kats'   => array( 'energie-essenzen', 'onlinekurse' ),
 	);
@@ -117,7 +117,7 @@ add_action( 'wp_footer', function () {
 	$shop = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/shop/' );
 	$d    = array(
 		'url'  => $shop,
-		'zeile'=> 'XMas-Glitch: 33 % bis 1. Januar',
+		'zeile'=> 'XMas-Glitch: 33 % bis 6. Januar',
 		'code' => $a['code'],
 		'ende' => (int) mxweih_ende_ts() * 1000,
 	);
