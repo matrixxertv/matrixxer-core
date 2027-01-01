@@ -474,7 +474,7 @@ function mxp_bud_verbrauch( $uid ) {
 }
 function mxp_bud_zaehlen( $tag, $d ) {
 	$uid = get_current_user_id(); if ( $uid < 1 || ! in_array( $tag, mxp_bud_tags(), true ) ) { return; }
-	$m = wp_date( 'Y-m' ); $b = get_user_meta( $uid, 'mxp_bud', true ); $b = ( is_array( $b ) && ( $b['m'] ?? '' ) === $m ) ? $b : array( 'm' => $m, 'usd' => 0, 't' => array() );
+	$m = wp_date( 'Y-m' ); $b = get_user_meta( $uid, 'mxp_bud', true ); mxp_bud_archiv( $uid, $b, $m ); $b = ( is_array( $b ) && ( $b['m'] ?? '' ) === $m ) ? $b : array( 'm' => $m, 'usd' => 0, 't' => array() );
 	$v = mxp_betrag( $d ); $alt = (float) $b['usd']; $b['usd'] = $alt + $v; $b['t'][ $tag ] = (float) ( $b['t'][ $tag ] ?? 0 ) + $v;
 	update_user_meta( $uid, 'mxp_bud', $b );
 	// Was über die Monats-Gesprächszeit hinausgeht, kommt vom nachgebuchten Zusatz-Guthaben (Gesprächspakete)
@@ -557,22 +557,34 @@ function mxp_bud_admin_html() {
 	$h .= '<p style="margin:10px 0 0"><button type="submit" name="mxp_do" value="save" class="mxk-btn">Speichern</button> <button type="submit" name="mxp_do" value="reset" class="mxk-btn" style="background:#efe9ff!important;color:#3b1fb0!important;border:2px solid #7c4dff;font-weight:800;text-shadow:none">Meinen Verbrauch zurücksetzen</button></p></form>';
 	return $h . '</div>';
 }
+// Beim Monatswechsel den alten Monat aufheben (bis zu 12), sonst überschreibt ihn die erste Nutzung im neuen Monat (seit 1.1033.0)
+function mxp_bud_archiv( $uid, $b, $m ) {
+	if ( ! is_array( $b ) || empty( $b['m'] ) || $b['m'] === $m || (float) ( $b['usd'] ?? 0 ) <= 0 ) { return; }
+	$x = get_user_meta( $uid, 'mxp_bud_alt', true ); $x = is_array( $x ) ? $x : array();
+	$x[ (string) $b['m'] ] = array( 'usd' => (float) $b['usd'], 't' => (array) ( $b['t'] ?? array() ) ); krsort( $x );
+	update_user_meta( $uid, 'mxp_bud_alt', array_slice( $x, 0, 12, true ) );
+}
+// Wer hat was und wie viel genutzt: laufender Monat oben, frühere Monate zum Aufklappen darunter
 function mxp_bud_verbrauch_html() {
-	$m = wp_date( 'Y-m' ); $h = '';
-	$rows = array();
-	foreach ( get_users( array( 'meta_key' => 'mxp_bud', 'fields' => array( 'ID', 'display_name' ), 'number' => 200 ) ) as $us ) {
-		$b = get_user_meta( $us->ID, 'mxp_bud', true ); if ( ! is_array( $b ) || ( $b['m'] ?? '' ) !== $m ) { continue; }
-		$rows[] = array( $us->display_name, (float) $b['usd'], (array) ( $b['t'] ?? array() ), mxp_bud_limit( (int) $us->ID ) );
+	$m = wp_date( 'Y-m' ); $mon = array( $m => array() ); $da = array();
+	foreach ( array( 'mxp_bud', 'mxp_bud_alt' ) as $mk ) { foreach ( get_users( array( 'meta_key' => $mk, 'fields' => array( 'ID', 'display_name' ), 'number' => 500 ) ) as $us ) { $da[ (int) $us->ID ] = (string) $us->display_name; } }
+	foreach ( $da as $id => $name ) {
+		$x = get_user_meta( $id, 'mxp_bud_alt', true ); $x = is_array( $x ) ? $x : array(); $b = get_user_meta( $id, 'mxp_bud', true );
+		if ( is_array( $b ) && ! empty( $b['m'] ) ) { $x[ (string) $b['m'] ] = $b; }
+		foreach ( $x as $k => $y ) { if ( (float) ( $y['usd'] ?? 0 ) > 0 ) { $mon[ $k ][] = array( $name, (float) $y['usd'], (array) ( $y['t'] ?? array() ), mxp_bud_limit( $id ) ); } }
 	}
-	usort( $rows, function ( $a, $b ) { return $b[1] <=> $a[1]; } );
-	if ( $rows ) {
-		$nm = mxp_tags(); $h .= '<div class="mxp-tab"><b>Verbrauch diesen Monat</b>';
-		foreach ( array_slice( $rows, 0, 20 ) as $r ) {
+	krsort( $mon ); $nm = mxp_tags(); $h = ''; $erste = true;
+	foreach ( array_slice( $mon, 0, 13, true ) as $k => $rows ) {
+		usort( $rows, function ( $a, $b ) { return $b[1] <=> $a[1]; } ); $z = '';
+		foreach ( array_slice( $rows, 0, 100 ) as $r ) {
 			$pc = $r[3] > 0 ? round( $r[1] / $r[3] * 100 ) : 0; $t = array(); arsort( $r[2] );
-			foreach ( $r[2] as $k => $v ) { $t[] = ( $nm[ $k ] ?? $k ) . ' ' . mxp_usd( $v ); }
-			$h .= '<div class="mxp-z" style="grid-template-columns:minmax(0,1.2fr) minmax(0,.6fr) minmax(0,.6fr)"><span>' . esc_html( $r[0] ) . '<br><small style="opacity:.7">' . esc_html( implode( ' · ', array_slice( $t, 0, 4 ) ) ) . '</small></span><span>' . esc_html( mxp_usd( $r[1] ) ) . '</span><span>' . (int) $pc . ' %</span></div>';
+			foreach ( $r[2] as $tk => $v ) { $t[] = ( $nm[ $tk ] ?? $tk ) . ' ' . mxp_usd( $v ); }
+			$z .= '<div class="mxp-z" style="grid-template-columns:minmax(0,1.2fr) minmax(0,.6fr) minmax(0,.6fr)"><span>' . esc_html( $r[0] ) . '<br><small style="opacity:.7">' . esc_html( implode( ' · ', $t ) ) . '</small></span><span>' . esc_html( mxp_usd( $r[1] ) ) . '</span><span>' . ( $k === $m ? (int) $pc . ' %' : '' ) . '</span></div>';
 		}
-		$h .= '</div>';
+		$titel = wp_date( 'F Y', strtotime( $k . '-15 12:00:00' ) );
+		if ( $k === $m ) { $h .= '<div class="mxp-tab"><b>' . esc_html( $titel ) . ' (laufender Monat)</b>' . ( $z ?: '<p class="mxk-small" style="margin:6px 0">In diesem Monat hat noch niemand Gesprächszeit genutzt.</p>' ) . '</div>'; continue; }
+		$sum = array_sum( array_column( $rows, 1 ) );
+		$h .= '<details class="mxp-vm" style="margin:10px 0"' . ( $erste ? ' open' : '' ) . '><summary style="cursor:pointer;font-weight:800;padding:8px 0">' . esc_html( $titel . ' · ' . count( $rows ) . ( 1 === count( $rows ) ? ' Person' : ' Personen' ) . ' · ' . mxp_usd( $sum ) ) . '</summary><div class="mxp-tab">' . $z . '</div></details>'; $erste = false;
 	}
 	return $h;
 }

@@ -65,6 +65,13 @@ $GLOBALS['MXT_NOW'] += 40 * 86400;
 p( nah( mxp_bud_verbrauch( 1 ), 0.0 ) && nah( mxgp_rest( 1 ), 8.0 ), 'Guthaben am Monatsende verfallen' );
 mxp_bud_zaehlen( 'wandel', $tok( 3.0 ) );
 p( nah( mxgp_rest( 1 ), 8.0 ), 'Guthaben angebraucht, obwohl das Monatsbudget reicht' );
+// Der alte Monat bleibt erhalten und steht in der Übersicht (wer, was, wie viel), auch vor der ersten Nutzung im neuen Monat (seit 1.1033.0)
+if ( ! function_exists( 'get_users' ) ) { function get_users( $q ) { return array( (object) array( 'ID' => 1, 'display_name' => 'Testperson' ) ); } }
+$alt = (array) get_user_meta( 1, 'mxp_bud_alt', true ); $am = gmdate( 'Y-m', $GLOBALS['MXT_NOW'] - 40 * 86400 );
+p( 1 === count( $alt ) && nah( $alt[ $am ]['usd'] ?? 0, 11.0 ) && nah( $alt[ $am ]['t']['durchlauf'] ?? 0, 2.0 ), 'der alte Monat wurde beim Monatswechsel nicht aufgehoben' );
+mxp_bud_zaehlen( 'wandel', $tok( 1.0 ) ); p( 1 === count( (array) get_user_meta( 1, 'mxp_bud_alt', true ) ) && nah( mxp_bud_verbrauch( 1 ), 4.0 ), 'im laufenden Monat falsch gezählt' );
+$vh = mxp_bud_verbrauch_html(); p( false !== strpos( $vh, 'laufender Monat' ) && 1 === substr_count( $vh, '<details' ) && false !== strpos( $vh, '11,00 $' ) && false !== strpos( $vh, '4,00 $' ), 'Übersicht zeigt nicht beide Monate: ' . $vh );
+$GLOBALS['MXT_NOW'] += 31 * 86400; $vh = mxp_bud_verbrauch_html(); p( false !== strpos( $vh, 'noch niemand' ) && 2 === substr_count( $vh, '<details' ) && false !== strpos( $vh, '4,00 $' ), 'am Monatsanfang fehlt der Vormonat' ); $GLOBALS['MXT_NOW'] -= 31 * 86400;
 
 // 6. Kauf-Kennung, E-Mail als Ersatz, unbekanntes Konto, fremdes Produkt, Erstattung
 p( 1 === mxgp_uid_aus( mxgp_token( 1 ) ) && 0 === mxgp_uid_aus( '1-000000000000' ) && 0 === mxgp_uid_aus( 'x' ), 'Kauf-Kennung nicht sicher' );
