@@ -338,7 +338,7 @@ function mxp_url( $a = 'uebung' ) { return mxco_url( array( 'ansicht' => $a ) );
 // ---------------------------------------------------------------------------
 // Kostenzaehler
 // ---------------------------------------------------------------------------
-function mxp_tags() { return array( 'wissen' => 'Wissens-KI', 'wandel' => 'Wandel', 'klartraum' => 'Klartraum mit Luna', 'analyse' => 'Meine Analyse (Mentor Portal)', 'trigger' => 'Trigger-Vorschläge (alle Nutzer)', 'admin' => 'Admin-Helfer', 'stress' => 'Ruhepol', 'durchlauf' => 'Deep Dive (Beobachter)', 'traumdeutung' => 'Traumdeutung', 'aspekte' => 'Aspekte-Helfer (Beobachter)', 'lebensmittel' => 'Lebensmittel-Nährwerte (Logbuch, alle Nutzer)', 'tippfeld' => 'Getippte Gefühle und Beschwerden einsortieren (alle Nutzer)', 'keintrag' => 'KI-Eintrag: Alles eintragen (Mein Tag)' ); }
+function mxp_tags() { return array( 'dissoziation' => 'Cognitus (Dissoziation, Erwachen)', 'astral' => 'Astralreisen mit Luna', 'wissen' => 'Wissens-KI', 'wandel' => 'Wandel', 'klartraum' => 'Klartraum mit Luna', 'analyse' => 'Meine Analyse (Mentor Portal)', 'trigger' => 'Trigger-Vorschläge (alle Nutzer)', 'admin' => 'Admin-Helfer', 'stress' => 'Ruhepol', 'durchlauf' => 'Deep Dive (Beobachter)', 'traumdeutung' => 'Traumdeutung', 'aspekte' => 'Aspekte-Helfer (Beobachter)', 'lebensmittel' => 'Lebensmittel-Nährwerte (Logbuch, alle Nutzer)', 'tippfeld' => 'Getippte Gefühle und Beschwerden einsortieren (alle Nutzer)', 'keintrag' => 'KI-Eintrag: Alles eintragen (Mein Tag)' ); }
 function mxp_preise() {
 	// US-Dollar pro 1 Million Tokens (Claude Sonnet 5): Eingabe, Ausgabe, Cache lesen, Cache schreiben
 	return apply_filters( 'mxp_preise', array( 'in' => 2.0, 'out' => 10.0, 'cread' => 0.2, 'cwrite' => 2.5 ) );
@@ -564,6 +564,16 @@ function mxp_bud_archiv( $uid, $b, $m ) {
 	$x[ (string) $b['m'] ] = array( 'usd' => (float) $b['usd'], 't' => (array) ( $b['t'] ?? array() ) ); krsort( $x );
 	update_user_meta( $uid, 'mxp_bud_alt', array_slice( $x, 0, 12, true ) );
 }
+// Monatssumme je Bereich (Kostenzähler) minus das, was bei den Personen steht
+function mxp_bud_rest( $monat, $rows ) {
+	$o = get_option( 'mxp_kosten', array() ); $x = is_array( $o ) && is_array( $o[ $monat ] ?? null ) ? $o[ $monat ] : array(); $r = array();
+	foreach ( mxp_bud_tags() as $tk ) {
+		if ( ! is_array( $x[ $tk ] ?? null ) ) { continue; }
+		$v = (float) mxp_betrag( array_pad( array_map( 'floatval', $x[ $tk ] ), 5, 0 ) ); foreach ( $rows as $w ) { $v -= (float) ( $w[2][ $tk ] ?? 0 ); }
+		if ( $v >= 0.005 ) { $r[ $tk ] = $v; }
+	}
+	arsort( $r ); return $r;
+}
 // Wer hat was und wie viel genutzt: laufender Monat oben, frühere Monate zum Aufklappen darunter
 function mxp_bud_verbrauch_html() {
 	$m = wp_date( 'Y-m' ); $mon = array( $m => array() ); $da = array();
@@ -584,6 +594,12 @@ function mxp_bud_verbrauch_html() {
 		$titel = wp_date( 'F Y', strtotime( $k . '-15 12:00:00' ) );
 		if ( $k === $m ) { $h .= '<div class="mxp-tab"><b>' . esc_html( $titel ) . ' (laufender Monat)</b>' . ( $z ?: '<p class="mxk-small" style="margin:6px 0">In diesem Monat hat noch niemand Gesprächszeit genutzt.</p>' ) . '</div>'; continue; }
 		$sum = array_sum( array_column( $rows, 1 ) );
+		// Was im Monat insgesamt angefallen ist, aber keiner Person mehr zugeordnet werden kann (vor 1.1033.0 überschrieben, seit 1.1033.1 als Rest sichtbar)
+		$rest = mxp_bud_rest( $k, $rows ); $rs = array_sum( $rest );
+		if ( $rs >= 0.01 ) {
+			$t = array(); foreach ( $rest as $tk => $v ) { $t[] = ( $nm[ $tk ] ?? $tk ) . ' ' . mxp_usd( $v ); }
+			$z .= '<div class="mxp-z" style="grid-template-columns:minmax(0,1.2fr) minmax(0,.6fr) minmax(0,.6fr)"><span><i>Ohne Namen (nicht mehr zuzuordnen)</i><br><small style="opacity:.7">' . esc_html( implode( ' · ', $t ) ) . '</small></span><span>' . esc_html( mxp_usd( $rs ) ) . '</span><span></span></div>'; $sum += $rs;
+		}
 		$h .= '<details class="mxp-vm" style="margin:10px 0"' . ( $erste ? ' open' : '' ) . '><summary style="cursor:pointer;font-weight:800;padding:8px 0">' . esc_html( $titel . ' · ' . count( $rows ) . ( 1 === count( $rows ) ? ' Person' : ' Personen' ) . ' · ' . mxp_usd( $sum ) ) . '</summary><div class="mxp-tab">' . $z . '</div></details>'; $erste = false;
 	}
 	return $h;

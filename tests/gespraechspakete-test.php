@@ -71,6 +71,9 @@ $alt = (array) get_user_meta( 1, 'mxp_bud_alt', true ); $am = gmdate( 'Y-m', $GL
 p( 1 === count( $alt ) && nah( $alt[ $am ]['usd'] ?? 0, 11.0 ) && nah( $alt[ $am ]['t']['durchlauf'] ?? 0, 2.0 ), 'der alte Monat wurde beim Monatswechsel nicht aufgehoben' );
 mxp_bud_zaehlen( 'wandel', $tok( 1.0 ) ); p( 1 === count( (array) get_user_meta( 1, 'mxp_bud_alt', true ) ) && nah( mxp_bud_verbrauch( 1 ), 4.0 ), 'im laufenden Monat falsch gezählt' );
 $vh = mxp_bud_verbrauch_html(); p( false !== strpos( $vh, 'laufender Monat' ) && 1 === substr_count( $vh, '<details' ) && false !== strpos( $vh, '11,00 $' ) && false !== strpos( $vh, '4,00 $' ), 'Übersicht zeigt nicht beide Monate: ' . $vh );
+// Rest eines früheren Monats, der keiner Person mehr zugeordnet ist: 15 insgesamt minus 2 bei der Testperson = 13
+$GLOBALS['MXT_OPT']['mxp_kosten'] = array( $am => array( 'durchlauf' => array( 0, 1500000, 0, 0, 3 ), 'admin' => array( 0, 900000, 0, 0, 1 ) ) ); $vh = mxp_bud_verbrauch_html();
+p( false !== strpos( $vh, 'Ohne Namen' ) && false !== strpos( $vh, '13,00 $' ) && false === strpos( $vh, '9,00 $' ), 'Rest ohne Namen fehlt oder ist falsch: ' . $vh ); unset( $GLOBALS['MXT_OPT']['mxp_kosten'] );
 $GLOBALS['MXT_NOW'] += 31 * 86400; $vh = mxp_bud_verbrauch_html(); p( false !== strpos( $vh, 'noch niemand' ) && 2 === substr_count( $vh, '<details' ) && false !== strpos( $vh, '4,00 $' ), 'am Monatsanfang fehlt der Vormonat' ); $GLOBALS['MXT_NOW'] -= 31 * 86400;
 
 // 6. Kauf-Kennung, E-Mail als Ersatz, unbekanntes Konto, fremdes Produkt, Erstattung

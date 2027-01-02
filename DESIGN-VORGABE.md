@@ -373,3 +373,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.1032.1 (29.12.2026) Challenge-Karte: Name und „Das zählt“ stehen auf einer Sandfläche, vorher dunkle Schrift auf dunkler Karte.
 - 1.1032.3 (01.01.2027) Karten in Konto & Settings und Admin: Hochscrollen lädt die App nicht mehr neu. Die Bewegung wird am oberen Ende sowie auf Kopf und Rand der Karte angehalten, die Seite dahinter steht nie ganz oben (Test: tests/einstellungen-scroll-browser.js).
 - 1.1033.0 (01.01.2027) Admin, Gesprächszeit: Der Verbrauch je Person bleibt über den Monatswechsel erhalten (bis zu 12 Monate, mxp_bud_alt). Oben steht der laufende Monat, darunter aufklappbar die früheren mit allen Bereichen je Person; vorher war die Liste am Monatsanfang leer und der alte Monat wurde überschrieben.
+- 1.1033.1 (02.01.2027) Gesprächszeit, frühere Monate: Was keiner Person mehr zuzuordnen ist, steht als eigene Zeile „Ohne Namen“ je Bereich (Monatssumme minus Personen).
