@@ -210,7 +210,7 @@ function mxap_css() {
 		. '.mxap-g{display:grid;gap:12px;margin:0 0 18px}.mxap-k{display:block;padding:16px;border-radius:16px;background:#fff;border:1px solid #e4e0f2;text-decoration:none!important;box-shadow:0 3px 12px rgba(30,20,80,.06)}.mxap-k b{display:block;font-size:1.05rem}.mxap-k small{display:block;margin-top:4px;color:#4d4a63}'
 		. '.mxap-b{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:99px;font-size:.8rem;font-weight:800;color:#fff!important;background:#b8302f}.mxap-b.n{background:#1a7f37}'
 		. '.mxap-opt{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.mxap-opt label{cursor:pointer}.mxap-opt input{position:absolute;opacity:0;pointer-events:none}.mxap-opt span{display:inline-block;padding:10px 16px;border-radius:12px;border:2px solid #d6d0ee;background:#fff;font-weight:700}.mxap-opt input:checked+span{background:#6a3df0;border-color:#6a3df0;color:#fff!important}'
-		. '.mxap textarea,.mxap input[type=text],.mxap input[type=email]{width:100%;padding:10px;border-radius:10px;border:1px solid #c9c2e6;background:#fff;font-size:16px}.mxap-f{border-top:1px solid #e4e0f2;padding:14px 0}.mxap-btn{box-sizing:border-box;max-width:100%;display:inline-block;margin:6px 8px 0 0;padding:13px 20px;border:0;border-radius:12px;font-weight:800;font-size:16px;cursor:pointer;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff!important}.mxap-btn.zw{background:#fff;border:2px solid #6a3df0;color:#4b2fd0!important}.mxap-btn.rot{background:#b8302f}'
+		. '.mxap textarea,.mxap input[type=text],.mxap input[type=email]{width:100%;padding:10px;border-radius:10px;border:1px solid #c9c2e6;background:#fff;font-size:16px}.mxap-f{border-top:1px solid #e4e0f2;padding:14px 0}html body .mxap.mxap.mxap.mxap label>input[type=checkbox]{flex:0 0 22px!important;width:22px!important;min-width:22px!important;max-width:22px!important;height:22px!important;margin:0!important;padding:0!important}html body .mxap.mxap.mxap.mxap label.mxap-f{justify-content:flex-start!important;text-align:left!important}html body .mxap.mxap.mxap.mxap label.mxap-f>span{flex:1 1 auto!important;min-width:0;text-align:left!important}.mxap-btn{box-sizing:border-box;max-width:100%;display:inline-block;margin:6px 8px 0 0;padding:13px 20px;border:0;border-radius:12px;font-weight:800;font-size:16px;cursor:pointer;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff!important}.mxap-btn.zw{background:#fff;border:2px solid #6a3df0;color:#4b2fd0!important}.mxap-btn.rot{background:#b8302f}'
 		. '.mxap-k.on{border-color:#7c4dff;background:#f0eaff;box-shadow:0 0 0 2px #7c4dff inset}#mxap-panel{margin:0 0 18px;transition:opacity .15s}.mxap-g{grid-template-columns:repeat(2,1fr)!important}.mxap-gk{text-align:left;border:2px solid var(--c)!important;background:var(--bg)!important;box-shadow:none!important;padding:14px!important}.mxap-gk i{display:block;font-style:normal;font-size:26px;line-height:1;margin:0 0 6px}.mxap-gk b{color:var(--c)!important;font-size:1rem!important}.mxap-gk small{font-size:.8rem!important;line-height:1.3}.mxap-gk.on{background:var(--c)!important}.mxap-gk.on b,.mxap-gk.on small,.mxap-gk.on i{color:#fff!important}.mxap-gk .mxap-b{margin-left:6px}.mxap-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.mxap-tabs a{padding:9px 14px;border-radius:99px;border:2px solid var(--c);font-weight:700;text-decoration:none!important;background:#fff;font-size:.9rem}.mxap-tabs a.on{background:var(--c);color:#fff!important}.mxap-tabs a.on .mxap-b{background:#fff;color:var(--c)!important}.mxap-upd .mxap-btn{padding:11px 18px}.mxap-ul{margin:10px 0 0}.mxap-ul summary{cursor:pointer;font-weight:700;font-size:.9rem}</style>';
 }
 function mxap_form_kopf( $akt, $id, $n ) { return '<form method="post" class="mxap-form"><input type="hidden" name="mxap_fe" value="1"><input type="hidden" name="akt" value="' . esc_attr( $akt ) . '"><input type="hidden" name="id" value="' . (int) $id . '"><input type="hidden" name="_wpnonce" value="' . esc_attr( $n ) . '">'; }
@@ -281,13 +281,14 @@ function mxap_yt( $n ) {
 	$q = get_posts( array( 'post_type' => 'post', 'post_status' => array( 'draft', 'pending' ), 'numberposts' => 30, 'orderby' => 'date', 'order' => 'DESC', 'meta_key' => 'mxyb_neu', 'meta_value' => '1' ) );
 	$h = '<div class="mxk-card"><h3>YouTube-Beiträge</h3><p class="mxk-small" style="margin:0">Neue Entwürfe aus Videos (deutsch und englisch). Beitrag antippen, lesen und veröffentlichen.</p></div>';
 	if ( ! $q ) { return $h . '<p><b style="color:#1a7f37">Alles erledigt.</b> Es wartet kein neuer Beitrag auf Prüfung.</p>'; }
+	$h .= '<div class="mxk-card">';
 	foreach ( $q as $p ) {
 		$en = (bool) get_post_meta( $p->ID, '_mxtr_source', true );
 		$h .= '<div class="mxap-f"><b>' . ( $en ? 'EN' : 'DE' ) . ' · ' . esc_html( $p->post_title ?: '(ohne Titel)' ) . '</b><br>'
 			. '<a class="mxap-btn" href="' . esc_url( mxap_url( array( 'bereich' => 'yt', 'id' => $p->ID ) ) ) . '">Lesen und veröffentlichen</a> '
 			. mxap_form_kopf( 'yt', $p->ID, $n ) . '<button type="submit" class="mxap-btn">Als erledigt markieren</button></form></div>';
 	}
-	return $h;
+	return $h . '</div>';
 }
 function mxap_yt_detail( $id, $n ) {
 	$p = get_post( $id );
@@ -377,11 +378,11 @@ function mxap_zug_detail( $uid, $n ) {
 		foreach ( mxcs_ruhepol_person( $uid ) as $rk => $rv ) { $h .= '<p class="mxk-small" style="margin:0 0 4px"><b>' . esc_html( $rk ) . ':</b> ' . esc_html( $rv ) . '</p>'; }
 		$h .= '</div>';
 	}
-	$h .= mxap_form_kopf( 'zug', $uid, $n ) . '<input type="hidden" name="modus" value="speichern">';
+	$h .= '<div class="mxk-card mxap-hk"><h3>Kurse und Bereiche</h3><p class="mxk-small" style="margin:0 0 8px">Häkchen = freigeschaltet. Unten speichern.</p>' . mxap_form_kopf( 'zug', $uid, $n ) . '<input type="hidden" name="modus" value="speichern">'; // helle Karte: dunkle Schrift stand sonst direkt auf dem dunklen Hintergrund
 	foreach ( get_posts( array( 'post_type' => array( 'mx_kurs', 'mx_bereich' ), 'numberposts' => -1, 'post_status' => 'any', 'orderby' => 'title', 'order' => 'ASC' ) ) as $k ) {
 		$h .= '<label class="mxap-f" style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" name="kurs[' . (int) $k->ID . ']" value="1"' . checked( isset( $has[ $k->ID ] ), true, false ) . ' style="width:22px;height:22px;position:static;opacity:1"><span>' . esc_html( $k->post_title ) . ( 'mx_bereich' === $k->post_type ? ' <small>(Bereich)</small>' : '' ) . '</span></label>';
 	}
-	$h .= '<p><button type="submit" class="mxap-btn">Speichern</button></p></form>';
+	$h .= '<p><button type="submit" class="mxap-btn">Speichern</button></p></form></div>';
 	if ( function_exists( 'wc_get_orders' ) ) {
 		$orders = wc_get_orders( array( 'billing_email' => $u->user_email, 'limit' => 8, 'orderby' => 'date', 'order' => 'DESC' ) );
 		$oa = array(); foreach ( array_merge( (array) $orders, (array) wc_get_orders( array( 'customer_id' => (int) $uid, 'limit' => 8, 'orderby' => 'date', 'order' => 'DESC' ) ) ) as $o ) { if ( $o instanceof WC_Order ) { $oa[ $o->get_id() ] = $o; } } krsort( $oa ); $orders = array_slice( $oa, 0, 8, true ); // auch Käufe, die unter einer früheren E-Mail liefen
