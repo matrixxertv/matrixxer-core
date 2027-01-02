@@ -59,6 +59,59 @@ function mxac_bestellungen( $u ) {
 	}
 	krsort( $alle ); return $alle;
 }
+// ---------------------------------------------------------------------------
+// Käufe fest mit dem Konto verbinden (seit 1.1034.0), damit sie eine geänderte E-Mail-Adresse überstehen
+// ---------------------------------------------------------------------------
+// Bezahlte Bestellungen mit genau dieser Rechnungs-E-Mail, neueste zuerst
+function mxac_bestellungen_mail( $mail ) {
+	$r = array(); $mail = strtolower( trim( (string) $mail ) ); if ( ! is_email( $mail ) || ! function_exists( 'wc_get_orders' ) ) { return $r; }
+	foreach ( wc_get_orders( array( 'type' => 'shop_order', 'billing_email' => $mail, 'status' => array( 'completed', 'processing' ), 'limit' => 200, 'orderby' => 'date', 'order' => 'DESC' ) ) as $o ) {
+		if ( is_object( $o ) && method_exists( $o, 'get_billing_email' ) && strtolower( trim( (string) $o->get_billing_email() ) ) === $mail ) { $r[ $o->get_id() ] = $o; }
+	}
+	return $r;
+}
+// Eine Bestellung ohne Konto verbinden. Gehört sie schon einem anderen Konto, bleibt sie dort. Rückgabe: verbunden?
+function mxac_verbinden( $o, $uid, $wie ) {
+	$uid = (int) $uid; $hat = (int) $o->get_customer_id(); if ( $uid < 1 || $hat === $uid || ( $hat > 0 && get_userdata( $hat ) ) ) { return false; }
+	$o->set_customer_id( $uid ); $o->save(); $o->add_order_note( 'Mit dem Konto Nr. ' . $uid . ' verbunden (' . $wie . ').' );
+	if ( function_exists( 'mxk_order_paid' ) ) { mxk_order_paid( $o ); } // fehlende Zugänge öffnen
+	return true;
+}
+// Gab es für diese Bestellung schon einen Zugang in genau diesem Konto?
+function mxac_war_zugang( $oid, $uid ) {
+	if ( ! function_exists( 'mxk_t' ) ) { return false; } global $wpdb;
+	return (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxk_t( 'zugang' ) . ' WHERE user_id=%d AND quelle=%s LIMIT 1', (int) $uid, 'order:' . (int) $oid ) );
+}
+// E-Mail geändert (Konto, WooCommerce oder Admin): bisherige Käufe bleiben am Konto.
+// War auch die alte Adresse schon selbst eingetragen (nicht die der Anmeldung), zählen nur Käufe, die nachweislich in diesem Konto lagen: sonst könnte man sich über eine fremde Adresse deren Käufe holen.
+function mxac_mail_geaendert( $uid, $alt ) {
+	$u = get_userdata( (int) $uid ); $vor = is_object( $alt ) ? strtolower( trim( (string) ( $alt->user_email ?? '' ) ) ) : '';
+	if ( ! $u || '' === $vor || strtolower( trim( (string) $u->user_email ) ) === $vor ) { return 0; }
+	$selbst = (bool) get_user_meta( $u->ID, '_mxac_mail_neu', true ); update_user_meta( $u->ID, '_mxac_mail_neu', time() ); $n = 0;
+	foreach ( mxac_bestellungen_mail( $vor ) as $id => $o ) { if ( $selbst && ! mxac_war_zugang( $id, $u->ID ) ) { continue; } if ( mxac_verbinden( $o, $u->ID, 'E-Mail-Adresse geändert' ) ) { $n++; } }
+	return $n;
+}
+add_action( 'profile_update', 'mxac_mail_geaendert', 20, 2 );
+// Admin, Kunden, Codes: frühere E-Mail eintragen, gefundene Käufe ansehen und verbinden
+function mxac_admin_altmail( $u, $n ) {
+	$alt = isset( $_GET['altmail'] ) ? sanitize_email( wp_unslash( (string) $_GET['altmail'] ) ) : '';
+	$h = '<div class="mxk-card"><h3>Frühere E-Mail-Adresse</h3><p class="mxk-small" style="margin:0 0 8px">Hat sich die E-Mail geändert und fehlen deshalb Codes? Trag hier die alte Adresse ein.</p><form method="get" action="' . esc_url( mxap_url() ) . '">';
+	foreach ( $_GET as $k => $v ) { if ( ! in_array( $k, array( 'altmail', 'bereich', 'id' ), true ) && is_scalar( $v ) ) { $h .= '<input type="hidden" name="' . esc_attr( sanitize_key( $k ) ) . '" value="' . esc_attr( sanitize_text_field( wp_unslash( (string) $v ) ) ) . '">'; } }
+	$h .= '<input type="hidden" name="bereich" value="codes"><input type="hidden" name="id" value="' . (int) $u->ID . '"><input type="email" name="altmail" value="' . esc_attr( $alt ) . '" placeholder="Alte E-Mail-Adresse" autocomplete="off"> <button type="submit" class="mxap-btn">Käufe suchen</button></form>';
+	if ( '' !== $alt ) {
+		$z = ''; $frei = 0;
+		foreach ( mxac_bestellungen_mail( $alt ) as $id => $o ) {
+			$hat = (int) $o->get_customer_id(); $b = $hat ? get_userdata( $hat ) : false; $da = $hat === (int) $u->ID; $fremd = $b && ! $da; $d = $o->get_date_created(); $it = array(); foreach ( $o->get_items() as $i ) { $it[] = $i->get_name(); }
+			$z .= '<label class="mxap-f" style="display:flex;gap:10px;align-items:flex-start;' . ( $da || $fremd ? 'opacity:.7' : 'cursor:pointer' ) . '">' . ( $da || $fremd ? '' : '<input type="checkbox" name="best[' . (int) $id . ']" value="1" checked style="width:22px;height:22px;position:static;opacity:1;flex:none">' )
+				. '<span><b>' . esc_html( implode( ', ', $it ) ) . '</b><br><span class="mxk-small">' . esc_html( mxac_voller_name( $o, null ) . ' · #' . (int) $id . ( $d ? ' · ' . $d->date_i18n( 'j.n.Y' ) : '' ) ) . ( $da ? '<br>✓ schon mit diesem Konto verbunden' : ( $fremd ? '<br>Gehört zu einem anderen Konto: ' . esc_html( mxac_konto_name( $b ) . ', ' . $b->user_email ) : '' ) ) . '</span></span></label>';
+			if ( ! $da && ! $fremd ) { $frei++; }
+		}
+		if ( '' === $z ) { $h .= '<p style="margin:12px 0 0"><b>Keine bezahlte Bestellung mit dieser Adresse gefunden.</b></p>'; }
+		elseif ( ! $frei ) { $h .= '<div style="margin-top:12px">' . $z . '</div>'; }
+		else { $h .= '<div style="margin-top:12px">' . mxap_form_kopf( 'codes', $u->ID, $n ) . '<input type="hidden" name="modus" value="verbinden"><input type="hidden" name="altmail" value="' . esc_attr( $alt ) . '">' . $z . '<p class="mxk-small" style="margin:8px 0">Passt der Name zu diesem Konto? Dann verbinde die Käufe. Die Codes bleiben dieselben.</p><p style="margin:0"><button type="submit" class="mxap-btn">Mit diesem Konto verbinden</button></p></form></div>'; }
+	}
+	return $h . '</div>';
+}
 function mxac_konto_name( $u ) { $n = trim( $u->first_name . ' ' . $u->last_name ); return '' !== $n ? $n : $u->display_name; }
 // Von Hand nachgetragene Codes: [ schluessel => [ 'code','name','typ','pid','zeit','notiz' ] ]
 function mxac_nachtrag( $uid ) { $m = get_user_meta( (int) $uid, '_mxac_nachtrag', true ); return is_array( $m ) ? $m : array(); }
@@ -170,6 +223,11 @@ function mxac_admin_speichern( $uid, $P ) {
 		$m = mxac_nachtrag( $uid ); $k = sanitize_key( $P['k'] ?? '' ); if ( ! isset( $m[ $k ] ) ) { return 'Der Code wurde nicht gefunden.'; }
 		$n = $m[ $k ]['name']; unset( $m[ $k ] ); update_user_meta( $uid, '_mxac_nachtrag', wp_slash( $m ) ); return 'Entfernt: ' . $n . '.';
 	}
+	if ( 'verbinden' === $modus ) {
+		$w = array_map( 'intval', array_keys( (array) ( $P['best'] ?? array() ) ) ); $k = 0;
+		foreach ( mxac_bestellungen_mail( sanitize_email( (string) ( $P['altmail'] ?? '' ) ) ) as $id => $o ) { if ( in_array( (int) $id, $w, true ) && mxac_verbinden( $o, $uid, 'im Admin-Bereich über die frühere E-Mail-Adresse' ) ) { $k++; } }
+		return $k ? ( 1 === $k ? '1 Kauf ist' : $k . ' Käufe sind' ) . ' jetzt mit diesem Konto verbunden. Die Codes stehen unten und im Konto.' : 'Es wurde nichts verbunden. Bitte mindestens einen Kauf anhaken.';
+	}
 	if ( 'aus' === $modus || 'an' === $modus ) {
 		$u = get_userdata( $uid ); $alle = mxac_bestellungen( $u ); $o = $alle[ (int) ( $P['o'] ?? 0 ) ] ?? null; $i = (int) ( $P['i'] ?? 0 );
 		$z = $o ? ( mxac_bestellung( $o )[ $i ] ?? null ) : null; if ( ! $z ) { return 'Der Code wurde nicht gefunden.'; }
@@ -211,6 +269,7 @@ function mxac_admin_kunde( $uid, $n ) {
 		foreach ( $o->get_items() as $iid => $it ) { if ( ! isset( $cs[ $iid ] ) && ( ! (int) $it->get_product_id() || ! get_post( (int) $it->get_product_id() ) ) ) { $ohne[] = $it->get_name() . ' (#' . $o->get_id() . ')'; } }
 	}
 	$h = '<div class="mxk-card"><h3>' . esc_html( mxac_konto_name( $u ) ) . '</h3><p class="mxk-small" style="margin:0">' . esc_html( $u->user_email ) . '</p></div>';
+	$h .= mxac_admin_altmail( $u, $n );
 	if ( $ohne ) { $h .= '<div class="mxk-card"><h3>Gekauft, aber nicht mehr im Shop</h3><p class="mxk-small" style="margin:0">Dafür gibt es keinen automatischen Code:<br>' . implode( '<br>', array_map( 'esc_html', $ohne ) ) . '</p></div>'; }
 	$h .= '<div class="mxk-card"><h3>Code nachtragen</h3>' . mxap_form_kopf( 'codes', $u->ID, $n ) . '<input type="hidden" name="modus" value="neu">';
 	foreach ( mxac_auswahl() as $typ => $ps ) {

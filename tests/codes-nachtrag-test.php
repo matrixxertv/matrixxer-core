@@ -21,7 +21,7 @@ $GLOBALS['ORD'] = array( new Ord( 10, array( 5 => new It( 21912, 'NutriShot: Boo
 function wc_get_orders() { return $GLOBALS['ORD']; }
 function get_userdata( $i ) { return 7 === $i ? (object) array( 'ID' => 7, 'user_email' => 'a@b.de', 'first_name' => 'Anna', 'last_name' => 'Test', 'display_name' => 'anna' ) : false; }
 function wp_get_current_user() { return get_userdata( 7 ); } function is_user_logged_in() { return true; }
-function mxk_grant( $u, $k, $q ) { $GLOBALS['G'][] = "$u:$k:$q"; } function mxap_form_kopf( $a, $i, $n ) { return '<form>'; }
+function mxap_url( $a = array() ) { return '#'; } function mxk_grant( $u, $k, $q ) { $GLOBALS['G'][] = "$u:$k:$q"; } function mxap_form_kopf( $a, $i, $n ) { return '<form>'; }
 $src = file_get_contents( __DIR__ . '/../modules/37-kursbereich.php' );
 foreach ( array( 'mxk_kurse_fuer_produkt', 'mxk_kurzname', 'mxk_gekauft_je_bereich' ) as $f ) { preg_match( '/^function ' . $f . '\(.*?^}/ms', $src, $x ); eval( $x[0] ); }
 require __DIR__ . '/../modules/73-aktivierungscodes.php';

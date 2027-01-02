@@ -132,7 +132,7 @@ add_action( 'init', function () {
 		$ziel = mxap_url( array( 'bereich' => 'zug', 'id' => $id ) );
 		if ( 'bestellungen' === ( $P['modus'] ?? '' ) ) {
 			$n = 0; $u = get_userdata( $id );
-			if ( function_exists( 'wc_get_orders' ) ) { foreach ( wc_get_orders( array( 'billing_email' => $u->user_email, 'status' => array( 'completed', 'processing' ), 'limit' => 20 ) ) as $o ) { if ( $o instanceof WC_Order ) { mxk_order_paid( $o ); $n++; } } }
+			if ( function_exists( 'wc_get_orders' ) ) { foreach ( function_exists( 'mxac_bestellungen' ) ? mxac_bestellungen( $u ) : wc_get_orders( array( 'billing_email' => $u->user_email, 'status' => array( 'completed', 'processing' ), 'limit' => 20 ) ) as $o ) { if ( $o instanceof WC_Order ) { mxk_order_paid( $o ); $n++; } } }
 			mxap_melde( $uid, $n ? 'Bezahlte Bestellungen (' . $n . ') neu geprüft. Zugänge sind jetzt freigeschaltet, soweit das Produkt einem Kurs zugeordnet ist.' : 'Keine bezahlten Bestellungen mit dieser E-Mail gefunden.' );
 		} else {
 			global $wpdb;
@@ -384,6 +384,7 @@ function mxap_zug_detail( $uid, $n ) {
 	$h .= '<p><button type="submit" class="mxap-btn">Speichern</button></p></form>';
 	if ( function_exists( 'wc_get_orders' ) ) {
 		$orders = wc_get_orders( array( 'billing_email' => $u->user_email, 'limit' => 8, 'orderby' => 'date', 'order' => 'DESC' ) );
+		$oa = array(); foreach ( array_merge( (array) $orders, (array) wc_get_orders( array( 'customer_id' => (int) $uid, 'limit' => 8, 'orderby' => 'date', 'order' => 'DESC' ) ) ) as $o ) { if ( $o instanceof WC_Order ) { $oa[ $o->get_id() ] = $o; } } krsort( $oa ); $orders = array_slice( $oa, 0, 8, true ); // auch Käufe, die unter einer früheren E-Mail liefen
 		$h .= '<div class="mxk-card"><h3>Letzte Bestellungen</h3>';
 		if ( ! $orders ) { $h .= '<p class="mxk-small" style="margin:0">Keine Bestellung mit dieser E-Mail-Adresse. Falls die Person mit einer anderen Adresse gekauft hat, dort suchen.</p>'; }
 		foreach ( $orders as $o ) {
