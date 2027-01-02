@@ -83,11 +83,11 @@ function mxac_war_zugang( $oid, $uid ) {
 	return (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxk_t( 'zugang' ) . ' WHERE user_id=%d AND quelle=%s LIMIT 1', (int) $uid, 'order:' . (int) $oid ) );
 }
 // E-Mail geändert (Konto, WooCommerce oder Admin): bisherige Käufe bleiben am Konto.
-// War auch die alte Adresse schon selbst eingetragen (nicht die der Anmeldung), zählen nur Käufe, die nachweislich in diesem Konto lagen: sonst könnte man sich über eine fremde Adresse deren Käufe holen.
+// War auch die alte Adresse schon selbst eingetragen (nicht die der Anmeldung) und nie bestätigt, zählen nur Käufe, die nachweislich in diesem Konto lagen: sonst könnte man sich über eine fremde Adresse deren Käufe holen.
 function mxac_mail_geaendert( $uid, $alt ) {
 	$u = get_userdata( (int) $uid ); $vor = is_object( $alt ) ? strtolower( trim( (string) ( $alt->user_email ?? '' ) ) ) : '';
 	if ( ! $u || '' === $vor || strtolower( trim( (string) $u->user_email ) ) === $vor ) { return 0; }
-	$selbst = (bool) get_user_meta( $u->ID, '_mxac_mail_neu', true ); update_user_meta( $u->ID, '_mxac_mail_neu', time() ); $n = 0;
+	$selbst = (bool) get_user_meta( $u->ID, '_mxac_mail_neu', true ) && $vor !== (string) get_user_meta( $u->ID, '_mxmb_ok', true ); update_user_meta( $u->ID, '_mxac_mail_neu', time() ); $n = 0;
 	foreach ( mxac_bestellungen_mail( $vor ) as $id => $o ) { if ( $selbst && ! mxac_war_zugang( $id, $u->ID ) ) { continue; } if ( mxac_verbinden( $o, $u->ID, 'E-Mail-Adresse geändert' ) ) { $n++; } }
 	return $n;
 }

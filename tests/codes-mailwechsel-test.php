@@ -33,6 +33,7 @@ p( 0 === mxac_mail_geaendert( 7, $GLOBALS['U'][7] ), 'ohne Änderung darf nichts
 // 2. Schutz: fremde Adresse eintragen und wieder ändern bringt keine fremden Käufe
 $vor = $u( 7, 'fremd@test.de' ); p( 0 === mxac_mail_geaendert( 7, $vor ) && 0 === $GLOBALS['ORD'][2]->kd, 'fremde Käufe wurden übernommen' );
 $GLOBALS['Z'] = array( '7|order:3' ); p( 1 === mxac_mail_geaendert( 7, $vor ) && 7 === $GLOBALS['ORD'][2]->kd, 'eigener Kauf aus einer späteren Adresse fehlt' );
+$GLOBALS['ORD'][] = new Ord( 9, 'best@test.de', 0, 'MindShift' ); update_user_meta( 7, '_mxmb_ok', 'best@test.de' ); p( 1 === mxac_mail_geaendert( 7, $u( 7, 'best@test.de' ) ), 'Käufe einer bestätigten Adresse müssen mitkommen' );
 // 3. Admin: frühere E-Mail
 $GLOBALS['ORD'] = array( new Ord( 4, 'frueher@test.de', 0, 'YouthBoost' ), new Ord( 5, 'frueher@test.de', 8, 'Harmonix' ), new Ord( 6, 'frueher@test.de', 0, 'OmniGuard' ) ); $_GET = array( 'altmail' => 'frueher@test.de' );
 $h = mxac_admin_kunde( 7, 'x' ); p( 2 === substr_count( $h, 'name="best[' ) && false !== strpos( $h, 'Gehört zu einem anderen Konto' ) && false !== strpos( $h, 'YouthBoost' ), 'Liste der gefundenen Käufe falsch' );

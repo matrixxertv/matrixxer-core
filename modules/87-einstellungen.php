@@ -393,7 +393,7 @@ function mxse_pw_pruefen( $uid ) {
 	set_transient( $k, $n + 1, 15 * MINUTE_IN_SECONDS ); return 'pw_falsch';
 }
 function mxse_zu_konto( $m, $s = '' ) { wp_safe_redirect( mxse_url( array_filter( array( 'k' => 'konto', 's' => $s, 'meld' => $m ) ) ) ); exit; }
-// E-Mail-Adresse ändern (mit aktuellem Passwort). WordPress schickt dazu selbst einen Hinweis an die alte Adresse
+// E-Mail-Adresse ändern (mit aktuellem Passwort). Gilt erst nach der Bestätigung über die Mail an die neue Adresse (156-mail-bestaetigen.php)
 add_action( 'admin_post_mxse_email', function () {
 	if ( ! is_user_logged_in() ) { wp_die( 'Bitte melde dich an.' ); } check_admin_referer( 'mxse_email' ); $uid = get_current_user_id();
 	$neu = sanitize_email( wp_unslash( (string) ( $_POST['email'] ?? '' ) ) ); $u = get_userdata( $uid );
@@ -401,8 +401,7 @@ add_action( 'admin_post_mxse_email', function () {
 	if ( $u && strtolower( $neu ) === strtolower( $u->user_email ) ) { mxse_zu_konto( 'mail_gleich', 'mail' ); }
 	$f = mxse_pw_pruefen( $uid ); if ( '' !== $f ) { mxse_zu_konto( $f, 'mail' ); }
 	$da = email_exists( $neu ); if ( $da && (int) $da !== $uid ) { mxse_zu_konto( 'mail_vergeben', 'mail' ); }
-	$r = wp_update_user( array( 'ID' => $uid, 'user_email' => $neu ) );
-	mxse_zu_konto( is_wp_error( $r ) ? 'fehler' : 'mail_ok', is_wp_error( $r ) ? 'mail' : '' );
+	mxse_zu_konto( function_exists( 'mxmb_anfordern' ) ? mxmb_anfordern( $uid, $neu ) : 'fehler', 'mail' );
 } );
 // Passwort ändern (mit aktuellem Passwort). Die Person bleibt auf diesem Gerät angemeldet
 add_action( 'admin_post_mxse_pw', function () {
@@ -420,7 +419,7 @@ function mxse_meldungen() { return array(
 	'mail_ungueltig' => array( 0, 'Bitte gib eine gültige E-Mail-Adresse ein.' ), 'mail_gleich' => array( 0, 'Das ist schon deine E-Mail-Adresse.' ), 'mail_vergeben' => array( 0, 'Diese E-Mail-Adresse gehört schon zu einem anderen Konto.' ),
 	'adr_ok' => array( 1, 'Deine Adresse ist gespeichert.' ), 'adr_fehlt' => array( 0, 'Bitte fülle alle Felder aus (Firma und Adresszusatz sind freiwillig).' ),
 	'pw_kurz' => array( 0, 'Das neue Passwort braucht mindestens 8 Zeichen.' ), 'pw_ungleich' => array( 0, 'Die beiden neuen Passwörter sind nicht gleich.' ), 'fehler' => array( 0, 'Das hat nicht geklappt. Bitte versuche es noch einmal.' ),
-); }
+) + ( function_exists( 'mxmb_texte' ) ? mxmb_texte() : array() ); }
 function mxse_konto( $s = '' ) {
 	$post = esc_url( admin_url( 'admin-post.php' ) );
 	$uid = get_current_user_id(); $an = function_exists( 'mxco_anzeige' ) ? mxco_anzeige( $uid ) : ''; $u = wp_get_current_user(); $em = (string) ( $u->user_email ?? '' );
@@ -432,8 +431,8 @@ function mxse_konto( $s = '' ) {
 	$fe = function ( $l, $n, $typ, $ac ) { return '<label class="mxse-fl"><span>' . esc_html( $l ) . '</span><input type="' . $typ . '" name="' . $n . '" required autocomplete="' . $ac . '"' . ( 'password' === $typ ? ' autocapitalize="off" spellcheck="false"' : '' ) . '></label>'; };
 	$auf = function ( $key, $i, $t, $z, $in ) use ( $s ) { return '<details class="mxse-d" data-s="' . $key . '"' . ( $key === $s ? ' open' : '' ) . '><summary><span class="i">' . $i . '</span><span><b>' . esc_html( $t ) . '</b><small>' . esc_html( $z ) . '</small></span></summary><div class="mxse-di">' . $in . '</div></details>'; };
 	$lp = function_exists( 'wp_lostpassword_url' ) ? wp_lostpassword_url() : '';
-	$ml = $auf( 'mail', '✉️', 'E-Mail ändern', '' !== $em ? $em : 'Deine Adresse zum Anmelden', '<form method="post" action="' . $post . '"><input type="hidden" name="action" value="mxse_email">' . wp_nonce_field( 'mxse_email', '_wpnonce', true, false )
-		. $fe( 'Neue E-Mail-Adresse', 'email', 'email', 'email' ) . $fe( 'Dein aktuelles Passwort', 'pw_akt', 'password', 'current-password' ) . '<button class="mxk-btn">E-Mail ändern</button></form>' );
+	$ml = $auf( 'mail', '✉️', 'E-Mail ändern', '' !== $em ? $em : 'Deine Adresse zum Anmelden', ( function_exists( 'mxmb_warte_html' ) ? mxmb_warte_html( $uid ) : '' ) . '<form method="post" action="' . $post . '"><input type="hidden" name="action" value="mxse_email">' . wp_nonce_field( 'mxse_email', '_wpnonce', true, false )
+		. $fe( 'Neue E-Mail-Adresse', 'email', 'email', 'email' ) . $fe( 'Dein aktuelles Passwort', 'pw_akt', 'password', 'current-password' ) . '<button class="mxk-btn">E-Mail ändern</button><p class="mxk-small" style="margin:10px 0 0">Du bekommst eine E-Mail an die neue Adresse und bestätigst sie dort.</p></form>' );
 	$pw = $auf( 'pw', '🔒', 'Passwort ändern', 'Mindestens 8 Zeichen', '<form method="post" action="' . $post . '"><input type="hidden" name="action" value="mxse_pw">' . wp_nonce_field( 'mxse_pw', '_wpnonce', true, false )
 		. $fe( 'Dein aktuelles Passwort', 'pw_akt', 'password', 'current-password' ) . $fe( 'Neues Passwort', 'pw_neu', 'password', 'new-password' ) . $fe( 'Neues Passwort wiederholen', 'pw_neu2', 'password', 'new-password' )
 		. '<label class="mxse-zg"><input type="checkbox" onchange="var f=this.form;[\'pw_akt\',\'pw_neu\',\'pw_neu2\'].forEach(function(n){f.elements[n].type=event.target.checked?\'text\':\'password\'})"> Passwörter anzeigen</label>'

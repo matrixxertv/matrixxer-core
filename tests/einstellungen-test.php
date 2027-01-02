@@ -191,7 +191,8 @@ p( 'pw_falsch' === $tu( 'mxse_pw', array( 'pw_akt' => 'falsch', 'pw_neu' => 'neu
 p( 'pw_ok' === $tu( 'mxse_pw', array( 'pw_akt' => 'geheim-alt', 'pw_neu' => 'neuesPasswort1', 'pw_neu2' => 'neuesPasswort1' ) ) && array( array( 'ID' => 1, 'user_pass' => 'neuesPasswort1' ) ) === $GLOBALS['UPD'] && ! $GLOBALS['TR'], 'Passwort: Ändern mit richtigem Passwort klappt nicht (oder Fehlversuche bleiben stehen)' );
 p( 'mail_ungueltig' === $tu( 'mxse_email', array( 'email' => 'kein-at', 'pw_akt' => 'geheim-alt' ) ) && 'mail_gleich' === $tu( 'mxse_email', array( 'email' => 'Mira@example.test', 'pw_akt' => 'geheim-alt' ) ), 'E-Mail: ungültige oder gleiche Adresse wird nicht abgelehnt' );
 p( 'mail_vergeben' === $tu( 'mxse_email', array( 'email' => 'schon@da.test', 'pw_akt' => 'geheim-alt' ) ) && ! $GLOBALS['UPD'], 'E-Mail: vergebene Adresse wird nicht abgelehnt' );
-p( 'mail_ok' === $tu( 'mxse_email', array( 'email' => 'neu@example.test', 'pw_akt' => 'geheim-alt' ) ) && array( array( 'ID' => 1, 'user_email' => 'neu@example.test' ) ) === $GLOBALS['UPD'], 'E-Mail: Ändern mit richtigem Passwort klappt nicht' );
+function mxmb_anfordern( $u, $n ) { $GLOBALS['ANF'] = array( $u, $n ); return 'mail_wartet'; }
+p( 'mail_wartet' === $tu( 'mxse_email', array( 'email' => 'neu@example.test', 'pw_akt' => 'geheim-alt' ) ) && array( 1, 'neu@example.test' ) === $GLOBALS['ANF'] && ! $GLOBALS['UPD'], 'E-Mail: muss erst bestätigt werden, nicht sofort ändern' );
 for ( $i = 0; $i < 5; $i++ ) { $m = $tu( 'mxse_email', array( 'email' => 'neu@example.test', 'pw_akt' => 'falsch' ) ); }
 p( 'pw_falsch' === $m && 'zu_oft' === $tu( 'mxse_email', array( 'email' => 'neu@example.test', 'pw_akt' => 'geheim-alt' ) ) && ! $GLOBALS['UPD'], 'Nach 5 Fehlversuchen muss gesperrt sein (auch mit richtigem Passwort)' );
 $GLOBALS['TR'] = array(); $_POST = array();
